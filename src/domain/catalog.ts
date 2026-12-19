@@ -1,0 +1,94 @@
+// Catálogo: ejercicios y sus variantes (ver CONTEXT.md).
+import { type Muscle, type Zone, ZONES, zoneOf } from './anatomy';
+import type { WeightUnit } from './units';
+
+export type ExerciseKind = 'compuesto' | 'aislamiento';
+
+export const EQUIPMENT = {
+  barra: 'Barra',
+  barra_ez: 'Barra EZ',
+  mancuernas: 'Mancuernas',
+  maquina: 'Máquina',
+  polea: 'Polea',
+  smith: 'Smith',
+  discos: 'Discos',
+  peso_corporal: 'Peso corporal',
+} as const;
+export type Equipment = keyof typeof EQUIPMENT;
+
+export type Exercise = {
+  id: string;
+  name: string;
+  /** Otros nombres con los que se busca (ej. "isquios sentado"). */
+  aliases: string[];
+  primaryMuscle: Muscle;
+  secondaryMuscles: Muscle[];
+  kind: ExerciseKind;
+  isCustom: boolean;
+};
+
+export type Variant = {
+  id: string;
+  exerciseId: string;
+  name: string;
+  equipment: Equipment;
+  unit: WeightUnit;
+  /** Salto mínimo de peso, en la unidad de la variante. */
+  increment: number;
+  isDefault: boolean;
+  photoUri: string | null;
+  isCustom: boolean;
+};
+
+/** Salto mínimo sugerido al crear una variante. */
+export function defaultIncrement(equipment: Equipment, unit: WeightUnit): number {
+  const kg: Record<Equipment, number> = {
+    barra: 2.5,
+    barra_ez: 2.5,
+    mancuernas: 2,
+    maquina: 5,
+    polea: 2.5,
+    smith: 2.5,
+    discos: 2.5,
+    peso_corporal: 2.5,
+  };
+  const lb: Record<Equipment, number> = {
+    barra: 5,
+    barra_ez: 5,
+    mancuernas: 5,
+    maquina: 10,
+    polea: 5,
+    smith: 5,
+    discos: 5,
+    peso_corporal: 5,
+  };
+  return (unit === 'kg' ? kg : lb)[equipment];
+}
+
+/** Minúsculas y sin tildes, para buscar "jalon" y encontrar "Jalón". */
+export function normalize(text: string): string {
+  return text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+}
+
+export function matchesSearch(exercise: Pick<Exercise, 'name' | 'aliases'>, query: string): boolean {
+  const words = normalize(query).split(/\s+/).filter(Boolean);
+  if (words.length === 0) return true;
+  const haystack = normalize([exercise.name, ...exercise.aliases].join(' '));
+  return words.every((w) => haystack.includes(w));
+}
+
+export type ZoneGroup<T> = { zone: Zone; items: T[] };
+
+/** Agrupa por zona (en el orden fijo de ZONES) y ordena alfabéticamente dentro de cada zona. */
+export function groupByZone<T extends Pick<Exercise, 'name' | 'primaryMuscle'>>(exercises: T[]): ZoneGroup<T>[] {
+  return ZONES.map((zone) => ({
+    zone,
+    items: exercises
+      .filter((e) => zoneOf(e.primaryMuscle) === zone)
+      .sort((a, b) => a.name.localeCompare(b.name, 'es')),
+  })).filter((g) => g.items.length > 0);
+}

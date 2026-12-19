@@ -1,0 +1,20 @@
+// Kilos y libras. Los pesos se guardan siempre en kg y se muestran en la unidad que toque.
+
+export type WeightUnit = 'kg' | 'lb';
+
+export const KG_PER_LB = 0.45359237;
+
+export function toKg(value: number, unit: WeightUnit): number {
+  return unit === 'kg' ? value : value * KG_PER_LB;
+}
+
+export function fromKg(kg: number, unit: WeightUnit): number {
+  return unit === 'kg' ? kg : kg / KG_PER_LB;
+}
+
+/** Redondea a 1 decimal y quita el ".0" (20 → "20", 20.25 → "20.3"). */
+export function formatWeight(kg: number, unit: WeightUnit): string {
+  const value = Math.round(fromKg(kg, unit) * 10) / 10;
+  const text = Number.isInteger(value) ? String(value) : value.toFixed(1);
+  return `${text} ${unit}`;
+}

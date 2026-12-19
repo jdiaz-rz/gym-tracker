@@ -41,3 +41,8 @@ example
 # generated native folders
 /ios
 /android
+
+# secretos
+.env
+.env.*
+!.env.example

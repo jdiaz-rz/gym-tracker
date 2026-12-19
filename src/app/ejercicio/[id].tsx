@@ -1,0 +1,215 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { Stack, useLocalSearchParams } from 'expo-router';
+import { useSQLiteContext } from 'expo-sqlite';
+import { useCallback, useEffect, useState } from 'react';
+import { Pressable, ScrollView, View } from 'react-native';
+
+import {
+  addVariant,
+  getExercise,
+  setDefaultVariant,
+  setVariantIncrement,
+  setVariantUnit,
+} from '@/db/catalog';
+import { ZONE_LABEL, muscleLabel, zoneOf } from '@/domain/anatomy';
+import { EQUIPMENT, type Equipment, type Exercise, type Variant } from '@/domain/catalog';
+import type { WeightUnit } from '@/domain/units';
+import { contentWidth, space, touch, useTheme } from '@/theme';
+import { Button, Card, Chip, Field, SectionLabel, Txt } from '@/ui/primitives';
+
+export default function ExerciseScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const db = useSQLiteContext();
+  const c = useTheme();
+  const [data, setData] = useState<{ exercise: Exercise; variants: Variant[] } | null>(null);
+  const [adding, setAdding] = useState(false);
+
+  const load = useCallback(() => {
+    getExercise(db, id).then(setData);
+  }, [db, id]);
+
+  useEffect(load, [load]);
+
+  if (!data) {
+    return (
+      <View style={{ flex: 1, backgroundColor: c.background, padding: space.lg }}>
+        <Txt muted>Cargando…</Txt>
+      </View>
+    );
+  }
+
+  const { exercise, variants } = data;
+
+  return (
+    <ScrollView
+      style={{ flex: 1, backgroundColor: c.background }}
+      contentContainerStyle={[contentWidth, { padding: space.lg, paddingBottom: space.xxl }]}
+      keyboardShouldPersistTaps="handled">
+      <Stack.Screen options={{ title: exercise.name }} />
+
+      <Txt variant="label" accent>
+        {ZONE_LABEL[zoneOf(exercise.primaryMuscle)]} · {exercise.kind}
+      </Txt>
+      <Txt variant="title" style={{ marginTop: space.xs }}>
+        {exercise.name}
+      </Txt>
+      <Txt muted style={{ marginTop: space.sm }}>
+        Principal: {muscleLabel(exercise.primaryMuscle)}
+        {exercise.secondaryMuscles.length > 0
+          ? ` · También: ${exercise.secondaryMuscles.map(muscleLabel).join(', ')}`
+          : ''}
+      </Txt>
+
+      <SectionLabel>Variantes</SectionLabel>
+      <View style={{ gap: space.md }}>
+        {variants.map((v) => (
+          <VariantCard
+            key={`${v.id}:${v.increment}`}
+            variant={v}
+            onMakeDefault={async () => {
+              await setDefaultVariant(db, exercise.id, v.id);
+              load();
+            }}
+            onUnit={async (unit) => {
+              await setVariantUnit(db, v, unit);
+              load();
+            }}
+            onIncrement={async (inc) => {
+              await setVariantIncrement(db, v.id, inc);
+              load();
+            }}
+          />
+        ))}
+      </View>
+
+      <View style={{ marginTop: space.lg }}>
+        {adding ? (
+          <NewVariantForm
+            onCancel={() => setAdding(false)}
+            onSave={async (input) => {
+              await addVariant(db, exercise.id, input);
+              setAdding(false);
+              load();
+            }}
+          />
+        ) : (
+          <Button kind="secondary" title="+ Agregar variante (otra máquina, polea…)" onPress={() => setAdding(true)} />
+        )}
+      </View>
+    </ScrollView>
+  );
+}
+
+function VariantCard({
+  variant: v,
+  onMakeDefault,
+  onUnit,
+  onIncrement,
+}: {
+  variant: Variant;
+  onMakeDefault: () => void;
+  onUnit: (u: WeightUnit) => void;
+  onIncrement: (n: number) => void;
+}) {
+  const c = useTheme();
+  const [inc, setInc] = useState(String(v.increment));
+
+  const commitIncrement = () => {
+    const n = Number(inc.replace(',', '.'));
+    if (Number.isFinite(n) && n > 0) onIncrement(n);
+    else setInc(String(v.increment));
+  };
+
+  return (
+    <Card style={{ padding: space.lg, gap: space.md, borderColor: v.isDefault ? c.accentText : c.border }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+        <View style={{ flex: 1 }}>
+          <Txt style={{ fontWeight: '700' }}>{v.name}</Txt>
+          <Txt variant="small" muted>
+            {[v.name !== EQUIPMENT[v.equipment] ? EQUIPMENT[v.equipment] : null, v.isDefault ? 'por defecto' : null]
+              .filter(Boolean)
+              .join(' · ') || ' '}
+          </Txt>
+        </View>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={v.isDefault ? 'Variante por defecto' : 'Usar como variante por defecto'}
+          onPress={onMakeDefault}
+          disabled={v.isDefault}
+          style={{ width: touch, height: touch, alignItems: 'center', justifyContent: 'center' }}>
+          <Ionicons name={v.isDefault ? 'star' : 'star-outline'} size={22} color={v.isDefault ? c.accentText : c.textFaint} />
+        </Pressable>
+      </View>
+
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+        <Txt variant="small" muted style={{ width: 92 }}>
+          La máquina usa
+        </Txt>
+        <Chip label="kg" selected={v.unit === 'kg'} onPress={() => onUnit('kg')} />
+        <Chip label="lb" selected={v.unit === 'lb'} onPress={() => onUnit('lb')} />
+      </View>
+
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+        <Txt variant="small" muted style={{ width: 92 }}>
+          Sube de a
+        </Txt>
+        <View style={{ width: 90 }}>
+          <Field
+            value={inc}
+            onChangeText={setInc}
+            onEndEditing={commitIncrement}
+            onBlur={commitIncrement}
+            keyboardType="decimal-pad"
+            accessibilityLabel="Salto mínimo de peso"
+          />
+        </View>
+        <Txt muted>{v.unit}</Txt>
+      </View>
+    </Card>
+  );
+}
+
+function NewVariantForm({
+  onSave,
+  onCancel,
+}: {
+  onSave: (v: { name: string; equipment: Equipment; unit: WeightUnit }) => void;
+  onCancel: () => void;
+}) {
+  const [name, setName] = useState('');
+  const [equipment, setEquipment] = useState<Equipment>('maquina');
+  const [unit, setUnit] = useState<WeightUnit>('kg');
+
+  return (
+    <Card style={{ padding: space.lg, gap: space.md }}>
+      <Field label="Nombre" placeholder="Ej. Máquina inclinada 2" value={name} onChangeText={setName} autoFocus />
+      <Txt variant="label" muted>
+        Equipo
+      </Txt>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+        {(Object.keys(EQUIPMENT) as Equipment[]).map((e) => (
+          <Chip key={e} label={EQUIPMENT[e]} selected={equipment === e} onPress={() => setEquipment(e)} />
+        ))}
+      </View>
+      <Txt variant="label" muted>
+        Unidad de la máquina
+      </Txt>
+      <View style={{ flexDirection: 'row', gap: space.sm }}>
+        <Chip label="kg" selected={unit === 'kg'} onPress={() => setUnit('kg')} />
+        <Chip label="lb" selected={unit === 'lb'} onPress={() => setUnit('lb')} />
+      </View>
+      <View style={{ flexDirection: 'row', gap: space.sm }}>
+        <View style={{ flex: 1 }}>
+          <Button kind="secondary" title="Cancelar" onPress={onCancel} />
+        </View>
+        <View style={{ flex: 1 }}>
+          <Button
+            title="Guardar"
+            disabled={name.trim().length === 0}
+            onPress={() => onSave({ name, equipment, unit })}
+          />
+        </View>
+      </View>
+    </Card>
+  );
+}

@@ -1,0 +1,160 @@
+// Leer y guardar el catálogo (ejercicios y variantes) en la base de datos local.
+import * as Crypto from 'expo-crypto';
+import type { SQLiteDatabase } from 'expo-sqlite';
+
+import { type Muscle, isMuscle } from '@/domain/anatomy';
+import { type Equipment, type Exercise, type ExerciseKind, type Variant, defaultIncrement } from '@/domain/catalog';
+import type { WeightUnit } from '@/domain/units';
+
+type ExerciseRow = {
+  id: string;
+  name: string;
+  aliases: string;
+  primary_muscle: string;
+  secondary_muscles: string;
+  kind: ExerciseKind;
+  is_custom: number;
+};
+
+type VariantRow = {
+  id: string;
+  exercise_id: string;
+  name: string;
+  equipment: Equipment;
+  unit: WeightUnit;
+  increment: number;
+  is_default: number;
+  photo_uri: string | null;
+  is_custom: number;
+};
+
+const split = (s: string) => (s ? s.split('|') : []);
+
+function toExercise(r: ExerciseRow): Exercise {
+  return {
+    id: r.id,
+    name: r.name,
+    aliases: split(r.aliases),
+    primaryMuscle: r.primary_muscle as Muscle,
+    secondaryMuscles: split(r.secondary_muscles).filter(isMuscle),
+    kind: r.kind,
+    isCustom: r.is_custom === 1,
+  };
+}
+
+function toVariant(r: VariantRow): Variant {
+  return {
+    id: r.id,
+    exerciseId: r.exercise_id,
+    name: r.name,
+    equipment: r.equipment,
+    unit: r.unit,
+    increment: r.increment,
+    isDefault: r.is_default === 1,
+    photoUri: r.photo_uri,
+    isCustom: r.is_custom === 1,
+  };
+}
+
+export type ExerciseSummary = Exercise & { variantCount: number };
+
+export async function listExercises(db: SQLiteDatabase): Promise<ExerciseSummary[]> {
+  const rows = await db.getAllAsync<ExerciseRow & { variant_count: number }>(
+    `SELECT e.*, (SELECT COUNT(*) FROM variant v WHERE v.exercise_id = e.id AND v.archived = 0) AS variant_count
+     FROM exercise e WHERE e.archived = 0`,
+  );
+  return rows.map((r) => ({ ...toExercise(r), variantCount: r.variant_count }));
+}
+
+export async function getExercise(
+  db: SQLiteDatabase,
+  id: string,
+): Promise<{ exercise: Exercise; variants: Variant[] } | null> {
+  const row = await db.getFirstAsync<ExerciseRow>(`SELECT * FROM exercise WHERE id = ?`, id);
+  if (!row) return null;
+  const variants = await db.getAllAsync<VariantRow>(
+    `SELECT * FROM variant WHERE exercise_id = ? AND archived = 0 ORDER BY sort_order, created_at`,
+    id,
+  );
+  return { exercise: toExercise(row), variants: variants.map(toVariant) };
+}
+
+export type NewVariant = { name: string; equipment: Equipment; unit: WeightUnit };
+
+export type NewExercise = {
+  name: string;
+  primaryMuscle: Muscle;
+  kind: ExerciseKind;
+  firstVariant: NewVariant;
+};
+
+/** Crea un ejercicio personalizado con su primera variante (que queda por defecto). Devuelve su id. */
+export async function addExercise(db: SQLiteDatabase, input: NewExercise): Promise<string> {
+  const id = Crypto.randomUUID();
+  const now = new Date().toISOString();
+  await db.withTransactionAsync(async () => {
+    await db.runAsync(
+      `INSERT INTO exercise (id, name, primary_muscle, kind, is_custom, created_at) VALUES (?, ?, ?, ?, 1, ?)`,
+      id,
+      input.name.trim(),
+      input.primaryMuscle,
+      input.kind,
+      now,
+    );
+    await insertVariant(db, id, input.firstVariant, true, 0, now);
+  });
+  return id;
+}
+
+export async function addVariant(db: SQLiteDatabase, exerciseId: string, input: NewVariant): Promise<string> {
+  const next = await db.getFirstAsync<{ n: number }>(
+    `SELECT COALESCE(MAX(sort_order), -1) + 1 AS n FROM variant WHERE exercise_id = ?`,
+    exerciseId,
+  );
+  return insertVariant(db, exerciseId, input, false, next?.n ?? 0, new Date().toISOString());
+}
+
+async function insertVariant(
+  db: SQLiteDatabase,
+  exerciseId: string,
+  v: NewVariant,
+  isDefault: boolean,
+  sortOrder: number,
+  now: string,
+): Promise<string> {
+  const id = Crypto.randomUUID();
+  await db.runAsync(
+    `INSERT INTO variant (id, exercise_id, name, equipment, unit, increment, is_default, is_custom, sort_order, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?)`,
+    id,
+    exerciseId,
+    v.name.trim(),
+    v.equipment,
+    v.unit,
+    defaultIncrement(v.equipment, v.unit),
+    isDefault ? 1 : 0,
+    sortOrder,
+    now,
+  );
+  return id;
+}
+
+/** Cambia la unidad de una variante y ajusta su salto mínimo al de esa unidad. */
+export async function setVariantUnit(db: SQLiteDatabase, variant: Variant, unit: WeightUnit): Promise<void> {
+  await db.runAsync(
+    `UPDATE variant SET unit = ?, increment = ? WHERE id = ?`,
+    unit,
+    defaultIncrement(variant.equipment, unit),
+    variant.id,
+  );
+}
+
+export async function setVariantIncrement(db: SQLiteDatabase, variantId: string, increment: number): Promise<void> {
+  await db.runAsync(`UPDATE variant SET increment = ? WHERE id = ?`, increment, variantId);
+}
+
+export async function setDefaultVariant(db: SQLiteDatabase, exerciseId: string, variantId: string): Promise<void> {
+  await db.withTransactionAsync(async () => {
+    await db.runAsync(`UPDATE variant SET is_default = (id = ?) WHERE exercise_id = ?`, variantId, exerciseId);
+  });
+}
