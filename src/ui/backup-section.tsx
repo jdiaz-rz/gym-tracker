@@ -103,7 +103,7 @@ export function BackupSection() {
   const onPick = () =>
     run(async () => {
       setPending(null);
-      const text = await pickBackupText();
+      const text = await pickBackupText(db);
       if (text === null) return;
       const parsed = parseBackup(text, await schemaVersion(db));
       if (!parsed.ok) return setMessage({ text: parsed.error, warn: true });
@@ -157,7 +157,7 @@ export function BackupSection() {
           <Txt variant="small" style={{ color: c.textFaint }}>
             {folder
               ? 'Se guarda directo en esa carpeta. '
-              : 'La primera vez el celular te pide elegir la carpeta (ya abre en Descargas): toca "Usar esta carpeta" y "Permitir". Después se guarda ahí directo. '}
+              : 'La primera vez el celular abre Documentos: toca "Usar esta carpeta" y "Permitir". La app crea ahí la carpeta Gym y desde entonces guarda las copias ahí directo. '}
             En el celular te salva si borras la app; si pierdes el celular, solo la de Drive o tu correo.
           </Txt>
           {folder ? (

@@ -1,7 +1,7 @@
 // Guardar y abrir el archivo de la copia.
-// - Android: guardar en una carpeta del celular (la primera vez se elige, abriendo en Descargas; después se guarda
-//   ahí directo, como una descarga) o compartir (Drive, WhatsApp…). Importar abre el selector del sistema en
-//   Descargas, con Drive y las demás ubicaciones en su menú.
+// - Android: guardar en el celular (la primera vez se da permiso sobre Documentos y la app crea ahí la carpeta Gym;
+//   después guarda ahí directo) o compartir (Drive, WhatsApp…). Android no deja usar la raíz de Descargas.
+//   Importar abre el selector del sistema en Documentos/Gym, con Drive y demás ubicaciones en su menú (☰).
 // - iPhone: compartir (incluye "Guardar en Archivos"). Navegador: se descarga.
 import * as DocumentPicker from 'expo-document-picker';
 import { Directory, File, Paths } from 'expo-file-system';
@@ -19,16 +19,21 @@ export type ExportMode = 'share' | 'device';
 
 export const CAN_SAVE_TO_DEVICE = Platform.OS === 'android';
 
-/** Carpeta Descargas del almacenamiento interno, para abrir ahí los selectores. */
-const DOWNLOADS_URI = 'content://com.android.externalstorage.documents/document/primary%3ADownload';
+/** Carpeta Documentos del almacenamiento interno, donde se abren los selectores. */
+const DOCUMENTS_URI = 'content://com.android.externalstorage.documents/document/primary%3ADocuments';
+const APP_FOLDER = 'Gym';
 const FOLDER_KEY = 'backup_folder';
 
 const isCancel = (e: unknown) => e instanceof Error && /cancel/i.test(e.message);
 
-/** Nombre legible de una carpeta elegida ("Descargas", "Documentos/Gym"). */
+const NAMES: Record<string, string> = { Download: 'Descargas', Documents: 'Documentos' };
+
+/** Nombre legible de una carpeta elegida ("Documentos/Gym"). */
 export function folderLabel(uri: string): string {
-  const last = decodeURIComponent(uri).split(/[/:]/).filter(Boolean).at(-1) ?? '';
-  return last === 'Download' ? 'Descargas' : last === 'Documents' ? 'Documentos' : last || 'la carpeta elegida';
+  const decoded = decodeURIComponent(uri);
+  const path = decoded.slice(decoded.lastIndexOf(':') + 1);
+  const parts = path.split('/').filter(Boolean).slice(-2);
+  return parts.map((s) => NAMES[s] ?? s).join('/') || 'la carpeta elegida';
 }
 
 /** La carpeta guardada, si todavía se puede usar. */
@@ -43,16 +48,25 @@ export async function savedFolder(db: SQLiteDatabase): Promise<string | null> {
   }
 }
 
-/** Pide elegir la carpeta (abre en Descargas) y la recuerda. null si se canceló. */
+/**
+ * Pide permiso sobre una carpeta (abre en Documentos), usa o crea dentro la carpeta Gym y la recuerda.
+ * null si se canceló.
+ */
 async function chooseFolder(db: SQLiteDatabase): Promise<Directory | null> {
+  let picked: Directory;
   try {
-    const dir = await Directory.pickDirectoryAsync(DOWNLOADS_URI);
-    await setSetting(db, FOLDER_KEY, dir.uri);
-    return dir;
+    picked = await Directory.pickDirectoryAsync(DOCUMENTS_URI);
   } catch (e) {
     if (isCancel(e)) return null;
     throw e;
   }
+  let dir = picked;
+  if (picked.name !== APP_FOLDER) {
+    const existing = picked.list().find((d) => d instanceof Directory && d.name === APP_FOLDER);
+    dir = existing instanceof Directory ? existing : picked.createDirectory(APP_FOLDER);
+  }
+  await setSetting(db, FOLDER_KEY, dir.uri);
+  return dir;
 }
 
 /**
@@ -107,11 +121,15 @@ export async function exportBackup(
 }
 
 /** Abre el selector para elegir un archivo de copia y devuelve su texto, o null si se canceló. */
-export async function pickBackupText(): Promise<string | null> {
+export async function pickBackupText(db: SQLiteDatabase): Promise<string | null> {
+  const savedFolderUri = () => savedFolder(db);
   if (Platform.OS === 'android') {
-    // Selector del sistema: abre en Descargas y desde su menú se puede ir a Drive u otras ubicaciones.
+    // Selector del sistema: abre donde se guardan las copias y desde su menú (☰) se va a Drive u otras ubicaciones.
     // Se lee directo del archivo elegido (copiarlo a la caché lo deja sin permiso en Expo Go).
-    const picked = await File.pickFileAsync({ initialUri: DOWNLOADS_URI, mimeTypes: '*/*' });
+    const picked = await File.pickFileAsync({
+      initialUri: (await savedFolderUri()) ?? DOCUMENTS_URI,
+      mimeTypes: '*/*',
+    });
     if (picked.canceled) return null;
     return readOrExplain(picked.result);
   }
