@@ -198,6 +198,16 @@ const MIGRATIONS: Migration[] = [
       ALTER TABLE goal_new RENAME TO goal;
     `);
   },
+  // 9: lo que había antes de la última importación de una copia, para poder deshacerla
+  async (db) => {
+    await db.execAsync(`
+      CREATE TABLE backup_snapshot (
+        id INTEGER PRIMARY KEY CHECK (id = 1),
+        created_at TEXT NOT NULL,
+        data TEXT NOT NULL
+      );
+    `);
+  },
 ];
 
 async function insertCatalogSeed(db: SQLiteDatabase) {

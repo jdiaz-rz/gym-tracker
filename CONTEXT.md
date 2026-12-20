@@ -151,3 +151,9 @@ _Evitar_: PR (en la interfaz)
 **Meta**:
 Carga que se quiere levantar de verdad (al menos 1 repetición) en una variante, con o sin fecha límite (p. ej. 100 kg en press banca con barra en un año). El avance es la carga máxima. Con fecha límite se compara con una línea recta desde el día en que se creó para decir si va a tiempo; sin fecha solo se ve cuánto falta.
 _Evitar_: objetivo
+
+## Datos
+
+**Copia de seguridad**:
+Archivo con todos los datos de la persona (series, rutina con sus cambios, ejercicios y variantes, metas y ajustes) para guardarlo fuera del dispositivo. Importarla reemplaza todo lo que hay; lo anterior se guarda para poder deshacer la última importación.
+_Evitar_: respaldo, backup (en la interfaz)

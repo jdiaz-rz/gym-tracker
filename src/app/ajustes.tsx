@@ -5,12 +5,13 @@ import { Platform, ScrollView, View } from 'react-native';
 
 import { getSetting, setSetting } from '@/db/settings';
 import { contentWidth, space, useTheme } from '@/theme';
+import { BackupSection } from '@/ui/backup-section';
 import { Button, Card, Chip, SectionLabel, Txt } from '@/ui/primitives';
 import { testRestAlert } from '@/ui/rest-alerts';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { useRestTimer } from '@/ui/rest-timer';
 
-// Ajustes de la app: cómo arranca el descanso, prueba de los avisos y si los cambios de hoy preguntan por la rutina.
+// Ajustes de la app: descanso, sugerencia de peso, cambios de hoy, avisos y copia de seguridad.
 export default function SettingsScreen() {
   const c = useTheme();
   const rest = useRestTimer();
@@ -116,6 +117,9 @@ export default function SettingsScreen() {
           </>
         )}
       </Card>
+
+      <SectionLabel>Copia de seguridad</SectionLabel>
+      <BackupSection />
     </ScrollView>
   );
 }

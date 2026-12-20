@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { type Week, saveWeek } from '@/db/week';
 import { type Mark, missedDays, relativeDay, setMark } from '@/domain/week';
 import { contentWidth, space, useTheme } from '@/theme';
+import { BackupReminder } from '@/ui/backup-reminder';
 import { DayPlan, daySummary, useDayProgress } from '@/ui/day-plan';
 import { AccentBar, Button, Card, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
@@ -141,6 +142,7 @@ export default function TodayScreen() {
           )}
         </>
       )}
+      <BackupReminder />
     </ScrollView>
   );
 }

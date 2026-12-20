@@ -1,0 +1,117 @@
+// Copia de seguridad: exportar todo, importar reemplazando (con lo anterior guardado para deshacer) y el aviso.
+import type { SQLiteDatabase } from 'expo-sqlite';
+
+import { BACKUP_FORMAT, BACKUP_TABLES, BACKUP_VERSION, type Backup, type Row, shouldRemind } from '@/domain/backup';
+import { localDate } from '@/domain/logging';
+
+import { getSetting, setSetting } from './settings';
+
+export async function schemaVersion(db: SQLiteDatabase): Promise<number> {
+  const row = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
+  return row?.user_version ?? 0;
+}
+
+/** Todos los datos de la persona, tabla por tabla. */
+export async function exportData(db: SQLiteDatabase, nowIso: string): Promise<Backup> {
+  const tables: Backup['tables'] = {};
+  for (const t of BACKUP_TABLES) tables[t] = await db.getAllAsync<Row>(`SELECT * FROM ${t}`);
+  return {
+    format: BACKUP_FORMAT,
+    version: BACKUP_VERSION,
+    schemaVersion: await schemaVersion(db),
+    exportedAt: nowIso,
+    tables,
+  };
+}
+
+/** Anota que se hizo una copia (para "Última copia" y el aviso). */
+export async function markExported(db: SQLiteDatabase, nowIso: string): Promise<void> {
+  await setSetting(db, 'backup_last', nowIso);
+  await db.runAsync(`DELETE FROM setting WHERE key = 'backup_snooze'`);
+}
+
+/**
+ * Borra todo y escribe lo de la copia. Solo se copian las columnas que existen en esta versión: una copia
+ * vieja sin columnas nuevas toma los valores por defecto. Debe ir dentro de una transacción.
+ */
+async function replaceAll(db: SQLiteDatabase, backup: Backup): Promise<void> {
+  for (const t of [...BACKUP_TABLES].reverse()) await db.runAsync(`DELETE FROM ${t}`);
+  for (const t of BACKUP_TABLES) {
+    const rows = backup.tables[t] ?? [];
+    if (rows.length === 0) continue;
+    const columns = new Set((await db.getAllAsync<{ name: string }>(`PRAGMA table_info(${t})`)).map((c) => c.name));
+    for (const row of rows) {
+      const keys = Object.keys(row).filter((k) => columns.has(k));
+      if (keys.length === 0) continue;
+      await db.runAsync(
+        `INSERT INTO ${t} (${keys.join(', ')}) VALUES (${keys.map(() => '?').join(', ')})`,
+        ...keys.map((k) => row[k]),
+      );
+    }
+  }
+}
+
+/**
+ * Reemplaza los datos por los de la copia. Antes guarda lo que había para poder deshacerlo. Si algo falla,
+ * no cambia nada. La copia cuenta como hecha en su fecha (los datos importados ya están respaldados).
+ */
+export async function importData(db: SQLiteDatabase, backup: Backup, nowIso: string): Promise<void> {
+  const before = await exportData(db, nowIso);
+  await db.withTransactionAsync(async () => {
+    await replaceAll(db, backup);
+    await db.runAsync(
+      `INSERT OR REPLACE INTO backup_snapshot (id, created_at, data) VALUES (1, ?, ?)`,
+      nowIso,
+      JSON.stringify(before),
+    );
+    await setSetting(db, 'backup_last', backup.exportedAt);
+  });
+}
+
+/** Cuándo se importó la última copia que se puede deshacer, o null. */
+export async function getSnapshotDate(db: SQLiteDatabase): Promise<string | null> {
+  const row = await db.getFirstAsync<{ created_at: string }>(`SELECT created_at FROM backup_snapshot WHERE id = 1`);
+  return row?.created_at ?? null;
+}
+
+/** Vuelve a como estaba antes de la última importación. */
+export async function undoImport(db: SQLiteDatabase): Promise<boolean> {
+  const row = await db.getFirstAsync<{ data: string }>(`SELECT data FROM backup_snapshot WHERE id = 1`);
+  if (!row) return false;
+  const before = JSON.parse(row.data) as Backup;
+  await db.withTransactionAsync(async () => {
+    await replaceAll(db, before);
+    await db.runAsync(`DELETE FROM backup_snapshot`);
+  });
+  return true;
+}
+
+export type BackupStatus = { lastBackup: string | null; remind: boolean };
+
+/** Última copia (ISO) y si toca recordarla en Hoy. */
+export async function getBackupStatus(db: SQLiteDatabase, today: string): Promise<BackupStatus> {
+  const lastBackup = await getSetting(db, 'backup_last');
+  const snoozedUntil = await getSetting(db, 'backup_snooze');
+  const first = await db.getFirstAsync<{ date: string | null }>(
+    `SELECT MIN(se.date) AS date FROM exercise_set st JOIN session se ON se.id = st.session_id`,
+  );
+  const newer = await db.getFirstAsync<{ n: number }>(
+    `SELECT COUNT(*) AS n FROM exercise_set WHERE created_at > ?`,
+    lastBackup ?? '',
+  );
+  return {
+    lastBackup,
+    remind: shouldRemind({
+      today,
+      lastBackup: lastBackup ? localDate(new Date(lastBackup)) : null,
+      firstSet: first?.date ?? null,
+      newSets: (newer?.n ?? 0) > 0,
+      snoozedUntil,
+    }),
+  };
+}
+
+/** "Ahora no": calla el aviso unos días. */
+export async function snoozeReminder(db: SQLiteDatabase, until: string): Promise<void> {
+  await setSetting(db, 'backup_snooze', until);
+}
