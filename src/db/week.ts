@@ -2,7 +2,7 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import type { Routine, RoutineDay, ScheduledExercise } from '@/domain/routine';
-import { type TodayItem, baseItems, buildList } from '@/domain/today';
+import { type TodayItem, baseItems, buildList, differsFromRoutine } from '@/domain/today';
 import { type Mark, type PlannedDay, addDays, basePlan, dayOn, weekStartOf, withStored } from '@/domain/week';
 
 import { loadItems, writeItems } from './today';
@@ -112,4 +112,15 @@ export async function borrowExercises(
     await writeItems(db, week.today, week.todayDay!.id, items);
     await writePlan(db, week.weekStart, plan);
   });
+}
+
+/** ¿Hoy cambió algo respecto a la rutina (series, repeticiones, orden, ejercicios sumados o agregados)? */
+export function todayChanged(week: Week, day: RoutineDay): boolean {
+  return (
+    week.extras.length > 0 ||
+    differsFromRoutine(
+      week.todayItems,
+      day.exercises.map((e) => e.id),
+    )
+  );
 }

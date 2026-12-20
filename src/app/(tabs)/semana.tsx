@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import type { Week } from '@/db/week';
+import { type Week, todayChanged } from '@/db/week';
 import { WEEKDAY_LABEL, type Routine } from '@/domain/routine';
 import { type DayStatus, type PlannedDay, STATUS_LABEL, statusOf, weekDates, weekdayOfDate } from '@/domain/week';
 import { contentWidth, space, touch, useTheme } from '@/theme';
@@ -121,6 +121,10 @@ function DayRow({ p, routine, week }: { p: PlannedDay; routine: Routine; week: W
   const c = useTheme();
   const day = routine.days.find((d) => d.id === p.dayId);
   if (!day) return null;
+  // El día de hoy se muestra con los cambios de hoy (series, repeticiones, ejercicios), no como la rutina.
+  const isTodays = p.date === week.today && week.todayDay?.id === day.id;
+  const shown = isTodays && week.todayDay ? week.todayDay : day;
+  const changedToday = isTodays && todayChanged(week, day);
   const status = statusOf(p, week.done, week.today);
   // Si la fecha de esta semana no es la que le da la rutina, se avisa de dónde venía.
   const moved = p.date !== null && day.weekday !== null && weekdayOfDate(p.date) !== day.weekday;
@@ -148,7 +152,8 @@ function DayRow({ p, routine, week }: { p: PlannedDay; routine: Routine; week: W
           {day.name}
         </Txt>
         <Txt variant="small" muted>
-          {daySummary(day)}
+          {daySummary(shown)}
+          {changedToday ? ' · con cambios de hoy' : ''}
           {moved && day.weekday ? ` · era el ${WEEKDAY_LABEL[day.weekday].toLowerCase()}` : ''}
         </Txt>
         {status === 'pendiente' ? null : <StatusTag status={status} />}

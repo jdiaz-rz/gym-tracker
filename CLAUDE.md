@@ -67,6 +67,7 @@
 - **Problemas conocidos:** no se pueden renombrar ni archivar ejercicios o variantes; el tema claro no se puede elegir; en web no hay avisos con la app cerrada; sin permiso de alarmas exactas Android puede retrasar un poco el aviso.
 
 ## Actualizaciones
+- 2026-12-20: Semana y el detalle del día muestran el día de hoy con sus cambios (series, repeticiones, ejercicios), no la rutina.
 - 2026-12-20: foto: botón Eliminar foto; ajustes de la máquina con flechas (4 listos y propios) que pueden quedar vacíos.
 - 2026-12-20: función 9: foto de la máquina con zoom y nota de ajustes por variante, también en la copia.
 - 2026-12-20: copia: un solo botón Exportar con "Guardar en el celular" (en Documentos/Gym; Android no deja usar Descargas) o "Compartir"; importar abre el selector del celular con Drive en su menú.
@@ -76,4 +77,3 @@
 - 2026-12-20: función 6: la hoja sugiere subir, mantener o bajar el peso, cuántas repeticiones esperar y la fuerza estimada; ideas nuevas anotadas.
 - 2026-12-20: función 5b: Editar hoy (orden, cambiar, agregar, quitar, series y repeticiones) con "También en mi rutina" y opción en Ajustes.
 - 2026-12-19: función 5a: mover días de la semana (intercambiar, correr, saltar, sumar ejercicios) y aviso en Hoy de días sin hacer; Semana muestra el estado de cada día.
-- 2026-12-19: el descanso se puede escribir (1:30, 1.30, 2 o 90); las repeticiones arrancan en 10 la primera vez; el + de Ejercicios va junto al ⚙.
