@@ -9,10 +9,8 @@ export type Palette = {
   text: string;
   textMuted: string;
   textFaint: string;
-  /** Relleno de botones principales (texto blanco encima). */
+  /** El único rojo de la app: botones principales, rayas, bordes y estrella. */
   accent: string;
-  /** Acento para texto, bordes y detalles sobre el fondo. */
-  accentText: string;
   onAccent: string;
   warning: string;
 };
@@ -26,8 +24,7 @@ export const palettes: Record<'dark' | 'light', Palette> = {
     text: '#F2F2F2',
     textMuted: '#A3A3A3',
     textFaint: '#6B6B6B',
-    accent: '#8E1B1B',
-    accentText: '#D14B4B',
+    accent: '#761414',
     onAccent: '#FFFFFF',
     warning: '#D9A441',
   },
@@ -39,8 +36,7 @@ export const palettes: Record<'dark' | 'light', Palette> = {
     text: '#0A0A0A',
     textMuted: '#525252',
     textFaint: '#8A8A8A',
-    accent: '#8E1B1B',
-    accentText: '#8E1B1B',
+    accent: '#761414',
     onAccent: '#FFFFFF',
     warning: '#9A6B00',
   },

@@ -19,12 +19,11 @@ type TxtVariant = keyof typeof font;
 export function Txt({
   variant = 'body',
   muted,
-  accent,
   style,
   ...rest
-}: TextProps & { variant?: TxtVariant; muted?: boolean; accent?: boolean }) {
+}: TextProps & { variant?: TxtVariant; muted?: boolean }) {
   const c = useTheme();
-  const color = accent ? c.accentText : muted ? c.textMuted : c.text;
+  const color = muted ? c.textMuted : c.text;
   return <Text style={[font[variant], { color }, style]} {...rest} />;
 }
 
@@ -123,7 +122,7 @@ export function SectionLabel({ children }: { children: ReactNode }) {
 /** Raya roja corta: el pequeño detalle de acento junto a los títulos. */
 export function AccentBar() {
   const c = useTheme();
-  return <View style={{ width: 28, height: 3, borderRadius: 2, backgroundColor: c.accentText }} />;
+  return <View style={{ width: 28, height: 3, borderRadius: 2, backgroundColor: c.accent }} />;
 }
 
 const styles = StyleSheet.create({

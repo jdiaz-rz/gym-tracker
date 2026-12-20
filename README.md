@@ -1,56 +1,63 @@
-# Welcome to your Expo app 👋
+# Gym · registro de entrenamiento
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+> Nombre provisional. App móvil y web para anotar pesos y repeticiones, seguir una rutina semanal y recibir sugerencias de sobrecarga progresiva.
 
-## Get started
+**Estado:** en desarrollo activo, una función a la vez. Uso personal hoy, diseñada para publicarse después.
 
-1. Install dependencies
+## Qué hace hoy
 
-   ```bash
-   npm install
-   ```
+- **Catálogo de 50 ejercicios** organizados por zona (pecho, espalda, hombros, brazos, piernas, core), con un buscador que ignora tildes y entiende nombres alternativos ("jalon", "hack", "remo v").
+- **Variantes por ejercicio**, según la máquina o el equipo (por ejemplo, 3 máquinas de curl predicador más la polea). El historial irá separado por variante.
+- **Kilos o libras por máquina**: anotas lo que dice la máquina y la app convierte. Internamente todo se guarda en kg.
+- **Ejercicios y variantes propios**, con su músculo principal.
+- Funciona **sin internet** y guarda los datos en el propio aparato.
 
-2. Start the app
+## Hoja de ruta
 
-   ```bash
-   npx expo start
-   ```
+| Versión | Contenido |
+|---|---|
+| **V1** (en curso) | ✅ Catálogo con variantes · Rutina semanal y pantalla "Hoy" · Anotar series y "la última vez" · Temporizador de descanso · Cambios sobre la marcha y mover/saltar días · Sugerencia de sobrecarga progresiva · Historial, gráficas y récords por zona · Meta de fuerza · Copia de seguridad |
+| **V2** | Registro de molestias e indicaciones profesionales · Perfil · Semana de descarga · Máquinas en 3D · Rutina en modo ciclo |
+| **V3** | Cuenta y sincronización en la nube · Health Connect · Plan premium con 3D personalizado |
+| **V4** | Cuerpo 3D geométrico con rangos de fuerza por músculo |
 
-In the output, you'll find options to open the app in a
+## Tecnología
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+- **[Expo](https://expo.dev) SDK 58** (React Native 0.88 + React 19): una sola base de código para Android, iOS y web.
+- **Expo Router**: navegación basada en archivos.
+- **expo-sqlite**: base de datos local con migraciones versionadas, también en web (WebAssembly).
+- **TypeScript** estricto, **Jest** para pruebas y **ESLint**.
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+## Cómo está organizada
 
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```
+src/
+├── domain/   Reglas puras, sin pantallas ni base de datos (unidades, músculos y zonas, búsqueda). Con pruebas.
+├── db/       Base de datos local: migraciones, catálogo inicial y acceso a datos.
+├── ui/       Componentes visuales reutilizables.
+├── theme/    Colores y medidas (escala de negros con acento rojo oscuro).
+└── app/      Pantallas (Expo Router).
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Algunas decisiones de diseño:
 
-### Other setup steps
+- **La lógica del dominio está separada de React y de SQLite.** Así se prueba con pruebas unitarias rápidas y se podrá reutilizar al sincronizar con un servidor.
+- **Los ejercicios de fábrica tienen ids de texto fijos y los propios usan UUID.** Así el historial sobrevive a las actualizaciones del catálogo y se puede sincronizar en la nube más adelante.
+- **Las migraciones son de solo agregar** (`PRAGMA user_version`): nunca se edita una migración ya publicada.
+- El vocabulario del dominio (ejercicio, variante, sesión, serie…) está definido en [`CONTEXT.md`](CONTEXT.md).
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+## Ejecutar
 
-## Learn more
+```bash
+npm install
+npx expo start          # celular con Expo Go (escanear el QR)
+npx expo start --web    # navegador
+```
 
-To learn more about developing your project with Expo, look at the following resources:
+## Probar
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+```bash
+npm test                # pruebas unitarias
+npx tsc --noEmit        # tipos
+npx expo lint           # estilo
+```

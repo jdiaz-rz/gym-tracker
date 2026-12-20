@@ -11,7 +11,7 @@ export default function RootLayout() {
     ...DarkTheme,
     colors: {
       ...DarkTheme.colors,
-      primary: c.accentText,
+      primary: c.accent,
       background: c.background,
       card: c.background,
       text: c.text,

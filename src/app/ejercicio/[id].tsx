@@ -47,7 +47,7 @@ export default function ExerciseScreen() {
       keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title: exercise.name }} />
 
-      <Txt variant="label" accent>
+      <Txt variant="label" muted>
         {ZONE_LABEL[zoneOf(exercise.primaryMuscle)]} · {exercise.kind}
       </Txt>
       <Txt variant="title" style={{ marginTop: space.xs }}>
@@ -121,7 +121,7 @@ function VariantCard({
   };
 
   return (
-    <Card style={{ padding: space.lg, gap: space.md, borderColor: v.isDefault ? c.accentText : c.border }}>
+    <Card style={{ padding: space.lg, gap: space.md, borderColor: v.isDefault ? c.accent : c.border }}>
       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
         <View style={{ flex: 1 }}>
           <Txt style={{ fontWeight: '700' }}>{v.name}</Txt>
@@ -137,7 +137,7 @@ function VariantCard({
           onPress={onMakeDefault}
           disabled={v.isDefault}
           style={{ width: touch, height: touch, alignItems: 'center', justifyContent: 'center' }}>
-          <Ionicons name={v.isDefault ? 'star' : 'star-outline'} size={22} color={v.isDefault ? c.accentText : c.textFaint} />
+          <Ionicons name={v.isDefault ? 'star' : 'star-outline'} size={22} color={v.isDefault ? c.accent : c.textFaint} />
         </Pressable>
       </View>
 
