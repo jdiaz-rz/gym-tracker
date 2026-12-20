@@ -34,6 +34,8 @@ export type ScheduledExercise = {
   effort: Effort;
   restMinSec: number;
   restMaxSec: number;
+  /** Descanso elegido por la persona para este ejercicio (segundos); null = el mínimo del rango. */
+  restSec: number | null;
   /** Ejercicios consecutivos con el mismo número forman una biserie. */
   supersetGroup: number | null;
   note: string;

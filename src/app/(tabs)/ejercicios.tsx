@@ -10,6 +10,7 @@ import { type Zone, ZONE_LABEL, ZONES, muscleLabel, zoneOf } from '@/domain/anat
 import { groupByZone, matchesSearch } from '@/domain/catalog';
 import { contentWidth, radius, space, touch, useTheme } from '@/theme';
 import { AccentBar, Chip, Field, Txt } from '@/ui/primitives';
+import { REST_BAR_SPACE } from '@/ui/rest-bar';
 
 export default function CatalogScreen() {
   const db = useSQLiteContext();
@@ -75,7 +76,10 @@ export default function CatalogScreen() {
         sections={sections}
         keyExtractor={(e) => e.id}
         stickySectionHeadersEnabled={false}
-        contentContainerStyle={[contentWidth, { paddingHorizontal: space.lg, paddingBottom: space.xxl }]}
+        contentContainerStyle={[
+          contentWidth,
+          { paddingHorizontal: space.lg, paddingBottom: space.xxl + REST_BAR_SPACE },
+        ]}
         ListEmptyComponent={
           <Txt muted style={{ marginTop: space.xl, textAlign: 'center' }}>
             {exercises.length === 0 ? 'Cargando…' : 'No hay ejercicios con ese nombre.'}

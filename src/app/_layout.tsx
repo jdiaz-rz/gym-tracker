@@ -4,6 +4,8 @@ import { StatusBar } from 'expo-status-bar';
 
 import { migrate } from '@/db/migrations';
 import { useTheme } from '@/theme';
+import { RestBar } from '@/ui/rest-bar';
+import { RestTimerProvider } from '@/ui/rest-timer';
 
 export default function RootLayout() {
   const c = useTheme();
@@ -22,16 +24,20 @@ export default function RootLayout() {
 
   return (
     <SQLiteProvider databaseName="gym.db" onInit={migrate}>
-      <ThemeProvider value={navTheme}>
-        <StatusBar style="light" />
-        <Stack screenOptions={{ headerTintColor: c.text, headerShadowVisible: false }}>
-          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-          <Stack.Screen name="dia/[id]" options={{ title: '' }} />
-          <Stack.Screen name="ejercicio/[id]" options={{ title: '' }} />
-          <Stack.Screen name="sesion/[id]" options={{ title: '' }} />
-          <Stack.Screen name="ejercicio/nuevo" options={{ title: 'Nuevo ejercicio', presentation: 'modal' }} />
-        </Stack>
-      </ThemeProvider>
+      <RestTimerProvider>
+        <ThemeProvider value={navTheme}>
+          <StatusBar style="light" />
+          <Stack screenOptions={{ headerTintColor: c.text, headerShadowVisible: false }}>
+            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+            <Stack.Screen name="dia/[id]" options={{ title: '' }} />
+            <Stack.Screen name="ejercicio/[id]" options={{ title: '' }} />
+            <Stack.Screen name="sesion/[id]" options={{ title: '' }} />
+            <Stack.Screen name="ajustes" options={{ title: 'Ajustes' }} />
+            <Stack.Screen name="ejercicio/nuevo" options={{ title: 'Nuevo ejercicio', presentation: 'modal' }} />
+          </Stack>
+          <RestBar />
+        </ThemeProvider>
+      </RestTimerProvider>
     </SQLiteProvider>
   );
 }

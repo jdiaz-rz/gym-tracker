@@ -1,0 +1,68 @@
+import { useState } from 'react';
+import { Platform, ScrollView, View } from 'react-native';
+
+import { contentWidth, space, useTheme } from '@/theme';
+import { Button, Card, Chip, SectionLabel, Txt } from '@/ui/primitives';
+import { testRestAlert } from '@/ui/rest-alerts';
+import { REST_BAR_SPACE } from '@/ui/rest-bar';
+import { useRestTimer } from '@/ui/rest-timer';
+
+// Ajustes de la app. Por ahora: cómo arranca el descanso y prueba de los avisos.
+export default function SettingsScreen() {
+  const c = useTheme();
+  const rest = useRestTimer();
+  const [test, setTest] = useState<'idle' | 'sent' | 'denied'>('idle');
+
+  return (
+    <ScrollView
+      style={{ flex: 1, backgroundColor: c.background }}
+      contentContainerStyle={[contentWidth, { padding: space.lg, paddingBottom: space.xxl + REST_BAR_SPACE }]}>
+      <SectionLabel>Descanso</SectionLabel>
+      <Card style={{ padding: space.lg, gap: space.md }}>
+        <Txt style={{ fontWeight: '700' }}>¿Cuándo empieza?</Txt>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+          <Chip label="Solo, al guardar una serie" selected={rest.autostart} onPress={() => rest.setAutostart(true)} />
+          <Chip label="Con el botón Descansar" selected={!rest.autostart} onPress={() => rest.setAutostart(false)} />
+        </View>
+        <Txt variant="small" muted>
+          El tiempo de cada ejercicio se elige en su hoja con − y +, y se recuerda para la próxima vez.
+        </Txt>
+      </Card>
+
+      <SectionLabel>Avisos</SectionLabel>
+      <Card style={{ padding: space.lg, gap: space.md }}>
+        <Txt muted>
+          10 segundos antes del final el celular vibra corto, y al terminar vibra largo. Con la app cerrada o el celular
+          bloqueado llega una notificación.
+        </Txt>
+        {Platform.OS === 'web' ? (
+          <Txt variant="small" style={{ color: c.warning }}>
+            En el navegador no hay avisos con la app cerrada; en el celular sí.
+          </Txt>
+        ) : (
+          <>
+            <Button
+              kind="secondary"
+              title="Probar aviso (llega en 10 s)"
+              onPress={async () => setTest((await testRestAlert()) ? 'sent' : 'denied')}
+            />
+            {test === 'sent' ? (
+              <Txt variant="small" muted>
+                Bloquea el celular ahora y espera el aviso.
+              </Txt>
+            ) : test === 'denied' ? (
+              <Txt variant="small" style={{ color: c.warning }}>
+                Las notificaciones están desactivadas. Actívalas en los ajustes del celular para esta app.
+              </Txt>
+            ) : null}
+            <Txt variant="small" muted>
+              Para que la pantalla se encienda con el aviso, en tu celular busca en Ajustes &quot;Pantalla de
+              bloqueo&quot; o &quot;Notificaciones&quot; la opción &quot;Activar pantalla&quot; o &quot;Encender
+              pantalla con notificaciones&quot; (el nombre cambia según la marca).
+            </Txt>
+          </>
+        )}
+      </Card>
+    </ScrollView>
+  );
+}

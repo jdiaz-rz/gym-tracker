@@ -28,6 +28,9 @@
 - `src/ui/day-plan.tsx`: lista de ejercicios de un día con biseries y progreso; carga de la rutina activa.
 - `src/ui/set-row.tsx`: fila para anotar o corregir una serie, con flechas para carga y repeticiones.
 - `src/app/sesion/[id].tsx`: hoja para anotar las series de un ejercicio de hoy.
+- `src/ui/rest-timer.tsx`, `rest-bar.tsx`, `rest-control.tsx`: temporizador de descanso compartido, su barra flotante y el control de tiempo en la hoja.
+- `src/ui/rest-alerts.ts`: notificaciones locales y vibración del descanso (expo-notifications).
+- `src/app/ajustes.tsx` y `src/db/settings.ts`: ajustes (arranque del descanso, prueba de aviso).
 - `src/theme/index.ts`: paleta, espaciado, tipografía y ancho máximo de contenido.
 - `metro.config.js`: soporte de WebAssembly y cabeceras COOP/COEP para SQLite en web.
 - `scripts/generate-icons.js` (`npm run icons`): genera ícono, Android adaptable, splash y favicon desde un único SVG; fuente en `assets/brand/icon.svg`.
@@ -44,14 +47,16 @@
 - 2026-12-19, alternancia por sesión (no por semana ni por paridad de fecha): se propone la opción que no se hizo la vez anterior; sin historial, la primera.
 - 2026-12-19, carga anotada como la ve la persona: total con barra; una mancuerna (con el total aparte) si la variante es par de mancuernas; lastre en peso corporal.
 - 2026-12-19, una sesión por fecha local, creada con la primera serie; cada serie se guarda al tocar ✓, sin botón de terminar.
+- 2026-12-19, temporizador guarda la hora de fin, no un contador: no se desfasa en segundo plano. Avisos con notificaciones locales programadas (funcionan en Expo Go); con la app abierta solo vibra para no duplicar.
 - 2026-12-19, ícono provisional "Ascenso" (galones de rango); se rehará con las letras del nombre definitivo cambiando `generate-icons.js`.
 
 ## Estado
-- **Funciona:** catálogo con variantes; rutina Arnold Split; Hoy con el día que toca y su progreso; hoja para anotar carga, repeticiones y en reserva por variante, con la vez anterior y la carga propuesta; corregir y borrar series; total de mancuernas; máximo y última vez en la ficha con conversión kg/lb. Verificado en web y con pruebas sobre SQLite real; el catálogo también en Android.
-- **Sigue:** función 4: temporizador de descanso al guardar una serie.
-- **Problemas conocidos:** no se pueden renombrar ni archivar ejercicios o variantes; el tema claro no se puede elegir; solo se anota desde Hoy (días movidos o ejercicios extra llegan en la función 5).
+- **Funciona:** catálogo con variantes; rutina Arnold Split; Hoy con el día que toca y su progreso; hoja para anotar carga, repeticiones y en reserva por variante, con la vez anterior y la carga propuesta; corregir y borrar series; total de mancuernas; máximo y última vez en la ficha con conversión kg/lb. Temporizador de descanso con tiempo elegido por ejercicio, barra en todas las pantallas, avisos a 10 s y al final, modo manual en Ajustes. Verificado en web y con pruebas sobre SQLite real; el catálogo también en Android.
+- **Sigue:** probar los avisos con el celular bloqueado; luego función 5: cambios sobre la marcha y mover/saltar días.
+- **Problemas conocidos:** no se pueden renombrar ni archivar ejercicios o variantes; el tema claro no se puede elegir; solo se anota desde Hoy (días movidos o ejercicios extra llegan en la función 5); en web no hay avisos con la app cerrada; sin permiso de alarmas exactas Android puede retrasar un poco el aviso.
 
 ## Actualizaciones
+- 2026-12-19: función 4: temporizador de descanso con barra, −30/+30 s, avisos con vibración aunque el celular esté bloqueado, y Ajustes.
 - 2026-12-19: la ficha de cada máquina muestra el máximo y la última vez, también convertidos a kg o lb.
 - 2026-12-19: flechas ▲▼ para subir o bajar la carga (el aumento mínimo de la máquina) y las repeticiones (de a una).
 - 2026-12-19: función 3: anotar series desde Hoy, con la vez anterior y el total de mancuernas; "Sube de a" ahora es "Aumento mínimo".

@@ -5,6 +5,7 @@ import { WEEKDAY_LABEL } from '@/domain/routine';
 import { contentWidth, space, useTheme } from '@/theme';
 import { DayPlan, daySummary, useActiveRoutine } from '@/ui/day-plan';
 import { Txt } from '@/ui/primitives';
+import { REST_BAR_SPACE } from '@/ui/rest-bar';
 
 // Detalle de un día de rutina (desde la pestaña Semana o desde el aviso de descanso).
 export default function RoutineDayScreen() {
@@ -16,7 +17,7 @@ export default function RoutineDayScreen() {
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: c.background }}
-      contentContainerStyle={[contentWidth, { padding: space.lg, paddingBottom: space.xxl }]}>
+      contentContainerStyle={[contentWidth, { padding: space.lg, paddingBottom: space.xxl + REST_BAR_SPACE }]}>
       <Stack.Screen options={{ title: day?.name ?? '' }} />
       {day ? (
         <>

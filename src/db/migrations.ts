@@ -122,6 +122,12 @@ const MIGRATIONS: Migration[] = [
       CREATE INDEX set_by_exercise ON exercise_set(exercise_id);
     `);
   },
+
+  // 4: descanso elegido por ejercicio programado y arranque automático del temporizador
+  async (db) => {
+    await db.execAsync(`ALTER TABLE scheduled_exercise ADD COLUMN rest_sec INTEGER CHECK (rest_sec > 0);`);
+    await db.runAsync(`INSERT OR IGNORE INTO setting (key, value) VALUES ('rest_autostart', '1')`);
+  },
 ];
 
 async function insertCatalogSeed(db: SQLiteDatabase) {

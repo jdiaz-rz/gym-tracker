@@ -25,12 +25,18 @@ type ScheduledRow = {
   rir_max: number | null;
   rest_min_sec: number;
   rest_max_sec: number;
+  rest_sec: number | null;
   superset_group: number | null;
   note: string;
 };
 type OptionRow = { scheduled_exercise_id: string; exercise_id: string; name: string };
 
 /** La rutina activa completa, o null si no hay ninguna. */
+/** Guarda el descanso elegido para un ejercicio programado. */
+export async function setScheduledRest(db: SQLiteDatabase, scheduledExerciseId: string, sec: number): Promise<void> {
+  await db.runAsync(`UPDATE scheduled_exercise SET rest_sec = ? WHERE id = ?`, sec, scheduledExerciseId);
+}
+
 export async function getActiveRoutine(db: SQLiteDatabase): Promise<Routine | null> {
   const r = await db.getFirstAsync<RoutineRow>(
     `SELECT r.id, r.name, r.mode FROM routine r
@@ -72,6 +78,7 @@ export async function getActiveRoutine(db: SQLiteDatabase): Promise<Routine | nu
       effort,
       restMinSec: s.rest_min_sec,
       restMaxSec: s.rest_max_sec,
+      restSec: s.rest_sec,
       supersetGroup: s.superset_group,
       note: s.note,
     };

@@ -7,6 +7,7 @@ import { WEEKDAY_LABEL, WEEKDAYS, weekdayOf } from '@/domain/routine';
 import { contentWidth, space, touch, useTheme } from '@/theme';
 import { daySummary, useActiveRoutine } from '@/ui/day-plan';
 import { AccentBar, Card, Txt } from '@/ui/primitives';
+import { REST_BAR_SPACE } from '@/ui/rest-bar';
 
 // Pantalla "Semana": qué día de rutina cae en cada día de la semana.
 export default function WeekScreen() {
@@ -23,7 +24,7 @@ export default function WeekScreen() {
         {
           paddingTop: insets.top + space.lg,
           paddingHorizontal: space.lg,
-          paddingBottom: space.xxl,
+          paddingBottom: space.xxl + REST_BAR_SPACE,
         },
       ]}>
       <Txt variant="title">Semana</Txt>

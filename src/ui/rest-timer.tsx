@@ -1,0 +1,133 @@
+// Estado del temporizador de descanso, compartido por toda la app (la barra se ve en cualquier pantalla).
+import { useSQLiteContext } from 'expo-sqlite';
+import { type ReactNode, createContext, useContext, useEffect, useRef, useState } from 'react';
+import { AppState } from 'react-native';
+
+import { setScheduledRest } from '@/db/routine';
+import { getSetting, setSetting } from '@/db/settings';
+import {
+  type RestTimer,
+  WARN_BEFORE_SEC,
+  adjustTimer,
+  clampRest,
+  remainingSec,
+  restFor,
+  startTimer,
+} from '@/domain/rest';
+import type { ScheduledExercise } from '@/domain/routine';
+
+import { cancelRestAlerts, scheduleRestAlerts, vibrateEnd, vibrateWarn } from './rest-alerts';
+
+type RestTimerContext = {
+  timer: RestTimer | null;
+  /** Segundos que faltan (0 = terminado). */
+  remaining: number;
+  /** El descanso arranca solo al guardar una serie (si no, con el botón "Descansar"). */
+  autostart: boolean;
+  setAutostart: (on: boolean) => void;
+  start: (ex: ScheduledExercise, exerciseName: string) => void;
+  /** Suma o resta segundos al descanso en curso y lo recuerda para ese ejercicio. */
+  adjust: (deltaSec: number) => void;
+  stop: () => void;
+  /** Descanso de un ejercicio programado, con lo elegido en esta sesión de la app. */
+  restOf: (ex: ScheduledExercise) => number;
+  setRest: (scheduledExerciseId: string, sec: number) => void;
+};
+
+const Ctx = createContext<RestTimerContext | null>(null);
+
+export function useRestTimer(): RestTimerContext {
+  const ctx = useContext(Ctx);
+  if (!ctx) throw new Error('useRestTimer fuera de RestTimerProvider');
+  return ctx;
+}
+
+export function RestTimerProvider({ children }: { children: ReactNode }) {
+  const db = useSQLiteContext();
+  const [timer, setTimer] = useState<RestTimer | null>(null);
+  const [now, setNow] = useState(() => Date.now());
+  const [autostart, setAutostartState] = useState(true);
+  const [overrides, setOverrides] = useState<Record<string, number>>({});
+  const alertIds = useRef<string[]>([]);
+  const phase = useRef<'running' | 'warned' | 'ended'>('running');
+
+  useEffect(() => {
+    getSetting(db, 'rest_autostart').then((v) => setAutostartState(v !== '0'));
+  }, [db]);
+
+  // Reloj: avanza mientras haya un descanso y vibra al pasar por "quedan 10 s" y por el final.
+  // Solo vibra si la app está abierta y el momento acaba de ocurrir; con la app en segundo plano avisan las notificaciones.
+  useEffect(() => {
+    if (!timer) return;
+    const id = setInterval(() => {
+      const t = Date.now();
+      setNow(t);
+      const left = (timer.endsAt - t) / 1000;
+      const active = AppState.currentState === 'active';
+      if (phase.current === 'running' && left <= WARN_BEFORE_SEC && left > WARN_BEFORE_SEC - 2) {
+        phase.current = 'warned';
+        if (active) vibrateWarn();
+      }
+      if (phase.current !== 'ended' && left <= 0) {
+        phase.current = 'ended';
+        if (active && left > -2) vibrateEnd();
+      }
+    }, 250);
+    return () => clearInterval(id);
+  }, [timer]);
+
+  // Cada cambio cancela los avisos anteriores. Si un descanso cambia mientras se programan sus avisos,
+  // los que lleguen tarde se cancelan al momento (la generación ya no coincide).
+  const generation = useRef(0);
+  const replaceAlerts = (next: RestTimer | null) => {
+    const gen = ++generation.current;
+    const old = alertIds.current;
+    alertIds.current = [];
+    cancelRestAlerts(old);
+    if (!next) return;
+    scheduleRestAlerts(next, Date.now()).then((ids) => {
+      if (gen === generation.current) alertIds.current = ids;
+      else cancelRestAlerts(ids);
+    });
+  };
+
+  const restOf = (ex: ScheduledExercise) => overrides[ex.id] ?? restFor(ex);
+
+  const setRest = (scheduledExerciseId: string, sec: number) => {
+    const value = clampRest(sec);
+    setOverrides((o) => ({ ...o, [scheduledExerciseId]: value }));
+    setScheduledRest(db, scheduledExerciseId, value);
+  };
+
+  const begin = (next: RestTimer) => {
+    phase.current = remainingSec(next, Date.now()) <= WARN_BEFORE_SEC ? 'warned' : 'running';
+    setNow(Date.now());
+    setTimer(next);
+    replaceAlerts(next);
+  };
+
+  const value: RestTimerContext = {
+    timer,
+    remaining: timer ? remainingSec(timer, now) : 0,
+    autostart,
+    setAutostart: (on) => {
+      setAutostartState(on);
+      setSetting(db, 'rest_autostart', on ? '1' : '0');
+    },
+    start: (ex, exerciseName) => begin(startTimer(restOf(ex), ex.id, exerciseName, Date.now())),
+    adjust: (deltaSec) => {
+      if (!timer) return;
+      const next = adjustTimer(timer, deltaSec);
+      setRest(next.scheduledExerciseId, next.durationSec);
+      begin(next);
+    },
+    stop: () => {
+      setTimer(null);
+      replaceAlerts(null);
+    },
+    restOf,
+    setRest,
+  };
+
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+}

@@ -26,6 +26,7 @@ const routine: Routine = {
     weekday: d.weekday,
     exercises: d.exercises.map((e, i) => ({
       ...e,
+      restSec: null,
       id: `${d.id}.${i + 1}`,
       options: e.options.map((id) => ({ exerciseId: id, exerciseName: names.get(id) ?? '?' })),
     })),

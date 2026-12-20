@@ -70,7 +70,10 @@ Qué tan cerca del fallo debe terminar cada serie: al fallo, o con un rango de r
 _Evitar_: intensidad
 
 **Descanso**:
-Pausa objetivo entre series de un ejercicio programado, en rango (p. ej. 2–3 min). En una biserie se descansa después del segundo ejercicio.
+Pausa entre series de un ejercicio programado. La rutina lo da en rango (p. ej. 2–3 min); la persona elige el tiempo exacto, que por defecto es el mínimo del rango. En una biserie se descansa después del segundo ejercicio.
+
+**Temporizador de descanso**:
+Cuenta regresiva del descanso. Arranca al guardar una serie (o con un botón, si así se ajusta), avisa 10 s antes del final y al terminar.
 
 **Biserie**:
 Dos ejercicios programados que se hacen seguidos, sin descanso entre ellos.

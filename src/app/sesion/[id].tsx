@@ -6,10 +6,14 @@ import { ScrollView, View } from 'react-native';
 import { type LogState, addSet, deleteSet, loadLogState, updateSet } from '@/db/session';
 import { EQUIPMENT } from '@/domain/catalog';
 import { loadText, localDate, proposedLoadKg, shortDate, summarizeSets } from '@/domain/logging';
-import { type Routine, formatEffort, formatRest, formatSetsReps } from '@/domain/routine';
+import { restsAfter } from '@/domain/rest';
+import { type Routine, formatEffort, formatSetsReps } from '@/domain/routine';
 import { contentWidth, space, useTheme } from '@/theme';
 import { useActiveRoutine } from '@/ui/day-plan';
 import { Button, Card, Chip, SectionLabel, Txt } from '@/ui/primitives';
+import { REST_BAR_SPACE } from '@/ui/rest-bar';
+import { RestControl } from '@/ui/rest-control';
+import { useRestTimer } from '@/ui/rest-timer';
 import { ARROWS, COL, GAP, SetRow, type SetValues } from '@/ui/set-row';
 
 // Hoja para anotar las series de un ejercicio programado de hoy. `id` es el del ejercicio programado.
@@ -18,6 +22,7 @@ export default function LogScreen() {
   const db = useSQLiteContext();
   const c = useTheme();
   const routine = useActiveRoutine();
+  const rest = useRestTimer();
   const date = localDate(new Date());
 
   const found = findScheduled(routine, id);
@@ -76,23 +81,31 @@ export default function LogScreen() {
     });
     setExtra((n) => Math.max(0, n - (today.length >= ex.sets ? 1 : 0)));
     reload();
+    if (rest.autostart && restsAfter(ex, day.exercises)) rest.start(ex, exercise.name);
   };
 
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: c.background }}
-      contentContainerStyle={[contentWidth, { padding: space.lg, paddingBottom: space.xxl }]}
+      contentContainerStyle={[contentWidth, { padding: space.lg, paddingBottom: space.xxl + REST_BAR_SPACE }]}
       keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title: exercise.name }} />
 
       <Txt variant="title">{exercise.name}</Txt>
       <Txt muted style={{ marginTop: space.xs }}>
         {formatSetsReps(ex)} · {formatEffort(ex.effort)}
-        {partner ? '' : ` · Descanso ${formatRest(ex.restMinSec, ex.restMaxSec)}`}
       </Txt>
       {ex.note ? (
         <Txt variant="small" style={{ color: c.textFaint, marginTop: space.xs }}>
           {ex.note}
+        </Txt>
+      ) : null}
+
+      {restsAfter(ex, day.exercises) ? (
+        <RestControl ex={ex} exerciseName={exercise.name} />
+      ) : partner ? (
+        <Txt variant="small" style={{ color: c.textFaint, marginTop: space.sm }}>
+          Biserie: sin descanso; el descanso empieza después de {partner.options[0].exerciseName}.
         </Txt>
       ) : null}
 

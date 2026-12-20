@@ -19,6 +19,7 @@ import { shortDate, summarizeSets } from '@/domain/logging';
 import { type WeightUnit, otherUnit } from '@/domain/units';
 import { contentWidth, space, touch, useTheme } from '@/theme';
 import { Button, Card, Chip, Field, SectionLabel, Txt } from '@/ui/primitives';
+import { REST_BAR_SPACE } from '@/ui/rest-bar';
 
 export default function ExerciseScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -58,7 +59,7 @@ export default function ExerciseScreen() {
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: c.background }}
-      contentContainerStyle={[contentWidth, { padding: space.lg, paddingBottom: space.xxl }]}
+      contentContainerStyle={[contentWidth, { padding: space.lg, paddingBottom: space.xxl + REST_BAR_SPACE }]}
       keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title: exercise.name }} />
 
