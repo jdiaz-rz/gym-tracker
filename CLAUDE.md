@@ -26,7 +26,7 @@
 - `src/app/`: pantallas y navegación (Expo Router); `(tabs)/` contiene las pestañas.
 - `src/ui/primitives.tsx`: componentes base (texto, botón, chip, tarjeta, campo).
 - `src/ui/day-plan.tsx`: lista de ejercicios de un día con biseries y progreso; carga de la rutina activa.
-- `src/ui/set-row.tsx`: fila para anotar o corregir una serie.
+- `src/ui/set-row.tsx`: fila para anotar o corregir una serie, con flechas para carga y repeticiones.
 - `src/app/sesion/[id].tsx`: hoja para anotar las series de un ejercicio de hoy.
 - `src/theme/index.ts`: paleta, espaciado, tipografía y ancho máximo de contenido.
 - `metro.config.js`: soporte de WebAssembly y cabeceras COOP/COEP para SQLite en web.
@@ -52,6 +52,7 @@
 - **Problemas conocidos:** no se pueden renombrar ni archivar ejercicios o variantes; el tema claro no se puede elegir; solo se anota desde Hoy (días movidos o ejercicios extra llegan en la función 5).
 
 ## Actualizaciones
+- 2026-12-19: flechas ▲▼ para subir o bajar la carga (el aumento mínimo de la máquina) y las repeticiones (de a una).
 - 2026-12-19: función 3: anotar series desde Hoy, con la vez anterior y el total de mancuernas; "Sube de a" ahora es "Aumento mínimo".
 - 2026-12-19: función 2: tu rutina semanal y la pantalla Hoy con el entrenamiento del día.
 - 2026-12-19: ícono propio "Ascenso" en la app, Android, la pantalla de carga y el navegador.

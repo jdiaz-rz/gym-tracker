@@ -1,4 +1,4 @@
-import { loadText, localDate, parseCount, parseLoad, proposedLoadKg, summarizeSets } from '../logging';
+import { loadText, localDate, parseCount, parseLoad, proposedLoadKg, stepText, summarizeSets } from '../logging';
 import { toKg } from '../units';
 
 describe('anotar series', () => {
@@ -50,5 +50,20 @@ describe('anotar series', () => {
 
   it('si hoy ya anotaste series, propone la carga de la última de hoy', () => {
     expect(proposedLoadKg([{ weightKg: 60 }, { weightKg: 60 }], [{ weightKg: 65 }], 1)).toBe(65);
+  });
+
+  it('las flechas suben o bajan el aumento mínimo de la carga', () => {
+    expect(stepText('60', null, 2.5, 0)).toBe('62,5');
+    expect(stepText('62,5', null, -2.5, 0)).toBe('60');
+    expect(stepText('1', null, -2.5, 0)).toBe('0');
+    expect(stepText('', null, 2.5, 0)).toBe('2,5');
+    expect(stepText('20,3', null, 0.1, 0)).toBe('20,4');
+  });
+
+  it('las flechas de repeticiones parten del número en gris si el campo está vacío', () => {
+    expect(stepText('', 6, 1, 1)).toBe('7');
+    expect(stepText('', 6, -1, 1)).toBe('5');
+    expect(stepText('8', 6, 1, 1)).toBe('9');
+    expect(stepText('1', null, -1, 1)).toBe('1');
   });
 });

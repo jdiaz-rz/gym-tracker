@@ -72,3 +72,13 @@ export function shortDate(date: string): string {
   const [y, m, d] = date.split('-').map(Number);
   return new Date(y, m - 1, d).toLocaleDateString('es-CO', { weekday: 'short', day: 'numeric', month: 'short' });
 }
+
+/**
+ * Flechas ▲▼: suma `delta` al número escrito; si el campo está vacío, parte del que se ve en gris
+ * (`fallback`) o de 0. Nunca baja de `min`. Devuelve el texto con coma decimal.
+ */
+export function stepText(text: string, fallback: number | null, delta: number, min: number): string {
+  const base = parseLoad(text) ?? fallback ?? 0;
+  const next = Math.max(min, Math.round((base + delta) * 100) / 100);
+  return String(next).replace('.', ',');
+}

@@ -6,11 +6,11 @@ import { ScrollView, View } from 'react-native';
 import { type LogState, addSet, deleteSet, loadLogState, updateSet } from '@/db/session';
 import { EQUIPMENT } from '@/domain/catalog';
 import { loadText, localDate, proposedLoadKg, shortDate, summarizeSets } from '@/domain/logging';
-import { type Routine, formatEffort, formatReps, formatRest, formatSetsReps } from '@/domain/routine';
+import { type Routine, formatEffort, formatRest, formatSetsReps } from '@/domain/routine';
 import { contentWidth, space, useTheme } from '@/theme';
 import { useActiveRoutine } from '@/ui/day-plan';
 import { Button, Card, Chip, SectionLabel, Txt } from '@/ui/primitives';
-import { COL, SetRow, type SetValues } from '@/ui/set-row';
+import { ARROWS, COL, GAP, SetRow, type SetValues } from '@/ui/set-row';
 
 // Hoja para anotar las series de un ejercicio programado de hoy. `id` es el del ejercicio programado.
 export default function LogScreen() {
@@ -143,12 +143,12 @@ export default function LogScreen() {
       </Card>
 
       <SectionLabel>Series de hoy</SectionLabel>
-      <View style={{ flexDirection: 'row', gap: space.sm, marginBottom: space.sm }}>
+      <View style={{ flexDirection: 'row', gap: GAP, marginBottom: space.sm }}>
         <View style={{ width: COL.number }} />
-        <Txt variant="small" muted style={{ width: COL.load, textAlign: 'center' }}>
+        <Txt variant="small" muted style={{ width: COL.load, paddingRight: ARROWS, textAlign: 'center' }}>
           Carga ({variant.unit})
         </Txt>
-        <Txt variant="small" muted style={{ width: COL.reps, textAlign: 'center' }}>
+        <Txt variant="small" muted style={{ width: COL.reps, paddingRight: ARROWS, textAlign: 'center' }}>
           Reps
         </Txt>
         {showRir ? (
@@ -167,6 +167,7 @@ export default function LogScreen() {
               key={`${s.id}:${s.weightKg}:${s.reps}:${s.rir}`}
               number={i + 1}
               unit={unit}
+              increment={(other ?? variant).increment}
               dumbbellPair={(other ?? variant).dumbbellPair}
               showRir={showRir}
               initial={{
@@ -198,11 +199,12 @@ export default function LogScreen() {
               key={`nueva:${variant.id}:${n}:${load}`}
               number={n + 1}
               unit={variant.unit}
+              increment={variant.increment}
               dumbbellPair={variant.dumbbellPair}
               showRir={showRir}
               initial={{ load, reps: '', rir: '' }}
               saved={false}
-              repsHint={hint !== undefined ? String(hint) : formatReps(ex.repsMin, ex.repsMax)}
+              repsHint={String(hint ?? ex.repsMin)}
               onSave={save}
             />
           );
