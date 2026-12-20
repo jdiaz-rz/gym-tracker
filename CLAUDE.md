@@ -33,6 +33,8 @@
 - `src/app/ajustes.tsx` y `src/db/settings.ts`: ajustes (arranque del descanso, prueba de aviso).
 - `src/ui/top-bar.tsx`: línea superior de las pestañas con el botón de Ajustes.
 - `src/domain/week.ts`, `src/db/week.ts`, `src/ui/use-week.ts`: semana en curso (días movidos, saltados, hechos en parte y ejercicios sumados).
+- `src/domain/progression.ts`, `src/ui/suggestion-card.tsx`: sugerencia de carga (doble progresión) y fuerza estimada (Epley).
+- `docs/ideas.md`: ideas y cambios pedidos que aún no se hacen.
 - `src/app/cambiar-dia.tsx`: intercambiar, correr la semana, saltar hoy y sumar ejercicios de otro día.
 - `src/domain/today.ts`, `src/db/today.ts`, `src/app/editar-hoy.tsx`, `src/ui/today-editor.tsx`: cambios de hoy (orden, cambiar, agregar, quitar, series) y pasarlos a la rutina.
 - `src/theme/index.ts`: paleta, espaciado, tipografía y ancho máximo de contenido.
@@ -40,6 +42,7 @@
 - `scripts/generate-icons.js` (`npm run icons`): genera ícono, Android adaptable, splash y favicon desde un único SVG; fuente en `assets/brand/icon.svg`.
 
 ## Decisiones
+- 2026-12-20, la sugerencia de carga mira solo el peso de trabajo (la carga más alta) de las dos sesiones anteriores con esa variante: sube si todas las series programadas llegaron al tope, baja si dos veces seguidas alguna quedó bajo el mínimo.
 - 2026-12-20, los cambios de hoy se guardan como la lista completa de ese día (day_item); un ejercicio agregado solo hoy no existe en la rutina y sus series van sin ejercicio programado hasta que se pase a la rutina. La pregunta "también en mi rutina" es un aviso que se va solo: si no se toca, queda solo hoy.
 - 2026-12-19, los cambios de días se guardan por semana (lunes a domingo) encima de la rutina, que no se toca; un día con series no se mueve. La sesión queda ligada al día que toca hoy, aunque la serie sea de un ejercicio sumado.
 - 2026-12-19, persistencia local-first en SQLite: ver ADR 0001.
@@ -57,11 +60,12 @@
 - 2026-12-19, ícono provisional "Ascenso" (galones de rango); se rehará con las letras del nombre definitivo cambiando `generate-icons.js`.
 
 ## Estado
-- **Funciona:** catálogo con variantes; rutina Arnold Split; Hoy con el día que toca y su progreso; hoja para anotar carga, repeticiones y en reserva por variante, con la vez anterior y la carga propuesta; corregir y borrar series; total de mancuernas; máximo y última vez en la ficha con conversión kg/lb. Temporizador de descanso con tiempo elegido por ejercicio, barra en todas las pantallas, avisos a 10 s y al final, modo manual en Ajustes. Mover días de la semana: intercambiar, correr, saltar, sumar ejercicios de otro día y aviso de días sin hacer. Editar hoy: orden, cambiar, agregar o quitar ejercicios y series/repeticiones, con opción de pasarlo a la rutina. Verificado en web y con pruebas sobre SQLite real; el catálogo también en Android.
-- **Sigue:** función 6: sugerencia de sobrecarga progresiva (doble progresión + Epley).
+- **Funciona:** catálogo con variantes; rutina Arnold Split; Hoy con el día que toca y su progreso; hoja para anotar carga, repeticiones y en reserva por variante, con la vez anterior y la carga propuesta; corregir y borrar series; total de mancuernas; máximo y última vez en la ficha con conversión kg/lb. Temporizador de descanso con tiempo elegido por ejercicio, barra en todas las pantallas, avisos a 10 s y al final, modo manual en Ajustes. Mover días de la semana: intercambiar, correr, saltar, sumar ejercicios de otro día y aviso de días sin hacer. Editar hoy: orden, cambiar, agregar o quitar ejercicios y series/repeticiones, con opción de pasarlo a la rutina. Sugerencia de carga con peso ya puesto (o solo consejo, en Ajustes) y fuerza estimada. Verificado en web y con pruebas sobre SQLite real; el catálogo también en Android.
+- **Sigue:** función 7: historial, gráficas y récords por zona, y barra de la meta (100 kg en banca). Ideas pendientes en docs/ideas.md.
 - **Problemas conocidos:** no se pueden renombrar ni archivar ejercicios o variantes; el tema claro no se puede elegir; en web no hay avisos con la app cerrada; sin permiso de alarmas exactas Android puede retrasar un poco el aviso.
 
 ## Actualizaciones
+- 2026-12-20: función 6: la hoja sugiere subir, mantener o bajar el peso, cuántas repeticiones esperar y la fuerza estimada; ideas nuevas anotadas.
 - 2026-12-20: función 5b: Editar hoy (orden, cambiar, agregar, quitar, series y repeticiones) con "También en mi rutina" y opción en Ajustes.
 - 2026-12-19: función 5a: mover días de la semana (intercambiar, correr, saltar, sumar ejercicios) y aviso en Hoy de días sin hacer; Semana muestra el estado de cada día.
 - 2026-12-19: el descanso se puede escribir (1:30, 1.30, 2 o 90); las repeticiones arrancan en 10 la primera vez; el + de Ejercicios va junto al ⚙.
@@ -71,4 +75,3 @@
 - 2026-12-19: flechas ▲▼ para subir o bajar la carga (el aumento mínimo de la máquina) y las repeticiones (de a una).
 - 2026-12-19: función 3: anotar series desde Hoy, con la vez anterior y el total de mancuernas; "Sube de a" ahora es "Aumento mínimo".
 - 2026-12-19: función 2: tu rutina semanal y la pantalla Hoy con el entrenamiento del día.
-- 2026-12-19: ícono propio "Ascenso" en la app, Android, la pantalla de carga y el navegador.

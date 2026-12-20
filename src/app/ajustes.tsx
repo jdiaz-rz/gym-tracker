@@ -17,11 +17,17 @@ export default function SettingsScreen() {
   const [test, setTest] = useState<'idle' | 'sent' | 'denied'>('idle');
   const db = useSQLiteContext();
   const [askToday, setAskToday] = useState<boolean | null>(null);
+  const [prefill, setPrefill] = useState<boolean | null>(null);
   useFocusEffect(
     useCallback(() => {
       getSetting(db, 'today_changes_ask').then((v) => setAskToday(v !== '0'));
+      getSetting(db, 'suggest_prefill').then((v) => setPrefill(v !== '0'));
     }, [db]),
   );
+  const choosePrefill = (value: boolean) => {
+    setPrefill(value);
+    setSetting(db, 'suggest_prefill', value ? '1' : '0');
+  };
   const chooseAsk = (value: boolean) => {
     setAskToday(value);
     setSetting(db, 'today_changes_ask', value ? '1' : '0');
@@ -45,6 +51,20 @@ export default function SettingsScreen() {
         </Txt>
         <Txt variant="small" muted>
           El tiempo de cada ejercicio se elige en su hoja con − y +, y se recuerda para la próxima vez.
+        </Txt>
+      </Card>
+
+      <SectionLabel>Sugerencia de peso</SectionLabel>
+      <Card style={{ padding: space.lg, gap: space.md }}>
+        <Txt style={{ fontWeight: '700' }}>Cuando toca subir o bajar</Txt>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+          <Chip label="Poner el peso sugerido" selected={prefill === true} onPress={() => choosePrefill(true)} />
+          <Chip label="Solo mostrar el consejo" selected={prefill === false} onPress={() => choosePrefill(false)} />
+        </View>
+        <Txt variant="small" muted>
+          {prefill === false
+            ? 'Las series traen el peso de la vez anterior; el consejo tiene un botón "Usar" para poner el sugerido.'
+            : 'Las series ya traen el peso sugerido; si no lo quieres, lo cambias con las flechas.'}
         </Txt>
       </Card>
 

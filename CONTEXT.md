@@ -128,6 +128,15 @@ _Evitar_: RIR (en la interfaz)
 
 ## Progreso
 
+**Doble progresión**:
+Forma de progresar: con el mismo peso se suben repeticiones hasta el tope del rango en todas las series; entonces se sube el peso en el aumento mínimo y se vuelve a empezar desde abajo del rango.
+
+**Sugerencia de carga**:
+Lo que la app propone para la próxima sesión de una variante según la vez anterior: subir (todas las series al tope del rango), mantener, o bajar (dos sesiones seguidas por debajo del mínimo del rango).
+
+**Peso de trabajo**:
+La carga más alta usada en una sesión de una variante; las series con menos carga (calentamiento, bajadas) no cuentan para la sugerencia.
+
 **Fuerza estimada**:
 Carga máxima estimada para una repetición, calculada con la fórmula de Epley a partir de una serie. Permite comparar series con cargas y repeticiones distintas.
 _Evitar_: 1RM (en la interfaz)

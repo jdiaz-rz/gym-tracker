@@ -4,8 +4,10 @@ import { useCallback, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
 import { type LogState, addSet, deleteSet, loadLogState, updateSet } from '@/db/session';
+import { getSetting } from '@/db/settings';
 import { EQUIPMENT } from '@/domain/catalog';
 import { FIRST_REPS_HINT, loadText, localDate, proposedLoadKg, shortDate, summarizeSets } from '@/domain/logging';
+import { suggestLoad } from '@/domain/progression';
 import { restsAfter } from '@/domain/rest';
 import { type RoutineDay, formatEffort, formatSetsReps } from '@/domain/routine';
 import { contentWidth, space, useTheme } from '@/theme';
@@ -13,6 +15,7 @@ import { Button, Card, Chip, SectionLabel, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { RestControl } from '@/ui/rest-control';
 import { useRestTimer } from '@/ui/rest-timer';
+import { SuggestionCard } from '@/ui/suggestion-card';
 import { ARROWS, COL, GAP, SetRow, type SetValues } from '@/ui/set-row';
 import { useWeek } from '@/ui/use-week';
 
@@ -33,6 +36,14 @@ export default function LogScreen() {
   const [state, setState] = useState<LogState | null>(null);
   const [extra, setExtra] = useState(0);
   const [version, setVersion] = useState(0);
+  // Ajuste: poner ya el peso sugerido (por defecto) o solo mostrarlo con un botón "Usar".
+  const [prefill, setPrefill] = useState(true);
+  const [acceptedFor, setAcceptedFor] = useState<string | null>(null);
+  useFocusEffect(
+    useCallback(() => {
+      getSetting(db, 'suggest_prefill').then((v) => setPrefill(v !== '0'));
+    }, [db]),
+  );
   const reload = () => setVersion((v) => v + 1);
 
   useFocusEffect(
@@ -59,7 +70,18 @@ export default function LogScreen() {
   }
 
   const { ex, day, partner } = found;
-  const { exercise, variants, variant, today, previous } = state;
+  const { exercise, variants, variant, today, previous, beforeLast } = state;
+  const suggestion = suggestLoad({
+    last: previous,
+    beforeLast,
+    repsMin: ex.repsMin,
+    repsMax: ex.repsMax,
+    plannedSets: ex.sets,
+    increment: variant.increment,
+    unit: variant.unit,
+  });
+  // El peso sugerido se pone en las series de hoy mientras no haya ninguna anotada.
+  const useSuggested = suggestion !== null && today.length === 0 && (prefill || acceptedFor === variant.id);
   const unitOf = (variantId: string) => variants.find((v) => v.id === variantId)?.unit ?? variant.unit;
   const pending = Math.max(0, ex.sets - today.length) + extra;
   const showRir = ex.effort.kind === 'reserva';
@@ -157,6 +179,20 @@ export default function LogScreen() {
         ) : null}
       </Card>
 
+      {suggestion ? (
+        <SuggestionCard
+          suggestion={suggestion}
+          previous={previous}
+          unit={variant.unit}
+          repsMin={ex.repsMin}
+          repsMax={ex.repsMax}
+          plannedSets={ex.sets}
+          perDumbbell={variant.dumbbellPair}
+          applied={useSuggested || today.length > 0}
+          onUse={() => setAcceptedFor(variant.id)}
+        />
+      ) : null}
+
       <SectionLabel>Series de hoy</SectionLabel>
       <View style={{ flexDirection: 'row', gap: GAP, marginBottom: space.sm }}>
         <View style={{ width: COL.number }} />
@@ -206,10 +242,16 @@ export default function LogScreen() {
         })}
         {Array.from({ length: pending }, (_, k) => {
           const n = today.length + k;
-          const kg = proposedLoadKg(previous, today, n);
+          const kg = useSuggested ? suggestion.weightKg : proposedLoadKg(previous, today, n);
           const load = kg !== null ? loadText(kg, variant.unit) : variant.equipment === 'peso_corporal' ? '0' : '';
           // Repeticiones de la vez anterior; si es la primera vez, las de la última serie de hoy o 10.
-          const hint = previous[n]?.reps ?? previous.at(-1)?.reps ?? today.at(-1)?.reps ?? FIRST_REPS_HINT;
+          // Si se sube de peso, las que estima la fuerza estimada.
+          const hint =
+            (useSuggested && suggestion.kind === 'subir' ? suggestion.expectedReps : null) ??
+            previous[n]?.reps ??
+            previous.at(-1)?.reps ??
+            today.at(-1)?.reps ??
+            FIRST_REPS_HINT;
           return (
             <SetRow
               key={`nueva:${variant.id}:${n}:${load}`}

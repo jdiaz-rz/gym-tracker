@@ -16,6 +16,7 @@
 - **Anotar series** tocando el ejercicio en Hoy: carga, repeticiones y repeticiones en reserva. Muestra **la vez anterior** y propone la carga; con mancuernas anotas una y ves el total. Hoy marca lo ya hecho.
 - **Temporizador de descanso** que arranca solo al guardar una serie, con el tiempo que elijas por ejercicio. Avisa con vibración 10 s antes y al terminar, aunque el celular esté bloqueado.
 - **Mover días de la semana**: intercambiar, correr la semana, saltar un día o sumar ejercicios de un día que quedó sin hacer. La rutina no cambia.
+- **Sugerencia de peso**: según la vez anterior propone subir, mantener o bajar (doble progresión), cuántas repeticiones esperar y tu fuerza estimada.
 - **Editar hoy**: cambiar el orden, cambiar un ejercicio por otro, agregar o quitar uno y ajustar series o repeticiones, solo por hoy o también en la rutina.
 - Funciona **sin internet** y guarda los datos en el propio aparato.
 
@@ -23,7 +24,7 @@
 
 | Versión | Contenido |
 |---|---|
-| **V1** (en curso) | ✅ Catálogo con variantes · ✅ Rutina semanal y pantalla "Hoy" · ✅ Anotar series y "la vez anterior" · ✅ Temporizador de descanso · ✅ Cambios sobre la marcha y mover/saltar días · Sugerencia de sobrecarga progresiva · Historial, gráficas y récords por zona · Meta de fuerza · Copia de seguridad |
+| **V1** (en curso) | ✅ Catálogo con variantes · ✅ Rutina semanal y pantalla "Hoy" · ✅ Anotar series y "la vez anterior" · ✅ Temporizador de descanso · ✅ Cambios sobre la marcha y mover/saltar días · ✅ Sugerencia de sobrecarga progresiva · Historial, gráficas y récords por zona · Meta de fuerza · Copia de seguridad |
 | **V2** | Registro de molestias e indicaciones profesionales · Perfil · Semana de descarga · Máquinas en 3D · Rutina en modo ciclo |
 | **V3** | Cuenta y sincronización en la nube · Health Connect · Plan premium con 3D personalizado |
 | **V4** | Cuerpo 3D geométrico con rangos de fuerza por músculo |

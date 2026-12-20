@@ -1,0 +1,74 @@
+import { bestEstimate, epley, repsAt, suggestLoad, workingSets } from '../progression';
+
+const s = (weightKg: number, reps: number) => ({ weightKg, reps });
+const base = { beforeLast: [], repsMin: 8, repsMax: 10, plannedSets: 3, increment: 2.5, unit: 'kg' as const };
+
+describe('fuerza estimada (Epley)', () => {
+  it('calcula y despeja', () => {
+    expect(epley(100, 1)).toBe(100);
+    expect(epley(80, 10)).toBeCloseTo(106.67, 1);
+    expect(repsAt(epley(80, 10), 82.5)).toBe(8);
+    expect(repsAt(epley(80, 10), 80)).toBe(10);
+    expect(bestEstimate([s(80, 10), s(80, 8), s(0, 12)])).toBeCloseTo(106.67, 1);
+    expect(bestEstimate([s(0, 12)])).toBeNull();
+  });
+
+  it('toma como peso de trabajo la carga más alta', () => {
+    expect(workingSets([s(60, 12), s(80, 10), s(80, 9)])).toEqual({ weightKg: 80, sets: [s(80, 10), s(80, 9)] });
+    expect(workingSets([])).toBeNull();
+  });
+});
+
+describe('sugerencia de carga', () => {
+  it('sin historial no sugiere', () => {
+    expect(suggestLoad({ ...base, last: [] })).toBeNull();
+  });
+
+  it('sube el aumento mínimo cuando todas las series llegan al tope', () => {
+    expect(suggestLoad({ ...base, last: [s(80, 10), s(80, 10), s(80, 11)] })).toEqual({
+      kind: 'subir',
+      weightKg: 82.5,
+      fromKg: 80,
+      expectedReps: 9,
+    });
+  });
+
+  it('en libras sube el aumento en libras', () => {
+    const r = suggestLoad({
+      ...base,
+      unit: 'lb',
+      increment: 5,
+      last: [s(45.359237, 10), s(45.359237, 10), s(45.359237, 10)],
+    });
+    expect(r?.weightKg).toBeCloseTo(47.627, 2); // 100 lb → 105 lb
+  });
+
+  it('mantiene si falta alguna serie al tope o si no hizo todas', () => {
+    expect(suggestLoad({ ...base, last: [s(80, 10), s(80, 9), s(80, 8)] })).toEqual({
+      kind: 'mantener',
+      weightKg: 80,
+      why: 'en_rango',
+    });
+    expect(suggestLoad({ ...base, last: [s(80, 10), s(80, 10)] })).toMatchObject({
+      kind: 'mantener',
+      why: 'incompleta',
+    });
+  });
+
+  it('por debajo del rango: la primera vez mantiene, la segunda seguida baja', () => {
+    const low = [s(80, 8), s(80, 7), s(80, 6)];
+    expect(suggestLoad({ ...base, last: low })).toMatchObject({ kind: 'mantener', why: 'bajo_una_vez' });
+    expect(suggestLoad({ ...base, last: low, beforeLast: [s(80, 9), s(80, 7)] })).toEqual({
+      kind: 'bajar',
+      weightKg: 77.5,
+      fromKg: 80,
+    });
+    // Si la vez anterior era otro peso, no cuenta como dos seguidas.
+    expect(suggestLoad({ ...base, last: low, beforeLast: [s(77.5, 7)] })).toMatchObject({ kind: 'mantener' });
+  });
+
+  it('con peso corporal (0) no baja de 0', () => {
+    const low = [s(0, 5), s(0, 5), s(0, 5)];
+    expect(suggestLoad({ ...base, last: low, beforeLast: low })).toMatchObject({ kind: 'mantener', weightKg: 0 });
+  });
+});

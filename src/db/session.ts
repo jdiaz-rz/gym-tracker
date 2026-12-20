@@ -157,6 +157,8 @@ export type LogState = {
   /** Series de hoy de este ejercicio programado y este ejercicio (cualquier variante). */
   today: LoggedSet[];
   previous: LoggedSet[];
+  /** Series de la sesión anterior a `previous` con esa variante (para saber si quedó corto dos veces seguidas). */
+  beforeLast: LoggedSet[];
 };
 
 /**
@@ -187,7 +189,8 @@ export async function loadLogState(
   const variant =
     catalog.variants.find((v) => v.id === wanted) ?? catalog.variants.find((v) => v.isDefault) ?? catalog.variants[0];
   const previous = await getPreviousSets(db, variant.id, date);
-  return { exercise: catalog.exercise, variants: catalog.variants, variant, today, previous };
+  const beforeLast = previous.length ? await getPreviousSets(db, variant.id, previous[0].date) : [];
+  return { exercise: catalog.exercise, variants: catalog.variants, variant, today, previous, beforeLast };
 }
 
 export type DayProgress = Record<string, { done: number; exerciseId: string }>;
