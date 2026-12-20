@@ -1,5 +1,5 @@
-// Configuración de Metro (el empaquetador de Expo).
-// Lo extra es para que la base de datos local (expo-sqlite) funcione en la versión web.
+// Configuración de Metro. Habilita los recursos .wasm y las cabeceras COOP/COEP
+// que necesita expo-sqlite para funcionar en web.
 const { getDefaultConfig } = require('expo/metro-config');
 
 const config = getDefaultConfig(__dirname);

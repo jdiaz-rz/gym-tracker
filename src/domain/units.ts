@@ -1,4 +1,4 @@
-// Kilos y libras. Los pesos se guardan siempre en kg y se muestran en la unidad que toque.
+// Unidades de carga. Se persiste siempre en kg y se convierte solo al mostrar (ADR 0003).
 
 export type WeightUnit = 'kg' | 'lb';
 

@@ -1,5 +1,5 @@
-// Tablas de la base de datos y sus versiones.
-// Regla: nunca editar una migración ya publicada; para cambiar algo, agregar una nueva al final.
+// Esquema y migraciones, versionadas con PRAGMA user_version.
+// Solo se agregan: una migración publicada nunca se edita; cualquier cambio va en una nueva al final.
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { defaultIncrement } from '@/domain/catalog';
@@ -79,7 +79,7 @@ async function insertCatalogSeed(db: SQLiteDatabase) {
   }
 }
 
-/** Lleva la base de datos a la última versión. Se llama una vez al abrir la app. */
+/** Aplica en orden las migraciones pendientes, cada una en su propia transacción. Se ejecuta al iniciar la app. */
 export async function migrate(db: SQLiteDatabase): Promise<void> {
   await db.execAsync(`PRAGMA journal_mode = 'wal'; PRAGMA foreign_keys = ON;`);
   const row = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');

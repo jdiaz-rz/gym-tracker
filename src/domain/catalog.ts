@@ -33,14 +33,14 @@ export type Variant = {
   name: string;
   equipment: Equipment;
   unit: WeightUnit;
-  /** Salto mínimo de peso, en la unidad de la variante. */
+  /** Incremento mínimo de carga, expresado en la unidad de la variante. */
   increment: number;
   isDefault: boolean;
   photoUri: string | null;
   isCustom: boolean;
 };
 
-/** Salto mínimo sugerido al crear una variante. */
+/** Incremento mínimo por defecto según el equipo y la unidad. */
 export function defaultIncrement(equipment: Equipment, unit: WeightUnit): number {
   const kg: Record<Equipment, number> = {
     barra: 2.5,
@@ -65,7 +65,7 @@ export function defaultIncrement(equipment: Equipment, unit: WeightUnit): number
   return (unit === 'kg' ? kg : lb)[equipment];
 }
 
-/** Minúsculas y sin tildes, para buscar "jalon" y encontrar "Jalón". */
+/** Normaliza para buscar: minúsculas y sin diacríticos ("Jalón" → "jalon"). */
 export function normalize(text: string): string {
   return text
     .normalize('NFD')

@@ -1,4 +1,4 @@
-// Piezas visuales básicas: texto, botones, chips, tarjetas y campos.
+// Componentes base de la interfaz: texto, botón, chip, tarjeta y campo de texto.
 import type { ReactNode } from 'react';
 import {
   Pressable,
@@ -119,7 +119,7 @@ export function SectionLabel({ children }: { children: ReactNode }) {
   );
 }
 
-/** Raya roja corta: el pequeño detalle de acento junto a los títulos. */
+/** Marca de acento bajo los títulos de pantalla. */
 export function AccentBar() {
   const c = useTheme();
   return <View style={{ width: 28, height: 3, borderRadius: 2, backgroundColor: c.accent }} />;

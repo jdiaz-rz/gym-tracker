@@ -1,6 +1,6 @@
-// Ejercicios que trae la app. Los ids son fijos: nunca cambiarlos, porque el historial los usa.
-// Para agregar ejercicios nuevos en una versión futura, añadirlos aquí y crear una migración
-// que los inserte con INSERT OR IGNORE.
+// Catálogo de fábrica. Los ids son estables y no se renombran ni reutilizan (ADR 0002).
+// Para ampliar el catálogo: agregar las entradas aquí y una migración nueva que las inserte
+// con INSERT OR IGNORE.
 import type { Muscle } from '@/domain/anatomy';
 import type { Equipment, ExerciseKind } from '@/domain/catalog';
 

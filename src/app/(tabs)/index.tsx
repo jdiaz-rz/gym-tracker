@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { contentWidth, space, useTheme } from '@/theme';
 import { AccentBar, Card, Txt } from '@/ui/primitives';
 
-// Pantalla "Hoy". La rutina del día llega en la función 2.
+// Pantalla "Hoy": mostrará la sesión del día a partir de la rutina (función 2). Por ahora, estado vacío.
 export default function TodayScreen() {
   const c = useTheme();
   const insets = useSafeAreaInsets();

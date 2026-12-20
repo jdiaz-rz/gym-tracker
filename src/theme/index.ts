@@ -1,5 +1,6 @@
-// Colores y medidas de la app: escala de negros y blancos con detalles en rojo oscuro.
-// Las alertas (molestias, avisos) usan ámbar para no confundirse con el acento rojo.
+// Tokens de diseño: paleta monocromática con un único acento rojo oscuro.
+// El acento se reserva a superficies, bordes e iconos (no tiene contraste suficiente como texto);
+// las alertas usan ámbar para no confundirse con él.
 
 export type Palette = {
   background: string;
@@ -9,7 +10,7 @@ export type Palette = {
   text: string;
   textMuted: string;
   textFaint: string;
-  /** El único rojo de la app: botones principales, rayas, bordes y estrella. */
+  /** Único color de acento: acciones principales, marcas, bordes e iconos activos. */
   accent: string;
   onAccent: string;
   warning: string;
@@ -46,10 +47,10 @@ export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
 
 export const radius = { sm: 6, md: 10, lg: 16, pill: 999 } as const;
 
-/** Tamaño mínimo para tocar con comodidad (manos sudadas en el gym). */
+/** Área táctil mínima (48 dp), pensada para usar con las manos sudadas o con guantes. */
 export const touch = 48;
 
-/** En pantallas anchas (PC) el contenido no se estira: queda centrado con este ancho máximo. */
+/** Ancho máximo del contenido, centrado en pantallas anchas (web/escritorio). */
 export const contentWidth = { width: '100%', maxWidth: 720, alignSelf: 'center' } as const;
 
 export const font = {
@@ -60,7 +61,7 @@ export const font = {
   label: { fontSize: 12, lineHeight: 16, fontWeight: '700', letterSpacing: 1, textTransform: 'uppercase' },
 } as const;
 
-/** Tema activo. Por ahora siempre oscuro; el cambio a claro llegará con la pantalla de ajustes. */
+/** Paleta activa. Fija en oscuro hasta que exista la preferencia de tema en ajustes. */
 export function useTheme(): Palette {
   return palettes.dark;
 }

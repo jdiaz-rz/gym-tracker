@@ -39,12 +39,26 @@ src/
 └── app/      Pantallas (Expo Router).
 ```
 
-Algunas decisiones de diseño:
+### Decisiones de arquitectura
 
-- **La lógica del dominio está separada de React y de SQLite.** Así se prueba con pruebas unitarias rápidas y se podrá reutilizar al sincronizar con un servidor.
-- **Los ejercicios de fábrica tienen ids de texto fijos y los propios usan UUID.** Así el historial sobrevive a las actualizaciones del catálogo y se puede sincronizar en la nube más adelante.
-- **Las migraciones son de solo agregar** (`PRAGMA user_version`): nunca se edita una migración ya publicada.
-- El vocabulario del dominio (ejercicio, variante, sesión, serie…) está definido en [`CONTEXT.md`](CONTEXT.md).
+Cada decisión difícil de revertir queda registrada como ADR en [`docs/adr/`](docs/adr):
+
+| ADR | Decisión |
+|---|---|
+| [0001](docs/adr/0001-persistencia-local-first-sqlite.md) | Persistencia local-first en SQLite: la app funciona sin conexión dentro del gimnasio |
+| [0002](docs/adr/0002-ids-estables-y-uuid.md) | Ids estables para el catálogo de fábrica y UUID para los datos del usuario, pensando en sincronizar |
+| [0003](docs/adr/0003-pesos-en-kg-unidad-por-variante.md) | Cargas guardadas en kg y unidad (kg/lb) declarada por variante |
+| [0004](docs/adr/0004-sql-explicito-sin-orm.md) | SQL explícito con migraciones versionadas en vez de un ORM |
+
+Otros principios:
+
+- **El dominio no depende de React ni de SQLite.** Se prueba con pruebas unitarias rápidas y se podrá reutilizar del lado del servidor.
+- **Las migraciones solo se agregan** (`PRAGMA user_version`): una migración publicada nunca se edita.
+- **El lenguaje del dominio** (ejercicio, variante, sesión, serie…) está definido en [`CONTEXT.md`](CONTEXT.md), y el código usa esos mismos nombres.
+
+### Desarrollo asistido por IA
+
+El proyecto se desarrolla con [Claude Code](https://claude.com/claude-code) como asistente. El alcance, las decisiones de producto y de arquitectura y la validación de cada función están documentados en el repositorio: [`CLAUDE.md`](CLAUDE.md) (contexto y estado del proyecto), los ADR y el glosario. Cada función se entrega con pruebas y se verifica en el dispositivo antes de pasar a la siguiente.
 
 ## Ejecutar
 

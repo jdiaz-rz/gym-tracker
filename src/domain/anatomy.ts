@@ -1,4 +1,4 @@
-// Músculos y zonas. La zona de un ejercicio sale de su músculo principal.
+// Anatomía: músculos y zonas. La zona de un ejercicio se deriva de su músculo principal.
 
 export const ZONES = ['pecho', 'espalda', 'hombros', 'brazos', 'piernas', 'core'] as const;
 export type Zone = (typeof ZONES)[number];

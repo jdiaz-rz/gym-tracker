@@ -1,4 +1,4 @@
-// Leer y guardar el catálogo (ejercicios y variantes) en la base de datos local.
+// Acceso a datos del catálogo: consultas y escrituras de ejercicios y variantes (ADR 0004).
 import * as Crypto from 'expo-crypto';
 import type { SQLiteDatabase } from 'expo-sqlite';
 
@@ -139,7 +139,7 @@ async function insertVariant(
   return id;
 }
 
-/** Cambia la unidad de una variante y ajusta su salto mínimo al de esa unidad. */
+/** Cambia la unidad de una variante y recalcula su incremento mínimo para esa unidad (ADR 0003). */
 export async function setVariantUnit(db: SQLiteDatabase, variant: Variant, unit: WeightUnit): Promise<void> {
   await db.runAsync(
     `UPDATE variant SET unit = ?, increment = ? WHERE id = ?`,

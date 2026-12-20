@@ -1,27 +1,86 @@
-# Glosario
+# Entrenamiento de fuerza
 
-Nombres que usamos para hablar de la app. Si un término cambia, se corrige aquí primero.
+Dominio de la app: cómo se planifica, se ejecuta y se mide el entrenamiento con cargas. Este glosario fija el lenguaje común entre producto y código; los tipos, tablas y funciones usan estos nombres.
 
 ## Catálogo
 
-- **Ejercicio:** un movimiento con nombre propio (ej. "Curl predicador"). Tiene un **músculo principal** y puede tener secundarios. Es **compuesto** (varias articulaciones, ej. press banca) o de **aislamiento** (una articulación, ej. peck deck).
-- **Variante:** una forma concreta de hacer un ejercicio según el equipo o la máquina (ej. curl predicador "Máquina inclinada", "Polea"). Cada variante tiene su **unidad** (kg o lb) y su **incremento mínimo**. El historial y "la última vez" van por variante. Todo ejercicio tiene al menos una variante y una de ellas es la **variante por defecto**.
-- **Músculo:** parte del cuerpo que trabaja un ejercicio (pecho, dorsal, cuádriceps…). Se usa para molestias y para el cuerpo con rangos.
-- **Zona:** grupo de músculos para organizar (Pecho, Espalda, Hombros, Brazos, Piernas, Core). La zona de un ejercicio es la de su músculo principal.
-- **Catálogo:** todos los ejercicios disponibles: los que trae la app y los **personalizados** que crea la persona.
+**Ejercicio**:
+Movimiento con identidad propia (p. ej. curl predicador), independiente del equipo con que se haga. Tiene un músculo principal, músculos secundarios y un tipo: compuesto o aislamiento.
+_Evitar_: movimiento, actividad
 
-## Rutina (función 2 en adelante)
+**Variante**:
+Forma concreta de hacer un ejercicio con un equipo o máquina determinados. Define la unidad de carga y el incremento mínimo. El historial y las comparaciones se hacen siempre dentro de una misma variante.
+_Evitar_: versión, máquina (cuando se habla del ejercicio)
 
-- **Rutina:** el plan base que se repite cada semana. Se organiza en **días de rutina** asignados a días de la semana (modo semanal) o en orden (modo ciclo, V2).
-- **Día de rutina:** lista ordenada de ejercicios programados (ej. "Día 1 – Pecho/Espalda").
-- **Ejercicio programado:** un ejercicio dentro de un día de rutina, con series, rango de repeticiones, descanso e indicación ("al fallo", "1–2 en reserva"). Puede tener **opciones** (eliges una en el gym), **alternar cada semana** entre opciones, o ir en **biserie** con otro.
-- **Sesión:** lo que pasa un día concreto en el gym: parte del día de rutina y puede cambiarse sobre la marcha sin tocar la rutina.
-- **Serie:** una tanda anotada: peso, repeticiones y, opcional, repeticiones en reserva.
-- **Mover día:** cambiar cuándo cae un día de rutina **solo esa semana** (correr todo un día, o mandarlo a un día libre).
-- **Saltar día:** marcar un día de rutina como no hecho esa semana; la semana sigue igual.
+**Variante por defecto**:
+La variante que se propone cuando no se elige otra. Cada ejercicio tiene exactamente una.
+
+**Incremento mínimo**:
+El menor aumento de carga posible en una variante (p. ej. 2,5 kg en barra, 10 lb en una máquina de placas), expresado en la unidad de esa variante.
+_Evitar_: salto, step
+
+**Ejercicio compuesto**:
+Ejercicio que mueve varias articulaciones (press, remo, sentadilla).
+
+**Ejercicio de aislamiento**:
+Ejercicio que mueve una sola articulación (curl, extensión, elevación lateral).
+
+**Músculo**:
+Unidad anatómica que trabaja un ejercicio. Es la granularidad de las molestias y del mapa corporal.
+
+**Zona**:
+Agrupación de músculos para organizar y resumir: pecho, espalda, hombros, brazos, piernas y core. La zona de un ejercicio es la de su músculo principal.
+_Evitar_: grupo muscular, región
+
+**Catálogo**:
+El conjunto de ejercicios disponibles: los de fábrica más los personalizados que crea la persona.
+
+## Planificación
+
+**Rutina**:
+Plan base que se repite. En modo semanal sus días se asignan a días de la semana; en modo ciclo se recorren en orden sin importar la fecha.
+_Evitar_: programa, plan
+
+**Día de rutina**:
+Lista ordenada de ejercicios programados que forman una sesión tipo (p. ej. "Día 1 – Pecho/Espalda").
+_Evitar_: entrenamiento (para el plan)
+
+**Ejercicio programado**:
+Un ejercicio dentro de un día de rutina, con series objetivo, rango de repeticiones, descanso e indicación de esfuerzo. Puede ofrecer opciones a elegir, alternar opciones cada semana o ir en biserie con otro.
+
+**Biserie**:
+Dos ejercicios programados que se hacen seguidos, sin descanso entre ellos.
+_Evitar_: superserie
+
+**Mover día**:
+Reprogramar un día de rutina solo dentro de la semana en curso, corriendo los siguientes o pasándolo a un día libre. No modifica la rutina.
+
+**Saltar día**:
+Marcar un día de rutina como no realizado en la semana en curso. No modifica la rutina.
+
+## Ejecución
+
+**Sesión**:
+Lo que ocurre en el gimnasio una fecha concreta. Parte de un día de rutina y admite cambios sobre la marcha sin alterar la rutina.
+_Evitar_: entreno, workout
+
+**Serie**:
+Registro de una tanda: carga, repeticiones y, opcionalmente, repeticiones en reserva.
+_Evitar_: set
+
+**Repeticiones en reserva**:
+Cuántas repeticiones más se habrían podido hacer al terminar la serie. Mide la cercanía al fallo.
+_Evitar_: RIR (en la interfaz)
 
 ## Progreso
 
-- **Fuerza estimada:** el peso que podrías levantar una vez, calculado con la fórmula de Epley a partir de una serie.
-- **Récord personal:** la mejor fuerza estimada (o mejor peso) lograda en una variante.
-- **Meta:** un objetivo de fuerza en un ejercicio (ej. 100 kg en press banca).
+**Fuerza estimada**:
+Carga máxima estimada para una repetición, calculada con la fórmula de Epley a partir de una serie. Permite comparar series con cargas y repeticiones distintas.
+_Evitar_: 1RM (en la interfaz)
+
+**Récord personal**:
+La mejor fuerza estimada lograda en una variante.
+_Evitar_: PR (en la interfaz)
+
+**Meta**:
+Objetivo de fuerza estimada en un ejercicio con una fecha límite (p. ej. 100 kg en press banca en un año).

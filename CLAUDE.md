@@ -1,38 +1,45 @@
 # Gym (nombre provisional)
 
 ## Qué es
-- **Hace:** muestra la rutina del día, deja anotar peso y repeticiones por serie y recomienda cuándo subir de peso.
-- **La uso en:** celular (Android primero) y PC (web).
-- **Para quién:** uso personal por ahora; preparada para publicar después (con premium).
-- **Primera versión:** rutina semanal + pantalla Hoy, anotar series con variantes, kg/lb por máquina, temporizador, cambios sobre la marcha, mover/saltar día, recomendación de sobrecarga, historial/gráficas/récords por zona, meta (100 kg banca), copia de seguridad, foto con zoom.
-- **No incluye por ahora:** V2 molestias/lesiones, perfil, descarga, 3D de máquinas (Sculta), modo ciclo. V3 cuenta/nube (Supabase), Health Connect, premium con Lupa, publicar. V4 cuerpo 3D con rangos.
+- **Hace:** registro de entrenamiento de fuerza: muestra la sesión del día según la rutina, registra peso y repeticiones por serie y sugiere sobrecarga progresiva.
+- **La uso en:** Android (principal) y web; iOS soportado por la misma base de código.
+- **Para quién:** uso personal en V1; arquitectura preparada para multiusuario, sincronización y plan premium.
+- **Primera versión:** rutina semanal y pantalla Hoy, registro de series por variante, unidades por variante (kg/lb), temporizador de descanso, edición de la sesión en curso, mover/saltar días, sugerencia de sobrecarga, historial con gráficas y récords por zona, meta de fuerza, exportar/importar datos, foto del equipo con zoom.
+- **No incluye por ahora:** V2: molestias e indicaciones profesionales, perfil, descarga, modelos 3D de máquinas, modo ciclo. V3: cuentas y sincronización (Supabase), Health Connect, premium. V4: mapa corporal 3D con rangos de fuerza.
 
 ## Cómo está hecha
-- **Tecnología:** Expo SDK 58 (React Native + web), Expo Router, expo-sqlite (datos en el aparato), TypeScript.
-- **Ejecutar:** `npx expo start` (celular con Expo Go) · `npx expo start --web` (PC)
+- **Tecnología:** Expo SDK 58 (React Native 0.88, React 19), Expo Router, expo-sqlite, TypeScript estricto, Jest.
+- **Ejecutar:** `npx expo start` (Expo Go) · `npx expo start --web`
 - **Probar:** `npm test` · `npx tsc --noEmit` · `npx expo lint`
 
 ## Mapa
-- `CONTEXT.md`: glosario del dominio (usar estos nombres en código y conversación).
-- `src/app/`: pantallas (Expo Router). `(tabs)/` = pestañas.
-- `src/domain/`: reglas puras sin pantalla ni base de datos (unidades, músculos y zonas). Con pruebas.
-- `src/db/`: base de datos local: `migrations.ts` (tablas y versiones), `catalog-seed.ts` (ejercicios iniciales), `catalog.ts` (leer/guardar catálogo).
-- `src/theme/`: colores y medidas.
-- `src/ui/primitives.tsx`: piezas visuales reutilizables (texto, botón, chip, tarjeta, campo).
-- `metro.config.js`: ajustes para que la base de datos funcione en web.
+- `CONTEXT.md`: lenguaje del dominio. Los nombres del código y de la conversación salen de aquí.
+- `docs/adr/`: decisiones de arquitectura con su contexto.
+- `src/domain/`: lógica pura sin dependencias de React ni de SQLite (unidades, anatomía, catálogo, búsqueda). Cubierta por pruebas unitarias.
+- `src/db/migrations.ts`: esquema y migraciones versionadas con `PRAGMA user_version` (solo se agregan, nunca se editan).
+- `src/db/catalog-seed.ts`: catálogo de fábrica con ids estables.
+- `src/db/catalog.ts`: acceso a datos del catálogo (consultas y escrituras).
+- `src/app/`: pantallas y navegación (Expo Router); `(tabs)/` contiene las pestañas.
+- `src/ui/primitives.tsx`: componentes base (texto, botón, chip, tarjeta, campo).
+- `src/theme/index.ts`: paleta, espaciado, tipografía y ancho máximo de contenido.
+- `metro.config.js`: soporte de WebAssembly y cabeceras COOP/COEP para SQLite en web.
 
 ## Decisiones
-- 2026-12-19, proyecto en `C:\Proyectos\gym` fuera de OneDrive: OneDrive daña/ralentiza `node_modules`.
-- 2026-12-19, datos solo en el aparato (SQLite) en V1, ids de texto para poder sincronizar con la nube en V3.
-- 2026-12-19, pesos guardados en kg y mostrados en la unidad de cada variante o la preferida: anotas lo que ves en la máquina.
-- 2026-12-19, colores negro/blanco con rojo oscuro de acento; alertas en ámbar para no confundirlas con el acento.
-- 2026-12-19, sobrecarga: regla de rangos (todas las series al tope → subir) + fuerza estimada Epley para gráficas/récords.
+- 2026-12-19, persistencia local-first en SQLite: ver ADR 0001.
+- 2026-12-19, ids estables para el catálogo de fábrica y UUID para datos del usuario: ver ADR 0002.
+- 2026-12-19, pesos persistidos en kg y unidad declarada por variante: ver ADR 0003.
+- 2026-12-19, SQL explícito en vez de ORM: ver ADR 0004.
+- 2026-12-19, un solo color de acento (#761414) reservado a superficies, bordes e iconos; nunca como color de texto, porque no tiene contraste suficiente sobre fondo oscuro. Alertas en ámbar.
+- 2026-12-19, sobrecarga progresiva por doble progresión (todas las series en el tope del rango → subir el incremento mínimo de la variante) y fuerza estimada con Epley para gráficas, récords y metas.
+- 2026-12-19, proyecto fuera de OneDrive: la sincronización degrada `node_modules`.
 
 ## Estado
-- **Funciona:** función 1: pestañas Hoy y Ejercicios, catálogo de 50 ejercicios por zona con buscador, detalle con variantes (kg/lb por máquina, salto mínimo, variante por defecto), crear ejercicios y variantes propios. Probado en web; falta probar en el celular.
-- **Sigue:** función 2: cargar la rutina Arnold Split (semanal, opciones, alternancia, biseries) y mostrar el día en Hoy.
-- **Problemas conocidos:** aún no se pueden borrar ni renombrar ejercicios/variantes. El modo claro existe en colores pero no hay botón para elegirlo.
+- **Funciona:** catálogo de 50 ejercicios agrupados por zona con búsqueda insensible a tildes y alias; detalle con variantes (unidad, incremento mínimo, variante por defecto); alta de ejercicios y variantes propios. Verificado en web y en Android (Expo Go).
+- **Sigue:** función 2: modelo de rutina semanal (opciones por ejercicio, alternancia semanal, biseries) con la rutina Arnold Split precargada, y la pantalla Hoy.
+- **Problemas conocidos:** no se pueden renombrar ni archivar ejercicios o variantes; el tema claro está definido pero no se puede elegir.
 
 ## Actualizaciones
-- 2026-12-19: función 1 lista: catálogo con variantes, kg/lb por máquina y ejercicios propios.
-- 2026-12-19: se creó el proyecto y se acordó el plan.
+- 2026-12-19: documentación técnica (README, ADR, glosario) lista para el portafolio.
+- 2026-12-19: un solo color de acento, más oscuro.
+- 2026-12-19: función 1: catálogo con variantes, unidades por variante y ejercicios propios.
+- 2026-12-19: proyecto creado y plan acordado.
