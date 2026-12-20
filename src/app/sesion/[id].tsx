@@ -15,6 +15,7 @@ import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { RestControl } from '@/ui/rest-control';
 import { useRestTimer } from '@/ui/rest-timer';
 import { ARROWS, COL, GAP, SetRow, type SetValues } from '@/ui/set-row';
+import { useWeek } from '@/ui/use-week';
 
 // Hoja para anotar las series de un ejercicio programado de hoy. `id` es el del ejercicio programado.
 export default function LogScreen() {
@@ -23,6 +24,8 @@ export default function LogScreen() {
   const c = useTheme();
   const routine = useActiveRoutine();
   const rest = useRestTimer();
+  // La sesión de hoy queda ligada al día que toca hoy (puede no ser el del ejercicio si se sumó de otro día).
+  const todayDayId = useWeek().state?.week.todayDay?.id;
   const date = localDate(new Date());
 
   const found = findScheduled(routine, id);
@@ -73,7 +76,7 @@ export default function LogScreen() {
   const save = async (v: SetValues) => {
     await addSet(db, {
       date,
-      routineDayId: day.id,
+      routineDayId: todayDayId ?? day.id,
       scheduledExerciseId: ex.id,
       exerciseId: exercise.id,
       variantId: variant.id,

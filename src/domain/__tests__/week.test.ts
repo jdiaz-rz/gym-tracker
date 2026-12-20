@@ -1,0 +1,115 @@
+import type { Routine, RoutineDay, Weekday } from '../routine';
+import {
+  addDays,
+  basePlan,
+  borrowCandidates,
+  dayOn,
+  missedDays,
+  moveTo,
+  planChanges,
+  relativeDay,
+  setMark,
+  statusOf,
+  swapCandidates,
+  swapIntoToday,
+  weekStartOf,
+  withStored,
+} from '../week';
+
+// Arnold Split: d1…d6 de lunes a sábado, domingo libre. Semana del lunes 14 de diciembre de 2026.
+const day = (n: number): RoutineDay => ({ id: `d${n}`, name: `Día ${n}`, weekday: n as Weekday, exercises: [] });
+const routine: Routine = { id: 'r', name: 'R', mode: 'semanal', days: [1, 2, 3, 4, 5, 6].map(day) };
+const MON = '2026-12-14';
+const base = basePlan(routine, MON);
+const none = new Set<string>();
+const dateOf = (plan: typeof base, id: string) => plan.find((p) => p.dayId === id)!.date;
+
+describe('semana', () => {
+  it('calcula fechas', () => {
+    expect(weekStartOf('2026-12-19')).toBe(MON); // sábado
+    expect(weekStartOf('2026-12-20')).toBe(MON); // domingo
+    expect(weekStartOf('2026-12-21')).toBe('2026-12-21'); // lunes siguiente
+    expect(addDays('2026-12-31', 1)).toBe('2027-01-01');
+    expect(relativeDay('2026-12-15', '2026-12-16')).toBe('ayer');
+    expect(relativeDay('2026-12-14', '2026-12-16')).toBe('el lunes');
+  });
+
+  it('arma la semana de la rutina y le pone encima los cambios guardados', () => {
+    expect(dateOf(base, 'd1')).toBe(MON);
+    expect(dateOf(base, 'd6')).toBe('2026-12-19');
+    const plan = withStored(base, [{ dayId: 'd2', date: null, mark: 'saltado' }]);
+    expect(plan.find((p) => p.dayId === 'd2')).toEqual({ dayId: 'd2', date: null, mark: 'saltado' });
+    expect(dateOf(plan, 'd3')).toBe('2026-12-16');
+  });
+
+  it('da el estado de cada día', () => {
+    const today = '2026-12-16'; // miércoles
+    expect(statusOf(base[0], new Set(['d1']), today)).toBe('hecho');
+    expect(statusOf(base[1], none, today)).toBe('sin_hacer');
+    expect(statusOf(base[2], none, today)).toBe('pendiente');
+    expect(statusOf({ ...base[3], mark: 'saltado' }, none, today)).toBe('saltado');
+    expect(statusOf({ ...base[1], mark: 'en_parte' }, none, today)).toBe('en_parte');
+    expect(missedDays(base, new Set(['d1']), today).map((p) => p.dayId)).toEqual(['d2']);
+  });
+
+  it('corre la semana desde hoy: el último pasa al domingo', () => {
+    const { plan, dropped } = moveTo(base, 'd4', '2026-12-18', MON); // jueves → viernes
+    expect(dropped).toBeNull();
+    expect(dateOf(plan, 'd4')).toBe('2026-12-18');
+    expect(dateOf(plan, 'd5')).toBe('2026-12-19');
+    expect(dateOf(plan, 'd6')).toBe('2026-12-20');
+    expect(dayOn(plan, '2026-12-17')).toBeNull(); // el jueves queda libre
+    expect(planChanges(base, plan).map((c) => c.dayId)).toEqual(['d4', 'd5', 'd6']);
+  });
+
+  it('si ya no cabe, el último queda saltado', () => {
+    const once = moveTo(base, 'd4', '2026-12-18', MON).plan;
+    const { plan, dropped } = moveTo(once, 'd4', '2026-12-19', MON);
+    expect(dropped).toBe('d6');
+    expect(plan.find((p) => p.dayId === 'd6')).toEqual({ dayId: 'd6', date: null, mark: 'saltado' });
+    expect(dateOf(plan, 'd5')).toBe('2026-12-20');
+  });
+
+  it('un día pasado sin hacer se puede traer a hoy corriendo los demás', () => {
+    const { plan } = moveTo(base, 'd2', '2026-12-16', MON); // martes sin hacer → miércoles
+    expect(dateOf(plan, 'd2')).toBe('2026-12-16');
+    expect(dateOf(plan, 'd3')).toBe('2026-12-17');
+    expect(dateOf(plan, 'd6')).toBe('2026-12-20');
+  });
+
+  it('el domingo libre recibe un día sin correr nada', () => {
+    const { plan } = moveTo(base, 'd2', '2026-12-20', MON);
+    expect(planChanges(base, plan).map((c) => c.dayId)).toEqual(['d2']);
+  });
+
+  it('intercambia hoy con otro día', () => {
+    const plan = swapIntoToday(base, 'd5', '2026-12-16'); // miércoles hace el día del viernes
+    expect(dateOf(plan, 'd5')).toBe('2026-12-16');
+    expect(dateOf(plan, 'd3')).toBe('2026-12-18');
+    // Domingo libre: el elegido pasa al domingo y su fecha queda libre.
+    const sunday = swapIntoToday(base, 'd6', '2026-12-20');
+    expect(dateOf(sunday, 'd6')).toBe('2026-12-20');
+    expect(dayOn(sunday, '2026-12-19')).toBeNull();
+  });
+
+  it('ofrece para intercambiar solo días que vienen, salvo que hoy sea libre', () => {
+    const today = '2026-12-16';
+    expect(swapCandidates(base, new Set(['d1']), today).map((p) => p.dayId)).toEqual(['d4', 'd5', 'd6']);
+    const skipped = setMark(base, 'd2', 'saltado');
+    expect(swapCandidates(skipped, new Set(['d1']), '2026-12-20').map((p) => p.dayId)).toEqual([
+      'd2',
+      'd3',
+      'd4',
+      'd5',
+      'd6',
+    ]);
+  });
+
+  it('se pueden sumar ejercicios de días sin hacer o saltados, y un día saltado deja libre su fecha', () => {
+    const plan = setMark(base, 'd3', 'saltado');
+    expect(dayOn(plan, '2026-12-16')).toBeNull();
+    expect(borrowCandidates(plan, new Set(['d1']), '2026-12-17').map((p) => p.dayId)).toEqual(['d2', 'd3']);
+    const partial = setMark(plan, 'd2', 'en_parte');
+    expect(borrowCandidates(partial, new Set(['d1']), '2026-12-17').map((p) => p.dayId)).toEqual(['d3']);
+  });
+});

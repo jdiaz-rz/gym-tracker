@@ -79,11 +79,30 @@ Cuenta regresiva del descanso. Arranca al guardar una serie (o con un botón, si
 Dos ejercicios programados que se hacen seguidos, sin descanso entre ellos.
 _Evitar_: superserie
 
-**Mover día**:
-Reprogramar un día de rutina solo dentro de la semana en curso, corriendo los siguientes o pasándolo a un día libre. No modifica la rutina.
+**Semana en curso**:
+De lunes a domingo. Los cambios de días solo viven dentro de ella; el lunes siguiente todo vuelve a la rutina.
+
+**Día programado**:
+Un día de rutina con la fecha en que toca esta semana. Al empezar la semana coincide con la rutina; mover días cambia solo esta fecha.
+
+**Intercambiar días**:
+Hacer hoy otro día programado de la semana; el de hoy pasa a la fecha de ese otro.
+_Evitar_: hacer otro día
+
+**Correr la semana**:
+Pasar un día programado al día siguiente y correr uno a uno los que siguen; el domingo recibe el último. Si no cabe, el último queda saltado.
 
 **Saltar día**:
-Marcar un día de rutina como no realizado en la semana en curso. No modifica la rutina.
+Marcar un día programado como no realizado esta semana. No modifica la rutina.
+
+**Sumar ejercicios de otro día**:
+Agregar al final de hoy algunos ejercicios de otro día programado. Ese otro día queda hecho en parte.
+
+**Estado del día**:
+Pendiente, hecho (tiene series), hecho en parte (se sumaron ejercicios suyos a otro día), saltado, o sin hacer (su fecha pasó sin series ni decisión; al terminar la semana cuenta como saltado).
+
+**Cambio de hoy**:
+Modificar el entrenamiento de hoy: cambiar el orden, cambiar un ejercicio por otro, agregar o quitar uno, o cambiar series o repeticiones. Vale solo hoy, salvo que se elija guardarlo también en la rutina.
 
 ## Ejecución
 

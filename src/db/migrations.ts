@@ -128,6 +128,24 @@ const MIGRATIONS: Migration[] = [
     await db.execAsync(`ALTER TABLE scheduled_exercise ADD COLUMN rest_sec INTEGER CHECK (rest_sec > 0);`);
     await db.runAsync(`INSERT OR IGNORE INTO setting (key, value) VALUES ('rest_autostart', '1')`);
   },
+  // 5: cambios de la semana en curso (días movidos, saltados o hechos en parte) y ejercicios sumados a un día
+  async (db) => {
+    await db.execAsync(`
+      CREATE TABLE planned_day (
+        week_start TEXT NOT NULL,
+        routine_day_id TEXT NOT NULL REFERENCES routine_day(id) ON DELETE CASCADE,
+        date TEXT,
+        mark TEXT NOT NULL CHECK (mark IN ('normal', 'saltado', 'en_parte')),
+        PRIMARY KEY (week_start, routine_day_id)
+      );
+      CREATE TABLE day_extra (
+        date TEXT NOT NULL,
+        scheduled_exercise_id TEXT NOT NULL REFERENCES scheduled_exercise(id) ON DELETE CASCADE,
+        position INTEGER NOT NULL,
+        PRIMARY KEY (date, scheduled_exercise_id)
+      );
+    `);
+  },
 ];
 
 async function insertCatalogSeed(db: SQLiteDatabase) {

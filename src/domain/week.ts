@@ -1,0 +1,168 @@
+// Semana en curso: en qué fecha cae cada día de rutina y cómo se mueven. Funciones puras, sin base de datos.
+// Las fechas son textos 'AAAA-MM-DD' en hora local.
+import { WEEKDAY_LABEL, type Routine, type Weekday } from './routine';
+
+/** Marca que la persona puso a un día esta semana. 'normal' = sin marca. */
+export type Mark = 'normal' | 'saltado' | 'en_parte';
+
+/** Día programado: un día de rutina con su fecha de esta semana. Sin fecha = no cupo en la semana. */
+export type PlannedDay = { dayId: string; date: string | null; mark: Mark };
+
+export type DayStatus = 'pendiente' | 'hecho' | 'en_parte' | 'saltado' | 'sin_hacer';
+
+export const STATUS_LABEL: Record<DayStatus, string> = {
+  pendiente: 'Pendiente',
+  hecho: 'Hecho',
+  en_parte: 'Hecho en parte',
+  saltado: 'Saltado',
+  sin_hacer: 'Sin hacer',
+};
+
+function parse(date: string): Date {
+  const [y, m, d] = date.split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
+
+function format(d: Date): string {
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
+export function addDays(date: string, n: number): string {
+  const d = parse(date);
+  d.setDate(d.getDate() + n);
+  return format(d);
+}
+
+export function weekdayOfDate(date: string): Weekday {
+  const js = parse(date).getDay();
+  return (js === 0 ? 7 : js) as Weekday;
+}
+
+/** Lunes de la semana de esa fecha. */
+export function weekStartOf(date: string): string {
+  return addDays(date, 1 - weekdayOfDate(date));
+}
+
+/** Las 7 fechas de la semana, de lunes a domingo. */
+export function weekDates(weekStart: string): string[] {
+  return Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
+}
+
+/** "el martes", "ayer", "mañana"… para hablar de una fecha de esta semana vista desde hoy. */
+export function relativeDay(date: string, today: string): string {
+  if (date === today) return 'hoy';
+  if (date === addDays(today, -1)) return 'ayer';
+  if (date === addDays(today, 1)) return 'mañana';
+  return `el ${WEEKDAY_LABEL[weekdayOfDate(date)].toLowerCase()}`;
+}
+
+/** La semana tal como la dice la rutina, sin cambios. */
+export function basePlan(routine: Routine, weekStart: string): PlannedDay[] {
+  return routine.days
+    .filter((d) => d.weekday !== null)
+    .map((d) => ({ dayId: d.id, date: addDays(weekStart, d.weekday! - 1), mark: 'normal' as Mark }));
+}
+
+/** La semana con los cambios guardados encima (los días que no tienen cambio quedan como en la rutina). */
+export function withStored(base: PlannedDay[], stored: PlannedDay[]): PlannedDay[] {
+  return base.map((p) => stored.find((s) => s.dayId === p.dayId) ?? p);
+}
+
+export function statusOf(p: PlannedDay, done: ReadonlySet<string>, today: string): DayStatus {
+  if (done.has(p.dayId)) return 'hecho';
+  if (p.mark === 'en_parte') return 'en_parte';
+  if (p.mark === 'saltado') return 'saltado';
+  if (p.date !== null && p.date < today) return 'sin_hacer';
+  return 'pendiente';
+}
+
+/** Día que toca en esa fecha (sin contar saltados ni hechos en parte), o null si es libre. */
+export function dayOn(plan: PlannedDay[], date: string): PlannedDay | null {
+  return plan.find((p) => p.date === date && p.mark === 'normal') ?? null;
+}
+
+/** Días cuya fecha ya pasó sin series ni decisión, del más antiguo al más reciente. */
+export function missedDays(plan: PlannedDay[], done: ReadonlySet<string>, today: string): PlannedDay[] {
+  return plan.filter((p) => statusOf(p, done, today) === 'sin_hacer').sort((a, b) => (a.date! < b.date! ? -1 : 1));
+}
+
+export type MoveResult = { plan: PlannedDay[]; dropped: string | null };
+
+/**
+ * Pone un día en otra fecha y corre uno a uno los que estaban detrás hasta llegar a una fecha libre.
+ * Si el último ya no cabe antes del lunes siguiente, queda saltado (y sin fecha).
+ */
+export function moveTo(plan: PlannedDay[], dayId: string, target: string, weekStart: string): MoveResult {
+  const weekEnd = addDays(weekStart, 6);
+  const next = plan.map((p) => ({ ...p }));
+  const moving = next.find((p) => p.dayId === dayId)!;
+  // Quién ocupa cada fecha antes de mover (el que se mueve deja libre la suya).
+  const occupant = (date: string) =>
+    plan.find((p) => p.date === date && p.mark === 'normal' && p.dayId !== dayId)?.dayId ?? null;
+
+  let displaced = occupant(target);
+  moving.date = target;
+  moving.mark = 'normal';
+  let date = target;
+  let dropped: string | null = null;
+  while (displaced) {
+    const day = next.find((p) => p.dayId === displaced)!;
+    date = addDays(date, 1);
+    if (date > weekEnd) {
+      day.date = null;
+      day.mark = 'saltado';
+      dropped = day.dayId;
+      break;
+    }
+    displaced = occupant(date);
+    day.date = date;
+  }
+  return { plan: next, dropped };
+}
+
+/** Hace hoy otro día: ese día pasa a hoy y el que tocaba hoy (si había) toma la fecha del otro. */
+export function swapIntoToday(plan: PlannedDay[], dayId: string, today: string): PlannedDay[] {
+  const chosen = plan.find((p) => p.dayId === dayId)!;
+  const current = dayOn(plan, today);
+  return plan.map((p) => {
+    if (p.dayId === dayId) return { ...p, date: today, mark: 'normal' };
+    if (current && p.dayId === current.dayId) return { ...p, date: chosen.date };
+    return p;
+  });
+}
+
+export function setMark(plan: PlannedDay[], dayId: string, mark: Mark): PlannedDay[] {
+  return plan.map((p) => (p.dayId === dayId ? { ...p, mark } : p));
+}
+
+/**
+ * Días que se pueden hacer hoy en lugar del de hoy. Si hoy ya tiene día, solo los que vienen
+ * (traer uno pasado lo dejaría sin hacer). Si hoy es libre, también los pasados sin hacer y los saltados.
+ */
+export function swapCandidates(plan: PlannedDay[], done: ReadonlySet<string>, today: string): PlannedDay[] {
+  const hasToday = dayOn(plan, today) !== null;
+  return plan.filter((p) => {
+    const s = statusOf(p, done, today);
+    if (s === 'pendiente') return p.date !== null && p.date > today;
+    return !hasToday && (s === 'sin_hacer' || s === 'saltado');
+  });
+}
+
+/** Días de los que se pueden sumar ejercicios a hoy: los que quedaron sin hacer o se saltaron. */
+export function borrowCandidates(plan: PlannedDay[], done: ReadonlySet<string>, today: string): PlannedDay[] {
+  return plan.filter((p) => {
+    const s = statusOf(p, done, today);
+    return s === 'sin_hacer' || s === 'saltado';
+  });
+}
+
+/** Qué cambia de un plan a otro, para mostrarlo antes de confirmar. */
+export function planChanges(
+  before: PlannedDay[],
+  after: PlannedDay[],
+): { dayId: string; from: PlannedDay; to: PlannedDay }[] {
+  return after
+    .map((to) => ({ dayId: to.dayId, from: before.find((b) => b.dayId === to.dayId)!, to }))
+    .filter(({ from, to }) => from.date !== to.date || from.mark !== to.mark);
+}

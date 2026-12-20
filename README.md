@@ -15,6 +15,7 @@
 - **Rutina semanal precargada** (Arnold Split, lunes a sábado). La pantalla **Hoy** muestra directamente lo que toca: series, repeticiones, esfuerzo objetivo y descanso. Entiende biseries, ejercicios a elegir ("remo V o pull over") y ejercicios que se turnan de una sesión a otra.
 - **Anotar series** tocando el ejercicio en Hoy: carga, repeticiones y repeticiones en reserva. Muestra **la vez anterior** y propone la carga; con mancuernas anotas una y ves el total. Hoy marca lo ya hecho.
 - **Temporizador de descanso** que arranca solo al guardar una serie, con el tiempo que elijas por ejercicio. Avisa con vibración 10 s antes y al terminar, aunque el celular esté bloqueado.
+- **Mover días de la semana**: intercambiar, correr la semana, saltar un día o sumar ejercicios de un día que quedó sin hacer. La rutina no cambia.
 - Funciona **sin internet** y guarda los datos en el propio aparato.
 
 ## Hoja de ruta

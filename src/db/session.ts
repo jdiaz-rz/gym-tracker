@@ -47,13 +47,17 @@ export type NewSet = {
   rir: number | null;
 };
 
-/** Anota una serie. La sesión de esa fecha se crea sola con la primera serie. */
+/**
+ * Anota una serie. La sesión de esa fecha se crea sola con la primera serie y queda ligada al día que toca
+ * hoy (si se movió el día después de borrar todas las series, se actualiza).
+ */
 export async function addSet(db: SQLiteDatabase, s: NewSet): Promise<string> {
   const id = Crypto.randomUUID();
   const now = new Date().toISOString();
   await db.withTransactionAsync(async () => {
     await db.runAsync(
-      `INSERT OR IGNORE INTO session (id, date, routine_day_id, created_at) VALUES (?, ?, ?, ?)`,
+      `INSERT INTO session (id, date, routine_day_id, created_at) VALUES (?, ?, ?, ?)
+       ON CONFLICT (date) DO UPDATE SET routine_day_id = excluded.routine_day_id`,
       Crypto.randomUUID(),
       s.date,
       s.routineDayId,

@@ -32,11 +32,14 @@
 - `src/ui/rest-alerts.ts`: notificaciones locales y vibración del descanso (expo-notifications).
 - `src/app/ajustes.tsx` y `src/db/settings.ts`: ajustes (arranque del descanso, prueba de aviso).
 - `src/ui/top-bar.tsx`: línea superior de las pestañas con el botón de Ajustes.
+- `src/domain/week.ts`, `src/db/week.ts`, `src/ui/use-week.ts`: semana en curso (días movidos, saltados, hechos en parte y ejercicios sumados).
+- `src/app/cambiar-dia.tsx`: intercambiar, correr la semana, saltar hoy y sumar ejercicios de otro día.
 - `src/theme/index.ts`: paleta, espaciado, tipografía y ancho máximo de contenido.
 - `metro.config.js`: soporte de WebAssembly y cabeceras COOP/COEP para SQLite en web.
 - `scripts/generate-icons.js` (`npm run icons`): genera ícono, Android adaptable, splash y favicon desde un único SVG; fuente en `assets/brand/icon.svg`.
 
 ## Decisiones
+- 2026-12-19, los cambios de días se guardan por semana (lunes a domingo) encima de la rutina, que no se toca; un día con series no se mueve. La sesión queda ligada al día que toca hoy, aunque la serie sea de un ejercicio sumado.
 - 2026-12-19, persistencia local-first en SQLite: ver ADR 0001.
 - 2026-12-19, ids estables para el catálogo de fábrica y UUID para datos del usuario: ver ADR 0002.
 - 2026-12-19, pesos persistidos en kg y unidad declarada por variante: ver ADR 0003.
@@ -52,11 +55,12 @@
 - 2026-12-19, ícono provisional "Ascenso" (galones de rango); se rehará con las letras del nombre definitivo cambiando `generate-icons.js`.
 
 ## Estado
-- **Funciona:** catálogo con variantes; rutina Arnold Split; Hoy con el día que toca y su progreso; hoja para anotar carga, repeticiones y en reserva por variante, con la vez anterior y la carga propuesta; corregir y borrar series; total de mancuernas; máximo y última vez en la ficha con conversión kg/lb. Temporizador de descanso con tiempo elegido por ejercicio, barra en todas las pantallas, avisos a 10 s y al final, modo manual en Ajustes. Verificado en web y con pruebas sobre SQLite real; el catálogo también en Android.
-- **Sigue:** probar los avisos con el celular bloqueado; luego función 5: cambios sobre la marcha y mover/saltar días.
-- **Problemas conocidos:** no se pueden renombrar ni archivar ejercicios o variantes; el tema claro no se puede elegir; solo se anota desde Hoy (días movidos o ejercicios extra llegan en la función 5); en web no hay avisos con la app cerrada; sin permiso de alarmas exactas Android puede retrasar un poco el aviso.
+- **Funciona:** catálogo con variantes; rutina Arnold Split; Hoy con el día que toca y su progreso; hoja para anotar carga, repeticiones y en reserva por variante, con la vez anterior y la carga propuesta; corregir y borrar series; total de mancuernas; máximo y última vez en la ficha con conversión kg/lb. Temporizador de descanso con tiempo elegido por ejercicio, barra en todas las pantallas, avisos a 10 s y al final, modo manual en Ajustes. Mover días de la semana: intercambiar, correr, saltar, sumar ejercicios de otro día y aviso de días sin hacer. Verificado en web y con pruebas sobre SQLite real; el catálogo también en Android.
+- **Sigue:** función 5b: cambios de hoy (orden, cambiar, agregar o quitar ejercicios, series y repeticiones) con opción de guardarlos en la rutina.
+- **Problemas conocidos:** no se pueden renombrar ni archivar ejercicios o variantes; el tema claro no se puede elegir; todavía no se puede quitar un ejercicio sumado de otro día (llega en 5b); en web no hay avisos con la app cerrada; sin permiso de alarmas exactas Android puede retrasar un poco el aviso.
 
 ## Actualizaciones
+- 2026-12-19: función 5a: mover días de la semana (intercambiar, correr, saltar, sumar ejercicios) y aviso en Hoy de días sin hacer; Semana muestra el estado de cada día.
 - 2026-12-19: el descanso se puede escribir (1:30, 1.30, 2 o 90); las repeticiones arrancan en 10 la primera vez; el + de Ejercicios va junto al ⚙.
 - 2026-12-19: la barra del descanso se pone roja al final; ⚙ Ajustes en todas las pestañas; opciones "Automático" y "Manual".
 - 2026-12-19: función 4: temporizador de descanso con barra, −30/+30 s, avisos con vibración aunque el celular esté bloqueado, y Ajustes.
@@ -66,4 +70,3 @@
 - 2026-12-19: función 2: tu rutina semanal y la pantalla Hoy con el entrenamiento del día.
 - 2026-12-19: ícono propio "Ascenso" en la app, Android, la pantalla de carga y el navegador.
 - 2026-12-19: documentación técnica (README, ADR, glosario) lista para el portafolio.
-- 2026-12-19: un solo color de acento, más oscuro.
