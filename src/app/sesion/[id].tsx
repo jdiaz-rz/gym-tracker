@@ -13,6 +13,7 @@ import { bestOf, isNewRecord } from '@/domain/records';
 import { restsAfter } from '@/domain/rest';
 import { type RoutineDay, formatEffort, formatSetsReps } from '@/domain/routine';
 import { contentWidth, space, useTheme } from '@/theme';
+import { MachineCard } from '@/ui/machine-card';
 import { Button, Card, Chip, SectionLabel, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { RestControl } from '@/ui/rest-control';
@@ -177,7 +178,11 @@ export default function LogScreen() {
         </>
       ) : null}
 
-      <Card style={{ marginTop: space.lg, padding: space.lg, gap: space.xs }}>
+      <View style={{ marginTop: space.md }}>
+        <MachineCard key={variant.id} variantId={variant.id} />
+      </View>
+
+      <Card style={{ marginTop: space.md, padding: space.lg, gap: space.xs }}>
         <Txt variant="label" muted>
           La vez anterior{previous.length > 0 ? ` · ${shortDate(previous[0].date)}` : ''}
         </Txt>

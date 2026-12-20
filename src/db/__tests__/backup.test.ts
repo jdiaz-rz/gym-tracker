@@ -1,5 +1,6 @@
 /// <reference types="node" />
 import { exportData, getBackupStatus, getSnapshotDate, importData, markExported, undoImport } from '../backup';
+import { getMachineInfo, setMachineNote, setMachinePhoto } from '../machine';
 import { migrate } from '../migrations';
 import { listGoals, saveGoal } from '../progress';
 import { addSet } from '../session';
@@ -38,6 +39,8 @@ describe('copia de seguridad', () => {
     await log(a, '2026-12-14', 85);
     await saveGoal(a, { variantId: 'press-banca.barra', targetKg: 100, deadline: null }, '2026-12-14');
     await setSetting(a, 'rest_autostart', '0');
+    await setMachinePhoto(a, 'press-banca.barra', 'AAAA', NOW);
+    await setMachineNote(a, 'press-banca.barra', ' banco en 3 ');
     const copy = JSON.parse(JSON.stringify(await exportData(a, NOW)));
 
     const b = await fresh();
@@ -48,6 +51,10 @@ describe('copia de seguridad', () => {
     expect((await listGoals(b))[0].goal).toMatchObject({ targetKg: 100, deadline: null });
     expect(await getSetting(b, 'rest_autostart')).toBe('0');
     expect(await count(b, 'exercise')).toBe(await count(a, 'exercise'));
+    expect(await getMachineInfo(b, 'press-banca.barra')).toEqual({
+      photo: 'data:image/jpeg;base64,AAAA',
+      note: 'banco en 3',
+    });
 
     // Deshacer vuelve a lo que había antes de importar.
     expect(await getSnapshotDate(b)).toBe(NOW);

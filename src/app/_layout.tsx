@@ -37,6 +37,10 @@ export default function RootLayout() {
             <Stack.Screen name="editar-hoy" options={{ title: 'Editar hoy' }} />
             <Stack.Screen name="progreso/[id]" options={{ title: '' }} />
             <Stack.Screen name="meta" options={{ title: 'Meta' }} />
+            <Stack.Screen
+              name="foto/[id]"
+              options={{ headerShown: false, presentation: 'fullScreenModal', animation: 'fade' }}
+            />
             <Stack.Screen name="ejercicio/nuevo" options={{ title: 'Nuevo ejercicio', presentation: 'modal' }} />
           </Stack>
           <RestBar />

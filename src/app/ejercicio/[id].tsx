@@ -18,6 +18,7 @@ import { EQUIPMENT, type Equipment, type Exercise, type Variant } from '@/domain
 import { shortDate, summarizeSets } from '@/domain/logging';
 import { type WeightUnit, otherUnit } from '@/domain/units';
 import { contentWidth, space, touch, useTheme } from '@/theme';
+import { MachineCard } from '@/ui/machine-card';
 import { Button, Card, Chip, Field, SectionLabel, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 
@@ -206,6 +207,8 @@ function VariantCard({
           <Chip label="1 mancuerna" selected={!v.dumbbellPair} onPress={() => onPair(false)} />
         </View>
       ) : null}
+
+      <MachineCard variantId={v.id} />
     </Card>
   );
 }

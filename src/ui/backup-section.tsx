@@ -178,7 +178,8 @@ export function BackupSection() {
           <Txt variant="small" muted>
             {summary.sets} series en {summary.sessions} sesiones
             {summary.lastSession ? ` (la última el ${shortDate(summary.lastSession)})` : ''}
-            {summary.goals ? ` · ${summary.goals} ${summary.goals === 1 ? 'meta' : 'metas'}` : ''}.
+            {summary.goals ? ` · ${summary.goals} ${summary.goals === 1 ? 'meta' : 'metas'}` : ''}
+            {summary.photos ? ` · ${summary.photos} ${summary.photos === 1 ? 'foto' : 'fotos'}` : ''}.
           </Txt>
           <Txt variant="small" style={{ color: c.warning }}>
             Reemplazará todo lo que hay en este {Platform.OS === 'web' ? 'navegador' : 'celular'}. Antes guardo lo

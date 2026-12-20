@@ -34,7 +34,15 @@
         }
       ],
       "expo-sqlite",
-      "expo-sharing"
+      "expo-sharing",
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "La app usa la cámara para tomar la foto de la máquina.",
+          "photosPermission": "La app abre tus fotos para elegir la foto de la máquina.",
+          "microphonePermission": false
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

@@ -8,6 +8,7 @@ export const BACKUP_VERSION = 1;
 export const BACKUP_TABLES = [
   'exercise',
   'variant',
+  'variant_photo',
   'setting',
   'routine',
   'routine_day',
@@ -80,6 +81,7 @@ export function backupSummary(b: Backup): {
   sets: number;
   sessions: number;
   goals: number;
+  photos: number;
   lastSession: string | null;
 } {
   const sessions = (b.tables.session ?? []).map((r) => String(r.date)).sort();
@@ -87,6 +89,7 @@ export function backupSummary(b: Backup): {
     sets: b.tables.exercise_set?.length ?? 0,
     sessions: sessions.length,
     goals: b.tables.goal?.length ?? 0,
+    photos: b.tables.variant_photo?.length ?? 0,
     lastSession: sessions.at(-1) ?? null,
   };
 }

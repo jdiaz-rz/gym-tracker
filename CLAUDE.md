@@ -8,7 +8,7 @@
 - **No incluye por ahora:** V2: molestias e indicaciones profesionales, perfil, descarga, modelos 3D de máquinas, modo ciclo. V3: cuentas y sincronización (Supabase), Health Connect, premium. V4: mapa corporal 3D con rangos de fuerza.
 
 ## Cómo está hecha
-- **Tecnología:** Expo SDK 58 (React Native 0.88, React 19), Expo Router, expo-sqlite, react-native-svg (gráficas), expo-file-system/sharing/document-picker (copia), TypeScript estricto, Jest.
+- **Tecnología:** Expo SDK 58 (React Native 0.88, React 19), Expo Router, expo-sqlite, react-native-svg (gráficas), expo-file-system/sharing/document-picker (copia), expo-image-picker/image-manipulator y gesture-handler (fotos con zoom), TypeScript estricto, Jest.
 - **Ejecutar:** `npx expo start` (Expo Go) · `npx expo start --web`
 - **Probar:** `npm test` · `npx tsc --noEmit` · `npx expo lint`
 
@@ -24,16 +24,15 @@
 - `src/app/`: pantallas y navegación (Expo Router); `(tabs)/` contiene las pestañas.
 - `src/ui/primitives.tsx`: componentes base (texto, botón, chip, tarjeta, campo).
 - `src/ui/day-plan.tsx`: lista de ejercicios de un día con biseries y progreso; carga de la rutina activa.
-- `src/ui/set-row.tsx`: fila para anotar o corregir una serie, con flechas para carga y repeticiones.
-- `src/app/sesion/[id].tsx`: hoja para anotar las series de un ejercicio de hoy.
-- `src/ui/rest-timer.tsx`, `rest-bar.tsx`, `rest-control.tsx`: temporizador de descanso compartido, su barra flotante y el control de tiempo en la hoja.
-- `src/ui/rest-alerts.ts`: notificaciones locales y vibración del descanso (expo-notifications).
+- `src/app/sesion/[id].tsx`, `src/ui/set-row.tsx`: hoja para anotar las series de un ejercicio de hoy y su fila con flechas para carga y repeticiones.
+- `src/ui/rest-timer.tsx`, `rest-bar.tsx`, `rest-control.tsx`, `rest-alerts.ts`: temporizador de descanso compartido, su barra flotante, el control de tiempo en la hoja y sus avisos (notificaciones y vibración).
 - `src/app/ajustes.tsx` y `src/db/settings.ts`: ajustes (arranque del descanso, prueba de aviso).
 - `src/ui/top-bar.tsx`: línea superior de las pestañas con el botón de Ajustes.
 - `src/domain/week.ts`, `src/db/week.ts`, `src/ui/use-week.ts`: semana en curso (días movidos, saltados, hechos en parte y ejercicios sumados).
 - `src/domain/progression.ts`, `src/ui/suggestion-card.tsx`: sugerencia de carga (doble progresión) y fuerza estimada (Epley).
 - `src/domain/records.ts`, `src/db/progress.ts`, `src/app/(tabs)/progreso.tsx`, `src/app/progreso/[id].tsx`, `src/app/meta.tsx`, `src/ui/line-chart.tsx`, `src/ui/goal-bar.tsx`: récords, metas (a tiempo o atrasado), gráfica e historial por variante.
 - `src/domain/backup.ts`, `src/db/backup.ts`, `src/ui/backup-*.ts(x)`: copia de seguridad (exportar, importar, deshacer y aviso en Hoy).
+- `src/db/machine.ts`, `src/ui/machine-card.tsx`, `src/ui/photo-files.ts`, `src/app/foto/[id].tsx`: foto y nota de ajustes de la máquina por variante, y visor con zoom.
 - `docs/ideas.md`: ideas y cambios pedidos que aún no se hacen.
 - `src/app/cambiar-dia.tsx`: intercambiar, correr la semana, saltar hoy y sumar ejercicios de otro día.
 - `src/domain/today.ts`, `src/db/today.ts`, `src/app/editar-hoy.tsx`, `src/ui/today-editor.tsx`: cambios de hoy (orden, cambiar, agregar, quitar, series) y pasarlos a la rutina.
@@ -42,6 +41,7 @@
 - `scripts/generate-icons.js` (`npm run icons`): genera ícono, Android adaptable, splash y favicon desde un único SVG; fuente en `assets/brand/icon.svg`.
 
 ## Decisiones
+- 2026-12-20, foto de la máquina (una por variante, achicada a 1600 px en JPEG) guardada en la base en base64 y no como archivo: funciona igual en web y celular y viaja sola en la copia. Más fotos por variante no hacen falta: la nota de ajustes cubre el detalle (asiento, respaldo).
 - 2026-12-20, copia de seguridad en un archivo JSON con todas las tablas; importar reemplaza todo (solo las columnas que existen, así sirven copias viejas) y guarda lo anterior en la base para deshacer. Aviso en Hoy a los 14 días con series nuevas. La copia automática llega con la nube en V3; al compilar la app propia, Android además respalda sus datos en Google Drive.
 - 2026-12-20, récords por variante (la mejor fuerza estimada; la primera sesión no cuenta como récord). La lista de récords muestra primero la carga máxima. La meta se cumple levantando la carga de verdad (al menos 1 repetición) y la fecha límite es opcional; "a tiempo" se mide contra una línea recta desde el día en que se creó, con la carga más alta de ese día como punto de partida.
 - 2026-12-20, la sugerencia de carga mira solo el peso de trabajo (la carga más alta) de las dos sesiones anteriores con esa variante: sube si todas las series programadas llegaron al tope, baja si dos veces seguidas alguna quedó bajo el mínimo.
@@ -62,11 +62,12 @@
 - 2026-12-19, ícono provisional "Ascenso" (galones de rango); se rehará con las letras del nombre definitivo cambiando `generate-icons.js`.
 
 ## Estado
-- **Funciona:** catálogo con variantes; rutina Arnold Split; Hoy con el día que toca y su progreso; hoja para anotar carga, repeticiones y en reserva por variante, con la vez anterior y la carga propuesta; corregir y borrar series; total de mancuernas; máximo y última vez en la ficha con conversión kg/lb. Temporizador de descanso con tiempo elegido por ejercicio, barra en todas las pantallas, avisos a 10 s y al final, modo manual en Ajustes. Mover días de la semana: intercambiar, correr, saltar, sumar ejercicios de otro día y aviso de días sin hacer. Editar hoy: orden, cambiar, agregar o quitar ejercicios y series/repeticiones, con opción de pasarlo a la rutina. Sugerencia de carga con peso ya puesto (o solo consejo, en Ajustes) y fuerza estimada. Pestaña Progreso: metas con barra y ritmo, récords por zona, gráfica (fuerza estimada o peso de trabajo) e historial con trofeos; aviso de nuevo récord con vibración. Copia de seguridad: exportar, importar con resumen y deshacer, y aviso en Hoy. Verificado en web y con pruebas sobre SQLite real; el catálogo también en Android.
-- **Sigue:** función 9: foto del equipo con zoom (última de la V1). Ideas pendientes en docs/ideas.md.
+- **Funciona:** catálogo con variantes; rutina Arnold Split; Hoy con el día que toca y su progreso; hoja para anotar carga, repeticiones y en reserva por variante, con la vez anterior y la carga propuesta; corregir y borrar series; total de mancuernas; máximo y última vez en la ficha con conversión kg/lb. Temporizador de descanso con tiempo elegido por ejercicio, barra en todas las pantallas, avisos a 10 s y al final, modo manual en Ajustes. Mover días de la semana: intercambiar, correr, saltar, sumar ejercicios de otro día y aviso de días sin hacer. Editar hoy: orden, cambiar, agregar o quitar ejercicios y series/repeticiones, con opción de pasarlo a la rutina. Sugerencia de carga con peso ya puesto (o solo consejo, en Ajustes) y fuerza estimada. Pestaña Progreso: metas con barra y ritmo, récords por zona, gráfica (fuerza estimada o peso de trabajo) e historial con trofeos; aviso de nuevo récord con vibración. Copia de seguridad: exportar (guardar en Documentos/Gym o compartir), importar con resumen y deshacer, y aviso en Hoy. Foto de la máquina (cámara o galería) y nota de ajustes por variante, en Hoy y en la ficha, con visor a pantalla completa y zoom. Verificado en web y con pruebas sobre SQLite real; el catálogo también en Android.
+- **Sigue:** V1 completa; probar la foto y el zoom con dos dedos en el celular. Después, elegir entre las ideas de docs/ideas.md o empezar la V2.
 - **Problemas conocidos:** no se pueden renombrar ni archivar ejercicios o variantes; el tema claro no se puede elegir; en web no hay avisos con la app cerrada; sin permiso de alarmas exactas Android puede retrasar un poco el aviso.
 
 ## Actualizaciones
+- 2026-12-20: función 9: foto de la máquina con zoom y nota de ajustes por variante, también en la copia.
 - 2026-12-20: copia: un solo botón Exportar con "Guardar en el celular" (en Documentos/Gym; Android no deja usar Descargas) o "Compartir"; importar abre el selector del celular con Drive en su menú.
 - 2026-12-20: función 8: copia de seguridad en Ajustes (exportar, importar, deshacer) y aviso en Hoy cada 14 días.
 - 2026-12-20: metas sin fecha límite; Récords muestra primero lo más pesado que has levantado y dentro la fuerza estimada.
@@ -76,4 +77,3 @@
 - 2026-12-19: función 5a: mover días de la semana (intercambiar, correr, saltar, sumar ejercicios) y aviso en Hoy de días sin hacer; Semana muestra el estado de cada día.
 - 2026-12-19: el descanso se puede escribir (1:30, 1.30, 2 o 90); las repeticiones arrancan en 10 la primera vez; el + de Ejercicios va junto al ⚙.
 - 2026-12-19: la barra del descanso se pone roja al final; ⚙ Ajustes en todas las pestañas; opciones "Automático" y "Manual".
-- 2026-12-19: función 4: temporizador de descanso con barra, −30/+30 s, avisos con vibración aunque el celular esté bloqueado, y Ajustes.

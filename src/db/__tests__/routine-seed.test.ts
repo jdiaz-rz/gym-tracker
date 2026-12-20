@@ -38,7 +38,8 @@ const firstNames = (n: number) => day(n).exercises.map((e) => e.options[0].exerc
 
 describe('rutina Arnold Split', () => {
   it('solo usa ejercicios que existen en el catálogo', () => {
-    for (const d of ARNOLD_SPLIT.days) for (const e of d.exercises) for (const id of e.options) expect(names.has(id)).toBe(true);
+    for (const d of ARNOLD_SPLIT.days)
+      for (const e of d.exercises) for (const id of e.options) expect(names.has(id)).toBe(true);
   });
 
   it('tiene seis días de lunes a sábado y el domingo libre', () => {

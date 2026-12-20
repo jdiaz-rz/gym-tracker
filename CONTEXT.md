@@ -12,6 +12,13 @@ _Evitar_: movimiento, actividad
 Forma concreta de hacer un ejercicio con un equipo o máquina determinados. Define la unidad de carga y el incremento mínimo. El historial y las comparaciones se hacen siempre dentro de una misma variante.
 _Evitar_: versión, máquina (cuando se habla del ejercicio)
 
+**Foto de la máquina**:
+Foto propia de la máquina o equipo de una variante, para reconocerla en el gimnasio. Una por variante; se ve en grande con zoom.
+
+**Ajustes de la máquina**:
+Nota corta de cómo se deja la máquina en una variante (p. ej. "asiento en 4, respaldo en 2").
+_Evitar_: configuración (se confunde con los Ajustes de la app)
+
 **Variante por defecto**:
 La variante que se propone cuando no se elige otra. Cada ejercicio tiene exactamente una.
 

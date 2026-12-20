@@ -208,6 +208,17 @@ const MIGRATIONS: Migration[] = [
       );
     `);
   },
+  // 10: foto de la máquina (achicada, en base64) y nota de ajustes por variante
+  async (db) => {
+    await db.execAsync(`
+      ALTER TABLE variant ADD COLUMN setup_note TEXT;
+      CREATE TABLE variant_photo (
+        variant_id TEXT PRIMARY KEY NOT NULL REFERENCES variant(id),
+        data TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      );
+    `);
+  },
 ];
 
 async function insertCatalogSeed(db: SQLiteDatabase) {

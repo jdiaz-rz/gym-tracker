@@ -22,11 +22,31 @@ describe('catálogo inicial', () => {
 
   it('trae todos los ejercicios de la rutina Arnold Split', () => {
     const rutina = [
-      'press banca', 'press sentado', 'press inclinado', 'peck deck', 'remo t', 'jalon',
-      'remo v', 'pull over', 'maquina lumbar', 'fondos', 'patada de burro', 'extension de triceps',
-      'extension sobre la cabeza', 'press militar', 'laterales', 'curl martillo', 'predicador',
-      'isquios sentado', 'hack', 'hip thrust', 'rumano', 'extension de cuadriceps', 'abductor',
-      'adductor', 'curl para abdomen',
+      'press banca',
+      'press sentado',
+      'press inclinado',
+      'peck deck',
+      'remo t',
+      'jalon',
+      'remo v',
+      'pull over',
+      'maquina lumbar',
+      'fondos',
+      'patada de burro',
+      'extension de triceps',
+      'extension sobre la cabeza',
+      'press militar',
+      'laterales',
+      'curl martillo',
+      'predicador',
+      'isquios sentado',
+      'hack',
+      'hip thrust',
+      'rumano',
+      'extension de cuadriceps',
+      'abductor',
+      'adductor',
+      'curl para abdomen',
     ];
     for (const nombre of rutina) {
       expect(CATALOG_SEED.some((e) => matchesSearch(e, nombre))).toBe(true);

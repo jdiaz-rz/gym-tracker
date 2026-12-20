@@ -17,7 +17,14 @@ describe('archivo de copia', () => {
   it('acepta una copia válida y resume lo que trae', () => {
     const r = parseBackup(JSON.stringify(valid), 9);
     expect(r.ok).toBe(true);
-    if (r.ok) expect(backupSummary(r.backup)).toEqual({ sets: 3, sessions: 2, goals: 1, lastSession: '2026-12-14' });
+    if (r.ok)
+      expect(backupSummary(r.backup)).toEqual({
+        sets: 3,
+        sessions: 2,
+        goals: 1,
+        photos: 0,
+        lastSession: '2026-12-14',
+      });
     expect(backupFileName('2026-12-20')).toBe('gym-copia-2026-12-20.json');
   });
 
