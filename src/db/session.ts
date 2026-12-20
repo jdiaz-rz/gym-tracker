@@ -206,3 +206,19 @@ export async function getDayProgress(db: SQLiteDatabase, day: RoutineDay, date: 
   }
   return progress;
 }
+
+export type VariantHistory = {
+  /** La serie con más carga (a igual carga, la de más repeticiones; a igualdad, la primera lograda). */
+  heaviest: LoggedSet | null;
+  /** Series de la sesión más reciente con esa variante, incluida la de hoy. */
+  last: LoggedSet[];
+};
+
+export async function getVariantHistory(db: SQLiteDatabase, variantId: string): Promise<VariantHistory> {
+  const row = await db.getFirstAsync<SetRow>(
+    `${SELECT_SETS} WHERE st.variant_id = ? ORDER BY st.weight_kg DESC, st.reps DESC, se.date ASC LIMIT 1`,
+    variantId,
+  );
+  const last = await getPreviousSets(db, variantId, '9999-12-31');
+  return { heaviest: row ? toSet(row) : null, last };
+}

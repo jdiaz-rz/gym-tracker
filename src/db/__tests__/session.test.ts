@@ -2,7 +2,15 @@
 import { getExercise, setVariantDumbbellPair } from '../catalog';
 import { migrate } from '../migrations';
 import { getActiveRoutine } from '../routine';
-import { addSet, deleteSet, getDayProgress, getPreviousSets, loadLogState, updateSet } from '../session';
+import {
+  addSet,
+  deleteSet,
+  getDayProgress,
+  getPreviousSets,
+  getVariantHistory,
+  loadLogState,
+  updateSet,
+} from '../session';
 import { openTestDatabase } from '../testing/node-sqlite';
 
 jest.mock('expo-crypto', () => ({
@@ -127,5 +135,27 @@ describe('series y la vez anterior', () => {
     const progress = await getDayProgress(db, d1, '2026-12-21');
     expect(progress[remo.id]).toEqual({ done: 2, exerciseId: 'pull-over' });
     expect(progress[d1.exercises[0].id]).toEqual({ done: 0, exerciseId: 'press-banca' });
+  });
+
+  it('la ficha muestra la serie con más carga y la última sesión, incluida la de hoy', async () => {
+    const { db, day } = await setup();
+    const ex = day(1).exercises[0];
+    const set = (date: string, weightKg: number, reps: number) =>
+      addSet(db, {
+        ...base,
+        date,
+        scheduledExerciseId: ex.id,
+        exerciseId: 'press-banca',
+        variantId: 'press-banca.barra',
+        weightKg,
+        reps,
+      });
+    expect(await getVariantHistory(db, 'press-banca.barra')).toEqual({ heaviest: null, last: [] });
+    await set('2026-12-07', 70, 3);
+    await set('2026-12-14', 70, 5);
+    await set('2026-12-21', 65, 6);
+    const h = await getVariantHistory(db, 'press-banca.barra');
+    expect([h.heaviest?.weightKg, h.heaviest?.reps, h.heaviest?.date]).toEqual([70, 5, '2026-12-14']);
+    expect(h.last.map((s) => [s.date, s.weightKg])).toEqual([['2026-12-21', 65]]);
   });
 });

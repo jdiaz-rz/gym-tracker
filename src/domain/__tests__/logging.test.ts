@@ -66,4 +66,9 @@ describe('anotar series', () => {
     expect(stepText('8', 6, 1, 1)).toBe('9');
     expect(stepText('1', null, -1, 1)).toBe('1');
   });
+
+  it('convierte el resumen a la otra unidad con el factor real (1 lb = 0,45359237 kg)', () => {
+    expect(summarizeSets([{ weightKg: 100, reps: 6 }], 'lb')).toBe('220,5 lb × 6');
+    expect(summarizeSets([{ weightKg: toKg(50, 'lb'), reps: 10 }], 'kg')).toBe('22,7 kg × 10');
+  });
 });

@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 
 import {
@@ -12,9 +12,11 @@ import {
   setVariantIncrement,
   setVariantUnit,
 } from '@/db/catalog';
+import { type VariantHistory, getVariantHistory } from '@/db/session';
 import { ZONE_LABEL, muscleLabel, zoneOf } from '@/domain/anatomy';
 import { EQUIPMENT, type Equipment, type Exercise, type Variant } from '@/domain/catalog';
-import type { WeightUnit } from '@/domain/units';
+import { shortDate, summarizeSets } from '@/domain/logging';
+import { type WeightUnit, otherUnit } from '@/domain/units';
 import { contentWidth, space, touch, useTheme } from '@/theme';
 import { Button, Card, Chip, Field, SectionLabel, Txt } from '@/ui/primitives';
 
@@ -22,14 +24,26 @@ export default function ExerciseScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const db = useSQLiteContext();
   const c = useTheme();
-  const [data, setData] = useState<{ exercise: Exercise; variants: Variant[] } | null>(null);
+  const [data, setData] = useState<{
+    exercise: Exercise;
+    variants: Variant[];
+    history: Record<string, VariantHistory>;
+  } | null>(null);
   const [adding, setAdding] = useState(false);
 
   const load = useCallback(() => {
-    getExercise(db, id).then(setData);
+    (async () => {
+      const found = await getExercise(db, id);
+      if (!found) return;
+      const entries = await Promise.all(
+        found.variants.map(async (v) => [v.id, await getVariantHistory(db, v.id)] as const),
+      );
+      setData({ ...found, history: Object.fromEntries(entries) });
+    })();
   }, [db, id]);
 
-  useEffect(load, [load]);
+  // Al volver de anotar series, el máximo y la última vez se actualizan.
+  useFocusEffect(load);
 
   if (!data) {
     return (
@@ -39,7 +53,7 @@ export default function ExerciseScreen() {
     );
   }
 
-  const { exercise, variants } = data;
+  const { exercise, variants, history } = data;
 
   return (
     <ScrollView
@@ -67,6 +81,7 @@ export default function ExerciseScreen() {
           <VariantCard
             key={`${v.id}:${v.increment}`}
             variant={v}
+            history={history[v.id]}
             onMakeDefault={async () => {
               await setDefaultVariant(db, exercise.id, v.id);
               load();
@@ -107,12 +122,14 @@ export default function ExerciseScreen() {
 
 function VariantCard({
   variant: v,
+  history,
   onMakeDefault,
   onUnit,
   onIncrement,
   onPair,
 }: {
   variant: Variant;
+  history?: VariantHistory;
   onMakeDefault: () => void;
   onUnit: (u: WeightUnit) => void;
   onIncrement: (n: number) => void;
@@ -144,9 +161,15 @@ function VariantCard({
           onPress={onMakeDefault}
           disabled={v.isDefault}
           style={{ width: touch, height: touch, alignItems: 'center', justifyContent: 'center' }}>
-          <Ionicons name={v.isDefault ? 'star' : 'star-outline'} size={22} color={v.isDefault ? c.accent : c.textFaint} />
+          <Ionicons
+            name={v.isDefault ? 'star' : 'star-outline'}
+            size={22}
+            color={v.isDefault ? c.accent : c.textFaint}
+          />
         </Pressable>
       </View>
+
+      <HistoryLines history={history} unit={v.unit} />
 
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
         <Txt variant="small" muted style={{ width: 92 }}>
@@ -228,5 +251,41 @@ function NewVariantForm({
         </View>
       </View>
     </Card>
+  );
+}
+
+/** Máximo y última vez de una variante, en su unidad y convertidos a la otra. */
+function HistoryLines({ history, unit }: { history?: VariantHistory; unit: WeightUnit }) {
+  const c = useTheme();
+  if (!history) return null;
+  const { heaviest, last } = history;
+  if (!heaviest || last.length === 0) {
+    return (
+      <Txt variant="small" style={{ color: c.textFaint }}>
+        Aún no hay series con esta variante.
+      </Txt>
+    );
+  }
+  const other = otherUnit(unit);
+  const rows = [
+    { label: 'Máximo', sets: [heaviest], date: heaviest.date },
+    { label: 'Última vez', sets: last, date: last[0].date },
+  ];
+  return (
+    <View style={{ gap: space.sm }}>
+      {rows.map((r) => (
+        <View key={r.label} style={{ flexDirection: 'row', gap: space.sm }}>
+          <Txt variant="small" muted style={{ width: 92, paddingTop: 2 }}>
+            {r.label}
+          </Txt>
+          <View style={{ flex: 1 }}>
+            <Txt style={{ fontWeight: '700' }}>{summarizeSets(r.sets, unit)}</Txt>
+            <Txt variant="small" muted>
+              {summarizeSets(r.sets, other)} · {shortDate(r.date)}
+            </Txt>
+          </View>
+        </View>
+      ))}
+    </View>
   );
 }

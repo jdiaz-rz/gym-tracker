@@ -18,3 +18,7 @@ export function formatWeight(kg: number, unit: WeightUnit): string {
   const text = Number.isInteger(value) ? String(value) : value.toFixed(1);
   return `${text} ${unit}`;
 }
+
+export function otherUnit(unit: WeightUnit): WeightUnit {
+  return unit === 'kg' ? 'lb' : 'kg';
+}

@@ -47,11 +47,12 @@
 - 2026-12-19, ícono provisional "Ascenso" (galones de rango); se rehará con las letras del nombre definitivo cambiando `generate-icons.js`.
 
 ## Estado
-- **Funciona:** catálogo con variantes; rutina Arnold Split; Hoy con el día que toca y su progreso; hoja para anotar carga, repeticiones y en reserva por variante, con la vez anterior y la carga propuesta; corregir y borrar series; total de mancuernas. Verificado en web y con pruebas sobre SQLite real; el catálogo también en Android.
+- **Funciona:** catálogo con variantes; rutina Arnold Split; Hoy con el día que toca y su progreso; hoja para anotar carga, repeticiones y en reserva por variante, con la vez anterior y la carga propuesta; corregir y borrar series; total de mancuernas; máximo y última vez en la ficha con conversión kg/lb. Verificado en web y con pruebas sobre SQLite real; el catálogo también en Android.
 - **Sigue:** función 4: temporizador de descanso al guardar una serie.
 - **Problemas conocidos:** no se pueden renombrar ni archivar ejercicios o variantes; el tema claro no se puede elegir; solo se anota desde Hoy (días movidos o ejercicios extra llegan en la función 5).
 
 ## Actualizaciones
+- 2026-12-19: la ficha de cada máquina muestra el máximo y la última vez, también convertidos a kg o lb.
 - 2026-12-19: flechas ▲▼ para subir o bajar la carga (el aumento mínimo de la máquina) y las repeticiones (de a una).
 - 2026-12-19: función 3: anotar series desde Hoy, con la vez anterior y el total de mancuernas; "Sube de a" ahora es "Aumento mínimo".
 - 2026-12-19: función 2: tu rutina semanal y la pantalla Hoy con el entrenamiento del día.
