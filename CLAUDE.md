@@ -23,6 +23,7 @@
 - `src/ui/primitives.tsx`: componentes base (texto, botón, chip, tarjeta, campo).
 - `src/theme/index.ts`: paleta, espaciado, tipografía y ancho máximo de contenido.
 - `metro.config.js`: soporte de WebAssembly y cabeceras COOP/COEP para SQLite en web.
+- `scripts/generate-icons.js` (`npm run icons`): genera ícono, Android adaptable, splash y favicon desde un único SVG; fuente en `assets/brand/icon.svg`.
 
 ## Decisiones
 - 2026-12-19, persistencia local-first en SQLite: ver ADR 0001.
@@ -32,6 +33,7 @@
 - 2026-12-19, un solo color de acento (#761414) reservado a superficies, bordes e iconos; nunca como color de texto, porque no tiene contraste suficiente sobre fondo oscuro. Alertas en ámbar.
 - 2026-12-19, sobrecarga progresiva por doble progresión (todas las series en el tope del rango → subir el incremento mínimo de la variante) y fuerza estimada con Epley para gráficas, récords y metas.
 - 2026-12-19, proyecto fuera de OneDrive: la sincronización degrada `node_modules`.
+- 2026-12-19, ícono provisional "Ascenso" (galones de rango); se rehará con las letras del nombre definitivo cambiando `generate-icons.js`.
 
 ## Estado
 - **Funciona:** catálogo de 50 ejercicios agrupados por zona con búsqueda insensible a tildes y alias; detalle con variantes (unidad, incremento mínimo, variante por defecto); alta de ejercicios y variantes propios. Verificado en web y en Android (Expo Go).
@@ -39,6 +41,7 @@
 - **Problemas conocidos:** no se pueden renombrar ni archivar ejercicios o variantes; el tema claro está definido pero no se puede elegir.
 
 ## Actualizaciones
+- 2026-12-19: ícono propio "Ascenso" en la app, Android, la pantalla de carga y el navegador.
 - 2026-12-19: documentación técnica (README, ADR, glosario) lista para el portafolio.
 - 2026-12-19: un solo color de acento, más oscuro.
 - 2026-12-19: función 1: catálogo con variantes, unidades por variante y ejercicios propios.

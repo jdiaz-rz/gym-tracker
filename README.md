@@ -1,3 +1,5 @@
+<img src="assets/brand/icon.svg" width="96" alt="Ícono de la app" />
+
 # Gym · registro de entrenamiento
 
 > Nombre provisional. App móvil y web para anotar pesos y repeticiones, seguir una rutina semanal y recibir sugerencias de sobrecarga progresiva.
