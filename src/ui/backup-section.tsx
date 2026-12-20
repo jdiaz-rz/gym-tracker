@@ -10,7 +10,14 @@ import { type Backup, backupSummary, parseBackup } from '@/domain/backup';
 import { localDate, shortDate } from '@/domain/logging';
 import { daysBetween } from '@/domain/records';
 import { space, useTheme } from '@/theme';
-import { CAN_SAVE_TO_DEVICE, type ExportMode, exportBackup, pickBackupText } from '@/ui/backup-files';
+import {
+  CAN_SAVE_TO_DEVICE,
+  type ExportMode,
+  exportBackup,
+  folderLabel,
+  pickBackupText,
+  savedFolder,
+} from '@/ui/backup-files';
 import { Button, Card, Txt } from '@/ui/primitives';
 import { useRestTimer } from '@/ui/rest-timer';
 
@@ -33,16 +40,19 @@ export function BackupSection() {
   const [message, setMessage] = useState<Message | null>(null);
   const [busy, setBusy] = useState(false);
   const [confirmUndo, setConfirmUndo] = useState(false);
+  const [choosing, setChoosing] = useState(false);
+  const [folder, setFolder] = useState<string | null>(null);
   const [version, setVersion] = useState(0);
 
   useFocusEffect(
     useCallback(() => {
       if (version < 0) return;
       let alive = true;
-      Promise.all([getBackupStatus(db, today), getSnapshotDate(db)]).then(([s, snap]) => {
+      Promise.all([getBackupStatus(db, today), getSnapshotDate(db), savedFolder(db)]).then(([s, snap, dir]) => {
         if (!alive) return;
         setLast(s.lastBackup);
         setSnapshot(snap);
+        setFolder(dir);
       });
       return () => {
         alive = false;
@@ -71,20 +81,24 @@ export function BackupSection() {
     }
   };
 
-  const onExport = (mode: ExportMode) =>
+  const onExport = (mode: ExportMode, newFolder = false) =>
     run(async () => {
-      const name = await exportBackup(db, mode);
-      if (name === null) return; // canceló al elegir la carpeta
+      const done = await exportBackup(db, mode, newFolder);
+      if (done === null) return; // canceló al elegir la carpeta
+      setChoosing(false);
       setMessage({
         text:
           Platform.OS === 'web'
-            ? `Se descargó ${name}. Guárdalo en un lugar seguro (Drive, tu correo…).`
-            : mode === 'device'
-              ? `Se guardó ${name} en la carpeta que elegiste.`
-              : `Copia lista: ${name}. Guárdala en Drive o envíatela para no perderla.`,
+            ? `Se descargó ${done.name}. Guárdalo en un lugar seguro (Drive, tu correo…).`
+            : done.folder
+              ? `Se guardó ${done.name} en ${done.folder}.`
+              : `Copia lista: ${done.name}. Guárdala en Drive o envíatela para no perderla.`,
       });
       reload();
     });
+
+  /** En Android, "Exportar copia" abre las dos formas; en lo demás exporta directo. */
+  const onExportPress = () => (CAN_SAVE_TO_DEVICE ? setChoosing((v) => !v) : onExport('share'));
 
   const onPick = () =>
     run(async () => {
@@ -126,23 +140,36 @@ export function BackupSection() {
         con tus series, rutina, metas y ajustes; guárdala fuera (Drive, tu correo) para no perderlos. Más adelante se
         guardará sola en la nube.
       </Txt>
-      {CAN_SAVE_TO_DEVICE ? (
-        <>
-          <Button title="Guardar copia en el celular" disabled={busy} onPress={() => onExport('device')} />
+      <Button title="Exportar copia" disabled={busy} onPress={onExportPress} />
+      {choosing ? (
+        <View style={{ borderTopWidth: 1, borderTopColor: c.border, paddingTop: space.md, gap: space.sm }}>
+          <Button
+            title={folder ? `Guardar en el celular (${folderLabel(folder)})` : 'Guardar en el celular'}
+            disabled={busy}
+            onPress={() => onExport('device')}
+          />
           <Button
             kind="secondary"
-            title="Compartir copia (Drive, WhatsApp…)"
+            title="Compartir (Drive, WhatsApp, correo…)"
             disabled={busy}
             onPress={() => onExport('share')}
           />
           <Txt variant="small" style={{ color: c.textFaint }}>
-            Guardarla en el celular (por ejemplo en Descargas) sirve si borras o reinstalas la app. Si pierdes el
-            celular, solo te salva la que tengas en Drive o en tu correo.
+            {folder
+              ? 'Se guarda directo en esa carpeta. '
+              : 'La primera vez el celular te pide elegir la carpeta (ya abre en Descargas): toca "Usar esta carpeta" y "Permitir". Después se guarda ahí directo. '}
+            En el celular te salva si borras la app; si pierdes el celular, solo la de Drive o tu correo.
           </Txt>
-        </>
-      ) : (
-        <Button title="Exportar copia" disabled={busy} onPress={() => onExport('share')} />
-      )}
+          {folder ? (
+            <Button
+              kind="secondary"
+              title="Guardar en otra carpeta"
+              disabled={busy}
+              onPress={() => onExport('device', true)}
+            />
+          ) : null}
+        </View>
+      ) : null}
       <Button kind="secondary" title="Importar una copia" disabled={busy} onPress={onPick} />
 
       {summary && pending ? (

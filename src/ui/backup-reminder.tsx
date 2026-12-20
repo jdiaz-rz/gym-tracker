@@ -64,8 +64,8 @@ export function BackupReminder() {
             title="Hacer copia"
             onPress={async () => {
               try {
-                const name = await exportBackup(db);
-                if (name) setDone(name);
+                const done = await exportBackup(db);
+                if (done) setDone(done.name);
               } catch (e) {
                 setError(`No se pudo: ${e instanceof Error ? e.message : String(e)}`);
               }
