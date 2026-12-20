@@ -8,6 +8,7 @@ import {
   addVariant,
   getExercise,
   setDefaultVariant,
+  setVariantDumbbellPair,
   setVariantIncrement,
   setVariantUnit,
 } from '@/db/catalog';
@@ -78,6 +79,10 @@ export default function ExerciseScreen() {
               await setVariantIncrement(db, v.id, inc);
               load();
             }}
+            onPair={async (pair) => {
+              await setVariantDumbbellPair(db, v.id, pair);
+              load();
+            }}
           />
         ))}
       </View>
@@ -105,11 +110,13 @@ function VariantCard({
   onMakeDefault,
   onUnit,
   onIncrement,
+  onPair,
 }: {
   variant: Variant;
   onMakeDefault: () => void;
   onUnit: (u: WeightUnit) => void;
   onIncrement: (n: number) => void;
+  onPair: (pair: boolean) => void;
 }) {
   const c = useTheme();
   const [inc, setInc] = useState(String(v.increment));
@@ -151,7 +158,7 @@ function VariantCard({
 
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
         <Txt variant="small" muted style={{ width: 92 }}>
-          Sube de a
+          Aumento mínimo
         </Txt>
         <View style={{ width: 90 }}>
           <Field
@@ -160,11 +167,21 @@ function VariantCard({
             onEndEditing={commitIncrement}
             onBlur={commitIncrement}
             keyboardType="decimal-pad"
-            accessibilityLabel="Salto mínimo de peso"
+            accessibilityLabel="Aumento mínimo de peso"
           />
         </View>
         <Txt muted>{v.unit}</Txt>
       </View>
+
+      {v.equipment === 'mancuernas' ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+          <Txt variant="small" muted style={{ width: 92 }}>
+            Se usan
+          </Txt>
+          <Chip label="2 mancuernas" selected={v.dumbbellPair} onPress={() => onPair(true)} />
+          <Chip label="1 mancuerna" selected={!v.dumbbellPair} onPress={() => onPair(false)} />
+        </View>
+      ) : null}
     </Card>
   );
 }

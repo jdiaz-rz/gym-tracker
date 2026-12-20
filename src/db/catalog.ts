@@ -26,6 +26,7 @@ type VariantRow = {
   is_default: number;
   photo_uri: string | null;
   is_custom: number;
+  dumbbell_pair: number;
 };
 
 const split = (s: string) => (s ? s.split('|') : []);
@@ -53,6 +54,7 @@ function toVariant(r: VariantRow): Variant {
     isDefault: r.is_default === 1,
     photoUri: r.photo_uri,
     isCustom: r.is_custom === 1,
+    dumbbellPair: r.dumbbell_pair === 1,
   };
 }
 
@@ -124,8 +126,8 @@ async function insertVariant(
 ): Promise<string> {
   const id = Crypto.randomUUID();
   await db.runAsync(
-    `INSERT INTO variant (id, exercise_id, name, equipment, unit, increment, is_default, is_custom, sort_order, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?)`,
+    `INSERT INTO variant (id, exercise_id, name, equipment, unit, increment, is_default, is_custom, sort_order, created_at, dumbbell_pair)
+     VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?)`,
     id,
     exerciseId,
     v.name.trim(),
@@ -135,6 +137,7 @@ async function insertVariant(
     isDefault ? 1 : 0,
     sortOrder,
     now,
+    v.equipment === 'mancuernas' ? 1 : 0,
   );
   return id;
 }
@@ -151,6 +154,10 @@ export async function setVariantUnit(db: SQLiteDatabase, variant: Variant, unit:
 
 export async function setVariantIncrement(db: SQLiteDatabase, variantId: string, increment: number): Promise<void> {
   await db.runAsync(`UPDATE variant SET increment = ? WHERE id = ?`, increment, variantId);
+}
+
+export async function setVariantDumbbellPair(db: SQLiteDatabase, variantId: string, pair: boolean): Promise<void> {
+  await db.runAsync(`UPDATE variant SET dumbbell_pair = ? WHERE id = ?`, pair ? 1 : 0, variantId);
 }
 
 export async function setDefaultVariant(db: SQLiteDatabase, exerciseId: string, variantId: string): Promise<void> {

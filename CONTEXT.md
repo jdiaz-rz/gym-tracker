@@ -16,8 +16,11 @@ _Evitar_: versión, máquina (cuando se habla del ejercicio)
 La variante que se propone cuando no se elige otra. Cada ejercicio tiene exactamente una.
 
 **Incremento mínimo**:
-El menor aumento de carga posible en una variante (p. ej. 2,5 kg en barra, 10 lb en una máquina de placas), expresado en la unidad de esa variante.
-_Evitar_: salto, step
+El menor aumento de carga posible en una variante (p. ej. 2,5 kg en barra, 10 lb en una máquina de placas), expresado en la unidad de esa variante. En la interfaz: "aumento mínimo".
+_Evitar_: salto, step, "sube de a"
+
+**Par de mancuernas**:
+Variante que se hace con una mancuerna en cada mano. La carga anotada es la de una mancuerna; el total de ambas se muestra aparte.
 
 **Ejercicio compuesto**:
 Ejercicio que mueve varias articulaciones (press, remo, sentadilla).
@@ -82,12 +85,20 @@ Marcar un día de rutina como no realizado en la semana en curso. No modifica la
 ## Ejecución
 
 **Sesión**:
-Lo que ocurre en el gimnasio una fecha concreta. Parte de un día de rutina y admite cambios sobre la marcha sin alterar la rutina.
+Lo que ocurre en el gimnasio una fecha concreta. Hay como máximo una por fecha y empieza sola al anotar la primera serie. Parte de un día de rutina y admite cambios sobre la marcha sin alterar la rutina.
 _Evitar_: entreno, workout
 
 **Serie**:
-Registro de una tanda: carga, repeticiones y, opcionalmente, repeticiones en reserva.
+Registro de una tanda dentro de una sesión: variante, carga, repeticiones y, opcionalmente, repeticiones en reserva.
 _Evitar_: set
+
+**Carga**:
+El peso anotado en una serie, en la unidad de la variante. Con barra es el total incluida la barra; con par de mancuernas, el de una mancuerna; en ejercicios con peso corporal, el lastre añadido (0 si no hay).
+_Evitar_: peso (cuando puede confundirse con el peso corporal)
+
+**La vez anterior**:
+Las series de la sesión más reciente, antes de la actual, en que se hizo la misma variante. Sirve de referencia y de propuesta para la sesión actual.
+_Evitar_: último entreno
 
 **Repeticiones en reserva**:
 Cuántas repeticiones más se habrían podido hacer al terminar la serie. Mide la cercanía al fallo.

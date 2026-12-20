@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { dayForDate, nextTrainingDay } from '@/domain/routine';
 import { contentWidth, space, useTheme } from '@/theme';
-import { DayPlan, daySummary, useActiveRoutine } from '@/ui/day-plan';
+import { DayPlan, daySummary, useActiveRoutine, useDayProgress } from '@/ui/day-plan';
 import { AccentBar, Button, Card, Txt } from '@/ui/primitives';
 
 // Pantalla "Hoy": el día de rutina que corresponde a la fecha, o el descanso y lo que sigue.
@@ -16,6 +16,7 @@ export default function TodayScreen() {
   const dateLabel = now.toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'long' });
   const day = routine ? dayForDate(routine, now) : null;
   const next = routine && !day ? nextTrainingDay(routine, now) : null;
+  const progress = useDayProgress(day);
 
   return (
     <ScrollView
@@ -47,7 +48,11 @@ export default function TodayScreen() {
           <Txt muted style={{ marginTop: space.md, marginBottom: space.lg }}>
             {daySummary(day)}
           </Txt>
-          <DayPlan day={day} />
+          <DayPlan
+            day={day}
+            progress={progress}
+            onOpen={(ex) => router.push({ pathname: '/sesion/[id]', params: { id: ex.id } })}
+          />
         </>
       ) : (
         <Card style={{ marginTop: space.xl, padding: space.lg, gap: space.md }}>

@@ -38,6 +38,8 @@ export type Variant = {
   isDefault: boolean;
   photoUri: string | null;
   isCustom: boolean;
+  /** Una mancuerna en cada mano: la carga anotada es la de una y el total se muestra aparte. */
+  dumbbellPair: boolean;
 };
 
 /** Incremento mínimo por defecto según el equipo y la unidad. */

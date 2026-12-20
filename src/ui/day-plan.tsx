@@ -6,6 +6,8 @@ import { useCallback, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { getActiveRoutine } from '@/db/routine';
+import { type DayProgress, getDayProgress } from '@/db/session';
+import { localDate } from '@/domain/logging';
 import {
   type Block,
   type Routine,
@@ -32,25 +34,68 @@ export function useActiveRoutine(): Routine | null | undefined {
   return routine;
 }
 
+/** Progreso de hoy en ese día de rutina, recargado al volver a la pantalla. */
+export function useDayProgress(day: RoutineDay | null): DayProgress | undefined {
+  const db = useSQLiteContext();
+  const [progress, setProgress] = useState<DayProgress | undefined>(undefined);
+  useFocusEffect(
+    useCallback(() => {
+      if (!day) return;
+      let alive = true;
+      getDayProgress(db, day, localDate(new Date())).then((p) => alive && setProgress(p));
+      return () => {
+        alive = false;
+      };
+    }, [db, day]),
+  );
+  return progress;
+}
+
 export function daySummary(day: RoutineDay): string {
   const sets = day.exercises.reduce((n, e) => n + e.sets, 0);
   return `${day.exercises.length} ejercicios · ${sets} series`;
 }
 
-export function DayPlan({ day }: { day: RoutineDay }) {
+type Open = (ex: ScheduledExercise, exerciseId: string) => void;
+
+const openCatalog: Open = (_, exerciseId) => router.push({ pathname: '/ejercicio/[id]', params: { id: exerciseId } });
+
+/**
+ * Lista de un día. Con `progress` (pantalla Hoy) muestra las series hechas y el ejercicio elegido;
+ * `onOpen` decide qué abre cada fila (por defecto, la ficha del ejercicio).
+ */
+export function DayPlan({
+  day,
+  progress,
+  onOpen = openCatalog,
+}: {
+  day: RoutineDay;
+  progress?: DayProgress;
+  onOpen?: Open;
+}) {
   const blocks = toBlocks(day.exercises);
   // Número del primer ejercicio de cada bloque (la numeración sigue a través de las biseries).
   const starts = blocks.map((_, i) => 1 + blocks.slice(0, i).reduce((sum, b) => sum + b.items.length, 0));
   return (
     <View style={{ gap: space.md }}>
       {blocks.map((b, i) => (
-        <BlockCard key={b.items[0].id} block={b} start={starts[i]} />
+        <BlockCard key={b.items[0].id} block={b} start={starts[i]} progress={progress} onOpen={onOpen} />
       ))}
     </View>
   );
 }
 
-function BlockCard({ block, start }: { block: Block; start: number }) {
+function BlockCard({
+  block,
+  start,
+  progress,
+  onOpen,
+}: {
+  block: Block;
+  start: number;
+  progress?: DayProgress;
+  onOpen: Open;
+}) {
   const last = block.items[block.items.length - 1];
   const biserie = block.kind === 'biserie';
   return (
@@ -61,7 +106,14 @@ function BlockCard({ block, start }: { block: Block; start: number }) {
         </Txt>
       ) : null}
       {block.items.map((ex, i) => (
-        <ExerciseRow key={ex.id} ex={ex} number={start + i} showRest={!biserie} />
+        <ExerciseRow
+          key={ex.id}
+          ex={ex}
+          number={start + i}
+          showRest={!biserie}
+          progress={progress?.[ex.id]}
+          onOpen={onOpen}
+        />
       ))}
       {biserie ? (
         <Txt variant="small" muted style={{ paddingHorizontal: space.lg, paddingBottom: space.sm }}>
@@ -72,18 +124,33 @@ function BlockCard({ block, start }: { block: Block; start: number }) {
   );
 }
 
-function ExerciseRow({ ex, number, showRest }: { ex: ScheduledExercise; number: number; showRest: boolean }) {
+function ExerciseRow({
+  ex,
+  number,
+  showRest,
+  progress,
+  onOpen,
+}: {
+  ex: ScheduledExercise;
+  number: number;
+  showRest: boolean;
+  progress?: { done: number; exerciseId: string };
+  onOpen: Open;
+}) {
   const c = useTheme();
-  const proposed = proposedOption(ex);
-  const others = ex.options.filter((o) => o !== proposed).map((o) => o.exerciseName);
-  const title = ex.optionMode === 'elegir' ? ex.options.map((o) => o.exerciseName).join(' o ') : proposed.exerciseName;
-  const details = [formatSetsReps(ex), formatEffort(ex.effort)];
+  const current = ex.options.find((o) => o.exerciseId === progress?.exerciseId) ?? proposedOption(ex);
+  const others = ex.options.filter((o) => o !== current).map((o) => o.exerciseName);
+  const started = (progress?.done ?? 0) > 0;
+  const complete = (progress?.done ?? 0) >= ex.sets;
+  const title =
+    ex.optionMode === 'elegir' && !started ? ex.options.map((o) => o.exerciseName).join(' o ') : current.exerciseName;
+  const details = [started ? `${progress?.done} de ${ex.sets} series` : formatSetsReps(ex), formatEffort(ex.effort)];
   if (showRest) details.push(`Descanso ${formatRest(ex.restMinSec, ex.restMaxSec)}`);
 
   return (
     <Pressable
       accessibilityRole="button"
-      onPress={() => router.push({ pathname: '/ejercicio/[id]', params: { id: proposed.exerciseId } })}
+      onPress={() => onOpen(ex, current.exerciseId)}
       style={({ pressed }) => ({
         minHeight: touch,
         paddingHorizontal: space.lg,
@@ -99,16 +166,21 @@ function ExerciseRow({ ex, number, showRest }: { ex: ScheduledExercise; number: 
           height: 28,
           borderRadius: radius.pill,
           borderWidth: 1,
-          borderColor: c.border,
+          borderColor: started ? c.text : c.border,
+          backgroundColor: complete ? c.text : 'transparent',
           alignItems: 'center',
           justifyContent: 'center',
         }}>
-        <Txt variant="small" muted style={{ fontWeight: '700' }}>
-          {number}
-        </Txt>
+        {complete ? (
+          <Ionicons name="checkmark" size={16} color={c.background} />
+        ) : (
+          <Txt variant="small" muted style={{ fontWeight: '700' }}>
+            {number}
+          </Txt>
+        )}
       </View>
       <View style={{ flex: 1, gap: 2 }}>
-        <Txt style={{ fontWeight: '700' }}>{title}</Txt>
+        <Txt style={{ fontWeight: '700', color: complete ? c.textMuted : c.text }}>{title}</Txt>
         <Txt variant="small" muted>
           {details.join(' · ')}
         </Txt>

@@ -93,6 +93,35 @@ const MIGRATIONS: Migration[] = [
     await insertRoutineSeed(db, ARNOLD_SPLIT);
     await db.runAsync(`INSERT OR IGNORE INTO setting (key, value) VALUES ('active_routine', ?)`, ARNOLD_SPLIT.id);
   },
+
+  // 3: sesiones y series; marca de par de mancuernas en las variantes
+  async (db) => {
+    await db.execAsync(`
+      ALTER TABLE variant ADD COLUMN dumbbell_pair INTEGER NOT NULL DEFAULT 0;
+      UPDATE variant SET dumbbell_pair = 1
+        WHERE equipment = 'mancuernas' AND id NOT LIKE '%.mancuerna' AND id <> 'sentadilla.goblet';
+      CREATE TABLE session (
+        id TEXT PRIMARY KEY NOT NULL,
+        date TEXT NOT NULL UNIQUE,
+        routine_day_id TEXT REFERENCES routine_day(id),
+        created_at TEXT NOT NULL
+      );
+      CREATE TABLE exercise_set (
+        id TEXT PRIMARY KEY NOT NULL,
+        session_id TEXT NOT NULL REFERENCES session(id),
+        scheduled_exercise_id TEXT REFERENCES scheduled_exercise(id),
+        exercise_id TEXT NOT NULL REFERENCES exercise(id),
+        variant_id TEXT NOT NULL REFERENCES variant(id),
+        weight_kg REAL NOT NULL CHECK (weight_kg >= 0),
+        reps INTEGER NOT NULL CHECK (reps > 0),
+        rir INTEGER CHECK (rir >= 0),
+        created_at TEXT NOT NULL
+      );
+      CREATE INDEX set_by_session ON exercise_set(session_id);
+      CREATE INDEX set_by_variant ON exercise_set(variant_id);
+      CREATE INDEX set_by_exercise ON exercise_set(exercise_id);
+    `);
+  },
 ];
 
 async function insertCatalogSeed(db: SQLiteDatabase) {

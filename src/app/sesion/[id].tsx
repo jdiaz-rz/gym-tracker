@@ -1,0 +1,250 @@
+import { Stack, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { useSQLiteContext } from 'expo-sqlite';
+import { useCallback, useState } from 'react';
+import { ScrollView, View } from 'react-native';
+
+import { type LogState, addSet, deleteSet, loadLogState, updateSet } from '@/db/session';
+import { EQUIPMENT } from '@/domain/catalog';
+import { loadText, localDate, proposedLoadKg, shortDate, summarizeSets } from '@/domain/logging';
+import { type Routine, formatEffort, formatReps, formatRest, formatSetsReps } from '@/domain/routine';
+import { contentWidth, space, useTheme } from '@/theme';
+import { useActiveRoutine } from '@/ui/day-plan';
+import { Button, Card, Chip, SectionLabel, Txt } from '@/ui/primitives';
+import { COL, SetRow, type SetValues } from '@/ui/set-row';
+
+// Hoja para anotar las series de un ejercicio programado de hoy. `id` es el del ejercicio programado.
+export default function LogScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const db = useSQLiteContext();
+  const c = useTheme();
+  const routine = useActiveRoutine();
+  const date = localDate(new Date());
+
+  const found = findScheduled(routine, id);
+
+  const [pick, setPick] = useState<{ exerciseId?: string; variantId?: string }>({});
+  const [state, setState] = useState<LogState | null>(null);
+  const [extra, setExtra] = useState(0);
+  const [version, setVersion] = useState(0);
+  const reload = () => setVersion((v) => v + 1);
+
+  useFocusEffect(
+    useCallback(() => {
+      const scheduled = findScheduled(routine, id)?.ex;
+      // `version` cambia al guardar o borrar una serie y fuerza esta recarga.
+      if (!scheduled || version < 0) return;
+      let alive = true;
+      loadLogState(db, scheduled, date, pick).then((s) => alive && setState(s));
+      return () => {
+        alive = false;
+      };
+    }, [db, routine, id, date, pick, version]),
+  );
+
+  if (!found || !state) {
+    return (
+      <View style={{ flex: 1, backgroundColor: c.background, padding: space.lg }}>
+        <Txt muted>
+          {routine === null || (routine && !found) ? 'Este ejercicio no está en la rutina.' : 'Cargando…'}
+        </Txt>
+      </View>
+    );
+  }
+
+  const { ex, day, partner } = found;
+  const { exercise, variants, variant, today, previous } = state;
+  const unitOf = (variantId: string) => variants.find((v) => v.id === variantId)?.unit ?? variant.unit;
+  const pending = Math.max(0, ex.sets - today.length) + extra;
+  const showRir = ex.effort.kind === 'reserva';
+  const loadHint =
+    variant.equipment === 'peso_corporal'
+      ? 'Carga = lastre añadido (0 si no usas)'
+      : variant.dumbbellPair
+        ? 'Carga de una mancuerna'
+        : variant.equipment === 'barra' || variant.equipment === 'barra_ez'
+          ? 'Carga total, con la barra'
+          : null;
+
+  const save = async (v: SetValues) => {
+    await addSet(db, {
+      date,
+      routineDayId: day.id,
+      scheduledExerciseId: ex.id,
+      exerciseId: exercise.id,
+      variantId: variant.id,
+      ...v,
+    });
+    setExtra((n) => Math.max(0, n - (today.length >= ex.sets ? 1 : 0)));
+    reload();
+  };
+
+  return (
+    <ScrollView
+      style={{ flex: 1, backgroundColor: c.background }}
+      contentContainerStyle={[contentWidth, { padding: space.lg, paddingBottom: space.xxl }]}
+      keyboardShouldPersistTaps="handled">
+      <Stack.Screen options={{ title: exercise.name }} />
+
+      <Txt variant="title">{exercise.name}</Txt>
+      <Txt muted style={{ marginTop: space.xs }}>
+        {formatSetsReps(ex)} · {formatEffort(ex.effort)}
+        {partner ? '' : ` · Descanso ${formatRest(ex.restMinSec, ex.restMaxSec)}`}
+      </Txt>
+      {ex.note ? (
+        <Txt variant="small" style={{ color: c.textFaint, marginTop: space.xs }}>
+          {ex.note}
+        </Txt>
+      ) : null}
+
+      {ex.options.length > 1 ? (
+        <>
+          <SectionLabel>{ex.optionMode === 'alternar' ? 'Se alternan' : 'Elige uno'}</SectionLabel>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+            {ex.options.map((o) => (
+              <Chip
+                key={o.exerciseId}
+                label={o.exerciseName}
+                selected={o.exerciseId === exercise.id}
+                onPress={() => setPick({ exerciseId: o.exerciseId })}
+              />
+            ))}
+          </View>
+        </>
+      ) : null}
+
+      {variants.length > 1 ? (
+        <>
+          <SectionLabel>Variante</SectionLabel>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+            {variants.map((v) => (
+              <Chip
+                key={v.id}
+                label={v.name}
+                selected={v.id === variant.id}
+                onPress={() => setPick({ exerciseId: exercise.id, variantId: v.id })}
+              />
+            ))}
+          </View>
+        </>
+      ) : null}
+
+      <Card style={{ marginTop: space.lg, padding: space.lg, gap: space.xs }}>
+        <Txt variant="label" muted>
+          La vez anterior{previous.length > 0 ? ` · ${shortDate(previous[0].date)}` : ''}
+        </Txt>
+        <Txt style={{ fontWeight: '700' }}>
+          {previous.length > 0 ? summarizeSets(previous, variant.unit) : 'Primera vez con esta variante'}
+        </Txt>
+        {previous.length === 0 ? (
+          <Txt variant="small" muted>
+            Anota la carga que uses hoy; la próxima vez aparecerá aquí.
+          </Txt>
+        ) : null}
+      </Card>
+
+      <SectionLabel>Series de hoy</SectionLabel>
+      <View style={{ flexDirection: 'row', gap: space.sm, marginBottom: space.sm }}>
+        <View style={{ width: COL.number }} />
+        <Txt variant="small" muted style={{ width: COL.load, textAlign: 'center' }}>
+          Carga ({variant.unit})
+        </Txt>
+        <Txt variant="small" muted style={{ width: COL.reps, textAlign: 'center' }}>
+          Reps
+        </Txt>
+        {showRir ? (
+          <Txt variant="small" muted style={{ width: COL.rir, textAlign: 'center' }}>
+            Reserva
+          </Txt>
+        ) : null}
+      </View>
+
+      <View style={{ gap: space.md }}>
+        {today.map((s, i) => {
+          const unit = unitOf(s.variantId);
+          const other = s.variantId !== variant.id ? variants.find((v) => v.id === s.variantId) : undefined;
+          return (
+            <SetRow
+              key={`${s.id}:${s.weightKg}:${s.reps}:${s.rir}`}
+              number={i + 1}
+              unit={unit}
+              dumbbellPair={(other ?? variant).dumbbellPair}
+              showRir={showRir}
+              initial={{
+                load: loadText(s.weightKg, unit),
+                reps: String(s.reps),
+                rir: s.rir === null ? '' : String(s.rir),
+              }}
+              saved
+              repsHint=""
+              tag={other ? other.name : undefined}
+              onSave={async (v) => {
+                await updateSet(db, s.id, v);
+                reload();
+              }}
+              onDelete={async () => {
+                await deleteSet(db, s.id);
+                reload();
+              }}
+            />
+          );
+        })}
+        {Array.from({ length: pending }, (_, k) => {
+          const n = today.length + k;
+          const kg = proposedLoadKg(previous, today, n);
+          const load = kg !== null ? loadText(kg, variant.unit) : variant.equipment === 'peso_corporal' ? '0' : '';
+          const hint = previous[n]?.reps ?? previous.at(-1)?.reps;
+          return (
+            <SetRow
+              key={`nueva:${variant.id}:${n}:${load}`}
+              number={n + 1}
+              unit={variant.unit}
+              dumbbellPair={variant.dumbbellPair}
+              showRir={showRir}
+              initial={{ load, reps: '', rir: '' }}
+              saved={false}
+              repsHint={hint !== undefined ? String(hint) : formatReps(ex.repsMin, ex.repsMax)}
+              onSave={save}
+            />
+          );
+        })}
+      </View>
+
+      {loadHint ? (
+        <Txt variant="small" style={{ color: c.textFaint, marginTop: space.md }}>
+          {loadHint}
+        </Txt>
+      ) : null}
+
+      <View style={{ marginTop: space.lg, gap: space.md }}>
+        <Button kind="secondary" title="+ Serie extra" onPress={() => setExtra((n) => n + 1)} />
+        {partner ? (
+          <Button
+            kind="secondary"
+            title={`Biserie: ir a ${partner.options[0].exerciseName}`}
+            onPress={() => router.replace({ pathname: '/sesion/[id]', params: { id: partner.id } })}
+          />
+        ) : null}
+        <Button
+          kind="secondary"
+          title={`Ficha de ${exercise.name} (${EQUIPMENT[variant.equipment].toLowerCase()})`}
+          onPress={() => router.push({ pathname: '/ejercicio/[id]', params: { id: exercise.id } })}
+        />
+      </View>
+    </ScrollView>
+  );
+}
+
+/** Busca el ejercicio programado en la rutina, con su día y, si va en biserie, su pareja. */
+function findScheduled(routine: Routine | null | undefined, id: string) {
+  for (const day of routine?.days ?? []) {
+    const ex = day.exercises.find((e) => e.id === id);
+    if (ex) {
+      const partner =
+        ex.supersetGroup === null
+          ? undefined
+          : day.exercises.find((o) => o.id !== ex.id && o.supersetGroup === ex.supersetGroup);
+      return { day, ex, partner };
+    }
+  }
+  return null;
+}

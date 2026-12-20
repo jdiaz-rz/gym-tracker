@@ -1,0 +1,208 @@
+// Sesiones y series: escritura y consultas de historial (ADR 0004).
+import * as Crypto from 'expo-crypto';
+import type { SQLiteDatabase } from 'expo-sqlite';
+
+import type { Exercise, Variant } from '@/domain/catalog';
+import type { LoggedSet } from '@/domain/logging';
+import { type RoutineDay, type ScheduledExercise, proposedOption } from '@/domain/routine';
+
+import { getExercise } from './catalog';
+
+type SetRow = {
+  id: string;
+  date: string;
+  scheduled_exercise_id: string | null;
+  exercise_id: string;
+  variant_id: string;
+  weight_kg: number;
+  reps: number;
+  rir: number | null;
+};
+
+const SELECT_SETS = `SELECT st.id, se.date, st.scheduled_exercise_id, st.exercise_id, st.variant_id,
+  st.weight_kg, st.reps, st.rir
+  FROM exercise_set st JOIN session se ON se.id = st.session_id`;
+
+function toSet(r: SetRow): LoggedSet {
+  return {
+    id: r.id,
+    date: r.date,
+    scheduledExerciseId: r.scheduled_exercise_id,
+    exerciseId: r.exercise_id,
+    variantId: r.variant_id,
+    weightKg: r.weight_kg,
+    reps: r.reps,
+    rir: r.rir,
+  };
+}
+
+export type NewSet = {
+  date: string;
+  routineDayId: string | null;
+  scheduledExerciseId: string | null;
+  exerciseId: string;
+  variantId: string;
+  weightKg: number;
+  reps: number;
+  rir: number | null;
+};
+
+/** Anota una serie. La sesión de esa fecha se crea sola con la primera serie. */
+export async function addSet(db: SQLiteDatabase, s: NewSet): Promise<string> {
+  const id = Crypto.randomUUID();
+  const now = new Date().toISOString();
+  await db.withTransactionAsync(async () => {
+    await db.runAsync(
+      `INSERT OR IGNORE INTO session (id, date, routine_day_id, created_at) VALUES (?, ?, ?, ?)`,
+      Crypto.randomUUID(),
+      s.date,
+      s.routineDayId,
+      now,
+    );
+    await db.runAsync(
+      `INSERT INTO exercise_set
+         (id, session_id, scheduled_exercise_id, exercise_id, variant_id, weight_kg, reps, rir, created_at)
+       VALUES (?, (SELECT id FROM session WHERE date = ?), ?, ?, ?, ?, ?, ?, ?)`,
+      id,
+      s.date,
+      s.scheduledExerciseId,
+      s.exerciseId,
+      s.variantId,
+      s.weightKg,
+      s.reps,
+      s.rir,
+      now,
+    );
+  });
+  return id;
+}
+
+export async function updateSet(
+  db: SQLiteDatabase,
+  id: string,
+  v: { weightKg: number; reps: number; rir: number | null },
+): Promise<void> {
+  await db.runAsync(
+    `UPDATE exercise_set SET weight_kg = ?, reps = ?, rir = ? WHERE id = ?`,
+    v.weightKg,
+    v.reps,
+    v.rir,
+    id,
+  );
+}
+
+export async function deleteSet(db: SQLiteDatabase, id: string): Promise<void> {
+  await db.runAsync(`DELETE FROM exercise_set WHERE id = ?`, id);
+}
+
+/** Todas las series de la sesión de esa fecha, en el orden en que se anotaron. */
+export async function getSetsForDate(db: SQLiteDatabase, date: string): Promise<LoggedSet[]> {
+  const rows = await db.getAllAsync<SetRow>(`${SELECT_SETS} WHERE se.date = ? ORDER BY st.created_at`, date);
+  return rows.map(toSet);
+}
+
+/** La vez anterior: series de la sesión más reciente antes de `beforeDate` con esa variante. */
+export async function getPreviousSets(db: SQLiteDatabase, variantId: string, beforeDate: string): Promise<LoggedSet[]> {
+  const rows = await db.getAllAsync<SetRow>(
+    `${SELECT_SETS}
+     WHERE st.variant_id = ? AND se.date = (
+       SELECT MAX(s2.date) FROM exercise_set t2 JOIN session s2 ON s2.id = t2.session_id
+       WHERE t2.variant_id = ? AND s2.date < ?)
+     ORDER BY st.created_at`,
+    variantId,
+    variantId,
+    beforeDate,
+  );
+  return rows.map(toSet);
+}
+
+/** Variante usada la última vez en ese ejercicio, si alguna vez se hizo. */
+export async function getLastVariantId(db: SQLiteDatabase, exerciseId: string): Promise<string | null> {
+  const row = await db.getFirstAsync<{ variant_id: string }>(
+    `SELECT st.variant_id FROM exercise_set st JOIN session se ON se.id = st.session_id
+     WHERE st.exercise_id = ? ORDER BY se.date DESC, st.created_at DESC LIMIT 1`,
+    exerciseId,
+  );
+  return row?.variant_id ?? null;
+}
+
+/** Cuál de esos ejercicios se hizo más recientemente antes de `beforeDate` (para la alternancia). */
+export async function getLastDoneAmong(
+  db: SQLiteDatabase,
+  exerciseIds: string[],
+  beforeDate: string,
+): Promise<string | undefined> {
+  if (exerciseIds.length === 0) return undefined;
+  const marks = exerciseIds.map(() => '?').join(', ');
+  const row = await db.getFirstAsync<{ exercise_id: string }>(
+    `SELECT st.exercise_id FROM exercise_set st JOIN session se ON se.id = st.session_id
+     WHERE st.exercise_id IN (${marks}) AND se.date < ?
+     ORDER BY se.date DESC, st.created_at DESC LIMIT 1`,
+    ...exerciseIds,
+    beforeDate,
+  );
+  return row?.exercise_id;
+}
+
+/** Todo lo que necesita la hoja de un ejercicio programado hoy. */
+export type LogState = {
+  exercise: Exercise;
+  variants: Variant[];
+  variant: Variant;
+  /** Series de hoy de este ejercicio programado y este ejercicio (cualquier variante). */
+  today: LoggedSet[];
+  previous: LoggedSet[];
+};
+
+/**
+ * Resuelve qué ejercicio y qué variante mostrar: lo elegido en pantalla, o lo de hoy,
+ * o lo que propone la rutina (alternancia) y la última variante usada.
+ */
+export async function loadLogState(
+  db: SQLiteDatabase,
+  scheduled: ScheduledExercise,
+  date: string,
+  pick: { exerciseId?: string; variantId?: string },
+): Promise<LogState | null> {
+  const mine = (await getSetsForDate(db, date)).filter((s) => s.scheduledExerciseId === scheduled.id);
+  let exerciseId = pick.exerciseId ?? mine.at(-1)?.exerciseId;
+  if (!exerciseId) {
+    const last = await getLastDoneAmong(
+      db,
+      scheduled.options.map((o) => o.exerciseId),
+      date,
+    );
+    exerciseId = proposedOption(scheduled, last).exerciseId;
+  }
+  const catalog = await getExercise(db, exerciseId);
+  if (!catalog || catalog.variants.length === 0) return null;
+
+  const today = mine.filter((s) => s.exerciseId === exerciseId);
+  const wanted = pick.variantId ?? today.at(-1)?.variantId ?? (await getLastVariantId(db, exerciseId));
+  const variant =
+    catalog.variants.find((v) => v.id === wanted) ?? catalog.variants.find((v) => v.isDefault) ?? catalog.variants[0];
+  const previous = await getPreviousSets(db, variant.id, date);
+  return { exercise: catalog.exercise, variants: catalog.variants, variant, today, previous };
+}
+
+export type DayProgress = Record<string, { done: number; exerciseId: string }>;
+
+/** Por ejercicio programado del día: series hechas hoy y qué ejercicio se hace (o se propone). */
+export async function getDayProgress(db: SQLiteDatabase, day: RoutineDay, date: string): Promise<DayProgress> {
+  const sets = await getSetsForDate(db, date);
+  const progress: DayProgress = {};
+  for (const ex of day.exercises) {
+    const mine = sets.filter((s) => s.scheduledExerciseId === ex.id);
+    let exerciseId = mine.at(-1)?.exerciseId;
+    if (!exerciseId) {
+      const last = await getLastDoneAmong(
+        db,
+        ex.options.map((o) => o.exerciseId),
+        date,
+      );
+      exerciseId = proposedOption(ex, last).exerciseId;
+    }
+    progress[ex.id] = { done: mine.length, exerciseId };
+  }
+  return progress;
+}
