@@ -41,6 +41,7 @@ describe('progreso', () => {
     const records = await listRecords(db);
     expect(records).toHaveLength(1);
     expect(records[0].variant.id).toBe(barra);
+    expect(records[0].heaviestKg).toBe(80);
     expect(records[0].bestKg).toBeCloseTo(101.33, 1);
     expect(records[0].otherVariants).toBe(1);
     expect(records[0].sessions).toBe(2);
@@ -64,6 +65,11 @@ describe('progreso', () => {
     expect((await listGoals(db))[0].goal).toMatchObject({ startKg: 80, targetKg: 110, createdOn: '2026-12-20' });
     await saveGoal(db, { id, variantId: otra, targetKg: 90, deadline: '2028-01-01' }, '2027-03-02');
     expect((await listGoals(db))[0].goal).toMatchObject({ startKg: 0, createdOn: '2027-03-02' });
+
+    // Sin fecha límite: queda al final de la lista.
+    const other = await saveGoal(db, { variantId: barra, targetKg: 120, deadline: null }, '2027-03-02');
+    expect((await listGoals(db)).map((g) => g.goal.id)).toEqual([id, other]);
+    await deleteGoal(db, other);
 
     await deleteGoal(db, id);
     expect(await listGoals(db)).toEqual([]);

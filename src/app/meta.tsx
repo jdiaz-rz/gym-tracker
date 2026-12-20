@@ -19,6 +19,9 @@ const QUICK = [
   { label: '1 año', months: 12 },
 ];
 
+/** Vuelve atrás; si se abrió la pantalla directamente (sin pantalla anterior), va a Progreso. */
+const finish = () => (router.canGoBack() ? router.back() : router.replace('/progreso'));
+
 function longDate(date: string): string {
   const [y, m, d] = date.split('-').map(Number);
   return new Date(y, m - 1, d).toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -35,7 +38,8 @@ export default function GoalScreen() {
   const [variant, setVariant] = useState<Variant | null>(null);
   const [maxKg, setMaxKg] = useState(0);
   const [target, setTarget] = useState('');
-  const [deadline, setDeadline] = useState(addMonths(today, 12));
+  // null = sin fecha límite.
+  const [deadline, setDeadline] = useState<string | null>(addMonths(today, 12));
   const [picking, setPicking] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [loaded, setLoaded] = useState(!id && !variante);
@@ -94,7 +98,7 @@ export default function GoalScreen() {
             setVariant(found.variants.find((v) => v.isDefault) ?? found.variants[0] ?? null);
             setPicking(false);
           }}
-          onCancel={() => (exercise ? setPicking(false) : router.back())}
+          onCancel={() => (exercise ? setPicking(false) : finish())}
         />
       </ScrollView>
     );
@@ -103,12 +107,14 @@ export default function GoalScreen() {
   const unit = variant?.unit ?? 'kg';
   const value = parseLoad(target);
   const targetKg = value === null ? null : toKg(value, unit);
-  const valid = variant !== null && targetKg !== null && targetKg > 0 && deadline > today;
+  const valid = variant !== null && targetKg !== null && targetKg > 0 && (deadline === null || deadline > today);
+  // Con − y + se parte de dentro de un año si estaba sin fecha.
+  const base = deadline ?? addMonths(today, 12);
 
   const save = async () => {
     if (!valid || !variant || targetKg === null) return;
     await saveGoal(db, { id, variantId: variant.id, targetKg, deadline }, today);
-    router.back();
+    finish();
   };
 
   return (
@@ -155,15 +161,17 @@ export default function GoalScreen() {
             kind="secondary"
             title="−"
             accessibilityLabel="Un mes antes"
-            disabled={addMonths(deadline, -1) <= today}
-            onPress={() => setDeadline(addMonths(deadline, -1))}
+            disabled={deadline !== null && addMonths(deadline, -1) <= today}
+            onPress={() => setDeadline(deadline === null ? base : addMonths(deadline, -1))}
           />
-          <Txt style={{ flex: 1, textAlign: 'center', fontWeight: '700' }}>{longDate(deadline)}</Txt>
+          <Txt style={{ flex: 1, textAlign: 'center', fontWeight: '700' }}>
+            {deadline === null ? 'Sin fecha límite' : longDate(deadline)}
+          </Txt>
           <Button
             kind="secondary"
             title="+"
             accessibilityLabel="Un mes después"
-            onPress={() => setDeadline(addMonths(deadline, 1))}
+            onPress={() => setDeadline(deadline === null ? base : addMonths(deadline, 1))}
           />
         </View>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
@@ -175,7 +183,13 @@ export default function GoalScreen() {
               onPress={() => setDeadline(addMonths(today, q.months))}
             />
           ))}
+          <Chip label="Sin fecha" selected={deadline === null} onPress={() => setDeadline(null)} />
         </View>
+        {deadline === null ? (
+          <Txt variant="small" muted>
+            Sin fecha no hay ritmo: la barra solo muestra cuánto te falta.
+          </Txt>
+        ) : null}
       </Card>
 
       <View style={{ marginTop: space.xl, gap: space.md }}>
@@ -187,7 +201,7 @@ export default function GoalScreen() {
             onPress={async () => {
               if (!confirmDelete) return setConfirmDelete(true);
               await deleteGoal(db, id);
-              router.back();
+              finish();
             }}
           />
         ) : null}

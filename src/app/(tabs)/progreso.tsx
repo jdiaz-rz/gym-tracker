@@ -66,7 +66,7 @@ export default function ProgressScreen() {
                 onPress={() => router.push({ pathname: '/meta', params: { id: g.goal.id } })}
               />
             ))}
-            {data.goals.some((g) => g.currentKg < g.goal.targetKg) ? (
+            {data.goals.some((g) => g.goal.deadline !== null && g.currentKg < g.goal.targetKg) ? (
               <Txt variant="small" style={{ color: c.textFaint }}>
                 La rayita blanca marca dónde deberías ir hoy para llegar a tiempo.
               </Txt>
@@ -86,7 +86,7 @@ export default function ProgressScreen() {
             </Txt>
           ) : (
             <Txt variant="small" style={{ color: c.textFaint, marginBottom: space.md }}>
-              Tu mejor fuerza estimada: lo máximo que podrías levantar una vez, según tus series.
+              Lo más pesado que has levantado en cada ejercicio. Al abrirlo ves también tu fuerza estimada.
             </Txt>
           )}
           <View style={{ gap: space.lg }}>
@@ -112,7 +112,8 @@ export default function ProgressScreen() {
 function RecordRow({ record: r, first }: { record: ExerciseRecord; first: boolean }) {
   const c = useTheme();
   const unit = r.variant.unit;
-  const best = r.bestKg !== null ? `${loadText(r.bestKg, unit)} ${unit}` : `${r.maxReps} reps`;
+  // Primero la carga más alta que ha levantado; la fuerza estimada se ve al abrir el ejercicio.
+  const best = r.heaviestKg > 0 ? `${loadText(r.heaviestKg, unit)} ${unit}` : `${r.maxReps} reps`;
   const sessions = r.sessions === 1 ? '1 sesión' : `${r.sessions} sesiones`;
   const others = r.otherVariants > 0 ? ` · +${r.otherVariants} variante${r.otherVariants > 1 ? 's' : ''}` : '';
   return (

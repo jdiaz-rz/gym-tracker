@@ -16,17 +16,20 @@ export function GoalBar({ view, today, onPress }: { view: GoalView; today: strin
   // La barra va de 0 a la meta (85 de 100 kg se ve al 85 %); la rayita marca dónde debería ir hoy.
   const clamp = (n: number) => Math.min(1, Math.max(0, n));
   const filled = clamp(currentKg / goal.targetKg);
-  const expected = clamp(s.expectedKg / goal.targetKg);
+  const expected = s.expectedKg === null ? null : clamp(s.expectedKg / goal.targetKg);
 
   const days = (n: number) => (n === 1 ? '1 día' : `${n} días`);
+  const left = s.daysLeft ?? 0;
   const status =
     s.state === 'lograda'
       ? `¡Lograda${reachedOn ? ` el ${shortDate(reachedOn)}` : ''}!`
-      : s.state === 'vencida'
-        ? `Venció el ${shortDate(goal.deadline)}`
-        : s.state === 'atrasado'
-          ? `Vas ${w(s.behindKg)} atrasado · faltan ${days(s.daysLeft)}`
-          : `Vas a tiempo · faltan ${days(s.daysLeft)}`;
+      : s.state === 'sin_fecha'
+        ? `Te faltan ${w(goal.targetKg - currentKg)} · sin fecha límite`
+        : s.state === 'vencida'
+          ? `Venció el ${shortDate(goal.deadline!)}`
+          : s.state === 'atrasado'
+            ? `Vas ${w(s.behindKg)} atrasado · faltan ${days(left)}`
+            : `Vas a tiempo · faltan ${days(left)}`;
   const statusColor = s.state === 'atrasado' || s.state === 'vencida' ? c.warning : c.textMuted;
 
   return (
@@ -61,7 +64,7 @@ export function GoalBar({ view, today, onPress }: { view: GoalView; today: strin
                 backgroundColor: c.accent,
               }}
             />
-            {s.state === 'lograda' ? null : (
+            {s.state === 'lograda' || expected === null ? null : (
               <View
                 style={{
                   position: 'absolute',

@@ -21,6 +21,8 @@ export async function getVariantSets(db: SQLiteDatabase, variantId: string): Pro
 export type ExerciseRecord = {
   exercise: Pick<Exercise, 'id' | 'name' | 'primaryMuscle'>;
   variant: Pick<Variant, 'id' | 'name' | 'unit' | 'dumbbellPair'>;
+  /** Carga más alta levantada (lo que se muestra primero en Récords). */
+  heaviestKg: number;
   /** Mejor fuerza estimada, o null si nunca tuvo carga (peso corporal sin lastre). */
   bestKg: number | null;
   maxReps: number;
@@ -70,6 +72,7 @@ export async function listRecords(db: SQLiteDatabase): Promise<ExerciseRecord[]>
     return {
       exercise: { id: r.exercise_id, name: r.exercise_name, primaryMuscle: r.primary_muscle },
       variant: { id: r.variant_id, name: r.variant_name, unit: r.unit, dumbbellPair: r.dumbbell_pair === 1 },
+      heaviestKg: Math.max(...sets.map((s) => s.weightKg)),
       bestKg: bestOf(sets),
       maxReps: Math.max(...sets.map((s) => s.reps)),
       sessions: main.sessions,
@@ -115,7 +118,7 @@ type GoalRow = {
   id: string;
   variant_id: string;
   target_kg: number;
-  deadline: string;
+  deadline: string | null;
   created_on: string;
   start_kg: number;
 };
@@ -134,9 +137,9 @@ export async function getGoal(db: SQLiteDatabase, id: string): Promise<Goal | nu
   return row ? toGoal(row) : null;
 }
 
-/** Metas con su ejercicio, variante y avance; primero las de fecha límite más cercana. */
+/** Metas con su ejercicio, variante y avance; primero las de fecha límite más cercana y al final las sin fecha. */
 export async function listGoals(db: SQLiteDatabase): Promise<GoalView[]> {
-  const rows = await db.getAllAsync<GoalRow>(`SELECT * FROM goal ORDER BY deadline, created_at`);
+  const rows = await db.getAllAsync<GoalRow>(`SELECT * FROM goal ORDER BY deadline IS NULL, deadline, created_at`);
   const views: GoalView[] = [];
   for (const r of rows) {
     const goal = toGoal(r);
@@ -155,7 +158,7 @@ export async function listGoals(db: SQLiteDatabase): Promise<GoalView[]> {
  */
 export async function saveGoal(
   db: SQLiteDatabase,
-  input: { id?: string; variantId: string; targetKg: number; deadline: string },
+  input: { id?: string; variantId: string; targetKg: number; deadline: string | null },
   today: string,
 ): Promise<string> {
   const old = input.id ? await getGoal(db, input.id) : null;

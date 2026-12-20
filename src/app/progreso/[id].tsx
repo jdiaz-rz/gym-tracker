@@ -29,7 +29,7 @@ export default function ExerciseProgressScreen() {
     goals: GoalView[];
   } | null>(null);
   const [variantId, setVariantId] = useState<string | undefined>(variante);
-  const [mode, setMode] = useState<Mode>('fuerza');
+  const [mode, setMode] = useState<Mode>('peso');
   const [selected, setSelected] = useState<number | null>(null);
 
   useFocusEffect(
@@ -79,7 +79,11 @@ export default function ExerciseProgressScreen() {
   const picked = chartSessions[pick];
 
   const bestSession = weighted ? sessions.reduce((a, b) => ((b.estimateKg ?? 0) > (a.estimateKg ?? 0) ? b : a)) : null;
-  const heaviestKg = sets.length ? Math.max(...sets.map((s) => s.weightKg)) : 0;
+  // La serie más pesada (con más repeticiones si hay empate), la primera vez que se logró.
+  const heaviestSet = sets.reduce<HistSet | null>(
+    (a, b) => (!a || b.weightKg > a.weightKg || (b.weightKg === a.weightKg && b.reps > a.reps) ? b : a),
+    null,
+  );
   const goal = data.goals.find((g) => g.variant.id === variant.id);
 
   return (
@@ -121,22 +125,24 @@ export default function ExerciseProgressScreen() {
           <View style={{ flexDirection: 'row', gap: space.md, marginTop: space.lg }}>
             <Card style={{ flex: 1, padding: space.lg, gap: space.xs }}>
               <Txt variant="label" muted>
-                Récord
+                Carga máxima
+              </Txt>
+              <Txt style={{ fontWeight: '700' }}>
+                {heaviestSet ? `${w(heaviestSet.weightKg)} × ${heaviestSet.reps}` : '—'}
+              </Txt>
+              <Txt variant="small" style={{ color: c.textFaint }}>
+                {heaviestSet ? `Lo más pesado · ${shortDate(heaviestSet.date)}` : ''}
+              </Txt>
+            </Card>
+            <Card style={{ flex: 1, padding: space.lg, gap: space.xs }}>
+              <Txt variant="label" muted>
+                {bestSession ? 'Fuerza estimada' : 'Más repeticiones'}
               </Txt>
               <Txt style={{ fontWeight: '700' }}>
                 {bestSession ? w(bestSession.estimateKg!) : `${Math.max(...sets.map((s) => s.reps))} reps`}
               </Txt>
               <Txt variant="small" style={{ color: c.textFaint }}>
-                {bestSession ? `Fuerza estimada · ${shortDate(bestSession.date)}` : 'Repeticiones en una serie'}
-              </Txt>
-            </Card>
-            <Card style={{ flex: 1, padding: space.lg, gap: space.xs }}>
-              <Txt variant="label" muted>
-                Más pesado
-              </Txt>
-              <Txt style={{ fontWeight: '700' }}>{w(heaviestKg)}</Txt>
-              <Txt variant="small" style={{ color: c.textFaint }}>
-                {sessions.length === 1 ? '1 sesión' : `${sessions.length} sesiones`}
+                {bestSession ? `Tu récord · ${shortDate(bestSession.date)}` : 'En una serie'}
               </Txt>
             </Card>
           </View>
@@ -144,8 +150,8 @@ export default function ExerciseProgressScreen() {
           <Card style={{ marginTop: space.lg, padding: space.lg, gap: space.md }}>
             {weighted ? (
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-                <Chip label="Fuerza estimada" selected={mode === 'fuerza'} onPress={() => setMode('fuerza')} />
                 <Chip label="Peso de trabajo" selected={mode === 'peso'} onPress={() => setMode('peso')} />
+                <Chip label="Fuerza estimada" selected={mode === 'fuerza'} onPress={() => setMode('fuerza')} />
               </View>
             ) : (
               <Txt variant="label" muted>

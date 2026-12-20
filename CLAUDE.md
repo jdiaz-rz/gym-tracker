@@ -43,7 +43,7 @@
 - `scripts/generate-icons.js` (`npm run icons`): genera ícono, Android adaptable, splash y favicon desde un único SVG; fuente en `assets/brand/icon.svg`.
 
 ## Decisiones
-- 2026-12-20, récords por variante (la mejor fuerza estimada; la primera sesión no cuenta como récord). La meta se cumple levantando la carga de verdad (al menos 1 repetición); "a tiempo" se mide contra una línea recta desde el día en que se creó, con la carga más alta de ese día como punto de partida.
+- 2026-12-20, récords por variante (la mejor fuerza estimada; la primera sesión no cuenta como récord). La lista de récords muestra primero la carga máxima. La meta se cumple levantando la carga de verdad (al menos 1 repetición) y la fecha límite es opcional; "a tiempo" se mide contra una línea recta desde el día en que se creó, con la carga más alta de ese día como punto de partida.
 - 2026-12-20, la sugerencia de carga mira solo el peso de trabajo (la carga más alta) de las dos sesiones anteriores con esa variante: sube si todas las series programadas llegaron al tope, baja si dos veces seguidas alguna quedó bajo el mínimo.
 - 2026-12-20, los cambios de hoy se guardan como la lista completa de ese día (day_item); un ejercicio agregado solo hoy no existe en la rutina y sus series van sin ejercicio programado hasta que se pase a la rutina. La pregunta "también en mi rutina" es un aviso que se va solo: si no se toca, queda solo hoy.
 - 2026-12-19, los cambios de días se guardan por semana (lunes a domingo) encima de la rutina, que no se toca; un día con series no se mueve. La sesión queda ligada al día que toca hoy, aunque la serie sea de un ejercicio sumado.
@@ -67,6 +67,7 @@
 - **Problemas conocidos:** no se pueden renombrar ni archivar ejercicios o variantes; el tema claro no se puede elegir; en web no hay avisos con la app cerrada; sin permiso de alarmas exactas Android puede retrasar un poco el aviso.
 
 ## Actualizaciones
+- 2026-12-20: metas sin fecha límite; Récords muestra primero lo más pesado que has levantado y dentro la fuerza estimada.
 - 2026-12-20: función 7: pestaña Progreso con metas, récords por zona, gráfica e historial de cada ejercicio, y aviso de nuevo récord.
 - 2026-12-20: función 6: la hoja sugiere subir, mantener o bajar el peso, cuántas repeticiones esperar y la fuerza estimada; ideas nuevas anotadas.
 - 2026-12-20: función 5b: Editar hoy (orden, cambiar, agregar, quitar, series y repeticiones) con "También en mi rutina" y opción en Ajustes.
@@ -76,4 +77,3 @@
 - 2026-12-19: función 4: temporizador de descanso con barra, −30/+30 s, avisos con vibración aunque el celular esté bloqueado, y Ajustes.
 - 2026-12-19: la ficha de cada máquina muestra el máximo y la última vez, también convertidos a kg o lb.
 - 2026-12-19: flechas ▲▼ para subir o bajar la carga (el aumento mínimo de la máquina) y las repeticiones (de a una).
-- 2026-12-19: función 3: anotar series desde Hoy, con la vez anterior y el total de mancuernas; "Sube de a" ahora es "Aumento mínimo".

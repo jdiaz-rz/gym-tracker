@@ -141,10 +141,13 @@ La carga más alta usada en una sesión de una variante; las series con menos ca
 Carga máxima estimada para una repetición, calculada con la fórmula de Epley a partir de una serie. Permite comparar series con cargas y repeticiones distintas.
 _Evitar_: 1RM (en la interfaz)
 
+**Carga máxima**:
+La carga más alta levantada en una variante (al menos 1 repetición). Es lo primero que se muestra en los récords.
+
 **Récord personal**:
 La mejor fuerza estimada lograda en una variante. Una serie que la supera es un nuevo récord (la primera vez con una variante no cuenta como nuevo récord).
 _Evitar_: PR (en la interfaz)
 
 **Meta**:
-Carga que se quiere levantar de verdad (al menos 1 repetición) en una variante antes de una fecha límite (p. ej. 100 kg en press banca con barra en un año). El avance es la carga más alta anotada; se compara con una línea recta desde el día en que se creó para decir si va a tiempo.
+Carga que se quiere levantar de verdad (al menos 1 repetición) en una variante, con o sin fecha límite (p. ej. 100 kg en press banca con barra en un año). El avance es la carga máxima. Con fecha límite se compara con una línea recta desde el día en que se creó para decir si va a tiempo; sin fecha solo se ve cuánto falta.
 _Evitar_: objetivo

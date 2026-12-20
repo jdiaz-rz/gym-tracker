@@ -59,27 +59,28 @@ export function recordIds(sets: HistSet[]): Set<string> {
   return ids;
 }
 
-/** Meta: levantar de verdad `targetKg` (al menos 1 repetición) en una variante antes de `deadline`. */
+/** Meta: levantar de verdad `targetKg` (al menos 1 repetición) en una variante, con o sin fecha límite. */
 export type Goal = {
   id: string;
   variantId: string;
   targetKg: number;
-  /** AAAA-MM-DD */
-  deadline: string;
+  /** AAAA-MM-DD, o null si no tiene fecha límite. */
+  deadline: string | null;
   /** Día en que se creó y la carga más alta que había entonces: el punto de partida de la línea recta. */
   createdOn: string;
   startKg: number;
 };
 
-export type GoalState = 'lograda' | 'a_tiempo' | 'atrasado' | 'vencida';
+export type GoalState = 'lograda' | 'a_tiempo' | 'atrasado' | 'vencida' | 'sin_fecha';
 
 export type GoalStatus = {
   currentKg: number;
   /** De 0 a 1: cuánto del camino entre el punto de partida y la meta ya se recorrió. */
   progress: number;
-  daysLeft: number;
-  /** Lo que debería llevar hoy según la línea recta. */
-  expectedKg: number;
+  /** null si no tiene fecha límite. */
+  daysLeft: number | null;
+  /** Lo que debería llevar hoy según la línea recta (null sin fecha límite). */
+  expectedKg: number | null;
   /** Cuánto falta para ir a tiempo (0 si va a tiempo). */
   behindKg: number;
   state: GoalState;
@@ -95,21 +96,25 @@ export function daysBetween(a: string, b: string): number {
 }
 
 export function goalStatus(goal: Goal, currentKg: number, today: string): GoalStatus {
+  const span = goal.targetKg - goal.startKg;
+  const progress = span <= 0 ? 1 : Math.min(1, Math.max(0, (currentKg - goal.startKg) / span));
+  const done = currentKg >= goal.targetKg - 1e-9;
+  if (goal.deadline === null) {
+    return {
+      currentKg,
+      progress,
+      daysLeft: null,
+      expectedKg: null,
+      behindKg: 0,
+      state: done ? 'lograda' : 'sin_fecha',
+    };
+  }
   const total = Math.max(1, daysBetween(goal.createdOn, goal.deadline));
   const elapsed = Math.min(total, Math.max(0, daysBetween(goal.createdOn, today)));
-  const span = goal.targetKg - goal.startKg;
   const expectedKg = goal.startKg + (span * elapsed) / total;
-  const progress = span <= 0 ? 1 : Math.min(1, Math.max(0, (currentKg - goal.startKg) / span));
   const behindKg = Math.max(0, expectedKg - currentKg);
   const daysLeft = daysBetween(today, goal.deadline);
-  const state: GoalState =
-    currentKg >= goal.targetKg - 1e-9
-      ? 'lograda'
-      : daysLeft < 0
-        ? 'vencida'
-        : behindKg > 1e-9
-          ? 'atrasado'
-          : 'a_tiempo';
+  const state: GoalState = done ? 'lograda' : daysLeft < 0 ? 'vencida' : behindKg > 1e-9 ? 'atrasado' : 'a_tiempo';
   return { currentKg, progress, daysLeft, expectedKg, behindKg, state };
 }
 

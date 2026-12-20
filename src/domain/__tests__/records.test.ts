@@ -55,5 +55,9 @@ describe('metas', () => {
     expect(goalStatus(goal, 100, mid)).toMatchObject({ state: 'lograda', progress: 1 });
     expect(goalStatus(goal, 95, '2027-12-21')).toMatchObject({ state: 'vencida', daysLeft: -1 });
     expect(goalStatus(goal, 80, '2026-12-20')).toMatchObject({ state: 'a_tiempo', progress: 0, daysLeft: 365 });
+    // Sin fecha límite no hay ritmo: solo pendiente o lograda.
+    const open = { ...goal, deadline: null };
+    expect(goalStatus(open, 90, '2030-01-01')).toMatchObject({ state: 'sin_fecha', daysLeft: null, expectedKg: null });
+    expect(goalStatus(open, 100, '2030-01-01')).toMatchObject({ state: 'lograda' });
   });
 });
