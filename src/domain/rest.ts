@@ -57,3 +57,29 @@ export function formatClock(sec: number): string {
   const s = Math.max(0, Math.round(sec));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
+
+/** Descanso máximo que se puede escribir. */
+export const MAX_REST_SEC = 30 * 60;
+
+/**
+ * Lee un descanso escrito a mano. Separador (: . ,) con dos cifras = minutos y segundos ("1:30", "1.30");
+ * con una cifra = minutos con decimal ("1,5" = 1:30). Un número solo: hasta 20 son minutos ("2"), desde 21
+ * son segundos ("90"). Así sirve el teclado numérico del celular, que no tiene ":".
+ * Inválido → null. El resultado queda entre 15 s y 30 min.
+ */
+export function parseRestText(text: string): number | null {
+  const t = text.trim();
+  let sec: number;
+  const clock = /^(\d{1,2})[:.,](\d{2})$/.exec(t);
+  const decimal = /^(\d{1,2})[.,](\d)$/.exec(t);
+  if (clock) {
+    if (Number(clock[2]) > 59) return null;
+    sec = Number(clock[1]) * 60 + Number(clock[2]);
+  } else if (decimal) sec = (Number(decimal[1]) + Number(decimal[2]) / 10) * 60;
+  else if (/^\d+$/.test(t)) {
+    const n = Number(t);
+    sec = n <= 20 ? n * 60 : n;
+  } else return null;
+  if (sec <= 0) return null;
+  return Math.min(MAX_REST_SEC, clampRest(sec));
+}

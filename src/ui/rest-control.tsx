@@ -1,9 +1,10 @@
-// En la hoja de un ejercicio: elegir su descanso (−/+) y, en modo manual, arrancarlo con un botón.
-import { Pressable, StyleSheet, View } from 'react-native';
+// En la hoja de un ejercicio: elegir su descanso (−/+ o escribiéndolo) y, en modo manual, arrancarlo con un botón.
+import { useState } from 'react';
+import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
-import { REST_STEP_SEC, formatClock } from '@/domain/rest';
+import { REST_STEP_SEC, formatClock, parseRestText } from '@/domain/rest';
 import { type ScheduledExercise, formatRest } from '@/domain/routine';
-import { radius, space, useTheme } from '@/theme';
+import { radius, space, touch, useTheme } from '@/theme';
 import { Button, Card, Txt } from '@/ui/primitives';
 
 import { useRestTimer } from './rest-timer';
@@ -12,6 +13,13 @@ export function RestControl({ ex, exerciseName }: { ex: ScheduledExercise; exerc
   const c = useTheme();
   const rest = useRestTimer();
   const sec = rest.restOf(ex);
+  // Mientras se escribe, el texto vive aquí; al salir del campo se guarda si se entiende y si no, se descarta.
+  const [draft, setDraft] = useState<string | null>(null);
+  const commit = () => {
+    const typed = draft === null ? null : parseRestText(draft);
+    if (typed !== null) rest.setRest(ex.id, typed);
+    setDraft(null);
+  };
 
   const step = (label: string, a11y: string, delta: number) => (
     <Pressable
@@ -38,13 +46,29 @@ export function RestControl({ ex, exerciseName }: { ex: ScheduledExercise; exerc
           </Txt>
         </View>
         {step('−', 'Restar 30 segundos al descanso', -REST_STEP_SEC)}
-        <Txt
-          accessibilityLabel={`Descanso de ${formatClock(sec)}`}
-          style={{ fontSize: 22, fontWeight: '800', minWidth: 64, textAlign: 'center', fontVariant: ['tabular-nums'] }}>
-          {formatClock(sec)}
-        </Txt>
+        <TextInput
+          value={draft ?? formatClock(sec)}
+          onFocus={() => setDraft(formatClock(sec))}
+          onChangeText={setDraft}
+          onBlur={commit}
+          onSubmitEditing={commit}
+          keyboardType="decimal-pad"
+          returnKeyType="done"
+          selectTextOnFocus
+          maxLength={5}
+          accessibilityLabel={`Descanso de ${formatClock(sec)}. Escribe el tiempo, por ejemplo 1:30 o 90`}
+          style={[
+            styles.clock,
+            { color: c.text, borderColor: draft === null ? 'transparent' : c.border, backgroundColor: c.surfaceRaised },
+          ]}
+        />
         {step('+', 'Sumar 30 segundos al descanso', REST_STEP_SEC)}
       </View>
+      {draft !== null ? (
+        <Txt variant="small" style={{ color: c.textFaint }}>
+          Escribe minutos y segundos (1:30 o 1.30), minutos (2) o segundos (90).
+        </Txt>
+      ) : null}
       {rest.autostart ? (
         <Txt variant="small" style={{ color: c.textFaint }}>
           Automático: empieza al guardar una serie.
@@ -58,6 +82,17 @@ export function RestControl({ ex, exerciseName }: { ex: ScheduledExercise; exerc
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  clock: {
+    width: 84,
+    minHeight: touch,
+    paddingHorizontal: space.xs,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    fontSize: 22,
+    fontWeight: '800',
+    textAlign: 'center',
+    fontVariant: ['tabular-nums'],
+  },
   step: {
     width: 44,
     height: 44,

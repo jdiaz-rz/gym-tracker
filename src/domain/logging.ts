@@ -82,3 +82,6 @@ export function stepText(text: string, fallback: number | null, delta: number, m
   const next = Math.max(min, Math.round((base + delta) * 100) / 100);
   return String(next).replace('.', ',');
 }
+
+/** Repeticiones desde donde arrancan las flechas la primera vez que se hace un ejercicio. */
+export const FIRST_REPS_HINT = 10;

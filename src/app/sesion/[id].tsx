@@ -5,7 +5,7 @@ import { ScrollView, View } from 'react-native';
 
 import { type LogState, addSet, deleteSet, loadLogState, updateSet } from '@/db/session';
 import { EQUIPMENT } from '@/domain/catalog';
-import { loadText, localDate, proposedLoadKg, shortDate, summarizeSets } from '@/domain/logging';
+import { FIRST_REPS_HINT, loadText, localDate, proposedLoadKg, shortDate, summarizeSets } from '@/domain/logging';
 import { restsAfter } from '@/domain/rest';
 import { type Routine, formatEffort, formatSetsReps } from '@/domain/routine';
 import { contentWidth, space, useTheme } from '@/theme';
@@ -206,7 +206,8 @@ export default function LogScreen() {
           const n = today.length + k;
           const kg = proposedLoadKg(previous, today, n);
           const load = kg !== null ? loadText(kg, variant.unit) : variant.equipment === 'peso_corporal' ? '0' : '';
-          const hint = previous[n]?.reps ?? previous.at(-1)?.reps;
+          // Repeticiones de la vez anterior; si es la primera vez, las de la última serie de hoy o 10.
+          const hint = previous[n]?.reps ?? previous.at(-1)?.reps ?? today.at(-1)?.reps ?? FIRST_REPS_HINT;
           return (
             <SetRow
               key={`nueva:${variant.id}:${n}:${load}`}
@@ -217,7 +218,7 @@ export default function LogScreen() {
               showRir={showRir}
               initial={{ load, reps: '', rir: '' }}
               saved={false}
-              repsHint={String(hint ?? ex.repsMin)}
+              repsHint={String(hint)}
               onSave={save}
             />
           );

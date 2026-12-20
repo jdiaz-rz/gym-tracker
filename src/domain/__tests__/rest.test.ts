@@ -1,4 +1,4 @@
-import { adjustTimer, formatClock, remainingSec, restFor, restsAfter, startTimer } from '../rest';
+import { adjustTimer, formatClock, parseRestText, remainingSec, restFor, restsAfter, startTimer } from '../rest';
 import type { ScheduledExercise } from '../routine';
 
 const ex = (id: string, supersetGroup: number | null, restSec: number | null = null): ScheduledExercise => ({
@@ -47,5 +47,25 @@ describe('temporizador de descanso', () => {
     expect(formatClock(120)).toBe('2:00');
     expect(formatClock(9)).toBe('0:09');
     expect(formatClock(750)).toBe('12:30');
+  });
+
+  it('lee el descanso escrito a mano', () => {
+    expect(parseRestText('1:30')).toBe(90);
+    expect(parseRestText('2:05')).toBe(125);
+    expect(parseRestText('1.30')).toBe(90); // teclado numérico sin dos puntos
+    expect(parseRestText('1,45')).toBe(105);
+    expect(parseRestText('2.5')).toBe(150);
+    expect(parseRestText('2')).toBe(120);
+    expect(parseRestText('1,5')).toBe(90);
+    expect(parseRestText('90')).toBe(90);
+    expect(parseRestText('45')).toBe(45);
+    expect(parseRestText('10')).toBe(600); // hasta 20 se entiende como minutos
+    expect(parseRestText('5:00')).toBe(300);
+    expect(parseRestText('21')).toBe(21);
+    expect(parseRestText('0:05')).toBe(15); // nunca menos de 15 s
+    expect(parseRestText('99:00')).toBe(1800); // nunca más de 30 min
+    expect(parseRestText('1:75')).toBeNull();
+    expect(parseRestText('0')).toBeNull();
+    expect(parseRestText('abc')).toBeNull();
   });
 });

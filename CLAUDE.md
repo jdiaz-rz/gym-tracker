@@ -57,6 +57,7 @@
 - **Problemas conocidos:** no se pueden renombrar ni archivar ejercicios o variantes; el tema claro no se puede elegir; solo se anota desde Hoy (días movidos o ejercicios extra llegan en la función 5); en web no hay avisos con la app cerrada; sin permiso de alarmas exactas Android puede retrasar un poco el aviso.
 
 ## Actualizaciones
+- 2026-12-19: el descanso se puede escribir (1:30, 1.30, 2 o 90); las repeticiones arrancan en 10 la primera vez; el + de Ejercicios va junto al ⚙.
 - 2026-12-19: la barra del descanso se pone roja al final; ⚙ Ajustes en todas las pestañas; opciones "Automático" y "Manual".
 - 2026-12-19: función 4: temporizador de descanso con barra, −30/+30 s, avisos con vibración aunque el celular esté bloqueado, y Ajustes.
 - 2026-12-19: la ficha de cada máquina muestra el máximo y la última vez, también convertidos a kg o lb.
@@ -66,4 +67,3 @@
 - 2026-12-19: ícono propio "Ascenso" en la app, Android, la pantalla de carga y el navegador.
 - 2026-12-19: documentación técnica (README, ADR, glosario) lista para el portafolio.
 - 2026-12-19: un solo color de acento, más oscuro.
-- 2026-12-19: función 1: catálogo con variantes, unidades por variante y ejercicios propios.
