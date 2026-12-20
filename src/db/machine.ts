@@ -2,20 +2,31 @@
 // así funciona igual en el celular y en el navegador y viaja sola en la copia de seguridad.
 import type { SQLiteDatabase } from 'expo-sqlite';
 
+import { type MachineSetting, parseSettings, serializeSettings } from '@/domain/machine';
+
 export type MachineInfo = {
   /** Foto lista para mostrar (data URI), o null. */
   photo: string | null;
   note: string;
+  settings: MachineSetting[];
 };
 
 export async function getMachineInfo(db: SQLiteDatabase, variantId: string): Promise<MachineInfo> {
-  const row = await db.getFirstAsync<{ note: string | null; data: string | null }>(
-    `SELECT v.setup_note AS note, p.data AS data
+  const row = await db.getFirstAsync<{ note: string | null; levels: string | null; data: string | null }>(
+    `SELECT v.setup_note AS note, v.setup_levels AS levels, p.data AS data
      FROM variant v LEFT JOIN variant_photo p ON p.variant_id = v.id
      WHERE v.id = ?`,
     variantId,
   );
-  return { photo: row?.data ? `data:image/jpeg;base64,${row.data}` : null, note: row?.note ?? '' };
+  return {
+    photo: row?.data ? `data:image/jpeg;base64,${row.data}` : null,
+    note: row?.note ?? '',
+    settings: parseSettings(row?.levels ?? null),
+  };
+}
+
+export async function setMachineSettings(db: SQLiteDatabase, variantId: string, list: MachineSetting[]) {
+  await db.runAsync(`UPDATE variant SET setup_levels = ? WHERE id = ?`, serializeSettings(list), variantId);
 }
 
 export async function setMachineNote(db: SQLiteDatabase, variantId: string, note: string): Promise<void> {

@@ -18,6 +18,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { getExercise, getVariant } from '@/db/catalog';
 import { getMachineInfo } from '@/db/machine';
+import { settingsSummary } from '@/domain/machine';
 import { space, touch, useTheme } from '@/theme';
 import { Txt } from '@/ui/primitives';
 
@@ -41,7 +42,7 @@ export default function PhotoScreen() {
       const found = v ? await getExercise(db, v.exerciseId) : null;
       if (!alive) return;
       setPhoto(info.photo);
-      setNote(info.note);
+      setNote([settingsSummary(info.settings), info.note].filter(Boolean).join('\n'));
       setTitle([found?.exercise.name, v?.name].filter(Boolean).join(' · '));
     })();
     return () => {

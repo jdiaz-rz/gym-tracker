@@ -51,7 +51,7 @@ describe('copia de seguridad', () => {
     expect((await listGoals(b))[0].goal).toMatchObject({ targetKg: 100, deadline: null });
     expect(await getSetting(b, 'rest_autostart')).toBe('0');
     expect(await count(b, 'exercise')).toBe(await count(a, 'exercise'));
-    expect(await getMachineInfo(b, 'press-banca.barra')).toEqual({
+    expect(await getMachineInfo(b, 'press-banca.barra')).toMatchObject({
       photo: 'data:image/jpeg;base64,AAAA',
       note: 'banco en 3',
     });

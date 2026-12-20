@@ -219,6 +219,10 @@ const MIGRATIONS: Migration[] = [
       );
     `);
   },
+  // 11: niveles de los ajustes de la máquina (asiento, respaldo… y los propios), en JSON
+  async (db) => {
+    await db.execAsync(`ALTER TABLE variant ADD COLUMN setup_levels TEXT;`);
+  },
 ];
 
 async function insertCatalogSeed(db: SQLiteDatabase) {

@@ -16,7 +16,7 @@ _Evitar_: versión, máquina (cuando se habla del ejercicio)
 Foto propia de la máquina o equipo de una variante, para reconocerla en el gimnasio. Una por variante; se ve en grande con zoom.
 
 **Ajustes de la máquina**:
-Nota corta de cómo se deja la máquina en una variante (p. ej. "asiento en 4, respaldo en 2").
+Niveles con número de cómo se deja la máquina en una variante: asiento, respaldo, rodillo/almohadilla, altura de polea o soporte, y los que agregue la persona. Cada uno puede quedar vacío. Va con una nota libre para lo demás.
 _Evitar_: configuración (se confunde con los Ajustes de la app)
 
 **Variante por defecto**:

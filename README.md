@@ -16,7 +16,7 @@
 - **Anotar series** tocando el ejercicio en Hoy: carga, repeticiones y repeticiones en reserva. Muestra **la vez anterior** y propone la carga; con mancuernas anotas una y ves el total. Hoy marca lo ya hecho.
 - **Temporizador de descanso** que arranca solo al guardar una serie, con el tiempo que elijas por ejercicio. Avisa con vibración 10 s antes y al terminar, aunque el celular esté bloqueado.
 - **Mover días de la semana**: intercambiar, correr la semana, saltar un día o sumar ejercicios de un día que quedó sin hacer. La rutina no cambia.
-- **Foto de la máquina**: tómale foto a la máquina de tu gym (o elígela de la galería), ábrela en grande con zoom y anota cómo la dejas (asiento, respaldo).
+- **Foto de la máquina**: tómale foto a la máquina de tu gym (o elígela de la galería), ábrela en grande con zoom y guarda cómo la dejas: asiento, respaldo y demás niveles con flechas, más una nota.
 - **Copia de seguridad**: exportar todos tus datos a un archivo, importarlo en otro celular (con opción de deshacer) y un aviso cada 14 días.
 - **Progreso**: metas con barra y si vas a tiempo, récords por zona, gráfica de cada ejercicio (fuerza estimada o peso de trabajo), historial con trofeos y aviso de "¡Nuevo récord!".
 - **Sugerencia de peso**: según la vez anterior propone subir, mantener o bajar (doble progresión), cuántas repeticiones esperar y tu fuerza estimada.
