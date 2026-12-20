@@ -21,9 +21,14 @@ export default function SettingsScreen() {
       <Card style={{ padding: space.lg, gap: space.md }}>
         <Txt style={{ fontWeight: '700' }}>¿Cuándo empieza?</Txt>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-          <Chip label="Solo, al guardar una serie" selected={rest.autostart} onPress={() => rest.setAutostart(true)} />
-          <Chip label="Con el botón Descansar" selected={!rest.autostart} onPress={() => rest.setAutostart(false)} />
+          <Chip label="Automático" selected={rest.autostart} onPress={() => rest.setAutostart(true)} />
+          <Chip label="Manual" selected={!rest.autostart} onPress={() => rest.setAutostart(false)} />
         </View>
+        <Txt variant="small" muted>
+          {rest.autostart
+            ? 'Automático: empieza al guardar una serie.'
+            : 'Manual: empieza al tocar "Descansar" en la hoja del ejercicio.'}
+        </Txt>
         <Txt variant="small" muted>
           El tiempo de cada ejercicio se elige en su hoja con − y +, y se recuerda para la próxima vez.
         </Txt>

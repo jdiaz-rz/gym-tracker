@@ -11,6 +11,7 @@ import { groupByZone, matchesSearch } from '@/domain/catalog';
 import { contentWidth, radius, space, touch, useTheme } from '@/theme';
 import { AccentBar, Chip, Field, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
+import { TopBar } from '@/ui/top-bar';
 
 export default function CatalogScreen() {
   const db = useSQLiteContext();
@@ -36,26 +37,35 @@ export default function CatalogScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: c.background, paddingTop: insets.top + space.lg }}>
       <View style={[contentWidth, { paddingHorizontal: space.lg, gap: space.md }]}>
-        <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' }}>
-          <View style={{ gap: space.sm }}>
-            <Txt variant="title">Ejercicios</Txt>
-            <AccentBar />
+        <View>
+          <TopBar />
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'flex-end',
+              justifyContent: 'space-between',
+              marginTop: space.xs,
+            }}>
+            <View style={{ gap: space.sm }}>
+              <Txt variant="title">Ejercicios</Txt>
+              <AccentBar />
+            </View>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Nuevo ejercicio"
+              onPress={() => router.push('/ejercicio/nuevo')}
+              style={({ pressed }) => ({
+                width: touch,
+                height: touch,
+                borderRadius: radius.pill,
+                backgroundColor: c.accent,
+                alignItems: 'center',
+                justifyContent: 'center',
+                opacity: pressed ? 0.75 : 1,
+              })}>
+              <Ionicons name="add" size={28} color={c.onAccent} />
+            </Pressable>
           </View>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Nuevo ejercicio"
-            onPress={() => router.push('/ejercicio/nuevo')}
-            style={({ pressed }) => ({
-              width: touch,
-              height: touch,
-              borderRadius: radius.pill,
-              backgroundColor: c.accent,
-              alignItems: 'center',
-              justifyContent: 'center',
-              opacity: pressed ? 0.75 : 1,
-            })}>
-            <Ionicons name="add" size={28} color={c.onAccent} />
-          </Pressable>
         </View>
         <Field placeholder="Buscar (ej. jalón, predicador)" value={query} onChangeText={setQuery} />
       </View>

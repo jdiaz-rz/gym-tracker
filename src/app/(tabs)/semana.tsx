@@ -8,6 +8,7 @@ import { contentWidth, space, touch, useTheme } from '@/theme';
 import { daySummary, useActiveRoutine } from '@/ui/day-plan';
 import { AccentBar, Card, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
+import { TopBar } from '@/ui/top-bar';
 
 // Pantalla "Semana": qué día de rutina cae en cada día de la semana.
 export default function WeekScreen() {
@@ -27,7 +28,10 @@ export default function WeekScreen() {
           paddingBottom: space.xxl + REST_BAR_SPACE,
         },
       ]}>
-      <Txt variant="title">Semana</Txt>
+      <TopBar />
+      <Txt variant="title" style={{ marginTop: space.xs }}>
+        Semana
+      </Txt>
       <View style={{ marginTop: space.sm }}>
         <AccentBar />
       </View>

@@ -26,28 +26,36 @@ export function RestBar() {
   const warn = !done && remaining <= WARN_BEFORE_SEC;
   const progress = timer.durationSec > 0 ? remaining / timer.durationSec : 0;
   const bottom = insets.bottom + space.sm + (segments[0] === '(tabs)' ? TAB_BAR : 0);
-  const clockColor = done || warn ? c.warning : c.text;
+  // Últimos 10 s y final: toda la barra pasa al rojo de acento con texto blanco (el rojo oscuro
+  // no se lee como color de texto sobre negro, así que se usa de fondo).
+  const alert = done || warn;
+  const fg = alert ? c.onAccent : c.text;
+  const fgMuted = alert ? c.onAccent : c.textMuted;
 
   return (
     <View pointerEvents="box-none" style={[styles.wrap, { bottom }]}>
       <View
         accessibilityLiveRegion="polite"
-        style={[contentWidth, styles.bar, { backgroundColor: c.surfaceRaised, borderColor: c.border }]}>
-        <View style={[styles.track, { backgroundColor: c.border }]}>
+        style={[
+          contentWidth,
+          styles.bar,
+          { backgroundColor: alert ? c.accent : c.surfaceRaised, borderColor: alert ? c.accent : c.border },
+        ]}>
+        <View style={[styles.track, { backgroundColor: alert ? 'rgba(0,0,0,0.35)' : c.border }]}>
           <View
             style={{
               width: `${Math.round(progress * 100)}%`,
               height: '100%',
-              backgroundColor: warn || done ? c.warning : c.accent,
+              backgroundColor: alert ? c.onAccent : c.accent,
             }}
           />
         </View>
         <View style={styles.row}>
           <View style={{ flex: 1, minWidth: 0 }}>
-            <Txt variant="label" muted>
+            <Txt variant="label" style={{ color: fgMuted }}>
               {done ? 'Descanso terminado' : 'Descanso'}
             </Txt>
-            <Txt variant="small" muted numberOfLines={1}>
+            <Txt variant="small" numberOfLines={1} style={{ color: fgMuted, opacity: alert ? 0.85 : 1 }}>
               {done ? `Siguiente serie: ${timer.exerciseName}` : timer.exerciseName}
             </Txt>
           </View>
@@ -57,15 +65,25 @@ export function RestBar() {
               fontSize: 30,
               lineHeight: 36,
               fontWeight: '800',
-              color: clockColor,
+              color: fg,
               fontVariant: ['tabular-nums'],
             }}>
             {formatClock(remaining)}
           </Txt>
           {done ? null : (
             <>
-              <Step label={`−${REST_STEP_SEC}`} a11y="Restar 30 segundos" onPress={() => adjust(-REST_STEP_SEC)} />
-              <Step label={`+${REST_STEP_SEC}`} a11y="Sumar 30 segundos" onPress={() => adjust(REST_STEP_SEC)} />
+              <Step
+                label={`−${REST_STEP_SEC}`}
+                a11y="Restar 30 segundos"
+                onAccent={alert}
+                onPress={() => adjust(-REST_STEP_SEC)}
+              />
+              <Step
+                label={`+${REST_STEP_SEC}`}
+                a11y="Sumar 30 segundos"
+                onAccent={alert}
+                onPress={() => adjust(REST_STEP_SEC)}
+              />
             </>
           )}
           <Pressable
@@ -73,7 +91,7 @@ export function RestBar() {
             accessibilityLabel={done ? 'Cerrar' : 'Saltar el descanso'}
             onPress={stop}
             style={({ pressed }) => [styles.close, { opacity: pressed ? 0.6 : 1 }]}>
-            <Ionicons name="close" size={22} color={c.textMuted} />
+            <Ionicons name="close" size={22} color={fgMuted} />
           </Pressable>
         </View>
       </View>
@@ -81,7 +99,17 @@ export function RestBar() {
   );
 }
 
-function Step({ label, a11y, onPress }: { label: string; a11y: string; onPress: () => void }) {
+function Step({
+  label,
+  a11y,
+  onAccent,
+  onPress,
+}: {
+  label: string;
+  a11y: string;
+  onAccent: boolean;
+  onPress: () => void;
+}) {
   const c = useTheme();
   return (
     <Pressable
@@ -90,9 +118,11 @@ function Step({ label, a11y, onPress }: { label: string; a11y: string; onPress: 
       onPress={onPress}
       style={({ pressed }) => [
         styles.step,
-        { borderColor: c.border, backgroundColor: pressed ? c.border : c.surface },
+        onAccent
+          ? { borderColor: 'rgba(255,255,255,0.45)', backgroundColor: pressed ? 'rgba(0,0,0,0.25)' : 'transparent' }
+          : { borderColor: c.border, backgroundColor: pressed ? c.border : c.surface },
       ]}>
-      <Txt variant="small" style={{ fontWeight: '700' }}>
+      <Txt variant="small" style={{ fontWeight: '700', color: onAccent ? c.onAccent : c.text }}>
         {label}
       </Txt>
     </Pressable>

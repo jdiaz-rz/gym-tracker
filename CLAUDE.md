@@ -31,6 +31,7 @@
 - `src/ui/rest-timer.tsx`, `rest-bar.tsx`, `rest-control.tsx`: temporizador de descanso compartido, su barra flotante y el control de tiempo en la hoja.
 - `src/ui/rest-alerts.ts`: notificaciones locales y vibración del descanso (expo-notifications).
 - `src/app/ajustes.tsx` y `src/db/settings.ts`: ajustes (arranque del descanso, prueba de aviso).
+- `src/ui/top-bar.tsx`: línea superior de las pestañas con el botón de Ajustes.
 - `src/theme/index.ts`: paleta, espaciado, tipografía y ancho máximo de contenido.
 - `metro.config.js`: soporte de WebAssembly y cabeceras COOP/COEP para SQLite en web.
 - `scripts/generate-icons.js` (`npm run icons`): genera ícono, Android adaptable, splash y favicon desde un único SVG; fuente en `assets/brand/icon.svg`.
@@ -40,7 +41,7 @@
 - 2026-12-19, ids estables para el catálogo de fábrica y UUID para datos del usuario: ver ADR 0002.
 - 2026-12-19, pesos persistidos en kg y unidad declarada por variante: ver ADR 0003.
 - 2026-12-19, SQL explícito en vez de ORM: ver ADR 0004.
-- 2026-12-19, un solo color de acento (#761414) reservado a superficies, bordes e iconos; nunca como color de texto, porque no tiene contraste suficiente sobre fondo oscuro. Alertas en ámbar.
+- 2026-12-19, un solo color de acento (#761414) reservado a superficies, bordes e iconos; nunca como color de texto, porque no tiene contraste suficiente sobre fondo oscuro. Alertas en ámbar; las del descanso usan el rojo de fondo con texto blanco.
 - 2026-12-19, sobrecarga progresiva por doble progresión (todas las series en el tope del rango → subir el incremento mínimo de la variante) y fuerza estimada con Epley para gráficas, récords y metas.
 - 2026-12-19, proyecto fuera de OneDrive: la sincronización degrada `node_modules`.
 - 2026-12-19, el ejercicio programado indica el ejercicio, no la variante: la variante se elige en la sesión, así cambiar de máquina no obliga a editar la rutina.
@@ -56,6 +57,7 @@
 - **Problemas conocidos:** no se pueden renombrar ni archivar ejercicios o variantes; el tema claro no se puede elegir; solo se anota desde Hoy (días movidos o ejercicios extra llegan en la función 5); en web no hay avisos con la app cerrada; sin permiso de alarmas exactas Android puede retrasar un poco el aviso.
 
 ## Actualizaciones
+- 2026-12-19: la barra del descanso se pone roja al final; ⚙ Ajustes en todas las pestañas; opciones "Automático" y "Manual".
 - 2026-12-19: función 4: temporizador de descanso con barra, −30/+30 s, avisos con vibración aunque el celular esté bloqueado, y Ajustes.
 - 2026-12-19: la ficha de cada máquina muestra el máximo y la última vez, también convertidos a kg o lb.
 - 2026-12-19: flechas ▲▼ para subir o bajar la carga (el aumento mínimo de la máquina) y las repeticiones (de a una).
@@ -65,4 +67,3 @@
 - 2026-12-19: documentación técnica (README, ADR, glosario) lista para el portafolio.
 - 2026-12-19: un solo color de acento, más oscuro.
 - 2026-12-19: función 1: catálogo con variantes, unidades por variante y ejercicios propios.
-- 2026-12-19: proyecto creado y plan acordado.

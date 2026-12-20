@@ -47,7 +47,7 @@ export function RestControl({ ex, exerciseName }: { ex: ScheduledExercise; exerc
       </View>
       {rest.autostart ? (
         <Txt variant="small" style={{ color: c.textFaint }}>
-          Empieza solo al guardar una serie.
+          Automático: empieza al guardar una serie.
         </Txt>
       ) : (
         <Button kind="secondary" title={`Descansar ${formatClock(sec)}`} onPress={() => rest.start(ex, exerciseName)} />
