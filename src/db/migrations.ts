@@ -5,6 +5,7 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 import { defaultIncrement } from '@/domain/catalog';
 
 import { CATALOG_SEED } from './catalog-seed';
+import { ARNOLD_SPLIT, type SeedRoutine } from './routine-seed';
 
 type Migration = (db: SQLiteDatabase) => Promise<void>;
 
@@ -46,6 +47,52 @@ const MIGRATIONS: Migration[] = [
     await insertCatalogSeed(db);
     await db.runAsync(`INSERT OR IGNORE INTO setting (key, value) VALUES ('preferred_unit', 'kg')`);
   },
+
+  // 2: rutina (días, ejercicios programados y sus opciones) con el Arnold Split como rutina activa
+  async (db) => {
+    await db.execAsync(`
+      CREATE TABLE routine (
+        id TEXT PRIMARY KEY NOT NULL,
+        name TEXT NOT NULL,
+        mode TEXT NOT NULL DEFAULT 'semanal' CHECK (mode IN ('semanal', 'ciclo')),
+        is_custom INTEGER NOT NULL DEFAULT 0,
+        created_at TEXT NOT NULL
+      );
+      CREATE TABLE routine_day (
+        id TEXT PRIMARY KEY NOT NULL,
+        routine_id TEXT NOT NULL REFERENCES routine(id),
+        position INTEGER NOT NULL,
+        name TEXT NOT NULL,
+        weekday INTEGER CHECK (weekday BETWEEN 1 AND 7)
+      );
+      CREATE INDEX routine_day_by_routine ON routine_day(routine_id);
+      CREATE TABLE scheduled_exercise (
+        id TEXT PRIMARY KEY NOT NULL,
+        routine_day_id TEXT NOT NULL REFERENCES routine_day(id),
+        position INTEGER NOT NULL,
+        option_mode TEXT NOT NULL DEFAULT 'elegir' CHECK (option_mode IN ('elegir', 'alternar')),
+        sets INTEGER NOT NULL CHECK (sets > 0),
+        reps_min INTEGER NOT NULL CHECK (reps_min > 0),
+        reps_max INTEGER NOT NULL CHECK (reps_max >= reps_min),
+        effort TEXT NOT NULL CHECK (effort IN ('fallo', 'reserva')),
+        rir_min INTEGER,
+        rir_max INTEGER,
+        rest_min_sec INTEGER NOT NULL,
+        rest_max_sec INTEGER NOT NULL,
+        superset_group INTEGER,
+        note TEXT NOT NULL DEFAULT ''
+      );
+      CREATE INDEX scheduled_by_day ON scheduled_exercise(routine_day_id);
+      CREATE TABLE scheduled_option (
+        scheduled_exercise_id TEXT NOT NULL REFERENCES scheduled_exercise(id),
+        position INTEGER NOT NULL,
+        exercise_id TEXT NOT NULL REFERENCES exercise(id),
+        PRIMARY KEY (scheduled_exercise_id, position)
+      );
+    `);
+    await insertRoutineSeed(db, ARNOLD_SPLIT);
+    await db.runAsync(`INSERT OR IGNORE INTO setting (key, value) VALUES ('active_routine', ?)`, ARNOLD_SPLIT.id);
+  },
 ];
 
 async function insertCatalogSeed(db: SQLiteDatabase) {
@@ -75,6 +122,57 @@ async function insertCatalogSeed(db: SQLiteDatabase) {
         i,
         now,
       );
+    }
+  }
+}
+
+async function insertRoutineSeed(db: SQLiteDatabase, r: SeedRoutine) {
+  await db.runAsync(
+    `INSERT OR IGNORE INTO routine (id, name, mode, is_custom, created_at) VALUES (?, ?, 'semanal', 0, ?)`,
+    r.id,
+    r.name,
+    new Date().toISOString(),
+  );
+  for (const [di, d] of r.days.entries()) {
+    await db.runAsync(
+      `INSERT OR IGNORE INTO routine_day (id, routine_id, position, name, weekday) VALUES (?, ?, ?, ?, ?)`,
+      d.id,
+      r.id,
+      di,
+      d.name,
+      d.weekday,
+    );
+    for (const [ei, e] of d.exercises.entries()) {
+      const id = `${d.id}.${ei + 1}`;
+      const rir = e.effort.kind === 'reserva' ? [e.effort.min, e.effort.max] : [null, null];
+      await db.runAsync(
+        `INSERT OR IGNORE INTO scheduled_exercise
+           (id, routine_day_id, position, option_mode, sets, reps_min, reps_max, effort, rir_min, rir_max,
+            rest_min_sec, rest_max_sec, superset_group, note)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        id,
+        d.id,
+        ei,
+        e.optionMode,
+        e.sets,
+        e.repsMin,
+        e.repsMax,
+        e.effort.kind,
+        rir[0],
+        rir[1],
+        e.restMinSec,
+        e.restMaxSec,
+        e.supersetGroup,
+        e.note,
+      );
+      for (const [oi, exerciseId] of e.options.entries()) {
+        await db.runAsync(
+          `INSERT OR IGNORE INTO scheduled_option (scheduled_exercise_id, position, exercise_id) VALUES (?, ?, ?)`,
+          id,
+          oi,
+          exerciseId,
+        );
+      }
     }
   }
 }

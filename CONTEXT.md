@@ -41,12 +41,33 @@ El conjunto de ejercicios disponibles: los de fábrica más los personalizados q
 Plan base que se repite. En modo semanal sus días se asignan a días de la semana; en modo ciclo se recorren en orden sin importar la fecha.
 _Evitar_: programa, plan
 
+**Rutina activa**:
+La rutina que decide qué toca cada día. Solo hay una a la vez.
+
 **Día de rutina**:
-Lista ordenada de ejercicios programados que forman una sesión tipo (p. ej. "Día 1 – Pecho/Espalda").
+Lista ordenada de ejercicios programados que forman una sesión tipo (p. ej. "Día 1 – Pecho/Espalda"). En modo semanal se asigna a un día de la semana; la semana empieza el lunes.
 _Evitar_: entrenamiento (para el plan)
 
+**Día de descanso**:
+Día de la semana sin día de rutina asignado.
+
 **Ejercicio programado**:
-Un ejercicio dentro de un día de rutina, con series objetivo, rango de repeticiones, descanso e indicación de esfuerzo. Puede ofrecer opciones a elegir, alternar opciones cada semana o ir en biserie con otro.
+Un hueco dentro de un día de rutina, con series objetivo, rango de repeticiones, descanso y esfuerzo objetivo. Indica el ejercicio, no la variante: la variante se elige en la sesión. Puede tener una sola opción o varias, que se eligen o se alternan.
+_Evitar_: ejercicio (cuando se habla del hueco en el plan)
+
+**Opciones a elegir**:
+Ejercicio programado con varios ejercicios posibles; en cada sesión se hace uno a elección (p. ej. "Remo V o Pull over").
+
+**Alternancia**:
+Ejercicio programado cuyas opciones se turnan: en cada sesión se propone la que no se hizo la vez anterior (p. ej. Hip thrust y Peso muerto rumano).
+_Evitar_: rotación
+
+**Esfuerzo objetivo**:
+Qué tan cerca del fallo debe terminar cada serie: al fallo, o con un rango de repeticiones en reserva (p. ej. 1–2).
+_Evitar_: intensidad
+
+**Descanso**:
+Pausa objetivo entre series de un ejercicio programado, en rango (p. ej. 2–3 min). En una biserie se descansa después del segundo ejercicio.
 
 **Biserie**:
 Dos ejercicios programados que se hacen seguidos, sin descanso entre ellos.

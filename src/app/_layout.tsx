@@ -26,6 +26,7 @@ export default function RootLayout() {
         <StatusBar style="light" />
         <Stack screenOptions={{ headerTintColor: c.text, headerShadowVisible: false }}>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          <Stack.Screen name="dia/[id]" options={{ title: '' }} />
           <Stack.Screen name="ejercicio/[id]" options={{ title: '' }} />
           <Stack.Screen name="ejercicio/nuevo" options={{ title: 'Nuevo ejercicio', presentation: 'modal' }} />
         </Stack>

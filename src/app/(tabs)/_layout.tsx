@@ -22,6 +22,13 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
+        name="semana"
+        options={{
+          title: 'Semana',
+          tabBarIcon: ({ color, size }) => <Ionicons name="calendar-outline" color={color as string} size={size} />,
+        }}
+      />
+      <Tabs.Screen
         name="ejercicios"
         options={{
           title: 'Ejercicios',

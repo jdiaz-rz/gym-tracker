@@ -12,13 +12,14 @@
 - **Variantes por ejercicio**, según la máquina o el equipo (por ejemplo, 3 máquinas de curl predicador más la polea). El historial irá separado por variante.
 - **Kilos o libras por máquina**: anotas lo que dice la máquina y la app convierte. Internamente todo se guarda en kg.
 - **Ejercicios y variantes propios**, con su músculo principal.
+- **Rutina semanal precargada** (Arnold Split, lunes a sábado). La pantalla **Hoy** muestra directamente lo que toca: series, repeticiones, esfuerzo objetivo y descanso. Entiende biseries, ejercicios a elegir ("remo V o pull over") y ejercicios que se turnan de una sesión a otra.
 - Funciona **sin internet** y guarda los datos en el propio aparato.
 
 ## Hoja de ruta
 
 | Versión | Contenido |
 |---|---|
-| **V1** (en curso) | ✅ Catálogo con variantes · Rutina semanal y pantalla "Hoy" · Anotar series y "la última vez" · Temporizador de descanso · Cambios sobre la marcha y mover/saltar días · Sugerencia de sobrecarga progresiva · Historial, gráficas y récords por zona · Meta de fuerza · Copia de seguridad |
+| **V1** (en curso) | ✅ Catálogo con variantes · ✅ Rutina semanal y pantalla "Hoy" · Anotar series y "la última vez" · Temporizador de descanso · Cambios sobre la marcha y mover/saltar días · Sugerencia de sobrecarga progresiva · Historial, gráficas y récords por zona · Meta de fuerza · Copia de seguridad |
 | **V2** | Registro de molestias e indicaciones profesionales · Perfil · Semana de descarga · Máquinas en 3D · Rutina en modo ciclo |
 | **V3** | Cuenta y sincronización en la nube · Health Connect · Plan premium con 3D personalizado |
 | **V4** | Cuerpo 3D geométrico con rangos de fuerza por músculo |

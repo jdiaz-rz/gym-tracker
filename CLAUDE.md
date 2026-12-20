@@ -15,12 +15,15 @@
 ## Mapa
 - `CONTEXT.md`: lenguaje del dominio. Los nombres del código y de la conversación salen de aquí.
 - `docs/adr/`: decisiones de arquitectura con su contexto.
-- `src/domain/`: lógica pura sin dependencias de React ni de SQLite (unidades, anatomía, catálogo, búsqueda). Cubierta por pruebas unitarias.
+- `src/domain/`: lógica pura sin dependencias de React ni de SQLite (unidades, anatomía, catálogo, búsqueda, rutina y qué toca cada día). Cubierta por pruebas unitarias.
 - `src/db/migrations.ts`: esquema y migraciones versionadas con `PRAGMA user_version` (solo se agregan, nunca se editan).
 - `src/db/catalog-seed.ts`: catálogo de fábrica con ids estables.
 - `src/db/catalog.ts`: acceso a datos del catálogo (consultas y escrituras).
+- `src/db/routine-seed.ts`: rutina de fábrica Arnold Split (lunes a sábado).
+- `src/db/routine.ts`: lectura de la rutina activa completa.
 - `src/app/`: pantallas y navegación (Expo Router); `(tabs)/` contiene las pestañas.
 - `src/ui/primitives.tsx`: componentes base (texto, botón, chip, tarjeta, campo).
+- `src/ui/day-plan.tsx`: lista de ejercicios de un día con biseries, y carga de la rutina activa.
 - `src/theme/index.ts`: paleta, espaciado, tipografía y ancho máximo de contenido.
 - `metro.config.js`: soporte de WebAssembly y cabeceras COOP/COEP para SQLite en web.
 - `scripts/generate-icons.js` (`npm run icons`): genera ícono, Android adaptable, splash y favicon desde un único SVG; fuente en `assets/brand/icon.svg`.
@@ -33,14 +36,17 @@
 - 2026-12-19, un solo color de acento (#761414) reservado a superficies, bordes e iconos; nunca como color de texto, porque no tiene contraste suficiente sobre fondo oscuro. Alertas en ámbar.
 - 2026-12-19, sobrecarga progresiva por doble progresión (todas las series en el tope del rango → subir el incremento mínimo de la variante) y fuerza estimada con Epley para gráficas, récords y metas.
 - 2026-12-19, proyecto fuera de OneDrive: la sincronización degrada `node_modules`.
+- 2026-12-19, el ejercicio programado indica el ejercicio, no la variante: la variante se elige en la sesión, así cambiar de máquina no obliga a editar la rutina.
+- 2026-12-19, alternancia por sesión (no por semana ni por paridad de fecha): se propone la opción que no se hizo la vez anterior; sin historial, la primera.
 - 2026-12-19, ícono provisional "Ascenso" (galones de rango); se rehará con las letras del nombre definitivo cambiando `generate-icons.js`.
 
 ## Estado
-- **Funciona:** catálogo de 50 ejercicios agrupados por zona con búsqueda insensible a tildes y alias; detalle con variantes (unidad, incremento mínimo, variante por defecto); alta de ejercicios y variantes propios. Verificado en web y en Android (Expo Go).
-- **Sigue:** función 2: modelo de rutina semanal (opciones por ejercicio, alternancia semanal, biseries) con la rutina Arnold Split precargada, y la pantalla Hoy.
+- **Funciona:** catálogo de 50 ejercicios por zona con búsqueda y variantes; rutina Arnold Split precargada; pantalla Hoy con el día que toca (o el descanso y lo que sigue); pestaña Semana y detalle de cada día con biseries, opciones y alternancia. Verificado en web; el catálogo también en Android (Expo Go).
+- **Sigue:** función 3: registrar series (peso, repeticiones, en reserva) por variante y mostrar "la vez anterior".
 - **Problemas conocidos:** no se pueden renombrar ni archivar ejercicios o variantes; el tema claro está definido pero no se puede elegir.
 
 ## Actualizaciones
+- 2026-12-19: función 2: tu rutina semanal y la pantalla Hoy con el entrenamiento del día.
 - 2026-12-19: ícono propio "Ascenso" en la app, Android, la pantalla de carga y el navegador.
 - 2026-12-19: documentación técnica (README, ADR, glosario) lista para el portafolio.
 - 2026-12-19: un solo color de acento, más oscuro.
