@@ -1,13 +1,15 @@
 import { Stack, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { Platform, ScrollView, Vibration, View } from 'react-native';
 
 import { type LogState, addSet, deleteSet, loadLogState, updateSet } from '@/db/session';
 import { getSetting } from '@/db/settings';
 import { EQUIPMENT } from '@/domain/catalog';
 import { FIRST_REPS_HINT, loadText, localDate, proposedLoadKg, shortDate, summarizeSets } from '@/domain/logging';
-import { suggestLoad } from '@/domain/progression';
+import { epley, suggestLoad } from '@/domain/progression';
+import { bestOf, isNewRecord } from '@/domain/records';
 import { restsAfter } from '@/domain/rest';
 import { type RoutineDay, formatEffort, formatSetsReps } from '@/domain/routine';
 import { contentWidth, space, useTheme } from '@/theme';
@@ -39,6 +41,8 @@ export default function LogScreen() {
   // Ajuste: poner ya el peso sugerido (por defecto) o solo mostrarlo con un botón "Usar".
   const [prefill, setPrefill] = useState(true);
   const [acceptedFor, setAcceptedFor] = useState<string | null>(null);
+  // Nuevo récord de la última serie guardada (fuerza estimada en kg), para el aviso.
+  const [record, setRecord] = useState<{ variantId: string; kg: number; beforeKg: number } | null>(null);
   useFocusEffect(
     useCallback(() => {
       getSetting(db, 'suggest_prefill').then((v) => setPrefill(v !== '0'));
@@ -70,7 +74,7 @@ export default function LogScreen() {
   }
 
   const { ex, day, partner } = found;
-  const { exercise, variants, variant, today, previous, beforeLast } = state;
+  const { exercise, variants, variant, today, previous, beforeLast, earlierBestKg } = state;
   const suggestion = suggestLoad({
     last: previous,
     beforeLast,
@@ -95,6 +99,12 @@ export default function LogScreen() {
           : null;
 
   const save = async (v: SetValues) => {
+    // Se compara con lo mejor de antes de hoy y con las series de hoy ya anotadas en esta variante.
+    const before = [
+      ...today.filter((s) => s.variantId === variant.id),
+      ...(earlierBestKg === null ? [] : [{ weightKg: earlierBestKg, reps: 1 }]),
+    ];
+    const beat = isNewRecord(v, before, earlierBestKg !== null);
     await addSet(db, {
       date,
       routineDayId: day.id,
@@ -103,6 +113,8 @@ export default function LogScreen() {
       variantId: variant.id,
       ...v,
     });
+    setRecord(beat ? { variantId: variant.id, kg: epley(v.weightKg, v.reps), beforeKg: bestOf(before) ?? 0 } : null);
+    if (beat && Platform.OS !== 'web') Vibration.vibrate([0, 80, 60, 80]);
     setExtra((n) => Math.max(0, n - (today.length >= ex.sets ? 1 : 0)));
     reload();
     if (rest.autostart && restsAfter(ex, day.exercises)) rest.start(ex, exercise.name);
@@ -191,6 +203,27 @@ export default function LogScreen() {
           applied={useSuggested || today.length > 0}
           onUse={() => setAcceptedFor(variant.id)}
         />
+      ) : null}
+
+      {record && record.variantId === variant.id ? (
+        <Card
+          accessibilityLiveRegion="polite"
+          style={{
+            marginTop: space.lg,
+            padding: space.lg,
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: space.md,
+            borderColor: c.accent,
+          }}>
+          <Ionicons name="trophy" size={28} color={c.warning} />
+          <View style={{ flex: 1 }}>
+            <Txt style={{ fontWeight: '800' }}>¡Nuevo récord!</Txt>
+            <Txt variant="small" muted>
+              {`Fuerza estimada ${loadText(record.kg, variant.unit)} ${variant.unit} (antes ${loadText(record.beforeKg, variant.unit)} ${variant.unit})`}
+            </Txt>
+          </View>
+        </Card>
       ) : null}
 
       <SectionLabel>Series de hoy</SectionLabel>

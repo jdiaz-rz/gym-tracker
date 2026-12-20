@@ -165,3 +165,8 @@ export async function setDefaultVariant(db: SQLiteDatabase, exerciseId: string, 
     await db.runAsync(`UPDATE variant SET is_default = (id = ?) WHERE exercise_id = ?`, variantId, exerciseId);
   });
 }
+
+export async function getVariant(db: SQLiteDatabase, id: string): Promise<Variant | null> {
+  const row = await db.getFirstAsync<VariantRow>(`SELECT * FROM variant WHERE id = ?`, id);
+  return row ? toVariant(row) : null;
+}

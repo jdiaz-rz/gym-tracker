@@ -8,7 +8,7 @@
 - **No incluye por ahora:** V2: molestias e indicaciones profesionales, perfil, descarga, modelos 3D de máquinas, modo ciclo. V3: cuentas y sincronización (Supabase), Health Connect, premium. V4: mapa corporal 3D con rangos de fuerza.
 
 ## Cómo está hecha
-- **Tecnología:** Expo SDK 58 (React Native 0.88, React 19), Expo Router, expo-sqlite, TypeScript estricto, Jest.
+- **Tecnología:** Expo SDK 58 (React Native 0.88, React 19), Expo Router, expo-sqlite, react-native-svg (gráficas), TypeScript estricto, Jest.
 - **Ejecutar:** `npx expo start` (Expo Go) · `npx expo start --web`
 - **Probar:** `npm test` · `npx tsc --noEmit` · `npx expo lint`
 
@@ -34,6 +34,7 @@
 - `src/ui/top-bar.tsx`: línea superior de las pestañas con el botón de Ajustes.
 - `src/domain/week.ts`, `src/db/week.ts`, `src/ui/use-week.ts`: semana en curso (días movidos, saltados, hechos en parte y ejercicios sumados).
 - `src/domain/progression.ts`, `src/ui/suggestion-card.tsx`: sugerencia de carga (doble progresión) y fuerza estimada (Epley).
+- `src/domain/records.ts`, `src/db/progress.ts`, `src/app/(tabs)/progreso.tsx`, `src/app/progreso/[id].tsx`, `src/app/meta.tsx`, `src/ui/line-chart.tsx`, `src/ui/goal-bar.tsx`: récords, metas (a tiempo o atrasado), gráfica e historial por variante.
 - `docs/ideas.md`: ideas y cambios pedidos que aún no se hacen.
 - `src/app/cambiar-dia.tsx`: intercambiar, correr la semana, saltar hoy y sumar ejercicios de otro día.
 - `src/domain/today.ts`, `src/db/today.ts`, `src/app/editar-hoy.tsx`, `src/ui/today-editor.tsx`: cambios de hoy (orden, cambiar, agregar, quitar, series) y pasarlos a la rutina.
@@ -42,6 +43,7 @@
 - `scripts/generate-icons.js` (`npm run icons`): genera ícono, Android adaptable, splash y favicon desde un único SVG; fuente en `assets/brand/icon.svg`.
 
 ## Decisiones
+- 2026-12-20, récords por variante (la mejor fuerza estimada; la primera sesión no cuenta como récord). La meta se cumple levantando la carga de verdad (al menos 1 repetición); "a tiempo" se mide contra una línea recta desde el día en que se creó, con la carga más alta de ese día como punto de partida.
 - 2026-12-20, la sugerencia de carga mira solo el peso de trabajo (la carga más alta) de las dos sesiones anteriores con esa variante: sube si todas las series programadas llegaron al tope, baja si dos veces seguidas alguna quedó bajo el mínimo.
 - 2026-12-20, los cambios de hoy se guardan como la lista completa de ese día (day_item); un ejercicio agregado solo hoy no existe en la rutina y sus series van sin ejercicio programado hasta que se pase a la rutina. La pregunta "también en mi rutina" es un aviso que se va solo: si no se toca, queda solo hoy.
 - 2026-12-19, los cambios de días se guardan por semana (lunes a domingo) encima de la rutina, que no se toca; un día con series no se mueve. La sesión queda ligada al día que toca hoy, aunque la serie sea de un ejercicio sumado.
@@ -60,11 +62,12 @@
 - 2026-12-19, ícono provisional "Ascenso" (galones de rango); se rehará con las letras del nombre definitivo cambiando `generate-icons.js`.
 
 ## Estado
-- **Funciona:** catálogo con variantes; rutina Arnold Split; Hoy con el día que toca y su progreso; hoja para anotar carga, repeticiones y en reserva por variante, con la vez anterior y la carga propuesta; corregir y borrar series; total de mancuernas; máximo y última vez en la ficha con conversión kg/lb. Temporizador de descanso con tiempo elegido por ejercicio, barra en todas las pantallas, avisos a 10 s y al final, modo manual en Ajustes. Mover días de la semana: intercambiar, correr, saltar, sumar ejercicios de otro día y aviso de días sin hacer. Editar hoy: orden, cambiar, agregar o quitar ejercicios y series/repeticiones, con opción de pasarlo a la rutina. Sugerencia de carga con peso ya puesto (o solo consejo, en Ajustes) y fuerza estimada. Verificado en web y con pruebas sobre SQLite real; el catálogo también en Android.
-- **Sigue:** función 7: historial, gráficas y récords por zona, y barra de la meta (100 kg en banca). Ideas pendientes en docs/ideas.md.
+- **Funciona:** catálogo con variantes; rutina Arnold Split; Hoy con el día que toca y su progreso; hoja para anotar carga, repeticiones y en reserva por variante, con la vez anterior y la carga propuesta; corregir y borrar series; total de mancuernas; máximo y última vez en la ficha con conversión kg/lb. Temporizador de descanso con tiempo elegido por ejercicio, barra en todas las pantallas, avisos a 10 s y al final, modo manual en Ajustes. Mover días de la semana: intercambiar, correr, saltar, sumar ejercicios de otro día y aviso de días sin hacer. Editar hoy: orden, cambiar, agregar o quitar ejercicios y series/repeticiones, con opción de pasarlo a la rutina. Sugerencia de carga con peso ya puesto (o solo consejo, en Ajustes) y fuerza estimada. Pestaña Progreso: metas con barra y ritmo, récords por zona, gráfica (fuerza estimada o peso de trabajo) e historial con trofeos; aviso de nuevo récord con vibración. Verificado en web y con pruebas sobre SQLite real; el catálogo también en Android.
+- **Sigue:** función 8: copia de seguridad (exportar e importar datos). Ideas pendientes en docs/ideas.md.
 - **Problemas conocidos:** no se pueden renombrar ni archivar ejercicios o variantes; el tema claro no se puede elegir; en web no hay avisos con la app cerrada; sin permiso de alarmas exactas Android puede retrasar un poco el aviso.
 
 ## Actualizaciones
+- 2026-12-20: función 7: pestaña Progreso con metas, récords por zona, gráfica e historial de cada ejercicio, y aviso de nuevo récord.
 - 2026-12-20: función 6: la hoja sugiere subir, mantener o bajar el peso, cuántas repeticiones esperar y la fuerza estimada; ideas nuevas anotadas.
 - 2026-12-20: función 5b: Editar hoy (orden, cambiar, agregar, quitar, series y repeticiones) con "También en mi rutina" y opción en Ajustes.
 - 2026-12-19: función 5a: mover días de la semana (intercambiar, correr, saltar, sumar ejercicios) y aviso en Hoy de días sin hacer; Semana muestra el estado de cada día.
@@ -74,4 +77,3 @@
 - 2026-12-19: la ficha de cada máquina muestra el máximo y la última vez, también convertidos a kg o lb.
 - 2026-12-19: flechas ▲▼ para subir o bajar la carga (el aumento mínimo de la máquina) y las repeticiones (de a una).
 - 2026-12-19: función 3: anotar series desde Hoy, con la vez anterior y el total de mancuernas; "Sube de a" ahora es "Aumento mínimo".
-- 2026-12-19: función 2: tu rutina semanal y la pantalla Hoy con el entrenamiento del día.

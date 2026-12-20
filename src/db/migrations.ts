@@ -166,6 +166,20 @@ const MIGRATIONS: Migration[] = [
     `);
     await db.runAsync(`INSERT OR IGNORE INTO setting (key, value) VALUES ('today_changes_ask', '1')`);
   },
+  // 7: metas de carga por variante con fecha límite
+  async (db) => {
+    await db.execAsync(`
+      CREATE TABLE goal (
+        id TEXT PRIMARY KEY NOT NULL,
+        variant_id TEXT NOT NULL REFERENCES variant(id) ON DELETE CASCADE,
+        target_kg REAL NOT NULL CHECK (target_kg > 0),
+        deadline TEXT NOT NULL,
+        created_on TEXT NOT NULL,
+        start_kg REAL NOT NULL DEFAULT 0,
+        created_at TEXT NOT NULL
+      );
+    `);
+  },
 ];
 
 async function insertCatalogSeed(db: SQLiteDatabase) {

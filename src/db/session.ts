@@ -4,10 +4,12 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 
 import type { Exercise, Variant } from '@/domain/catalog';
 import type { LoggedSet } from '@/domain/logging';
+import { bestOf } from '@/domain/records';
 import { type RoutineDay, type ScheduledExercise, proposedOption } from '@/domain/routine';
 import { belongsTo } from '@/domain/today';
 
 import { getExercise } from './catalog';
+import { getVariantSets } from './progress';
 
 type SetRow = {
   id: string;
@@ -159,6 +161,8 @@ export type LogState = {
   previous: LoggedSet[];
   /** Series de la sesión anterior a `previous` con esa variante (para saber si quedó corto dos veces seguidas). */
   beforeLast: LoggedSet[];
+  /** Mejor fuerza estimada de esta variante antes de hoy (para avisar un nuevo récord), o null. */
+  earlierBestKg: number | null;
 };
 
 /**
@@ -190,7 +194,17 @@ export async function loadLogState(
     catalog.variants.find((v) => v.id === wanted) ?? catalog.variants.find((v) => v.isDefault) ?? catalog.variants[0];
   const previous = await getPreviousSets(db, variant.id, date);
   const beforeLast = previous.length ? await getPreviousSets(db, variant.id, previous[0].date) : [];
-  return { exercise: catalog.exercise, variants: catalog.variants, variant, today, previous, beforeLast };
+  const earlier = (await getVariantSets(db, variant.id)).filter((s) => s.date < date);
+  const earlierBestKg = bestOf(earlier);
+  return {
+    exercise: catalog.exercise,
+    variants: catalog.variants,
+    variant,
+    today,
+    previous,
+    beforeLast,
+    earlierBestKg,
+  };
 }
 
 export type DayProgress = Record<string, { done: number; exerciseId: string }>;

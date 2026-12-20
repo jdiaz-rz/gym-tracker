@@ -9,13 +9,14 @@
 ## Qué hace hoy
 
 - **Catálogo de 50 ejercicios** organizados por zona (pecho, espalda, hombros, brazos, piernas, core), con un buscador que ignora tildes y entiende nombres alternativos ("jalon", "hack", "remo v").
-- **Variantes por ejercicio**, según la máquina o el equipo (por ejemplo, 3 máquinas de curl predicador más la polea). El historial irá separado por variante.
+- **Variantes por ejercicio**, según la máquina o el equipo (por ejemplo, 3 máquinas de curl predicador más la polea). El historial va separado por variante.
 - **Kilos o libras por máquina**: anotas lo que dice la máquina y la app convierte. Internamente todo se guarda en kg.
 - **Ejercicios y variantes propios**, con su músculo principal.
 - **Rutina semanal precargada** (Arnold Split, lunes a sábado). La pantalla **Hoy** muestra directamente lo que toca: series, repeticiones, esfuerzo objetivo y descanso. Entiende biseries, ejercicios a elegir ("remo V o pull over") y ejercicios que se turnan de una sesión a otra.
 - **Anotar series** tocando el ejercicio en Hoy: carga, repeticiones y repeticiones en reserva. Muestra **la vez anterior** y propone la carga; con mancuernas anotas una y ves el total. Hoy marca lo ya hecho.
 - **Temporizador de descanso** que arranca solo al guardar una serie, con el tiempo que elijas por ejercicio. Avisa con vibración 10 s antes y al terminar, aunque el celular esté bloqueado.
 - **Mover días de la semana**: intercambiar, correr la semana, saltar un día o sumar ejercicios de un día que quedó sin hacer. La rutina no cambia.
+- **Progreso**: metas con barra y si vas a tiempo, récords por zona, gráfica de cada ejercicio (fuerza estimada o peso de trabajo), historial con trofeos y aviso de "¡Nuevo récord!".
 - **Sugerencia de peso**: según la vez anterior propone subir, mantener o bajar (doble progresión), cuántas repeticiones esperar y tu fuerza estimada.
 - **Editar hoy**: cambiar el orden, cambiar un ejercicio por otro, agregar o quitar uno y ajustar series o repeticiones, solo por hoy o también en la rutina.
 - Funciona **sin internet** y guarda los datos en el propio aparato.
@@ -24,7 +25,7 @@
 
 | Versión | Contenido |
 |---|---|
-| **V1** (en curso) | ✅ Catálogo con variantes · ✅ Rutina semanal y pantalla "Hoy" · ✅ Anotar series y "la vez anterior" · ✅ Temporizador de descanso · ✅ Cambios sobre la marcha y mover/saltar días · ✅ Sugerencia de sobrecarga progresiva · Historial, gráficas y récords por zona · Meta de fuerza · Copia de seguridad |
+| **V1** (en curso) | ✅ Catálogo con variantes · ✅ Rutina semanal y pantalla "Hoy" · ✅ Anotar series y "la vez anterior" · ✅ Temporizador de descanso · ✅ Cambios sobre la marcha y mover/saltar días · ✅ Sugerencia de sobrecarga progresiva · ✅ Historial, gráficas y récords por zona · ✅ Metas · Copia de seguridad |
 | **V2** | Registro de molestias e indicaciones profesionales · Perfil · Semana de descarga · Máquinas en 3D · Rutina en modo ciclo |
 | **V3** | Cuenta y sincronización en la nube · Health Connect · Plan premium con 3D personalizado |
 | **V4** | Cuerpo 3D geométrico con rangos de fuerza por músculo |

@@ -1,0 +1,201 @@
+// Progreso: historial por variante, récords por zona y metas (ADR 0004).
+import * as Crypto from 'expo-crypto';
+import type { SQLiteDatabase } from 'expo-sqlite';
+
+import type { Exercise, Variant } from '@/domain/catalog';
+import { type Goal, type HistSet, bestOf } from '@/domain/records';
+
+import { getExercise, getVariant } from './catalog';
+
+/** Todas las series de una variante, de la más vieja a la más nueva. */
+export async function getVariantSets(db: SQLiteDatabase, variantId: string): Promise<HistSet[]> {
+  return db.getAllAsync<HistSet>(
+    `SELECT st.id, se.date, st.weight_kg AS weightKg, st.reps
+     FROM exercise_set st JOIN session se ON se.id = st.session_id
+     WHERE st.variant_id = ? ORDER BY se.date, st.created_at`,
+    variantId,
+  );
+}
+
+/** Récord de un ejercicio en la variante que más se ha usado (más sesiones; empate: la más reciente). */
+export type ExerciseRecord = {
+  exercise: Pick<Exercise, 'id' | 'name' | 'primaryMuscle'>;
+  variant: Pick<Variant, 'id' | 'name' | 'unit' | 'dumbbellPair'>;
+  /** Mejor fuerza estimada, o null si nunca tuvo carga (peso corporal sin lastre). */
+  bestKg: number | null;
+  maxReps: number;
+  sessions: number;
+  lastDate: string;
+  /** Otras variantes del ejercicio con series. */
+  otherVariants: number;
+};
+
+type Row = {
+  exercise_id: string;
+  exercise_name: string;
+  primary_muscle: Exercise['primaryMuscle'];
+  variant_id: string;
+  variant_name: string;
+  unit: Variant['unit'];
+  dumbbell_pair: number;
+  date: string;
+  weight_kg: number;
+  reps: number;
+};
+
+export async function listRecords(db: SQLiteDatabase): Promise<ExerciseRecord[]> {
+  const rows = await db.getAllAsync<Row>(
+    `SELECT e.id AS exercise_id, e.name AS exercise_name, e.primary_muscle, v.id AS variant_id,
+            v.name AS variant_name, v.unit, v.dumbbell_pair, se.date, st.weight_kg, st.reps
+     FROM exercise_set st
+     JOIN session se ON se.id = st.session_id
+     JOIN variant v ON v.id = st.variant_id
+     JOIN exercise e ON e.id = st.exercise_id`,
+  );
+  const byVariant = new Map<string, Row[]>();
+  for (const r of rows) byVariant.set(r.variant_id, [...(byVariant.get(r.variant_id) ?? []), r]);
+
+  const byExercise = new Map<string, { rows: Row[]; sessions: number; lastDate: string }[]>();
+  for (const vr of byVariant.values()) {
+    const dates = [...new Set(vr.map((r) => r.date))].sort();
+    const entry = { rows: vr, sessions: dates.length, lastDate: dates.at(-1)! };
+    const id = vr[0].exercise_id;
+    byExercise.set(id, [...(byExercise.get(id) ?? []), entry]);
+  }
+
+  return [...byExercise.values()].map((variants) => {
+    const main = [...variants].sort((a, b) => b.sessions - a.sessions || b.lastDate.localeCompare(a.lastDate))[0];
+    const r = main.rows[0];
+    const sets = main.rows.map((x) => ({ weightKg: x.weight_kg, reps: x.reps }));
+    return {
+      exercise: { id: r.exercise_id, name: r.exercise_name, primaryMuscle: r.primary_muscle },
+      variant: { id: r.variant_id, name: r.variant_name, unit: r.unit, dumbbellPair: r.dumbbell_pair === 1 },
+      bestKg: bestOf(sets),
+      maxReps: Math.max(...sets.map((s) => s.reps)),
+      sessions: main.sessions,
+      lastDate: main.lastDate,
+      otherVariants: variants.length - 1,
+    };
+  });
+}
+
+/** Carga más alta levantada (al menos 1 repetición) en una variante, y desde qué día llega a `atLeastKg`. */
+export async function heaviest(
+  db: SQLiteDatabase,
+  variantId: string,
+  atLeastKg?: number,
+): Promise<{ kg: number; reachedOn: string | null }> {
+  const max = await db.getFirstAsync<{ kg: number | null }>(
+    `SELECT MAX(weight_kg) AS kg FROM exercise_set WHERE variant_id = ? AND reps >= 1`,
+    variantId,
+  );
+  let reachedOn: string | null = null;
+  if (atLeastKg !== undefined) {
+    const row = await db.getFirstAsync<{ date: string | null }>(
+      `SELECT MIN(se.date) AS date FROM exercise_set st JOIN session se ON se.id = st.session_id
+       WHERE st.variant_id = ? AND st.reps >= 1 AND st.weight_kg >= ?`,
+      variantId,
+      atLeastKg - 1e-9,
+    );
+    reachedOn = row?.date ?? null;
+  }
+  return { kg: max?.kg ?? 0, reachedOn };
+}
+
+export type GoalView = {
+  goal: Goal;
+  exercise: Exercise;
+  variant: Variant;
+  currentKg: number;
+  /** Primer día en que se levantó la carga de la meta, o null. */
+  reachedOn: string | null;
+};
+
+type GoalRow = {
+  id: string;
+  variant_id: string;
+  target_kg: number;
+  deadline: string;
+  created_on: string;
+  start_kg: number;
+};
+
+const toGoal = (r: GoalRow): Goal => ({
+  id: r.id,
+  variantId: r.variant_id,
+  targetKg: r.target_kg,
+  deadline: r.deadline,
+  createdOn: r.created_on,
+  startKg: r.start_kg,
+});
+
+export async function getGoal(db: SQLiteDatabase, id: string): Promise<Goal | null> {
+  const row = await db.getFirstAsync<GoalRow>(`SELECT * FROM goal WHERE id = ?`, id);
+  return row ? toGoal(row) : null;
+}
+
+/** Metas con su ejercicio, variante y avance; primero las de fecha límite más cercana. */
+export async function listGoals(db: SQLiteDatabase): Promise<GoalView[]> {
+  const rows = await db.getAllAsync<GoalRow>(`SELECT * FROM goal ORDER BY deadline, created_at`);
+  const views: GoalView[] = [];
+  for (const r of rows) {
+    const goal = toGoal(r);
+    const variant = await getVariant(db, goal.variantId);
+    const ex = variant ? await getExercise(db, variant.exerciseId) : null;
+    if (!variant || !ex) continue;
+    const h = await heaviest(db, variant.id, goal.targetKg);
+    views.push({ goal, exercise: ex.exercise, variant, currentKg: h.kg, reachedOn: h.reachedOn });
+  }
+  return views;
+}
+
+/**
+ * Crea o cambia una meta. Al crearla, el punto de partida es hoy con la carga más alta que había.
+ * Al cambiarla se conserva el punto de partida (si cambia de variante, se toma el de la nueva).
+ */
+export async function saveGoal(
+  db: SQLiteDatabase,
+  input: { id?: string; variantId: string; targetKg: number; deadline: string },
+  today: string,
+): Promise<string> {
+  const old = input.id ? await getGoal(db, input.id) : null;
+  if (old && old.variantId === input.variantId) {
+    await db.runAsync(
+      `UPDATE goal SET target_kg = ?, deadline = ? WHERE id = ?`,
+      input.targetKg,
+      input.deadline,
+      old.id,
+    );
+    return old.id;
+  }
+  const { kg } = await heaviest(db, input.variantId);
+  if (old) {
+    await db.runAsync(
+      `UPDATE goal SET variant_id = ?, target_kg = ?, deadline = ?, created_on = ?, start_kg = ? WHERE id = ?`,
+      input.variantId,
+      input.targetKg,
+      input.deadline,
+      today,
+      kg,
+      old.id,
+    );
+    return old.id;
+  }
+  const id = Crypto.randomUUID();
+  await db.runAsync(
+    `INSERT INTO goal (id, variant_id, target_kg, deadline, created_on, start_kg, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    id,
+    input.variantId,
+    input.targetKg,
+    input.deadline,
+    today,
+    kg,
+    new Date().toISOString(),
+  );
+  return id;
+}
+
+export async function deleteGoal(db: SQLiteDatabase, id: string): Promise<void> {
+  await db.runAsync(`DELETE FROM goal WHERE id = ?`, id);
+}
