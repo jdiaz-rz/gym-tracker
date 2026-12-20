@@ -26,8 +26,7 @@
 - `src/ui/day-plan.tsx`: lista de ejercicios de un día con biseries y progreso; carga de la rutina activa.
 - `src/app/sesion/[id].tsx`, `src/ui/set-row.tsx`: hoja para anotar las series de un ejercicio de hoy y su fila con flechas para carga y repeticiones.
 - `src/ui/rest-timer.tsx`, `rest-bar.tsx`, `rest-control.tsx`, `rest-alerts.ts`: temporizador de descanso compartido, su barra flotante, el control de tiempo en la hoja y sus avisos (notificaciones y vibración).
-- `src/app/ajustes.tsx` y `src/db/settings.ts`: ajustes (arranque del descanso, prueba de aviso).
-- `src/ui/top-bar.tsx`: línea superior de las pestañas con el botón de Ajustes.
+- `src/app/ajustes.tsx`, `src/db/settings.ts`, `src/ui/top-bar.tsx`: ajustes (arranque del descanso, prueba de aviso) y el botón que lleva a ellos desde cada pestaña.
 - `src/domain/week.ts`, `src/db/week.ts`, `src/ui/use-week.ts`: semana en curso (días movidos, saltados, hechos en parte y ejercicios sumados).
 - `src/domain/progression.ts`, `src/ui/suggestion-card.tsx`: sugerencia de carga (doble progresión) y fuerza estimada (Epley).
 - `src/domain/records.ts`, `src/db/progress.ts`, `src/app/(tabs)/progreso.tsx`, `src/app/progreso/[id].tsx`, `src/app/meta.tsx`, `src/ui/line-chart.tsx`, `src/ui/goal-bar.tsx`: récords, metas (a tiempo o atrasado), gráfica e historial por variante.
@@ -35,12 +34,13 @@
 - `src/domain/machine.ts`, `src/db/machine.ts`, `src/ui/machine-card.tsx`, `src/ui/photo-files.ts`, `src/app/foto/[id].tsx`: foto, ajustes con nivel (4 de fábrica y propios) y nota de la máquina por variante, y visor con zoom.
 - `docs/ideas.md`: ideas y cambios pedidos que aún no se hacen.
 - `src/app/cambiar-dia.tsx`: intercambiar, correr la semana, saltar hoy y sumar ejercicios de otro día.
-- `src/domain/today.ts`, `src/db/today.ts`, `src/app/editar-hoy.tsx`, `src/ui/today-editor.tsx`: cambios de hoy (orden, cambiar, agregar, quitar, series) y pasarlos a la rutina.
+- `src/domain/today.ts`, `src/db/today.ts`, `src/app/editar-hoy.tsx`, `src/ui/today-editor.tsx`, `today-notice.tsx`, `today-plan.tsx`: cambios de hoy (orden, cambiar, agregar, quitar, series, repeticiones, esfuerzo, descanso), también desde la hoja de cada ejercicio, y pasarlos a la rutina.
 - `src/theme/index.ts`: paleta, espaciado, tipografía y ancho máximo de contenido.
 - `metro.config.js`: soporte de WebAssembly y cabeceras COOP/COEP para SQLite en web.
 - `scripts/generate-icons.js` (`npm run icons`): genera ícono, Android adaptable, splash y favicon desde un único SVG; fuente en `assets/brand/icon.svg`.
 
 ## Decisiones
+- 2026-12-20, el descanso elegido en la hoja (o con la barra) vale solo hoy, como series, repeticiones y esfuerzo, y se ofrece pasarlo a la rutina; antes se recordaba para siempre. La lista de Hoy muestra lo de hoy (series, esfuerzo, descanso elegido).
 - 2026-12-20, foto de la máquina (una por variante, achicada a 1600 px en JPEG) guardada en la base en base64 y no como archivo: funciona igual en web y celular y viaja sola en la copia. Más fotos por variante no hacen falta: la nota de ajustes cubre el detalle (asiento, respaldo).
 - 2026-12-20, copia de seguridad en un archivo JSON con todas las tablas; importar reemplaza todo (solo las columnas que existen, así sirven copias viejas) y guarda lo anterior en la base para deshacer. Aviso en Hoy a los 14 días con series nuevas. La copia automática llega con la nube en V3; al compilar la app propia, Android además respalda sus datos en Google Drive.
 - 2026-12-20, récords por variante (la mejor fuerza estimada; la primera sesión no cuenta como récord). La lista de récords muestra primero la carga máxima. La meta se cumple levantando la carga de verdad (al menos 1 repetición) y la fecha límite es opcional; "a tiempo" se mide contra una línea recta desde el día en que se creó, con la carga más alta de ese día como punto de partida.
@@ -67,6 +67,7 @@
 - **Problemas conocidos:** no se pueden renombrar ni archivar ejercicios o variantes; el tema claro no se puede elegir; en web no hay avisos con la app cerrada; sin permiso de alarmas exactas Android puede retrasar un poco el aviso.
 
 ## Actualizaciones
+- 2026-12-20: en la hoja de cada ejercicio se cambian solo hoy series (quitar o agregar), repeticiones, esfuerzo y descanso, con opción de pasarlo a la rutina; la lista de Hoy lo muestra.
 - 2026-12-20: Semana y el detalle del día muestran el día de hoy con sus cambios (series, repeticiones, ejercicios), no la rutina.
 - 2026-12-20: foto: botón Eliminar foto; ajustes de la máquina con flechas (4 listos y propios) que pueden quedar vacíos.
 - 2026-12-20: función 9: foto de la máquina con zoom y nota de ajustes por variante, también en la copia.
@@ -76,4 +77,3 @@
 - 2026-12-20: función 7: pestaña Progreso con metas, récords por zona, gráfica e historial de cada ejercicio, y aviso de nuevo récord.
 - 2026-12-20: función 6: la hoja sugiere subir, mantener o bajar el peso, cuántas repeticiones esperar y la fuerza estimada; ideas nuevas anotadas.
 - 2026-12-20: función 5b: Editar hoy (orden, cambiar, agregar, quitar, series y repeticiones) con "También en mi rutina" y opción en Ajustes.
-- 2026-12-19: función 5a: mover días de la semana (intercambiar, correr, saltar, sumar ejercicios) y aviso en Hoy de días sin hacer; Semana muestra el estado de cada día.

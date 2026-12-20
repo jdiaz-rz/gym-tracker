@@ -5,7 +5,7 @@ import { Pressable, View } from 'react-native';
 import type { DayProgress } from '@/db/session';
 import type { CommitWhat } from '@/db/today';
 import { type Routine, type ScheduledExercise, formatReps } from '@/domain/routine';
-import { type TodayItem, removeItem, updateItem } from '@/domain/today';
+import { type TodayItem, hasChanges, removeItem, updateItem } from '@/domain/today';
 import { radius, space, useTheme } from '@/theme';
 import { Txt } from '@/ui/primitives';
 
@@ -38,7 +38,7 @@ export function ExerciseEditor({
     ? 'Agregado hoy'
     : !own
       ? `Sumado de ${routine.days.find((d) => d.exercises.some((e) => e.id === item.scheduledId))?.name ?? 'otro día'}`
-      : item.exerciseId || item.sets !== null || item.repsMin !== null
+      : hasChanges(item)
         ? 'Cambiado hoy'
         : null;
 
@@ -94,7 +94,7 @@ export function ExerciseEditor({
   );
 }
 
-function Stepper({
+export function Stepper({
   label,
   value,
   onMinus,

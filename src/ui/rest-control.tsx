@@ -1,23 +1,38 @@
-// En la hoja de un ejercicio: elegir su descanso (−/+ o escribiéndolo) y, en modo manual, arrancarlo con un botón.
+// En la hoja de un ejercicio: elegir su descanso de hoy (−/+ o escribiéndolo) y, en modo manual, arrancarlo con un botón.
 import { useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
-import { REST_STEP_SEC, formatClock, parseRestText } from '@/domain/rest';
+import { REST_STEP_SEC, clampRest, formatClock, parseRestText } from '@/domain/rest';
 import { type ScheduledExercise, formatRest } from '@/domain/routine';
 import { radius, space, touch, useTheme } from '@/theme';
 import { Button, Card, Txt } from '@/ui/primitives';
 
 import { useRestTimer } from './rest-timer';
 
-export function RestControl({ ex, exerciseName }: { ex: ScheduledExercise; exerciseName: string }) {
+export function RestControl({
+  ex,
+  exerciseName,
+  onChanged,
+}: {
+  ex: ScheduledExercise;
+  exerciseName: string;
+  /** Tras guardar un descanso nuevo (solo hoy). */
+  onChanged?: (sec: number) => void;
+}) {
   const c = useTheme();
   const rest = useRestTimer();
   const sec = rest.restOf(ex);
+  const set = async (value: number) => {
+    const v = clampRest(value);
+    if (v === sec) return;
+    await rest.setRest(ex.id, v);
+    onChanged?.(v);
+  };
   // Mientras se escribe, el texto vive aquí; al salir del campo se guarda si se entiende y si no, se descarta.
   const [draft, setDraft] = useState<string | null>(null);
   const commit = () => {
     const typed = draft === null ? null : parseRestText(draft);
-    if (typed !== null) rest.setRest(ex.id, typed);
+    if (typed !== null) set(typed);
     setDraft(null);
   };
 
@@ -25,7 +40,7 @@ export function RestControl({ ex, exerciseName }: { ex: ScheduledExercise; exerc
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={a11y}
-      onPress={() => rest.setRest(ex.id, sec + delta)}
+      onPress={() => set(sec + delta)}
       style={({ pressed }) => [
         styles.step,
         { borderColor: c.border, backgroundColor: pressed ? c.border : c.surfaceRaised },

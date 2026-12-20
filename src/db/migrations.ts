@@ -223,6 +223,15 @@ const MIGRATIONS: Migration[] = [
   async (db) => {
     await db.execAsync(`ALTER TABLE variant ADD COLUMN setup_levels TEXT;`);
   },
+  // 12: esfuerzo y descanso cambiados solo hoy en la lista de hoy
+  async (db) => {
+    await db.execAsync(`
+      ALTER TABLE day_item ADD COLUMN effort TEXT CHECK (effort IN ('fallo', 'reserva'));
+      ALTER TABLE day_item ADD COLUMN rir_min INTEGER;
+      ALTER TABLE day_item ADD COLUMN rir_max INTEGER;
+      ALTER TABLE day_item ADD COLUMN rest_sec INTEGER CHECK (rest_sec > 0);
+    `);
+  },
 ];
 
 async function insertCatalogSeed(db: SQLiteDatabase) {

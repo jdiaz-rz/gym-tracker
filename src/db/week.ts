@@ -2,10 +2,11 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import type { Routine, RoutineDay, ScheduledExercise } from '@/domain/routine';
-import { type TodayItem, baseItems, buildList, differsFromRoutine } from '@/domain/today';
+import { type TodayItem, baseItems, buildList, differsFromRoutine, itemOf, updateItem } from '@/domain/today';
 import { type Mark, type PlannedDay, addDays, basePlan, dayOn, weekStartOf, withStored } from '@/domain/week';
 
-import { loadItems, writeItems } from './today';
+import { getActiveRoutine } from './routine';
+import { loadItems, saveItems, writeItems } from './today';
 
 export type Week = {
   today: string;
@@ -123,4 +124,14 @@ export function todayChanged(week: Week, day: RoutineDay): boolean {
       day.exercises.map((e) => e.id),
     )
   );
+}
+
+/** Cambia solo hoy el descanso de un ejercicio de la lista de hoy (por su id en la lista). */
+export async function setTodayRest(db: SQLiteDatabase, today: string, exId: string, sec: number): Promise<void> {
+  const routine = await getActiveRoutine(db);
+  if (!routine) return;
+  const week = await loadWeek(db, routine, today);
+  const item = itemOf(week.todayItems, exId);
+  if (!week.todayDay || !item) return;
+  await saveItems(db, today, week.todayDay.id, updateItem(week.todayItems, item.id, { restSec: sec }));
 }

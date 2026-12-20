@@ -1,47 +1,29 @@
 import * as Crypto from 'expo-crypto';
-import { useFocusEffect } from 'expo-router';
-import { useSQLiteContext } from 'expo-sqlite';
-import { useCallback, useEffect, useState } from 'react';
+import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
-import { getSetting } from '@/db/settings';
-import { type CommitContext, type CommitWhat, commitToRoutine, saveItems } from '@/db/today';
 import { toBlocks } from '@/domain/routine';
-import { type TodayItem, addItem, differsFromRoutine, moveBlock, updateItem } from '@/domain/today';
+import { addItem, differsFromRoutine, moveBlock, updateItem } from '@/domain/today';
 import { contentWidth, space, useTheme } from '@/theme';
 import { useDayProgress } from '@/ui/day-plan';
 import { ExercisePicker } from '@/ui/exercise-picker';
 import { Button, Card, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
-import { ExerciseEditor, IconButton, SmallButton, isOwn } from '@/ui/today-editor';
+import { ExerciseEditor, IconButton, isOwn } from '@/ui/today-editor';
+import { TodayNoticeBanner, dayIdsOf, useTodayNotice } from '@/ui/today-notice';
 import { useWeek } from '@/ui/use-week';
 
 type Picker = { mode: 'add' } | { mode: 'replace'; itemId: string; name: string };
-type Notice = { text: string; what?: CommitWhat };
 
 // Cambios de hoy: orden, cambiar, agregar o quitar ejercicios y cambiar series o repeticiones.
 // Valen solo hoy; cada cambio ofrece guardarlo también en la rutina (si así está en Ajustes).
 export default function EditTodayScreen() {
-  const db = useSQLiteContext();
   const c = useTheme();
   const { state, reload } = useWeek();
   const day = state?.week.todayDay ?? null;
   const progress = useDayProgress(day);
   const [picker, setPicker] = useState<Picker | null>(null);
-  const [ask, setAsk] = useState(true);
-  const [notice, setNotice] = useState<Notice | null>(null);
-  // El aviso se va solo a los pocos segundos (si no se toca, el cambio queda solo para hoy).
-  useEffect(() => {
-    if (!notice) return;
-    const timer = setTimeout(() => setNotice(null), notice.what ? 10_000 : 4_000);
-    return () => clearTimeout(timer);
-  }, [notice]);
-
-  useFocusEffect(
-    useCallback(() => {
-      getSetting(db, 'today_changes_ask').then((v) => setAsk(v !== '0'));
-    }, [db]),
-  );
+  const { notice, setNotice, save: change, toRoutine } = useTodayNotice(state, reload);
 
   if (!state || !day) {
     return (
@@ -54,27 +36,7 @@ export default function EditTodayScreen() {
   const { routine, week } = state;
   const items = week.todayItems;
   const list = day.exercises;
-  const dayIds = routine.days.find((d) => d.id === day.id)?.exercises.map((e) => e.id) ?? [];
-  const ctx: CommitContext = {
-    date: week.today,
-    dayId: day.id,
-    dayExerciseIds: dayIds,
-    effective: (it) => {
-      const ex = list[items.findIndex((x) => x.id === it.id)];
-      return { sets: ex.sets, repsMin: ex.repsMin, repsMax: ex.repsMax };
-    },
-  };
-
-  const change = async (next: TodayItem[], text: string, what?: CommitWhat) => {
-    await saveItems(db, week.today, day.id, next);
-    reload();
-    setNotice(ask && what ? { text, what } : { text });
-  };
-  const toRoutine = async (what: CommitWhat) => {
-    await commitToRoutine(db, ctx, items, what);
-    reload();
-    setNotice({ text: what.kind === 'all' ? 'Tu rutina quedó como hoy.' : 'Guardado también en tu rutina.' });
-  };
+  const dayIds = dayIdsOf(routine, week);
 
   if (picker) {
     return (
@@ -173,31 +135,7 @@ export default function EditTodayScreen() {
         ) : null}
       </ScrollView>
 
-      {notice ? (
-        <View style={[contentWidth, { position: 'absolute', top: space.sm, left: space.md, right: space.md }]}>
-          <Card
-            style={{
-              padding: space.md,
-              gap: space.sm,
-              backgroundColor: c.surfaceRaised,
-              flexDirection: 'row',
-              alignItems: 'center',
-            }}>
-            <View style={{ flex: 1, gap: space.sm }}>
-              <Txt variant="small" style={{ fontWeight: '700' }}>
-                {notice.text}
-              </Txt>
-              {notice.what ? (
-                <View style={{ flexDirection: 'row', gap: space.sm }}>
-                  <SmallButton title="También en mi rutina" onPress={() => toRoutine(notice.what!)} accent />
-                  <SmallButton title="Solo hoy" onPress={() => setNotice(null)} />
-                </View>
-              ) : null}
-            </View>
-            {notice.what ? null : <IconButton icon="close" label="Cerrar aviso" onPress={() => setNotice(null)} />}
-          </Card>
-        </View>
-      ) : null}
+      <TodayNoticeBanner notice={notice} onRoutine={toRoutine} onClose={() => setNotice(null)} />
     </View>
   );
 }

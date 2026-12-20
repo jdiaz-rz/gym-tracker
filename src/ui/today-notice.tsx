@@ -1,0 +1,134 @@
+// Cambios de hoy desde cualquier pantalla: guardar un cambio solo hoy y el aviso que ofrece pasarlo a la rutina
+// ("También en mi rutina" / "Solo hoy"). Si no se toca, el aviso se va solo y el cambio queda solo hoy.
+import { useFocusEffect } from 'expo-router';
+import { useSQLiteContext } from 'expo-sqlite';
+import { useCallback, useEffect, useState } from 'react';
+import { View } from 'react-native';
+
+import { getSetting } from '@/db/settings';
+import { type CommitContext, type CommitWhat, commitToRoutine, loadItems, saveItems } from '@/db/today';
+import type { Routine } from '@/domain/routine';
+import { type TodayItem, itemOf, updateItem } from '@/domain/today';
+import type { Week } from '@/db/week';
+import { contentWidth, space, useTheme } from '@/theme';
+import { Card, Txt } from '@/ui/primitives';
+import { IconButton, SmallButton, isOwn } from '@/ui/today-editor';
+
+export type Notice = { text: string; what?: CommitWhat };
+
+/** Ids de los ejercicios del día de hoy en la rutina (los que pueden pasar a la rutina). */
+export function dayIdsOf(routine: Routine, week: Week): string[] {
+  return routine.days.find((d) => d.id === week.todayDay?.id)?.exercises.map((e) => e.id) ?? [];
+}
+
+export function commitContext(routine: Routine, week: Week): CommitContext {
+  const list = week.todayDay?.exercises ?? [];
+  const items = week.todayItems;
+  return {
+    date: week.today,
+    dayId: week.todayDay?.id ?? '',
+    dayExerciseIds: dayIdsOf(routine, week),
+    effective: (it) => {
+      const ex = list[items.findIndex((x) => x.id === it.id)];
+      return { sets: ex.sets, repsMin: ex.repsMin, repsMax: ex.repsMax };
+    },
+  };
+}
+
+/** Aviso de cambios de hoy, con su temporizador y el ajuste de si se pregunta. */
+export function useTodayNotice(state: { routine: Routine; week: Week } | null | undefined, reload: () => void) {
+  const db = useSQLiteContext();
+  const [ask, setAsk] = useState(true);
+  const [notice, setNotice] = useState<Notice | null>(null);
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(() => setNotice(null), notice.what ? 10_000 : 4_000);
+    return () => clearTimeout(timer);
+  }, [notice]);
+  useFocusEffect(
+    useCallback(() => {
+      getSetting(db, 'today_changes_ask').then((v) => setAsk(v !== '0'));
+    }, [db]),
+  );
+
+  /** Guarda la lista de hoy y avisa; `what` es lo que se ofrecería pasar a la rutina. */
+  const save = async (next: TodayItem[], text: string, what?: CommitWhat) => {
+    if (!state?.week.todayDay) return;
+    await saveItems(db, state.week.today, state.week.todayDay.id, next);
+    reload();
+    setNotice(ask && what ? { text, what } : { text });
+  };
+
+  /** Cambia solo hoy un ejercicio de la lista (por su id en la lista) y ofrece pasarlo a la rutina. */
+  const changeExercise = async (exId: string, patch: Partial<Omit<TodayItem, 'id'>>, text: string) => {
+    if (!state) return;
+    const items = await freshItems();
+    const item = itemOf(items, exId);
+    if (!item) return;
+    const own = isOwn(item, dayIdsOf(state.routine, state.week));
+    await save(updateItem(items, item.id, patch), text, own ? { kind: 'item', itemId: item.id } : undefined);
+  };
+
+  /** Lo guardado (no lo de la pantalla), para no pisar un cambio hecho justo antes, como el descanso. */
+  const freshItems = async () => {
+    const week = state!.week;
+    return (week.todayDay && (await loadItems(db, week.today, week.todayDay.id))) ?? week.todayItems;
+  };
+
+  /** Un cambio ya guardado (como el descanso): relee la lista y ofrece pasarlo a la rutina. */
+  const offer = (exId: string, text: string) => {
+    if (!state) return;
+    const item = itemOf(state.week.todayItems, exId);
+    reload();
+    const own = item !== undefined && isOwn(item, dayIdsOf(state.routine, state.week));
+    setNotice(ask && own ? { text, what: { kind: 'item', itemId: item.id } } : { text });
+  };
+
+  const toRoutine = async (what: CommitWhat) => {
+    if (!state) return;
+    await commitToRoutine(db, commitContext(state.routine, state.week), await freshItems(), what);
+    reload();
+    setNotice({ text: what.kind === 'all' ? 'Tu rutina quedó como hoy.' : 'Guardado también en tu rutina.' });
+  };
+
+  return { notice, setNotice, save, changeExercise, offer, toRoutine };
+}
+
+/** El aviso flotante arriba de la pantalla. */
+export function TodayNoticeBanner({
+  notice,
+  onRoutine,
+  onClose,
+}: {
+  notice: Notice | null;
+  onRoutine: (what: CommitWhat) => void;
+  onClose: () => void;
+}) {
+  const c = useTheme();
+  if (!notice) return null;
+  return (
+    <View style={[contentWidth, { position: 'absolute', top: space.sm, left: space.md, right: space.md }]}>
+      <Card
+        style={{
+          padding: space.md,
+          gap: space.sm,
+          backgroundColor: c.surfaceRaised,
+          flexDirection: 'row',
+          alignItems: 'center',
+        }}>
+        <View style={{ flex: 1, gap: space.sm }}>
+          <Txt variant="small" style={{ fontWeight: '700' }}>
+            {notice.text}
+          </Txt>
+          {notice.what ? (
+            <View style={{ flexDirection: 'row', gap: space.sm }}>
+              <SmallButton title="También en mi rutina" onPress={() => onRoutine(notice.what!)} accent />
+              <SmallButton title="Solo hoy" onPress={onClose} />
+            </View>
+          ) : null}
+        </View>
+        {notice.what ? null : <IconButton icon="close" label="Cerrar aviso" onPress={onClose} />}
+      </Card>
+    </View>
+  );
+}

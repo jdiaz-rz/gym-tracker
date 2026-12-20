@@ -3,8 +3,9 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { type ReactNode, createContext, useContext, useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 
-import { setScheduledRest } from '@/db/routine';
 import { getSetting, setSetting } from '@/db/settings';
+import { setTodayRest } from '@/db/week';
+import { localDate } from '@/domain/logging';
 import {
   type RestTimer,
   WARN_BEFORE_SEC,
@@ -26,12 +27,12 @@ type RestTimerContext = {
   autostart: boolean;
   setAutostart: (on: boolean) => void;
   start: (ex: ScheduledExercise, exerciseName: string) => void;
-  /** Suma o resta segundos al descanso en curso y lo recuerda para ese ejercicio. */
+  /** Suma o resta segundos al descanso en curso; el cambio vale solo hoy para ese ejercicio. */
   adjust: (deltaSec: number) => void;
   stop: () => void;
   /** Descanso de un ejercicio programado, con lo elegido en esta sesión de la app. */
   restOf: (ex: ScheduledExercise) => number;
-  setRest: (scheduledExerciseId: string, sec: number) => void;
+  setRest: (scheduledExerciseId: string, sec: number) => Promise<void>;
 };
 
 const Ctx = createContext<RestTimerContext | null>(null);
@@ -91,12 +92,15 @@ export function RestTimerProvider({ children }: { children: ReactNode }) {
     });
   };
 
-  const restOf = (ex: ScheduledExercise) => overrides[ex.id] ?? restFor(ex);
+  // Lo elegido hoy se recuerda aquí al instante (la lista de hoy se relee al volver a cada pantalla).
+  const key = (id: string) => `${localDate(new Date())}|${id}`;
+  const restOf = (ex: ScheduledExercise) => overrides[key(ex.id)] ?? restFor(ex);
 
+  /** Cambia el descanso de un ejercicio de la lista de hoy, solo hoy. */
   const setRest = (scheduledExerciseId: string, sec: number) => {
     const value = clampRest(sec);
-    setOverrides((o) => ({ ...o, [scheduledExerciseId]: value }));
-    setScheduledRest(db, scheduledExerciseId, value);
+    setOverrides((o) => ({ ...o, [key(scheduledExerciseId)]: value }));
+    return setTodayRest(db, localDate(new Date()), scheduledExerciseId, value);
   };
 
   const begin = (next: RestTimer) => {

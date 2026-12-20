@@ -1,13 +1,16 @@
 // Cambios de hoy: guarda la lista de ejercicios de una fecha y, si se pide, pasa los cambios a la rutina.
 import type { SQLiteDatabase } from 'expo-sqlite';
 
-import { ADDED_DEFAULTS, type TodayItem } from '@/domain/today';
+import type { Effort } from '@/domain/routine';
+import { ADDED_DEFAULTS, NO_CHANGES, type TodayItem, hasChanges } from '@/domain/today';
 
 import {
   addScheduled,
   removeScheduled,
   reorderScheduled,
   replaceScheduledExercise,
+  setScheduledEffort,
+  setScheduledRest,
   setScheduledSetsReps,
 } from './routine';
 
@@ -19,12 +22,25 @@ type ItemRow = {
   sets: number | null;
   reps_min: number | null;
   reps_max: number | null;
+  effort: 'fallo' | 'reserva' | null;
+  rir_min: number | null;
+  rir_max: number | null;
+  rest_sec: number | null;
 };
+
+function effortOf(r: ItemRow): Effort | null {
+  if (r.effort === 'fallo') return { kind: 'fallo' };
+  if (r.effort === 'reserva' && r.rir_min !== null && r.rir_max !== null) {
+    return { kind: 'reserva', min: r.rir_min, max: r.rir_max };
+  }
+  return null;
+}
 
 /** Lista de hoy guardada para ese día de rutina, o null si hoy no tiene cambios (o eran de otro día). */
 export async function loadItems(db: SQLiteDatabase, date: string, dayId: string): Promise<TodayItem[] | null> {
   const rows = await db.getAllAsync<ItemRow>(
-    `SELECT i.id, i.scheduled_exercise_id, i.exercise_id, e.name AS exercise_name, i.sets, i.reps_min, i.reps_max
+    `SELECT i.id, i.scheduled_exercise_id, i.exercise_id, e.name AS exercise_name, i.sets, i.reps_min, i.reps_max,
+            i.effort, i.rir_min, i.rir_max, i.rest_sec
      FROM day_item i LEFT JOIN exercise e ON e.id = i.exercise_id
      WHERE i.date = ? AND i.routine_day_id = ? ORDER BY i.position`,
     date,
@@ -39,6 +55,8 @@ export async function loadItems(db: SQLiteDatabase, date: string, dayId: string)
     sets: r.sets,
     repsMin: r.reps_min,
     repsMax: r.reps_max,
+    effort: effortOf(r),
+    restSec: r.rest_sec,
   }));
 }
 
@@ -52,8 +70,9 @@ export async function writeItems(db: SQLiteDatabase, date: string, dayId: string
   await db.runAsync(`DELETE FROM day_extra WHERE date = ?`, date);
   for (const [i, it] of items.entries()) {
     await db.runAsync(
-      `INSERT INTO day_item (date, id, routine_day_id, position, scheduled_exercise_id, exercise_id, sets, reps_min, reps_max)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO day_item (date, id, routine_day_id, position, scheduled_exercise_id, exercise_id, sets, reps_min,
+         reps_max, effort, rir_min, rir_max, rest_sec)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       date,
       it.id,
       dayId,
@@ -63,6 +82,10 @@ export async function writeItems(db: SQLiteDatabase, date: string, dayId: string
       it.sets,
       it.repsMin,
       it.repsMax,
+      it.effort?.kind ?? null,
+      it.effort?.kind === 'reserva' ? it.effort.min : null,
+      it.effort?.kind === 'reserva' ? it.effort.max : null,
+      it.restSec,
     );
   }
 }
@@ -91,8 +114,6 @@ export async function commitToRoutine(
   what: CommitWhat,
 ): Promise<TodayItem[]> {
   const own = (it: TodayItem) => it.scheduledId === null || ctx.dayExerciseIds.includes(it.scheduledId);
-  const changed = (it: TodayItem) =>
-    it.scheduledId === null || it.exerciseId !== null || it.sets !== null || it.repsMin !== null || it.repsMax !== null;
   let next = items;
   await db.withTransactionAsync(async () => {
     const removed =
@@ -105,7 +126,7 @@ export async function commitToRoutine(
 
     for (const it of items) {
       const wanted = what.kind === 'item' ? it.id === what.itemId : what.kind === 'all';
-      if (wanted && own(it) && changed(it)) next = await commitItem(db, ctx, next, it);
+      if (wanted && own(it) && hasChanges(it)) next = await commitItem(db, ctx, next, it);
     }
     if (what.kind === 'order' || what.kind === 'all') {
       const ids = next.filter((it) => it.scheduledId !== null && own(it)).map((it) => it.scheduledId!);
@@ -140,9 +161,7 @@ async function commitItem(db: SQLiteDatabase, ctx: CommitContext, items: TodayIt
       await setScheduledSetsReps(db, scheduledId, v.sets, v.repsMin, v.repsMax);
     }
   }
-  return items.map((x) =>
-    x.id === it.id
-      ? { ...x, scheduledId, exerciseId: null, exerciseName: null, sets: null, repsMin: null, repsMax: null }
-      : x,
-  );
+  if (it.effort) await setScheduledEffort(db, scheduledId, it.effort);
+  if (it.restSec !== null) await setScheduledRest(db, scheduledId, it.restSec);
+  return items.map((x) => (x.id === it.id ? { ...x, scheduledId, ...NO_CHANGES } : x));
 }

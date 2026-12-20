@@ -7,7 +7,7 @@ import { getActiveRoutine } from '../routine';
 import { addSet, getSetsForDate } from '../session';
 import { openTestDatabase } from '../testing/node-sqlite';
 import { type CommitContext, commitToRoutine, saveItems } from '../today';
-import { loadWeek } from '../week';
+import { loadWeek, setTodayRest } from '../week';
 
 jest.mock('expo-crypto', () => ({
   randomUUID: () => jest.requireActual<typeof import('node:crypto')>('node:crypto').randomUUID(),
@@ -53,6 +53,28 @@ describe('cambios de hoy', () => {
     // La rutina sigue igual y mañana no hay cambios.
     expect((await getActiveRoutine(db))!.days[2].exercises.map((e) => e.id)).toEqual(ids);
     expect((await loadWeek(db, routine, '2026-12-23')).todayDay!.exercises.map((e) => e.id)).toEqual(ids);
+  });
+
+  it('esfuerzo y descanso cambian solo hoy y pueden pasar a la rutina', async () => {
+    const { db, routine, week, day, ids, ctx } = await setup();
+    const first = day.exercises[0];
+    const items = updateItem(week.todayItems, week.todayItems[0].id, { effort: { kind: 'fallo' } });
+    await saveItems(db, WED, day.id, items);
+    await setTodayRest(db, WED, first.id, 180);
+
+    const after = await loadWeek(db, routine, WED);
+    expect(after.todayDay!.exercises[0]).toMatchObject({ effort: { kind: 'fallo' }, restSec: 180 });
+    const routineEx = (await getActiveRoutine(db))!.days[2].exercises[0];
+    expect(routineEx.effort).toEqual(first.effort);
+    expect(routineEx.restSec).toBe(first.restSec);
+
+    await commitToRoutine(db, ctx(routine, after.todayItems), after.todayItems, {
+      kind: 'item',
+      itemId: after.todayItems[0].id,
+    });
+    const saved = (await getActiveRoutine(db))!.days[2].exercises[0];
+    expect(saved).toMatchObject({ id: ids[0], effort: { kind: 'fallo' }, restSec: 180 });
+    expect((await loadWeek(db, routine, WED)).todayItems[0]).toMatchObject({ effort: null, restSec: null });
   });
 
   it('un ejercicio agregado hoy pasa a la rutina con sus series de hoy', async () => {

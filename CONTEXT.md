@@ -77,7 +77,7 @@ Qué tan cerca del fallo debe terminar cada serie: al fallo, o con un rango de r
 _Evitar_: intensidad
 
 **Descanso**:
-Pausa entre series de un ejercicio programado. La rutina lo da en rango (p. ej. 2–3 min); la persona elige el tiempo exacto, que por defecto es el mínimo del rango. En una biserie se descansa después del segundo ejercicio.
+Pausa entre series de un ejercicio programado. La rutina lo da en rango (p. ej. 2–3 min); la persona elige el tiempo exacto, que por defecto es el mínimo del rango; cambiarlo es un cambio de hoy. En una biserie se descansa después del segundo ejercicio.
 
 **Temporizador de descanso**:
 Cuenta regresiva del descanso. Arranca al guardar una serie (o con un botón, si así se ajusta), avisa 10 s antes del final y al terminar.
@@ -109,7 +109,7 @@ Agregar al final de hoy algunos ejercicios de otro día programado. Ese otro dí
 Pendiente, hecho (tiene series), hecho en parte (se sumaron ejercicios suyos a otro día), saltado, o sin hacer (su fecha pasó sin series ni decisión; al terminar la semana cuenta como saltado).
 
 **Cambio de hoy**:
-Modificar el entrenamiento de hoy: cambiar el orden, cambiar un ejercicio por otro, agregar o quitar uno, o cambiar series o repeticiones. Vale solo hoy, salvo que se elija guardarlo también en la rutina.
+Modificar el entrenamiento de hoy: cambiar el orden, cambiar un ejercicio por otro, agregar o quitar uno, o cambiar series, repeticiones, esfuerzo o descanso. Vale solo hoy, salvo que se elija guardarlo también en la rutina.
 
 ## Ejecución
 

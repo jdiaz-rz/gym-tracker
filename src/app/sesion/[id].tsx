@@ -11,7 +11,7 @@ import { FIRST_REPS_HINT, loadText, localDate, proposedLoadKg, shortDate, summar
 import { epley, suggestLoad } from '@/domain/progression';
 import { bestOf, isNewRecord } from '@/domain/records';
 import { restsAfter } from '@/domain/rest';
-import { type RoutineDay, formatEffort, formatSetsReps } from '@/domain/routine';
+import { type RoutineDay, formatRest } from '@/domain/routine';
 import { contentWidth, space, useTheme } from '@/theme';
 import { MachineCard } from '@/ui/machine-card';
 import { Button, Card, Chip, SectionLabel, Txt } from '@/ui/primitives';
@@ -20,6 +20,8 @@ import { RestControl } from '@/ui/rest-control';
 import { useRestTimer } from '@/ui/rest-timer';
 import { SuggestionCard } from '@/ui/suggestion-card';
 import { ARROWS, COL, GAP, SetRow, type SetValues } from '@/ui/set-row';
+import { TodayNoticeBanner, useTodayNotice } from '@/ui/today-notice';
+import { TodayPlanCard } from '@/ui/today-plan';
 import { useWeek } from '@/ui/use-week';
 
 // Hoja para anotar las series de un ejercicio programado de hoy. `id` es el del ejercicio programado.
@@ -29,7 +31,9 @@ export default function LogScreen() {
   const c = useTheme();
   const rest = useRestTimer();
   // El ejercicio se busca en la lista de hoy, con sus cambios (series, reemplazos, sumados, agregados).
-  const { state: weekState } = useWeek();
+  const { state: weekState, reload: reloadWeek } = useWeek();
+  // Cambios solo de hoy desde esta hoja (series, repeticiones, esfuerzo, descanso), con la opción de la rutina.
+  const edits = useTodayNotice(weekState, reloadWeek);
   const todayDay = weekState?.week.todayDay ?? null;
   const date = localDate(new Date());
 
@@ -37,7 +41,6 @@ export default function LogScreen() {
 
   const [pick, setPick] = useState<{ exerciseId?: string; variantId?: string }>({});
   const [state, setState] = useState<LogState | null>(null);
-  const [extra, setExtra] = useState(0);
   const [version, setVersion] = useState(0);
   // Ajuste: poner ya el peso sugerido (por defecto) o solo mostrarlo con un botón "Usar".
   const [prefill, setPrefill] = useState(true);
@@ -88,7 +91,10 @@ export default function LogScreen() {
   // El peso sugerido se pone en las series de hoy mientras no haya ninguna anotada.
   const useSuggested = suggestion !== null && today.length === 0 && (prefill || acceptedFor === variant.id);
   const unitOf = (variantId: string) => variants.find((v) => v.id === variantId)?.unit ?? variant.unit;
-  const pending = Math.max(0, ex.sets - today.length) + extra;
+  const pending = Math.max(0, ex.sets - today.length);
+  const routineEx = weekState?.routine.days.flatMap((d) => d.exercises).find((e) => e.id === ex.id);
+  const changeToday = (patch: Parameters<typeof edits.changeExercise>[1], text: string) =>
+    edits.changeExercise(ex.id, patch, text);
   const showRir = ex.effort.kind === 'reserva';
   const loadHint =
     variant.equipment === 'peso_corporal'
@@ -116,219 +122,245 @@ export default function LogScreen() {
     });
     setRecord(beat ? { variantId: variant.id, kg: epley(v.weightKg, v.reps), beforeKg: bestOf(before) ?? 0 } : null);
     if (beat && Platform.OS !== 'web') Vibration.vibrate([0, 80, 60, 80]);
-    setExtra((n) => Math.max(0, n - (today.length >= ex.sets ? 1 : 0)));
     reload();
     if (rest.autostart && restsAfter(ex, day.exercises)) rest.start(ex, exercise.name);
   };
 
   return (
-    <ScrollView
-      style={{ flex: 1, backgroundColor: c.background }}
-      contentContainerStyle={[contentWidth, { padding: space.lg, paddingBottom: space.xxl + REST_BAR_SPACE }]}
-      keyboardShouldPersistTaps="handled">
-      <Stack.Screen options={{ title: exercise.name }} />
+    <View style={{ flex: 1, backgroundColor: c.background }}>
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={[
+          contentWidth,
+          { padding: space.lg, paddingTop: edits.notice ? 96 : space.lg, paddingBottom: space.xxl + REST_BAR_SPACE },
+        ]}
+        keyboardShouldPersistTaps="handled">
+        <Stack.Screen options={{ title: exercise.name }} />
 
-      <Txt variant="title">{exercise.name}</Txt>
-      <Txt muted style={{ marginTop: space.xs }}>
-        {formatSetsReps(ex)} · {formatEffort(ex.effort)}
-      </Txt>
-      {ex.note ? (
-        <Txt variant="small" style={{ color: c.textFaint, marginTop: space.xs }}>
-          {ex.note}
-        </Txt>
-      ) : null}
-
-      {restsAfter(ex, day.exercises) ? (
-        <RestControl ex={ex} exerciseName={exercise.name} />
-      ) : partner ? (
-        <Txt variant="small" style={{ color: c.textFaint, marginTop: space.sm }}>
-          Biserie: sin descanso; el descanso empieza después de {partner.options[0].exerciseName}.
-        </Txt>
-      ) : null}
-
-      {ex.options.length > 1 ? (
-        <>
-          <SectionLabel>{ex.optionMode === 'alternar' ? 'Se alternan' : 'Elige uno'}</SectionLabel>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-            {ex.options.map((o) => (
-              <Chip
-                key={o.exerciseId}
-                label={o.exerciseName}
-                selected={o.exerciseId === exercise.id}
-                onPress={() => setPick({ exerciseId: o.exerciseId })}
-              />
-            ))}
-          </View>
-        </>
-      ) : null}
-
-      {variants.length > 1 ? (
-        <>
-          <SectionLabel>Variante</SectionLabel>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-            {variants.map((v) => (
-              <Chip
-                key={v.id}
-                label={v.name}
-                selected={v.id === variant.id}
-                onPress={() => setPick({ exerciseId: exercise.id, variantId: v.id })}
-              />
-            ))}
-          </View>
-        </>
-      ) : null}
-
-      <View style={{ marginTop: space.md }}>
-        <MachineCard key={variant.id} variantId={variant.id} />
-      </View>
-
-      <Card style={{ marginTop: space.md, padding: space.lg, gap: space.xs }}>
-        <Txt variant="label" muted>
-          La vez anterior{previous.length > 0 ? ` · ${shortDate(previous[0].date)}` : ''}
-        </Txt>
-        <Txt style={{ fontWeight: '700' }}>
-          {previous.length > 0 ? summarizeSets(previous, variant.unit) : 'Primera vez con esta variante'}
-        </Txt>
-        {previous.length === 0 ? (
-          <Txt variant="small" muted>
-            Anota la carga que uses hoy; la próxima vez aparecerá aquí.
+        <Txt variant="title">{exercise.name}</Txt>
+        <TodayPlanCard ex={ex} name={exercise.name} routineEx={routineEx} done={today.length} onChange={changeToday} />
+        {ex.note ? (
+          <Txt variant="small" style={{ color: c.textFaint, marginTop: space.xs }}>
+            {ex.note}
           </Txt>
         ) : null}
-      </Card>
 
-      {suggestion ? (
-        <SuggestionCard
-          suggestion={suggestion}
-          previous={previous}
-          unit={variant.unit}
-          repsMin={ex.repsMin}
-          repsMax={ex.repsMax}
-          plannedSets={ex.sets}
-          perDumbbell={variant.dumbbellPair}
-          applied={useSuggested || today.length > 0}
-          onUse={() => setAcceptedFor(variant.id)}
-        />
-      ) : null}
+        {restsAfter(ex, day.exercises) ? (
+          <RestControl
+            ex={ex}
+            exerciseName={exercise.name}
+            onChanged={(sec) => edits.offer(ex.id, `${exercise.name}: descanso ${formatRest(sec, sec)} hoy.`)}
+          />
+        ) : partner ? (
+          <Txt variant="small" style={{ color: c.textFaint, marginTop: space.sm }}>
+            Biserie: sin descanso; el descanso empieza después de {partner.options[0].exerciseName}.
+          </Txt>
+        ) : null}
 
-      {record && record.variantId === variant.id ? (
-        <Card
-          accessibilityLiveRegion="polite"
-          style={{
-            marginTop: space.lg,
-            padding: space.lg,
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: space.md,
-            borderColor: c.accent,
-          }}>
-          <Ionicons name="trophy" size={28} color={c.warning} />
-          <View style={{ flex: 1 }}>
-            <Txt style={{ fontWeight: '800' }}>¡Nuevo récord!</Txt>
+        {ex.options.length > 1 ? (
+          <>
+            <SectionLabel>{ex.optionMode === 'alternar' ? 'Se alternan' : 'Elige uno'}</SectionLabel>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+              {ex.options.map((o) => (
+                <Chip
+                  key={o.exerciseId}
+                  label={o.exerciseName}
+                  selected={o.exerciseId === exercise.id}
+                  onPress={() => setPick({ exerciseId: o.exerciseId })}
+                />
+              ))}
+            </View>
+          </>
+        ) : null}
+
+        {variants.length > 1 ? (
+          <>
+            <SectionLabel>Variante</SectionLabel>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+              {variants.map((v) => (
+                <Chip
+                  key={v.id}
+                  label={v.name}
+                  selected={v.id === variant.id}
+                  onPress={() => setPick({ exerciseId: exercise.id, variantId: v.id })}
+                />
+              ))}
+            </View>
+          </>
+        ) : null}
+
+        <View style={{ marginTop: space.md }}>
+          <MachineCard key={variant.id} variantId={variant.id} />
+        </View>
+
+        <Card style={{ marginTop: space.md, padding: space.lg, gap: space.xs }}>
+          <Txt variant="label" muted>
+            La vez anterior{previous.length > 0 ? ` · ${shortDate(previous[0].date)}` : ''}
+          </Txt>
+          <Txt style={{ fontWeight: '700' }}>
+            {previous.length > 0 ? summarizeSets(previous, variant.unit) : 'Primera vez con esta variante'}
+          </Txt>
+          {previous.length === 0 ? (
             <Txt variant="small" muted>
-              {`Fuerza estimada ${loadText(record.kg, variant.unit)} ${variant.unit} (antes ${loadText(record.beforeKg, variant.unit)} ${variant.unit})`}
+              Anota la carga que uses hoy; la próxima vez aparecerá aquí.
             </Txt>
-          </View>
+          ) : null}
         </Card>
-      ) : null}
 
-      <SectionLabel>Series de hoy</SectionLabel>
-      <View style={{ flexDirection: 'row', gap: GAP, marginBottom: space.sm }}>
-        <View style={{ width: COL.number }} />
-        <Txt variant="small" muted style={{ width: COL.load, paddingRight: ARROWS, textAlign: 'center' }}>
-          Carga ({variant.unit})
-        </Txt>
-        <Txt variant="small" muted style={{ width: COL.reps, paddingRight: ARROWS, textAlign: 'center' }}>
-          Reps
-        </Txt>
-        {showRir ? (
-          <Txt variant="small" muted style={{ width: COL.rir, textAlign: 'center' }}>
-            Reserva
-          </Txt>
-        ) : null}
-      </View>
-
-      <View style={{ gap: space.md }}>
-        {today.map((s, i) => {
-          const unit = unitOf(s.variantId);
-          const other = s.variantId !== variant.id ? variants.find((v) => v.id === s.variantId) : undefined;
-          return (
-            <SetRow
-              key={`${s.id}:${s.weightKg}:${s.reps}:${s.rir}`}
-              number={i + 1}
-              unit={unit}
-              increment={(other ?? variant).increment}
-              dumbbellPair={(other ?? variant).dumbbellPair}
-              showRir={showRir}
-              initial={{
-                load: loadText(s.weightKg, unit),
-                reps: String(s.reps),
-                rir: s.rir === null ? '' : String(s.rir),
-              }}
-              saved
-              repsHint=""
-              tag={other ? other.name : undefined}
-              onSave={async (v) => {
-                await updateSet(db, s.id, v);
-                reload();
-              }}
-              onDelete={async () => {
-                await deleteSet(db, s.id);
-                reload();
-              }}
-            />
-          );
-        })}
-        {Array.from({ length: pending }, (_, k) => {
-          const n = today.length + k;
-          const kg = useSuggested ? suggestion.weightKg : proposedLoadKg(previous, today, n);
-          const load = kg !== null ? loadText(kg, variant.unit) : variant.equipment === 'peso_corporal' ? '0' : '';
-          // Repeticiones de la vez anterior; si es la primera vez, las de la última serie de hoy o 10.
-          // Si se sube de peso, las que estima la fuerza estimada.
-          const hint =
-            (useSuggested && suggestion.kind === 'subir' ? suggestion.expectedReps : null) ??
-            previous[n]?.reps ??
-            previous.at(-1)?.reps ??
-            today.at(-1)?.reps ??
-            FIRST_REPS_HINT;
-          return (
-            <SetRow
-              key={`nueva:${variant.id}:${n}:${load}`}
-              number={n + 1}
-              unit={variant.unit}
-              increment={variant.increment}
-              dumbbellPair={variant.dumbbellPair}
-              showRir={showRir}
-              initial={{ load, reps: '', rir: '' }}
-              saved={false}
-              repsHint={String(hint)}
-              onSave={save}
-            />
-          );
-        })}
-      </View>
-
-      {loadHint ? (
-        <Txt variant="small" style={{ color: c.textFaint, marginTop: space.md }}>
-          {loadHint}
-        </Txt>
-      ) : null}
-
-      <View style={{ marginTop: space.lg, gap: space.md }}>
-        <Button kind="secondary" title="+ Serie extra" onPress={() => setExtra((n) => n + 1)} />
-        {partner ? (
-          <Button
-            kind="secondary"
-            title={`Biserie: ir a ${partner.options[0].exerciseName}`}
-            onPress={() => router.replace({ pathname: '/sesion/[id]', params: { id: partner.id } })}
+        {suggestion ? (
+          <SuggestionCard
+            suggestion={suggestion}
+            previous={previous}
+            unit={variant.unit}
+            repsMin={ex.repsMin}
+            repsMax={ex.repsMax}
+            plannedSets={ex.sets}
+            perDumbbell={variant.dumbbellPair}
+            applied={useSuggested || today.length > 0}
+            onUse={() => setAcceptedFor(variant.id)}
           />
         ) : null}
-        <Button
-          kind="secondary"
-          title={`Ficha de ${exercise.name} (${EQUIPMENT[variant.equipment].toLowerCase()})`}
-          onPress={() => router.push({ pathname: '/ejercicio/[id]', params: { id: exercise.id } })}
-        />
-      </View>
-    </ScrollView>
+
+        {record && record.variantId === variant.id ? (
+          <Card
+            accessibilityLiveRegion="polite"
+            style={{
+              marginTop: space.lg,
+              padding: space.lg,
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: space.md,
+              borderColor: c.accent,
+            }}>
+            <Ionicons name="trophy" size={28} color={c.warning} />
+            <View style={{ flex: 1 }}>
+              <Txt style={{ fontWeight: '800' }}>¡Nuevo récord!</Txt>
+              <Txt variant="small" muted>
+                {`Fuerza estimada ${loadText(record.kg, variant.unit)} ${variant.unit} (antes ${loadText(record.beforeKg, variant.unit)} ${variant.unit})`}
+              </Txt>
+            </View>
+          </Card>
+        ) : null}
+
+        <SectionLabel>Series de hoy</SectionLabel>
+        <View style={{ flexDirection: 'row', gap: GAP, marginBottom: space.sm }}>
+          <View style={{ width: COL.number }} />
+          <Txt variant="small" muted style={{ width: COL.load, paddingRight: ARROWS, textAlign: 'center' }}>
+            Carga ({variant.unit})
+          </Txt>
+          <Txt variant="small" muted style={{ width: COL.reps, paddingRight: ARROWS, textAlign: 'center' }}>
+            Reps
+          </Txt>
+          {showRir ? (
+            <Txt variant="small" muted style={{ width: COL.rir, textAlign: 'center' }}>
+              Reserva
+            </Txt>
+          ) : null}
+        </View>
+
+        <View style={{ gap: space.md }}>
+          {today.map((s, i) => {
+            const unit = unitOf(s.variantId);
+            const other = s.variantId !== variant.id ? variants.find((v) => v.id === s.variantId) : undefined;
+            return (
+              <SetRow
+                key={`${s.id}:${s.weightKg}:${s.reps}:${s.rir}`}
+                number={i + 1}
+                unit={unit}
+                increment={(other ?? variant).increment}
+                dumbbellPair={(other ?? variant).dumbbellPair}
+                showRir={showRir}
+                initial={{
+                  load: loadText(s.weightKg, unit),
+                  reps: String(s.reps),
+                  rir: s.rir === null ? '' : String(s.rir),
+                }}
+                saved
+                repsHint=""
+                tag={other ? other.name : undefined}
+                onSave={async (v) => {
+                  await updateSet(db, s.id, v);
+                  reload();
+                }}
+                onDelete={async () => {
+                  await deleteSet(db, s.id);
+                  reload();
+                }}
+              />
+            );
+          })}
+          {Array.from({ length: pending }, (_, k) => {
+            const n = today.length + k;
+            const kg = useSuggested ? suggestion.weightKg : proposedLoadKg(previous, today, n);
+            const load = kg !== null ? loadText(kg, variant.unit) : variant.equipment === 'peso_corporal' ? '0' : '';
+            // Repeticiones de la vez anterior; si es la primera vez, las de la última serie de hoy o 10.
+            // Si se sube de peso, las que estima la fuerza estimada.
+            const hint =
+              (useSuggested && suggestion.kind === 'subir' ? suggestion.expectedReps : null) ??
+              previous[n]?.reps ??
+              previous.at(-1)?.reps ??
+              today.at(-1)?.reps ??
+              FIRST_REPS_HINT;
+            return (
+              <SetRow
+                key={`nueva:${variant.id}:${n}:${load}`}
+                number={n + 1}
+                unit={variant.unit}
+                increment={variant.increment}
+                dumbbellPair={variant.dumbbellPair}
+                showRir={showRir}
+                initial={{ load, reps: '', rir: '' }}
+                saved={false}
+                repsHint={String(hint)}
+                onSave={save}
+              />
+            );
+          })}
+        </View>
+
+        {loadHint ? (
+          <Txt variant="small" style={{ color: c.textFaint, marginTop: space.md }}>
+            {loadHint}
+          </Txt>
+        ) : null}
+
+        <View style={{ marginTop: space.lg, gap: space.md }}>
+          <View style={{ flexDirection: 'row', gap: space.md }}>
+            <View style={{ flex: 1 }}>
+              <Button
+                kind="secondary"
+                title="− Quitar serie"
+                disabled={ex.sets <= Math.max(1, today.length)}
+                onPress={() => changeToday({ sets: ex.sets - 1 }, `${exercise.name}: ${ex.sets - 1} series hoy.`)}
+              />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Button
+                kind="secondary"
+                title="+ Agregar serie"
+                onPress={() => {
+                  const sets = Math.max(ex.sets, today.length) + 1;
+                  changeToday({ sets }, `${exercise.name}: ${sets} series hoy.`);
+                }}
+              />
+            </View>
+          </View>
+          {partner ? (
+            <Button
+              kind="secondary"
+              title={`Biserie: ir a ${partner.options[0].exerciseName}`}
+              onPress={() => router.replace({ pathname: '/sesion/[id]', params: { id: partner.id } })}
+            />
+          ) : null}
+          <Button
+            kind="secondary"
+            title={`Ficha de ${exercise.name} (${EQUIPMENT[variant.equipment].toLowerCase()})`}
+            onPress={() => router.push({ pathname: '/ejercicio/[id]', params: { id: exercise.id } })}
+          />
+        </View>
+      </ScrollView>
+      <TodayNoticeBanner notice={edits.notice} onRoutine={edits.toRoutine} onClose={() => edits.setNotice(null)} />
+    </View>
   );
 }
 

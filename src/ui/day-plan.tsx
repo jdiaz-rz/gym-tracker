@@ -14,7 +14,7 @@ import {
   type RoutineDay,
   type ScheduledExercise,
   formatEffort,
-  formatRest,
+  formatRestOf,
   formatSetsReps,
   proposedOption,
   toBlocks,
@@ -117,7 +117,7 @@ function BlockCard({
       ))}
       {biserie ? (
         <Txt variant="small" muted style={{ paddingHorizontal: space.lg, paddingBottom: space.sm }}>
-          Descanso tras la biserie: {formatRest(last.restMinSec, last.restMaxSec)}
+          Descanso tras la biserie: {formatRestOf(last)}
         </Txt>
       ) : null}
     </Card>
@@ -145,7 +145,7 @@ function ExerciseRow({
   const title =
     ex.optionMode === 'elegir' && !started ? ex.options.map((o) => o.exerciseName).join(' o ') : current.exerciseName;
   const details = [started ? `${progress?.done} de ${ex.sets} series` : formatSetsReps(ex), formatEffort(ex.effort)];
-  if (showRest) details.push(`Descanso ${formatRest(ex.restMinSec, ex.restMaxSec)}`);
+  if (showRest) details.push(`Descanso ${formatRestOf(ex)}`);
 
   return (
     <Pressable

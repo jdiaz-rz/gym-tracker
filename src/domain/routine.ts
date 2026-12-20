@@ -118,6 +118,24 @@ export function formatRest(minSec: number, maxSec: number): string {
   return minSec === maxSec ? `${m(minSec)} min` : `${m(minSec)}–${m(maxSec)} min`;
 }
 
+/** Esfuerzos que se pueden elegir para un ejercicio. */
+export const EFFORT_CHOICES: Effort[] = [
+  { kind: 'fallo' },
+  { kind: 'reserva', min: 0, max: 1 },
+  { kind: 'reserva', min: 1, max: 2 },
+  { kind: 'reserva', min: 2, max: 3 },
+];
+
+export function sameEffort(a: Effort, b: Effort): boolean {
+  if (a.kind === 'fallo' || b.kind === 'fallo') return a.kind === b.kind;
+  return a.min === b.min && a.max === b.max;
+}
+
+/** Descanso para mostrar: el elegido ("3 min", "90 s") o el rango de la rutina. */
+export function formatRestOf(ex: Pick<ScheduledExercise, 'restSec' | 'restMinSec' | 'restMaxSec'>): string {
+  return ex.restSec !== null ? formatRest(ex.restSec, ex.restSec) : formatRest(ex.restMinSec, ex.restMaxSec);
+}
+
 export function formatEffort(effort: Effort): string {
   if (effort.kind === 'fallo') return 'Al fallo';
   const range = formatReps(effort.min, effort.max);

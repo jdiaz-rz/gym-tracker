@@ -113,6 +113,16 @@ export async function setScheduledSetsReps(
   );
 }
 
+export async function setScheduledEffort(db: SQLiteDatabase, id: string, effort: Effort): Promise<void> {
+  await db.runAsync(
+    `UPDATE scheduled_exercise SET effort = ?, rir_min = ?, rir_max = ? WHERE id = ?`,
+    effort.kind,
+    effort.kind === 'reserva' ? effort.min : null,
+    effort.kind === 'reserva' ? effort.max : null,
+    id,
+  );
+}
+
 /** Cambia el ejercicio (o las opciones) de un ejercicio programado por uno solo. */
 export async function replaceScheduledExercise(db: SQLiteDatabase, id: string, exerciseId: string): Promise<void> {
   await db.runAsync(`DELETE FROM scheduled_option WHERE scheduled_exercise_id = ?`, id);
