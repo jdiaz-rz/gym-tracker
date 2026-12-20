@@ -10,7 +10,7 @@ import { type Backup, backupSummary, parseBackup } from '@/domain/backup';
 import { localDate, shortDate } from '@/domain/logging';
 import { daysBetween } from '@/domain/records';
 import { space, useTheme } from '@/theme';
-import { exportBackup, pickBackupText } from '@/ui/backup-files';
+import { CAN_SAVE_TO_DEVICE, type ExportMode, exportBackup, pickBackupText } from '@/ui/backup-files';
 import { Button, Card, Txt } from '@/ui/primitives';
 import { useRestTimer } from '@/ui/rest-timer';
 
@@ -71,14 +71,17 @@ export function BackupSection() {
     }
   };
 
-  const onExport = () =>
+  const onExport = (mode: ExportMode) =>
     run(async () => {
-      const name = await exportBackup(db);
+      const name = await exportBackup(db, mode);
+      if (name === null) return; // canceló al elegir la carpeta
       setMessage({
         text:
           Platform.OS === 'web'
             ? `Se descargó ${name}. Guárdalo en un lugar seguro (Drive, tu correo…).`
-            : `Copia lista: ${name}. Guárdala en Drive o envíatela para no perderla.`,
+            : mode === 'device'
+              ? `Se guardó ${name} en la carpeta que elegiste.`
+              : `Copia lista: ${name}. Guárdala en Drive o envíatela para no perderla.`,
       });
       reload();
     });
@@ -123,7 +126,23 @@ export function BackupSection() {
         con tus series, rutina, metas y ajustes; guárdala fuera (Drive, tu correo) para no perderlos. Más adelante se
         guardará sola en la nube.
       </Txt>
-      <Button title="Exportar copia" disabled={busy} onPress={onExport} />
+      {CAN_SAVE_TO_DEVICE ? (
+        <>
+          <Button title="Guardar copia en el celular" disabled={busy} onPress={() => onExport('device')} />
+          <Button
+            kind="secondary"
+            title="Compartir copia (Drive, WhatsApp…)"
+            disabled={busy}
+            onPress={() => onExport('share')}
+          />
+          <Txt variant="small" style={{ color: c.textFaint }}>
+            Guardarla en el celular (por ejemplo en Descargas) sirve si borras o reinstalas la app. Si pierdes el
+            celular, solo te salva la que tengas en Drive o en tu correo.
+          </Txt>
+        </>
+      ) : (
+        <Button title="Exportar copia" disabled={busy} onPress={() => onExport('share')} />
+      )}
       <Button kind="secondary" title="Importar una copia" disabled={busy} onPress={onPick} />
 
       {summary && pending ? (
