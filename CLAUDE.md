@@ -34,11 +34,13 @@
 - `src/ui/top-bar.tsx`: línea superior de las pestañas con el botón de Ajustes.
 - `src/domain/week.ts`, `src/db/week.ts`, `src/ui/use-week.ts`: semana en curso (días movidos, saltados, hechos en parte y ejercicios sumados).
 - `src/app/cambiar-dia.tsx`: intercambiar, correr la semana, saltar hoy y sumar ejercicios de otro día.
+- `src/domain/today.ts`, `src/db/today.ts`, `src/app/editar-hoy.tsx`, `src/ui/today-editor.tsx`: cambios de hoy (orden, cambiar, agregar, quitar, series) y pasarlos a la rutina.
 - `src/theme/index.ts`: paleta, espaciado, tipografía y ancho máximo de contenido.
 - `metro.config.js`: soporte de WebAssembly y cabeceras COOP/COEP para SQLite en web.
 - `scripts/generate-icons.js` (`npm run icons`): genera ícono, Android adaptable, splash y favicon desde un único SVG; fuente en `assets/brand/icon.svg`.
 
 ## Decisiones
+- 2026-12-20, los cambios de hoy se guardan como la lista completa de ese día (day_item); un ejercicio agregado solo hoy no existe en la rutina y sus series van sin ejercicio programado hasta que se pase a la rutina. La pregunta "también en mi rutina" es un aviso que se va solo: si no se toca, queda solo hoy.
 - 2026-12-19, los cambios de días se guardan por semana (lunes a domingo) encima de la rutina, que no se toca; un día con series no se mueve. La sesión queda ligada al día que toca hoy, aunque la serie sea de un ejercicio sumado.
 - 2026-12-19, persistencia local-first en SQLite: ver ADR 0001.
 - 2026-12-19, ids estables para el catálogo de fábrica y UUID para datos del usuario: ver ADR 0002.
@@ -55,11 +57,12 @@
 - 2026-12-19, ícono provisional "Ascenso" (galones de rango); se rehará con las letras del nombre definitivo cambiando `generate-icons.js`.
 
 ## Estado
-- **Funciona:** catálogo con variantes; rutina Arnold Split; Hoy con el día que toca y su progreso; hoja para anotar carga, repeticiones y en reserva por variante, con la vez anterior y la carga propuesta; corregir y borrar series; total de mancuernas; máximo y última vez en la ficha con conversión kg/lb. Temporizador de descanso con tiempo elegido por ejercicio, barra en todas las pantallas, avisos a 10 s y al final, modo manual en Ajustes. Mover días de la semana: intercambiar, correr, saltar, sumar ejercicios de otro día y aviso de días sin hacer. Verificado en web y con pruebas sobre SQLite real; el catálogo también en Android.
-- **Sigue:** función 5b: cambios de hoy (orden, cambiar, agregar o quitar ejercicios, series y repeticiones) con opción de guardarlos en la rutina.
-- **Problemas conocidos:** no se pueden renombrar ni archivar ejercicios o variantes; el tema claro no se puede elegir; todavía no se puede quitar un ejercicio sumado de otro día (llega en 5b); en web no hay avisos con la app cerrada; sin permiso de alarmas exactas Android puede retrasar un poco el aviso.
+- **Funciona:** catálogo con variantes; rutina Arnold Split; Hoy con el día que toca y su progreso; hoja para anotar carga, repeticiones y en reserva por variante, con la vez anterior y la carga propuesta; corregir y borrar series; total de mancuernas; máximo y última vez en la ficha con conversión kg/lb. Temporizador de descanso con tiempo elegido por ejercicio, barra en todas las pantallas, avisos a 10 s y al final, modo manual en Ajustes. Mover días de la semana: intercambiar, correr, saltar, sumar ejercicios de otro día y aviso de días sin hacer. Editar hoy: orden, cambiar, agregar o quitar ejercicios y series/repeticiones, con opción de pasarlo a la rutina. Verificado en web y con pruebas sobre SQLite real; el catálogo también en Android.
+- **Sigue:** función 6: sugerencia de sobrecarga progresiva (doble progresión + Epley).
+- **Problemas conocidos:** no se pueden renombrar ni archivar ejercicios o variantes; el tema claro no se puede elegir; en web no hay avisos con la app cerrada; sin permiso de alarmas exactas Android puede retrasar un poco el aviso.
 
 ## Actualizaciones
+- 2026-12-20: función 5b: Editar hoy (orden, cambiar, agregar, quitar, series y repeticiones) con "También en mi rutina" y opción en Ajustes.
 - 2026-12-19: función 5a: mover días de la semana (intercambiar, correr, saltar, sumar ejercicios) y aviso en Hoy de días sin hacer; Semana muestra el estado de cada día.
 - 2026-12-19: el descanso se puede escribir (1:30, 1.30, 2 o 90); las repeticiones arrancan en 10 la primera vez; el + de Ejercicios va junto al ⚙.
 - 2026-12-19: la barra del descanso se pone roja al final; ⚙ Ajustes en todas las pestañas; opciones "Automático" y "Manual".
@@ -69,4 +72,3 @@
 - 2026-12-19: función 3: anotar series desde Hoy, con la vez anterior y el total de mancuernas; "Sube de a" ahora es "Aumento mínimo".
 - 2026-12-19: función 2: tu rutina semanal y la pantalla Hoy con el entrenamiento del día.
 - 2026-12-19: ícono propio "Ascenso" en la app, Android, la pantalla de carga y el navegador.
-- 2026-12-19: documentación técnica (README, ADR, glosario) lista para el portafolio.

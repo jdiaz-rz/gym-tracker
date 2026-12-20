@@ -39,6 +39,8 @@ export type ScheduledExercise = {
   /** Ejercicios consecutivos con el mismo número forman una biserie. */
   supersetGroup: number | null;
   note: string;
+  /** Agregado solo hoy: no existe en la rutina y sus series no llevan ejercicio programado. */
+  adhoc?: boolean;
 };
 
 export type RoutineDay = {

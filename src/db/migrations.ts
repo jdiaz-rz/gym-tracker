@@ -146,6 +146,26 @@ const MIGRATIONS: Migration[] = [
       );
     `);
   },
+  // 6: lista de ejercicios de un día con cambios solo de ese día (orden, reemplazos, agregados, quitados)
+  async (db) => {
+    await db.execAsync(`
+      CREATE TABLE day_item (
+        date TEXT NOT NULL,
+        id TEXT NOT NULL,
+        routine_day_id TEXT NOT NULL REFERENCES routine_day(id) ON DELETE CASCADE,
+        position INTEGER NOT NULL,
+        scheduled_exercise_id TEXT REFERENCES scheduled_exercise(id) ON DELETE CASCADE,
+        exercise_id TEXT REFERENCES exercise(id),
+        sets INTEGER CHECK (sets > 0),
+        reps_min INTEGER CHECK (reps_min > 0),
+        reps_max INTEGER CHECK (reps_max >= reps_min),
+        CHECK (scheduled_exercise_id IS NOT NULL OR exercise_id IS NOT NULL),
+        PRIMARY KEY (date, id)
+      );
+      CREATE INDEX day_item_date ON day_item (date, position);
+    `);
+    await db.runAsync(`INSERT OR IGNORE INTO setting (key, value) VALUES ('today_changes_ask', '1')`);
+  },
 ];
 
 async function insertCatalogSeed(db: SQLiteDatabase) {

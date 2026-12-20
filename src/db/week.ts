@@ -2,7 +2,10 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import type { Routine, RoutineDay, ScheduledExercise } from '@/domain/routine';
+import { type TodayItem, baseItems, buildList } from '@/domain/today';
 import { type Mark, type PlannedDay, addDays, basePlan, dayOn, weekStartOf, withStored } from '@/domain/week';
+
+import { loadItems, writeItems } from './today';
 
 export type Week = {
   today: string;
@@ -10,12 +13,14 @@ export type Week = {
   plan: PlannedDay[];
   /** Días de rutina con al menos una serie esta semana. */
   done: Set<string>;
-  /** Día que toca hoy, con los ejercicios sumados de otros días al final. null = hoy es libre. */
+  /** Día que toca hoy, con los cambios de hoy (orden, sumados, agregados…). null = hoy es libre. */
   todayDay: RoutineDay | null;
   /** Día que se saltó hoy (para poder deshacerlo). */
   skippedToday: RoutineDay | null;
   /** Ejercicios programados sumados a hoy desde otros días. */
   extras: ScheduledExercise[];
+  /** Partidas de la lista de hoy, en el mismo orden que `todayDay.exercises`. */
+  todayItems: TodayItem[];
   /** Hoy ya tiene series anotadas. */
   hasSetsToday: boolean;
 };
@@ -41,21 +46,27 @@ export async function loadWeek(db: SQLiteDatabase, routine: Routine, today: stri
     `SELECT COUNT(*) AS n FROM exercise_set st JOIN session se ON se.id = st.session_id WHERE se.date = ?`,
     today,
   );
-  const extraIds = await getExtraIds(db, today);
-  const allExercises = routine.days.flatMap((d) => d.exercises);
-  const extras = extraIds.map((id) => allExercises.find((e) => e.id === id)).filter((e) => e !== undefined);
-
   const byId = (id: string | undefined) => routine.days.find((d) => d.id === id) ?? null;
   const base = byId(dayOn(plan, today)?.dayId);
+  let todayItems: TodayItem[] = [];
+  let list: ScheduledExercise[] = [];
+  if (base) {
+    todayItems =
+      (await loadItems(db, today, base.id)) ??
+      baseItems([...base.exercises.map((e) => e.id), ...(await getExtraIds(db, today))]);
+    list = buildList(todayItems, routine, base.id);
+  }
+  const extras = list.filter((e) => !e.adhoc && !base?.exercises.some((b) => b.id === e.id));
   const skipped = plan.find((p) => p.date === today && p.mark === 'saltado');
   return {
     today,
     weekStart,
     plan,
     done: new Set(doneRows.map((r) => r.routine_day_id)),
-    todayDay: base && { ...base, exercises: [...base.exercises, ...extras] },
+    todayDay: base && { ...base, exercises: list },
     skippedToday: base ? null : byId(skipped?.dayId),
     extras,
+    todayItems,
     hasSetsToday: (setsToday?.n ?? 0) > 0,
   };
 }
@@ -86,28 +97,19 @@ export async function getExtraIds(db: SQLiteDatabase, date: string): Promise<str
   return rows.map((r) => r.scheduled_exercise_id);
 }
 
-/** Suma ejercicios de otro día al final de esa fecha y deja ese día como hecho en parte. */
+/** Suma ejercicios de otro día al final de hoy y deja ese día como hecho en parte. */
 export async function borrowExercises(
   db: SQLiteDatabase,
-  week: Pick<Week, 'today' | 'weekStart' | 'plan'>,
+  week: Pick<Week, 'today' | 'weekStart' | 'plan' | 'todayDay' | 'todayItems'>,
   fromDayId: string,
   scheduledIds: string[],
 ): Promise<void> {
+  if (!week.todayDay) return;
   const plan = week.plan.map((p) => (p.dayId === fromDayId ? { ...p, mark: 'en_parte' as Mark } : p));
+  const present = new Set(week.todayItems.map((it) => it.scheduledId));
+  const items = [...week.todayItems, ...baseItems(scheduledIds.filter((id) => !present.has(id)))];
   await db.withTransactionAsync(async () => {
-    const last = await db.getFirstAsync<{ n: number | null }>(
-      `SELECT MAX(position) AS n FROM day_extra WHERE date = ?`,
-      week.today,
-    );
-    let position = (last?.n ?? -1) + 1;
-    for (const id of scheduledIds) {
-      await db.runAsync(
-        `INSERT OR IGNORE INTO day_extra (date, scheduled_exercise_id, position) VALUES (?, ?, ?)`,
-        week.today,
-        id,
-        position++,
-      );
-    }
+    await writeItems(db, week.today, week.todayDay!.id, items);
     await writePlan(db, week.weekStart, plan);
   });
 }

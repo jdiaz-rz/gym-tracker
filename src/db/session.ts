@@ -5,6 +5,7 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 import type { Exercise, Variant } from '@/domain/catalog';
 import type { LoggedSet } from '@/domain/logging';
 import { type RoutineDay, type ScheduledExercise, proposedOption } from '@/domain/routine';
+import { belongsTo } from '@/domain/today';
 
 import { getExercise } from './catalog';
 
@@ -168,7 +169,7 @@ export async function loadLogState(
   date: string,
   pick: { exerciseId?: string; variantId?: string },
 ): Promise<LogState | null> {
-  const mine = (await getSetsForDate(db, date)).filter((s) => s.scheduledExerciseId === scheduled.id);
+  const mine = (await getSetsForDate(db, date)).filter((s) => belongsTo(s, scheduled));
   let exerciseId = pick.exerciseId ?? mine.at(-1)?.exerciseId;
   if (!exerciseId) {
     const last = await getLastDoneAmong(
@@ -196,7 +197,7 @@ export async function getDayProgress(db: SQLiteDatabase, day: RoutineDay, date: 
   const sets = await getSetsForDate(db, date);
   const progress: DayProgress = {};
   for (const ex of day.exercises) {
-    const mine = sets.filter((s) => s.scheduledExerciseId === ex.id);
+    const mine = sets.filter((s) => belongsTo(s, ex));
     let exerciseId = mine.at(-1)?.exerciseId;
     if (!exerciseId) {
       const last = await getLastDoneAmong(

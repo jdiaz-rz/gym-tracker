@@ -1,17 +1,31 @@
-import { useState } from 'react';
+import { useFocusEffect } from 'expo-router';
+import { useSQLiteContext } from 'expo-sqlite';
+import { useCallback, useState } from 'react';
 import { Platform, ScrollView, View } from 'react-native';
 
+import { getSetting, setSetting } from '@/db/settings';
 import { contentWidth, space, useTheme } from '@/theme';
 import { Button, Card, Chip, SectionLabel, Txt } from '@/ui/primitives';
 import { testRestAlert } from '@/ui/rest-alerts';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { useRestTimer } from '@/ui/rest-timer';
 
-// Ajustes de la app. Por ahora: cómo arranca el descanso y prueba de los avisos.
+// Ajustes de la app: cómo arranca el descanso, prueba de los avisos y si los cambios de hoy preguntan por la rutina.
 export default function SettingsScreen() {
   const c = useTheme();
   const rest = useRestTimer();
   const [test, setTest] = useState<'idle' | 'sent' | 'denied'>('idle');
+  const db = useSQLiteContext();
+  const [askToday, setAskToday] = useState<boolean | null>(null);
+  useFocusEffect(
+    useCallback(() => {
+      getSetting(db, 'today_changes_ask').then((v) => setAskToday(v !== '0'));
+    }, [db]),
+  );
+  const chooseAsk = (value: boolean) => {
+    setAskToday(value);
+    setSetting(db, 'today_changes_ask', value ? '1' : '0');
+  };
 
   return (
     <ScrollView
@@ -31,6 +45,20 @@ export default function SettingsScreen() {
         </Txt>
         <Txt variant="small" muted>
           El tiempo de cada ejercicio se elige en su hoja con − y +, y se recuerda para la próxima vez.
+        </Txt>
+      </Card>
+
+      <SectionLabel>Cambios de hoy</SectionLabel>
+      <Card style={{ padding: space.lg, gap: space.md }}>
+        <Txt style={{ fontWeight: '700' }}>Al cambiar el entrenamiento de hoy</Txt>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+          <Chip label="Preguntar si va a la rutina" selected={askToday === true} onPress={() => chooseAsk(true)} />
+          <Chip label="Solo hoy, sin preguntar" selected={askToday === false} onPress={() => chooseAsk(false)} />
+        </View>
+        <Txt variant="small" muted>
+          {askToday === false
+            ? 'Los cambios quedan solo para hoy. En Editar hoy tienes un botón para pasarlos todos a tu rutina.'
+            : 'Después de cada cambio puedes tocar "También en mi rutina" para que quede así siempre.'}
         </Txt>
       </Card>
 

@@ -7,9 +7,8 @@ import { type LogState, addSet, deleteSet, loadLogState, updateSet } from '@/db/
 import { EQUIPMENT } from '@/domain/catalog';
 import { FIRST_REPS_HINT, loadText, localDate, proposedLoadKg, shortDate, summarizeSets } from '@/domain/logging';
 import { restsAfter } from '@/domain/rest';
-import { type Routine, formatEffort, formatSetsReps } from '@/domain/routine';
+import { type RoutineDay, formatEffort, formatSetsReps } from '@/domain/routine';
 import { contentWidth, space, useTheme } from '@/theme';
-import { useActiveRoutine } from '@/ui/day-plan';
 import { Button, Card, Chip, SectionLabel, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { RestControl } from '@/ui/rest-control';
@@ -22,13 +21,13 @@ export default function LogScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const db = useSQLiteContext();
   const c = useTheme();
-  const routine = useActiveRoutine();
   const rest = useRestTimer();
-  // La sesión de hoy queda ligada al día que toca hoy (puede no ser el del ejercicio si se sumó de otro día).
-  const todayDayId = useWeek().state?.week.todayDay?.id;
+  // El ejercicio se busca en la lista de hoy, con sus cambios (series, reemplazos, sumados, agregados).
+  const { state: weekState } = useWeek();
+  const todayDay = weekState?.week.todayDay ?? null;
   const date = localDate(new Date());
 
-  const found = findScheduled(routine, id);
+  const found = findScheduled(todayDay, id);
 
   const [pick, setPick] = useState<{ exerciseId?: string; variantId?: string }>({});
   const [state, setState] = useState<LogState | null>(null);
@@ -38,7 +37,7 @@ export default function LogScreen() {
 
   useFocusEffect(
     useCallback(() => {
-      const scheduled = findScheduled(routine, id)?.ex;
+      const scheduled = findScheduled(todayDay, id)?.ex;
       // `version` cambia al guardar o borrar una serie y fuerza esta recarga.
       if (!scheduled || version < 0) return;
       let alive = true;
@@ -46,14 +45,14 @@ export default function LogScreen() {
       return () => {
         alive = false;
       };
-    }, [db, routine, id, date, pick, version]),
+    }, [db, todayDay, id, date, pick, version]),
   );
 
   if (!found || !state) {
     return (
       <View style={{ flex: 1, backgroundColor: c.background, padding: space.lg }}>
         <Txt muted>
-          {routine === null || (routine && !found) ? 'Este ejercicio no está en la rutina.' : 'Cargando…'}
+          {weekState === null || (weekState && !found) ? 'Este ejercicio no está en el día de hoy.' : 'Cargando…'}
         </Txt>
       </View>
     );
@@ -76,8 +75,8 @@ export default function LogScreen() {
   const save = async (v: SetValues) => {
     await addSet(db, {
       date,
-      routineDayId: todayDayId ?? day.id,
-      scheduledExerciseId: ex.id,
+      routineDayId: day.id,
+      scheduledExerciseId: ex.adhoc ? null : ex.id,
       exerciseId: exercise.id,
       variantId: variant.id,
       ...v,
@@ -253,17 +252,13 @@ export default function LogScreen() {
   );
 }
 
-/** Busca el ejercicio programado en la rutina, con su día y, si va en biserie, su pareja. */
-function findScheduled(routine: Routine | null | undefined, id: string) {
-  for (const day of routine?.days ?? []) {
-    const ex = day.exercises.find((e) => e.id === id);
-    if (ex) {
-      const partner =
-        ex.supersetGroup === null
-          ? undefined
-          : day.exercises.find((o) => o.id !== ex.id && o.supersetGroup === ex.supersetGroup);
-      return { day, ex, partner };
-    }
-  }
-  return null;
+/** Busca el ejercicio en la lista de hoy y, si va en biserie, su pareja. */
+function findScheduled(day: RoutineDay | null, id: string) {
+  const ex = day?.exercises.find((e) => e.id === id);
+  if (!day || !ex) return null;
+  const partner =
+    ex.supersetGroup === null
+      ? undefined
+      : day.exercises.find((o) => o.id !== ex.id && o.supersetGroup === ex.supersetGroup);
+  return { day, ex, partner };
 }

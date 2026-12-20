@@ -1,4 +1,5 @@
 // Lectura de la rutina activa con sus días, ejercicios programados y opciones.
+import * as Crypto from 'expo-crypto';
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import type {
@@ -92,4 +93,86 @@ export async function getActiveRoutine(db: SQLiteDatabase): Promise<Routine | nu
   });
 
   return { id: r.id, name: r.name, mode: r.mode, days: days.map(toDay) };
+}
+
+// ——— Cambios a la rutina (desde "También en mi rutina") ———
+
+export async function setScheduledSetsReps(
+  db: SQLiteDatabase,
+  id: string,
+  sets: number,
+  repsMin: number,
+  repsMax: number,
+): Promise<void> {
+  await db.runAsync(
+    `UPDATE scheduled_exercise SET sets = ?, reps_min = ?, reps_max = ? WHERE id = ?`,
+    sets,
+    repsMin,
+    repsMax,
+    id,
+  );
+}
+
+/** Cambia el ejercicio (o las opciones) de un ejercicio programado por uno solo. */
+export async function replaceScheduledExercise(db: SQLiteDatabase, id: string, exerciseId: string): Promise<void> {
+  await db.runAsync(`DELETE FROM scheduled_option WHERE scheduled_exercise_id = ?`, id);
+  await db.runAsync(
+    `INSERT INTO scheduled_option (scheduled_exercise_id, position, exercise_id) VALUES (?, 0, ?)`,
+    id,
+    exerciseId,
+  );
+  await db.runAsync(`UPDATE scheduled_exercise SET option_mode = 'elegir' WHERE id = ?`, id);
+}
+
+/** Quita un ejercicio programado de la rutina. Sus series se conservan en el historial. */
+export async function removeScheduled(db: SQLiteDatabase, id: string): Promise<void> {
+  await db.runAsync(`UPDATE exercise_set SET scheduled_exercise_id = NULL WHERE scheduled_exercise_id = ?`, id);
+  await db.runAsync(`DELETE FROM scheduled_option WHERE scheduled_exercise_id = ?`, id);
+  await db.runAsync(`DELETE FROM scheduled_exercise WHERE id = ?`, id);
+}
+
+/** Agrega un ejercicio al final de un día de rutina. Devuelve el id del nuevo ejercicio programado. */
+export async function addScheduled(
+  db: SQLiteDatabase,
+  dayId: string,
+  exerciseId: string,
+  v: { sets: number; repsMin: number; repsMax: number; restMinSec: number; restMaxSec: number },
+): Promise<string> {
+  const id = `${dayId}.${Crypto.randomUUID().slice(0, 8)}`;
+  const last = await db.getFirstAsync<{ n: number | null }>(
+    `SELECT MAX(position) AS n FROM scheduled_exercise WHERE routine_day_id = ?`,
+    dayId,
+  );
+  await db.runAsync(
+    `INSERT INTO scheduled_exercise
+       (id, routine_day_id, position, option_mode, sets, reps_min, reps_max, effort, rir_min, rir_max,
+        rest_min_sec, rest_max_sec, superset_group, note)
+     VALUES (?, ?, ?, 'elegir', ?, ?, ?, 'fallo', NULL, NULL, ?, ?, NULL, '')`,
+    id,
+    dayId,
+    (last?.n ?? -1) + 1,
+    v.sets,
+    v.repsMin,
+    v.repsMax,
+    v.restMinSec,
+    v.restMaxSec,
+  );
+  await db.runAsync(
+    `INSERT INTO scheduled_option (scheduled_exercise_id, position, exercise_id) VALUES (?, 0, ?)`,
+    id,
+    exerciseId,
+  );
+  return id;
+}
+
+/** Guarda el orden de los ejercicios de un día (los que no estén en la lista conservan su lugar relativo al final). */
+export async function reorderScheduled(db: SQLiteDatabase, dayId: string, orderedIds: string[]): Promise<void> {
+  const rest = await db.getAllAsync<{ id: string }>(
+    `SELECT id FROM scheduled_exercise WHERE routine_day_id = ? ORDER BY position`,
+    dayId,
+  );
+  const all = [...orderedIds, ...rest.map((r) => r.id).filter((id) => !orderedIds.includes(id))];
+  for (const [i, id] of all.entries()) {
+    await db.runAsync(`UPDATE scheduled_exercise SET position = ? WHERE id = ? AND routine_day_id = ?`, i, id, dayId);
+  }
 }

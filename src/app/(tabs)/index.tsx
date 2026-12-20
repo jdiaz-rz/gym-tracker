@@ -121,8 +121,13 @@ export default function TodayScreen() {
                 progress={progress}
                 onOpen={(ex) => router.push({ pathname: '/sesion/[id]', params: { id: ex.id } })}
               />
-              <View style={{ marginTop: space.lg }}>
-                <Button title="Cambiar día" kind="secondary" onPress={() => changeDay('menu')} />
+              <View style={{ marginTop: space.lg, flexDirection: 'row', gap: space.sm }}>
+                <View style={{ flex: 1 }}>
+                  <Button title="Editar hoy" kind="secondary" onPress={() => router.push('/editar-hoy')} />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Button title="Cambiar día" kind="secondary" onPress={() => changeDay('menu')} />
+                </View>
               </View>
             </>
           ) : week.skippedToday ? (
