@@ -9,7 +9,7 @@ import { getSetting } from '@/db/settings';
 import { type Backup, backupSummary, parseBackup } from '@/domain/backup';
 import { localDate, shortDate } from '@/domain/logging';
 import { daysBetween } from '@/domain/records';
-import { space, useTheme } from '@/theme';
+import { radius, space, useTheme } from '@/theme';
 import {
   CAN_SAVE_TO_DEVICE,
   type ExportMode,
@@ -89,10 +89,10 @@ export function BackupSection() {
       setMessage({
         text:
           Platform.OS === 'web'
-            ? `Se descargó ${done.name}. Guárdalo en un lugar seguro (Drive, tu correo…).`
+            ? `Se descargó ${done.name}. Súbela a Drive o a tu correo.`
             : done.folder
-              ? `Se guardó ${done.name} en ${done.folder}.`
-              : `Copia lista: ${done.name}. Guárdala en Drive o envíatela para no perderla.`,
+              ? `Guardada en ${done.folder}.`
+              : 'Copia lista. Guárdala en Drive o en tu correo.',
       });
       reload();
     });
@@ -116,16 +116,14 @@ export function BackupSection() {
       if (!pending) return;
       await importData(db, pending, new Date().toISOString());
       setPending(null);
-      await afterReplace(
-        'Listo: tus datos ahora son los de la copia. Si te equivocaste, puedes deshacerlo aquí abajo.',
-      );
+      await afterReplace('Listo: ahora tienes los datos de la copia. Puedes deshacerlo abajo.');
     });
 
   const onUndo = () =>
     run(async () => {
       if (!confirmUndo) return setConfirmUndo(true);
       setConfirmUndo(false);
-      if (await undoImport(db)) await afterReplace('Listo: volviste a como estaba antes de importar.');
+      if (await undoImport(db)) await afterReplace('Listo: volviste a tus datos de antes.');
     });
 
   const summary = pending ? backupSummary(pending) : null;
@@ -136,41 +134,49 @@ export function BackupSection() {
         {last ? `Última copia: ${agoText(last, today)}` : 'Todavía no has hecho una copia'}
       </Txt>
       <Txt variant="small" muted>
-        Por ahora tus datos solo viven en este {Platform.OS === 'web' ? 'navegador' : 'celular'}. La copia es un archivo
-        con tus series, rutina, metas y ajustes; guárdala fuera (Drive, tu correo) para no perderlos. Más adelante se
-        guardará sola en la nube.
+        Tus datos solo están en este {Platform.OS === 'web' ? 'navegador' : 'celular'}. Guarda una copia en Drive o en
+        tu correo para no perderlos.
       </Txt>
-      <Button title="Exportar copia" disabled={busy} onPress={onExportPress} />
+      <Button
+        title={choosing ? 'Cancelar' : 'Exportar copia'}
+        kind={choosing ? 'secondary' : 'primary'}
+        disabled={busy}
+        onPress={onExportPress}
+      />
       {choosing ? (
-        <View style={{ borderTopWidth: 1, borderTopColor: c.border, paddingTop: space.md, gap: space.sm }}>
+        <View
+          style={{
+            backgroundColor: c.surfaceRaised,
+            borderLeftWidth: 3,
+            borderLeftColor: c.accent,
+            borderRadius: radius.md,
+            padding: space.md,
+            gap: space.sm,
+          }}>
+          <Txt style={{ fontWeight: '700' }}>¿Dónde la guardas?</Txt>
           <Button
-            title={folder ? `Guardar en el celular (${folderLabel(folder)})` : 'Guardar en el celular'}
+            title={folder ? `En el celular (${folderLabel(folder)})` : 'En el celular'}
             disabled={busy}
             onPress={() => onExport('device')}
           />
           <Button
             kind="secondary"
-            title="Compartir (Drive, WhatsApp, correo…)"
+            title="Compartir (Drive, correo…)"
             disabled={busy}
             onPress={() => onExport('share')}
           />
-          <Txt variant="small" style={{ color: c.textFaint }}>
+          <Txt variant="small" muted>
             {folder
-              ? 'Se guarda directo en esa carpeta. '
-              : 'La primera vez el celular abre Documentos: toca "Usar esta carpeta" y "Permitir". La app crea ahí la carpeta Gym y desde entonces guarda las copias ahí directo. '}
-            En el celular te salva si borras la app; si pierdes el celular, solo la de Drive o tu correo.
+              ? 'Si pierdes el celular, solo te salva la copia de Drive o del correo.'
+              : 'La primera vez elige Documentos y toca «Usar esta carpeta» y «Permitir».'}
           </Txt>
           {folder ? (
-            <Button
-              kind="secondary"
-              title="Guardar en otra carpeta"
-              disabled={busy}
-              onPress={() => onExport('device', true)}
-            />
+            <Button kind="secondary" title="Cambiar carpeta" disabled={busy} onPress={() => onExport('device', true)} />
           ) : null}
         </View>
-      ) : null}
-      <Button kind="secondary" title="Importar una copia" disabled={busy} onPress={onPick} />
+      ) : (
+        <Button kind="secondary" title="Importar una copia" disabled={busy} onPress={onPick} />
+      )}
 
       {summary && pending ? (
         <View style={{ borderTopWidth: 1, borderTopColor: c.border, paddingTop: space.md, gap: space.sm }}>
@@ -182,8 +188,7 @@ export function BackupSection() {
             {summary.photos ? ` · ${summary.photos} ${summary.photos === 1 ? 'foto' : 'fotos'}` : ''}.
           </Txt>
           <Txt variant="small" style={{ color: c.warning }}>
-            Reemplazará todo lo que hay en este {Platform.OS === 'web' ? 'navegador' : 'celular'}. Antes guardo lo
-            actual para que puedas deshacerlo.
+            Reemplaza todo lo de este {Platform.OS === 'web' ? 'navegador' : 'celular'}. Puedes deshacerlo.
           </Txt>
           <Button title="Reemplazar mis datos" disabled={busy} onPress={onImport} />
           <Button kind="secondary" title="Cancelar" disabled={busy} onPress={() => setPending(null)} />
@@ -202,8 +207,8 @@ export function BackupSection() {
           disabled={busy}
           title={
             confirmUndo
-              ? '¿Seguro? Toca otra vez para deshacer'
-              : `Deshacer la importación (${shortDate(localDate(new Date(snapshot)))})`
+              ? 'Toca otra vez para deshacer'
+              : `Deshacer importación (${shortDate(localDate(new Date(snapshot)))})`
           }
           onPress={onUndo}
         />

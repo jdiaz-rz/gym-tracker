@@ -8,9 +8,6 @@ Cambios e ideas que propuso Julián y todavía no se hacen. Al hacer una, se bor
 - **Ficha del ejercicio (pestaña Ejercicios): elegir la variante aparte**, como en la hoja de Hoy, en vez de mostrar todas las variantes de golpe.
 - **Calendario en Semana**: abajo, donde no estorbe, un calendario del mes en cuadritos con los días entrenados en rojo. Que se pueda abrir para ver el año completo y que al tocar un día se vea lo que se hizo (el historial por día).
 - **Mejorar textos e íconos** en general.
-- **Ajustes como una lista de apartados**, al estilo de una lista de chats: al entrar se ven solo los títulos (Descanso, Sugerencia de peso, Cambios de hoy, Avisos, Copia de seguridad) y al tocar uno se abre su pantalla con sus opciones.
-- **Copia de seguridad: ordenar los colores al tocar "Exportar copia"**: que las opciones que aparecen se distingan mejor del resto (hoy todo se ve casi igual).
-- **Copia de seguridad: textos más cortos**, tanto las explicaciones como los botones.
 
 ## Para una versión futura
 

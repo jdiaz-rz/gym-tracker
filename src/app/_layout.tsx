@@ -33,6 +33,7 @@ export default function RootLayout() {
             <Stack.Screen name="ejercicio/[id]" options={{ title: '' }} />
             <Stack.Screen name="sesion/[id]" options={{ title: '' }} />
             <Stack.Screen name="ajustes" options={{ title: 'Ajustes' }} />
+            <Stack.Screen name="ajuste/[seccion]" options={{ title: '' }} />
             <Stack.Screen name="cambiar-dia" options={{ title: 'Cambiar día' }} />
             <Stack.Screen name="editar-hoy" options={{ title: 'Editar hoy' }} />
             <Stack.Screen name="editar-dia/[id]" options={{ title: 'Editar día' }} />

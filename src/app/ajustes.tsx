@@ -1,131 +1,111 @@
-import { router, useFocusEffect } from 'expo-router';
+// Ajustes como una lista de apartados: cada fila muestra cómo está y al tocarla se abre su pantalla.
+import { type Href, router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { Platform, ScrollView, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 
-import { getSetting, setSetting } from '@/db/settings';
-import { contentWidth, space, useTheme } from '@/theme';
-import { BackupSection } from '@/ui/backup-section';
-import { Button, Card, Chip, SectionLabel, Txt } from '@/ui/primitives';
-import { testRestAlert } from '@/ui/rest-alerts';
+import { getBackupStatus } from '@/db/backup';
+import { getActiveRoutine } from '@/db/routine';
+import { getSetting } from '@/db/settings';
+import { localDate } from '@/domain/logging';
+import { contentWidth, space, touch, useTheme } from '@/theme';
+import { agoText } from '@/ui/backup-section';
+import { Card, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { useRestTimer } from '@/ui/rest-timer';
 
-// Ajustes de la app: descanso, sugerencia de peso, cambios de hoy, avisos y copia de seguridad.
+type Status = { routine: string | null; prefill: boolean; ask: boolean; lastBackup: string | null };
+
 export default function SettingsScreen() {
   const c = useTheme();
-  const rest = useRestTimer();
-  const [test, setTest] = useState<'idle' | 'sent' | 'denied'>('idle');
   const db = useSQLiteContext();
-  const [askToday, setAskToday] = useState<boolean | null>(null);
-  const [prefill, setPrefill] = useState<boolean | null>(null);
+  const rest = useRestTimer();
+  const today = localDate(new Date());
+  const [s, setS] = useState<Status | null>(null);
+
   useFocusEffect(
     useCallback(() => {
-      getSetting(db, 'today_changes_ask').then((v) => setAskToday(v !== '0'));
-      getSetting(db, 'suggest_prefill').then((v) => setPrefill(v !== '0'));
-    }, [db]),
+      let alive = true;
+      Promise.all([
+        getActiveRoutine(db),
+        getSetting(db, 'suggest_prefill'),
+        getSetting(db, 'today_changes_ask'),
+        getBackupStatus(db, today),
+      ]).then(([routine, prefill, ask, backup]) => {
+        if (!alive) return;
+        setS({
+          routine: routine?.name ?? null,
+          prefill: prefill !== '0',
+          ask: ask !== '0',
+          lastBackup: backup.lastBackup,
+        });
+      });
+      return () => {
+        alive = false;
+      };
+    }, [db, today]),
   );
-  const choosePrefill = (value: boolean) => {
-    setPrefill(value);
-    setSetting(db, 'suggest_prefill', value ? '1' : '0');
-  };
-  const chooseAsk = (value: boolean) => {
-    setAskToday(value);
-    setSetting(db, 'today_changes_ask', value ? '1' : '0');
-  };
+
+  const rows: { title: string; detail: string; warn?: boolean; href: Href }[] = [
+    { title: 'Rutina', detail: s?.routine ?? 'Mis rutinas', href: '/mis-rutinas' },
+    {
+      title: 'Descanso',
+      detail: rest.autostart ? 'Empieza solo al guardar una serie' : 'Empieza al tocar «Descansar»',
+      href: { pathname: '/ajuste/[seccion]', params: { seccion: 'descanso' } },
+    },
+    {
+      title: 'Sugerencia de peso',
+      detail: s?.prefill === false ? 'Solo muestra el consejo' : 'Pone el peso sugerido',
+      href: { pathname: '/ajuste/[seccion]', params: { seccion: 'sugerencia' } },
+    },
+    {
+      title: 'Cambios de hoy',
+      detail: s?.ask === false ? 'Solo hoy, sin preguntar' : 'Pregunta si van a la rutina',
+      href: { pathname: '/ajuste/[seccion]', params: { seccion: 'cambios-hoy' } },
+    },
+    {
+      title: 'Avisos',
+      detail: 'Vibración y notificación del descanso',
+      href: { pathname: '/ajuste/[seccion]', params: { seccion: 'avisos' } },
+    },
+    {
+      title: 'Copia de seguridad',
+      detail: s?.lastBackup ? `Última copia: ${agoText(s.lastBackup, today)}` : 'Todavía no has hecho una copia',
+      warn: s !== null && !s.lastBackup,
+      href: { pathname: '/ajuste/[seccion]', params: { seccion: 'copia' } },
+    },
+  ];
 
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: c.background }}
       contentContainerStyle={[contentWidth, { padding: space.lg, paddingBottom: space.xxl + REST_BAR_SPACE }]}>
-      <SectionLabel>Rutina</SectionLabel>
-      <Card style={{ padding: space.lg, gap: space.md }}>
-        <Txt muted>Cambia de rutina, edítala o crea una nueva.</Txt>
-        <Button title="Mis rutinas" kind="secondary" onPress={() => router.push('/mis-rutinas')} />
-      </Card>
-
-      <SectionLabel>Descanso</SectionLabel>
-      <Card style={{ padding: space.lg, gap: space.md }}>
-        <Txt style={{ fontWeight: '700' }}>¿Cuándo empieza?</Txt>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-          <Chip label="Automático" selected={rest.autostart} onPress={() => rest.setAutostart(true)} />
-          <Chip label="Manual" selected={!rest.autostart} onPress={() => rest.setAutostart(false)} />
-        </View>
-        <Txt variant="small" muted>
-          {rest.autostart
-            ? 'Automático: empieza al guardar una serie.'
-            : 'Manual: empieza al tocar "Descansar" en la hoja del ejercicio.'}
-        </Txt>
-        <Txt variant="small" muted>
-          El tiempo de cada ejercicio se elige en su hoja con − y +, y se recuerda para la próxima vez.
-        </Txt>
-      </Card>
-
-      <SectionLabel>Sugerencia de peso</SectionLabel>
-      <Card style={{ padding: space.lg, gap: space.md }}>
-        <Txt style={{ fontWeight: '700' }}>Cuando toca subir o bajar</Txt>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-          <Chip label="Poner el peso sugerido" selected={prefill === true} onPress={() => choosePrefill(true)} />
-          <Chip label="Solo mostrar el consejo" selected={prefill === false} onPress={() => choosePrefill(false)} />
-        </View>
-        <Txt variant="small" muted>
-          {prefill === false
-            ? 'Las series traen el peso de la vez anterior; el consejo tiene un botón "Usar" para poner el sugerido.'
-            : 'Las series ya traen el peso sugerido; si no lo quieres, lo cambias con las flechas.'}
-        </Txt>
-      </Card>
-
-      <SectionLabel>Cambios de hoy</SectionLabel>
-      <Card style={{ padding: space.lg, gap: space.md }}>
-        <Txt style={{ fontWeight: '700' }}>Al cambiar el entrenamiento de hoy</Txt>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-          <Chip label="Preguntar si va a la rutina" selected={askToday === true} onPress={() => chooseAsk(true)} />
-          <Chip label="Solo hoy, sin preguntar" selected={askToday === false} onPress={() => chooseAsk(false)} />
-        </View>
-        <Txt variant="small" muted>
-          {askToday === false
-            ? 'Los cambios quedan solo para hoy. En Editar hoy tienes un botón para pasarlos todos a tu rutina.'
-            : 'Después de cada cambio puedes tocar "También en mi rutina" para que quede así siempre.'}
-        </Txt>
-      </Card>
-
-      <SectionLabel>Avisos</SectionLabel>
-      <Card style={{ padding: space.lg, gap: space.md }}>
-        <Txt muted>
-          10 segundos antes del final el celular vibra corto, y al terminar vibra largo. Con la app cerrada o el celular
-          bloqueado llega una notificación.
-        </Txt>
-        {Platform.OS === 'web' ? (
-          <Txt variant="small" style={{ color: c.warning }}>
-            En el navegador no hay avisos con la app cerrada; en el celular sí.
-          </Txt>
-        ) : (
-          <>
-            <Button
-              kind="secondary"
-              title="Probar aviso (llega en 10 s)"
-              onPress={async () => setTest((await testRestAlert()) ? 'sent' : 'denied')}
-            />
-            {test === 'sent' ? (
-              <Txt variant="small" muted>
-                Bloquea el celular ahora y espera el aviso.
+      <Card style={{ paddingHorizontal: space.lg }}>
+        {rows.map((r, i) => (
+          <Pressable
+            key={r.title}
+            accessibilityRole="button"
+            onPress={() => router.push(r.href)}
+            style={({ pressed }) => ({
+              minHeight: touch + space.lg,
+              paddingVertical: space.md,
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: space.md,
+              borderTopWidth: i ? 1 : 0,
+              borderTopColor: c.border,
+              opacity: pressed ? 0.6 : 1,
+            })}>
+            <View style={{ flex: 1, gap: 2 }}>
+              <Txt style={{ fontWeight: '700' }}>{r.title}</Txt>
+              <Txt variant="small" style={{ color: r.warn ? c.warning : c.textMuted }} numberOfLines={1}>
+                {r.detail}
               </Txt>
-            ) : test === 'denied' ? (
-              <Txt variant="small" style={{ color: c.warning }}>
-                Las notificaciones están desactivadas. Actívalas en los ajustes del celular para esta app.
-              </Txt>
-            ) : null}
-            <Txt variant="small" muted>
-              Para que la pantalla se encienda con el aviso, en tu celular busca en Ajustes &quot;Pantalla de
-              bloqueo&quot; o &quot;Notificaciones&quot; la opción &quot;Activar pantalla&quot; o &quot;Encender
-              pantalla con notificaciones&quot; (el nombre cambia según la marca).
-            </Txt>
-          </>
-        )}
+            </View>
+            <Txt style={{ color: c.textFaint, fontSize: 22 }}>›</Txt>
+          </Pressable>
+        ))}
       </Card>
-
-      <SectionLabel>Copia de seguridad</SectionLabel>
-      <BackupSection />
     </ScrollView>
   );
 }

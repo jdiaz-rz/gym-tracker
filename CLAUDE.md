@@ -26,7 +26,7 @@
 - `src/ui/day-plan.tsx`: lista de ejercicios de un día con biseries y progreso; carga de la rutina activa.
 - `src/app/sesion/[id].tsx`, `src/ui/set-row.tsx`: hoja para anotar las series de un ejercicio de hoy y su fila con flechas para carga y repeticiones.
 - `src/ui/rest-timer.tsx`, `rest-bar.tsx`, `rest-control.tsx`, `rest-alerts.ts`: temporizador de descanso compartido, su barra flotante, el control de tiempo en la hoja y sus avisos (notificaciones y vibración).
-- `src/app/ajustes.tsx`, `src/db/settings.ts`, `src/ui/top-bar.tsx`: ajustes (arranque del descanso, prueba de aviso) y el botón que lleva a ellos desde cada pestaña.
+- `src/app/ajustes.tsx` (lista de apartados), `src/app/ajuste/[seccion].tsx` y `src/ui/settings-sections.tsx` (cada apartado), `src/db/settings.ts`, `src/ui/top-bar.tsx`: ajustes y el botón que lleva a ellos.
 - `src/domain/week.ts`, `src/db/week.ts`, `src/ui/use-week.ts`: semana en curso (días movidos, saltados, hechos en parte y ejercicios sumados).
 - `src/domain/progression.ts`, `src/ui/suggestion-card.tsx`: sugerencia de carga (doble progresión) y fuerza estimada (Epley).
 - `src/domain/records.ts`, `src/db/progress.ts`, `src/app/(tabs)/progreso.tsx`, `src/app/progreso/[id].tsx`, `src/app/meta.tsx`, `src/ui/line-chart.tsx`, `src/ui/goal-bar.tsx`: récords, metas (a tiempo o atrasado), gráfica e historial por variante.
@@ -63,10 +63,11 @@
 
 ## Estado
 - **Funciona:** catálogo con variantes; rutina Arnold Split; Hoy con el día que toca y su progreso; hoja para anotar carga, repeticiones y en reserva por variante, con la vez anterior y la carga propuesta; corregir y borrar series; total de mancuernas; máximo y última vez en la ficha con conversión kg/lb. Temporizador de descanso con tiempo elegido por ejercicio, barra en todas las pantallas, avisos a 10 s y al final, modo manual en Ajustes. Mover días de la semana: intercambiar, correr, saltar, sumar ejercicios de otro día y aviso de días sin hacer. Editar hoy: orden, cambiar, agregar o quitar ejercicios y series/repeticiones, con opción de pasarlo a la rutina. Sugerencia de carga con peso ya puesto (o solo consejo, en Ajustes) y fuerza estimada. Pestaña Progreso: metas con barra y ritmo, récords por zona, gráfica (fuerza estimada o peso de trabajo) e historial con trofeos; aviso de nuevo récord con vibración. Copia de seguridad: exportar (guardar en Documentos/Gym o compartir), importar con resumen y deshacer, y aviso en Hoy. Foto de la máquina (cámara o galería, se puede eliminar), ajustes con flechas (asiento, respaldo, rodillo, polea/soporte y propios; pueden quedar vacíos) y nota por variante, en Hoy y en la ficha, con visor a pantalla completa y zoom. Verificado en web y con pruebas sobre SQLite real; el catálogo también en Android.
-- **Sigue:** probar los días guardados en el celular. Después, elegir entre las ideas de docs/ideas.md o empezar la V2.
+- **Sigue:** probar Ajustes y la copia en el celular. Después, otra idea de docs/ideas.md.
 - **Problemas conocidos:** no se pueden renombrar ni archivar ejercicios o variantes; el tema claro no se puede elegir; en web no hay avisos con la app cerrada; sin permiso de alarmas exactas Android puede retrasar un poco el aviso.
 
 ## Actualizaciones
+- 2026-12-20: Ajustes es una lista de apartados que muestran cómo están; la copia de seguridad tiene textos más cortos y las opciones de exportar en un recuadro aparte.
 - 2026-12-20: en Días guardados, "+ Nuevo día guardado" puede copiar un día de cualquier rutina.
 - 2026-12-20: días guardados: guardar cualquier día, hacerlo una semana en lugar del que toca (Hoy, Semana o el detalle del día) y copiarlo a una rutina.
 - 2026-12-20: "Mis rutinas" (desde Semana o Ajustes): varias rutinas, cambiar de una a otra, copiar, borrar, crear nuevas y armar sus días.
@@ -76,4 +77,3 @@
 - 2026-12-20: Semana y el detalle del día muestran el día de hoy con sus cambios (series, repeticiones, ejercicios), no la rutina.
 - 2026-12-20: foto: botón Eliminar foto; ajustes de la máquina con flechas (4 listos y propios) que pueden quedar vacíos.
 - 2026-12-20: función 9: foto de la máquina con zoom y nota de ajustes por variante, también en la copia.
-- 2026-12-20: copia: un solo botón Exportar con "Guardar en el celular" (en Documentos/Gym; Android no deja usar Descargas) o "Compartir"; importar abre el selector del celular con Drive en su menú.
