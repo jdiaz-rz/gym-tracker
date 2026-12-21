@@ -5,25 +5,29 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { Platform, ScrollView, Vibration, View } from 'react-native';
 
 import { useT } from '@/i18n';
-import { type LogState, addSet, deleteSet, loadLogState, updateSet } from '@/db/session';
+import { type LogState, addSet, loadLogState } from '@/db/session';
 import { getSetting } from '@/db/settings';
-import { FIRST_REPS_HINT, loadText, localDate, proposedLoadKg, shortDate, summarizeSets } from '@/domain/logging';
+import { loadText, localDate, shortDate, summarizeSets } from '@/domain/logging';
 import { deloadExercise, deloadSuggestion } from '@/domain/deload';
+import { adjustSuggestion, adviceFor } from '@/domain/discomfort';
 import { epley, suggestLoad } from '@/domain/progression';
 import { bestOf, isNewRecord } from '@/domain/records';
 import { restsAfter } from '@/domain/rest';
 import { type RoutineDay, formatRest } from '@/domain/routine';
 import { contentWidth, space, useTheme } from '@/theme';
 import { BodyTotal } from '@/ui/body-total';
+import { DiscomfortCard } from '@/ui/discomfort-card';
 import { MachineCard } from '@/ui/machine-card';
 import { Button, Card, Chip, SectionLabel, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { RestControl } from '@/ui/rest-control';
 import { useRestTimer } from '@/ui/rest-timer';
 import { SuggestionCard } from '@/ui/suggestion-card';
-import { ARROWS, COL, GAP, SetRow, type SetValues } from '@/ui/set-row';
+import type { SetValues } from '@/ui/set-row';
+import { SetsTable } from '@/ui/sets-table';
 import { TodayNoticeBanner, useTodayNotice } from '@/ui/today-notice';
 import { TodayPlanCard } from '@/ui/today-plan';
+import { useBody } from '@/ui/use-body';
 import { useWeek } from '@/ui/use-week';
 
 // Hoja para anotar las series de un ejercicio programado de hoy. `id` es el del ejercicio programado.
@@ -39,6 +43,7 @@ export default function LogScreen() {
   // Cambios solo de hoy desde esta hoja (series, repeticiones, esfuerzo, descanso), con la opción de la rutina.
   const edits = useTodayNotice(weekState, reloadWeek);
   const todayDay = weekState?.week.todayDay ?? null;
+  const { body, reload: reloadBody } = useBody();
   const date = localDate(new Date());
 
   const found = findScheduled(todayDay, id);
@@ -71,7 +76,7 @@ export default function LogScreen() {
     }, [db, todayDay, id, date, pick, version]),
   );
 
-  if (!found || !state) {
+  if (!found || !state || !body) {
     return (
       <View style={{ flex: 1, backgroundColor: c.background, padding: space.lg }}>
         <Txt muted>{weekState === null || (weekState && !found) ? k.notToday : t.today.screen.loading}</Txt>
@@ -82,7 +87,10 @@ export default function LogScreen() {
   const { ex, day, partner } = found;
   const { exercise, variants, variant, today, previous, beforeLast, earlierBestKg } = state;
   const deload = weekState?.week.deload ?? null;
-  const suggestion = deload
+  const flag = body.flags[exercise.id];
+  // En una máquina asistida más peso es más ayuda: ni la molestia ni el tope lo bajan.
+  const assisted = variant.id.endsWith('.asistida');
+  const normal = deload
     ? deloadSuggestion(previous, deload.mode, variant.increment, variant.unit)
     : suggestLoad({
         last: previous,
@@ -93,16 +101,23 @@ export default function LogScreen() {
         increment: variant.increment,
         unit: variant.unit,
       });
+  const suggestion = adjustSuggestion(normal, {
+    previous,
+    level: flag?.level ?? null,
+    capKg: flag?.cap?.maxKg ?? null,
+    increment: variant.increment,
+    unit: variant.unit,
+    assisted,
+  });
+  // Si lo mejor es no hacerlo hoy, no se sugiere un peso.
+  const avoid = flag?.stop != null || (flag?.level != null && adviceFor(flag.level) === 'evitar');
   // El peso sugerido se pone en las series de hoy mientras no haya ninguna anotada.
   const useSuggested = suggestion !== null && today.length === 0 && (prefill || acceptedFor === variant.id);
-  const unitOf = (variantId: string) => variants.find((v) => v.id === variantId)?.unit ?? variant.unit;
-  const pending = Math.max(0, ex.sets - today.length);
   const inRoutine = weekState?.routine.days.flatMap((d) => d.exercises).find((e) => e.id === ex.id);
   // En descarga se compara con la rutina ya reducida: la descarga no es un cambio de hoy.
   const routineEx = inRoutine && deload ? deloadExercise(inRoutine) : inRoutine;
   const changeToday = (patch: Parameters<typeof edits.changeExercise>[1], text: string) =>
     edits.changeExercise(ex.id, patch, text);
-  const showRir = ex.effort.kind === 'reserva';
   const loadHint =
     variant.equipment === 'peso_corporal'
       ? k.loadBodyweight
@@ -152,6 +167,33 @@ export default function LogScreen() {
             {ex.note}
           </Txt>
         ) : null}
+
+        <DiscomfortCard
+          key={exercise.id}
+          exercise={exercise}
+          body={body}
+          onSwap={
+            today.length
+              ? undefined
+              : async (e) => {
+                  setPick({});
+                  await changeToday(
+                    { exerciseId: e.id, exerciseName: e.name },
+                    t.today.edit.replaced(e.name, exercise.name),
+                  );
+                }
+          }
+          onSkip={
+            today.length || day.exercises.length === 1
+              ? undefined
+              : async () => {
+                  await edits.removeExercise(ex.id, t.discomfort.sheet.skipped(exercise.name));
+                  if (router.canGoBack()) router.back();
+                  else router.replace('/');
+                }
+          }
+          onChanged={reloadBody}
+        />
 
         {restsAfter(ex, day.exercises) ? (
           <RestControl
@@ -216,7 +258,7 @@ export default function LogScreen() {
           ) : null}
         </Card>
 
-        {suggestion ? (
+        {suggestion && !avoid ? (
           <SuggestionCard
             suggestion={suggestion}
             previous={previous}
@@ -254,81 +296,18 @@ export default function LogScreen() {
           </Card>
         ) : null}
 
-        <SectionLabel>{k.todaySets}</SectionLabel>
-        <View style={{ flexDirection: 'row', gap: GAP, marginBottom: space.sm }}>
-          <View style={{ width: COL.number }} />
-          <Txt variant="small" muted style={{ width: COL.load, paddingRight: ARROWS, textAlign: 'center' }}>
-            {k.load(variant.unit)}
-          </Txt>
-          <Txt variant="small" muted style={{ width: COL.reps, paddingRight: ARROWS, textAlign: 'center' }}>
-            {k.reps}
-          </Txt>
-          {showRir ? (
-            <Txt variant="small" muted style={{ width: COL.rir, textAlign: 'center' }}>
-              {k.reserve}
-            </Txt>
-          ) : null}
-        </View>
-
-        <View style={{ gap: space.md }}>
-          {today.map((s, i) => {
-            const unit = unitOf(s.variantId);
-            const other = s.variantId !== variant.id ? variants.find((v) => v.id === s.variantId) : undefined;
-            return (
-              <SetRow
-                key={`${s.id}:${s.weightKg}:${s.reps}:${s.rir}`}
-                number={i + 1}
-                unit={unit}
-                increment={(other ?? variant).increment}
-                dumbbellPair={(other ?? variant).dumbbellPair}
-                showRir={showRir}
-                initial={{
-                  load: loadText(s.weightKg, unit, t),
-                  reps: String(s.reps),
-                  rir: s.rir === null ? '' : String(s.rir),
-                }}
-                saved
-                repsHint=""
-                tag={other ? other.name : undefined}
-                onSave={async (v) => {
-                  await updateSet(db, s.id, v);
-                  reload();
-                }}
-                onDelete={async () => {
-                  await deleteSet(db, s.id);
-                  reload();
-                }}
-              />
-            );
-          })}
-          {Array.from({ length: pending }, (_, k) => {
-            const n = today.length + k;
-            const kg = useSuggested ? suggestion.weightKg : proposedLoadKg(previous, today, n);
-            const load = kg !== null ? loadText(kg, variant.unit, t) : variant.equipment === 'peso_corporal' ? '0' : '';
-            // Repeticiones de la vez anterior; si es la primera vez, las de la última serie de hoy o 10.
-            // Si se sube de peso, las que estima la fuerza estimada.
-            const hint =
-              (useSuggested && suggestion.kind === 'subir' ? suggestion.expectedReps : null) ??
-              previous[n]?.reps ??
-              previous.at(-1)?.reps ??
-              today.at(-1)?.reps ??
-              FIRST_REPS_HINT;
-            return (
-              <SetRow
-                key={`nueva:${variant.id}:${n}:${load}`}
-                number={n + 1}
-                unit={variant.unit}
-                increment={variant.increment}
-                dumbbellPair={variant.dumbbellPair}
-                showRir={showRir}
-                initial={{ load, reps: '', rir: '' }}
-                saved={false}
-                repsHint={String(hint)}
-                onSave={save}
-              />
-            );
-          })}
-        </View>
+        <SetsTable
+          variants={variants}
+          variant={variant}
+          today={today}
+          previous={previous}
+          planned={ex.sets}
+          showRir={ex.effort.kind === 'reserva'}
+          suggested={useSuggested ? suggestion : null}
+          capKg={assisted ? null : (flag?.cap?.maxKg ?? null)}
+          onSave={save}
+          onChanged={reload}
+        />
 
         {loadHint ? (
           <Txt variant="small" style={{ color: c.textFaint, marginTop: space.md }}>
@@ -365,6 +344,11 @@ export default function LogScreen() {
               onPress={() => router.replace({ pathname: '/sesion/[id]', params: { id: partner.id } })}
             />
           ) : null}
+          <Button
+            kind="secondary"
+            title={t.discomfort.sheet.hurts}
+            onPress={() => router.push({ pathname: '/molestia', params: { ejercicio: exercise.id } })}
+          />
           <Button
             kind="secondary"
             title={k.sheetOf(exercise.name, t.labels.equipment[variant.equipment])}

@@ -6,6 +6,7 @@ import { Pressable, ScrollView, View } from 'react-native';
 
 import { getBackupStatus } from '@/db/backup';
 import { type DeloadSettings, getDeloadSettings } from '@/db/deload';
+import { type Body, loadBody } from '@/db/discomfort';
 import { getProfile } from '@/db/profile';
 import { getSetting } from '@/db/settings';
 import { localDate } from '@/domain/logging';
@@ -14,6 +15,7 @@ import { contentWidth, space, touch, useTheme } from '@/theme';
 import { LANG_NAMES, type LangChoice, parseLangChoice, resolveLang, useT } from '@/i18n';
 import { daysAgo } from '@/ui/backup-section';
 import { deloadDetail } from '@/ui/deload-ui';
+import { discomfortDetail } from '@/ui/discomfort-ui';
 import { Card, Txt } from '@/ui/primitives';
 import { profileDetail } from '@/ui/profile-section';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
@@ -27,6 +29,7 @@ type Status = {
   language: LangChoice;
   deload: DeloadSettings;
   profile: Profile;
+  body: Body;
 };
 
 export default function SettingsScreen() {
@@ -48,7 +51,8 @@ export default function SettingsScreen() {
         getSetting(db, 'language'),
         getDeloadSettings(db),
         getProfile(db),
-      ]).then(([prefill, ask, simple, backup, language, deload, profile]) => {
+        loadBody(db, today),
+      ]).then(([prefill, ask, simple, backup, language, deload, profile, body]) => {
         if (!alive) return;
         setS({
           prefill: prefill !== '0',
@@ -58,6 +62,7 @@ export default function SettingsScreen() {
           language: parseLangChoice(language),
           deload,
           profile,
+          body,
         });
       });
       return () => {
@@ -73,6 +78,11 @@ export default function SettingsScreen() {
       title: t.settings.sections.perfil,
       detail: profileDetail(s?.profile ?? null, t),
       href: { pathname: '/ajuste/[seccion]', params: { seccion: 'perfil' } },
+    },
+    {
+      title: t.settings.sections.molestias,
+      detail: discomfortDetail(s?.body ?? null, t),
+      href: { pathname: '/ajuste/[seccion]', params: { seccion: 'molestias' } },
     },
     {
       title: t.settings.sections.idioma,

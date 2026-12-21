@@ -1,9 +1,10 @@
 // Crear una rutina con ayuda de una IA: copiar las instrucciones, pegar la respuesta, revisar y crear.
 // La app no se conecta a ninguna IA: la persona copia y pega el texto (ver docs/ideas.md y CLAUDE.md).
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useEffect, useState } from 'react';
-import { Platform, ScrollView, Share, TextInput, View } from 'react-native';
+import { Platform, Pressable, ScrollView, Share, TextInput, View } from 'react-native';
 
 import { useT } from '@/i18n';
 import { listExercises } from '@/db/catalog';
@@ -11,10 +12,12 @@ import { getProfile } from '@/db/profile';
 import { type Chosen, createFromText, matchExercises } from '@/db/routine-text';
 import type { Profile } from '@/domain/profile';
 import { type TextRoutine, parseRoutineText } from '@/domain/routine-text';
-import { contentWidth, radius, space, useTheme } from '@/theme';
+import { contentWidth, radius, space, touch, useTheme } from '@/theme';
 import { AiReview } from '@/ui/ai-review';
+import { bodyForAi } from '@/ui/discomfort-ui';
 import { Button, Txt } from '@/ui/primitives';
 import { SmallButton } from '@/ui/today-editor';
+import { useBody } from '@/ui/use-body';
 
 async function copyText(text: string): Promise<boolean> {
   try {
@@ -37,6 +40,9 @@ export default function AiRoutineScreen() {
   const db = useSQLiteContext();
   const [names, setNames] = useState<string[]>([]);
   const [profile, setProfile] = useState<Profile | null>(null);
+  const { body } = useBody();
+  // Datos de salud: solo van en el texto si la persona marca la casilla.
+  const [withBody, setWithBody] = useState(false);
   const [showPrompt, setShowPrompt] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [text, setText] = useState('');
@@ -72,6 +78,7 @@ export default function AiRoutineScreen() {
     names,
     profile?.goal ? t.profile.goals[profile.goal] : null,
     profile?.level ? t.profile.levels[profile.level] : null,
+    withBody && body ? bodyForAi(body, t) || null : null,
   );
   const review = async () => {
     const p = parseRoutineText(text);
@@ -114,6 +121,22 @@ export default function AiRoutineScreen() {
       ) : (
         <>
           <Txt>{k.step1}</Txt>
+          {body && body.discomforts.length + body.indications.length > 0 ? (
+            <Pressable
+              accessibilityRole="checkbox"
+              aria-checked={withBody}
+              accessibilityLabel={t.discomfort.ai.include}
+              onPress={() => setWithBody((v) => !v)}
+              style={{ flexDirection: 'row', gap: space.md, minHeight: touch }}>
+              <Ionicons name={withBody ? 'checkbox' : 'square-outline'} size={24} color={c.text} />
+              <View style={{ flex: 1 }}>
+                <Txt style={{ fontWeight: '700' }}>{t.discomfort.ai.include}</Txt>
+                <Txt variant="small" muted>
+                  {t.discomfort.ai.includeHint}
+                </Txt>
+              </View>
+            </Pressable>
+          ) : null}
           <Button
             title={k.share}
             disabled={!names.length}

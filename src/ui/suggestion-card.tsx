@@ -55,14 +55,24 @@ export function SuggestionCard({
       title = s.deloadTitle(w(suggestion.weightKg));
       body = suggestion.lighter ? s.deloadLighter : s.deloadSame;
       break;
+    case 'molestia':
+      title = s.down(w(suggestion.weightKg));
+      body = t.discomfort.suggest.why;
+      break;
+    case 'tope':
+      title = t.discomfort.suggest.cap(w(suggestion.weightKg));
+      body = t.discomfort.suggest.capWhy;
+      break;
     default:
       title = s.keep(w(suggestion.weightKg));
       body =
-        suggestion.why === 'bajo_una_vez'
-          ? s.keepOnce(repsMin)
-          : suggestion.why === 'incompleta'
-            ? s.keepIncomplete(plannedSets, repsMax)
-            : s.keepWhen(repsMax);
+        suggestion.why === 'molestia'
+          ? t.discomfort.suggest.keep
+          : suggestion.why === 'bajo_una_vez'
+            ? s.keepOnce(repsMin)
+            : suggestion.why === 'incompleta'
+              ? s.keepIncomplete(plannedSets, repsMax)
+              : s.keepWhen(repsMax);
   }
 
   return (

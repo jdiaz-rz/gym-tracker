@@ -147,6 +147,7 @@ export const routines: Dict['routines'] = {
       names,
       goal,
       level,
+      body,
     ) => `I want to move a gym routine into my app. Reply ONLY with the routine in this format, with no tables, no explanations and nothing before or after:
 
 ROUTINE: routine name
@@ -173,7 +174,7 @@ Machine chest fly | 3 | 12-15 | to failure | 1-1.5 min
 DAY: Tuesday | Lower
 Squat | 4 | 6-8 | 1-2 in reserve | 3 min
 
-If I give you my routine (written or in a photo), convert it to this format without changing the exercises or the numbers. If I don't give you one, build it for me.${goal ? ` My goal: ${goal.toLowerCase()}.` : ''}${level ? ` My level: ${level.toLowerCase()}.` : ''} Before building it ask me how many days a week I can train${goal ? '' : ', my goal'}${level ? '' : ', my level'} and what machines or equipment I have.`,
+If I give you my routine (written or in a photo), convert it to this format without changing the exercises or the numbers. If I don't give you one, build it for me.${goal ? ` My goal: ${goal.toLowerCase()}.` : ''}${level ? ` My level: ${level.toLowerCase()}.` : ''}${body ? ` Take my discomforts and instructions into account (avoid what loads them): ${body}.` : ''} Before building it ask me how many days a week I can train${goal ? '' : ', my goal'}${level ? '' : ', my level'} and what machines or equipment I have.`,
   },
   edit: {
     missing: "This routine doesn't exist.",

@@ -2,10 +2,10 @@
 // Todo se queda en el celular y va en la copia de seguridad.
 import type { SQLiteDatabase } from 'expo-sqlite';
 
-import type { Backup } from '@/domain/backup';
 import { type BodyWeight, type Goal, type Level, type Profile, parseGoal, parseLevel } from '@/domain/profile';
 import type { WeightUnit } from '@/domain/units';
 
+import { editSnapshot } from './backup';
 import { getSetting, setSetting } from './settings';
 
 const KEYS = { goal: 'profile_goal', level: 'profile_level', unit: 'profile_unit' } as const;
@@ -66,11 +66,9 @@ export async function deleteProfile(db: SQLiteDatabase): Promise<void> {
   await db.withTransactionAsync(async () => {
     await db.runAsync(`DELETE FROM body_weight`);
     for (const key of keys) await db.runAsync(`DELETE FROM setting WHERE key = ?`, key);
-    const snapshot = await db.getFirstAsync<{ data: string }>(`SELECT data FROM backup_snapshot WHERE id = 1`);
-    if (!snapshot) return;
-    const b = JSON.parse(snapshot.data) as Backup;
-    b.tables.body_weight = [];
-    b.tables.setting = (b.tables.setting ?? []).filter((r) => !keys.includes(String(r.key)));
-    await db.runAsync(`UPDATE backup_snapshot SET data = ? WHERE id = 1`, JSON.stringify(b));
+    await editSnapshot(db, (tables) => {
+      tables.body_weight = [];
+      tables.setting = (tables.setting ?? []).filter((r) => !keys.includes(String(r.key)));
+    });
   });
 }

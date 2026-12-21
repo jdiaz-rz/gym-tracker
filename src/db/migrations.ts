@@ -288,6 +288,45 @@ const MIGRATIONS: Migration[] = [
       );
     `);
   },
+  // 20: molestias (con su nivel por fecha y a qué ejercicios afectan) e indicaciones de un profesional
+  async (db) => {
+    await db.execAsync(`
+      CREATE TABLE discomfort (
+        id TEXT PRIMARY KEY NOT NULL,
+        part TEXT NOT NULL,
+        side TEXT CHECK (side IN ('izquierda', 'derecha', 'ambas')),
+        level INTEGER NOT NULL CHECK (level BETWEEN 1 AND 10),
+        since TEXT NOT NULL,
+        note TEXT NOT NULL DEFAULT '',
+        checked TEXT NOT NULL,
+        ended TEXT,
+        created_at TEXT NOT NULL
+      );
+      CREATE TABLE discomfort_level (
+        discomfort_id TEXT NOT NULL REFERENCES discomfort(id) ON DELETE CASCADE,
+        date TEXT NOT NULL,
+        level INTEGER NOT NULL CHECK (level BETWEEN 1 AND 10),
+        PRIMARY KEY (discomfort_id, date)
+      );
+      CREATE TABLE discomfort_exercise (
+        discomfort_id TEXT NOT NULL REFERENCES discomfort(id) ON DELETE CASCADE,
+        exercise_id TEXT NOT NULL REFERENCES exercise(id) ON DELETE CASCADE,
+        bothers INTEGER NOT NULL,
+        PRIMARY KEY (discomfort_id, exercise_id)
+      );
+      CREATE TABLE indication (
+        id TEXT PRIMARY KEY NOT NULL,
+        kind TEXT NOT NULL CHECK (kind IN ('no_musculo', 'no_ejercicio', 'tope', 'nota')),
+        muscle TEXT,
+        exercise_id TEXT REFERENCES exercise(id) ON DELETE CASCADE,
+        max_kg REAL CHECK (max_kg > 0),
+        unit TEXT CHECK (unit IN ('kg', 'lb')),
+        text TEXT,
+        until TEXT,
+        created_at TEXT NOT NULL
+      );
+    `);
+  },
 ];
 
 async function insertRoutineSeed(db: SQLiteDatabase, r: SeedRoutine) {

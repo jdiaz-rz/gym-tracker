@@ -32,10 +32,14 @@ export function workingSets(sets: SetLike[]): { weightKg: number; sets: SetLike[
 
 export type Suggestion =
   | { kind: 'subir'; weightKg: number; fromKg: number; expectedReps: number | null }
-  | { kind: 'mantener'; weightKg: number; why: 'en_rango' | 'incompleta' | 'bajo_una_vez' }
+  | { kind: 'mantener'; weightKg: number; why: 'en_rango' | 'incompleta' | 'bajo_una_vez' | 'molestia' }
   | { kind: 'bajar'; weightKg: number; fromKg: number }
   /** Descarga: el peso de trabajo de la última vez, o un 10 % menos (`lighter`). */
-  | { kind: 'descarga'; weightKg: number; lighter: boolean };
+  | { kind: 'descarga'; weightKg: number; lighter: boolean }
+  /** Por una molestia: menos que la última vez. */
+  | { kind: 'molestia'; weightKg: number }
+  /** El máximo que puso un profesional. */
+  | { kind: 'tope'; weightKg: number };
 
 /**
  * Doble progresión para la próxima sesión de una variante.

@@ -6,6 +6,7 @@ import { useT } from '@/i18n';
 import { contentWidth, space, useTheme } from '@/theme';
 import { BackupSection } from '@/ui/backup-section';
 import { DeloadSettings } from '@/ui/deload-ui';
+import { DiscomfortSection } from '@/ui/discomfort-section';
 import { Txt } from '@/ui/primitives';
 import { ProfileSection } from '@/ui/profile-section';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
@@ -20,6 +21,7 @@ import {
 
 const SECTIONS = {
   perfil: ProfileSection,
+  molestias: DiscomfortSection,
   idioma: LanguageSettings,
   descanso: RestSettings,
   sugerencia: SuggestSettings,

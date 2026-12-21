@@ -52,6 +52,8 @@ export default function RootLayout() {
             <Stack.Screen name="progreso/[id]" options={{ title: '' }} />
             <Stack.Screen name="calendario/[anio]" options={{ title: t.titles.calendar }} />
             <Stack.Screen name="historial/[fecha]" options={{ title: '' }} />
+            <Stack.Screen name="molestia" options={{ title: '' }} />
+            <Stack.Screen name="indicacion" options={{ title: t.titles.indication }} />
             <Stack.Screen name="meta" options={{ title: t.titles.goal }} />
             <Stack.Screen
               name="foto/[id]"

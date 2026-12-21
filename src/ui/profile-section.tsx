@@ -19,6 +19,7 @@ import {
 import { loadText, localDate, shortDate } from '@/domain/logging';
 import { type BodyWeight, GOALS, LEVELS, type Profile, parseBodyWeight } from '@/domain/profile';
 import { space, useTheme } from '@/theme';
+import { Confirm } from '@/ui/confirm';
 import { Button, Card, Chip, Field, Txt } from '@/ui/primitives';
 import { SmallButton } from '@/ui/today-editor';
 
@@ -192,19 +193,6 @@ export function ProfileSection() {
           <SmallButton title={k.deleteAll} onPress={() => setDeleting(true)} />
         </View>
       )}
-    </View>
-  );
-}
-
-function Confirm({ text, yes, onYes, onNo }: { text: string; yes: string; onYes: () => void; onNo: () => void }) {
-  const t = useT();
-  return (
-    <View style={{ gap: space.sm }}>
-      <Txt variant="small">{text}</Txt>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-        <SmallButton title={yes} accent onPress={onYes} />
-        <SmallButton title={t.common.cancel} onPress={onNo} />
-      </View>
     </View>
   );
 }

@@ -12,10 +12,12 @@ import { contentWidth, space, useTheme } from '@/theme';
 import { BackupReminder } from '@/ui/backup-reminder';
 import { CycleChange, CycleNotice, CycleRest } from '@/ui/cycle-today';
 import { DeloadBanner } from '@/ui/deload-ui';
+import { DiscomfortToday } from '@/ui/discomfort-today';
 import { DayPlan, daySummary, useDayProgress } from '@/ui/day-plan';
 import { AccentBar, Button, Card, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { TopBar } from '@/ui/top-bar';
+import { useBody } from '@/ui/use-body';
 import { useWeek } from '@/ui/use-week';
 
 // Pantalla "Hoy": el día que toca hoy en la semana en curso (con sus cambios), o el descanso y lo que sigue.
@@ -30,6 +32,7 @@ export default function TodayScreen() {
   const week = state?.week;
   const day = week?.todayDay ?? null;
   const progress = useDayProgress(day);
+  const { body, reload: reloadBody } = useBody();
   const [changing, setChanging] = useState(false);
   const cycle = week?.cycle ?? null;
 
@@ -81,6 +84,7 @@ export default function TodayScreen() {
       ) : (
         <>
           <DeloadBanner week={week} onChanged={reload} />
+          <DiscomfortToday body={body} onChanged={reloadBody} />
           {cycle ? <CycleNotice week={week} routine={state.routine} onChanged={reload} /> : null}
           {[latest]
             .flatMap((p) => (p ? [p] : []))
@@ -123,6 +127,7 @@ export default function TodayScreen() {
               <DayPlan
                 day={day}
                 progress={progress}
+                flags={body?.flags}
                 onOpen={(ex) => router.push({ pathname: '/sesion/[id]', params: { id: ex.id } })}
               />
               <View style={{ marginTop: space.lg, flexDirection: 'row', gap: space.sm }}>

@@ -91,6 +91,15 @@ export async function undoImport(db: SQLiteDatabase): Promise<boolean> {
   return true;
 }
 
+/** Cambia lo guardado para deshacer la importación, si hay (para que un borrado no vuelva al deshacer). */
+export async function editSnapshot(db: SQLiteDatabase, change: (tables: Backup['tables']) => void): Promise<void> {
+  const row = await db.getFirstAsync<{ data: string }>(`SELECT data FROM backup_snapshot WHERE id = 1`);
+  if (!row) return;
+  const saved = JSON.parse(row.data) as Backup;
+  change(saved.tables);
+  await db.runAsync(`UPDATE backup_snapshot SET data = ? WHERE id = 1`, JSON.stringify(saved));
+}
+
 export type BackupStatus = { lastBackup: string | null; remind: boolean };
 
 /** Última copia (ISO) y si toca recordarla en Hoy. */

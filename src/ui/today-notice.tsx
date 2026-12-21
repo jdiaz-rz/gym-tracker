@@ -9,7 +9,7 @@ import { useT } from '@/i18n';
 import { getSetting } from '@/db/settings';
 import { type CommitContext, type CommitWhat, commitToRoutine, loadItems, saveItems } from '@/db/today';
 import { type Routine, isSavedDay } from '@/domain/routine';
-import { type TodayItem, itemOf, updateItem } from '@/domain/today';
+import { type TodayItem, itemOf, removeItem, updateItem } from '@/domain/today';
 import type { Week } from '@/db/week';
 import { contentWidth, space, useTheme } from '@/theme';
 import { Card, Txt } from '@/ui/primitives';
@@ -74,6 +74,14 @@ export function useTodayNotice(state: { routine: Routine; week: Week } | null | 
     await save(updateItem(items, item.id, patch), text, own ? { kind: 'item', itemId: item.id } : undefined);
   };
 
+  /** Quita solo hoy un ejercicio de la lista (por su id en la lista). */
+  const removeExercise = async (exId: string, text: string) => {
+    if (!state) return;
+    const items = await freshItems();
+    const item = itemOf(items, exId);
+    if (item) await save(removeItem(items, item.id), text);
+  };
+
   /** Lo guardado (no lo de la pantalla), para no pisar un cambio hecho justo antes, como el descanso. */
   const freshItems = async () => {
     const week = state!.week;
@@ -96,7 +104,7 @@ export function useTodayNotice(state: { routine: Routine; week: Week } | null | 
     setNotice({ text: what.kind === 'all' ? t.today.notice.routineLikeToday : t.today.notice.savedInRoutine });
   };
 
-  return { notice, setNotice, save, changeExercise, offer, toRoutine };
+  return { notice, setNotice, save, changeExercise, removeExercise, offer, toRoutine };
 }
 
 /** El aviso flotante arriba de la pantalla. */

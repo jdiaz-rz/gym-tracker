@@ -36,7 +36,7 @@ Ejercicio que mueve varias articulaciones (press, remo, sentadilla).
 Ejercicio que mueve una sola articulación (curl, extensión, elevación lateral).
 
 **Músculo**:
-Unidad anatómica que trabaja un ejercicio. Es la granularidad de las molestias y del mapa corporal.
+Unidad anatómica que trabaja un ejercicio. Es la granularidad del mapa corporal.
 
 **Zona**:
 Agrupación de músculos para organizar y resumir: pecho, espalda, hombros, brazos, piernas y core. La zona de un ejercicio es la de su músculo principal.
@@ -197,6 +197,22 @@ Experiencia entrenando, según la propia persona: principiante, intermedio o ava
 
 **Total movido**:
 Peso corporal más el lastre, en los ejercicios donde se mueve el cuerpo entero (dominadas y fondos sin máquina). Solo informa: no cuenta para récords ni sugerencias.
+
+## Molestias
+
+**Molestia**:
+Algo que duele o incomoda en una parte del cuerpo, con lado (si aplica), nivel de 1 a 10 y desde cuándo. Está activa hasta que la persona dice que ya pasó; después queda en el historial. No es un diagnóstico.
+_Evitar_: lesión (eso lo dice un profesional)
+
+**Parte del cuerpo**:
+Dónde puede haber una molestia: una articulación (hombro, codo, rodilla…), la espalda, el cuello o un músculo. Cada ejercicio carga varias.
+
+**Indicación**:
+Lo que dijo un profesional de la salud: no entrenar un músculo, no hacer un ejercicio, un tope o una nota (como movilidad), con o sin fecha final. Manda sobre lo que sugiere la app.
+_Evitar_: tratamiento, receta
+
+**Tope**:
+Carga máxima que un profesional permite en un ejercicio. La app nunca propone más.
 
 ## Datos
 
