@@ -71,15 +71,8 @@ _Evitar_: entrenamiento (para el plan)
 Día de la semana sin día de rutina asignado.
 
 **Ejercicio programado**:
-Un hueco dentro de un día de rutina, con series objetivo, rango de repeticiones, descanso y esfuerzo objetivo. Indica el ejercicio, no la variante: la variante se elige en la sesión. Puede tener una sola opción o varias, que se eligen o se alternan.
+Un hueco dentro de un día de rutina, con series objetivo, rango de repeticiones, descanso y esfuerzo objetivo. Indica un solo ejercicio, no la variante: la variante (el equipo: barra, mancuernas, máquina…) se elige en la sesión. Ejercicios distintos van en puestos distintos, aunque se parezcan (p. ej. peso muerto rumano y peso muerto sumo).
 _Evitar_: ejercicio (cuando se habla del hueco en el plan)
-
-**Opciones a elegir**:
-Ejercicio programado con varios ejercicios posibles; en cada sesión se hace uno a elección (p. ej. "Remo V o Pull over").
-
-**Alternancia**:
-Ejercicio programado cuyas opciones se turnan: en cada sesión se propone la que no se hizo la vez anterior (p. ej. Hip thrust y Peso muerto rumano).
-_Evitar_: rotación
 
 **Esfuerzo objetivo**:
 Qué tan cerca del fallo debe terminar cada serie: al fallo, o con un rango de repeticiones en reserva (p. ej. 1–2).

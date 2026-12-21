@@ -378,6 +378,30 @@ export const CATALOG_SEED: SeedExercise[] = [
     ['rumano', 'rdl'],
   ),
   ex(
+    'peso-muerto-sumo',
+    'Peso muerto sumo',
+    'gluteo',
+    ['cuadriceps', 'isquios', 'lumbar'],
+    C,
+    [
+      ['barra', 'Barra', 'barra'],
+      ['mancuerna', 'Mancuerna', 'mancuernas'],
+    ],
+    ['sumo'],
+  ),
+  ex(
+    'peso-muerto-piernas-rigidas',
+    'Peso muerto con piernas rígidas',
+    'isquios',
+    ['gluteo', 'lumbar'],
+    C,
+    [
+      ['barra', 'Barra', 'barra'],
+      ['mancuernas', 'Mancuernas', 'mancuernas'],
+    ],
+    ['piernas rigidas', 'stiff'],
+  ),
+  ex(
     'extension-cuadriceps',
     'Extensión de cuádriceps',
     'cuadriceps',

@@ -46,17 +46,22 @@ function s(
   };
 }
 
-const PECHO_ESPALDA_SIN_BANCA: SeedScheduled[] = [
+/** Pecho y espalda; el lunes lleva remo sentado en polea y el jueves pull-over (un ejercicio por puesto). */
+const pechoEspalda = (espalda: string): SeedScheduled[] => [
   s('press-pecho-sentado', 3, [8, 10], FALLO),
   s('press-inclinado', 3, [8, 10], RESERVA),
   s('peck-deck', 3, [12, 15], FALLO),
   s('remo-t', 4, [6, 8], RESERVA, LARGO),
   s('jalon-pecho', 3, [8, 10], RESERVA),
-  s(['remo-sentado-polea', 'pull-over'], 3, [10, 12], FALLO),
+  s(espalda, 3, [10, 12], FALLO),
   s('extension-lumbar', 3, [10, 12], FALLO),
 ];
 
-const PECHO_ESPALDA: SeedScheduled[] = [s('press-banca', 4, [4, 6], RESERVA, LARGO), ...PECHO_ESPALDA_SIN_BANCA];
+const PECHO_ESPALDA: SeedScheduled[] = [
+  s('press-banca', 4, [4, 6], RESERVA, LARGO),
+  ...pechoEspalda('remo-sentado-polea'),
+];
+const PECHO_ESPALDA_SIN_BANCA = pechoEspalda('pull-over');
 
 const BRAZO_HOMBRO: SeedScheduled[] = [
   s('fondos', 3, [6, 10], RESERVA, LARGO, { note: 'Con lastre' }),
@@ -69,11 +74,12 @@ const BRAZO_HOMBRO: SeedScheduled[] = [
   s('curl-predicador', 3, [10, 12], FALLO),
 ];
 
-function pierna(alternancia: string[]): SeedScheduled[] {
+/** Pierna; el miércoles lleva hip thrust y el sábado peso muerto rumano. */
+function pierna(cadera: string): SeedScheduled[] {
   return [
     s('curl-femoral-sentado', 3, [10, 12], FALLO),
     s('sentadilla-hack', 4, [6, 10], RESERVA, LARGO),
-    s(alternancia, 3, [8, 10], RESERVA, CORTO, { optionMode: 'alternar' }),
+    s(cadera, 3, [8, 10], RESERVA),
     s('extension-cuadriceps', 3, [12, 15], FALLO),
     s('abductor', 3, 15, FALLO),
     s('aductor', 3, 15, FALLO),
@@ -92,7 +98,7 @@ export const ARNOLD_SPLIT: SeedRoutine = {
       id: 'arnold-split.d3',
       name: 'Pierna',
       weekday: 3,
-      exercises: pierna(['hip-thrust', 'peso-muerto-rumano']),
+      exercises: pierna('hip-thrust'),
     },
     { id: 'arnold-split.d4', name: 'Pecho/Espalda', weekday: 4, exercises: PECHO_ESPALDA_SIN_BANCA },
     { id: 'arnold-split.d5', name: 'Brazo/Hombro', weekday: 5, exercises: BRAZO_HOMBRO },
@@ -100,7 +106,7 @@ export const ARNOLD_SPLIT: SeedRoutine = {
       id: 'arnold-split.d6',
       name: 'Pierna',
       weekday: 6,
-      exercises: pierna(['peso-muerto-rumano', 'hip-thrust']),
+      exercises: pierna('peso-muerto-rumano'),
     },
   ],
 };

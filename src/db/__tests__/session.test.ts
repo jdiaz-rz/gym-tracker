@@ -97,7 +97,7 @@ describe('series y la vez anterior', () => {
     expect(state?.today.map((s) => s.reps)).toEqual([5]);
   });
 
-  it('la hoja propone la última variante usada y, en la alternancia, el ejercicio que no se hizo la vez pasada', async () => {
+  it('la hoja propone el ejercicio del puesto y la última variante usada', async () => {
     const { db, day } = await setup();
     const d3 = day(3);
     const alt = d3.exercises[2];
@@ -113,14 +113,16 @@ describe('series y la vez anterior', () => {
     const state = await loadLogState(db, day(6).exercises[2], '2026-12-19', {});
     expect(state?.exercise.id).toBe('peso-muerto-rumano');
 
+    // El miércoles siguiente vuelve el hip thrust, en la máquina de la vez pasada.
     const next = await loadLogState(db, alt, '2026-12-23', {});
-    expect(next?.exercise.id).toBe('peso-muerto-rumano');
+    expect(next?.exercise.id).toBe('hip-thrust');
+    expect(next?.variant.id).toBe('hip-thrust.maquina');
   });
 
   it('el progreso del día cuenta las series de hoy por ejercicio programado', async () => {
     const { db, day } = await setup();
     const d1 = day(1);
-    const remo = d1.exercises[6]; // remo V o pull over
+    const remo = d1.exercises[6]; // remo sentado, hoy cambiado por pull-over
     for (const reps of [12, 11]) {
       await addSet(db, {
         ...base,

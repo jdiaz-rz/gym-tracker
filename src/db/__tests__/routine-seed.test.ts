@@ -50,7 +50,8 @@ describe('rutina Arnold Split', () => {
     expect(firstNames(1)[0]).toBe('Press banca');
     expect(firstNames(4)[0]).toBe('Press sentado en máquina');
     expect(firstNames(4)).not.toContain('Press banca');
-    expect(firstNames(4)).toEqual(firstNames(1).slice(1));
+    // Igual que el lunes sin banca, salvo el remo: el jueves lleva pull-over.
+    expect(firstNames(4).map((n) => (n === 'Pull over' ? 'Remo sentado en polea' : n))).toEqual(firstNames(1).slice(1));
   });
 
   it('respeta series, repeticiones, esfuerzo y descanso del plan', () => {
@@ -77,21 +78,24 @@ describe('rutina Arnold Split', () => {
     ]);
   });
 
-  it('alterna hip thrust y peso muerto rumano: día 3 uno, día 6 el otro', () => {
-    const d3 = day(3).exercises[2];
-    const d6 = day(6).exercises[2];
-    expect(d3.optionMode).toBe('alternar');
-    expect(proposedOption(d3).exerciseId).toBe('hip-thrust');
-    expect(proposedOption(d6).exerciseId).toBe('peso-muerto-rumano');
-    // Con historial, propone el que no se hizo la última vez.
-    expect(proposedOption(d6, 'peso-muerto-rumano').exerciseId).toBe('hip-thrust');
+  it('un ejercicio por puesto: miércoles hip thrust, sábado peso muerto rumano; lunes remo, jueves pull-over', () => {
+    expect(routine.days.every((d) => d.exercises.every((e) => e.options.length === 1))).toBe(true);
+    expect(proposedOption(day(3).exercises[2]).exerciseId).toBe('hip-thrust');
+    expect(proposedOption(day(6).exercises[2]).exerciseId).toBe('peso-muerto-rumano');
+    expect(proposedOption(day(1).exercises[6]).exerciseId).toBe('remo-sentado-polea');
+    expect(proposedOption(day(4).exercises[5]).exerciseId).toBe('pull-over');
   });
 
-  it('en opciones a elegir propone la última hecha', () => {
-    const remo = day(1).exercises[6];
-    expect(remo.options.map((o) => o.exerciseId)).toEqual(['remo-sentado-polea', 'pull-over']);
-    expect(proposedOption(remo).exerciseId).toBe('remo-sentado-polea');
-    expect(proposedOption(remo, 'pull-over').exerciseId).toBe('pull-over');
+  it('si un puesto tuviera varias opciones: elegir propone la última hecha y alternar la otra', () => {
+    const two = [
+      { exerciseId: 'a', exerciseName: 'A' },
+      { exerciseId: 'b', exerciseName: 'B' },
+    ];
+    const elegir = { ...day(1).exercises[6], options: two, optionMode: 'elegir' as const };
+    expect(proposedOption(elegir).exerciseId).toBe('a');
+    expect(proposedOption(elegir, 'b').exerciseId).toBe('b');
+    const alternar = { ...elegir, optionMode: 'alternar' as const };
+    expect(proposedOption(alternar, 'a').exerciseId).toBe('b');
   });
 });
 
