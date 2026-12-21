@@ -2,6 +2,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 import { ScrollView, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useLang, useT } from '@/i18n';
 import { routineText } from '@/db/factory-names';
@@ -28,21 +29,23 @@ import { WEEKDAYS } from '@/domain/routine';
 import type { Rotation } from '@/domain/rotation';
 import { weekStartOf } from '@/domain/week';
 import { contentWidth, space, useTheme } from '@/theme';
-import { Button, Card, Txt } from '@/ui/primitives';
+import { AccentBar, Button, Card, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { RotationSection } from '@/ui/rotation-section';
 import { SavedDaysSection } from '@/ui/saved-days-section';
 import { SmallButton } from '@/ui/today-editor';
+import { TopBar } from '@/ui/top-bar';
 
 type Open = { id: string; kind: 'usar' | 'borrar' } | null;
 type Creating = null | 'menu' | 'copia' | 'ejemplo';
 
-// Mis rutinas: cuál está activa, cambiar a otra, editar, copiar, borrar y crear nuevas.
+// Pestaña Rutinas: cuál está activa, cambiar a otra, editar, copiar, borrar y crear nuevas.
 export default function MyRoutinesScreen() {
   const c = useTheme();
   const t = useT();
   const k = t.routines.list;
   const lang = useLang();
+  const insets = useSafeAreaInsets();
   const db = useSQLiteContext();
   const [list, setList] = useState<RoutineSummary[] | undefined>(undefined);
   const [pending, setPending] = useState<PendingRoutine | null>(null);
@@ -99,7 +102,7 @@ export default function MyRoutinesScreen() {
 
   if (!list) {
     return (
-      <View style={{ flex: 1, backgroundColor: c.background, padding: space.lg }}>
+      <View style={{ flex: 1, backgroundColor: c.background, padding: space.lg, paddingTop: insets.top + space.lg }}>
         <Txt muted>{t.today.screen.loading}</Txt>
       </View>
     );
@@ -111,8 +114,22 @@ export default function MyRoutinesScreen() {
       style={{ flex: 1, backgroundColor: c.background }}
       contentContainerStyle={[
         contentWidth,
-        { padding: space.lg, gap: space.md, paddingBottom: space.xxl + REST_BAR_SPACE },
+        {
+          padding: space.lg,
+          paddingTop: insets.top + space.lg,
+          gap: space.md,
+          paddingBottom: space.xxl + REST_BAR_SPACE,
+        },
       ]}>
+      <View>
+        <TopBar />
+        <Txt variant="title" style={{ marginTop: space.xs }}>
+          {t.titles.myRoutines}
+        </Txt>
+        <View style={{ marginTop: space.sm }}>
+          <AccentBar />
+        </View>
+      </View>
       {pending && pendingName ? (
         <Card style={{ padding: space.md, gap: space.sm }}>
           <Txt>{k.fromMonday(Number(pending.from.slice(8)), pendingName)}</Txt>

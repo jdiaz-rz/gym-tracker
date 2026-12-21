@@ -4,8 +4,6 @@ import type { Dict } from '../es';
 export const week: Dict['week'] = {
   screen: {
     title: 'Week',
-    myRoutines: 'My routines',
-    openRoutines: (name) => `${name}. My routines`,
     today: 'Today',
     rest: 'Rest',
     tapForSaved: 'Tap to do a saved day',

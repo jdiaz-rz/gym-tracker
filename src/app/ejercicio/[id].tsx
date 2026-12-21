@@ -19,6 +19,7 @@ import { EQUIPMENT, type Equipment, type Exercise, type Variant } from '@/domain
 import { shortDate, summarizeSets } from '@/domain/logging';
 import { type WeightUnit, otherUnit } from '@/domain/units';
 import { contentWidth, space, touch, useTheme } from '@/theme';
+import { DeleteExercise } from '@/ui/delete-exercise';
 import { MachineCard } from '@/ui/machine-card';
 import { Button, Card, Chip, Field, SectionLabel, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
@@ -131,6 +132,7 @@ export default function ExerciseScreen() {
           <Button kind="secondary" title={k.addVariant} onPress={() => setAdding(true)} />
         )}
       </View>
+      {exercise.isCustom ? <DeleteExercise id={exercise.id} name={exercise.name} /> : null}
     </ScrollView>
   );
 }

@@ -46,7 +46,6 @@ export default function RootLayout() {
             <Stack.Screen name="cambiar-dia" options={{ title: t.titles.changeDay }} />
             <Stack.Screen name="editar-hoy" options={{ title: t.titles.editToday }} />
             <Stack.Screen name="editar-dia/[id]" options={{ title: t.titles.editDay }} />
-            <Stack.Screen name="mis-rutinas" options={{ title: t.titles.myRoutines }} />
             <Stack.Screen name="rutina-ia" options={{ title: t.titles.aiRoutine }} />
             <Stack.Screen name="usar-dia-guardado" options={{ title: t.titles.useSavedDay }} />
             <Stack.Screen name="editar-rutina/[id]" options={{ title: '' }} />

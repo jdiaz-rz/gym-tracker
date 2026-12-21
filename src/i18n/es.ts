@@ -22,7 +22,7 @@ export const es = {
     swapNoWeekday: (name: string) => `${name} queda sin día de la semana.`,
     swapTo: (name: string, to: string) => `${name} pasa ${to}.`,
   },
-  tabs: { today: 'Hoy', week: 'Semana', progress: 'Progreso', exercises: 'Ejercicios' },
+  tabs: { today: 'Hoy', week: 'Semana', routines: 'Rutinas', progress: 'Progreso', exercises: 'Ejercicios' },
   titles: {
     settings: 'Ajustes',
     changeDay: 'Cambiar día',

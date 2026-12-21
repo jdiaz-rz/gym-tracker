@@ -61,7 +61,7 @@ export default function UseSavedDayScreen() {
       {usable.length === 0 ? (
         <Card style={{ padding: space.lg, gap: space.md }}>
           <Txt muted>{u.none}</Txt>
-          <Button title={u.goToRoutines} kind="secondary" onPress={() => router.replace('/mis-rutinas')} />
+          <Button title={u.goToRoutines} kind="secondary" onPress={() => router.replace('/rutinas')} />
         </Card>
       ) : (
         usable.map((d) => (

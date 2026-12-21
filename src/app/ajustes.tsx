@@ -62,7 +62,7 @@ export default function SettingsScreen() {
   const d = t.settings.detail;
   const lang = s?.language ?? 'auto';
   const rows: { title: string; detail: string; warn?: boolean; href: Href }[] = [
-    { title: t.settings.routine, detail: s?.routine ?? t.titles.myRoutines, href: '/mis-rutinas' },
+    { title: t.settings.routine, detail: s?.routine ?? t.titles.myRoutines, href: '/rutinas' },
     {
       title: t.settings.sections.idioma,
       detail: lang === 'auto' ? t.settings.language.auto(LANG_NAMES[resolveLang('auto')]) : LANG_NAMES[lang],

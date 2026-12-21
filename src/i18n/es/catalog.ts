@@ -30,6 +30,18 @@ export const catalog = {
     max: 'Máximo',
     last: 'Última vez',
   },
+  remove: {
+    button: 'Borrar ejercicio',
+    confirm: (name: string) => `¿Borrar «${name}»?`,
+    keepsHistory: (sets: number) =>
+      `Tiene ${sets === 1 ? '1 serie anotada' : `${sets} series anotadas`}: sale de la lista de ejercicios, pero tus series, récords y metas se conservan en el historial.`,
+    noHistory: 'No tiene series anotadas: se borra del todo.',
+    inRoutines: (days: number) =>
+      days === 1
+        ? 'Está en 1 día de rutina; se quitará de él.'
+        : `Está en ${days} días de rutina; se quitará de ellos.`,
+    yes: 'Sí, borrar',
+  },
   new: {
     example: 'Ej. Remo Gironda',
     muscle: 'Músculo principal',

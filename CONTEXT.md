@@ -59,7 +59,7 @@ Dos o más rutinas que se turnan solas como rutina activa, cada una durante las 
 _Evitar_: rotación, ciclo (el modo ciclo es otra cosa: recorre los días de una rutina sin importar la fecha)
 
 **Rutina de ejemplo**:
-Rutina que trae la app: cuerpo completo (3 días), torso/pierna (4), push/pull/legs + torso/pierna (5), push/pull/legs (6) y el Arnold Split. Cada una dice qué días de la semana usa. No se usa directo: se copia a "Mis rutinas" y la copia se puede editar; la de ejemplo queda siempre igual.
+Rutina que trae la app: cuerpo completo (3 días), torso/pierna (4), push/pull/legs + torso/pierna (5), push/pull/legs (6) y el Arnold Split. Cada una dice qué días de la semana usa. No se usa directo: se copia a la pestaña Rutinas y la copia se puede editar; la de ejemplo queda siempre igual.
 
 **Crear con una IA**:
 Crear una rutina a partir del texto que devuelve una IA (ChatGPT, Claude…). La app da las instrucciones con el formato y la lista de ejercicios; la persona las pega en la IA y trae de vuelta la respuesta. La app no se conecta a ninguna IA. Antes de crear la rutina se revisa lo que se entendió.

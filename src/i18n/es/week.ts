@@ -2,8 +2,6 @@
 export const week = {
   screen: {
     title: 'Semana',
-    myRoutines: 'Mis rutinas',
-    openRoutines: (name: string) => `${name}. Mis rutinas`,
     today: 'Hoy',
     rest: 'Descanso',
     tapForSaved: 'Toca para hacer un día guardado',

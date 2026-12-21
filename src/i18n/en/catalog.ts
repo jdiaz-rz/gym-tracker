@@ -32,6 +32,18 @@ export const catalog: Dict['catalog'] = {
     max: 'Top',
     last: 'Last time',
   },
+  remove: {
+    button: 'Delete exercise',
+    confirm: (name) => `Delete “${name}”?`,
+    keepsHistory: (sets) =>
+      `It has ${sets === 1 ? '1 logged set' : `${sets} logged sets`}: it leaves the exercise list, but your sets, records and goals stay in your history.`,
+    noHistory: 'It has no logged sets: it’s deleted completely.',
+    inRoutines: (days) =>
+      days === 1
+        ? 'It’s in 1 routine day; it will be removed from it.'
+        : `It’s in ${days} routine days; it will be removed from them.`,
+    yes: 'Yes, delete',
+  },
   new: {
     example: 'E.g. Gironda row',
     muscle: 'Main muscle',

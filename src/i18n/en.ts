@@ -23,7 +23,7 @@ export const en: Dict = {
     swapNoWeekday: (name) => `${name} is left without a weekday.`,
     swapTo: (name, to) => `${name} moves ${to}.`,
   },
-  tabs: { today: 'Today', week: 'Week', progress: 'Progress', exercises: 'Exercises' },
+  tabs: { today: 'Today', week: 'Week', routines: 'Routines', progress: 'Progress', exercises: 'Exercises' },
   titles: {
     settings: 'Settings',
     changeDay: 'Change day',
