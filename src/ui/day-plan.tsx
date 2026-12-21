@@ -53,7 +53,8 @@ export function useDayProgress(day: RoutineDay | null): DayProgress | undefined 
 
 export function daySummary(day: RoutineDay): string {
   const sets = day.exercises.reduce((n, e) => n + e.sets, 0);
-  return `${day.exercises.length} ejercicios · ${sets} series`;
+  const n = day.exercises.length;
+  return `${n} ${n === 1 ? 'ejercicio' : 'ejercicios'} · ${sets} ${sets === 1 ? 'serie' : 'series'}`;
 }
 
 type Open = (ex: ScheduledExercise, exerciseId: string) => void;

@@ -1,4 +1,4 @@
-import { useFocusEffect } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 import { Platform, ScrollView, View } from 'react-native';
@@ -38,6 +38,12 @@ export default function SettingsScreen() {
     <ScrollView
       style={{ flex: 1, backgroundColor: c.background }}
       contentContainerStyle={[contentWidth, { padding: space.lg, paddingBottom: space.xxl + REST_BAR_SPACE }]}>
+      <SectionLabel>Rutina</SectionLabel>
+      <Card style={{ padding: space.lg, gap: space.md }}>
+        <Txt muted>Cambia de rutina, edítala o crea una nueva.</Txt>
+        <Button title="Mis rutinas" kind="secondary" onPress={() => router.push('/mis-rutinas')} />
+      </Card>
+
       <SectionLabel>Descanso</SectionLabel>
       <Card style={{ padding: space.lg, gap: space.md }}>
         <Txt style={{ fontWeight: '700' }}>¿Cuándo empieza?</Txt>

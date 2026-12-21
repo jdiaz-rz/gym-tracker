@@ -57,9 +57,26 @@ function WeekList({ routine, week }: { routine: Routine; week: Week }) {
   const undated = week.plan.filter((p) => p.date === null);
   return (
     <>
-      <Txt muted style={{ marginTop: space.md, marginBottom: space.lg }}>
-        {routine.name}
-      </Txt>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${routine.name}. Mis rutinas`}
+        onPress={() => router.push('/mis-rutinas')}
+        style={({ pressed }) => ({
+          marginTop: space.md,
+          marginBottom: space.lg,
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: space.xs,
+          opacity: pressed ? 0.6 : 1,
+        })}>
+        <Txt muted style={{ flexShrink: 1 }}>
+          {routine.name}
+        </Txt>
+        <Txt variant="small" style={{ fontWeight: '700' }}>
+          Mis rutinas
+        </Txt>
+        <Ionicons name="chevron-forward" size={16} color={c.textMuted} />
+      </Pressable>
       <Card>
         {weekDates(week.weekStart).map((date, i) => {
           const days = week.plan.filter((p) => p.date === date);

@@ -18,13 +18,21 @@ import { SmallButton, Stepper } from '@/ui/today-editor';
 
 type Patch = Partial<Omit<ScheduledExercise, 'id'>>;
 
-const SHORT: Record<Weekday, string> = { 1: 'Lun', 2: 'Mar', 3: 'Mié', 4: 'Jue', 5: 'Vie', 6: 'Sáb', 7: 'Dom' };
+export const SHORT_WEEKDAY: Record<Weekday, string> = {
+  1: 'Lun',
+  2: 'Mar',
+  3: 'Mié',
+  4: 'Jue',
+  5: 'Vie',
+  6: 'Sáb',
+  7: 'Dom',
+};
 
 export function WeekdayPicker({ value, onChange }: { value: Weekday | null; onChange: (w: Weekday) => void }) {
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
       {WEEKDAYS.map((w) => (
-        <Chip key={w} label={SHORT[w]} selected={value === w} onPress={() => onChange(w)} />
+        <Chip key={w} label={SHORT_WEEKDAY[w]} selected={value === w} onPress={() => onChange(w)} />
       ))}
     </View>
   );

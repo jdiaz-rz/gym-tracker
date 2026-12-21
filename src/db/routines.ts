@@ -1,0 +1,262 @@
+// Mis rutinas: crear (vacía o como copia), cambiar de nombre, borrar, elegir la activa y armar sus días.
+import * as Crypto from 'expo-crypto';
+import type { SQLiteDatabase } from 'expo-sqlite';
+
+import { type Routine, type ScheduledExercise, type Weekday, cleanDayName } from '@/domain/routine';
+import { addDays } from '@/domain/week';
+
+import { getRoutine } from './routine';
+import { writeScheduled } from './routine-edit';
+import { ARNOLD_SPLIT, type SeedRoutine } from './routine-seed';
+
+/** Lo que se copia al crear una rutina o un día: nombres, días de la semana y ejercicios. */
+export type RoutineSource = {
+  name: string;
+  days: { name: string; weekday: Weekday | null; exercises: ScheduledExercise[] }[];
+};
+
+/** Rutinas que trae la app: no se usan directo, se copian a "Mis rutinas". */
+export const EXAMPLES: SeedRoutine[] = [ARNOLD_SPLIT];
+
+export type RoutineSummary = {
+  id: string;
+  name: string;
+  days: { name: string; weekday: Weekday | null }[];
+  active: boolean;
+};
+
+/** Cambio de rutina programado para un lunes. */
+export type PendingRoutine = { routineId: string; from: string };
+
+/** Desde cuándo vale un cambio que toca la semana en curso de la rutina activa. */
+export type From = 'esta_semana' | 'proximo_lunes';
+export type WeekNow = { weekStart: string; today: string };
+
+const newId = () => Crypto.randomUUID().slice(0, 8);
+
+export function sourceOfSeed(seed: SeedRoutine): RoutineSource {
+  return {
+    name: seed.name,
+    days: seed.days.map((d) => ({
+      name: cleanDayName(d.name),
+      weekday: d.weekday,
+      exercises: d.exercises.map((e, i) => ({
+        ...e,
+        id: String(i),
+        options: e.options.map((exerciseId) => ({ exerciseId, exerciseName: '' })),
+        restSec: null,
+      })),
+    })),
+  };
+}
+
+export function sourceOfRoutine(r: Routine): RoutineSource {
+  return { name: r.name, days: r.days };
+}
+
+export async function listRoutines(db: SQLiteDatabase): Promise<RoutineSummary[]> {
+  const active = await db.getFirstAsync<{ value: string }>(`SELECT value FROM setting WHERE key = 'active_routine'`);
+  const routines = await db.getAllAsync<{ id: string; name: string }>(
+    `SELECT id, name FROM routine ORDER BY created_at, name`,
+  );
+  const days = await db.getAllAsync<{ routine_id: string; name: string; weekday: number | null }>(
+    `SELECT routine_id, name, weekday FROM routine_day ORDER BY weekday, position`,
+  );
+  return routines.map((r) => ({
+    id: r.id,
+    name: r.name,
+    active: r.id === active?.value,
+    days: days
+      .filter((d) => d.routine_id === r.id)
+      .map((d) => ({ name: cleanDayName(d.name), weekday: d.weekday as Weekday | null })),
+  }));
+}
+
+/** Crea una rutina (vacía o copiando otra) y devuelve su id. No la activa. */
+export async function createRoutine(db: SQLiteDatabase, name: string, source: RoutineSource | null): Promise<string> {
+  const id = `rutina.${newId()}`;
+  await db.withTransactionAsync(async () => {
+    await db.runAsync(
+      `INSERT INTO routine (id, name, mode, is_custom, created_at) VALUES (?, ?, 'semanal', 1, ?)`,
+      id,
+      name.trim(),
+      new Date().toISOString(),
+    );
+    for (const [i, d] of (source?.days ?? []).entries()) await insertDay(db, id, i, d);
+  });
+  return id;
+}
+
+async function insertDay(
+  db: SQLiteDatabase,
+  routineId: string,
+  position: number,
+  d: RoutineSource['days'][number],
+): Promise<string> {
+  const dayId = `${routineId}.${newId()}`;
+  await db.runAsync(
+    `INSERT INTO routine_day (id, routine_id, position, name, weekday) VALUES (?, ?, ?, ?, ?)`,
+    dayId,
+    routineId,
+    position,
+    d.name,
+    d.weekday,
+  );
+  for (const [i, ex] of d.exercises.entries()) {
+    await writeScheduled(db, dayId, i, { ...ex, id: `${dayId}.${newId()}` }, true);
+  }
+  return dayId;
+}
+
+export async function renameRoutine(db: SQLiteDatabase, id: string, name: string): Promise<void> {
+  if (name.trim()) await db.runAsync(`UPDATE routine SET name = ? WHERE id = ?`, name.trim(), id);
+}
+
+/** Borra días de rutina y lo que cuelga de ellos. Las series y sesiones se conservan en el historial. */
+async function deleteDays(db: SQLiteDatabase, dayIds: string[]): Promise<void> {
+  for (const dayId of dayIds) {
+    await db.runAsync(
+      `UPDATE exercise_set SET scheduled_exercise_id = NULL
+       WHERE scheduled_exercise_id IN (SELECT id FROM scheduled_exercise WHERE routine_day_id = ?)`,
+      dayId,
+    );
+    await db.runAsync(`UPDATE session SET routine_day_id = NULL WHERE routine_day_id = ?`, dayId);
+    await db.runAsync(`DELETE FROM day_item WHERE routine_day_id = ?`, dayId);
+    await db.runAsync(
+      `DELETE FROM day_extra WHERE scheduled_exercise_id IN (SELECT id FROM scheduled_exercise WHERE routine_day_id = ?)`,
+      dayId,
+    );
+    await db.runAsync(`DELETE FROM planned_day WHERE routine_day_id = ?`, dayId);
+    await db.runAsync(
+      `DELETE FROM scheduled_option
+       WHERE scheduled_exercise_id IN (SELECT id FROM scheduled_exercise WHERE routine_day_id = ?)`,
+      dayId,
+    );
+    await db.runAsync(`DELETE FROM scheduled_exercise WHERE routine_day_id = ?`, dayId);
+    await db.runAsync(`DELETE FROM routine_day WHERE id = ?`, dayId);
+  }
+}
+
+/** Borra una rutina que no es la activa ni la que viene. */
+export async function deleteRoutine(db: SQLiteDatabase, id: string): Promise<void> {
+  const pending = await getPendingRoutine(db);
+  const active = await db.getFirstAsync<{ value: string }>(`SELECT value FROM setting WHERE key = 'active_routine'`);
+  if (active?.value === id || pending?.routineId === id) throw new Error('No se puede borrar la rutina en uso.');
+  await db.withTransactionAsync(async () => {
+    const days = await db.getAllAsync<{ id: string }>(`SELECT id FROM routine_day WHERE routine_id = ?`, id);
+    await deleteDays(
+      db,
+      days.map((d) => d.id),
+    );
+    await db.runAsync(`DELETE FROM routine WHERE id = ?`, id);
+  });
+}
+
+// ——— Rutina activa ———
+
+export async function getPendingRoutine(db: SQLiteDatabase): Promise<PendingRoutine | null> {
+  const r = await db.getFirstAsync<{ value: string }>(`SELECT value FROM setting WHERE key = 'next_routine'`);
+  if (!r) return null;
+  const [routineId, from] = r.value.split('|');
+  return { routineId, from };
+}
+
+export async function cancelPendingRoutine(db: SQLiteDatabase): Promise<void> {
+  await db.runAsync(`DELETE FROM setting WHERE key = 'next_routine'`);
+}
+
+/** Si llegó el lunes de un cambio de rutina programado, lo aplica. */
+export async function applyPendingRoutine(db: SQLiteDatabase, today: string): Promise<void> {
+  const p = await getPendingRoutine(db);
+  if (!p || today < p.from) return;
+  await db.withTransactionAsync(async () => {
+    await db.runAsync(`INSERT OR REPLACE INTO setting (key, value) VALUES ('active_routine', ?)`, p.routineId);
+    await cancelPendingRoutine(db);
+  });
+}
+
+/**
+ * Usa otra rutina. Desde el próximo lunes: esta semana sigue con la de ahora. Desde esta semana: cambia ya,
+ * y los días de la nueva que ya pasaron esta semana quedan saltados (no "sin hacer").
+ */
+export async function switchRoutine(db: SQLiteDatabase, id: string, from: From, week: WeekNow): Promise<void> {
+  await db.withTransactionAsync(async () => {
+    if (from === 'proximo_lunes') {
+      await db.runAsync(
+        `INSERT OR REPLACE INTO setting (key, value) VALUES ('next_routine', ?)`,
+        `${id}|${addDays(week.weekStart, 7)}`,
+      );
+      return;
+    }
+    await db.runAsync(`INSERT OR REPLACE INTO setting (key, value) VALUES ('active_routine', ?)`, id);
+    await cancelPendingRoutine(db);
+    const days = await db.getAllAsync<{ id: string; weekday: number | null }>(
+      `SELECT id, weekday FROM routine_day WHERE routine_id = ?`,
+      id,
+    );
+    for (const d of days) {
+      const date = d.weekday === null ? null : addDays(week.weekStart, d.weekday - 1);
+      if (date !== null && date < week.today) await skipThisWeek(db, week.weekStart, d.id, date);
+    }
+  });
+}
+
+async function skipThisWeek(db: SQLiteDatabase, weekStart: string, dayId: string, date: string | null) {
+  await db.runAsync(
+    `INSERT OR IGNORE INTO planned_day (week_start, routine_day_id, date, mark) VALUES (?, ?, ?, 'saltado')`,
+    weekStart,
+    dayId,
+    date,
+  );
+}
+
+// ——— Días de una rutina ———
+
+/** ¿Hace falta preguntar desde cuándo? Solo en la rutina activa y si ese día aún no pasó esta semana. */
+export function needsFrom(active: boolean, weekday: Weekday, week: WeekNow | null): boolean {
+  return active && week !== null && addDays(week.weekStart, weekday - 1) >= week.today;
+}
+
+/**
+ * Agrega un día (vacío o copia de otro) a la rutina en un día de la semana libre. En la rutina activa,
+ * si su fecha de esta semana ya pasó o se eligió "desde el próximo lunes", esta semana queda saltado.
+ */
+export async function addDay(
+  db: SQLiteDatabase,
+  routineId: string,
+  weekday: Weekday,
+  copyOf: string | null,
+  opts: { week: WeekNow | null; from: From | null },
+): Promise<string> {
+  let dayId = '';
+  await db.withTransactionAsync(async () => {
+    const taken = await db.getFirstAsync<{ id: string }>(
+      `SELECT id FROM routine_day WHERE routine_id = ? AND weekday = ?`,
+      routineId,
+      weekday,
+    );
+    if (taken) throw new Error('Ese día de la semana ya tiene un día de rutina.');
+    const last = await db.getFirstAsync<{ n: number | null }>(
+      `SELECT MAX(position) AS n FROM routine_day WHERE routine_id = ?`,
+      routineId,
+    );
+    const source = copyOf ? (await getRoutine(db, routineId))?.days.find((d) => d.id === copyOf) : null;
+    dayId = await insertDay(db, routineId, (last?.n ?? -1) + 1, {
+      name: source?.name ?? 'Día nuevo',
+      weekday,
+      exercises: source?.exercises ?? [],
+    });
+    if (opts.week) {
+      const date = addDays(opts.week.weekStart, weekday - 1);
+      if (date < opts.week.today || opts.from === 'proximo_lunes') {
+        await skipThisWeek(db, opts.week.weekStart, dayId, date);
+      }
+    }
+  });
+  return dayId;
+}
+
+/** Quita un día de la rutina. Sus series se conservan en el historial. */
+export async function removeDay(db: SQLiteDatabase, dayId: string): Promise<void> {
+  await db.withTransactionAsync(() => deleteDays(db, [dayId]));
+}

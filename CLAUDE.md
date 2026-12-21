@@ -35,12 +35,13 @@
 - `docs/ideas.md`: ideas y cambios pedidos que aún no se hacen.
 - `src/app/cambiar-dia.tsx`: intercambiar, correr la semana, saltar hoy y sumar ejercicios de otro día.
 - `src/domain/today.ts`, `src/db/today.ts`, `src/app/editar-hoy.tsx`, `src/ui/today-editor.tsx`, `today-notice.tsx`, `today-plan.tsx`: cambios de hoy (orden, cambiar, agregar, quitar, series, repeticiones, esfuerzo, descanso), también desde la hoja de cada ejercicio, y pasarlos a la rutina.
-- `src/domain/day-draft.ts`, `src/db/routine-edit.ts`, `src/app/editar-dia/[id].tsx`, `src/ui/day-editor.tsx`: editar un día de rutina para siempre (borrador que se guarda de una vez).
+- `src/domain/day-draft.ts`, `src/db/routine-edit.ts`, `src/db/routines.ts`, `src/app/editar-dia/[id].tsx`, `editar-rutina/[id].tsx`, `mis-rutinas.tsx`, `src/ui/day-editor.tsx`: Mis rutinas (crear vacía o copia, copiar una de ejemplo, borrar, usar desde hoy o el lunes), días de cada rutina (agregar, duplicar, quitar) y editar un día para siempre.
 - `src/theme/index.ts`: paleta, espaciado, tipografía y ancho máximo de contenido.
 - `metro.config.js`: soporte de WebAssembly y cabeceras COOP/COEP para SQLite en web.
 - `scripts/generate-icons.js` (`npm run icons`): genera ícono, Android adaptable, splash y favicon desde un único SVG; fuente en `assets/brand/icon.svg`.
 
 ## Decisiones
+- 2026-12-20, cambiar de rutina desde el próximo lunes queda programado (ajuste `next_routine`) y se aplica al abrir la app ese día; desde hoy, los días de la nueva que ya pasaron quedan saltados esta semana. Borrar una rutina o un día deja las series en el historial sin ejercicio programado. Agregar o duplicar un día en la rutina activa pregunta desde cuándo; quitarlo vale desde ya.
 - 2026-12-20, editar un día usa un borrador y un solo Guardar; elegir un día de la semana ocupado intercambia los dos días. En la rutina activa se pregunta si cuenta desde esta semana o desde el próximo lunes (este guarda las fechas de esta semana).
 - 2026-12-20, el descanso elegido en la hoja (o con la barra) vale solo hoy, como series, repeticiones y esfuerzo, y se ofrece pasarlo a la rutina; antes se recordaba para siempre. La lista de Hoy muestra lo de hoy (series, esfuerzo, descanso elegido).
 - 2026-12-20, foto de la máquina (una por variante, achicada a 1600 px en JPEG) guardada en la base en base64 y no como archivo: funciona igual en web y celular y viaja sola en la copia. Más fotos por variante no hacen falta: la nota de ajustes cubre el detalle (asiento, respaldo).
@@ -62,10 +63,11 @@
 
 ## Estado
 - **Funciona:** catálogo con variantes; rutina Arnold Split; Hoy con el día que toca y su progreso; hoja para anotar carga, repeticiones y en reserva por variante, con la vez anterior y la carga propuesta; corregir y borrar series; total de mancuernas; máximo y última vez en la ficha con conversión kg/lb. Temporizador de descanso con tiempo elegido por ejercicio, barra en todas las pantallas, avisos a 10 s y al final, modo manual en Ajustes. Mover días de la semana: intercambiar, correr, saltar, sumar ejercicios de otro día y aviso de días sin hacer. Editar hoy: orden, cambiar, agregar o quitar ejercicios y series/repeticiones, con opción de pasarlo a la rutina. Sugerencia de carga con peso ya puesto (o solo consejo, en Ajustes) y fuerza estimada. Pestaña Progreso: metas con barra y ritmo, récords por zona, gráfica (fuerza estimada o peso de trabajo) e historial con trofeos; aviso de nuevo récord con vibración. Copia de seguridad: exportar (guardar en Documentos/Gym o compartir), importar con resumen y deshacer, y aviso en Hoy. Foto de la máquina (cámara o galería, se puede eliminar), ajustes con flechas (asiento, respaldo, rodillo, polea/soporte y propios; pueden quedar vacíos) y nota por variante, en Hoy y en la ficha, con visor a pantalla completa y zoom. Verificado en web y con pruebas sobre SQLite real; el catálogo también en Android.
-- **Sigue:** probar "Editar este día" en el celular. Después, parte 2: "Mis rutinas" (usar, editar, duplicar día, copiar, borrar, nueva vacía/copia/copiar una de ejemplo); parte 3: días guardados.
+- **Sigue:** probar "Mis rutinas" en el celular. Después, parte 3: días guardados (crear, "Guardar como día", usarlo una vez en Hoy o Semana, copiarlo a una rutina).
 - **Problemas conocidos:** no se pueden renombrar ni archivar ejercicios o variantes; el tema claro no se puede elegir; en web no hay avisos con la app cerrada; sin permiso de alarmas exactas Android puede retrasar un poco el aviso.
 
 ## Actualizaciones
+- 2026-12-20: "Mis rutinas" (desde Semana o Ajustes): varias rutinas, cambiar de una a otra, copiar, borrar, crear nuevas y armar sus días.
 - 2026-12-20: "Editar este día" en el detalle de cada día: nombre, día de la semana y ejercicios, para todas las semanas.
 - 2026-12-20: los días ya no llevan número ("Pecho/Espalda" en vez de "Día 4 – Pecho/Espalda"); en Semana un día movido dice "movido desde el jueves".
 - 2026-12-20: en la hoja de cada ejercicio se cambian solo hoy series (quitar o agregar), repeticiones, esfuerzo y descanso, con opción de pasarlo a la rutina; la lista de Hoy lo muestra.
@@ -75,4 +77,3 @@
 - 2026-12-20: copia: un solo botón Exportar con "Guardar en el celular" (en Documentos/Gym; Android no deja usar Descargas) o "Compartir"; importar abre el selector del celular con Drive en su menú.
 - 2026-12-20: función 8: copia de seguridad en Ajustes (exportar, importar, deshacer) y aviso en Hoy cada 14 días.
 - 2026-12-20: metas sin fecha límite; Récords muestra primero lo más pesado que has levantado y dentro la fuerza estimada.
-- 2026-12-20: función 7: pestaña Progreso con metas, récords por zona, gráfica e historial de cada ejercicio, y aviso de nuevo récord.

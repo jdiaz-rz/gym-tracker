@@ -114,7 +114,7 @@ export async function saveDay(
   });
 }
 
-async function writeScheduled(
+export async function writeScheduled(
   db: SQLiteDatabase,
   dayId: string,
   position: number,
