@@ -78,7 +78,7 @@ export function shiftMonth(year: number, month: number, delta: number): { year: 
 }
 
 /**
- * El año en columnas de semanas (lunes arriba, domingo abajo), como una tira de puntitos. Las fechas de
+ * El año en columnas de semanas (lunes arriba, domingo abajo), como una tira de cuadritos. Las fechas de
  * fuera del año quedan en null. `monthStarts` dice en qué columna empieza cada mes.
  */
 export function yearWeeks(year: number): { weeks: (string | null)[][]; monthStarts: number[] } {

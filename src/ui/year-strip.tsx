@@ -1,4 +1,4 @@
-// Vista "Años": cada año en una tira de puntitos (columnas de semanas, lunes arriba), del más nuevo al más viejo.
+// Vista "Años": cada año en una tira de cuadritos (columnas de semanas, lunes arriba), del más nuevo al más viejo.
 import { Pressable, View } from 'react-native';
 
 import { type CalendarMark, yearWeeks } from '@/domain/calendar';
@@ -48,7 +48,7 @@ export function YearStrip({
                 style={{
                   width: '100%',
                   aspectRatio: 1,
-                  borderRadius: 99,
+                  borderRadius: 1.5,
                   backgroundColor: d ? colors[marks[d] ?? 'vacio'] : 'transparent',
                   borderWidth: d === today ? 1 : 0,
                   borderColor: c.text,

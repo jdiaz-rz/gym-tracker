@@ -1,4 +1,4 @@
-// Preferencias del calendario: colores simples (solo entrenado y descanso) y el mes en puntitos.
+// Preferencias del calendario: colores simples (solo entrenado y descanso) y el mes en cuadritos.
 import { useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';

@@ -1,4 +1,4 @@
-// Calendario de entrenamientos: cuadritos o puntitos con el color de cada día, la leyenda y el mes con flechas.
+// Calendario de entrenamientos: cuadros grandes o pequeños con el color de cada día, la leyenda y el mes con flechas.
 import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
@@ -20,7 +20,7 @@ import { useCalendarPrefs } from '@/ui/calendar-prefs';
 import { Card, Chip, Txt } from '@/ui/primitives';
 
 const WEEK_LETTERS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
-/** Tamaño de los puntitos del mes. */
+/** Tamaño de los cuadritos pequeños del mes. */
 const DOT = 20;
 
 /** Se puede abrir un día solo si se entrenó. */
@@ -30,7 +30,7 @@ export function daysText(n: number): string {
   return n === 1 ? '1 día entrenado' : `${n} días entrenados`;
 }
 
-/** Colores de los puntitos: a ese tamaño no caben la rayita ni el medio cuadro. */
+/** Colores de los cuadritos pequeños: a ese tamaño no caben la rayita ni el medio cuadro. */
 export function useDotColors(): Record<CalendarMark, string> {
   const c = useTheme();
   return {
@@ -43,7 +43,7 @@ export function useDotColors(): Record<CalendarMark, string> {
 }
 
 /**
- * Un día. Cuadrito con número, o sin número si lleva `size` (vista del año); con `dots`, un puntito.
+ * Un día. Cuadrito con número, o sin número si lleva `size` (vista del año); con `dots`, un cuadrito pequeño de color.
  * Con `tappable`, los días entrenados abren lo que se hizo.
  */
 export function DayCell({
@@ -76,7 +76,7 @@ export function DayCell({
       style={{
         width: size,
         aspectRatio: 1,
-        borderRadius: 99,
+        borderRadius: 3,
         // Los días sin datos van solo con borde: sobre la tarjeta su color no se vería.
         backgroundColor: mark === 'vacio' ? 'transparent' : dotColors[mark],
         borderWidth: today ? 1.5 : mark === 'vacio' ? 1 : 0,
@@ -146,7 +146,7 @@ const padTo6 = (weeks: (string | null)[][]) => [
 
 /**
  * Cuadrícula de un mes (lunes a domingo). Sin `size`: cuadros grandes con número que se pueden tocar.
- * Con `dots`: puntitos que también se pueden tocar. Con `size` sin `dots`: miniatura de la vista del año.
+ * Con `dots`: cuadritos pequeños que también se pueden tocar. Con `size` sin `dots`: miniatura de la vista del año.
  */
 export function MonthGrid({
   year,
@@ -229,7 +229,7 @@ export function SimpleChip({ simple, onChange }: { simple: boolean; onChange: (v
   return <Chip label="Solo entrenado y descanso" selected={simple} onPress={() => onChange(!simple)} />;
 }
 
-/** El mes en Progreso: flechas, total de días, cuadros o puntitos, colores simples y botón para ver el año. */
+/** El mes en Progreso: flechas, total de días, cuadros grandes o pequeños, colores simples y botón para ver el año. */
 export function MonthCalendar({ initial }: { initial?: { year: number; month: number } }) {
   const c = useTheme();
   const db = useSQLiteContext();
@@ -289,8 +289,8 @@ export function MonthCalendar({ initial }: { initial?: { year: number; month: nu
       />
       <Legend simple={prefs.simple} dots={prefs.dots} />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-        <Chip label="Cuadros" selected={!prefs.dots} onPress={() => prefs.chooseDots(false)} />
-        <Chip label="Puntitos" selected={prefs.dots} onPress={() => prefs.chooseDots(true)} />
+        <Chip label="Grande" selected={!prefs.dots} onPress={() => prefs.chooseDots(false)} />
+        <Chip label="Pequeño" selected={prefs.dots} onPress={() => prefs.chooseDots(true)} />
         <SimpleChip simple={prefs.simple} onChange={prefs.chooseSimple} />
       </View>
       <Pressable

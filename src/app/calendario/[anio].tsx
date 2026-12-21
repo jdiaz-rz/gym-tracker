@@ -1,4 +1,4 @@
-// Calendario completo: un año por meses, o todos los años en tiras de puntitos.
+// Calendario completo: un año por meses, o todos los años en tiras de cuadritos.
 // Tocar un mes lo abre en Progreso; tocar un año lo muestra por meses.
 import { Stack, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';

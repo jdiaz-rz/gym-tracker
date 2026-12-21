@@ -137,8 +137,8 @@ export function CalendarSettings() {
       </Txt>
       <Txt style={{ fontWeight: '700' }}>El mes en Progreso</Txt>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-        <Chip label="Cuadros" selected={!prefs.dots} onPress={() => prefs.chooseDots(false)} />
-        <Chip label="Puntitos" selected={prefs.dots} onPress={() => prefs.chooseDots(true)} />
+        <Chip label="Grande" selected={!prefs.dots} onPress={() => prefs.chooseDots(false)} />
+        <Chip label="Pequeño" selected={prefs.dots} onPress={() => prefs.chooseDots(true)} />
       </View>
       <Txt variant="small" muted>
         También lo cambias desde el mismo calendario.
