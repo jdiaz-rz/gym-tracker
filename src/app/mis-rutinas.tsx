@@ -230,7 +230,7 @@ export default function MyRoutinesScreen() {
               <Button
                 key={e.id}
                 title={routineText(e.name, lang)}
-                subtitle={[...e.days.map((d) => t.common.weekdaysShort[d.weekday]), k.levels[e.level]].join(' · ')}
+                subtitle={e.days.map((d) => t.common.weekdaysShort[d.weekday]).join(' · ')}
                 kind="secondary"
                 disabled={busy}
                 onPress={() => create(k.copyOf(routineText(e.name, lang)), sourceOfSeed(e))}

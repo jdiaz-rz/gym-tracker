@@ -16,9 +16,7 @@ export type SeedScheduled = {
 };
 
 export type SeedDay = { id: string; name: string; weekday: Weekday; exercises: SeedScheduled[] };
-/** Para quién es una rutina de ejemplo (se muestra al elegirla). */
-export type Level = 'principiante' | 'intermedio' | 'avanzado';
-export type SeedRoutine = { id: string; name: string; level: Level; days: SeedDay[] };
+export type SeedRoutine = { id: string; name: string; days: SeedDay[] };
 
 export const FALLO: Effort = { kind: 'fallo' };
 export const RESERVA: Effort = { kind: 'reserva', min: 1, max: 2 };
@@ -93,7 +91,6 @@ function pierna(cadera: string): SeedScheduled[] {
 export const ARNOLD_SPLIT: SeedRoutine = {
   id: 'arnold-split',
   name: 'Arnold Split – Prioridad pecho y tríceps',
-  level: 'avanzado',
   days: [
     { id: 'arnold-split.d1', name: 'Pecho/Espalda', weekday: 1, exercises: PECHO_ESPALDA },
     { id: 'arnold-split.d2', name: 'Brazo/Hombro', weekday: 2, exercises: BRAZO_HOMBRO },

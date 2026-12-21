@@ -90,7 +90,6 @@ const PULL_B = [
 const CUERPO_COMPLETO: SeedRoutine = {
   id: 'cuerpo-completo-3',
   name: 'Cuerpo completo – 3 días',
-  level: 'principiante',
   days: [
     day('cuerpo-completo-3', 1, 'Cuerpo completo A', [
       s('sentadilla', 3, [6, 10], RESERVA, LARGO),
@@ -122,7 +121,6 @@ const CUERPO_COMPLETO: SeedRoutine = {
 const TORSO_PIERNA: SeedRoutine = {
   id: 'torso-pierna-4',
   name: 'Torso/Pierna – 4 días',
-  level: 'intermedio',
   days: [
     day('torso-pierna-4', 1, 'Torso A', TORSO_A),
     day('torso-pierna-4', 2, 'Pierna A', PIERNA_A),
@@ -134,7 +132,6 @@ const TORSO_PIERNA: SeedRoutine = {
 const PPL: SeedRoutine = {
   id: 'ppl-6',
   name: 'Push/Pull/Legs – 6 días',
-  level: 'avanzado',
   days: [
     day('ppl-6', 1, 'Push A', PUSH_A),
     day('ppl-6', 2, 'Pull A', PULL_A),
@@ -149,7 +146,6 @@ const PPL: SeedRoutine = {
 const PPL_TORSO_PIERNA: SeedRoutine = {
   id: 'ppl-torso-pierna-5',
   name: 'Push/Pull/Legs + Torso/Pierna – 5 días',
-  level: 'intermedio',
   days: [
     day('ppl-torso-pierna-5', 1, 'Push A', PUSH_A),
     day('ppl-torso-pierna-5', 2, 'Pull A', PULL_A),

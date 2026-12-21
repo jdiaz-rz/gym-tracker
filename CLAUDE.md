@@ -67,7 +67,7 @@
 - **Problemas conocidos:** no se pueden renombrar ni archivar ejercicios o variantes; el tema claro no se puede elegir; en web no hay avisos con la app cerrada; en web, dos pestañas a la vez no pueden abrir la misma base; sin permiso de alarmas exactas Android puede retrasar un poco el aviso.
 
 ## Actualizaciones
-- 2026-12-21: cuatro rutinas de ejemplo nuevas (cuerpo completo, torso/pierna, push/pull/legs y la combinada), con sus días y nivel.
+- 2026-12-21: cuatro rutinas de ejemplo nuevas (cuerpo completo, torso/pierna, push/pull/legs y la combinada), con los días de la semana que usa cada una.
 - 2026-12-21: los nombres de la rutina, los días y las notas que trae la app cambian con el idioma aunque ya estén en uso.
 - 2026-12-21: idioma, parte 3: ejercicios, variantes y rutina de ejemplo en inglés, y la búsqueda encuentra en español y en inglés.
 - 2026-12-21: idioma, parte 2: en inglés ya sale toda la app (pantallas, fechas, avisos, mensajes); los nombres de ejercicios siguen en español hasta la parte 3.

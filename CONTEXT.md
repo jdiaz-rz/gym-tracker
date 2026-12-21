@@ -55,7 +55,7 @@ _Evitar_: programa, plan
 La rutina que decide qué toca cada día. Solo hay una a la vez. Se pueden tener varias rutinas guardadas y cambiar de una a otra; al cambiar, la app pregunta si cuenta desde hoy o desde el próximo lunes.
 
 **Rutina de ejemplo**:
-Rutina que trae la app: cuerpo completo (3 días), torso/pierna (4), push/pull/legs + torso/pierna (5), push/pull/legs (6) y el Arnold Split. Cada una dice qué días usa y para quién es (para empezar, intermedio o avanzado). No se usa directo: se copia a "Mis rutinas" y la copia se puede editar; la de ejemplo queda siempre igual.
+Rutina que trae la app: cuerpo completo (3 días), torso/pierna (4), push/pull/legs + torso/pierna (5), push/pull/legs (6) y el Arnold Split. Cada una dice qué días de la semana usa. No se usa directo: se copia a "Mis rutinas" y la copia se puede editar; la de ejemplo queda siempre igual.
 
 **Duplicar día**:
 Copiar un día de rutina a otro día de la semana dentro de la misma rutina. Cada día de la semana tiene como mucho un día de rutina.
