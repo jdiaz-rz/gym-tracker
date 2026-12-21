@@ -32,6 +32,8 @@ export default function ExerciseScreen() {
     history: Record<string, VariantHistory>;
   } | null>(null);
   const [adding, setAdding] = useState(false);
+  // Variante que se está viendo; sin elegir, la por defecto.
+  const [chosen, setChosen] = useState<string | null>(null);
 
   const load = useCallback(() => {
     (async () => {
@@ -56,6 +58,7 @@ export default function ExerciseScreen() {
   }
 
   const { exercise, variants, history } = data;
+  const shown = variants.find((v) => v.id === chosen) ?? variants.find((v) => v.isDefault) ?? variants[0];
 
   return (
     <ScrollView
@@ -77,9 +80,16 @@ export default function ExerciseScreen() {
           : ''}
       </Txt>
 
-      <SectionLabel>Variantes</SectionLabel>
+      <SectionLabel>Variante</SectionLabel>
+      {variants.length > 1 ? (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, marginBottom: space.md }}>
+          {variants.map((v) => (
+            <Chip key={v.id} label={v.name} selected={v.id === shown?.id} onPress={() => setChosen(v.id)} />
+          ))}
+        </View>
+      ) : null}
       <View style={{ gap: space.md }}>
-        {variants.map((v) => (
+        {(shown ? [shown] : []).map((v) => (
           <VariantCard
             key={`${v.id}:${v.increment}`}
             variant={v}
@@ -109,7 +119,7 @@ export default function ExerciseScreen() {
           <NewVariantForm
             onCancel={() => setAdding(false)}
             onSave={async (input) => {
-              await addVariant(db, exercise.id, input);
+              setChosen(await addVariant(db, exercise.id, input));
               setAdding(false);
               load();
             }}
