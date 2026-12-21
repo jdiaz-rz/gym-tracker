@@ -39,10 +39,11 @@ export function Card({ style, ...rest }: ViewProps) {
 
 export function Button({
   title,
+  subtitle,
   kind = 'primary',
   disabled,
   ...rest
-}: Omit<PressableProps, 'children'> & { title: string; kind?: 'primary' | 'secondary' }) {
+}: Omit<PressableProps, 'children'> & { title: string; subtitle?: string; kind?: 'primary' | 'secondary' }) {
   const c = useTheme();
   const primary = kind === 'primary';
   return (
@@ -59,19 +60,16 @@ export function Button({
       ]}
       {...rest}>
       <Txt style={{ color: primary ? c.onAccent : c.text, fontWeight: '700' }}>{title}</Txt>
+      {subtitle ? (
+        <Txt variant="small" style={{ color: primary ? c.onAccent : c.textMuted }}>
+          {subtitle}
+        </Txt>
+      ) : null}
     </Pressable>
   );
 }
 
-export function Chip({
-  label,
-  selected,
-  onPress,
-}: {
-  label: string;
-  selected?: boolean;
-  onPress?: () => void;
-}) {
+export function Chip({ label, selected, onPress }: { label: string; selected?: boolean; onPress?: () => void }) {
   const c = useTheme();
   return (
     <Pressable

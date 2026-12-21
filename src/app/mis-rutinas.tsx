@@ -6,8 +6,8 @@ import { ScrollView, View } from 'react-native';
 import { useLang, useT } from '@/i18n';
 import { routineText } from '@/db/factory-names';
 import { getRoutine } from '@/db/routine';
+import { EXAMPLES } from '@/db/example-routines';
 import {
-  EXAMPLES,
   type From,
   type PendingRoutine,
   type RoutineSource,
@@ -230,6 +230,7 @@ export default function MyRoutinesScreen() {
               <Button
                 key={e.id}
                 title={routineText(e.name, lang)}
+                subtitle={[...e.days.map((d) => t.common.weekdaysShort[d.weekday]), k.levels[e.level]].join(' · ')}
                 kind="secondary"
                 disabled={busy}
                 onPress={() => create(k.copyOf(routineText(e.name, lang)), sourceOfSeed(e))}

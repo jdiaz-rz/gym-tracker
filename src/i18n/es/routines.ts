@@ -29,6 +29,7 @@ export const routines = {
     defaultName: 'Rutina nueva',
     copyMine: 'Copia de una de mis rutinas',
     copyExample: 'Copiar una rutina de ejemplo',
+    levels: { principiante: 'Para empezar', intermedio: 'Intermedio', avanzado: 'Avanzado' },
   },
   edit: {
     missing: 'Esta rutina no existe.',

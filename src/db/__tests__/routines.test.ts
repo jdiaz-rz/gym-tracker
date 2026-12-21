@@ -2,7 +2,6 @@
 import { migrate } from '../migrations';
 import { getActiveRoutine, getRoutine } from '../routine';
 import {
-  EXAMPLES,
   addDay,
   applyPendingRoutine,
   createRoutine,
@@ -14,6 +13,7 @@ import {
   sourceOfSeed,
   switchRoutine,
 } from '../routines';
+import { ARNOLD_SPLIT } from '../routine-seed';
 import { addSet, getSetsForDate } from '../session';
 import { openTestDatabase } from '../testing/node-sqlite';
 import { loadWeek } from '../week';
@@ -42,7 +42,7 @@ describe('mis rutinas', () => {
     expect(r.days[0].exercises.map((e) => e.options)).toEqual(arnold.days[0].exercises.map((e) => e.options));
     expect(r.days[0].id).not.toBe(arnold.days[0].id);
 
-    const ex = await createRoutine(db, EXAMPLES[0].name, sourceOfSeed(EXAMPLES[0]));
+    const ex = await createRoutine(db, ARNOLD_SPLIT.name, sourceOfSeed(ARNOLD_SPLIT));
     expect((await getRoutine(db, ex))!.days[1].exercises).toHaveLength(arnold.days[1].exercises.length);
     const list = await listRoutines(db);
     expect(list.map((x) => x.active)).toEqual([true, false, false]);

@@ -8,7 +8,7 @@ import { addDays } from '@/domain/week';
 
 import { routineText, storedText } from './factory-names';
 import { dayById, writeScheduled } from './routine-edit';
-import { ARNOLD_SPLIT, type SeedRoutine } from './routine-seed';
+import type { SeedRoutine } from './routine-seed';
 
 /** Lo que se copia al crear una rutina o un día: nombres, días de la semana y ejercicios. */
 export type RoutineSource = {
@@ -17,7 +17,6 @@ export type RoutineSource = {
 };
 
 /** Rutinas que trae la app: no se usan directo, se copian a "Mis rutinas". */
-export const EXAMPLES: SeedRoutine[] = [ARNOLD_SPLIT];
 
 export type RoutineSummary = {
   id: string;

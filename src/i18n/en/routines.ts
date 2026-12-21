@@ -31,6 +31,7 @@ export const routines: Dict['routines'] = {
     defaultName: 'New routine',
     copyMine: 'Copy of one of my routines',
     copyExample: 'Copy an example routine',
+    levels: { principiante: 'Beginner', intermedio: 'Intermediate', avanzado: 'Advanced' },
   },
   edit: {
     missing: "This routine doesn't exist.",

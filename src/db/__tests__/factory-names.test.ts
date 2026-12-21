@@ -8,6 +8,7 @@ import { es } from '@/i18n/es';
 
 import { addExercise, getExercise, listExercises } from '../catalog';
 import { CATALOG_SEED } from '../catalog-seed';
+import { EXAMPLES } from '../example-routines';
 import { storeRoutineTextsInSpanish } from '../factory-names';
 import { migrate } from '../migrations';
 import { getActiveRoutine, getRoutine } from '../routine';
@@ -36,10 +37,10 @@ describe('nombres de fábrica en inglés', () => {
     expect(new Set(names).size).toBe(names.length);
     const variants = new Set(CATALOG_SEED.flatMap((e) => e.variants.map((v) => v.name)));
     expect(Object.keys(factory.variants).sort()).toEqual([...variants].sort());
-    const texts = [
-      ARNOLD_SPLIT.name,
-      ...ARNOLD_SPLIT.days.flatMap((d) => [d.name, ...d.exercises.map((e) => e.note)]),
-    ].filter(Boolean);
+    const texts = EXAMPLES.flatMap((r) => [
+      r.name,
+      ...r.days.flatMap((d) => [d.name, ...d.exercises.map((e) => e.note)]),
+    ]).filter(Boolean);
     const starting = [
       [es.routines.list.defaultName, en.routines.list.defaultName],
       [es.names.newDay, en.names.newDay],

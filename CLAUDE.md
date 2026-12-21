@@ -18,7 +18,7 @@
 - `src/domain/`: lógica pura sin dependencias de React ni de SQLite (unidades, anatomía, catálogo, búsqueda, rutina y qué toca cada día, lectura de cargas y resumen de series). Cubierta por pruebas unitarias.
 - `src/db/migrations.ts`: esquema y migraciones versionadas con `PRAGMA user_version` (solo se agregan, nunca se editan).
 - `src/db/catalog-seed.ts`, `src/db/catalog.ts`, `src/db/catalog-fixes.ts`: catálogo de fábrica con ids estables, su acceso a datos y los arreglos que se repiten al importar.
-- `src/db/routine-seed.ts`, `src/db/routine.ts`: rutina de fábrica Arnold Split (lunes a sábado) y lectura/cambios de la rutina activa.
+- `src/db/routine-seed.ts`, `src/db/example-routines.ts`, `src/db/routine.ts`: rutina de fábrica Arnold Split, las demás rutinas de ejemplo (solo se copian) y lectura/cambios de la rutina activa.
 - `src/db/session.ts`: sesiones y series: anotar, corregir, borrar, la vez anterior y progreso del día.
 - `src/app/`: pantallas y navegación (Expo Router); `(tabs)/` contiene las pestañas. `src/db/testing/node-sqlite.ts`: SQLite de Node para las pruebas. `docs/ideas.md`: ideas pendientes.
 - `src/ui/day-plan.tsx`: lista de ejercicios de un día con biseries y progreso; carga de la rutina activa.
@@ -63,10 +63,11 @@
 
 ## Estado
 - **Funciona:** catálogo con variantes; rutina Arnold Split; Hoy con el día que toca y su progreso; hoja para anotar carga, repeticiones y en reserva por variante, con la vez anterior y la carga propuesta; corregir y borrar series; total de mancuernas; máximo y última vez en la ficha con conversión kg/lb. Temporizador de descanso con tiempo elegido por ejercicio, barra en todas las pantallas, avisos a 10 s y al final, modo manual en Ajustes. Mover días de la semana: intercambiar, correr, saltar, sumar ejercicios de otro día y aviso de días sin hacer. Editar hoy: orden, cambiar, agregar o quitar ejercicios y series/repeticiones, con opción de pasarlo a la rutina. Sugerencia de carga con peso ya puesto (o solo consejo, en Ajustes) y fuerza estimada. Pestaña Progreso: metas con barra y ritmo, récords por zona, gráfica (fuerza estimada o peso de trabajo) e historial con trofeos; aviso de nuevo récord con vibración. Copia de seguridad: exportar (guardar en Documentos/Gym o compartir), importar con resumen y deshacer, y aviso en Hoy. Foto de la máquina (cámara o galería, se puede eliminar), ajustes con flechas (asiento, respaldo, rodillo, polea/soporte y propios; pueden quedar vacíos) y nota por variante, en Hoy y en la ficha, con visor a pantalla completa y zoom. Verificado en web y con pruebas sobre SQLite real; el catálogo también en Android.
-- **Sigue:** probar el inglés en el celular, incluida una instalación nueva con el celular en inglés. Dividir `catalog-seed.ts` por zonas. Rutinas de ejemplo conocidas (`docs/ideas.md`).
+- **Sigue:** probar en el celular el inglés y las rutinas de ejemplo nuevas. Dividir `catalog-seed.ts` por zonas.
 - **Problemas conocidos:** no se pueden renombrar ni archivar ejercicios o variantes; el tema claro no se puede elegir; en web no hay avisos con la app cerrada; en web, dos pestañas a la vez no pueden abrir la misma base; sin permiso de alarmas exactas Android puede retrasar un poco el aviso.
 
 ## Actualizaciones
+- 2026-12-21: cuatro rutinas de ejemplo nuevas (cuerpo completo, torso/pierna, push/pull/legs y la combinada), con sus días y nivel.
 - 2026-12-21: los nombres de la rutina, los días y las notas que trae la app cambian con el idioma aunque ya estén en uso.
 - 2026-12-21: idioma, parte 3: ejercicios, variantes y rutina de ejemplo en inglés, y la búsqueda encuentra en español y en inglés.
 - 2026-12-21: idioma, parte 2: en inglés ya sale toda la app (pantallas, fechas, avisos, mensajes); los nombres de ejercicios siguen en español hasta la parte 3.
@@ -76,4 +77,3 @@
 - 2026-12-20: calendario: el mes también en cuadritos pequeños, y opción "Solo entrenado y descanso" (en el calendario y en Ajustes).
 - 2026-12-20: calendario: vista "Años" con cada año en una tira de cuadritos, del más nuevo al más viejo.
 - 2026-12-20: calendario en Progreso: días completos, en parte, saltados y de descanso; vista del año y lo que hiciste cada día.
-- 2026-12-20: en la ficha del ejercicio la variante se elige arriba y se ve una sola a la vez, como en Hoy.
