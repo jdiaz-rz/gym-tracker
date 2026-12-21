@@ -17,6 +17,7 @@ import {
   weekStartOf,
   withStored,
 } from '../week';
+import { es } from '@/i18n/es';
 
 // Arnold Split: d1…d6 de lunes a sábado, domingo libre. Semana del lunes 14 de diciembre de 2026.
 const day = (n: number): RoutineDay => ({ id: `d${n}`, name: `Día ${n}`, weekday: n as Weekday, exercises: [] });
@@ -32,8 +33,8 @@ describe('semana', () => {
     expect(weekStartOf('2026-12-20')).toBe(MON); // domingo
     expect(weekStartOf('2026-12-21')).toBe('2026-12-21'); // lunes siguiente
     expect(addDays('2026-12-31', 1)).toBe('2027-01-01');
-    expect(relativeDay('2026-12-15', '2026-12-16')).toBe('ayer');
-    expect(relativeDay('2026-12-14', '2026-12-16')).toBe('el lunes');
+    expect(relativeDay('2026-12-15', '2026-12-16', es)).toBe('ayer');
+    expect(relativeDay('2026-12-14', '2026-12-16', es)).toBe('el lunes');
   });
 
   it('arma la semana de la rutina y le pone encima los cambios guardados', () => {

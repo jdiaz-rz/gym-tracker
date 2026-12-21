@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 
+import { useT } from '@/i18n';
 import {
   EFFORT_CHOICES,
   type Effort,
@@ -13,14 +14,15 @@ import {
   sameEffort,
 } from '@/domain/routine';
 import type { TodayItem } from '@/domain/today';
+import type { Dict } from '@/i18n/es';
 import { space, useTheme } from '@/theme';
 import { Card, Chip, Txt } from '@/ui/primitives';
 import { SmallButton, Stepper } from '@/ui/today-editor';
 
 type Patch = Partial<Omit<TodayItem, 'id'>>;
 
-export function planText(ex: Pick<ScheduledExercise, 'sets' | 'repsMin' | 'repsMax' | 'effort'>): string {
-  return `${formatSetsReps(ex)} · ${formatEffort(ex.effort)}`;
+export function planText(ex: Pick<ScheduledExercise, 'sets' | 'repsMin' | 'repsMax' | 'effort'>, t: Dict): string {
+  return `${formatSetsReps(ex)} · ${formatEffort(ex.effort, t)}`;
 }
 
 export function TodayPlanCard({
@@ -40,23 +42,25 @@ export function TodayPlanCard({
 }) {
   const c = useTheme();
   const [open, setOpen] = useState(false);
-  const routineText = routineEx ? `${planText(routineEx)} · descanso ${formatRestOf(routineEx)}` : null;
-  const todayText = `${planText(ex)} · descanso ${formatRestOf(ex)}`;
+  const t = useT();
+  const k = t.today.change;
+  const routineText = routineEx ? `${planText(routineEx, t)} · ${k.rest(formatRestOf(routineEx, t))}` : null;
+  const todayText = `${planText(ex, t)} · ${k.rest(formatRestOf(ex, t))}`;
   const changed = routineText !== null && routineText !== todayText;
 
   const setSets = (d: number) => {
     const sets = Math.max(1, done, ex.sets + d);
-    if (sets !== ex.sets) onChange({ sets }, `${name}: ${sets} series hoy.`);
+    if (sets !== ex.sets) onChange({ sets }, k.setsToday(name, sets));
   };
   const shiftReps = (d: number) => {
     if (ex.repsMin + d < 1) return;
     onChange(
       { repsMin: ex.repsMin + d, repsMax: ex.repsMax + d },
-      `${name}: ${formatReps(ex.repsMin + d, ex.repsMax + d)} repeticiones hoy.`,
+      k.repsToday(name, formatReps(ex.repsMin + d, ex.repsMax + d)),
     );
   };
   const setEffort = (e: Effort) => {
-    if (!sameEffort(e, ex.effort)) onChange({ effort: e }, `${name}: ${formatEffort(e).toLowerCase()} hoy.`);
+    if (!sameEffort(e, ex.effort)) onChange({ effort: e }, k.effortToday(name, formatEffort(e, t)));
   };
 
   return (
@@ -64,23 +68,23 @@ export function TodayPlanCard({
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
         <View style={{ flex: 1 }}>
           <Txt variant="label" muted>
-            Hoy
+            {k.today}
           </Txt>
-          <Txt style={{ fontWeight: '700' }}>{planText(ex)}</Txt>
+          <Txt style={{ fontWeight: '700' }}>{planText(ex, t)}</Txt>
         </View>
-        <SmallButton title={open ? 'Listo' : 'Cambiar'} onPress={() => setOpen((v) => !v)} />
+        <SmallButton title={open ? t.common.done : k.change} onPress={() => setOpen((v) => !v)} />
       </View>
       {changed ? (
         <Txt variant="small" style={{ color: c.textFaint }}>
-          Cambiado solo hoy. Tu rutina: {routineText}.
+          {k.changedOnly(routineText ?? '')}
         </Txt>
       ) : null}
       {open ? (
         <View style={{ gap: space.md, marginTop: space.xs }}>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.md }}>
-            <Stepper label="Series" value={String(ex.sets)} onMinus={() => setSets(-1)} onPlus={() => setSets(1)} />
+            <Stepper label={k.sets} value={String(ex.sets)} onMinus={() => setSets(-1)} onPlus={() => setSets(1)} />
             <Stepper
-              label="Repeticiones"
+              label={k.reps}
               value={formatReps(ex.repsMin, ex.repsMax)}
               onMinus={() => shiftReps(-1)}
               onPlus={() => shiftReps(1)}
@@ -88,13 +92,13 @@ export function TodayPlanCard({
           </View>
           <View style={{ gap: 4 }}>
             <Txt variant="small" muted>
-              Esfuerzo
+              {k.effort}
             </Txt>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
               {EFFORT_CHOICES.map((e) => (
                 <Chip
-                  key={formatEffort(e)}
-                  label={formatEffort(e)}
+                  key={formatEffort(e, t)}
+                  label={formatEffort(e, t)}
                   selected={sameEffort(e, ex.effort)}
                   onPress={() => setEffort(e)}
                 />

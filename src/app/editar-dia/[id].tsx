@@ -4,6 +4,7 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
+import { useT } from '@/i18n';
 import { getRoutine } from '@/db/routine';
 import { type WeekdayFrom, routineOfDay, saveDay, siblingsOf } from '@/db/routine-edit';
 import {
@@ -35,6 +36,8 @@ type Picker = { mode: 'add' } | { mode: 'replace'; exId: string; name: string };
 // Editar un día de rutina para siempre: nombre, día de la semana y ejercicios. Nada se guarda hasta tocar Guardar.
 export default function EditDayScreen() {
   const c = useTheme();
+  const t = useT();
+  const k = t.week.editDay;
   const db = useSQLiteContext();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { state } = useWeek();
@@ -63,7 +66,7 @@ export default function EditDayScreen() {
   if (!loaded || !draft) {
     return (
       <View style={{ flex: 1, backgroundColor: c.background, padding: space.lg }}>
-        <Txt muted>{loaded === null ? 'Este día no existe.' : 'Cargando…'}</Txt>
+        <Txt muted>{loaded === null ? t.errors.dayMissing : t.today.screen.loading}</Txt>
       </View>
     );
   }
@@ -75,7 +78,7 @@ export default function EditDayScreen() {
   // Un día guardado no tiene día de la semana; si está puesto esta semana, la lista de hoy se ajusta igual.
   const savedDay = loaded.routineId === SAVED_ROUTINE_ID;
   const swapWith = draft.weekday !== day.weekday ? occupant(siblings, day.id, draft.weekday) : null;
-  const problem = draftProblem(draft);
+  const problem = draftProblem(draft, t);
   const changed = draftChanged(day, draft);
 
   const save = async (from: WeekdayFrom | null) => {
@@ -96,7 +99,7 @@ export default function EditDayScreen() {
         contentContainerStyle={[contentWidth, { padding: space.lg, paddingBottom: space.xxl + REST_BAR_SPACE }]}
         keyboardShouldPersistTaps="handled">
         <ExercisePicker
-          title={picker.mode === 'add' ? 'Agregar ejercicio' : `Cambiar ${picker.name} por…`}
+          title={picker.mode === 'add' ? t.today.edit.add : t.today.edit.replace(picker.name)}
           onCancel={() => setPicker(null)}
           onPick={(e) => {
             setPicker(null);
@@ -122,21 +125,17 @@ export default function EditDayScreen() {
         { padding: space.lg, gap: space.md, paddingBottom: space.xxl + REST_BAR_SPACE },
       ]}
       keyboardShouldPersistTaps="handled">
-      <Txt muted>
-        {savedDay
-          ? 'Día guardado: no cambia ninguna rutina. Tu historial y tus récords no se tocan.'
-          : 'Los cambios quedan para todas las semanas. Tu historial y tus récords no se tocan.'}
-      </Txt>
-      <Field label="Nombre" value={draft.name} onChangeText={(name) => setDraft({ ...draft, name })} />
+      <Txt muted>{savedDay ? k.savedNote : k.routineNote}</Txt>
+      <Field label={k.name} value={draft.name} onChangeText={(name) => setDraft({ ...draft, name })} />
       {savedDay ? null : (
         <View style={{ gap: space.xs }}>
           <Txt variant="label" muted>
-            Día de la semana
+            {k.weekday}
           </Txt>
           <WeekdayPicker value={draft.weekday} onChange={(weekday) => setDraft({ ...draft, weekday })} />
           {swapWith ? (
             <Txt variant="small" style={{ color: c.textFaint }}>
-              Ese día lo tenía {swapWith.name}: se intercambian. {swapText(swapWith, day.weekday)}
+              {k.swapsWith(swapWith.name)} {swapText(swapWith, day.weekday, t)}
             </Txt>
           ) : null}
         </View>
@@ -146,17 +145,17 @@ export default function EditDayScreen() {
         <Card key={b.items[0].id} style={{ padding: space.md, gap: space.md }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
             <Txt variant="label" muted style={{ flex: 1 }}>
-              {b.kind === 'biserie' ? 'Biserie' : `Ejercicio ${starts[bi] + 1}`}
+              {b.kind === 'biserie' ? t.today.edit.biserie : t.today.edit.exercise(starts[bi] + 1)}
             </Txt>
             <IconButton
               icon="chevron-up"
-              label="Subir"
+              label={t.today.edit.up}
               disabled={bi === 0}
               onPress={() => setList(moveDraftBlock(list, starts[bi], -1))}
             />
             <IconButton
               icon="chevron-down"
-              label="Bajar"
+              label={t.today.edit.down}
               disabled={bi === blocks.length - 1}
               onPress={() => setList(moveDraftBlock(list, starts[bi], 1))}
             />
@@ -167,30 +166,30 @@ export default function EditDayScreen() {
               ex={ex}
               onChange={(patch) => setList(updateDraftExercise(list, ex.id, patch))}
               onReplace={() =>
-                setPicker({ mode: 'replace', exId: ex.id, name: ex.options.map((o) => o.exerciseName).join(' o ') })
+                setPicker({ mode: 'replace', exId: ex.id, name: ex.options.map((o) => o.exerciseName).join(k.or) })
               }
               onRemove={() => setList(removeDraftExercise(list, ex.id))}
             />
           ))}
         </Card>
       ))}
-      <Button title="Agregar ejercicio" kind="secondary" onPress={() => setPicker({ mode: 'add' })} />
+      <Button title={t.today.edit.add} kind="secondary" onPress={() => setPicker({ mode: 'add' })} />
 
       {asking ? (
         <Card style={{ padding: space.md, gap: space.sm }}>
-          <Txt style={{ fontWeight: '700' }}>¿Desde cuándo cambia el día de la semana?</Txt>
+          <Txt style={{ fontWeight: '700' }}>{k.when}</Txt>
           <Txt variant="small" muted>
-            Desde el próximo lunes, esta semana sigue como la tenías.
+            {k.whenNote}
           </Txt>
-          <Button title="Desde el próximo lunes" disabled={saving} onPress={() => save('proximo_lunes')} />
-          <Button title="Desde esta semana" kind="secondary" disabled={saving} onPress={() => save('esta_semana')} />
-          <Button title="Volver a editar" kind="secondary" disabled={saving} onPress={() => setAsking(false)} />
+          <Button title={k.nextMonday} disabled={saving} onPress={() => save('proximo_lunes')} />
+          <Button title={k.thisWeek} kind="secondary" disabled={saving} onPress={() => save('esta_semana')} />
+          <Button title={k.keepEditing} kind="secondary" disabled={saving} onPress={() => setAsking(false)} />
         </Card>
       ) : (
         <View style={{ gap: space.xs }}>
-          <Button title="Guardar" disabled={!changed || problem !== null || saving} onPress={onSave} />
+          <Button title={t.common.save} disabled={!changed || problem !== null || saving} onPress={onSave} />
           <Txt variant="small" style={{ color: problem && changed ? c.warning : c.textFaint, textAlign: 'center' }}>
-            {problem && changed ? problem : changed ? 'Nada se guarda hasta que toques Guardar.' : 'Sin cambios.'}
+            {problem && changed ? problem : changed ? k.notSaved : k.noChanges}
           </Txt>
         </View>
       )}

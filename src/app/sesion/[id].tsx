@@ -4,9 +4,9 @@ import { useCallback, useState } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Platform, ScrollView, Vibration, View } from 'react-native';
 
+import { useT } from '@/i18n';
 import { type LogState, addSet, deleteSet, loadLogState, updateSet } from '@/db/session';
 import { getSetting } from '@/db/settings';
-import { EQUIPMENT } from '@/domain/catalog';
 import { FIRST_REPS_HINT, loadText, localDate, proposedLoadKg, shortDate, summarizeSets } from '@/domain/logging';
 import { epley, suggestLoad } from '@/domain/progression';
 import { bestOf, isNewRecord } from '@/domain/records';
@@ -30,6 +30,8 @@ export default function LogScreen() {
   const db = useSQLiteContext();
   const c = useTheme();
   const rest = useRestTimer();
+  const t = useT();
+  const k = t.session.sheet;
   // El ejercicio se busca en la lista de hoy, con sus cambios (series, reemplazos, sumados, agregados).
   const { state: weekState, reload: reloadWeek } = useWeek();
   // Cambios solo de hoy desde esta hoja (series, repeticiones, esfuerzo, descanso), con la opción de la rutina.
@@ -70,9 +72,7 @@ export default function LogScreen() {
   if (!found || !state) {
     return (
       <View style={{ flex: 1, backgroundColor: c.background, padding: space.lg }}>
-        <Txt muted>
-          {weekState === null || (weekState && !found) ? 'Este ejercicio no está en el día de hoy.' : 'Cargando…'}
-        </Txt>
+        <Txt muted>{weekState === null || (weekState && !found) ? k.notToday : t.today.screen.loading}</Txt>
       </View>
     );
   }
@@ -98,11 +98,11 @@ export default function LogScreen() {
   const showRir = ex.effort.kind === 'reserva';
   const loadHint =
     variant.equipment === 'peso_corporal'
-      ? 'Carga = lastre añadido (0 si no usas)'
+      ? k.loadBodyweight
       : variant.dumbbellPair
-        ? 'Carga de una mancuerna'
+        ? k.loadDumbbell
         : variant.equipment === 'barra' || variant.equipment === 'barra_ez'
-          ? 'Carga total, con la barra'
+          ? k.loadBarbell
           : null;
 
   const save = async (v: SetValues) => {
@@ -149,17 +149,17 @@ export default function LogScreen() {
           <RestControl
             ex={ex}
             exerciseName={exercise.name}
-            onChanged={(sec) => edits.offer(ex.id, `${exercise.name}: descanso ${formatRest(sec, sec)} hoy.`)}
+            onChanged={(sec) => edits.offer(ex.id, k.restToday(exercise.name, formatRest(sec, sec, t)))}
           />
         ) : partner ? (
           <Txt variant="small" style={{ color: c.textFaint, marginTop: space.sm }}>
-            Biserie: sin descanso; el descanso empieza después de {partner.options[0].exerciseName}.
+            {k.biserieNoRest(partner.options[0].exerciseName)}
           </Txt>
         ) : null}
 
         {ex.options.length > 1 ? (
           <>
-            <SectionLabel>{ex.optionMode === 'alternar' ? 'Se alternan' : 'Elige uno'}</SectionLabel>
+            <SectionLabel>{ex.optionMode === 'alternar' ? k.alternate : k.pickOne}</SectionLabel>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
               {ex.options.map((o) => (
                 <Chip
@@ -175,7 +175,7 @@ export default function LogScreen() {
 
         {variants.length > 1 ? (
           <>
-            <SectionLabel>Variante</SectionLabel>
+            <SectionLabel>{k.variant}</SectionLabel>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
               {variants.map((v) => (
                 <Chip
@@ -195,14 +195,15 @@ export default function LogScreen() {
 
         <Card style={{ marginTop: space.md, padding: space.lg, gap: space.xs }}>
           <Txt variant="label" muted>
-            La vez anterior{previous.length > 0 ? ` · ${shortDate(previous[0].date)}` : ''}
+            {k.previous}
+            {previous.length > 0 ? ` · ${shortDate(previous[0].date, t)}` : ''}
           </Txt>
           <Txt style={{ fontWeight: '700' }}>
-            {previous.length > 0 ? summarizeSets(previous, variant.unit) : 'Primera vez con esta variante'}
+            {previous.length > 0 ? summarizeSets(previous, variant.unit, t) : k.firstTime}
           </Txt>
           {previous.length === 0 ? (
             <Txt variant="small" muted>
-              Anota la carga que uses hoy; la próxima vez aparecerá aquí.
+              {k.firstTimeHint}
             </Txt>
           ) : null}
         </Card>
@@ -234,26 +235,29 @@ export default function LogScreen() {
             }}>
             <Ionicons name="trophy" size={28} color={c.warning} />
             <View style={{ flex: 1 }}>
-              <Txt style={{ fontWeight: '800' }}>¡Nuevo récord!</Txt>
+              <Txt style={{ fontWeight: '800' }}>{k.newRecord}</Txt>
               <Txt variant="small" muted>
-                {`Fuerza estimada ${loadText(record.kg, variant.unit)} ${variant.unit} (antes ${loadText(record.beforeKg, variant.unit)} ${variant.unit})`}
+                {k.recordDetail(
+                  `${loadText(record.kg, variant.unit, t)} ${variant.unit}`,
+                  `${loadText(record.beforeKg, variant.unit, t)} ${variant.unit}`,
+                )}
               </Txt>
             </View>
           </Card>
         ) : null}
 
-        <SectionLabel>Series de hoy</SectionLabel>
+        <SectionLabel>{k.todaySets}</SectionLabel>
         <View style={{ flexDirection: 'row', gap: GAP, marginBottom: space.sm }}>
           <View style={{ width: COL.number }} />
           <Txt variant="small" muted style={{ width: COL.load, paddingRight: ARROWS, textAlign: 'center' }}>
-            Carga ({variant.unit})
+            {k.load(variant.unit)}
           </Txt>
           <Txt variant="small" muted style={{ width: COL.reps, paddingRight: ARROWS, textAlign: 'center' }}>
-            Reps
+            {k.reps}
           </Txt>
           {showRir ? (
             <Txt variant="small" muted style={{ width: COL.rir, textAlign: 'center' }}>
-              Reserva
+              {k.reserve}
             </Txt>
           ) : null}
         </View>
@@ -271,7 +275,7 @@ export default function LogScreen() {
                 dumbbellPair={(other ?? variant).dumbbellPair}
                 showRir={showRir}
                 initial={{
-                  load: loadText(s.weightKg, unit),
+                  load: loadText(s.weightKg, unit, t),
                   reps: String(s.reps),
                   rir: s.rir === null ? '' : String(s.rir),
                 }}
@@ -292,7 +296,7 @@ export default function LogScreen() {
           {Array.from({ length: pending }, (_, k) => {
             const n = today.length + k;
             const kg = useSuggested ? suggestion.weightKg : proposedLoadKg(previous, today, n);
-            const load = kg !== null ? loadText(kg, variant.unit) : variant.equipment === 'peso_corporal' ? '0' : '';
+            const load = kg !== null ? loadText(kg, variant.unit, t) : variant.equipment === 'peso_corporal' ? '0' : '';
             // Repeticiones de la vez anterior; si es la primera vez, las de la última serie de hoy o 10.
             // Si se sube de peso, las que estima la fuerza estimada.
             const hint =
@@ -329,18 +333,18 @@ export default function LogScreen() {
             <View style={{ flex: 1 }}>
               <Button
                 kind="secondary"
-                title="− Quitar serie"
+                title={k.removeSet}
                 disabled={ex.sets <= Math.max(1, today.length)}
-                onPress={() => changeToday({ sets: ex.sets - 1 }, `${exercise.name}: ${ex.sets - 1} series hoy.`)}
+                onPress={() => changeToday({ sets: ex.sets - 1 }, t.today.change.setsToday(exercise.name, ex.sets - 1))}
               />
             </View>
             <View style={{ flex: 1 }}>
               <Button
                 kind="secondary"
-                title="+ Agregar serie"
+                title={k.addSet}
                 onPress={() => {
                   const sets = Math.max(ex.sets, today.length) + 1;
-                  changeToday({ sets }, `${exercise.name}: ${sets} series hoy.`);
+                  changeToday({ sets }, t.today.change.setsToday(exercise.name, sets));
                 }}
               />
             </View>
@@ -348,13 +352,13 @@ export default function LogScreen() {
           {partner ? (
             <Button
               kind="secondary"
-              title={`Biserie: ir a ${partner.options[0].exerciseName}`}
+              title={k.goToPartner(partner.options[0].exerciseName)}
               onPress={() => router.replace({ pathname: '/sesion/[id]', params: { id: partner.id } })}
             />
           ) : null}
           <Button
             kind="secondary"
-            title={`Ficha de ${exercise.name} (${EQUIPMENT[variant.equipment].toLowerCase()})`}
+            title={k.sheetOf(exercise.name, t.labels.equipment[variant.equipment])}
             onPress={() => router.push({ pathname: '/ejercicio/[id]', params: { id: exercise.id } })}
           />
         </View>

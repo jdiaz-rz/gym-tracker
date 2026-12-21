@@ -2,6 +2,7 @@ import * as Crypto from 'expo-crypto';
 import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
+import { useT } from '@/i18n';
 import { isSavedDay, toBlocks } from '@/domain/routine';
 import { addItem, differsFromRoutine, moveBlock, updateItem } from '@/domain/today';
 import { contentWidth, space, useTheme } from '@/theme';
@@ -19,6 +20,8 @@ type Picker = { mode: 'add' } | { mode: 'replace'; itemId: string; name: string 
 // Valen solo hoy; cada cambio ofrece guardarlo también en la rutina (si así está en Ajustes).
 export default function EditTodayScreen() {
   const c = useTheme();
+  const t = useT();
+  const k = t.today.edit;
   const { state, reload } = useWeek();
   const day = state?.week.todayDay ?? null;
   const progress = useDayProgress(day);
@@ -28,7 +31,7 @@ export default function EditTodayScreen() {
   if (!state || !day) {
     return (
       <View style={{ flex: 1, backgroundColor: c.background, padding: space.lg }}>
-        <Txt muted>{state === undefined ? 'Cargando…' : 'Hoy no hay día para editar.'}</Txt>
+        <Txt muted>{state === undefined ? t.today.screen.loading : k.none}</Txt>
       </View>
     );
   }
@@ -45,18 +48,18 @@ export default function EditTodayScreen() {
         contentContainerStyle={[contentWidth, { padding: space.lg, paddingBottom: space.xxl + REST_BAR_SPACE }]}
         keyboardShouldPersistTaps="handled">
         <ExercisePicker
-          title={picker.mode === 'add' ? 'Agregar ejercicio' : `Cambiar ${picker.name} por…`}
+          title={picker.mode === 'add' ? k.add : k.replace(picker.name)}
           onCancel={() => setPicker(null)}
           onPick={async (e) => {
             setPicker(null);
             if (picker.mode === 'add') {
               const id = Crypto.randomUUID();
-              await change(addItem(items, id, e.id, e.name), `${e.name} agregado hoy.`, { kind: 'item', itemId: id });
+              await change(addItem(items, id, e.id, e.name), k.added(e.name), { kind: 'item', itemId: id });
             } else {
               const it = items.find((x) => x.id === picker.itemId)!;
               await change(
                 updateItem(items, it.id, { exerciseId: e.id, exerciseName: e.name }),
-                `Hoy haces ${e.name} en lugar de ${picker.name}.`,
+                k.replaced(e.name, picker.name),
                 isOwn(it, dayIds) ? { kind: 'item', itemId: it.id } : undefined,
               );
             }
@@ -81,26 +84,24 @@ export default function EditTodayScreen() {
             paddingBottom: space.xxl + REST_BAR_SPACE,
           },
         ]}>
-        <Txt muted>
-          Los cambios valen solo para hoy. Un ejercicio con series ya anotadas no se puede quitar ni cambiar.
-        </Txt>
+        <Txt muted>{k.intro}</Txt>
         {blocks.map((b, bi) => (
           <Card key={b.items[0].id} style={{ padding: space.md, gap: space.md }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
               <Txt variant="label" muted style={{ flex: 1 }}>
-                {b.kind === 'biserie' ? 'Biserie' : `Ejercicio ${starts[bi] + 1}`}
+                {b.kind === 'biserie' ? k.biserie : k.exercise(starts[bi] + 1)}
               </Txt>
               <IconButton
                 icon="chevron-up"
-                label="Subir"
+                label={k.up}
                 disabled={bi === 0}
-                onPress={() => change(moveBlock(items, list, starts[bi], -1), 'Orden cambiado hoy.', { kind: 'order' })}
+                onPress={() => change(moveBlock(items, list, starts[bi], -1), k.reordered, { kind: 'order' })}
               />
               <IconButton
                 icon="chevron-down"
-                label="Bajar"
+                label={k.down}
                 disabled={bi === blocks.length - 1}
-                onPress={() => change(moveBlock(items, list, starts[bi], 1), 'Orden cambiado hoy.', { kind: 'order' })}
+                onPress={() => change(moveBlock(items, list, starts[bi], 1), k.reordered, { kind: 'order' })}
               />
             </View>
             {b.items.map((ex, k) => (
@@ -119,18 +120,13 @@ export default function EditTodayScreen() {
             ))}
           </Card>
         ))}
-        <Button title="Agregar ejercicio" kind="secondary" onPress={() => setPicker({ mode: 'add' })} />
+        <Button title={k.add} kind="secondary" onPress={() => setPicker({ mode: 'add' })} />
         {differsFromRoutine(items, dayIds) && !isSavedDay(day.id) ? (
           <Card style={{ padding: space.md, gap: space.sm }}>
             <Txt variant="small" muted>
-              Hoy es distinto de tu rutina. Puedes dejar tu rutina igual a hoy (sin contar los ejercicios sumados de
-              otros días).
+              {k.differs}
             </Txt>
-            <Button
-              title="Guardar los cambios en mi rutina"
-              kind="secondary"
-              onPress={() => toRoutine({ kind: 'all' })}
-            />
+            <Button title={k.saveToRoutine} kind="secondary" onPress={() => toRoutine({ kind: 'all' })} />
           </Card>
         ) : null}
       </ScrollView>

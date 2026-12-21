@@ -1,12 +1,26 @@
 // Textos en español. Es el idioma de referencia: los demás deben tener las mismas claves (tipo Dict).
-const days = (n: number) => (n === 1 ? '1 día' : `${n} días`);
+import { catalog } from './es/catalog';
+import { common, errors, labels, names } from './es/common';
+import { progress } from './es/progress';
+import { routines } from './es/routines';
+import { session } from './es/session';
+import { today } from './es/today';
+import { week } from './es/week';
 
 export const es = {
-  common: {
-    cancel: 'Cancelar',
-    /** "hoy", "ayer", "hace 5 días". */
-    ago: (n: number) => (n <= 0 ? 'hoy' : n === 1 ? 'ayer' : `hace ${days(n)}`),
-    couldNot: (reason: string) => `No se pudo: ${reason}`,
+  common,
+  labels,
+  errors,
+  names,
+  today,
+  session,
+  week,
+  routines,
+  progress,
+  catalog,
+  dayEdit: {
+    swapNoWeekday: (name: string) => `${name} queda sin día de la semana.`,
+    swapTo: (name: string, to: string) => `${name} pasa ${to}.`,
   },
   tabs: { today: 'Hoy', week: 'Semana', progress: 'Progreso', exercises: 'Ejercicios' },
   titles: {
@@ -125,6 +139,14 @@ export const es = {
     reminderNone: 'Todavía no tienes ninguna copia de tus series.',
     reminderWhy: 'Si pierdes el celular o se borra la app, la copia te las devuelve.',
     reminderDo: 'Hacer copia',
+    reminderDone: (file: string) => `Copia lista: ${file}. Guárdala fuera del celular (Drive, tu correo).`,
+    folders: { Download: 'Descargas', Documents: 'Documentos' } as Record<string, string>,
+    chosenFolder: 'la carpeta elegida',
+    noShare: 'Este celular no permite compartir archivos.',
+    shareTitle: 'Guardar la copia',
+    cantRead: 'no se pudo leer el archivo. Guárdalo primero en el celular (Descargas) y elígelo desde ahí.',
+    noCamera: 'la app no tiene permiso para usar la cámara. Dáselo en los ajustes del celular.',
+    photoFailed: 'no se pudo preparar la foto.',
     notNow: 'Ahora no',
   },
 };

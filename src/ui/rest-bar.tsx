@@ -4,6 +4,7 @@ import { useSegments } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useT } from '@/i18n';
 import { REST_STEP_SEC, WARN_BEFORE_SEC, formatClock } from '@/domain/rest';
 import { contentWidth, radius, space, touch, useTheme } from '@/theme';
 import { Txt } from '@/ui/primitives';
@@ -17,6 +18,7 @@ export const REST_BAR_SPACE = 120;
 
 export function RestBar() {
   const c = useTheme();
+  const r = useT().session.rest;
   const insets = useSafeAreaInsets();
   const segments = useSegments();
   const { timer, remaining, adjust, stop } = useRestTimer();
@@ -53,14 +55,14 @@ export function RestBar() {
         <View style={styles.row}>
           <View style={{ flex: 1, minWidth: 0 }}>
             <Txt variant="label" style={{ color: fgMuted }}>
-              {done ? 'Descanso terminado' : 'Descanso'}
+              {done ? r.done : r.title}
             </Txt>
             <Txt variant="small" numberOfLines={1} style={{ color: fgMuted, opacity: alert ? 0.85 : 1 }}>
-              {done ? `Siguiente serie: ${timer.exerciseName}` : timer.exerciseName}
+              {done ? r.next(timer.exerciseName) : timer.exerciseName}
             </Txt>
           </View>
           <Txt
-            accessibilityLabel={done ? 'Descanso terminado' : `Faltan ${formatClock(remaining)}`}
+            accessibilityLabel={done ? r.done : r.left(formatClock(remaining))}
             style={{
               fontSize: 30,
               lineHeight: 36,
@@ -74,13 +76,13 @@ export function RestBar() {
             <>
               <Step
                 label={`−${REST_STEP_SEC}`}
-                a11y="Restar 30 segundos"
+                a11y={r.minus30}
                 onAccent={alert}
                 onPress={() => adjust(-REST_STEP_SEC)}
               />
               <Step
                 label={`+${REST_STEP_SEC}`}
-                a11y="Sumar 30 segundos"
+                a11y={r.plus30}
                 onAccent={alert}
                 onPress={() => adjust(REST_STEP_SEC)}
               />
@@ -88,7 +90,7 @@ export function RestBar() {
           )}
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={done ? 'Cerrar' : 'Saltar el descanso'}
+            accessibilityLabel={done ? r.close : r.skip}
             onPress={stop}
             style={({ pressed }) => [styles.close, { opacity: pressed ? 0.6 : 1 }]}>
             <Ionicons name="close" size={22} color={fgMuted} />

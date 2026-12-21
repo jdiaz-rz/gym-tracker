@@ -103,7 +103,7 @@ export function BackupSection() {
       setPending(null);
       const text = await pickBackupText(db);
       if (text === null) return;
-      const parsed = parseBackup(text, await schemaVersion(db));
+      const parsed = parseBackup(text, await schemaVersion(db), t);
       if (!parsed.ok) return setMessage({ text: parsed.error, warn: true });
       setMessage(null);
       setPending(parsed.backup);
@@ -152,7 +152,7 @@ export function BackupSection() {
           }}>
           <Txt style={{ fontWeight: '700' }}>{b.where}</Txt>
           <Button
-            title={folder ? b.onDeviceIn(folderLabel(folder)) : b.onDevice}
+            title={folder ? b.onDeviceIn(folderLabel(folder, t)) : b.onDevice}
             disabled={busy}
             onPress={() => onExport('device')}
           />
@@ -170,10 +170,10 @@ export function BackupSection() {
 
       {summary && pending ? (
         <View style={{ borderTopWidth: 1, borderTopColor: c.border, paddingTop: space.md, gap: space.sm }}>
-          <Txt style={{ fontWeight: '700' }}>{b.copyOf(shortDate(localDate(new Date(pending.exportedAt))))}</Txt>
+          <Txt style={{ fontWeight: '700' }}>{b.copyOf(shortDate(localDate(new Date(pending.exportedAt)), t))}</Txt>
           <Txt variant="small" muted>
             {b.summary(summary.sets, summary.sessions)}
-            {summary.lastSession ? b.lastSession(shortDate(summary.lastSession)) : ''}
+            {summary.lastSession ? b.lastSession(shortDate(summary.lastSession, t)) : ''}
             {summary.goals ? b.goals(summary.goals) : ''}
             {summary.photos ? b.photos(summary.photos) : ''}.
           </Txt>
@@ -195,7 +195,7 @@ export function BackupSection() {
         <Button
           kind="secondary"
           disabled={busy}
-          title={confirmUndo ? b.undoAgain : b.undo(shortDate(localDate(new Date(snapshot))))}
+          title={confirmUndo ? b.undoAgain : b.undo(shortDate(localDate(new Date(snapshot)), t))}
           onPress={onUndo}
         />
       ) : null}

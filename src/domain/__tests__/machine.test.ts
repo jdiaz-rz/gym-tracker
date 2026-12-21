@@ -1,4 +1,5 @@
 import { newSettingName, parseSettings, serializeSettings, settingsSummary, stepLevel } from '../machine';
+import { es } from '@/i18n/es';
 
 describe('ajustes de la máquina', () => {
   it('muestra siempre los de fábrica y después los propios', () => {
@@ -15,7 +16,7 @@ describe('ajustes de la máquina', () => {
       ['Altura de polea o soporte', null, false],
       ['Agarre', null, true],
     ]);
-    expect(settingsSummary(list)).toBe('Asiento 4');
+    expect(settingsSummary(list, es)).toBe('Asiento 4');
   });
 
   it('guarda solo lo necesario y vuelve a leerlo igual', () => {

@@ -3,12 +3,12 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 
+import { useT } from '@/i18n';
 import { getRoutine } from '@/db/routine';
 import { type From, addDay, needsFrom, removeDay, renameRoutine } from '@/db/routines';
 import { listSavedDays, saveAsDay } from '@/db/saved-days';
-import { WEEKDAYS, WEEKDAY_LABEL, type Routine, type RoutineDay, type Weekday } from '@/domain/routine';
+import { WEEKDAYS, type Routine, type RoutineDay, type Weekday } from '@/domain/routine';
 import { contentWidth, space, touch, useTheme } from '@/theme';
-import { SHORT_WEEKDAY } from '@/ui/day-editor';
 import { daySummary } from '@/ui/day-plan';
 import { Button, Card, Chip, Field, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
@@ -26,6 +26,8 @@ type Action =
 // Cada día se edita en su propia pantalla.
 export default function EditRoutineScreen() {
   const c = useTheme();
+  const t = useT();
+  const k = t.routines.edit;
   const db = useSQLiteContext();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { state } = useWeek();
@@ -58,7 +60,7 @@ export default function EditRoutineScreen() {
   if (!routine) {
     return (
       <View style={{ flex: 1, backgroundColor: c.background, padding: space.lg }}>
-        <Txt muted>{routine === null ? 'Esta rutina no existe.' : 'Cargando…'}</Txt>
+        <Txt muted>{routine === null ? k.missing : t.today.screen.loading}</Txt>
       </View>
     );
   }
@@ -89,20 +91,20 @@ export default function EditRoutineScreen() {
       return (
         <View style={{ gap: space.sm, paddingBottom: space.md }}>
           <Txt variant="small" muted>
-            ¿Cómo empieza el {WEEKDAY_LABEL[w].toLowerCase()}?
+            {k.startsHow(t.common.weekdays[w])}
           </Txt>
-          <Button title="Vacío" kind="secondary" disabled={busy} onPress={() => askOrAdd(w, null)} />
+          <Button title={k.empty} kind="secondary" disabled={busy} onPress={() => askOrAdd(w, null)} />
           {saved.map((d) => (
             <Button
               key={d.id}
-              title={`Copia de ${d.name} (día guardado)`}
+              title={k.copySaved(d.name)}
               kind="secondary"
               disabled={busy}
               onPress={() => askOrAdd(w, d.id)}
             />
           ))}
           <View style={{ flexDirection: 'row' }}>
-            <SmallButton title="Cancelar" onPress={() => setAction(null)} />
+            <SmallButton title={t.common.cancel} onPress={() => setAction(null)} />
           </View>
         </View>
       );
@@ -111,15 +113,15 @@ export default function EditRoutineScreen() {
       return (
         <View style={{ gap: space.sm, paddingBottom: space.md }}>
           <Txt variant="small" muted>
-            {free.length ? `¿A qué día copias ${action.day.name}?` : 'No quedan días libres en la semana.'}
+            {free.length ? k.copyTo(action.day.name) : k.noFreeDays}
           </Txt>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
             {free.map((f) => (
-              <Chip key={f} label={SHORT_WEEKDAY[f]} onPress={() => askOrAdd(f, action.day.id)} />
+              <Chip key={f} label={t.common.weekdaysShort[f]} onPress={() => askOrAdd(f, action.day.id)} />
             ))}
           </View>
           <View style={{ flexDirection: 'row' }}>
-            <SmallButton title="Cancelar" onPress={() => setAction(null)} />
+            <SmallButton title={t.common.cancel} onPress={() => setAction(null)} />
           </View>
         </View>
       );
@@ -127,12 +129,10 @@ export default function EditRoutineScreen() {
     if (action.kind === 'quitar' && action.weekday === w) {
       return (
         <View style={{ gap: space.sm, paddingBottom: space.md }}>
-          <Txt variant="small">
-            ¿Quitar {action.day.name} de la rutina? Se quita desde ya; tu historial se conserva.
-          </Txt>
+          <Txt variant="small">{k.confirmRemove(action.day.name)}</Txt>
           <View style={{ flexDirection: 'row', gap: space.sm }}>
             <SmallButton
-              title="Sí, quitar"
+              title={k.yesRemove}
               accent
               disabled={busy}
               onPress={async () => {
@@ -141,7 +141,7 @@ export default function EditRoutineScreen() {
                 setVersion((v) => v + 1);
               }}
             />
-            <SmallButton title="Cancelar" onPress={() => setAction(null)} />
+            <SmallButton title={t.common.cancel} onPress={() => setAction(null)} />
           </View>
         </View>
       );
@@ -150,21 +150,21 @@ export default function EditRoutineScreen() {
       return (
         <View style={{ gap: space.sm, paddingBottom: space.md }}>
           <Txt variant="small" style={{ fontWeight: '700' }}>
-            ¿Desde cuándo va el {WEEKDAY_LABEL[w].toLowerCase()}?
+            {k.whenGoes(t.common.weekdays[w])}
           </Txt>
           <Button
-            title="Desde el próximo lunes"
+            title={t.routines.list.nextMonday}
             disabled={busy}
             onPress={() => add(w, action.copyOf, 'proximo_lunes')}
           />
           <Button
-            title="Desde esta semana"
+            title={t.week.editDay.thisWeek}
             kind="secondary"
             disabled={busy}
             onPress={() => add(w, action.copyOf, 'esta_semana')}
           />
           <View style={{ flexDirection: 'row' }}>
-            <SmallButton title="Cancelar" onPress={() => setAction(null)} />
+            <SmallButton title={t.common.cancel} onPress={() => setAction(null)} />
           </View>
         </View>
       );
@@ -182,7 +182,7 @@ export default function EditRoutineScreen() {
       keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title: routine.name }} />
       <Field
-        label="Nombre de la rutina"
+        label={k.name}
         value={name}
         onChangeText={setName}
         onBlur={async () => {
@@ -193,9 +193,7 @@ export default function EditRoutineScreen() {
         }}
       />
       <Txt variant="small" muted>
-        {active
-          ? 'Es tu rutina activa: los cambios se ven en Semana y en Hoy.'
-          : 'Toca un día para editar sus ejercicios. Los días sin nada son de descanso.'}
+        {active ? k.activeNote : k.tapNote}
       </Txt>
       {notice ? (
         <Txt variant="small" style={{ color: c.textFaint }}>
@@ -212,7 +210,7 @@ export default function EditRoutineScreen() {
               style={{ borderTopWidth: i === 0 ? 0 : 1, borderTopColor: c.border, paddingHorizontal: space.lg }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: touch + 12, gap: space.md }}>
                 <Txt variant="small" style={{ width: 72, fontWeight: '700', color: c.textMuted }}>
-                  {WEEKDAY_LABEL[w]}
+                  {t.common.weekdays[w]}
                 </Txt>
                 {day ? (
                   <Pressable
@@ -221,15 +219,15 @@ export default function EditRoutineScreen() {
                     style={({ pressed }) => ({ flex: 1, paddingVertical: space.md, opacity: pressed ? 0.6 : 1 })}>
                     <Txt style={{ fontWeight: '700' }}>{day.name}</Txt>
                     <Txt variant="small" style={{ color: day.exercises.length ? c.textMuted : c.warning }}>
-                      {day.exercises.length ? daySummary(day) : 'Vacío: toca para agregar ejercicios'}
+                      {day.exercises.length ? daySummary(day, t) : k.emptyDay}
                     </Txt>
                   </Pressable>
                 ) : (
-                  <Txt style={{ flex: 1, fontWeight: '700', color: c.textFaint }}>Descanso</Txt>
+                  <Txt style={{ flex: 1, fontWeight: '700', color: c.textFaint }}>{t.week.screen.rest}</Txt>
                 )}
                 {day ? null : (
                   <SmallButton
-                    title="+ Agregar día"
+                    title={k.addDay}
                     disabled={busy}
                     onPress={() => (saved.length ? setAction({ kind: 'agregar', weekday: w }) : askOrAdd(w, null))}
                   />
@@ -238,13 +236,13 @@ export default function EditRoutineScreen() {
               {day ? (
                 <View
                   style={{ flexDirection: 'row', gap: space.sm, paddingBottom: space.md, marginLeft: 72 + space.md }}>
-                  <SmallButton title="Duplicar" onPress={() => setAction({ kind: 'duplicar', weekday: w, day })} />
-                  <SmallButton title="Quitar" onPress={() => setAction({ kind: 'quitar', weekday: w, day })} />
+                  <SmallButton title={k.duplicate} onPress={() => setAction({ kind: 'duplicar', weekday: w, day })} />
+                  <SmallButton title={k.remove} onPress={() => setAction({ kind: 'quitar', weekday: w, day })} />
                   <SmallButton
-                    title="Guardar como día"
+                    title={k.saveAsDay}
                     onPress={async () => {
                       await saveAsDay(db, day.id);
-                      setNotice(`Guardaste «${day.name}» en tus días guardados.`);
+                      setNotice(k.savedAsDay(day.name));
                       setVersion((v) => v + 1);
                     }}
                   />

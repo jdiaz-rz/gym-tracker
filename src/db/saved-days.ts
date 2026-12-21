@@ -3,6 +3,7 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { type RoutineDay, SAVED_ROUTINE_ID } from '@/domain/routine';
+import { texts } from '@/i18n';
 import { type PlannedDay, placeDay, unplaceDay } from '@/domain/week';
 
 import { getRoutine } from './routine';
@@ -37,13 +38,13 @@ async function insertSaved(db: SQLiteDatabase, day: Pick<RoutineDay, 'name' | 'e
 
 /** Crea un día guardado vacío (para llenarlo en Editar día). */
 export function newSavedDay(db: SQLiteDatabase): Promise<string> {
-  return insertSaved(db, { name: 'Día guardado', exercises: [] });
+  return insertSaved(db, { name: texts().names.savedDay, exercises: [] });
 }
 
 /** "Guardar como día": copia un día de cualquier rutina a los días guardados. */
 export async function saveAsDay(db: SQLiteDatabase, dayId: string): Promise<string> {
   const day = await dayById(db, dayId);
-  if (!day) throw new Error('El día no existe.');
+  if (!day) throw new Error(texts().errors.dayMissing);
   return insertSaved(db, day);
 }
 

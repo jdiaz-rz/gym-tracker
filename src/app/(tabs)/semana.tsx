@@ -3,9 +3,10 @@ import { router } from 'expo-router';
 import { Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useT } from '@/i18n';
 import { type Week, todayChanged } from '@/db/week';
-import { WEEKDAY_LABEL, type Routine, isSavedDay } from '@/domain/routine';
-import { type DayStatus, type PlannedDay, STATUS_LABEL, statusOf, weekDates, weekdayOfDate } from '@/domain/week';
+import { type Routine, isSavedDay } from '@/domain/routine';
+import { type DayStatus, type PlannedDay, statusOf, weekDates, weekdayOfDate } from '@/domain/week';
 import { contentWidth, space, touch, useTheme } from '@/theme';
 import { daySummary } from '@/ui/day-plan';
 import { AccentBar, Card, Txt } from '@/ui/primitives';
@@ -18,6 +19,7 @@ export default function WeekScreen() {
   const c = useTheme();
   const insets = useSafeAreaInsets();
   const { state } = useWeek();
+  const t = useT();
 
   return (
     <ScrollView
@@ -32,18 +34,18 @@ export default function WeekScreen() {
       ]}>
       <TopBar />
       <Txt variant="title" style={{ marginTop: space.xs }}>
-        Semana
+        {t.week.screen.title}
       </Txt>
       <View style={{ marginTop: space.sm }}>
         <AccentBar />
       </View>
       {state === undefined ? (
         <Txt muted style={{ marginTop: space.xl }}>
-          Cargando…
+          {t.today.screen.loading}
         </Txt>
       ) : state === null ? (
         <Txt muted style={{ marginTop: space.xl }}>
-          No hay una rutina activa.
+          {t.today.screen.noRoutine}
         </Txt>
       ) : (
         <WeekList routine={state.routine} week={state.week} />
@@ -54,12 +56,14 @@ export default function WeekScreen() {
 
 function WeekList({ routine, week }: { routine: Routine; week: Week }) {
   const c = useTheme();
+  const t = useT();
+  const s = t.week.screen;
   const undated = week.plan.filter((p) => p.date === null);
   return (
     <>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${routine.name}. Mis rutinas`}
+        accessibilityLabel={s.openRoutines(routine.name)}
         onPress={() => router.push('/mis-rutinas')}
         style={({ pressed }) => ({
           marginTop: space.md,
@@ -73,7 +77,7 @@ function WeekList({ routine, week }: { routine: Routine; week: Week }) {
           {routine.name}
         </Txt>
         <Txt variant="small" style={{ fontWeight: '700' }}>
-          Mis rutinas
+          {s.myRoutines}
         </Txt>
         <Ionicons name="chevron-forward" size={16} color={c.textMuted} />
       </Pressable>
@@ -93,11 +97,11 @@ function WeekList({ routine, week }: { routine: Routine; week: Week }) {
               }}>
               <View style={{ width: 92, paddingLeft: space.lg, paddingVertical: space.md }}>
                 <Txt variant="small" style={{ fontWeight: '700', color: isToday ? c.text : c.textMuted }}>
-                  {WEEKDAY_LABEL[weekdayOfDate(date)]}
+                  {t.common.weekdays[weekdayOfDate(date)]}
                 </Txt>
                 {isToday ? (
                   <Txt variant="small" style={{ color: c.textFaint }}>
-                    Hoy
+                    {s.today}
                   </Txt>
                 ) : null}
               </View>
@@ -113,10 +117,10 @@ function WeekList({ routine, week }: { routine: Routine; week: Week }) {
                       paddingRight: space.lg,
                       opacity: pressed ? 0.6 : 1,
                     })}>
-                    <Txt style={{ fontWeight: '700', color: c.textFaint }}>Descanso</Txt>
+                    <Txt style={{ fontWeight: '700', color: c.textFaint }}>{s.rest}</Txt>
                     {date >= week.today ? (
                       <Txt variant="small" style={{ color: c.textFaint }}>
-                        Toca para hacer un día guardado
+                        {s.tapForSaved}
                       </Txt>
                     ) : null}
                   </Pressable>
@@ -134,7 +138,7 @@ function WeekList({ routine, week }: { routine: Routine; week: Week }) {
             <View key={p.dayId} style={{ flexDirection: 'row' }}>
               <View style={{ width: 92, paddingLeft: space.lg, paddingVertical: space.md }}>
                 <Txt variant="small" style={{ fontWeight: '700', color: c.textMuted }}>
-                  No cupo
+                  {s.didNotFit}
                 </Txt>
               </View>
               <View style={{ flex: 1 }}>
@@ -150,6 +154,8 @@ function WeekList({ routine, week }: { routine: Routine; week: Week }) {
 
 function DayRow({ p, routine, week }: { p: PlannedDay; routine: Routine; week: Week }) {
   const c = useTheme();
+  const t = useT();
+  const s = t.week.screen;
   const day = routine.days.find((d) => d.id === p.dayId);
   if (!day) return null;
   // El día de hoy se muestra con los cambios de hoy (series, repeticiones, ejercicios), no como la rutina.
@@ -183,10 +189,10 @@ function DayRow({ p, routine, week }: { p: PlannedDay; routine: Routine; week: W
           {day.name}
         </Txt>
         <Txt variant="small" muted>
-          {daySummary(shown)}
-          {changedToday ? ' · con cambios de hoy' : ''}
-          {moved && day.weekday ? ` · movido desde el ${WEEKDAY_LABEL[day.weekday].toLowerCase()}` : ''}
-          {isSavedDay(day.id) ? ' · día guardado, solo esta semana' : ''}
+          {daySummary(shown, t)}
+          {changedToday ? s.changedToday : ''}
+          {moved && day.weekday ? s.movedFrom(t.common.weekdays[day.weekday]) : ''}
+          {isSavedDay(day.id) ? s.savedOnly : ''}
         </Txt>
         {status === 'pendiente' ? null : <StatusTag status={status} />}
       </View>
@@ -197,12 +203,13 @@ function DayRow({ p, routine, week }: { p: PlannedDay; routine: Routine; week: W
 
 function StatusTag({ status }: { status: DayStatus }) {
   const c = useTheme();
+  const t = useT();
   const color = status === 'hecho' ? c.text : status === 'sin_hacer' ? c.warning : c.textFaint;
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
       {status === 'hecho' ? <Ionicons name="checkmark-circle" size={14} color={c.text} /> : null}
       <Txt variant="small" style={{ color, fontWeight: '700' }}>
-        {STATUS_LABEL[status]}
+        {t.labels.dayStatus[status]}
       </Txt>
     </View>
   );

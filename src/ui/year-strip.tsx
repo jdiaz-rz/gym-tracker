@@ -1,12 +1,11 @@
 // Vista "Años": cada año en una tira de cuadritos (columnas de semanas, lunes arriba), del más nuevo al más viejo.
 import { Pressable, View } from 'react-native';
 
+import { useT } from '@/i18n';
 import { type CalendarMark, yearWeeks } from '@/domain/calendar';
 import { space, useTheme } from '@/theme';
 import { useDotColors } from '@/ui/calendar';
 import { Txt } from '@/ui/primitives';
-
-const SHORT_MONTH = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
 
 export function YearStrip({
   year,
@@ -20,12 +19,13 @@ export function YearStrip({
   onPress: () => void;
 }) {
   const c = useTheme();
+  const t = useT();
   const colors = useDotColors();
   const { weeks, monthStarts } = yearWeeks(year);
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`Ver ${year} por meses`}
+      accessibilityLabel={t.progress.calendar.seeYearMonths(year)}
       onPress={onPress}
       style={({ pressed }) => ({ gap: space.xs, opacity: pressed ? 0.7 : 1 })}>
       <Txt variant="heading">{year}</Txt>
@@ -35,7 +35,7 @@ export function YearStrip({
             key={i}
             variant="small"
             style={{ position: 'absolute', left: `${(col / weeks.length) * 100}%`, fontSize: 10, color: c.textMuted }}>
-            {SHORT_MONTH[i]}
+            {t.common.monthsShort[i]}
           </Txt>
         ))}
       </View>

@@ -16,6 +16,7 @@ import {
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useT } from '@/i18n';
 import { getExercise, getVariant } from '@/db/catalog';
 import { getMachineInfo } from '@/db/machine';
 import { settingsSummary } from '@/domain/machine';
@@ -29,6 +30,7 @@ export default function PhotoScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const db = useSQLiteContext();
   const c = useTheme();
+  const t = useT();
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const [photo, setPhoto] = useState<string | null>(null);
@@ -42,13 +44,13 @@ export default function PhotoScreen() {
       const found = v ? await getExercise(db, v.exerciseId) : null;
       if (!alive) return;
       setPhoto(info.photo);
-      setNote([settingsSummary(info.settings), info.note].filter(Boolean).join('\n'));
+      setNote([settingsSummary(info.settings, t), info.note].filter(Boolean).join('\n'));
       setTitle([found?.exercise.name, v?.name].filter(Boolean).join(' · '));
     })();
     return () => {
       alive = false;
     };
-  }, [db, id]);
+  }, [db, id, t]);
 
   // Zoom y desplazamiento actuales, y los que había al empezar cada gesto.
   const scale = useSharedValue(1);
@@ -114,7 +116,7 @@ export default function PhotoScreen() {
               source={{ uri: photo }}
               style={{ flex: 1 }}
               contentFit="contain"
-              accessibilityLabel={`Foto de la máquina: ${title}`}
+              accessibilityLabel={t.session.machine.photoOf(title)}
             />
           ) : null}
         </Animated.View>
@@ -133,7 +135,7 @@ export default function PhotoScreen() {
         }}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Cerrar la foto"
+          accessibilityLabel={t.session.machine.closePhoto}
           onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
           style={{
             width: touch,

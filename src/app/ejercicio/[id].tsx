@@ -4,6 +4,7 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 
+import { useT } from '@/i18n';
 import {
   addVariant,
   getExercise,
@@ -13,7 +14,7 @@ import {
   setVariantUnit,
 } from '@/db/catalog';
 import { type VariantHistory, getVariantHistory } from '@/db/session';
-import { ZONE_LABEL, muscleLabel, zoneOf } from '@/domain/anatomy';
+import { zoneOf } from '@/domain/anatomy';
 import { EQUIPMENT, type Equipment, type Exercise, type Variant } from '@/domain/catalog';
 import { shortDate, summarizeSets } from '@/domain/logging';
 import { type WeightUnit, otherUnit } from '@/domain/units';
@@ -26,6 +27,8 @@ export default function ExerciseScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const db = useSQLiteContext();
   const c = useTheme();
+  const t = useT();
+  const k = t.catalog.sheet;
   const [data, setData] = useState<{
     exercise: Exercise;
     variants: Variant[];
@@ -52,7 +55,7 @@ export default function ExerciseScreen() {
   if (!data) {
     return (
       <View style={{ flex: 1, backgroundColor: c.background, padding: space.lg }}>
-        <Txt muted>Cargando…</Txt>
+        <Txt muted>{t.today.screen.loading}</Txt>
       </View>
     );
   }
@@ -68,19 +71,19 @@ export default function ExerciseScreen() {
       <Stack.Screen options={{ title: exercise.name }} />
 
       <Txt variant="label" muted>
-        {ZONE_LABEL[zoneOf(exercise.primaryMuscle)]} · {exercise.kind}
+        {t.labels.zones[zoneOf(exercise.primaryMuscle)]} · {t.labels.kind[exercise.kind]}
       </Txt>
       <Txt variant="title" style={{ marginTop: space.xs }}>
         {exercise.name}
       </Txt>
       <Txt muted style={{ marginTop: space.sm }}>
-        Principal: {muscleLabel(exercise.primaryMuscle)}
+        {k.main(t.labels.muscles[exercise.primaryMuscle])}
         {exercise.secondaryMuscles.length > 0
-          ? ` · También: ${exercise.secondaryMuscles.map(muscleLabel).join(', ')}`
+          ? k.also(exercise.secondaryMuscles.map((m) => t.labels.muscles[m]).join(', '))
           : ''}
       </Txt>
 
-      <SectionLabel>Variante</SectionLabel>
+      <SectionLabel>{k.variant}</SectionLabel>
       {variants.length > 1 ? (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, marginBottom: space.md }}>
           {variants.map((v) => (
@@ -125,7 +128,7 @@ export default function ExerciseScreen() {
             }}
           />
         ) : (
-          <Button kind="secondary" title="+ Agregar variante (otra máquina, polea…)" onPress={() => setAdding(true)} />
+          <Button kind="secondary" title={k.addVariant} onPress={() => setAdding(true)} />
         )}
       </View>
     </ScrollView>
@@ -148,6 +151,8 @@ function VariantCard({
   onPair: (pair: boolean) => void;
 }) {
   const c = useTheme();
+  const t = useT();
+  const k = t.catalog.sheet;
   const [inc, setInc] = useState(String(v.increment));
 
   const commitIncrement = () => {
@@ -162,14 +167,19 @@ function VariantCard({
         <View style={{ flex: 1 }}>
           <Txt style={{ fontWeight: '700' }}>{v.name}</Txt>
           <Txt variant="small" muted>
-            {[v.name !== EQUIPMENT[v.equipment] ? EQUIPMENT[v.equipment] : null, v.isDefault ? 'por defecto' : null]
+            {[
+              v.name !== EQUIPMENT[v.equipment] && v.name !== t.labels.equipment[v.equipment]
+                ? t.labels.equipment[v.equipment]
+                : null,
+              v.isDefault ? k.isDefault : null,
+            ]
               .filter(Boolean)
               .join(' · ') || ' '}
           </Txt>
         </View>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={v.isDefault ? 'Variante por defecto' : 'Usar como variante por defecto'}
+          accessibilityLabel={v.isDefault ? k.defaultVariant : k.makeDefault}
           onPress={onMakeDefault}
           disabled={v.isDefault}
           style={{ width: touch, height: touch, alignItems: 'center', justifyContent: 'center' }}>
@@ -185,7 +195,7 @@ function VariantCard({
 
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
         <Txt variant="small" muted style={{ width: 92 }}>
-          La máquina usa
+          {k.machineUses}
         </Txt>
         <Chip label="kg" selected={v.unit === 'kg'} onPress={() => onUnit('kg')} />
         <Chip label="lb" selected={v.unit === 'lb'} onPress={() => onUnit('lb')} />
@@ -193,7 +203,7 @@ function VariantCard({
 
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
         <Txt variant="small" muted style={{ width: 92 }}>
-          Aumento mínimo
+          {k.minStep}
         </Txt>
         <View style={{ width: 90 }}>
           <Field
@@ -202,7 +212,7 @@ function VariantCard({
             onEndEditing={commitIncrement}
             onBlur={commitIncrement}
             keyboardType="decimal-pad"
-            accessibilityLabel="Aumento mínimo de peso"
+            accessibilityLabel={k.minStepA11y}
           />
         </View>
         <Txt muted>{v.unit}</Txt>
@@ -211,10 +221,10 @@ function VariantCard({
       {v.equipment === 'mancuernas' ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
           <Txt variant="small" muted style={{ width: 92 }}>
-            Se usan
+            {k.uses}
           </Txt>
-          <Chip label="2 mancuernas" selected={v.dumbbellPair} onPress={() => onPair(true)} />
-          <Chip label="1 mancuerna" selected={!v.dumbbellPair} onPress={() => onPair(false)} />
+          <Chip label={k.twoDumbbells} selected={v.dumbbellPair} onPress={() => onPair(true)} />
+          <Chip label={k.oneDumbbell} selected={!v.dumbbellPair} onPress={() => onPair(false)} />
         </View>
       ) : null}
 
@@ -230,23 +240,25 @@ function NewVariantForm({
   onSave: (v: { name: string; equipment: Equipment; unit: WeightUnit }) => void;
   onCancel: () => void;
 }) {
+  const t = useT();
+  const k = t.catalog.sheet;
   const [name, setName] = useState('');
   const [equipment, setEquipment] = useState<Equipment>('maquina');
   const [unit, setUnit] = useState<WeightUnit>('kg');
 
   return (
     <Card style={{ padding: space.lg, gap: space.md }}>
-      <Field label="Nombre" placeholder="Ej. Máquina inclinada 2" value={name} onChangeText={setName} autoFocus />
+      <Field label={k.name} placeholder={k.variantExample} value={name} onChangeText={setName} autoFocus />
       <Txt variant="label" muted>
-        Equipo
+        {k.equipment}
       </Txt>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
         {(Object.keys(EQUIPMENT) as Equipment[]).map((e) => (
-          <Chip key={e} label={EQUIPMENT[e]} selected={equipment === e} onPress={() => setEquipment(e)} />
+          <Chip key={e} label={t.labels.equipment[e]} selected={equipment === e} onPress={() => setEquipment(e)} />
         ))}
       </View>
       <Txt variant="label" muted>
-        Unidad de la máquina
+        {k.unit}
       </Txt>
       <View style={{ flexDirection: 'row', gap: space.sm }}>
         <Chip label="kg" selected={unit === 'kg'} onPress={() => setUnit('kg')} />
@@ -254,11 +266,11 @@ function NewVariantForm({
       </View>
       <View style={{ flexDirection: 'row', gap: space.sm }}>
         <View style={{ flex: 1 }}>
-          <Button kind="secondary" title="Cancelar" onPress={onCancel} />
+          <Button kind="secondary" title={t.common.cancel} onPress={onCancel} />
         </View>
         <View style={{ flex: 1 }}>
           <Button
-            title="Guardar"
+            title={t.common.save}
             disabled={name.trim().length === 0}
             onPress={() => onSave({ name, equipment, unit })}
           />
@@ -271,19 +283,20 @@ function NewVariantForm({
 /** Máximo y última vez de una variante, en su unidad y convertidos a la otra. */
 function HistoryLines({ history, unit }: { history?: VariantHistory; unit: WeightUnit }) {
   const c = useTheme();
+  const t = useT();
   if (!history) return null;
   const { heaviest, last } = history;
   if (!heaviest || last.length === 0) {
     return (
       <Txt variant="small" style={{ color: c.textFaint }}>
-        Aún no hay series con esta variante.
+        {t.catalog.sheet.noSets}
       </Txt>
     );
   }
   const other = otherUnit(unit);
   const rows = [
-    { label: 'Máximo', sets: [heaviest], date: heaviest.date },
-    { label: 'Última vez', sets: last, date: last[0].date },
+    { label: t.catalog.sheet.max, sets: [heaviest], date: heaviest.date },
+    { label: t.catalog.sheet.last, sets: last, date: last[0].date },
   ];
   return (
     <View style={{ gap: space.sm }}>
@@ -293,9 +306,9 @@ function HistoryLines({ history, unit }: { history?: VariantHistory; unit: Weigh
             {r.label}
           </Txt>
           <View style={{ flex: 1 }}>
-            <Txt style={{ fontWeight: '700' }}>{summarizeSets(r.sets, unit)}</Txt>
+            <Txt style={{ fontWeight: '700' }}>{summarizeSets(r.sets, unit, t)}</Txt>
             <Txt variant="small" muted>
-              {summarizeSets(r.sets, other)} · {shortDate(r.date)}
+              {summarizeSets(r.sets, other, t)} · {shortDate(r.date, t)}
             </Txt>
           </View>
         </View>

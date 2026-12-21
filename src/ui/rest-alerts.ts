@@ -5,6 +5,7 @@ import { AndroidImportance, AndroidNotificationVisibility } from 'expo-notificat
 import { Platform, Vibration } from 'react-native';
 
 import { type RestTimer, WARN_BEFORE_SEC } from '@/domain/rest';
+import { texts } from '@/i18n';
 
 const NATIVE = Platform.OS !== 'web';
 const CHANNEL_WARN = 'descanso-aviso';
@@ -39,12 +40,12 @@ export function prepareRestAlerts(): Promise<boolean> {
       };
       await Notifications.setNotificationChannelAsync(CHANNEL_WARN, {
         ...common,
-        name: 'Descanso: quedan 10 segundos',
+        name: texts().session.rest.channelWarn,
         vibrationPattern: WARN_PATTERN,
       });
       await Notifications.setNotificationChannelAsync(CHANNEL_END, {
         ...common,
-        name: 'Descanso terminado',
+        name: texts().session.rest.done,
         vibrationPattern: END_PATTERN,
       });
     }
@@ -72,10 +73,11 @@ export async function scheduleRestAlerts(timer: RestTimer, now: number): Promise
   const left = (timer.endsAt - now) / 1000;
   const ids: string[] = [];
   if (left > WARN_BEFORE_SEC + 1) {
-    ids.push(await schedule(CHANNEL_WARN, 'Quedan 10 s de descanso', timer.exerciseName, left - WARN_BEFORE_SEC));
+    ids.push(await schedule(CHANNEL_WARN, texts().session.rest.warn, timer.exerciseName, left - WARN_BEFORE_SEC));
   }
   if (left >= 1) {
-    ids.push(await schedule(CHANNEL_END, 'Descanso terminado', `Siguiente serie: ${timer.exerciseName}`, left));
+    const r = texts().session.rest;
+    ids.push(await schedule(CHANNEL_END, r.done, r.next(timer.exerciseName), left));
   }
   return ids;
 }
@@ -88,7 +90,7 @@ export async function cancelRestAlerts(ids: string[]): Promise<void> {
 /** Prueba desde Ajustes: un aviso de fin en 10 segundos, para bloquear el celular y comprobar que llega. */
 export async function testRestAlert(): Promise<boolean> {
   if (!(await prepareRestAlerts())) return false;
-  await schedule(CHANNEL_END, 'Prueba de aviso', 'Así te avisará el fin del descanso', 10);
+  await schedule(CHANNEL_END, texts().session.rest.testTitle, texts().session.rest.testBody, 10);
   return true;
 }
 

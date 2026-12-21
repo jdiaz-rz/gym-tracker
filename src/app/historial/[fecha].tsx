@@ -5,15 +5,16 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
+import { useT } from '@/i18n';
 import { type DayHistory, loadDayHistory } from '@/db/calendar';
 import { loadText } from '@/domain/logging';
 import { contentWidth, space, useTheme } from '@/theme';
 import { Card, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 
-function longDate(date: string): string {
+function longDate(date: string, locale: string): string {
   const [y, m, d] = date.split('-').map(Number);
-  const text = new Date(y, m - 1, d).toLocaleDateString('es-CO', {
+  const text = new Date(y, m - 1, d).toLocaleDateString(locale, {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
@@ -24,6 +25,8 @@ function longDate(date: string): string {
 
 export default function DayHistoryScreen() {
   const c = useTheme();
+  const t = useT();
+  const k = t.progress.day;
   const db = useSQLiteContext();
   const { fecha } = useLocalSearchParams<{ fecha: string }>();
   const [day, setDay] = useState<DayHistory | null>(null);
@@ -46,20 +49,14 @@ export default function DayHistoryScreen() {
         contentWidth,
         { padding: space.lg, gap: space.md, paddingBottom: space.xxl + REST_BAR_SPACE },
       ]}>
-      <Stack.Screen options={{ title: day?.dayName ?? 'Entrenamiento' }} />
-      <Txt variant="heading">{longDate(fecha)}</Txt>
+      <Stack.Screen options={{ title: day?.dayName ?? k.workout }} />
+      <Txt variant="heading">{longDate(fecha, t.common.locale)}</Txt>
       {day ? (
         <Txt muted>
-          {[
-            day.dayName,
-            `${n} ${n === 1 ? 'ejercicio' : 'ejercicios'}`,
-            `${day.totalSets} ${day.totalSets === 1 ? 'serie' : 'series'}`,
-          ]
-            .filter(Boolean)
-            .join(' · ')}
+          {[day.dayName, t.common.exercises(n), t.common.sets(day.totalSets)].filter(Boolean).join(' · ')}
         </Txt>
       ) : null}
-      {day && n === 0 ? <Txt muted>Ese día no tiene series anotadas.</Txt> : null}
+      {day && n === 0 ? <Txt muted>{k.noSets}</Txt> : null}
       {day?.exercises.map((e, i) => (
         <Card key={i} style={{ padding: space.md, gap: space.sm }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
@@ -69,16 +66,18 @@ export default function DayHistoryScreen() {
                 {e.variantName}
               </Txt>
             </View>
-            {e.record ? <Ionicons name="trophy" size={18} color={c.warning} accessibilityLabel="Récord" /> : null}
+            {e.record ? (
+              <Ionicons name="trophy" size={18} color={c.warning} accessibilityLabel={t.progress.exercise.record} />
+            ) : null}
           </View>
           {e.sets.map((s, si) => (
             <View key={s.id} style={{ flexDirection: 'row', gap: space.md }}>
               <Txt variant="small" style={{ width: 56, color: c.textFaint }}>
-                Serie {si + 1}
+                {k.set(si + 1)}
               </Txt>
               <Txt variant="small" style={{ flex: 1, fontWeight: '700' }}>
-                {loadText(s.weightKg, e.unit)} {e.unit} × {s.reps}
-                {s.rir !== null ? ` · ${s.rir} en reserva` : ''}
+                {loadText(s.weightKg, e.unit, t)} {e.unit} × {s.reps}
+                {s.rir !== null ? k.inReserve(s.rir) : ''}
               </Txt>
             </View>
           ))}
@@ -86,7 +85,7 @@ export default function DayHistoryScreen() {
       ))}
       {day?.exercises.some((e) => e.record) ? (
         <Txt variant="small" style={{ color: c.textFaint }}>
-          El trofeo marca los ejercicios en que superaste tu récord ese día.
+          {k.trophy}
         </Txt>
       ) : null}
     </ScrollView>

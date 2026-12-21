@@ -1,17 +1,8 @@
 // Rutina: qué toca cada día y cómo se presenta. Funciones puras, sin base de datos.
+import type { Dict } from '@/i18n/es';
 
 /** Día de la semana: 1 = lunes … 7 = domingo (la semana empieza el lunes). */
 export type Weekday = 1 | 2 | 3 | 4 | 5 | 6 | 7;
-
-export const WEEKDAY_LABEL: Record<Weekday, string> = {
-  1: 'Lunes',
-  2: 'Martes',
-  3: 'Miércoles',
-  4: 'Jueves',
-  5: 'Viernes',
-  6: 'Sábado',
-  7: 'Domingo',
-};
 
 export const WEEKDAYS: Weekday[] = [1, 2, 3, 4, 5, 6, 7];
 
@@ -127,10 +118,10 @@ export function formatSetsReps(ex: Pick<ScheduledExercise, 'sets' | 'repsMin' | 
 }
 
 /** "2–3 min", "1–1,5 min", "90 s". */
-export function formatRest(minSec: number, maxSec: number): string {
+export function formatRest(minSec: number, maxSec: number, t: Dict): string {
   const allMinutes = minSec % 30 === 0 && maxSec % 30 === 0 && minSec >= 60;
   if (!allMinutes) return minSec === maxSec ? `${minSec} s` : `${minSec}–${maxSec} s`;
-  const m = (s: number) => String(s / 60).replace('.', ',');
+  const m = (s: number) => String(s / 60).replace('.', t.common.decimal);
   return minSec === maxSec ? `${m(minSec)} min` : `${m(minSec)}–${m(maxSec)} min`;
 }
 
@@ -148,12 +139,11 @@ export function sameEffort(a: Effort, b: Effort): boolean {
 }
 
 /** Descanso para mostrar: el elegido ("3 min", "90 s") o el rango de la rutina. */
-export function formatRestOf(ex: Pick<ScheduledExercise, 'restSec' | 'restMinSec' | 'restMaxSec'>): string {
-  return ex.restSec !== null ? formatRest(ex.restSec, ex.restSec) : formatRest(ex.restMinSec, ex.restMaxSec);
+export function formatRestOf(ex: Pick<ScheduledExercise, 'restSec' | 'restMinSec' | 'restMaxSec'>, t: Dict): string {
+  return ex.restSec !== null ? formatRest(ex.restSec, ex.restSec, t) : formatRest(ex.restMinSec, ex.restMaxSec, t);
 }
 
-export function formatEffort(effort: Effort): string {
-  if (effort.kind === 'fallo') return 'Al fallo';
-  const range = formatReps(effort.min, effort.max);
-  return `${range} en reserva`;
+export function formatEffort(effort: Effort, t: Dict): string {
+  if (effort.kind === 'fallo') return t.common.failure;
+  return t.common.inReserve(formatReps(effort.min, effort.max));
 }

@@ -9,8 +9,9 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
+import { useT } from '@/i18n';
 import { type MachineInfo, getMachineInfo, setMachineNote, setMachinePhoto, setMachineSettings } from '@/db/machine';
-import { type MachineSetting, newSettingName, settingsSummary, stepLevel } from '@/domain/machine';
+import { type MachineSetting, newSettingName, settingLabel, settingsSummary, stepLevel } from '@/domain/machine';
 import { radius, space, touch, useTheme } from '@/theme';
 import { type PhotoSource, pickPhoto } from '@/ui/photo-files';
 import { Button, Field, Txt } from '@/ui/primitives';
@@ -18,6 +19,8 @@ import { Button, Field, Txt } from '@/ui/primitives';
 const PHOTO_HEIGHT = 180;
 
 export function MachineCard({ variantId }: { variantId: string }) {
+  const t = useT();
+  const m = t.session.machine;
   const db = useSQLiteContext();
   const c = useTheme();
   const [info, setInfo] = useState<MachineInfo | null>(null);
@@ -46,7 +49,7 @@ export function MachineCard({ variantId }: { variantId: string }) {
 
   if (!info) return null;
   const reload = () => setVersion((v) => v + 1);
-  const summary = settingsSummary(info.settings);
+  const summary = settingsSummary(info.settings, t);
   const hasSomething =
     info.photo !== null || info.note !== '' || info.settings.some((s) => s.custom || s.level !== null);
 
@@ -58,7 +61,7 @@ export function MachineCard({ variantId }: { variantId: string }) {
         style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: touch }}>
         <Ionicons name="camera-outline" size={20} color={c.textMuted} />
         <Txt variant="small" muted>
-          Agregar foto y ajustes de la máquina
+          {m.add}
         </Txt>
       </Pressable>
     );
@@ -67,7 +70,7 @@ export function MachineCard({ variantId }: { variantId: string }) {
   const photo = info.photo ? (
     <Pressable
       accessibilityRole="imagebutton"
-      accessibilityLabel="Ver la foto de la máquina en grande"
+      accessibilityLabel={m.seePhoto}
       onPress={() => router.push({ pathname: '/foto/[id]', params: { id: variantId } })}>
       <Image
         source={{ uri: info.photo }}
@@ -100,7 +103,7 @@ export function MachineCard({ variantId }: { variantId: string }) {
           style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: touch }}>
           <Ionicons name="create-outline" size={18} color={c.textMuted} />
           <Txt variant="small" muted>
-            Editar foto y ajustes
+            {m.edit}
           </Txt>
         </Pressable>
       </View>
@@ -113,7 +116,7 @@ export function MachineCard({ variantId }: { variantId: string }) {
     try {
       await task();
     } catch (e) {
-      setError(`No se pudo: ${e instanceof Error ? e.message : String(e)}`);
+      setError(t.common.couldNot(e instanceof Error ? e.message : String(e)));
     } finally {
       setBusy(false);
     }
@@ -144,7 +147,7 @@ export function MachineCard({ variantId }: { variantId: string }) {
   const removeSetting = (i: number) => saveSettings(info.settings.filter((_, j) => j !== i));
   const addSetting = () => {
     const name = newSettingName(adding ?? '', info.settings);
-    if (!name) return setError('Ese ajuste está vacío o ya existe.');
+    if (!name) return setError(m.badSetting);
     setError(null);
     setAdding(null);
     saveSettings([...info.settings, { name, level: null, custom: true }]);
@@ -170,33 +173,33 @@ export function MachineCard({ variantId }: { variantId: string }) {
         <View style={{ flex: 1 }}>
           <Button
             kind="secondary"
-            title={info.photo ? 'Otra foto' : 'Tomar foto'}
+            title={info.photo ? m.otherPhoto : m.takePhoto}
             disabled={busy}
             onPress={() => choose('camera')}
           />
         </View>
         <View style={{ flex: 1 }}>
-          <Button kind="secondary" title="De la galería" disabled={busy} onPress={() => choose('library')} />
+          <Button kind="secondary" title={m.fromGallery} disabled={busy} onPress={() => choose('library')} />
         </View>
       </View>
       {info.photo ? (
         <Button
           kind="secondary"
-          title={confirmRemove ? '¿Seguro? Toca otra vez para eliminarla' : 'Eliminar foto'}
+          title={confirmRemove ? m.confirmRemove : m.removePhoto}
           disabled={busy}
           onPress={removePhoto}
         />
       ) : null}
 
       <Txt variant="label" muted style={{ marginTop: space.sm }}>
-        Ajustes de la máquina
+        {m.settings}
       </Txt>
       {info.settings.map((s, i) => (
         <View key={s.name} style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
           <Txt style={{ flex: 1 }} numberOfLines={2}>
-            {s.name}
+            {settingLabel(s, t)}
           </Txt>
-          <StepButton icon="chevron-down" label={`Bajar ${s.name}`} onPress={() => step(i, -1)} />
+          <StepButton icon="chevron-down" label={m.down(settingLabel(s, t))} onPress={() => step(i, -1)} />
           <View
             style={{
               width: 44,
@@ -208,9 +211,9 @@ export function MachineCard({ variantId }: { variantId: string }) {
             }}>
             <Txt style={{ fontWeight: '700', color: s.level === null ? c.textFaint : c.text }}>{s.level ?? '–'}</Txt>
           </View>
-          <StepButton icon="chevron-up" label={`Subir ${s.name}`} onPress={() => step(i, 1)} />
+          <StepButton icon="chevron-up" label={m.up(settingLabel(s, t))} onPress={() => step(i, 1)} />
           {s.custom ? (
-            <StepButton icon="close" label={`Quitar ${s.name}`} faint onPress={() => removeSetting(i)} />
+            <StepButton icon="close" label={m.remove(s.name)} faint onPress={() => removeSetting(i)} />
           ) : (
             <View style={{ width: 36 }} />
           )}
@@ -222,7 +225,7 @@ export function MachineCard({ variantId }: { variantId: string }) {
           onPress={() => setAdding('')}
           style={{ minHeight: touch, justifyContent: 'center' }}>
           <Txt variant="small" muted>
-            + Agregar otro ajuste
+            {m.addSetting}
           </Txt>
         </Pressable>
       ) : (
@@ -232,23 +235,23 @@ export function MachineCard({ variantId }: { variantId: string }) {
               value={adding}
               onChangeText={setAdding}
               onSubmitEditing={addSetting}
-              placeholder="Ej.: brazo, agarre"
+              placeholder={m.settingExample}
               maxLength={30}
               autoFocus
-              accessibilityLabel="Nombre del ajuste nuevo"
+              accessibilityLabel={m.newSettingName}
             />
           </View>
-          <Button title="Agregar" onPress={addSetting} />
+          <Button title={m.addButton} onPress={addSetting} />
         </View>
       )}
 
       <Field
-        label="Notas"
+        label={m.notes}
         value={note}
         onChangeText={setNote}
         onEndEditing={saveNote}
         onBlur={saveNote}
-        placeholder="Ej.: agarre abierto, pies arriba"
+        placeholder={m.notesExample}
         multiline
         maxLength={200}
       />
@@ -258,7 +261,7 @@ export function MachineCard({ variantId }: { variantId: string }) {
           {error}
         </Txt>
       ) : null}
-      <Button title="Listo" disabled={busy} onPress={done} />
+      <Button title={t.common.done} disabled={busy} onPress={done} />
     </View>
   );
 }

@@ -4,10 +4,11 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 import { View } from 'react-native';
 
+import { useT } from '@/i18n';
 import { getRoutine } from '@/db/routine';
 import { type RoutineSummary, listRoutines } from '@/db/routines';
 import { deleteSavedDay, listSavedDays, newSavedDay, saveAsDay } from '@/db/saved-days';
-import { type Routine, type RoutineDay, WEEKDAY_LABEL } from '@/domain/routine';
+import type { Routine, RoutineDay } from '@/domain/routine';
 import { space, useTheme } from '@/theme';
 import { daySummary } from '@/ui/day-plan';
 import { Button, Card, SectionLabel, Txt } from '@/ui/primitives';
@@ -15,6 +16,8 @@ import { SmallButton } from '@/ui/today-editor';
 
 export function SavedDaysSection() {
   const c = useTheme();
+  const t = useT();
+  const k = t.routines.saved;
   const db = useSQLiteContext();
   const [days, setDays] = useState<RoutineDay[]>([]);
   const [version, setVersion] = useState(0);
@@ -40,23 +43,22 @@ export function SavedDaysSection() {
 
   return (
     <View style={{ gap: space.md, marginTop: space.md }}>
-      <SectionLabel>Días guardados</SectionLabel>
+      <SectionLabel>{k.title}</SectionLabel>
       <Txt variant="small" muted>
-        Días sueltos que puedes hacer una semana en lugar del que toca (desde Hoy o Semana) o copiar a una rutina al
-        agregarle un día.
+        {k.intro}
       </Txt>
       {days.map((d) => (
         <Card key={d.id} style={{ padding: space.md, gap: space.sm }}>
           <Txt style={{ fontWeight: '700' }}>{d.name}</Txt>
           <Txt variant="small" style={{ color: d.exercises.length ? c.textMuted : c.warning }}>
-            {d.exercises.length ? daySummary(d) : 'Vacío: agrégale ejercicios'}
+            {d.exercises.length ? daySummary(d, t) : k.empty}
           </Txt>
           {confirm === d.id ? (
             <View style={{ gap: space.sm }}>
-              <Txt variant="small">¿Borrar «{d.name}»? Tu historial se conserva.</Txt>
+              <Txt variant="small">{k.confirmDelete(d.name)}</Txt>
               <View style={{ flexDirection: 'row', gap: space.sm }}>
                 <SmallButton
-                  title="Sí, borrar"
+                  title={t.routines.list.yesDelete}
                   accent
                   onPress={async () => {
                     await deleteSavedDay(db, d.id);
@@ -64,13 +66,13 @@ export function SavedDaysSection() {
                     setVersion((v) => v + 1);
                   }}
                 />
-                <SmallButton title="Cancelar" onPress={() => setConfirm(null)} />
+                <SmallButton title={t.common.cancel} onPress={() => setConfirm(null)} />
               </View>
             </View>
           ) : (
             <View style={{ flexDirection: 'row', gap: space.sm }}>
-              <SmallButton title="Editar" onPress={() => edit(d.id)} />
-              <SmallButton title="Borrar" onPress={() => setConfirm(d.id)} />
+              <SmallButton title={t.routines.list.edit} onPress={() => edit(d.id)} />
+              <SmallButton title={t.routines.list.delete} onPress={() => setConfirm(d.id)} />
             </View>
           )}
         </Card>
@@ -82,7 +84,7 @@ export function SavedDaysSection() {
       ) : null}
       {creating === null ? (
         <Button
-          title="+ Nuevo día guardado"
+          title={k.add}
           kind="secondary"
           onPress={() => {
             setNotice(null);
@@ -92,17 +94,17 @@ export function SavedDaysSection() {
       ) : (
         <Card style={{ padding: space.md, gap: space.sm }}>
           <Txt style={{ fontWeight: '700' }}>
-            {creating === 'menu'
-              ? 'Nuevo día guardado'
-              : creating === 'rutina'
-                ? '¿De qué rutina?'
-                : `¿Qué día de «${creating.name}»?`}
+            {creating === 'menu' ? k.newTitle : creating === 'rutina' ? k.whichRoutine : k.whichDay(creating.name)}
           </Txt>
           {creating === 'menu' ? (
             <>
-              <Button title="Vacío" kind="secondary" onPress={async () => edit(await newSavedDay(db))} />
               <Button
-                title="Copiar un día de una rutina"
+                title={t.routines.edit.empty}
+                kind="secondary"
+                onPress={async () => edit(await newSavedDay(db))}
+              />
+              <Button
+                title={k.copyFromRoutine}
                 kind="secondary"
                 onPress={async () => {
                   setRoutines(await listRoutines(db));
@@ -128,19 +130,19 @@ export function SavedDaysSection() {
               .map((d) => (
                 <Button
                   key={d.id}
-                  title={`${d.weekday ? `${WEEKDAY_LABEL[d.weekday]}: ` : ''}${d.name}`}
+                  title={`${d.weekday ? `${t.common.weekdays[d.weekday]}: ` : ''}${d.name}`}
                   kind="secondary"
                   onPress={async () => {
                     await saveAsDay(db, d.id);
                     setCreating(null);
-                    setNotice(`Copiaste «${d.name}» a tus días guardados.`);
+                    setNotice(k.copied(d.name));
                     setVersion((v) => v + 1);
                   }}
                 />
               ))
           )}
           <View style={{ flexDirection: 'row' }}>
-            <SmallButton title="Cancelar" onPress={() => setCreating(null)} />
+            <SmallButton title={t.common.cancel} onPress={() => setCreating(null)} />
           </View>
         </Card>
       )}

@@ -3,6 +3,7 @@ import * as Crypto from 'expo-crypto';
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { type Routine, SAVED_ROUTINE_ID, type ScheduledExercise, type Weekday, cleanDayName } from '@/domain/routine';
+import { texts } from '@/i18n';
 import { addDays } from '@/domain/week';
 
 import { dayById, writeScheduled } from './routine-edit';
@@ -141,7 +142,7 @@ export async function deleteDays(db: SQLiteDatabase, dayIds: string[]): Promise<
 export async function deleteRoutine(db: SQLiteDatabase, id: string): Promise<void> {
   const pending = await getPendingRoutine(db);
   const active = await db.getFirstAsync<{ value: string }>(`SELECT value FROM setting WHERE key = 'active_routine'`);
-  if (active?.value === id || pending?.routineId === id) throw new Error('No se puede borrar la rutina en uso.');
+  if (active?.value === id || pending?.routineId === id) throw new Error(texts().errors.routineInUse);
   await db.withTransactionAsync(async () => {
     const days = await db.getAllAsync<{ id: string }>(`SELECT id FROM routine_day WHERE routine_id = ?`, id);
     await deleteDays(
@@ -235,14 +236,14 @@ export async function addDay(
       routineId,
       weekday,
     );
-    if (taken) throw new Error('Ese día de la semana ya tiene un día de rutina.');
+    if (taken) throw new Error(texts().errors.weekdayTaken);
     const last = await db.getFirstAsync<{ n: number | null }>(
       `SELECT MAX(position) AS n FROM routine_day WHERE routine_id = ?`,
       routineId,
     );
     const source = copyOf ? await dayById(db, copyOf) : null;
     dayId = await insertDay(db, routineId, (last?.n ?? -1) + 1, {
-      name: source?.name ?? 'Día nuevo',
+      name: source?.name ?? texts().names.newDay,
       weekday,
       exercises: source?.exercises ?? [],
     });

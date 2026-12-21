@@ -9,6 +9,7 @@ import { type GoalView, getVariantSets, listGoals } from '@/db/progress';
 import type { Exercise, Variant } from '@/domain/catalog';
 import { loadText, localDate, shortDate, summarizeSets } from '@/domain/logging';
 import { type HistSet, recordIds, sessionsOf } from '@/domain/records';
+import { useT } from '@/i18n';
 import { contentWidth, space, useTheme } from '@/theme';
 import { GoalBar } from '@/ui/goal-bar';
 import { type ChartPoint, LineChart } from '@/ui/line-chart';
@@ -22,6 +23,8 @@ export default function ExerciseProgressScreen() {
   const { id, variante } = useLocalSearchParams<{ id: string; variante?: string }>();
   const db = useSQLiteContext();
   const c = useTheme();
+  const t = useT();
+  const k = t.progress.exercise;
   const today = localDate(new Date());
   const [data, setData] = useState<{
     exercise: Exercise;
@@ -53,7 +56,7 @@ export default function ExerciseProgressScreen() {
   if (!data) {
     return (
       <View style={{ flex: 1, backgroundColor: c.background, padding: space.lg }}>
-        <Txt muted>Cargando…</Txt>
+        <Txt muted>{t.today.screen.loading}</Txt>
       </View>
     );
   }
@@ -65,7 +68,7 @@ export default function ExerciseProgressScreen() {
   if (!current) return null;
   const { variant, sets } = current;
   const unit = variant.unit;
-  const w = (kg: number) => `${loadText(kg, unit)} ${unit}`;
+  const w = (kg: number) => `${loadText(kg, unit, t)} ${unit}`;
 
   const sessions = sessionsOf(sets);
   const records = recordIds(sets);
@@ -74,7 +77,7 @@ export default function ExerciseProgressScreen() {
   const chartSessions = sessions.filter((s) => effectiveMode === 'peso' || s.estimateKg !== null);
   const valueOf = (s: (typeof sessions)[number]) =>
     !weighted ? Math.max(...s.sets.map((x) => x.reps)) : effectiveMode === 'fuerza' ? s.estimateKg! : s.workingKg;
-  const points: ChartPoint[] = chartSessions.map((s) => ({ value: valueOf(s), label: shortDate(s.date) }));
+  const points: ChartPoint[] = chartSessions.map((s) => ({ value: valueOf(s), label: shortDate(s.date, t) }));
   const pick = selected !== null && selected < chartSessions.length ? selected : chartSessions.length - 1;
   const picked = chartSessions[pick];
 
@@ -95,7 +98,7 @@ export default function ExerciseProgressScreen() {
 
       {shown.length > 1 ? (
         <>
-          <SectionLabel>Variante</SectionLabel>
+          <SectionLabel>{k.variant}</SectionLabel>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
             {shown.map((v) => (
               <Chip
@@ -118,31 +121,33 @@ export default function ExerciseProgressScreen() {
 
       {sets.length === 0 ? (
         <Txt muted style={{ marginTop: space.xl }}>
-          Todavía no hay series anotadas con este ejercicio.
+          {k.noSets}
         </Txt>
       ) : (
         <>
           <View style={{ flexDirection: 'row', gap: space.md, marginTop: space.lg }}>
             <Card style={{ flex: 1, padding: space.lg, gap: space.xs }}>
               <Txt variant="label" muted>
-                Carga máxima
+                {k.maxLoad}
               </Txt>
               <Txt style={{ fontWeight: '700' }}>
                 {heaviestSet ? `${w(heaviestSet.weightKg)} × ${heaviestSet.reps}` : '—'}
               </Txt>
               <Txt variant="small" style={{ color: c.textFaint }}>
-                {heaviestSet ? `Lo más pesado · ${shortDate(heaviestSet.date)}` : ''}
+                {heaviestSet ? k.heaviestOn(shortDate(heaviestSet.date, t)) : ''}
               </Txt>
             </Card>
             <Card style={{ flex: 1, padding: space.lg, gap: space.xs }}>
               <Txt variant="label" muted>
-                {bestSession ? 'Fuerza estimada' : 'Más repeticiones'}
+                {bestSession ? k.estimate : k.mostReps}
               </Txt>
               <Txt style={{ fontWeight: '700' }}>
-                {bestSession ? w(bestSession.estimateKg!) : `${Math.max(...sets.map((s) => s.reps))} reps`}
+                {bestSession
+                  ? w(bestSession.estimateKg!)
+                  : t.progress.screen.reps(Math.max(...sets.map((s) => s.reps)))}
               </Txt>
               <Txt variant="small" style={{ color: c.textFaint }}>
-                {bestSession ? `Tu récord · ${shortDate(bestSession.date)}` : 'En una serie'}
+                {bestSession ? k.recordOn(shortDate(bestSession.date, t)) : k.inOneSet}
               </Txt>
             </Card>
           </View>
@@ -150,12 +155,12 @@ export default function ExerciseProgressScreen() {
           <Card style={{ marginTop: space.lg, padding: space.lg, gap: space.md }}>
             {weighted ? (
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-                <Chip label="Peso de trabajo" selected={mode === 'peso'} onPress={() => setMode('peso')} />
-                <Chip label="Fuerza estimada" selected={mode === 'fuerza'} onPress={() => setMode('fuerza')} />
+                <Chip label={k.working} selected={mode === 'peso'} onPress={() => setMode('peso')} />
+                <Chip label={k.estimate} selected={mode === 'fuerza'} onPress={() => setMode('fuerza')} />
               </View>
             ) : (
               <Txt variant="label" muted>
-                Repeticiones máximas
+                {k.maxReps}
               </Txt>
             )}
             {points.length > 0 ? (
@@ -163,34 +168,28 @@ export default function ExerciseProgressScreen() {
                 points={points}
                 selected={pick}
                 onSelect={setSelected}
-                format={(v) => (weighted ? w(v) : `${Math.round(v)} reps`)}
+                format={(v) => (weighted ? w(v) : t.progress.screen.reps(Math.round(v)))}
               />
             ) : null}
             <Txt variant="small" style={{ color: c.textFaint }}>
-              {!weighted
-                ? 'Sin carga: se grafican las repeticiones de tu mejor serie.'
-                : mode === 'fuerza'
-                  ? 'Lo máximo que podrías levantar una vez, calculado con tu mejor serie de cada día.'
-                  : 'El peso más alto que usaste cada día.'}
+              {!weighted ? k.noLoadNote : mode === 'fuerza' ? k.estimateNote : k.workingNote}
             </Txt>
             {picked ? (
               <View style={{ borderTopWidth: 1, borderTopColor: c.border, paddingTop: space.md, gap: space.xs }}>
                 <Txt variant="label" muted>
-                  {shortDate(picked.date)}
+                  {shortDate(picked.date, t)}
                 </Txt>
-                <Txt style={{ fontWeight: '700' }}>{summarizeSets(picked.sets, unit)}</Txt>
+                <Txt style={{ fontWeight: '700' }}>{summarizeSets(picked.sets, unit, t)}</Txt>
                 {weighted ? (
                   <Txt variant="small" muted>
-                    {mode === 'fuerza'
-                      ? `Fuerza estimada ${w(valueOf(picked))}`
-                      : `Peso de trabajo ${w(picked.workingKg)}`}
+                    {mode === 'fuerza' ? k.estimateValue(w(valueOf(picked))) : k.workingValue(w(picked.workingKg))}
                   </Txt>
                 ) : null}
               </View>
             ) : null}
           </Card>
 
-          <SectionLabel>Meta</SectionLabel>
+          <SectionLabel>{k.goal}</SectionLabel>
           {goal ? (
             <GoalBar
               view={goal}
@@ -200,12 +199,12 @@ export default function ExerciseProgressScreen() {
           ) : (
             <Button
               kind="secondary"
-              title="+ Poner una meta con esta variante"
+              title={k.addGoal}
               onPress={() => router.push({ pathname: '/meta', params: { variante: variant.id } })}
             />
           )}
 
-          <SectionLabel>Historial</SectionLabel>
+          <SectionLabel>{k.history}</SectionLabel>
           <Card>
             {[...sessions].reverse().map((s, i) => {
               const record = s.sets.some((x) => records.has(x.id));
@@ -222,19 +221,19 @@ export default function ExerciseProgressScreen() {
                     borderTopColor: c.border,
                   }}>
                   <Txt variant="small" muted style={{ width: 92 }}>
-                    {shortDate(s.date)}
+                    {shortDate(s.date, t)}
                   </Txt>
                   <Txt variant="small" style={{ flex: 1, fontWeight: '700' }}>
-                    {summarizeSets(s.sets, unit)}
+                    {summarizeSets(s.sets, unit, t)}
                   </Txt>
-                  {record ? <Ionicons name="trophy" size={16} color={c.warning} accessibilityLabel="Récord" /> : null}
+                  {record ? <Ionicons name="trophy" size={16} color={c.warning} accessibilityLabel={k.record} /> : null}
                 </View>
               );
             })}
           </Card>
           {records.size > 0 ? (
             <Txt variant="small" style={{ color: c.textFaint, marginTop: space.sm }}>
-              El trofeo marca los días en que superaste tu récord.
+              {k.trophyDays}
             </Txt>
           ) : null}
         </>

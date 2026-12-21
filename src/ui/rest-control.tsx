@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
+import { useT } from '@/i18n';
 import { REST_STEP_SEC, clampRest, formatClock, parseRestText } from '@/domain/rest';
 import { type ScheduledExercise, formatRest } from '@/domain/routine';
 import { radius, space, touch, useTheme } from '@/theme';
@@ -20,6 +21,8 @@ export function RestControl({
   onChanged?: (sec: number) => void;
 }) {
   const c = useTheme();
+  const t = useT();
+  const r = t.session.rest;
   const rest = useRestTimer();
   const sec = rest.restOf(ex);
   const set = async (value: number) => {
@@ -54,13 +57,13 @@ export function RestControl({
       <View style={styles.row}>
         <View style={{ flex: 1 }}>
           <Txt variant="label" muted>
-            Descanso
+            {r.title}
           </Txt>
           <Txt variant="small" style={{ color: c.textFaint }}>
-            Tu rutina: {formatRest(ex.restMinSec, ex.restMaxSec)}
+            {r.routine(formatRest(ex.restMinSec, ex.restMaxSec, t))}
           </Txt>
         </View>
-        {step('−', 'Restar 30 segundos al descanso', -REST_STEP_SEC)}
+        {step('−', r.minus30Rest, -REST_STEP_SEC)}
         <TextInput
           value={draft ?? formatClock(sec)}
           onFocus={() => setDraft(formatClock(sec))}
@@ -71,25 +74,25 @@ export function RestControl({
           returnKeyType="done"
           selectTextOnFocus
           maxLength={5}
-          accessibilityLabel={`Descanso de ${formatClock(sec)}. Escribe el tiempo, por ejemplo 1:30 o 90`}
+          accessibilityLabel={r.field(formatClock(sec))}
           style={[
             styles.clock,
             { color: c.text, borderColor: draft === null ? 'transparent' : c.border, backgroundColor: c.surfaceRaised },
           ]}
         />
-        {step('+', 'Sumar 30 segundos al descanso', REST_STEP_SEC)}
+        {step('+', r.plus30Rest, REST_STEP_SEC)}
       </View>
       {draft !== null ? (
         <Txt variant="small" style={{ color: c.textFaint }}>
-          Escribe minutos y segundos (1:30 o 1.30), minutos (2) o segundos (90).
+          {r.fieldHint}
         </Txt>
       ) : null}
       {rest.autostart ? (
         <Txt variant="small" style={{ color: c.textFaint }}>
-          Automático: empieza al guardar una serie.
+          {r.auto}
         </Txt>
       ) : (
-        <Button kind="secondary" title={`Descansar ${formatClock(sec)}`} onPress={() => rest.start(ex, exerciseName)} />
+        <Button kind="secondary" title={r.start(formatClock(sec))} onPress={() => rest.start(ex, exerciseName)} />
       )}
     </Card>
   );

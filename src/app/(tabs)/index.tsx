@@ -3,7 +3,9 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useT } from '@/i18n';
 import { type Week, saveWeek } from '@/db/week';
+import { localDate, longDate } from '@/domain/logging';
 import { type Mark, missedDays, relativeDay, setMark } from '@/domain/week';
 import { contentWidth, space, useTheme } from '@/theme';
 import { BackupReminder } from '@/ui/backup-reminder';
@@ -19,7 +21,9 @@ export default function TodayScreen() {
   const c = useTheme();
   const insets = useSafeAreaInsets();
   const { state, reload } = useWeek();
-  const dateLabel = new Date().toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'long' });
+  const t = useT();
+  const s = t.today.screen;
+  const dateLabel = longDate(localDate(new Date()), t);
   const week = state?.week;
   const day = week?.todayDay ?? null;
   const progress = useDayProgress(day);
@@ -55,7 +59,7 @@ export default function TodayScreen() {
       ]}>
       <TopBar label={dateLabel} />
       <Txt variant="title" style={{ marginTop: space.xs }}>
-        {day ? day.name : 'Hoy'}
+        {day ? day.name : s.title}
       </Txt>
       <View style={{ marginTop: space.sm }}>
         <AccentBar />
@@ -63,11 +67,11 @@ export default function TodayScreen() {
 
       {state === undefined ? (
         <Txt muted style={{ marginTop: space.xl }}>
-          Cargando…
+          {s.loading}
         </Txt>
       ) : state === null || !week ? (
         <Card style={{ marginTop: space.xl, padding: space.lg }}>
-          <Txt muted>No hay una rutina activa.</Txt>
+          <Txt muted>{s.noRoutine}</Txt>
         </Card>
       ) : (
         <>
@@ -77,35 +81,27 @@ export default function TodayScreen() {
               <Card key={p.dayId} style={{ marginTop: space.lg, padding: space.lg, gap: space.md }}>
                 <View style={{ gap: space.xs }}>
                   <Txt variant="label" style={{ color: c.warning }}>
-                    Quedó sin hacer
+                    {s.missed}
                   </Txt>
                   <Txt style={{ fontWeight: '700' }}>
-                    {capitalize(relativeDay(p.date!, week.today))}: {nameOf(p.dayId)}
+                    {capitalize(relativeDay(p.date!, week.today, t))}: {nameOf(p.dayId)}
                   </Txt>
                 </View>
                 <View style={{ gap: space.sm }}>
                   {week.hasSetsToday ? null : (
-                    <Button title="Correr la semana" kind="secondary" onPress={() => changeDay('correr', p.dayId)} />
+                    <Button title={s.shiftWeek} kind="secondary" onPress={() => changeDay('correr', p.dayId)} />
                   )}
                   {day ? (
-                    <Button
-                      title="Sumar ejercicios a hoy"
-                      kind="secondary"
-                      onPress={() => changeDay('sumar', p.dayId)}
-                    />
+                    <Button title={s.addToToday} kind="secondary" onPress={() => changeDay('sumar', p.dayId)} />
                   ) : null}
-                  <Button title="Saltarlo" kind="secondary" onPress={() => mark(p.dayId, 'saltado')} />
+                  <Button title={s.skipIt} kind="secondary" onPress={() => mark(p.dayId, 'saltado')} />
                 </View>
                 {older.length ? (
                   <View style={{ gap: space.sm, borderTopWidth: 1, borderTopColor: c.border, paddingTop: space.md }}>
                     <Txt variant="small" muted>
-                      También quedaron sin hacer: {older.map((o) => relativeDay(o.date!, week.today)).join(', ')}.
+                      {s.alsoMissed(older.map((o) => relativeDay(o.date!, week.today, t)).join(', '))}
                     </Txt>
-                    <Button
-                      title={older.length === 1 ? 'Saltar ese día' : `Saltar esos ${older.length} días`}
-                      kind="secondary"
-                      onPress={skipOlder}
-                    />
+                    <Button title={s.skipThose(older.length)} kind="secondary" onPress={skipOlder} />
                   </View>
                 ) : null}
               </Card>
@@ -114,8 +110,8 @@ export default function TodayScreen() {
           {day ? (
             <>
               <Txt muted style={{ marginTop: space.md, marginBottom: space.lg }}>
-                {daySummary(day)}
-                {week.extras.length ? ` · ${week.extras.length} sumados de otro día` : ''}
+                {daySummary(day, t)}
+                {week.extras.length ? s.addedFromOther(week.extras.length) : ''}
               </Txt>
               <DayPlan
                 day={day}
@@ -124,18 +120,18 @@ export default function TodayScreen() {
               />
               <View style={{ marginTop: space.lg, flexDirection: 'row', gap: space.sm }}>
                 <View style={{ flex: 1 }}>
-                  <Button title="Editar hoy" kind="secondary" onPress={() => router.push('/editar-hoy')} />
+                  <Button title={s.editToday} kind="secondary" onPress={() => router.push('/editar-hoy')} />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Button title="Cambiar día" kind="secondary" onPress={() => changeDay('menu')} />
+                  <Button title={s.changeDay} kind="secondary" onPress={() => changeDay('menu')} />
                 </View>
               </View>
             </>
           ) : week.skippedToday ? (
             <Card style={{ marginTop: space.xl, padding: space.lg, gap: space.md }}>
-              <Txt variant="heading">Día saltado</Txt>
-              <Txt muted>Saltaste {week.skippedToday.name} esta semana.</Txt>
-              <Button title="Deshacer" kind="secondary" onPress={() => mark(week.skippedToday!.id, 'normal')} />
+              <Txt variant="heading">{s.skippedTitle}</Txt>
+              <Txt muted>{s.skippedText(week.skippedToday.name)}</Txt>
+              <Button title={s.undo} kind="secondary" onPress={() => mark(week.skippedToday!.id, 'normal')} />
             </Card>
           ) : (
             <RestDay week={week} nameOf={nameOf} onDoDay={() => changeDay('intercambiar')} />
@@ -149,27 +145,29 @@ export default function TodayScreen() {
 
 function RestDay({ week, nameOf, onDoDay }: { week: Week; nameOf: (id: string) => string; onDoDay: () => void }) {
   // Próximo día programado de esta semana (después de hoy), si queda alguno.
+  const t = useT();
+  const s = t.today.screen;
   const next = week.plan
     .filter((p) => p.mark === 'normal' && p.date !== null && p.date > week.today && !week.done.has(p.dayId))
     .sort((a, b) => (a.date! < b.date! ? -1 : 1))[0];
   return (
     <Card style={{ marginTop: space.xl, padding: space.lg, gap: space.md }}>
-      <Txt variant="heading">Día de descanso</Txt>
+      <Txt variant="heading">{s.restDay}</Txt>
       {next ? (
         <>
           <Txt muted>
-            {capitalize(relativeDay(next.date!, week.today))}: {nameOf(next.dayId)}
+            {capitalize(relativeDay(next.date!, week.today, t))}: {nameOf(next.dayId)}
           </Txt>
           <Button
             kind="secondary"
-            title="Ver lo que sigue"
+            title={s.seeNext}
             onPress={() => router.push({ pathname: '/dia/[id]', params: { id: next.dayId } })}
           />
         </>
       ) : (
-        <Txt muted>No quedan días de entrenamiento esta semana.</Txt>
+        <Txt muted>{s.noMoreDays}</Txt>
       )}
-      {week.hasSetsToday ? null : <Button kind="secondary" title="Entrenar hoy un día" onPress={onDoDay} />}
+      {week.hasSetsToday ? null : <Button kind="secondary" title={s.trainToday} onPress={onDoDay} />}
     </Card>
   );
 }

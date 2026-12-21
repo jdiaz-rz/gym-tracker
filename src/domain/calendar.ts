@@ -1,4 +1,6 @@
 // Calendario de entrenamientos: color de cada día y cuadrícula del mes. Funciones puras.
+import type { Dict } from '@/i18n/es';
+
 import { type PlannedDay, addDays, weekdayOfDate } from './week';
 
 /**
@@ -8,31 +10,8 @@ import { type PlannedDay, addDays, weekdayOfDate } from './week';
  */
 export type CalendarMark = 'completo' | 'en_parte' | 'saltado' | 'descanso' | 'vacio';
 
-export const MARK_LABEL: Record<CalendarMark, string> = {
-  completo: 'Completo',
-  en_parte: 'En parte',
-  saltado: 'Saltado',
-  descanso: 'Descanso',
-  vacio: 'Sin datos',
-};
-
 /** Lo que se hizo un día: series anotadas y series que tocaban (null = día fuera de la rutina). */
 export type DoneDay = { sets: number; planned: number | null };
-
-export const MONTH_LABEL = [
-  'Enero',
-  'Febrero',
-  'Marzo',
-  'Abril',
-  'Mayo',
-  'Junio',
-  'Julio',
-  'Agosto',
-  'Septiembre',
-  'Octubre',
-  'Noviembre',
-  'Diciembre',
-] as const;
 
 /**
  * Color de una fecha. `first` es el primer día con series (antes de él no se marca nada) y `scheduled`
@@ -109,6 +88,6 @@ export function shownMarks(marks: Record<string, CalendarMark>, simple: boolean)
 }
 
 /** Nombre de un color en la leyenda: con colores simples, "completo" se llama "Entrenado". */
-export function markLabel(mark: CalendarMark, simple: boolean): string {
-  return simple && mark === 'completo' ? 'Entrenado' : MARK_LABEL[mark];
+export function markLabel(mark: CalendarMark, simple: boolean, t: Dict): string {
+  return simple && mark === 'completo' ? t.labels.trained : t.labels.marks[mark];
 }

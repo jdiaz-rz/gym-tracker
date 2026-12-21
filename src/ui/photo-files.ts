@@ -3,6 +3,8 @@ import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
 import { Platform } from 'react-native';
 
+import { texts } from '@/i18n';
+
 const MAX_SIDE = 1600;
 const QUALITY = 0.7;
 
@@ -13,7 +15,7 @@ export async function pickPhoto(source: PhotoSource): Promise<string | null> {
   if (source === 'camera' && Platform.OS !== 'web') {
     const perm = await ImagePicker.requestCameraPermissionsAsync();
     if (!perm.granted) {
-      throw new Error('la app no tiene permiso para usar la cámara. Dáselo en los ajustes del celular.');
+      throw new Error(texts().backup.noCamera);
     }
   }
   const options: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 1 };
@@ -30,7 +32,7 @@ export async function pickPhoto(source: PhotoSource): Promise<string | null> {
   }
   const image = await ctx.renderAsync();
   const saved = await image.saveAsync({ compress: QUALITY, format: SaveFormat.JPEG, base64: true });
-  if (!saved.base64) throw new Error('no se pudo preparar la foto.');
+  if (!saved.base64) throw new Error(texts().backup.photoFailed);
   // En el navegador puede venir con el prefijo data:.
   return saved.base64.replace(/^data:[^,]*,/, '');
 }

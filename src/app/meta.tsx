@@ -9,22 +9,23 @@ import type { Exercise, Variant } from '@/domain/catalog';
 import { loadText, localDate, parseLoad } from '@/domain/logging';
 import { addMonths } from '@/domain/records';
 import { toKg } from '@/domain/units';
+import { texts, useT } from '@/i18n';
 import { contentWidth, space, useTheme } from '@/theme';
 import { ExercisePicker } from '@/ui/exercise-picker';
 import { Button, Card, Chip, Field, SectionLabel, Txt } from '@/ui/primitives';
 
 const QUICK = [
-  { label: '3 meses', months: 3 },
-  { label: '6 meses', months: 6 },
-  { label: '1 año', months: 12 },
-];
+  { key: 'months3', months: 3 },
+  { key: 'months6', months: 6 },
+  { key: 'year1', months: 12 },
+] as const;
 
 /** Vuelve atrás; si se abrió la pantalla directamente (sin pantalla anterior), va a Progreso. */
 const finish = () => (router.canGoBack() ? router.back() : router.replace('/progreso'));
 
-function longDate(date: string): string {
+function longDate(date: string, locale: string): string {
   const [y, m, d] = date.split('-').map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' });
+  return new Date(y, m - 1, d).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' });
 }
 
 // Crear o editar una meta: ejercicio y variante, carga a levantar y fecha límite.
@@ -32,6 +33,8 @@ export default function GoalScreen() {
   const { id, variante } = useLocalSearchParams<{ id?: string; variante?: string }>();
   const db = useSQLiteContext();
   const c = useTheme();
+  const t = useT();
+  const k = t.progress.goal;
   const today = localDate(new Date());
 
   const [exercise, setExercise] = useState<{ exercise: Exercise; variants: Variant[] } | null>(null);
@@ -56,7 +59,7 @@ export default function GoalScreen() {
         setVariant(v);
       }
       if (goal && v) {
-        setTarget(loadText(goal.targetKg, v.unit));
+        setTarget(loadText(goal.targetKg, v.unit, texts()));
         setDeadline(goal.deadline);
       }
       setLoaded(true);
@@ -78,7 +81,7 @@ export default function GoalScreen() {
   if (!loaded) {
     return (
       <View style={{ flex: 1, backgroundColor: c.background, padding: space.lg }}>
-        <Txt muted>Cargando…</Txt>
+        <Txt muted>{t.today.screen.loading}</Txt>
       </View>
     );
   }
@@ -90,7 +93,7 @@ export default function GoalScreen() {
         contentContainerStyle={[contentWidth, { padding: space.lg }]}
         keyboardShouldPersistTaps="handled">
         <ExercisePicker
-          title="¿En qué ejercicio?"
+          title={k.which}
           onPick={async (e) => {
             const found = await getExercise(db, e.id);
             if (!found) return;
@@ -122,7 +125,7 @@ export default function GoalScreen() {
       style={{ flex: 1, backgroundColor: c.background }}
       contentContainerStyle={[contentWidth, { padding: space.lg, paddingBottom: space.xxl }]}
       keyboardShouldPersistTaps="handled">
-      <SectionLabel>Ejercicio</SectionLabel>
+      <SectionLabel>{k.exercise}</SectionLabel>
       <Card style={{ padding: space.lg, gap: space.md }}>
         <Txt style={{ fontWeight: '700' }}>{exercise.exercise.name}</Txt>
         {exercise.variants.length > 1 ? (
@@ -132,45 +135,45 @@ export default function GoalScreen() {
             ))}
           </View>
         ) : null}
-        <Button kind="secondary" title="Cambiar ejercicio" onPress={() => setPicking(true)} />
+        <Button kind="secondary" title={k.change} onPress={() => setPicking(true)} />
       </Card>
 
-      <SectionLabel>Carga a levantar ({unit})</SectionLabel>
+      <SectionLabel>{k.target(unit)}</SectionLabel>
       <Field
         value={target}
         onChangeText={setTarget}
         keyboardType="decimal-pad"
-        placeholder={maxKg > 0 ? `Más de ${loadText(maxKg, unit)}` : 'Por ejemplo 100'}
-        accessibilityLabel={`Carga a levantar en ${unit}`}
+        placeholder={maxKg > 0 ? k.moreThan(loadText(maxKg, unit, t)) : k.example}
+        accessibilityLabel={k.targetIn(unit)}
       />
       <Txt variant="small" muted style={{ marginTop: space.sm }}>
-        Se cumple cuando anotes una serie con esa carga, aunque sea de 1 repetición.
-        {maxKg > 0 ? ` Lo más pesado que has levantado aquí: ${loadText(maxKg, unit)} ${unit}.` : ''}
-        {variant?.dumbbellPair ? ' Es la carga de una mancuerna.' : ''}
+        {k.howReached}
+        {maxKg > 0 ? k.heaviest(`${loadText(maxKg, unit, t)} ${unit}`) : ''}
+        {variant?.dumbbellPair ? k.perDumbbell : ''}
       </Txt>
       {targetKg !== null && maxKg > 0 && targetKg <= maxKg ? (
         <Txt variant="small" style={{ color: c.warning, marginTop: space.xs }}>
-          Ya levantaste esa carga: la meta quedará cumplida.
+          {k.alreadyDone}
         </Txt>
       ) : null}
 
-      <SectionLabel>Fecha límite</SectionLabel>
+      <SectionLabel>{k.deadline}</SectionLabel>
       <Card style={{ padding: space.lg, gap: space.md }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
           <Button
             kind="secondary"
             title="−"
-            accessibilityLabel="Un mes antes"
+            accessibilityLabel={k.monthBefore}
             disabled={deadline !== null && addMonths(deadline, -1) <= today}
             onPress={() => setDeadline(deadline === null ? base : addMonths(deadline, -1))}
           />
           <Txt style={{ flex: 1, textAlign: 'center', fontWeight: '700' }}>
-            {deadline === null ? 'Sin fecha límite' : longDate(deadline)}
+            {deadline === null ? k.noDeadline : longDate(deadline, t.common.locale)}
           </Txt>
           <Button
             kind="secondary"
             title="+"
-            accessibilityLabel="Un mes después"
+            accessibilityLabel={k.monthAfter}
             onPress={() => setDeadline(deadline === null ? base : addMonths(deadline, 1))}
           />
         </View>
@@ -178,26 +181,26 @@ export default function GoalScreen() {
           {QUICK.map((q) => (
             <Chip
               key={q.months}
-              label={q.label}
+              label={k[q.key]}
               selected={deadline === addMonths(today, q.months)}
               onPress={() => setDeadline(addMonths(today, q.months))}
             />
           ))}
-          <Chip label="Sin fecha" selected={deadline === null} onPress={() => setDeadline(null)} />
+          <Chip label={k.noDate} selected={deadline === null} onPress={() => setDeadline(null)} />
         </View>
         {deadline === null ? (
           <Txt variant="small" muted>
-            Sin fecha no hay ritmo: la barra solo muestra cuánto te falta.
+            {k.noPace}
           </Txt>
         ) : null}
       </Card>
 
       <View style={{ marginTop: space.xl, gap: space.md }}>
-        <Button title={id ? 'Guardar cambios' : 'Crear meta'} disabled={!valid} onPress={save} />
+        <Button title={id ? k.saveChanges : k.create} disabled={!valid} onPress={save} />
         {id ? (
           <Button
             kind="secondary"
-            title={confirmDelete ? '¿Seguro? Toca otra vez para borrarla' : 'Borrar meta'}
+            title={confirmDelete ? k.confirmDelete : k.delete}
             onPress={async () => {
               if (!confirmDelete) return setConfirmDelete(true);
               await deleteGoal(db, id);

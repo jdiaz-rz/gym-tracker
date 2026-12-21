@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import Svg, { Circle, Line, Polyline } from 'react-native-svg';
 
+import { useT } from '@/i18n';
 import { space, useTheme } from '@/theme';
 import { Txt } from '@/ui/primitives';
 
@@ -26,6 +27,7 @@ export function LineChart({
   format: (value: number) => string;
 }) {
   const c = useTheme();
+  const t = useT();
   const [width, setWidth] = useState(0);
 
   const values = points.map((p) => p.value);
@@ -64,7 +66,7 @@ export function LineChart({
         <View style={{ flex: 1 }}>
           <Pressable
             accessibilityRole="adjustable"
-            accessibilityLabel="Gráfica: toca un punto para ver esa sesión"
+            accessibilityLabel={t.progress.exercise.chart}
             onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
             onPress={(e) => points.length && onSelect(nearest(e.nativeEvent.locationX))}
             style={{ height: HEIGHT }}>

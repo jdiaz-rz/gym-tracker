@@ -1,5 +1,6 @@
 import { loadText, localDate, parseCount, parseLoad, proposedLoadKg, stepText, summarizeSets } from '../logging';
 import { toKg } from '../units';
+import { es } from '@/i18n/es';
 
 describe('anotar series', () => {
   it('usa la fecha local, no la de UTC', () => {
@@ -27,8 +28,8 @@ describe('anotar series', () => {
   });
 
   it('muestra la carga en la unidad de la variante, con coma decimal', () => {
-    expect(loadText(62.5, 'kg')).toBe('62,5');
-    expect(loadText(toKg(50, 'lb'), 'lb')).toBe('50');
+    expect(loadText(62.5, 'kg', es)).toBe('62,5');
+    expect(loadText(toKg(50, 'lb'), 'lb', es)).toBe('50');
   });
 
   it('resume la vez anterior agrupando cargas iguales', () => {
@@ -37,7 +38,7 @@ describe('anotar series', () => {
       { weightKg: 60, reps: 6 },
       { weightKg: 62.5, reps: 5 },
     ];
-    expect(summarizeSets(sets, 'kg')).toBe('60 kg × 6, 6 · 62,5 kg × 5');
+    expect(summarizeSets(sets, 'kg', es)).toBe('60 kg × 6, 6 · 62,5 kg × 5');
   });
 
   it('propone la carga de la misma serie de la vez anterior, o la de su última serie', () => {
@@ -53,22 +54,22 @@ describe('anotar series', () => {
   });
 
   it('las flechas suben o bajan el aumento mínimo de la carga', () => {
-    expect(stepText('60', null, 2.5, 0)).toBe('62,5');
-    expect(stepText('62,5', null, -2.5, 0)).toBe('60');
-    expect(stepText('1', null, -2.5, 0)).toBe('0');
-    expect(stepText('', null, 2.5, 0)).toBe('2,5');
-    expect(stepText('20,3', null, 0.1, 0)).toBe('20,4');
+    expect(stepText('60', null, 2.5, 0, es)).toBe('62,5');
+    expect(stepText('62,5', null, -2.5, 0, es)).toBe('60');
+    expect(stepText('1', null, -2.5, 0, es)).toBe('0');
+    expect(stepText('', null, 2.5, 0, es)).toBe('2,5');
+    expect(stepText('20,3', null, 0.1, 0, es)).toBe('20,4');
   });
 
   it('las flechas de repeticiones parten del número en gris si el campo está vacío', () => {
-    expect(stepText('', 6, 1, 1)).toBe('7');
-    expect(stepText('', 6, -1, 1)).toBe('5');
-    expect(stepText('8', 6, 1, 1)).toBe('9');
-    expect(stepText('1', null, -1, 1)).toBe('1');
+    expect(stepText('', 6, 1, 1, es)).toBe('7');
+    expect(stepText('', 6, -1, 1, es)).toBe('5');
+    expect(stepText('8', 6, 1, 1, es)).toBe('9');
+    expect(stepText('1', null, -1, 1, es)).toBe('1');
   });
 
   it('convierte el resumen a la otra unidad con el factor real (1 lb = 0,45359237 kg)', () => {
-    expect(summarizeSets([{ weightKg: 100, reps: 6 }], 'lb')).toBe('220,5 lb × 6');
-    expect(summarizeSets([{ weightKg: toKg(50, 'lb'), reps: 10 }], 'kg')).toBe('22,7 kg × 10');
+    expect(summarizeSets([{ weightKg: 100, reps: 6 }], 'lb', es)).toBe('220,5 lb × 6');
+    expect(summarizeSets([{ weightKg: toKg(50, 'lb'), reps: 10 }], 'kg', es)).toBe('22,7 kg × 10');
   });
 });

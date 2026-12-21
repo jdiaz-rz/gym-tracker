@@ -1,13 +1,27 @@
 // English texts. Same keys as es.ts (the Dict type checks it).
+import { catalog } from './en/catalog';
+import { common, errors, labels, names } from './en/common';
+import { progress } from './en/progress';
+import { routines } from './en/routines';
+import { session } from './en/session';
+import { today } from './en/today';
+import { week } from './en/week';
 import type { Dict } from './es';
 
-const days = (n: number) => (n === 1 ? '1 day' : `${n} days`);
-
 export const en: Dict = {
-  common: {
-    cancel: 'Cancel',
-    ago: (n) => (n <= 0 ? 'today' : n === 1 ? 'yesterday' : `${days(n)} ago`),
-    couldNot: (reason) => `Couldn't do it: ${reason}`,
+  common,
+  labels,
+  errors,
+  names,
+  today,
+  session,
+  week,
+  routines,
+  progress,
+  catalog,
+  dayEdit: {
+    swapNoWeekday: (name) => `${name} is left without a weekday.`,
+    swapTo: (name, to) => `${name} moves ${to}.`,
   },
   tabs: { today: 'Today', week: 'Week', progress: 'Progress', exercises: 'Exercises' },
   titles: {
@@ -126,6 +140,14 @@ export const en: Dict = {
     reminderNone: "You don't have any backup of your sets yet.",
     reminderWhy: 'If you lose your phone or the app is deleted, the backup brings them back.',
     reminderDo: 'Back up',
+    reminderDone: (file) => `Backup ready: ${file}. Keep it off your phone (Drive, your email).`,
+    folders: { Download: 'Downloads', Documents: 'Documents' },
+    chosenFolder: 'the chosen folder',
+    noShare: "This phone can't share files.",
+    shareTitle: 'Save the backup',
+    cantRead: "the file couldn't be read. Save it to your phone first (Downloads) and pick it from there.",
+    noCamera: "the app isn't allowed to use the camera. Allow it in your phone settings.",
+    photoFailed: "the photo couldn't be prepared.",
     notNow: 'Not now',
   },
 };

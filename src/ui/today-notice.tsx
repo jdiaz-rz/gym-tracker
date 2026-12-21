@@ -5,6 +5,7 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useEffect, useState } from 'react';
 import { View } from 'react-native';
 
+import { useT } from '@/i18n';
 import { getSetting } from '@/db/settings';
 import { type CommitContext, type CommitWhat, commitToRoutine, loadItems, saveItems } from '@/db/today';
 import { type Routine, isSavedDay } from '@/domain/routine';
@@ -38,6 +39,7 @@ export function commitContext(routine: Routine, week: Week): CommitContext {
 /** Aviso de cambios de hoy, con su temporizador y el ajuste de si se pregunta. */
 export function useTodayNotice(state: { routine: Routine; week: Week } | null | undefined, reload: () => void) {
   const db = useSQLiteContext();
+  const t = useT();
   const [ask, setAsk] = useState(true);
   const [notice, setNotice] = useState<Notice | null>(null);
   useEffect(() => {
@@ -91,7 +93,7 @@ export function useTodayNotice(state: { routine: Routine; week: Week } | null | 
     if (!state) return;
     await commitToRoutine(db, commitContext(state.routine, state.week), await freshItems(), what);
     reload();
-    setNotice({ text: what.kind === 'all' ? 'Tu rutina quedó como hoy.' : 'Guardado también en tu rutina.' });
+    setNotice({ text: what.kind === 'all' ? t.today.notice.routineLikeToday : t.today.notice.savedInRoutine });
   };
 
   return { notice, setNotice, save, changeExercise, offer, toRoutine };
@@ -108,6 +110,7 @@ export function TodayNoticeBanner({
   onClose: () => void;
 }) {
   const c = useTheme();
+  const t = useT();
   if (!notice) return null;
   return (
     <View style={[contentWidth, { position: 'absolute', top: space.sm, left: space.md, right: space.md }]}>
@@ -125,12 +128,12 @@ export function TodayNoticeBanner({
           </Txt>
           {notice.what ? (
             <View style={{ flexDirection: 'row', gap: space.sm }}>
-              <SmallButton title="También en mi rutina" onPress={() => onRoutine(notice.what!)} accent />
-              <SmallButton title="Solo hoy" onPress={onClose} />
+              <SmallButton title={t.today.notice.alsoRoutine} onPress={() => onRoutine(notice.what!)} accent />
+              <SmallButton title={t.today.notice.onlyToday} onPress={onClose} />
             </View>
           ) : null}
         </View>
-        {notice.what ? null : <IconButton icon="close" label="Cerrar aviso" onPress={onClose} />}
+        {notice.what ? null : <IconButton icon="close" label={t.today.notice.close} onPress={onClose} />}
       </Card>
     </View>
   );

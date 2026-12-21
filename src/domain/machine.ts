@@ -1,7 +1,11 @@
 // Ajustes de la máquina: niveles con número (asiento, respaldo…) que se suben y bajan con flechas.
 // Los de fábrica siempre se muestran y pueden quedar vacíos; la persona puede agregar los suyos.
 
+import type { Dict } from '@/i18n/es';
+
+/** Se guardan con estos nombres; al mostrarlos se traducen (settingLabel). */
 export const PRESET_SETTINGS = ['Asiento', 'Respaldo', 'Rodillo / almohadilla', 'Altura de polea o soporte'] as const;
+export type PresetSetting = (typeof PRESET_SETTINGS)[number];
 
 export const MAX_LEVEL = 99;
 
@@ -45,11 +49,16 @@ export function stepLevel(level: number | null, delta: 1 | -1): number | null {
   return Math.min(MAX_LEVEL, next);
 }
 
+/** Nombre para mostrar: los de fábrica en el idioma de la app; los propios tal cual. */
+export function settingLabel(s: MachineSetting, t: Dict): string {
+  return s.custom ? s.name : (t.labels.machinePresets[s.name as PresetSetting] ?? s.name);
+}
+
 /** "Asiento 4 · Respaldo 2" con los que tienen nivel. */
-export function settingsSummary(list: MachineSetting[]): string {
+export function settingsSummary(list: MachineSetting[], t: Dict): string {
   return list
     .filter((s) => s.level !== null)
-    .map((s) => `${s.name} ${s.level}`)
+    .map((s) => `${settingLabel(s, t)} ${s.level}`)
     .join(' · ');
 }
 

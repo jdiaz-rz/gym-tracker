@@ -5,6 +5,7 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
+import { useT } from '@/i18n';
 import { getActiveRoutine } from '@/db/routine';
 import { type DayProgress, getDayProgress } from '@/db/session';
 import { localDate } from '@/domain/logging';
@@ -19,6 +20,7 @@ import {
   proposedOption,
   toBlocks,
 } from '@/domain/routine';
+import type { Dict } from '@/i18n/es';
 import { radius, space, touch, useTheme } from '@/theme';
 import { Card, Txt } from '@/ui/primitives';
 
@@ -51,10 +53,9 @@ export function useDayProgress(day: RoutineDay | null): DayProgress | undefined 
   return progress;
 }
 
-export function daySummary(day: RoutineDay): string {
+export function daySummary(day: RoutineDay, t: Dict): string {
   const sets = day.exercises.reduce((n, e) => n + e.sets, 0);
-  const n = day.exercises.length;
-  return `${n} ${n === 1 ? 'ejercicio' : 'ejercicios'} · ${sets} ${sets === 1 ? 'serie' : 'series'}`;
+  return `${t.common.exercises(day.exercises.length)} · ${t.common.sets(sets)}`;
 }
 
 type Open = (ex: ScheduledExercise, exerciseId: string) => void;
@@ -97,13 +98,14 @@ function BlockCard({
   progress?: DayProgress;
   onOpen: Open;
 }) {
+  const t = useT();
   const last = block.items[block.items.length - 1];
   const biserie = block.kind === 'biserie';
   return (
     <Card style={{ paddingVertical: space.sm }}>
       {biserie ? (
         <Txt variant="label" muted style={{ paddingHorizontal: space.lg, paddingTop: space.sm }}>
-          Biserie · sin descanso entre ambos
+          {t.today.plan.biserie}
         </Txt>
       ) : null}
       {block.items.map((ex, i) => (
@@ -118,7 +120,7 @@ function BlockCard({
       ))}
       {biserie ? (
         <Txt variant="small" muted style={{ paddingHorizontal: space.lg, paddingBottom: space.sm }}>
-          Descanso tras la biserie: {formatRestOf(last)}
+          {t.today.plan.restAfterBiserie(formatRestOf(last, t))}
         </Txt>
       ) : null}
     </Card>
@@ -139,14 +141,16 @@ function ExerciseRow({
   onOpen: Open;
 }) {
   const c = useTheme();
+  const t = useT();
+  const p = t.today.plan;
   const current = ex.options.find((o) => o.exerciseId === progress?.exerciseId) ?? proposedOption(ex);
   const others = ex.options.filter((o) => o !== current).map((o) => o.exerciseName);
   const started = (progress?.done ?? 0) > 0;
   const complete = (progress?.done ?? 0) >= ex.sets;
   const title =
-    ex.optionMode === 'elegir' && !started ? ex.options.map((o) => o.exerciseName).join(' o ') : current.exerciseName;
-  const details = [started ? `${progress?.done} de ${ex.sets} series` : formatSetsReps(ex), formatEffort(ex.effort)];
-  if (showRest) details.push(`Descanso ${formatRestOf(ex)}`);
+    ex.optionMode === 'elegir' && !started ? ex.options.map((o) => o.exerciseName).join(p.or) : current.exerciseName;
+  const details = [started ? p.doneOf(progress?.done ?? 0, ex.sets) : formatSetsReps(ex), formatEffort(ex.effort, t)];
+  if (showRest) details.push(p.rest(formatRestOf(ex, t)));
 
   return (
     <Pressable
@@ -187,7 +191,7 @@ function ExerciseRow({
         </Txt>
         {ex.optionMode === 'alternar' && others.length > 0 ? (
           <Txt variant="small" style={{ color: c.textFaint }}>
-            Alterna con {others.join(', ')}
+            {p.alternates(others.join(', '))}
           </Txt>
         ) : null}
         {ex.note ? (

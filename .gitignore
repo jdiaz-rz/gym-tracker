@@ -46,3 +46,6 @@ example
 .env
 .env.*
 !.env.example
+
+# Ayudas temporales de desarrollo
+scripts/.tmp/

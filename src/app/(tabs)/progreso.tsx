@@ -5,8 +5,8 @@ import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useT } from '@/i18n';
 import { type ExerciseRecord, type GoalView, listGoals, listRecords } from '@/db/progress';
-import { ZONE_LABEL } from '@/domain/anatomy';
 import { groupByZone } from '@/domain/catalog';
 import { loadText, localDate } from '@/domain/logging';
 import { contentWidth, space, touch, useTheme } from '@/theme';
@@ -21,6 +21,8 @@ export default function ProgressScreen() {
   const c = useTheme();
   const db = useSQLiteContext();
   const insets = useSafeAreaInsets();
+  const t = useT();
+  const k = t.progress.screen;
   const [data, setData] = useState<{ goals: GoalView[]; records: ExerciseRecord[] } | null>(null);
   const today = localDate(new Date());
   // Al tocar un mes en la vista del año, el calendario abre ese mes (AAAA-MM).
@@ -49,22 +51,22 @@ export default function ProgressScreen() {
       ]}>
       <TopBar />
       <Txt variant="title" style={{ marginTop: space.xs }}>
-        Progreso
+        {k.title}
       </Txt>
       <View style={{ marginTop: space.sm }}>
         <AccentBar />
       </View>
 
-      <SectionLabel>Calendario</SectionLabel>
+      <SectionLabel>{k.calendar}</SectionLabel>
       <MonthCalendar key={mes ?? 'hoy'} initial={initial} />
 
       {!data ? (
         <Txt muted style={{ marginTop: space.xl }}>
-          Cargando…
+          {t.today.screen.loading}
         </Txt>
       ) : (
         <>
-          <SectionLabel>Metas</SectionLabel>
+          <SectionLabel>{k.goals}</SectionLabel>
           <View style={{ gap: space.md }}>
             {data.goals.map((g) => (
               <GoalBar
@@ -76,32 +78,32 @@ export default function ProgressScreen() {
             ))}
             {data.goals.some((g) => g.goal.deadline !== null && g.currentKg < g.goal.targetKg) ? (
               <Txt variant="small" style={{ color: c.textFaint }}>
-                La rayita blanca marca dónde deberías ir hoy para llegar a tiempo.
+                {k.paceMark}
               </Txt>
             ) : null}
             {data.goals.length === 0 ? (
               <Txt variant="small" muted>
-                Ponte una meta, como levantar 100 kg en press banca antes de una fecha, y aquí verás cómo vas.
+                {k.noGoals}
               </Txt>
             ) : null}
-            <Button kind="secondary" title="+ Nueva meta" onPress={() => router.push('/meta')} />
+            <Button kind="secondary" title={k.newGoal} onPress={() => router.push('/meta')} />
           </View>
 
-          <SectionLabel>Récords</SectionLabel>
+          <SectionLabel>{k.records}</SectionLabel>
           {groups.length === 0 ? (
             <Txt variant="small" muted>
-              Cuando anotes series, aquí aparecerán tus récords por zona.
+              {k.noRecords}
             </Txt>
           ) : (
             <Txt variant="small" style={{ color: c.textFaint, marginBottom: space.md }}>
-              Lo más pesado que has levantado en cada ejercicio. Al abrirlo ves también tu fuerza estimada.
+              {k.recordsNote}
             </Txt>
           )}
           <View style={{ gap: space.lg }}>
             {groups.map((g) => (
               <View key={g.zone}>
                 <Txt variant="label" muted style={{ marginBottom: space.sm }}>
-                  {ZONE_LABEL[g.zone]}
+                  {t.labels.zones[g.zone]}
                 </Txt>
                 <Card>
                   {g.items.map((r, i) => (
@@ -119,11 +121,13 @@ export default function ProgressScreen() {
 
 function RecordRow({ record: r, first }: { record: ExerciseRecord; first: boolean }) {
   const c = useTheme();
+  const t = useT();
+  const k = t.progress.screen;
   const unit = r.variant.unit;
   // Primero la carga más alta que ha levantado; la fuerza estimada se ve al abrir el ejercicio.
-  const best = r.heaviestKg > 0 ? `${loadText(r.heaviestKg, unit)} ${unit}` : `${r.maxReps} reps`;
-  const sessions = r.sessions === 1 ? '1 sesión' : `${r.sessions} sesiones`;
-  const others = r.otherVariants > 0 ? ` · +${r.otherVariants} variante${r.otherVariants > 1 ? 's' : ''}` : '';
+  const best = r.heaviestKg > 0 ? `${loadText(r.heaviestKg, unit, t)} ${unit}` : k.reps(r.maxReps);
+  const sessions = k.sessions(r.sessions);
+  const others = r.otherVariants > 0 ? k.otherVariants(r.otherVariants) : '';
   return (
     <Pressable
       accessibilityRole="button"

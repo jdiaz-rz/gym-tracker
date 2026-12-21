@@ -1,6 +1,8 @@
 // Semana en curso: en qué fecha cae cada día de rutina y cómo se mueven. Funciones puras, sin base de datos.
 // Las fechas son textos 'AAAA-MM-DD' en hora local.
-import { WEEKDAY_LABEL, type Routine, type Weekday } from './routine';
+import type { Dict } from '@/i18n/es';
+
+import type { Routine, Weekday } from './routine';
 
 /** Marca que la persona puso a un día esta semana. 'normal' = sin marca. */
 export type Mark = 'normal' | 'saltado' | 'en_parte';
@@ -9,14 +11,6 @@ export type Mark = 'normal' | 'saltado' | 'en_parte';
 export type PlannedDay = { dayId: string; date: string | null; mark: Mark };
 
 export type DayStatus = 'pendiente' | 'hecho' | 'en_parte' | 'saltado' | 'sin_hacer';
-
-export const STATUS_LABEL: Record<DayStatus, string> = {
-  pendiente: 'Pendiente',
-  hecho: 'Hecho',
-  en_parte: 'Hecho en parte',
-  saltado: 'Saltado',
-  sin_hacer: 'Sin hacer',
-};
 
 function parse(date: string): Date {
   const [y, m, d] = date.split('-').map(Number);
@@ -50,11 +44,11 @@ export function weekDates(weekStart: string): string[] {
 }
 
 /** "el martes", "ayer", "mañana"… para hablar de una fecha de esta semana vista desde hoy. */
-export function relativeDay(date: string, today: string): string {
-  if (date === today) return 'hoy';
-  if (date === addDays(today, -1)) return 'ayer';
-  if (date === addDays(today, 1)) return 'mañana';
-  return `el ${WEEKDAY_LABEL[weekdayOfDate(date)].toLowerCase()}`;
+export function relativeDay(date: string, today: string, t: Dict): string {
+  if (date === today) return t.common.today;
+  if (date === addDays(today, -1)) return t.common.yesterday;
+  if (date === addDays(today, 1)) return t.common.tomorrow;
+  return t.common.onWeekday(t.common.weekdays[weekdayOfDate(date)]);
 }
 
 /** La semana tal como la dice la rutina, sin cambios. */

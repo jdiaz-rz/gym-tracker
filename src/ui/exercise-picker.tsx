@@ -3,8 +3,8 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
+import { useT } from '@/i18n';
 import { type ExerciseSummary, listExercises } from '@/db/catalog';
-import { muscleLabel } from '@/domain/anatomy';
 import { matchesSearch } from '@/domain/catalog';
 import { space, touch, useTheme } from '@/theme';
 import { Button, Card, Field, Txt } from '@/ui/primitives';
@@ -22,6 +22,7 @@ export function ExercisePicker({
 }) {
   const db = useSQLiteContext();
   const c = useTheme();
+  const t = useT();
   const [all, setAll] = useState<ExerciseSummary[]>([]);
   const [query, setQuery] = useState('');
 
@@ -37,7 +38,7 @@ export function ExercisePicker({
   return (
     <View style={{ gap: space.md }}>
       <Txt variant="heading">{title}</Txt>
-      <Field placeholder="Buscar (ej. prensa, curl)" value={query} onChangeText={setQuery} autoFocus />
+      <Field placeholder={t.week.picker.search} value={query} onChangeText={setQuery} autoFocus />
       <Card>
         {shown.map((e, i) => (
           <Pressable
@@ -55,17 +56,17 @@ export function ExercisePicker({
             })}>
             <Txt style={{ fontWeight: '700' }}>{e.name}</Txt>
             <Txt variant="small" muted>
-              {muscleLabel(e.primaryMuscle)}
+              {t.labels.muscles[e.primaryMuscle]}
             </Txt>
           </Pressable>
         ))}
         {shown.length === 0 ? (
           <Txt muted style={{ padding: space.md }}>
-            {all.length === 0 ? 'Cargando…' : 'No hay ejercicios con ese nombre.'}
+            {all.length === 0 ? t.today.screen.loading : t.week.picker.none}
           </Txt>
         ) : null}
       </Card>
-      <Button kind="secondary" title="Cancelar" onPress={onCancel} />
+      <Button kind="secondary" title={t.common.cancel} onPress={onCancel} />
     </View>
   );
 }

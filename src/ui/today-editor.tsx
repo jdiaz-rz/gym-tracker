@@ -2,6 +2,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Pressable, View } from 'react-native';
 
+import { useT } from '@/i18n';
 import type { DayProgress } from '@/db/session';
 import type { CommitWhat } from '@/db/today';
 import { type Routine, type ScheduledExercise, formatReps } from '@/domain/routine';
@@ -30,21 +31,23 @@ export function ExerciseEditor({
   onChange: (next: TodayItem[], text: string, what?: CommitWhat) => void;
   onReplace: (item: TodayItem, name: string) => void;
 }) {
+  const t = useT();
+  const k = t.today.edit;
   const done = progress?.[ex.id]?.done ?? 0;
   const name = ex.options.map((o) => o.exerciseName).join(' / ');
   const own = isOwn(item, dayIds);
   const what: CommitWhat | undefined = own ? { kind: 'item', itemId: item.id } : undefined;
   const origin = ex.adhoc
-    ? 'Agregado hoy'
+    ? k.addedToday
     : !own
-      ? `Sumado de ${routine.days.find((d) => d.exercises.some((e) => e.id === item.scheduledId))?.name ?? 'otro día'}`
+      ? k.borrowedFrom(routine.days.find((d) => d.exercises.some((e) => e.id === item.scheduledId))?.name ?? k.otherDay)
       : hasChanges(item)
-        ? 'Cambiado hoy'
+        ? k.changedToday
         : null;
 
   const setSets = (d: number) => {
     const sets = Math.max(1, done, ex.sets + d);
-    if (sets !== ex.sets) onChange(updateItem(items, item.id, { sets }), `${name}: ${sets} series hoy.`, what);
+    if (sets !== ex.sets) onChange(updateItem(items, item.id, { sets }), t.today.change.setsToday(name, sets), what);
   };
   const shiftReps = (d: number) => {
     if (ex.repsMin + d < 1) return;
@@ -52,7 +55,7 @@ export function ExerciseEditor({
     const repsMax = ex.repsMax + d;
     onChange(
       updateItem(items, item.id, { repsMin, repsMax }),
-      `${name}: ${formatReps(repsMin, repsMax)} repeticiones hoy.`,
+      t.today.change.repsToday(name, formatReps(repsMin, repsMax)),
       what,
     );
   };
@@ -62,29 +65,32 @@ export function ExerciseEditor({
       <View>
         <Txt style={{ fontWeight: '700' }}>{name}</Txt>
         <Txt variant="small" muted>
-          {[origin, done ? `${done} ${done === 1 ? 'serie anotada' : 'series anotadas'}` : null]
-            .filter(Boolean)
-            .join(' · ') || ' '}
+          {[origin, done ? k.logged(done) : null].filter(Boolean).join(' · ') || ' '}
         </Txt>
       </View>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.md }}>
-        <Stepper label="Series" value={String(ex.sets)} onMinus={() => setSets(-1)} onPlus={() => setSets(1)} />
         <Stepper
-          label="Repeticiones"
+          label={t.today.change.sets}
+          value={String(ex.sets)}
+          onMinus={() => setSets(-1)}
+          onPlus={() => setSets(1)}
+        />
+        <Stepper
+          label={t.today.change.reps}
           value={formatReps(ex.repsMin, ex.repsMax)}
           onMinus={() => shiftReps(-1)}
           onPlus={() => shiftReps(1)}
         />
       </View>
       <View style={{ flexDirection: 'row', gap: space.sm }}>
-        <SmallButton title="Cambiar por otro" disabled={done > 0} onPress={() => onReplace(item, name)} />
+        <SmallButton title={k.replaceButton} disabled={done > 0} onPress={() => onReplace(item, name)} />
         <SmallButton
-          title="Quitar"
+          title={k.remove}
           disabled={done > 0 || !canRemove}
           onPress={() =>
             onChange(
               removeItem(items, item.id),
-              `${name} quitado hoy.`,
+              k.removed(name),
               own && item.scheduledId ? { kind: 'remove', scheduledId: item.scheduledId } : undefined,
             )
           }
@@ -105,17 +111,18 @@ export function Stepper({
   onMinus: () => void;
   onPlus: () => void;
 }) {
+  const k = useT().today.edit;
   return (
     <View style={{ gap: 4 }}>
       <Txt variant="small" muted>
         {label}
       </Txt>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-        <IconButton icon="remove" label={`Menos ${label.toLowerCase()}`} onPress={onMinus} boxed />
+        <IconButton icon="remove" label={k.less(label)} onPress={onMinus} boxed />
         <Txt style={{ fontWeight: '800', minWidth: 52, textAlign: 'center', fontVariant: ['tabular-nums'] }}>
           {value}
         </Txt>
-        <IconButton icon="add" label={`Más ${label.toLowerCase()}`} onPress={onPlus} boxed />
+        <IconButton icon="add" label={k.more(label)} onPress={onPlus} boxed />
       </View>
     </View>
   );

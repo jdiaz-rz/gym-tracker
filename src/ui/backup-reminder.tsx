@@ -37,7 +37,7 @@ export function BackupReminder() {
   if (done) {
     return (
       <Txt variant="small" muted style={{ marginTop: space.lg }}>
-        Copia lista: {done}. Guárdala fuera del celular (Drive, tu correo).
+        {t.backup.reminderDone(done)}
       </Txt>
     );
   }

@@ -3,6 +3,7 @@ import * as Crypto from 'expo-crypto';
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { type DayDraft, type Sibling, isNew, occupant } from '@/domain/day-draft';
+import { texts } from '@/i18n';
 import { type RoutineDay, type ScheduledExercise, type Weekday, cleanDayName } from '@/domain/routine';
 import { baseItems } from '@/domain/today';
 import type { PlannedDay } from '@/domain/week';
@@ -55,7 +56,7 @@ export async function saveDay(
       `SELECT routine_id, weekday FROM routine_day WHERE id = ?`,
       dayId,
     );
-    if (!old) throw new Error('El día no existe.');
+    if (!old) throw new Error(texts().errors.dayMissing);
     const siblings = await siblingsOf(db, old.routine_id);
     const other = draft.weekday !== old.weekday ? occupant(siblings, dayId, draft.weekday) : null;
     const moved = [dayId, ...(other ? [other.id] : [])];

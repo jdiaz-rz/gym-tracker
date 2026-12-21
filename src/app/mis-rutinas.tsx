@@ -3,6 +3,7 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
+import { useT } from '@/i18n';
 import { getRoutine } from '@/db/routine';
 import {
   EXAMPLES,
@@ -23,7 +24,6 @@ import { localDate } from '@/domain/logging';
 import { WEEKDAYS } from '@/domain/routine';
 import { weekStartOf } from '@/domain/week';
 import { contentWidth, space, useTheme } from '@/theme';
-import { SHORT_WEEKDAY } from '@/ui/day-editor';
 import { Button, Card, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { SavedDaysSection } from '@/ui/saved-days-section';
@@ -35,6 +35,8 @@ type Creating = null | 'menu' | 'copia' | 'ejemplo';
 // Mis rutinas: cuál está activa, cambiar a otra, editar, copiar, borrar y crear nuevas.
 export default function MyRoutinesScreen() {
   const c = useTheme();
+  const t = useT();
+  const k = t.routines.list;
   const db = useSQLiteContext();
   const [list, setList] = useState<RoutineSummary[] | undefined>(undefined);
   const [pending, setPending] = useState<PendingRoutine | null>(null);
@@ -88,7 +90,7 @@ export default function MyRoutinesScreen() {
   if (!list) {
     return (
       <View style={{ flex: 1, backgroundColor: c.background, padding: space.lg }}>
-        <Txt muted>Cargando…</Txt>
+        <Txt muted>{t.today.screen.loading}</Txt>
       </View>
     );
   }
@@ -103,14 +105,9 @@ export default function MyRoutinesScreen() {
       ]}>
       {pending && pendingName ? (
         <Card style={{ padding: space.md, gap: space.sm }}>
-          <Txt>
-            Desde el lunes {Number(pending.from.slice(8))} usarás «{pendingName}».
-          </Txt>
+          <Txt>{k.fromMonday(Number(pending.from.slice(8)), pendingName)}</Txt>
           <View style={{ flexDirection: 'row' }}>
-            <SmallButton
-              title="No cambiar"
-              onPress={() => act(() => cancelPendingRoutine(db), 'Sigues con tu rutina de ahora.')}
-            />
+            <SmallButton title={k.dontChange} onPress={() => act(() => cancelPendingRoutine(db), k.keepCurrent)} />
           </View>
         </Card>
       ) : null}
@@ -130,75 +127,74 @@ export default function MyRoutinesScreen() {
               <Txt style={{ fontWeight: '700', flex: 1 }}>{r.name}</Txt>
               {r.active || isPending ? (
                 <Txt variant="small" style={{ fontWeight: '700' }}>
-                  {r.active ? 'Activa' : 'Desde el lunes'}
+                  {r.active ? k.active : k.fromNextMonday}
                 </Txt>
               ) : null}
             </View>
             <Txt variant="small" muted>
               {days.length
-                ? `${days.map((w) => SHORT_WEEKDAY[w]).join(' · ')} · ${days.length} ${days.length === 1 ? 'día' : 'días'}`
-                : 'Sin días todavía'}
+                ? `${days.map((w) => t.common.weekdaysShort[w]).join(' · ')} · ${t.common.days(days.length)}`
+                : k.noDays}
             </Txt>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
               {!r.active && !isPending ? (
-                <SmallButton title="Usar esta" accent onPress={() => setOpen({ id: r.id, kind: 'usar' })} />
+                <SmallButton title={k.use} accent onPress={() => setOpen({ id: r.id, kind: 'usar' })} />
               ) : null}
               <SmallButton
-                title="Editar"
+                title={k.edit}
                 onPress={() => router.push({ pathname: '/editar-rutina/[id]', params: { id: r.id } })}
               />
               <SmallButton
-                title="Copiar"
+                title={k.copy}
                 disabled={busy}
                 onPress={async () => {
                   const src = await copyOf(r.id);
                   await act(
-                    async () => void (await createRoutine(db, `Copia de ${r.name}`, sourceOfRoutine(src))),
-                    `Creaste «Copia de ${r.name}».`,
+                    async () => void (await createRoutine(db, k.copyOf(r.name), sourceOfRoutine(src))),
+                    k.created(k.copyOf(r.name)),
                   );
                 }}
               />
               {!r.active && !isPending ? (
-                <SmallButton title="Borrar" onPress={() => setOpen({ id: r.id, kind: 'borrar' })} />
+                <SmallButton title={k.delete} onPress={() => setOpen({ id: r.id, kind: 'borrar' })} />
               ) : null}
             </View>
             {shown === 'usar' ? (
               <View style={{ gap: space.sm, marginTop: space.xs }}>
-                <Txt style={{ fontWeight: '700' }}>¿Desde cuándo?</Txt>
+                <Txt style={{ fontWeight: '700' }}>{k.when}</Txt>
                 <Txt variant="small" muted>
-                  Desde el próximo lunes, esta semana sigue con tu rutina de ahora. Desde hoy, los días de esta semana
-                  que ya pasaron quedan como saltados.
+                  {k.whenNote}
                 </Txt>
                 {(['proximo_lunes', 'esta_semana'] as From[]).map((from) => (
                   <Button
                     key={from}
-                    title={from === 'proximo_lunes' ? 'Desde el próximo lunes' : 'Desde hoy'}
+                    title={from === 'proximo_lunes' ? k.nextMonday : k.fromToday}
                     kind={from === 'proximo_lunes' ? 'primary' : 'secondary'}
                     disabled={busy}
                     onPress={() =>
                       act(
                         () => switchRoutine(db, r.id, from, week),
-                        from === 'proximo_lunes' ? `«${r.name}» empieza el próximo lunes.` : `Ahora usas «${r.name}».`,
+                        from === 'proximo_lunes' ? k.startsMonday(r.name) : k.nowUsing(r.name),
                       )
                     }
                   />
                 ))}
                 <View style={{ flexDirection: 'row' }}>
-                  <SmallButton title="Cancelar" onPress={() => setOpen(null)} />
+                  <SmallButton title={t.common.cancel} onPress={() => setOpen(null)} />
                 </View>
               </View>
             ) : null}
             {shown === 'borrar' ? (
               <View style={{ gap: space.sm, marginTop: space.xs }}>
-                <Txt>¿Borrar «{r.name}»? Tu historial, récords y metas se conservan.</Txt>
+                <Txt>{k.confirmDelete(r.name)}</Txt>
                 <View style={{ flexDirection: 'row', gap: space.sm }}>
                   <SmallButton
-                    title="Sí, borrar"
+                    title={k.yesDelete}
                     accent
                     disabled={busy}
-                    onPress={() => act(() => deleteRoutine(db, r.id), `Borraste «${r.name}».`)}
+                    onPress={() => act(() => deleteRoutine(db, r.id), k.deleted(r.name))}
                   />
-                  <SmallButton title="Cancelar" onPress={() => setOpen(null)} />
+                  <SmallButton title={t.common.cancel} onPress={() => setOpen(null)} />
                 </View>
               </View>
             ) : null}
@@ -207,15 +203,15 @@ export default function MyRoutinesScreen() {
       })}
 
       {creating === null ? (
-        <Button title="+ Nueva rutina" kind="secondary" onPress={() => setCreating('menu')} />
+        <Button title={k.newRoutine} kind="secondary" onPress={() => setCreating('menu')} />
       ) : (
         <Card style={{ padding: space.md, gap: space.sm }}>
-          <Txt style={{ fontWeight: '700' }}>Nueva rutina</Txt>
+          <Txt style={{ fontWeight: '700' }}>{k.newTitle}</Txt>
           {creating === 'menu' ? (
             <>
-              <Button title="Vacía" kind="secondary" disabled={busy} onPress={() => create('Rutina nueva', null)} />
-              <Button title="Copia de una de mis rutinas" kind="secondary" onPress={() => setCreating('copia')} />
-              <Button title="Copiar una rutina de ejemplo" kind="secondary" onPress={() => setCreating('ejemplo')} />
+              <Button title={k.empty} kind="secondary" disabled={busy} onPress={() => create(k.defaultName, null)} />
+              <Button title={k.copyMine} kind="secondary" onPress={() => setCreating('copia')} />
+              <Button title={k.copyExample} kind="secondary" onPress={() => setCreating('ejemplo')} />
             </>
           ) : creating === 'copia' ? (
             list.map((r) => (
@@ -224,7 +220,7 @@ export default function MyRoutinesScreen() {
                 title={r.name}
                 kind="secondary"
                 disabled={busy}
-                onPress={async () => create(`Copia de ${r.name}`, sourceOfRoutine(await copyOf(r.id)))}
+                onPress={async () => create(k.copyOf(r.name), sourceOfRoutine(await copyOf(r.id)))}
               />
             ))
           ) : (
@@ -234,12 +230,12 @@ export default function MyRoutinesScreen() {
                 title={e.name}
                 kind="secondary"
                 disabled={busy}
-                onPress={() => create(`Copia de ${e.name}`, sourceOfSeed(e))}
+                onPress={() => create(k.copyOf(e.name), sourceOfSeed(e))}
               />
             ))
           )}
           <View style={{ flexDirection: 'row' }}>
-            <SmallButton title="Cancelar" onPress={() => setCreating(null)} />
+            <SmallButton title={t.common.cancel} onPress={() => setCreating(null)} />
           </View>
         </Card>
       )}

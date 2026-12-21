@@ -4,31 +4,19 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
+import { useT } from '@/i18n';
 import { type CalendarData, loadCalendar } from '@/db/calendar';
-import {
-  type CalendarMark,
-  MONTH_LABEL,
-  markLabel,
-  monthGrid,
-  monthRange,
-  shiftMonth,
-  shownMarks,
-} from '@/domain/calendar';
+import { type CalendarMark, markLabel, monthGrid, monthRange, shiftMonth, shownMarks } from '@/domain/calendar';
 import { localDate } from '@/domain/logging';
 import { space, touch, useTheme } from '@/theme';
 import { useCalendarPrefs } from '@/ui/calendar-prefs';
 import { Card, Chip, Txt } from '@/ui/primitives';
 
-const WEEK_LETTERS = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
 /** Tamaño de los cuadritos pequeños del mes. */
 const DOT = 20;
 
 /** Se puede abrir un día solo si se entrenó. */
 const trained = (m: CalendarMark | undefined) => m === 'completo' || m === 'en_parte';
-
-export function daysText(n: number): string {
-  return n === 1 ? '1 día entrenado' : `${n} días entrenados`;
-}
 
 /** Colores de los cuadritos pequeños: a ese tamaño no caben la rayita ni el medio cuadro. */
 export function useDotColors(): Record<CalendarMark, string> {
@@ -62,6 +50,7 @@ export function DayCell({
   tappable?: boolean;
 }) {
   const c = useTheme();
+  const t = useT();
   const dotColors = useDotColors();
   const small = size !== undefined;
   const fill: Record<CalendarMark, string> = {
@@ -129,7 +118,7 @@ export function DayCell({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`Ver el ${date}`}
+      accessibilityLabel={t.progress.calendar.see(date)}
       hitSlop={dots ? 6 : 0}
       onPress={() => router.push({ pathname: '/historial/[fecha]', params: { fecha: date } })}
       style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}>
@@ -164,6 +153,7 @@ export function MonthGrid({
   dots?: boolean;
 }) {
   const c = useTheme();
+  const t = useT();
   const mini = size !== undefined && !dots;
   const gap = mini ? 2 : dots ? space.sm : space.xs;
   const weeks = monthGrid(year, month);
@@ -175,7 +165,7 @@ export function MonthGrid({
       }>
       {mini ? null : (
         <View style={{ flexDirection: 'row', gap }}>
-          {WEEK_LETTERS.map((l, i) => (
+          {t.common.weekdayInitials.map((l, i) => (
             <Txt
               key={i}
               variant="small"
@@ -209,6 +199,7 @@ export function MonthGrid({
 
 export function Legend({ simple, dots }: { simple: boolean; dots?: boolean }) {
   const c = useTheme();
+  const t = useT();
   const items: CalendarMark[] = simple ? ['completo', 'descanso'] : ['completo', 'en_parte', 'saltado', 'descanso'];
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.md }}>
@@ -216,7 +207,7 @@ export function Legend({ simple, dots }: { simple: boolean; dots?: boolean }) {
         <View key={m} style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
           <DayCell date="" mark={m} today={false} size={dots ? 10 : 12} dots={dots} />
           <Txt variant="small" style={{ color: c.textMuted }}>
-            {markLabel(m, simple)}
+            {markLabel(m, simple, t)}
           </Txt>
         </View>
       ))}
@@ -226,12 +217,14 @@ export function Legend({ simple, dots }: { simple: boolean; dots?: boolean }) {
 
 /** Botón para ver solo entrenado y descanso (sin "en parte" ni "saltado"). */
 export function SimpleChip({ simple, onChange }: { simple: boolean; onChange: (v: boolean) => void }) {
-  return <Chip label="Solo entrenado y descanso" selected={simple} onPress={() => onChange(!simple)} />;
+  const t = useT();
+  return <Chip label={t.progress.calendar.simple} selected={simple} onPress={() => onChange(!simple)} />;
 }
 
 /** El mes en Progreso: flechas, total de días, cuadros grandes o pequeños, colores simples y botón para ver el año. */
 export function MonthCalendar({ initial }: { initial?: { year: number; month: number } }) {
   const c = useTheme();
+  const t = useT();
   const db = useSQLiteContext();
   const prefs = useCalendarPrefs();
   const today = localDate(new Date());
@@ -252,7 +245,7 @@ export function MonthCalendar({ initial }: { initial?: { year: number; month: nu
   const arrow = (label: string, delta: number) => (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={delta < 0 ? 'Mes anterior' : 'Mes siguiente'}
+      accessibilityLabel={delta < 0 ? t.progress.calendar.prevMonth : t.progress.calendar.nextMonth}
       onPress={() => setAt(shiftMonth(at.year, at.month, delta))}
       style={({ pressed }) => ({
         width: touch,
@@ -271,10 +264,10 @@ export function MonthCalendar({ initial }: { initial?: { year: number; month: nu
         {arrow('‹', -1)}
         <View style={{ flex: 1, alignItems: 'center' }}>
           <Txt style={{ fontWeight: '700' }}>
-            {MONTH_LABEL[at.month - 1]} {at.year}
+            {t.common.months[at.month - 1]} {at.year}
           </Txt>
           <Txt variant="small" muted>
-            {data ? daysText(data.trained) : ' '}
+            {data ? t.progress.calendar.trained(data.trained) : ' '}
           </Txt>
         </View>
         {arrow('›', 1)}
@@ -289,8 +282,8 @@ export function MonthCalendar({ initial }: { initial?: { year: number; month: nu
       />
       <Legend simple={prefs.simple} dots={prefs.dots} />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-        <Chip label="Grande" selected={!prefs.dots} onPress={() => prefs.chooseDots(false)} />
-        <Chip label="Pequeño" selected={prefs.dots} onPress={() => prefs.chooseDots(true)} />
+        <Chip label={t.progress.calendar.big} selected={!prefs.dots} onPress={() => prefs.chooseDots(false)} />
+        <Chip label={t.progress.calendar.small} selected={prefs.dots} onPress={() => prefs.chooseDots(true)} />
         <SimpleChip simple={prefs.simple} onChange={prefs.chooseSimple} />
       </View>
       <Pressable
@@ -298,7 +291,7 @@ export function MonthCalendar({ initial }: { initial?: { year: number; month: nu
         onPress={() => router.push({ pathname: '/calendario/[anio]', params: { anio: String(at.year) } })}
         style={({ pressed }) => ({ alignSelf: 'flex-start', paddingVertical: space.xs, opacity: pressed ? 0.6 : 1 })}>
         <Txt variant="small" style={{ color: c.text, fontWeight: '700' }}>
-          Ver año ›
+          {t.progress.calendar.seeYear}
         </Txt>
       </Pressable>
     </Card>

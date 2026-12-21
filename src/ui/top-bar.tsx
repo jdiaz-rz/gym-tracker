@@ -4,6 +4,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { Pressable, View } from 'react-native';
 
+import { useT } from '@/i18n';
 import { font, radius, space, touch, useTheme } from '@/theme';
 import { Txt } from '@/ui/primitives';
 
@@ -14,6 +15,7 @@ type Action = { label: string; onPress: () => void };
 
 export function TopBar({ label, action }: { label?: string; action?: Action }) {
   const c = useTheme();
+  const t = useT();
   return (
     <View
       style={{
@@ -41,7 +43,7 @@ export function TopBar({ label, action }: { label?: string; action?: Action }) {
             </View>
           </IconButton>
         ) : null}
-        <IconButton label="Ajustes" onPress={() => router.push('/ajustes')}>
+        <IconButton label={t.titles.settings} onPress={() => router.push('/ajustes')}>
           <Ionicons name="settings-outline" size={ICON} color={c.textMuted} />
         </IconButton>
       </View>

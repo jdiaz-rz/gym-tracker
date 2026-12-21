@@ -1,6 +1,8 @@
 // Borrador de un día de rutina mientras se edita "para siempre": nada se guarda hasta tocar Guardar.
 // Funciones puras, sin base de datos.
-import { type RoutineDay, type ScheduledExercise, type Weekday, WEEKDAY_LABEL } from './routine';
+import type { Dict } from '@/i18n/es';
+
+import type { RoutineDay, ScheduledExercise, Weekday } from './routine';
 import { ADDED_DEFAULTS, moveBlock } from './today';
 
 /** Prefijo de los ejercicios agregados en el borrador (todavía no existen en la rutina). */
@@ -87,15 +89,15 @@ export function occupant(siblings: Sibling[], dayId: string, weekday: Weekday | 
 }
 
 /** Qué impide guardar, o null si se puede. */
-export function draftProblem(draft: DayDraft): string | null {
-  if (!draft.name.trim()) return 'Ponle un nombre al día.';
-  if (draft.exercises.length === 0) return 'Agrega al menos un ejercicio.';
+export function draftProblem(draft: DayDraft, t: Dict): string | null {
+  if (!draft.name.trim()) return t.errors.needName;
+  if (draft.exercises.length === 0) return t.errors.needExercise;
   return null;
 }
 
 /** Aviso del intercambio de días de la semana, p. ej. "Pierna pasa al miércoles." */
-export function swapText(other: Sibling, oldWeekday: Weekday | null): string {
+export function swapText(other: Sibling, oldWeekday: Weekday | null, t: Dict): string {
   return oldWeekday === null
-    ? `${other.name} queda sin día de la semana.`
-    : `${other.name} pasa al ${WEEKDAY_LABEL[oldWeekday].toLowerCase()}.`;
+    ? t.dayEdit.swapNoWeekday(other.name)
+    : t.dayEdit.swapTo(other.name, t.common.toWeekday(t.common.weekdays[oldWeekday]));
 }

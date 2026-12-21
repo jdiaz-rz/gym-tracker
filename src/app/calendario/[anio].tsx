@@ -5,11 +5,12 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 
+import { useT } from '@/i18n';
 import { type CalendarData, firstTrainingDate, loadCalendar } from '@/db/calendar';
-import { MONTH_LABEL, shownMarks } from '@/domain/calendar';
+import { shownMarks } from '@/domain/calendar';
 import { localDate } from '@/domain/logging';
 import { contentWidth, space, touch, useTheme } from '@/theme';
-import { Legend, MonthGrid, SimpleChip, daysText } from '@/ui/calendar';
+import { Legend, MonthGrid, SimpleChip } from '@/ui/calendar';
 import { useCalendarPrefs } from '@/ui/calendar-prefs';
 import { Card, Chip, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
@@ -21,6 +22,8 @@ type Mode = 'meses' | 'anios';
 
 export default function YearScreen() {
   const c = useTheme();
+  const t = useT();
+  const k = t.progress.calendar;
   const db = useSQLiteContext();
   const today = localDate(new Date());
   const thisYear = Number(today.slice(0, 4));
@@ -62,7 +65,7 @@ export default function YearScreen() {
   const arrow = (label: string, delta: number) => (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={delta < 0 ? 'Año anterior' : 'Año siguiente'}
+      accessibilityLabel={delta < 0 ? k.prevYear : k.nextYear}
       onPress={() => {
         setData(null);
         setYear(year + delta);
@@ -85,10 +88,10 @@ export default function YearScreen() {
         contentWidth,
         { padding: space.lg, gap: space.md, paddingBottom: space.xxl + REST_BAR_SPACE },
       ]}>
-      <Stack.Screen options={{ title: 'Calendario' }} />
+      <Stack.Screen options={{ title: t.progress.screen.calendar }} />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-        <Chip label="Meses" selected={view === 'meses'} onPress={() => switchTo('meses')} />
-        <Chip label="Años" selected={view === 'anios'} onPress={() => switchTo('anios')} />
+        <Chip label={k.months} selected={view === 'meses'} onPress={() => switchTo('meses')} />
+        <Chip label={k.years} selected={view === 'anios'} onPress={() => switchTo('anios')} />
         <SimpleChip simple={prefs.simple} onChange={prefs.chooseSimple} />
       </View>
 
@@ -99,18 +102,18 @@ export default function YearScreen() {
             <View style={{ flex: 1, alignItems: 'center' }}>
               <Txt variant="heading">{year}</Txt>
               <Txt variant="small" muted>
-                {data ? daysText(data.trained) : 'Cargando…'}
+                {data ? k.trained(data.trained) : t.today.screen.loading}
               </Txt>
             </View>
             {arrow('›', 1)}
           </View>
           <Legend simple={prefs.simple} />
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.md, justifyContent: 'center' }}>
-            {MONTH_LABEL.map((name, i) => (
+            {t.common.months.map((name, i) => (
               <Pressable
                 key={name}
                 accessibilityRole="button"
-                accessibilityLabel={`Ver ${name} en Progreso`}
+                accessibilityLabel={k.seeMonth(name)}
                 onPress={() =>
                   router.navigate({
                     pathname: '/progreso',
@@ -131,7 +134,7 @@ export default function YearScreen() {
       ) : (
         <>
           <Txt variant="small" muted>
-            {data ? `${daysText(data.trained)} en total. Toca un año para verlo por meses.` : 'Cargando…'}
+            {data ? k.total(k.trained(data.trained)) : t.today.screen.loading}
           </Txt>
           <Legend simple={prefs.simple} dots />
           {data?.years.map((y) => (

@@ -1,5 +1,6 @@
 import { draftChanged, draftOf, draftProblem, occupant, removeDraftExercise } from '../day-draft';
 import type { RoutineDay, ScheduledExercise } from '../routine';
+import { es } from '@/i18n/es';
 
 const ex = (id: string, group: number | null = null): ScheduledExercise => ({
   id,
@@ -29,9 +30,9 @@ describe('borrador de un día', () => {
   it('sabe si cambió y qué impide guardar', () => {
     expect(draftChanged(day, draftOf(day))).toBe(false);
     expect(draftChanged(day, { ...draftOf(day), weekday: 4 })).toBe(true);
-    expect(draftProblem({ ...draftOf(day), name: '  ' })).toBe('Ponle un nombre al día.');
-    expect(draftProblem({ ...draftOf(day), exercises: [] })).toBe('Agrega al menos un ejercicio.');
-    expect(draftProblem(draftOf(day))).toBeNull();
+    expect(draftProblem({ ...draftOf(day), name: '  ' }, es)).toBe('Ponle un nombre al día.');
+    expect(draftProblem({ ...draftOf(day), exercises: [] }, es)).toBe('Agrega al menos un ejercicio.');
+    expect(draftProblem(draftOf(day), es)).toBeNull();
   });
 
   it('encuentra el día que ya ocupa ese día de la semana', () => {

@@ -1,4 +1,6 @@
 // Copia de seguridad: formato del archivo, validación y cuándo recordar hacerla. Funciones puras.
+import type { Dict } from '@/i18n/es';
+
 import { daysBetween } from './records';
 
 export const BACKUP_FORMAT = 'gym-copia';
@@ -38,40 +40,40 @@ export type Backup = {
 export type ParseResult = { ok: true; backup: Backup } | { ok: false; error: string };
 
 /** Lee el texto de un archivo de copia y comprueba que se pueda importar en esta versión de la app. */
-export function parseBackup(text: string, currentSchema: number): ParseResult {
+export function parseBackup(text: string, currentSchema: number, t: Dict): ParseResult {
   let data: unknown;
   try {
     data = JSON.parse(text);
   } catch {
-    return { ok: false, error: 'El archivo no es una copia de la app (no se pudo leer).' };
+    return { ok: false, error: t.errors.unreadable };
   }
-  if (typeof data !== 'object' || data === null) return { ok: false, error: 'El archivo no es una copia de la app.' };
+  if (typeof data !== 'object' || data === null) return { ok: false, error: t.errors.notBackup };
   const b = data as Partial<Backup>;
   if (b.format !== BACKUP_FORMAT || typeof b.tables !== 'object' || b.tables === null) {
-    return { ok: false, error: 'El archivo no es una copia de la app.' };
+    return { ok: false, error: t.errors.notBackup };
   }
   if (typeof b.version !== 'number' || b.version > BACKUP_VERSION || typeof b.schemaVersion !== 'number') {
     return {
       ok: false,
-      error: 'La copia es de una versión más nueva de la app. Actualiza la app y vuelve a intentar.',
+      error: t.errors.newerBackup,
     };
   }
   if (b.schemaVersion > currentSchema) {
     return {
       ok: false,
-      error: 'La copia es de una versión más nueva de la app. Actualiza la app y vuelve a intentar.',
+      error: t.errors.newerBackup,
     };
   }
   for (const [name, rows] of Object.entries(b.tables)) {
     if (!(BACKUP_TABLES as readonly string[]).includes(name) || !Array.isArray(rows)) {
-      return { ok: false, error: 'La copia está dañada: tiene datos que la app no reconoce.' };
+      return { ok: false, error: t.errors.unknownData };
     }
     if (rows.some((r) => typeof r !== 'object' || r === null || Array.isArray(r))) {
-      return { ok: false, error: 'La copia está dañada: tiene filas que no se pueden leer.' };
+      return { ok: false, error: t.errors.badRows };
     }
   }
   if (!Array.isArray(b.tables.exercise) || b.tables.exercise.length === 0) {
-    return { ok: false, error: 'La copia está incompleta: no trae el catálogo de ejercicios.' };
+    return { ok: false, error: t.errors.noCatalog };
   }
   return { ok: true, backup: b as Backup };
 }

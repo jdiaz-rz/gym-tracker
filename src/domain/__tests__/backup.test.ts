@@ -1,4 +1,5 @@
 import { backupFileName, backupSummary, parseBackup, shouldRemind } from '../backup';
+import { es } from '@/i18n/es';
 
 const valid = {
   format: 'gym-copia',
@@ -15,7 +16,7 @@ const valid = {
 
 describe('archivo de copia', () => {
   it('acepta una copia válida y resume lo que trae', () => {
-    const r = parseBackup(JSON.stringify(valid), 9);
+    const r = parseBackup(JSON.stringify(valid), 9, es);
     expect(r.ok).toBe(true);
     if (r.ok)
       expect(backupSummary(r.backup)).toEqual({
@@ -29,16 +30,16 @@ describe('archivo de copia', () => {
   });
 
   it('rechaza archivos que no son copias, dañados o de una versión más nueva', () => {
-    expect(parseBackup('hola', 9)).toMatchObject({ ok: false });
-    expect(parseBackup(JSON.stringify({ format: 'otra' }), 9)).toMatchObject({ ok: false });
-    expect(parseBackup(JSON.stringify({ ...valid, schemaVersion: 10 }), 9)).toMatchObject({
+    expect(parseBackup('hola', 9, es)).toMatchObject({ ok: false });
+    expect(parseBackup(JSON.stringify({ format: 'otra' }), 9, es)).toMatchObject({ ok: false });
+    expect(parseBackup(JSON.stringify({ ...valid, schemaVersion: 10 }), 9, es)).toMatchObject({
       ok: false,
       error: expect.stringContaining('más nueva'),
     });
-    expect(parseBackup(JSON.stringify({ ...valid, tables: { ...valid.tables, otra: [] } }), 9)).toMatchObject({
+    expect(parseBackup(JSON.stringify({ ...valid, tables: { ...valid.tables, otra: [] } }), 9, es)).toMatchObject({
       ok: false,
     });
-    expect(parseBackup(JSON.stringify({ ...valid, tables: { ...valid.tables, exercise: [] } }), 9)).toMatchObject({
+    expect(parseBackup(JSON.stringify({ ...valid, tables: { ...valid.tables, exercise: [] } }), 9, es)).toMatchObject({
       ok: false,
     });
   });

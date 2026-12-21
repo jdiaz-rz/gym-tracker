@@ -1,4 +1,5 @@
 import { markLabel, markOf, monthGrid, monthRange, shiftMonth, shownMarks, yearWeeks } from '../calendar';
+import { es } from '@/i18n/es';
 
 describe('markOf', () => {
   const today = '2026-12-20';
@@ -59,7 +60,7 @@ describe('colores simples', () => {
     const marks = { a: 'completo', b: 'en_parte', c: 'saltado', d: 'descanso', e: 'vacio' } as const;
     expect(shownMarks(marks, false)).toBe(marks);
     expect(shownMarks(marks, true)).toEqual({ a: 'completo', b: 'completo', c: 'descanso', d: 'descanso', e: 'vacio' });
-    expect(markLabel('completo', true)).toBe('Entrenado');
-    expect(markLabel('completo', false)).toBe('Completo');
+    expect(markLabel('completo', true, es)).toBe('Entrenado');
+    expect(markLabel('completo', false, es)).toBe('Completo');
   });
 });

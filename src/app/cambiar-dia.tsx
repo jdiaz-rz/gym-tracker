@@ -4,10 +4,11 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { type ReactNode, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 
+import { useT } from '@/i18n';
 import { type Week, borrowExercises, saveWeek } from '@/db/week';
 import type { Routine } from '@/domain/routine';
+import type { Dict } from '@/i18n/es';
 import {
-  STATUS_LABEL,
   addDays,
   borrowCandidates,
   moveTo,
@@ -24,19 +25,12 @@ import { useWeek } from '@/ui/use-week';
 
 type Step = 'menu' | 'intercambiar' | 'correr' | 'saltar' | 'sumar';
 
-const TITLES: Record<Step, string> = {
-  menu: 'Cambiar día',
-  intercambiar: 'Intercambiar día',
-  correr: 'Correr la semana',
-  saltar: 'Saltar hoy',
-  sumar: 'Sumar ejercicios',
-};
-
 // Cambios de la semana en curso: intercambiar, correr, saltar o sumar ejercicios de otro día.
 export default function ChangeDayScreen() {
   const params = useLocalSearchParams<{ paso?: Step; dia?: string }>();
   const c = useTheme();
   const { state } = useWeek();
+  const t = useT();
   const [step, setStep] = useState<Step>(params.paso ?? 'menu');
   const [dayId, setDayId] = useState<string | undefined>(params.dia);
 
@@ -49,9 +43,9 @@ export default function ChangeDayScreen() {
     <ScrollView
       style={{ flex: 1, backgroundColor: c.background }}
       contentContainerStyle={[contentWidth, { padding: space.lg, paddingBottom: space.xxl, gap: space.md }]}>
-      <Stack.Screen options={{ title: TITLES[step] }} />
+      <Stack.Screen options={{ title: t.week.change.titles[step] }} />
       {!state ? (
-        <Txt muted>{state === null ? 'No hay una rutina activa.' : 'Cargando…'}</Txt>
+        <Txt muted>{state === null ? t.today.screen.noRoutine : t.today.screen.loading}</Txt>
       ) : step === 'menu' ? (
         <Menu week={state.week} go={go} />
       ) : step === 'intercambiar' ? (
@@ -70,44 +64,33 @@ export default function ChangeDayScreen() {
 }
 
 function Menu({ week, go }: { week: Week; go: (s: Step, d?: string) => void }) {
+  const k = useT().week.change;
   const locked = week.hasSetsToday;
   const canSwap = swapCandidates(week.plan, week.done, week.today).length > 0;
   const canBorrow = borrowCandidates(week.plan, week.done, week.today).length > 0;
   return (
     <>
-      {locked ? (
-        <Txt muted>Hoy ya tiene series anotadas, así que el día no se puede mover. Sí puedes sumarle ejercicios.</Txt>
-      ) : null}
+      {locked ? <Txt muted>{k.locked}</Txt> : null}
       <Option
-        title="Intercambiar con otro día"
-        text="Haz hoy otro día de la semana; el de hoy pasa a la fecha de ese otro."
+        title={k.swap}
+        text={k.swapText}
         disabled={locked || !canSwap}
-        note={!locked && !canSwap ? 'No quedan días por hacer esta semana.' : undefined}
+        note={!locked && !canSwap ? k.noDaysLeft : undefined}
         onPress={() => go('intercambiar')}
       />
+      <Option title={k.shift} text={k.shiftText} disabled={locked} onPress={() => go('correr', week.todayDay?.id)} />
+      <Option title={k.skip} text={k.skipText} disabled={locked} onPress={() => go('saltar')} />
       <Option
-        title="Correr la semana"
-        text="El de hoy pasa a mañana y los siguientes se corren un día. El domingo recibe el último."
-        disabled={locked}
-        onPress={() => go('correr', week.todayDay?.id)}
-      />
-      <Option
-        title="Saltar hoy"
-        text="El día queda marcado como saltado esta semana."
-        disabled={locked}
-        onPress={() => go('saltar')}
-      />
-      <Option
-        title="Hacer un día guardado"
-        text="Haz hoy un día que tengas guardado en lugar del de hoy. Solo esta semana."
+        title={k.saved}
+        text={k.savedText}
         disabled={locked}
         onPress={() => router.replace({ pathname: '/usar-dia-guardado', params: { fecha: week.today } })}
       />
       <Option
-        title="Sumar ejercicios de otro día"
-        text="Agrega al final de hoy ejercicios de un día que quedó sin hacer o que saltaste."
+        title={k.borrow}
+        text={k.borrowText}
         disabled={!canBorrow}
-        note={!canBorrow ? 'No hay días sin hacer ni saltados esta semana.' : undefined}
+        note={!canBorrow ? k.noBorrow : undefined}
         onPress={() => go('sumar')}
       />
     </>
@@ -116,27 +99,25 @@ function Menu({ week, go }: { week: Week; go: (s: Step, d?: string) => void }) {
 
 function SwapStep({ routine, week }: { routine: Routine; week: Week }) {
   const db = useSQLiteContext();
+  const t = useT();
+  const k = t.week.change;
   const candidates = swapCandidates(week.plan, week.done, week.today);
   const current = week.todayDay;
   return (
     <>
-      <Txt muted>
-        {current
-          ? `Elige qué día hacer hoy. ${current.name} pasa a la fecha del que elijas.`
-          : 'Elige qué día hacer hoy.'}
-      </Txt>
+      <Txt muted>{current ? k.pickSwapMoves(current.name) : k.pickSwap}</Txt>
       {candidates.map((p) => (
         <Option
           key={p.dayId}
           title={nameOf(routine, p.dayId)}
-          text={describe(p, week)}
+          text={describe(p, week, t)}
           onPress={async () => {
             await saveWeek(db, week.weekStart, swapIntoToday(week.plan, p.dayId, week.today));
             finish();
           }}
         />
       ))}
-      {candidates.length === 0 ? <Txt muted>No quedan días por hacer esta semana.</Txt> : null}
+      {candidates.length === 0 ? <Txt muted>{k.noDaysLeft}</Txt> : null}
     </>
   );
 }
@@ -144,15 +125,17 @@ function SwapStep({ routine, week }: { routine: Routine; week: Week }) {
 function ShiftStep({ routine, week, dayId }: { routine: Routine; week: Week; dayId: string | undefined }) {
   const db = useSQLiteContext();
   const c = useTheme();
+  const t = useT();
+  const k = t.week.change;
   const from = week.plan.find((p) => p.dayId === dayId);
-  if (!from || from.date === null) return <Txt muted>Ese día no se puede correr.</Txt>;
+  if (!from || from.date === null) return <Txt muted>{k.cantShift}</Txt>;
   // El día de hoy pasa a mañana; uno que quedó sin hacer pasa a hoy.
   const target = from.date === week.today ? addDays(week.today, 1) : week.today;
   const { plan, dropped } = moveTo(week.plan, from.dayId, target, week.weekStart);
   const changes = planChanges(week.plan, plan).filter((ch) => ch.dayId !== dropped);
   return (
     <>
-      <Txt muted>Así queda la semana:</Txt>
+      <Txt muted>{k.result}</Txt>
       <Card>
         {changes.map((ch, i) => (
           <View
@@ -165,17 +148,15 @@ function ShiftStep({ routine, week, dayId }: { routine: Routine; week: Week; day
             }}>
             <Txt style={{ fontWeight: '700' }}>{nameOf(routine, ch.dayId)}</Txt>
             <Txt variant="small" muted>
-              {ch.from.date ? capitalize(relativeDay(ch.from.date, week.today)) : 'Sin fecha'} →{' '}
-              {relativeDay(ch.to.date!, week.today)}
+              {ch.from.date ? capitalize(relativeDay(ch.from.date, week.today, t)) : k.noDate} →{' '}
+              {relativeDay(ch.to.date!, week.today, t)}
             </Txt>
           </View>
         ))}
       </Card>
-      {dropped ? (
-        <Txt style={{ color: c.warning }}>{nameOf(routine, dropped)} ya no cabe esta semana y quedará saltado.</Txt>
-      ) : null}
+      {dropped ? <Txt style={{ color: c.warning }}>{k.dropped(nameOf(routine, dropped))}</Txt> : null}
       <Button
-        title="Correr la semana"
+        title={k.shift}
         onPress={async () => {
           await saveWeek(db, week.weekStart, plan);
           finish();
@@ -187,13 +168,14 @@ function ShiftStep({ routine, week, dayId }: { routine: Routine; week: Week; day
 
 function SkipStep({ week }: { week: Week }) {
   const db = useSQLiteContext();
+  const k = useT().week.change;
   const day = week.todayDay;
-  if (!day) return <Txt muted>Hoy no hay día para saltar.</Txt>;
+  if (!day) return <Txt muted>{k.nothingToSkip}</Txt>;
   return (
     <>
-      <Txt muted>{day.name} quedará marcado como saltado esta semana. Puedes deshacerlo desde Hoy.</Txt>
+      <Txt muted>{k.skipWill(day.name)}</Txt>
       <Button
-        title="Saltar hoy"
+        title={k.skip}
         onPress={async () => {
           await saveWeek(db, week.weekStart, setMark(week.plan, day.id, 'saltado'));
           finish();
@@ -204,15 +186,16 @@ function SkipStep({ week }: { week: Week }) {
 }
 
 function PickBorrowDay({ routine, week, onPick }: { routine: Routine; week: Week; onPick: (dayId: string) => void }) {
+  const t = useT();
   const candidates = borrowCandidates(week.plan, week.done, week.today);
   return (
     <>
-      <Txt muted>¿De qué día quieres sumar ejercicios?</Txt>
+      <Txt muted>{t.week.change.borrowFrom}</Txt>
       {candidates.map((p) => (
         <Option
           key={p.dayId}
           title={nameOf(routine, p.dayId)}
-          text={describe(p, week)}
+          text={describe(p, week, t)}
           onPress={() => onPick(p.dayId)}
         />
       ))}
@@ -227,14 +210,14 @@ function BorrowStep({ routine, week, dayId }: { routine: Routine; week: Week; da
   const already = new Set(week.extras.map((e) => e.id));
   const available = day?.exercises.filter((e) => !already.has(e.id)) ?? [];
   const [picked, setPicked] = useState<string[]>([]);
-  if (!day) return <Txt muted>Ese día no existe.</Txt>;
-  if (!week.todayDay) return <Txt muted>Hoy no hay día al que sumar ejercicios.</Txt>;
+  const t = useT();
+  const k = t.week.change;
+  if (!day) return <Txt muted>{t.errors.dayMissing}</Txt>;
+  if (!week.todayDay) return <Txt muted>{k.nothingToAddTo}</Txt>;
   const toggle = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
   return (
     <>
-      <Txt muted>
-        Marca los ejercicios de {day.name} que quieres hacer hoy. Se suman al final y ese día queda hecho en parte.
-      </Txt>
+      <Txt muted>{k.markBorrow(day.name)}</Txt>
       <Card>
         {available.map((e, i) => {
           const on = picked.includes(e.id);
@@ -271,16 +254,16 @@ function BorrowStep({ routine, week, dayId }: { routine: Routine; week: Week; da
               <View style={{ flex: 1 }}>
                 <Txt style={{ fontWeight: '700' }}>{e.options.map((o) => o.exerciseName).join(' / ')}</Txt>
                 <Txt variant="small" muted>
-                  {e.sets} series
+                  {t.common.sets(e.sets)}
                 </Txt>
               </View>
             </Pressable>
           );
         })}
       </Card>
-      {available.length === 0 ? <Txt muted>Ya sumaste todos los ejercicios de ese día.</Txt> : null}
+      {available.length === 0 ? <Txt muted>{k.allBorrowed}</Txt> : null}
       <Button
-        title={picked.length === 1 ? 'Sumar 1 ejercicio' : `Sumar ${picked.length} ejercicios`}
+        title={k.addN(picked.length)}
         disabled={picked.length === 0}
         onPress={async () => {
           // En el orden del día, no en el orden en que se marcaron.
@@ -337,10 +320,10 @@ function nameOf(routine: Routine, dayId: string): string {
 }
 
 /** "Mañana · Pendiente", "El martes · Sin hacer", "Saltado". */
-function describe(p: Week['plan'][number], week: Week): string {
-  const status = STATUS_LABEL[statusOf(p, week.done, week.today)];
+function describe(p: Week['plan'][number], week: Week, t: Dict): string {
+  const status = t.labels.dayStatus[statusOf(p, week.done, week.today)];
   if (!p.date) return status;
-  const when = relativeDay(p.date, week.today);
+  const when = relativeDay(p.date, week.today, t);
   return `${capitalize(when)} · ${status}`;
 }
 

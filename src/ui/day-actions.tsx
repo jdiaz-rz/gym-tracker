@@ -4,6 +4,7 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useState } from 'react';
 import { View } from 'react-native';
 
+import { useT } from '@/i18n';
 import { removeSavedFromWeek, saveAsDay } from '@/db/saved-days';
 import type { Week } from '@/db/week';
 import { type RoutineDay, isSavedDay } from '@/domain/routine';
@@ -15,6 +16,8 @@ export function DayActions({ day, week }: { day: RoutineDay; week: Week }) {
   const c = useTheme();
   const db = useSQLiteContext();
   const [notice, setNotice] = useState<string | null>(null);
+  const t = useT();
+  const a = t.today.dayActions;
   const saved = isSavedDay(day.id);
   const planned = week.plan.find((p) => p.dayId === day.id);
   const done = week.done.has(day.id);
@@ -32,24 +35,24 @@ export function DayActions({ day, week }: { day: RoutineDay; week: Week }) {
     <View style={{ gap: space.sm, marginTop: space.lg }}>
       {saved && date ? (
         <Txt variant="small" style={{ color: c.textFaint }}>
-          Día guardado: lo haces {relativeDay(date, week.today)}, solo esta semana.
+          {a.savedDayWhen(relativeDay(date, week.today, t))}
         </Txt>
       ) : null}
       <Button
-        title={saved ? 'Editar este día guardado' : 'Editar este día'}
+        title={saved ? a.editSaved : a.edit}
         kind="secondary"
         onPress={() => router.push({ pathname: '/editar-dia/[id]', params: { id: day.id } })}
       />
       {canReplace ? (
         <Button
-          title="Hacer un día guardado en su lugar"
+          title={a.replaceWithSaved}
           kind="secondary"
           onPress={() => router.push({ pathname: '/usar-dia-guardado', params: { fecha: date } })}
         />
       ) : null}
       {saved && planned && !done ? (
         <Button
-          title="Quitar de esta semana"
+          title={a.removeFromWeek}
           kind="secondary"
           onPress={async () => {
             await removeSavedFromWeek(db, week, day.id);
@@ -59,11 +62,11 @@ export function DayActions({ day, week }: { day: RoutineDay; week: Week }) {
       ) : null}
       {!saved ? (
         <Button
-          title="Guardar como día guardado"
+          title={a.saveAsSaved}
           kind="secondary"
           onPress={async () => {
             await saveAsDay(db, day.id);
-            setNotice(`Guardaste «${day.name}» en tus días guardados (en Mis rutinas).`);
+            setNotice(a.savedAs(day.name));
           }}
         />
       ) : null}

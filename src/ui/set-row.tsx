@@ -3,6 +3,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
+import { useT } from '@/i18n';
 import { parseCount, parseLoad, stepText } from '@/domain/logging';
 import { type WeightUnit, toKg } from '@/domain/units';
 import { radius, space, touch, useTheme } from '@/theme';
@@ -44,6 +45,7 @@ export function SetRow({
   onDelete?: () => void;
 }) {
   const c = useTheme();
+  const t = useT();
   const [load, setLoad] = useState(initial.load);
   const [reps, setReps] = useState(initial.reps);
   const [rir, setRir] = useState(initial.rir);
@@ -60,6 +62,7 @@ export function SetRow({
     onSave({ weightKg: toKg(loadValue, unit), reps: repsValue, rir: rirValue });
   };
 
+  const r = t.session.row;
   const input = [styles.input, { color: c.text, backgroundColor: c.surfaceRaised, borderColor: c.border }];
   const hintReps = parseCount(repsHint, 1);
 
@@ -82,14 +85,14 @@ export function SetRow({
             keyboardType="decimal-pad"
             placeholder={unit}
             placeholderTextColor={c.textFaint}
-            accessibilityLabel={`Carga de la serie ${number} en ${unit}`}
+            accessibilityLabel={r.load(number, unit)}
             style={[input, { width: COL.load - ARROWS - 2 }]}
             selectTextOnFocus
           />
           <Arrows
-            what={`la carga de la serie ${number} (${String(increment).replace('.', ',')} ${unit})`}
-            onUp={() => setLoad(stepText(load, null, increment, 0))}
-            onDown={() => setLoad(stepText(load, null, -increment, 0))}
+            what={r.loadWhat(number, `${String(increment).replace('.', t.common.decimal)} ${unit}`)}
+            onUp={() => setLoad(stepText(load, null, increment, 0, t))}
+            onDown={() => setLoad(stepText(load, null, -increment, 0, t))}
           />
         </View>
         <View style={styles.withArrows}>
@@ -99,15 +102,15 @@ export function SetRow({
             keyboardType="number-pad"
             placeholder={repsHint}
             placeholderTextColor={c.textFaint}
-            accessibilityLabel={`Repeticiones de la serie ${number}`}
+            accessibilityLabel={r.reps(number)}
             style={[input, { width: COL.reps - ARROWS - 2 }]}
             selectTextOnFocus
             onSubmitEditing={save}
           />
           <Arrows
-            what={`las repeticiones de la serie ${number}`}
-            onUp={() => setReps(stepText(reps, hintReps, 1, 1))}
-            onDown={() => setReps(stepText(reps, hintReps, -1, 1))}
+            what={r.repsWhat(number)}
+            onUp={() => setReps(stepText(reps, hintReps, 1, 1, t))}
+            onDown={() => setReps(stepText(reps, hintReps, -1, 1, t))}
           />
         </View>
         {showRir ? (
@@ -117,7 +120,7 @@ export function SetRow({
             keyboardType="number-pad"
             placeholder="—"
             placeholderTextColor={c.textFaint}
-            accessibilityLabel={`Repeticiones en reserva de la serie ${number}`}
+            accessibilityLabel={r.rir(number)}
             style={[input, { width: COL.rir }]}
             selectTextOnFocus
           />
@@ -125,7 +128,7 @@ export function SetRow({
         {saved && !dirty ? (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={`Borrar la serie ${number}`}
+            accessibilityLabel={r.delete(number)}
             onPress={onDelete}
             style={({ pressed }) => [styles.action, { opacity: pressed ? 0.6 : 1 }]}>
             <Ionicons name="trash-outline" size={20} color={c.textFaint} />
@@ -133,7 +136,7 @@ export function SetRow({
         ) : (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={saved ? `Guardar cambios de la serie ${number}` : `Guardar la serie ${number}`}
+            accessibilityLabel={saved ? r.saveChanges(number) : r.save(number)}
             disabled={!canSave}
             onPress={save}
             style={({ pressed }) => [
@@ -148,7 +151,7 @@ export function SetRow({
         <Txt variant="small" style={{ color: c.textFaint, marginLeft: COL.number + GAP }}>
           {[
             dumbbellPair && loadValue
-              ? `Total ${String(Math.round(loadValue * 2 * 10) / 10).replace('.', ',')} ${unit}`
+              ? r.total(`${String(Math.round(loadValue * 2 * 10) / 10).replace('.', t.common.decimal)} ${unit}`)
               : null,
             tag,
           ]
@@ -163,6 +166,7 @@ export function SetRow({
 /** Par de flechas ▲▼ apiladas junto a un campo. */
 function Arrows({ what, onUp, onDown }: { what: string; onUp: () => void; onDown: () => void }) {
   const c = useTheme();
+  const t = useT();
   const arrow = (name: 'chevron-up' | 'chevron-down', label: string, onPress: () => void) => (
     <Pressable
       accessibilityRole="button"
@@ -178,8 +182,8 @@ function Arrows({ what, onUp, onDown }: { what: string; onUp: () => void; onDown
   );
   return (
     <View style={{ gap: 2 }}>
-      {arrow('chevron-up', `Subir ${what}`, onUp)}
-      {arrow('chevron-down', `Bajar ${what}`, onDown)}
+      {arrow('chevron-up', t.session.row.up(what), onUp)}
+      {arrow('chevron-down', t.session.row.down(what), onDown)}
     </View>
   );
 }

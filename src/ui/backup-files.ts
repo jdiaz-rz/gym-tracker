@@ -13,6 +13,8 @@ import { exportData, markExported } from '@/db/backup';
 import { getSetting, setSetting } from '@/db/settings';
 import { backupFileName } from '@/domain/backup';
 import { localDate } from '@/domain/logging';
+import { texts } from '@/i18n';
+import type { Dict } from '@/i18n/es';
 
 /** 'device': carpeta del celular (solo Android). 'share': menú de compartir, o descarga en el navegador. */
 export type ExportMode = 'share' | 'device';
@@ -26,14 +28,12 @@ const FOLDER_KEY = 'backup_folder';
 
 const isCancel = (e: unknown) => e instanceof Error && /cancel/i.test(e.message);
 
-const NAMES: Record<string, string> = { Download: 'Descargas', Documents: 'Documentos' };
-
 /** Nombre legible de una carpeta elegida ("Documentos/Gym"). */
-export function folderLabel(uri: string): string {
+export function folderLabel(uri: string, t: Dict): string {
   const decoded = decodeURIComponent(uri);
   const path = decoded.slice(decoded.lastIndexOf(':') + 1);
   const parts = path.split('/').filter(Boolean).slice(-2);
-  return parts.map((s) => NAMES[s] ?? s).join('/') || 'la carpeta elegida';
+  return parts.map((s) => t.backup.folders[s] ?? s).join('/') || t.backup.chosenFolder;
 }
 
 /** La carpeta guardada, si todavía se puede usar. */
@@ -98,7 +98,7 @@ export async function exportBackup(
     const write = async (dir: Directory) => {
       const file = dir.createFile(name, 'application/json');
       await file.write(json);
-      folder = folderLabel(dir.uri);
+      folder = folderLabel(dir.uri, texts());
     };
     try {
       if (!saved) throw new Error('sin carpeta');
@@ -113,8 +113,8 @@ export async function exportBackup(
     const file = new File(Paths.cache, name);
     file.create({ overwrite: true });
     await file.write(json);
-    if (!(await Sharing.isAvailableAsync())) throw new Error('Este celular no permite compartir archivos.');
-    await Sharing.shareAsync(file.uri, { mimeType: 'application/json', dialogTitle: 'Guardar la copia' });
+    if (!(await Sharing.isAvailableAsync())) throw new Error(texts().backup.noShare);
+    await Sharing.shareAsync(file.uri, { mimeType: 'application/json', dialogTitle: texts().backup.shareTitle });
   }
   await markExported(db, now.toISOString());
   return { name, folder };
@@ -148,6 +148,6 @@ async function readOrExplain(file: File): Promise<string> {
   try {
     return await file.text();
   } catch {
-    throw new Error('no se pudo leer el archivo. Guárdalo primero en el celular (Descargas) y elígelo desde ahí.');
+    throw new Error(texts().backup.cantRead);
   }
 }

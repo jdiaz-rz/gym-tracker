@@ -3,6 +3,7 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 
+import { useT } from '@/i18n';
 import { listSavedDays, placeSavedDay } from '@/db/saved-days';
 import type { RoutineDay } from '@/domain/routine';
 import { dayOn, relativeDay } from '@/domain/week';
@@ -15,6 +16,8 @@ import { useWeek } from '@/ui/use-week';
 // Elegir un día guardado para hacerlo en una fecha de esta semana, en lugar del día que tocaba. Solo esta semana.
 export default function UseSavedDayScreen() {
   const c = useTheme();
+  const t = useT();
+  const u = t.week.useSaved;
   const db = useSQLiteContext();
   const { fecha } = useLocalSearchParams<{ fecha: string }>();
   const { state } = useWeek();
@@ -34,7 +37,7 @@ export default function UseSavedDayScreen() {
   if (!state || !saved) {
     return (
       <View style={{ flex: 1, backgroundColor: c.background, padding: space.lg }}>
-        <Txt muted>{state === null ? 'No hay una rutina activa.' : 'Cargando…'}</Txt>
+        <Txt muted>{state === null ? t.today.screen.noRoutine : t.today.screen.loading}</Txt>
       </View>
     );
   }
@@ -42,7 +45,7 @@ export default function UseSavedDayScreen() {
   const { routine, week } = state;
   const current = dayOn(week.plan, fecha);
   const currentName = routine.days.find((d) => d.id === current?.dayId)?.name;
-  const when = relativeDay(fecha, week.today);
+  const when = relativeDay(fecha, week.today, t);
   const usable = saved.filter((d) => d.exercises.length > 0);
 
   return (
@@ -53,18 +56,12 @@ export default function UseSavedDayScreen() {
         { padding: space.lg, gap: space.md, paddingBottom: space.xxl + REST_BAR_SPACE },
       ]}>
       <Txt muted>
-        {currentName
-          ? `Elige qué hacer ${when} en lugar de ${currentName}. ${currentName} queda saltado esta semana.`
-          : `Elige qué hacer ${when}.`}{' '}
-        Solo esta semana: tu rutina no cambia.
+        {currentName ? u.instead(when, currentName) : u.pick(when)} {u.onlyThisWeek}
       </Txt>
       {usable.length === 0 ? (
         <Card style={{ padding: space.lg, gap: space.md }}>
-          <Txt muted>
-            Todavía no tienes días guardados con ejercicios. Créalos en Mis rutinas, o con «Guardar como día» en
-            cualquier día de una rutina.
-          </Txt>
-          <Button title="Ir a Mis rutinas" kind="secondary" onPress={() => router.replace('/mis-rutinas')} />
+          <Txt muted>{u.none}</Txt>
+          <Button title={u.goToRoutines} kind="secondary" onPress={() => router.replace('/mis-rutinas')} />
         </Card>
       ) : (
         usable.map((d) => (
@@ -81,7 +78,7 @@ export default function UseSavedDayScreen() {
             <Card style={{ padding: space.lg, gap: space.xs }}>
               <Txt style={{ fontWeight: '700' }}>{d.name}</Txt>
               <Txt variant="small" muted>
-                {daySummary(d)}
+                {daySummary(d, t)}
               </Txt>
             </Card>
           </Pressable>
