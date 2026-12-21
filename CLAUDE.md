@@ -67,6 +67,7 @@
 - **Problemas conocidos:** no se pueden renombrar ni archivar ejercicios o variantes; el tema claro no se puede elegir; en web no hay avisos con la app cerrada; sin permiso de alarmas exactas Android puede retrasar un poco el aviso.
 
 ## Actualizaciones
+- 2026-12-20: en Días guardados, "+ Nuevo día guardado" puede copiar un día de cualquier rutina.
 - 2026-12-20: días guardados: guardar cualquier día, hacerlo una semana en lugar del que toca (Hoy, Semana o el detalle del día) y copiarlo a una rutina.
 - 2026-12-20: "Mis rutinas" (desde Semana o Ajustes): varias rutinas, cambiar de una a otra, copiar, borrar, crear nuevas y armar sus días.
 - 2026-12-20: "Editar este día" en el detalle de cada día: nombre, día de la semana y ejercicios, para todas las semanas.
@@ -76,4 +77,3 @@
 - 2026-12-20: foto: botón Eliminar foto; ajustes de la máquina con flechas (4 listos y propios) que pueden quedar vacíos.
 - 2026-12-20: función 9: foto de la máquina con zoom y nota de ajustes por variante, también en la copia.
 - 2026-12-20: copia: un solo botón Exportar con "Guardar en el celular" (en Documentos/Gym; Android no deja usar Descargas) o "Compartir"; importar abre el selector del celular con Drive en su menú.
-- 2026-12-20: función 8: copia de seguridad en Ajustes (exportar, importar, deshacer) y aviso en Hoy cada 14 días.
