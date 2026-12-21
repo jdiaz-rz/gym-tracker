@@ -11,16 +11,23 @@ import { type Mark, addDays, basePlan, weekStartOf, withStored } from '@/domain/
 import { getVariantSets } from './progress';
 import { getActiveRoutine } from './routine';
 
-export type CalendarData = { marks: Record<string, CalendarMark>; trained: number };
+/** `first`: primer día con series (null si aún no hay ninguno). */
+export type CalendarData = { marks: Record<string, CalendarMark>; trained: number; first: string | null };
+
+/** Primer día con series, o null si aún no hay ninguno. */
+export async function firstTrainingDate(db: SQLiteDatabase): Promise<string | null> {
+  const row = await db.getFirstAsync<{ date: string | null }>(
+    `SELECT MIN(se.date) AS date FROM session se WHERE EXISTS (SELECT 1 FROM exercise_set st WHERE st.session_id = se.id)`,
+  );
+  return row?.date ?? null;
+}
 
 /**
  * Color de cada fecha entre `from` y `to`. Las series hechas son exactas; qué tocaba cada día se saca de
  * la rutina activa con los cambios guardados de cada semana (en semanas viejas puede no ser exacto).
  */
 export async function loadCalendar(db: SQLiteDatabase, from: string, to: string, today: string): Promise<CalendarData> {
-  const first = await db.getFirstAsync<{ date: string | null }>(
-    `SELECT MIN(se.date) AS date FROM session se WHERE EXISTS (SELECT 1 FROM exercise_set st WHERE st.session_id = se.id)`,
-  );
+  const first = await firstTrainingDate(db);
   const sessions = await db.getAllAsync<{ date: string; day: string | null; n: number }>(
     `SELECT se.date, se.routine_day_id AS day, COUNT(st.id) AS n
      FROM session se JOIN exercise_set st ON st.session_id = se.id
@@ -82,9 +89,9 @@ export async function loadCalendar(db: SQLiteDatabase, from: string, to: string,
 
   const marks: Record<string, CalendarMark> = {};
   for (let d = from; d <= to; d = addDays(d, 1)) {
-    marks[d] = markOf(d, today, first?.date ?? null, done.get(d), scheduled.has(d));
+    marks[d] = markOf(d, today, first, done.get(d), scheduled.has(d));
   }
-  return { marks, trained: sessions.length };
+  return { marks, trained: sessions.length, first };
 }
 
 export type HistoryExercise = {

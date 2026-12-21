@@ -28,7 +28,7 @@
 - `src/domain/week.ts`, `src/db/week.ts`, `src/ui/use-week.ts`: semana en curso (días movidos, saltados, hechos en parte y ejercicios sumados).
 - `src/domain/progression.ts`, `src/ui/suggestion-card.tsx`: sugerencia de carga (doble progresión) y fuerza estimada (Epley).
 - `src/domain/records.ts`, `src/db/progress.ts`, `src/app/(tabs)/progreso.tsx`, `src/app/progreso/[id].tsx`, `src/app/meta.tsx`, `src/ui/line-chart.tsx`, `src/ui/goal-bar.tsx`: récords, metas (a tiempo o atrasado), gráfica e historial por variante.
-- `src/domain/calendar.ts`, `src/db/calendar.ts`, `src/ui/calendar.tsx`, `src/app/calendario/[anio].tsx`, `src/app/historial/[fecha].tsx`: calendario en Progreso (mes, año y lo que se hizo un día).
+- `src/domain/calendar.ts`, `src/db/calendar.ts`, `src/ui/calendar.tsx`, `src/ui/year-strip.tsx`, `src/app/calendario/[anio].tsx`, `src/app/historial/[fecha].tsx`: calendario en Progreso (mes, año por meses, todos los años en puntitos y lo que se hizo un día).
 - `src/domain/backup.ts`, `src/db/backup.ts`, `src/ui/backup-*.ts(x)`: copia de seguridad (exportar, importar, deshacer y aviso en Hoy).
 - `src/domain/machine.ts`, `src/db/machine.ts`, `src/ui/machine-card.tsx`, `src/ui/photo-files.ts`, `src/app/foto/[id].tsx`: foto, ajustes con nivel (4 de fábrica y propios) y nota de la máquina por variante, y visor con zoom.
 - `docs/ideas.md`: ideas y cambios pedidos que aún no se hacen.
@@ -67,6 +67,7 @@
 - **Problemas conocidos:** no se pueden renombrar ni archivar ejercicios o variantes; el tema claro no se puede elegir; en web no hay avisos con la app cerrada; sin permiso de alarmas exactas Android puede retrasar un poco el aviso.
 
 ## Actualizaciones
+- 2026-12-20: calendario: vista "Años" con cada año en una tira de puntitos, del más nuevo al más viejo.
 - 2026-12-20: calendario en Progreso: días completos, en parte, saltados y de descanso; vista del año y lo que hiciste cada día.
 - 2026-12-20: en la ficha del ejercicio la variante se elige arriba y se ve una sola a la vez, como en Hoy.
 - 2026-12-20: Ajustes es una lista de apartados que muestran cómo están; la copia de seguridad tiene textos más cortos y las opciones de exportar en un recuadro aparte.
@@ -76,4 +77,3 @@
 - 2026-12-20: "Editar este día" en el detalle de cada día: nombre, día de la semana y ejercicios, para todas las semanas.
 - 2026-12-20: los días ya no llevan número ("Pecho/Espalda" en vez de "Día 4 – Pecho/Espalda"); en Semana un día movido dice "movido desde el jueves".
 - 2026-12-20: en la hoja de cada ejercicio se cambian solo hoy series (quitar o agregar), repeticiones, esfuerzo y descanso, con opción de pasarlo a la rutina; la lista de Hoy lo muestra.
-- 2026-12-20: Semana y el detalle del día muestran el día de hoy con sus cambios (series, repeticiones, ejercicios), no la rutina.

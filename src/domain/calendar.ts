@@ -76,3 +76,20 @@ export function shiftMonth(year: number, month: number, delta: number): { year: 
   const i = year * 12 + (month - 1) + delta;
   return { year: Math.floor(i / 12), month: (i % 12) + 1 };
 }
+
+/**
+ * El año en columnas de semanas (lunes arriba, domingo abajo), como una tira de puntitos. Las fechas de
+ * fuera del año quedan en null. `monthStarts` dice en qué columna empieza cada mes.
+ */
+export function yearWeeks(year: number): { weeks: (string | null)[][]; monthStarts: number[] } {
+  const first = `${year}-01-01`;
+  const last = `${year}-12-31`;
+  const weeks: (string | null)[][] = [];
+  const monthStarts: number[] = [];
+  for (let ws = addDays(first, 1 - weekdayOfDate(first)); ws <= last; ws = addDays(ws, 7)) {
+    const week = Array.from({ length: 7 }, (_, i) => addDays(ws, i)).map((d) => (d >= first && d <= last ? d : null));
+    for (const d of week) if (d && d.endsWith('-01')) monthStarts.push(weeks.length);
+    weeks.push(week);
+  }
+  return { weeks, monthStarts };
+}

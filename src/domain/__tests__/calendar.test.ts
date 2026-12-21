@@ -1,4 +1,4 @@
-import { markOf, monthGrid, monthRange, shiftMonth } from '../calendar';
+import { markOf, monthGrid, monthRange, shiftMonth, yearWeeks } from '../calendar';
 
 describe('markOf', () => {
   const today = '2026-12-20';
@@ -38,5 +38,18 @@ describe('cuadrícula del mes', () => {
     expect(monthRange(2026, 12)).toEqual({ from: '2026-12-01', to: '2026-12-31' });
     expect(shiftMonth(2026, 12, 1)).toEqual({ year: 2027, month: 1 });
     expect(shiftMonth(2026, 1, -1)).toEqual({ year: 2025, month: 12 });
+  });
+});
+
+describe('yearWeeks', () => {
+  it('arma las columnas de semanas del año y dónde empieza cada mes', () => {
+    const { weeks, monthStarts } = yearWeeks(2026);
+    // 2026 empieza un jueves y termina un jueves: 53 columnas.
+    expect(weeks).toHaveLength(53);
+    expect(weeks[0]).toEqual([null, null, null, '2026-01-01', '2026-01-02', '2026-01-03', '2026-01-04']);
+    expect(weeks[52]).toEqual(['2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31', null, null, null]);
+    expect(monthStarts).toHaveLength(12);
+    expect(monthStarts[0]).toBe(0);
+    expect(monthStarts[11]).toBe(48); // 1 de diciembre, martes de la semana 49
   });
 });
