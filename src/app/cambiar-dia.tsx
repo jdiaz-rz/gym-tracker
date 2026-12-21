@@ -98,6 +98,12 @@ function Menu({ week, go }: { week: Week; go: (s: Step, d?: string) => void }) {
         onPress={() => go('saltar')}
       />
       <Option
+        title="Hacer un día guardado"
+        text="Haz hoy un día que tengas guardado en lugar del de hoy. Solo esta semana."
+        disabled={locked}
+        onPress={() => router.replace({ pathname: '/usar-dia-guardado', params: { fecha: week.today } })}
+      />
+      <Option
         title="Sumar ejercicios de otro día"
         text="Agrega al final de hoy ejercicios de un día que quedó sin hacer o que saltaste."
         disabled={!canBorrow}

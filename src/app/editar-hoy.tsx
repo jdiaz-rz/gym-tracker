@@ -2,7 +2,7 @@ import * as Crypto from 'expo-crypto';
 import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
-import { toBlocks } from '@/domain/routine';
+import { isSavedDay, toBlocks } from '@/domain/routine';
 import { addItem, differsFromRoutine, moveBlock, updateItem } from '@/domain/today';
 import { contentWidth, space, useTheme } from '@/theme';
 import { useDayProgress } from '@/ui/day-plan';
@@ -120,7 +120,7 @@ export default function EditTodayScreen() {
           </Card>
         ))}
         <Button title="Agregar ejercicio" kind="secondary" onPress={() => setPicker({ mode: 'add' })} />
-        {differsFromRoutine(items, dayIds) ? (
+        {differsFromRoutine(items, dayIds) && !isSavedDay(day.id) ? (
           <Card style={{ padding: space.md, gap: space.sm }}>
             <Txt variant="small" muted>
               Hoy es distinto de tu rutina. Puedes dejar tu rutina igual a hoy (sin contar los ejercicios sumados de

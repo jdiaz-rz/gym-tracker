@@ -20,7 +20,7 @@ import {
   swapText,
   updateDraftExercise,
 } from '@/domain/day-draft';
-import { type RoutineDay, toBlocks } from '@/domain/routine';
+import { type RoutineDay, SAVED_ROUTINE_ID, toBlocks } from '@/domain/routine';
 import { contentWidth, space, useTheme } from '@/theme';
 import { DraftExerciseEditor, WeekdayPicker } from '@/ui/day-editor';
 import { ExercisePicker } from '@/ui/exercise-picker';
@@ -72,6 +72,8 @@ export default function EditDayScreen() {
   const list = draft.exercises;
   const setList = (exercises: typeof list) => setDraft({ ...draft, exercises });
   const active = state?.routine.id === loaded.routineId;
+  // Un día guardado no tiene día de la semana; si está puesto esta semana, la lista de hoy se ajusta igual.
+  const savedDay = loaded.routineId === SAVED_ROUTINE_ID;
   const swapWith = draft.weekday !== day.weekday ? occupant(siblings, day.id, draft.weekday) : null;
   const problem = draftProblem(draft);
   const changed = draftChanged(day, draft);
@@ -79,7 +81,9 @@ export default function EditDayScreen() {
   const save = async (from: WeekdayFrom | null) => {
     setSaving(true);
     const week =
-      active && state ? { weekStart: state.week.weekStart, today: state.week.today, plan: state.week.plan } : null;
+      (active || savedDay) && state
+        ? { weekStart: state.week.weekStart, today: state.week.today, plan: state.week.plan }
+        : null;
     await saveDay(db, day.id, draft, { week, from });
     router.back();
   };
@@ -118,19 +122,25 @@ export default function EditDayScreen() {
         { padding: space.lg, gap: space.md, paddingBottom: space.xxl + REST_BAR_SPACE },
       ]}
       keyboardShouldPersistTaps="handled">
-      <Txt muted>Los cambios quedan para todas las semanas. Tu historial y tus récords no se tocan.</Txt>
+      <Txt muted>
+        {savedDay
+          ? 'Día guardado: no cambia ninguna rutina. Tu historial y tus récords no se tocan.'
+          : 'Los cambios quedan para todas las semanas. Tu historial y tus récords no se tocan.'}
+      </Txt>
       <Field label="Nombre" value={draft.name} onChangeText={(name) => setDraft({ ...draft, name })} />
-      <View style={{ gap: space.xs }}>
-        <Txt variant="label" muted>
-          Día de la semana
-        </Txt>
-        <WeekdayPicker value={draft.weekday} onChange={(weekday) => setDraft({ ...draft, weekday })} />
-        {swapWith ? (
-          <Txt variant="small" style={{ color: c.textFaint }}>
-            Ese día lo tenía {swapWith.name}: se intercambian. {swapText(swapWith, day.weekday)}
+      {savedDay ? null : (
+        <View style={{ gap: space.xs }}>
+          <Txt variant="label" muted>
+            Día de la semana
           </Txt>
-        ) : null}
-      </View>
+          <WeekdayPicker value={draft.weekday} onChange={(weekday) => setDraft({ ...draft, weekday })} />
+          {swapWith ? (
+            <Txt variant="small" style={{ color: c.textFaint }}>
+              Ese día lo tenía {swapWith.name}: se intercambian. {swapText(swapWith, day.weekday)}
+            </Txt>
+          ) : null}
+        </View>
+      )}
 
       {blocks.map((b, bi) => (
         <Card key={b.items[0].id} style={{ padding: space.md, gap: space.md }}>

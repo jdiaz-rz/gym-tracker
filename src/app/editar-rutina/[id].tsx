@@ -5,6 +5,7 @@ import { Pressable, ScrollView, View } from 'react-native';
 
 import { getRoutine } from '@/db/routine';
 import { type From, addDay, needsFrom, removeDay, renameRoutine } from '@/db/routines';
+import { listSavedDays, saveAsDay } from '@/db/saved-days';
 import { WEEKDAYS, WEEKDAY_LABEL, type Routine, type RoutineDay, type Weekday } from '@/domain/routine';
 import { contentWidth, space, touch, useTheme } from '@/theme';
 import { SHORT_WEEKDAY } from '@/ui/day-editor';
@@ -18,7 +19,8 @@ import { useWeek } from '@/ui/use-week';
 type Action =
   | { kind: 'duplicar'; weekday: Weekday; day: RoutineDay }
   | { kind: 'quitar'; weekday: Weekday; day: RoutineDay }
-  | { kind: 'desde'; weekday: Weekday; copyOf: string | null };
+  | { kind: 'desde'; weekday: Weekday; copyOf: string | null }
+  | { kind: 'agregar'; weekday: Weekday };
 
 // Editar una rutina: su nombre y qué día va en cada día de la semana (agregar, duplicar, quitar).
 // Cada día se edita en su propia pantalla.
@@ -32,6 +34,8 @@ export default function EditRoutineScreen() {
   const [version, setVersion] = useState(0);
   const [action, setAction] = useState<Action | null>(null);
   const [busy, setBusy] = useState(false);
+  const [saved, setSaved] = useState<RoutineDay[]>([]);
+  const [notice, setNotice] = useState<string | null>(null);
 
   useFocusEffect(
     useCallback(() => {
@@ -39,9 +43,10 @@ export default function EditRoutineScreen() {
       if (version < 0) return;
       let alive = true;
       (async () => {
-        const r = await getRoutine(db, id);
+        const [r, s] = await Promise.all([getRoutine(db, id), listSavedDays(db)]);
         if (!alive) return;
         setRoutine(r);
+        setSaved(s.filter((d) => d.exercises.length > 0));
         if (r) setName(r.name);
       })();
       return () => {
@@ -80,6 +85,28 @@ export default function EditRoutineScreen() {
 
   const panel = (w: Weekday) => {
     if (!action) return null;
+    if (action.kind === 'agregar' && action.weekday === w) {
+      return (
+        <View style={{ gap: space.sm, paddingBottom: space.md }}>
+          <Txt variant="small" muted>
+            ¿Cómo empieza el {WEEKDAY_LABEL[w].toLowerCase()}?
+          </Txt>
+          <Button title="Vacío" kind="secondary" disabled={busy} onPress={() => askOrAdd(w, null)} />
+          {saved.map((d) => (
+            <Button
+              key={d.id}
+              title={`Copia de ${d.name} (día guardado)`}
+              kind="secondary"
+              disabled={busy}
+              onPress={() => askOrAdd(w, d.id)}
+            />
+          ))}
+          <View style={{ flexDirection: 'row' }}>
+            <SmallButton title="Cancelar" onPress={() => setAction(null)} />
+          </View>
+        </View>
+      );
+    }
     if (action.kind === 'duplicar' && action.weekday === w) {
       return (
         <View style={{ gap: space.sm, paddingBottom: space.md }}>
@@ -170,6 +197,11 @@ export default function EditRoutineScreen() {
           ? 'Es tu rutina activa: los cambios se ven en Semana y en Hoy.'
           : 'Toca un día para editar sus ejercicios. Los días sin nada son de descanso.'}
       </Txt>
+      {notice ? (
+        <Txt variant="small" style={{ color: c.textFaint }}>
+          {notice}
+        </Txt>
+      ) : null}
 
       <Card>
         {WEEKDAYS.map((w, i) => {
@@ -195,13 +227,27 @@ export default function EditRoutineScreen() {
                 ) : (
                   <Txt style={{ flex: 1, fontWeight: '700', color: c.textFaint }}>Descanso</Txt>
                 )}
-                {day ? null : <SmallButton title="+ Agregar día" disabled={busy} onPress={() => askOrAdd(w, null)} />}
+                {day ? null : (
+                  <SmallButton
+                    title="+ Agregar día"
+                    disabled={busy}
+                    onPress={() => (saved.length ? setAction({ kind: 'agregar', weekday: w }) : askOrAdd(w, null))}
+                  />
+                )}
               </View>
               {day ? (
                 <View
                   style={{ flexDirection: 'row', gap: space.sm, paddingBottom: space.md, marginLeft: 72 + space.md }}>
                   <SmallButton title="Duplicar" onPress={() => setAction({ kind: 'duplicar', weekday: w, day })} />
                   <SmallButton title="Quitar" onPress={() => setAction({ kind: 'quitar', weekday: w, day })} />
+                  <SmallButton
+                    title="Guardar como día"
+                    onPress={async () => {
+                      await saveAsDay(db, day.id);
+                      setNotice(`Guardaste «${day.name}» en tus días guardados.`);
+                      setVersion((v) => v + 1);
+                    }}
+                  />
                 </View>
               ) : null}
               {panel(w)}

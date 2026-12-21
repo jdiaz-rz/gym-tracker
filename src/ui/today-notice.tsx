@@ -7,7 +7,7 @@ import { View } from 'react-native';
 
 import { getSetting } from '@/db/settings';
 import { type CommitContext, type CommitWhat, commitToRoutine, loadItems, saveItems } from '@/db/today';
-import type { Routine } from '@/domain/routine';
+import { type Routine, isSavedDay } from '@/domain/routine';
 import { type TodayItem, itemOf, updateItem } from '@/domain/today';
 import type { Week } from '@/db/week';
 import { contentWidth, space, useTheme } from '@/theme';
@@ -51,12 +51,15 @@ export function useTodayNotice(state: { routine: Routine; week: Week } | null | 
     }, [db]),
   );
 
+  // Un día guardado no es de la rutina: sus cambios de hoy no se ofrecen para la rutina.
+  const offerRoutine = ask && !(state?.week.todayDay && isSavedDay(state.week.todayDay.id));
+
   /** Guarda la lista de hoy y avisa; `what` es lo que se ofrecería pasar a la rutina. */
   const save = async (next: TodayItem[], text: string, what?: CommitWhat) => {
     if (!state?.week.todayDay) return;
     await saveItems(db, state.week.today, state.week.todayDay.id, next);
     reload();
-    setNotice(ask && what ? { text, what } : { text });
+    setNotice(offerRoutine && what ? { text, what } : { text });
   };
 
   /** Cambia solo hoy un ejercicio de la lista (por su id en la lista) y ofrece pasarlo a la rutina. */
@@ -81,7 +84,7 @@ export function useTodayNotice(state: { routine: Routine; week: Week } | null | 
     const item = itemOf(state.week.todayItems, exId);
     reload();
     const own = item !== undefined && isOwn(item, dayIdsOf(state.routine, state.week));
-    setNotice(ask && own ? { text, what: { kind: 'item', itemId: item.id } } : { text });
+    setNotice(offerRoutine && own ? { text, what: { kind: 'item', itemId: item.id } } : { text });
   };
 
   const toRoutine = async (what: CommitWhat) => {

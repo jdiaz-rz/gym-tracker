@@ -6,12 +6,14 @@ import {
   dayOn,
   missedDays,
   moveTo,
+  placeDay,
   planChanges,
   relativeDay,
   setMark,
   statusOf,
   swapCandidates,
   swapIntoToday,
+  unplaceDay,
   weekStartOf,
   withStored,
 } from '../week';
@@ -120,5 +122,24 @@ describe('nombre del día', () => {
     expect(cleanDayName('Dia 12 - Pierna')).toBe('Pierna');
     expect(cleanDayName('Pierna B')).toBe('Pierna B');
     expect(cleanDayName('Día 1')).toBe('Día 1');
+  });
+});
+
+describe('día guardado en la semana', () => {
+  const plan = [
+    { dayId: 'a', date: '2026-12-14', mark: 'normal' as const },
+    { dayId: 'b', date: '2026-12-15', mark: 'normal' as const },
+  ];
+  it('el día que tocaba queda saltado y vuelve al quitarlo', () => {
+    const placed = placeDay(plan, 'g', '2026-12-15', new Set());
+    expect(placed).toEqual([
+      plan[0],
+      { ...plan[1], mark: 'saltado' },
+      { dayId: 'g', date: '2026-12-15', mark: 'normal' },
+    ]);
+    expect(unplaceDay(placed, 'g')).toEqual(plan);
+  });
+  it('un día hecho no se salta', () => {
+    expect(placeDay(plan, 'g', '2026-12-14', new Set(['a']))[0].mark).toBe('normal');
   });
 });

@@ -64,9 +64,36 @@ export function basePlan(routine: Routine, weekStart: string): PlannedDay[] {
     .map((d) => ({ dayId: d.id, date: addDays(weekStart, d.weekday! - 1), mark: 'normal' as Mark }));
 }
 
-/** La semana con los cambios guardados encima (los días que no tienen cambio quedan como en la rutina). */
-export function withStored(base: PlannedDay[], stored: PlannedDay[]): PlannedDay[] {
-  return base.map((p) => stored.find((s) => s.dayId === p.dayId) ?? p);
+/**
+ * La semana con los cambios guardados encima (los días que no tienen cambio quedan como en la rutina).
+ * Se suman los días de fuera de la rutina puestos esta semana (días guardados) que estén en `known`.
+ */
+export function withStored(base: PlannedDay[], stored: PlannedDay[], known: string[] = []): PlannedDay[] {
+  const extra = stored.filter((s) => known.includes(s.dayId) && !base.some((b) => b.dayId === s.dayId));
+  return [...base.map((p) => stored.find((s) => s.dayId === p.dayId) ?? p), ...extra];
+}
+
+/**
+ * Pone un día guardado en una fecha de esta semana: el día de rutina que tocaba ahí (si no está hecho)
+ * queda saltado. Si ese día guardado ya estaba en otra fecha, se mueve.
+ */
+export function placeDay(plan: PlannedDay[], dayId: string, date: string, done: ReadonlySet<string>): PlannedDay[] {
+  return [
+    ...plan
+      .filter((p) => p.dayId !== dayId)
+      .map((p) =>
+        p.date === date && p.mark === 'normal' && !done.has(p.dayId) ? { ...p, mark: 'saltado' as Mark } : p,
+      ),
+    { dayId, date, mark: 'normal' },
+  ];
+}
+
+/** Quita un día guardado de esta semana; el día de rutina de esa fecha que quedó saltado vuelve. */
+export function unplaceDay(plan: PlannedDay[], dayId: string): PlannedDay[] {
+  const date = plan.find((p) => p.dayId === dayId)?.date ?? null;
+  return plan
+    .filter((p) => p.dayId !== dayId)
+    .map((p) => (date !== null && p.date === date && p.mark === 'saltado' ? { ...p, mark: 'normal' as Mark } : p));
 }
 
 export function statusOf(p: PlannedDay, done: ReadonlySet<string>, today: string): DayStatus {

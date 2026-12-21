@@ -3,9 +3,8 @@ import { useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 
-import { getActiveRoutine } from '@/db/routine';
 import { applyPendingRoutine } from '@/db/routines';
-import { type Week, loadWeek } from '@/db/week';
+import { type Week, loadWeekState } from '@/db/week';
 import { localDate } from '@/domain/logging';
 import type { Routine } from '@/domain/routine';
 
@@ -26,10 +25,8 @@ export function useWeek(): { state: WeekState; reload: () => void } {
         const today = localDate(new Date());
         // Un cambio de rutina programado para el lunes se aplica al llegar ese día.
         await applyPendingRoutine(db, today);
-        const routine = await getActiveRoutine(db);
-        if (!routine) return alive && setState(null);
-        const week = await loadWeek(db, routine, today);
-        if (alive) setState({ routine, week });
+        const next = await loadWeekState(db, today);
+        if (alive) setState(next);
       })();
       return () => {
         alive = false;

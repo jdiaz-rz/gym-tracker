@@ -4,7 +4,7 @@ import { Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { type Week, todayChanged } from '@/db/week';
-import { WEEKDAY_LABEL, type Routine } from '@/domain/routine';
+import { WEEKDAY_LABEL, type Routine, isSavedDay } from '@/domain/routine';
 import { type DayStatus, type PlannedDay, STATUS_LABEL, statusOf, weekDates, weekdayOfDate } from '@/domain/week';
 import { contentWidth, space, touch, useTheme } from '@/theme';
 import { daySummary } from '@/ui/day-plan';
@@ -103,9 +103,23 @@ function WeekList({ routine, week }: { routine: Routine; week: Week }) {
               </View>
               <View style={{ flex: 1 }}>
                 {days.length === 0 ? (
-                  <View style={{ minHeight: touch + 12, justifyContent: 'center', paddingRight: space.lg }}>
+                  <Pressable
+                    accessibilityRole="button"
+                    disabled={date < week.today}
+                    onPress={() => router.push({ pathname: '/usar-dia-guardado', params: { fecha: date } })}
+                    style={({ pressed }) => ({
+                      minHeight: touch + 12,
+                      justifyContent: 'center',
+                      paddingRight: space.lg,
+                      opacity: pressed ? 0.6 : 1,
+                    })}>
                     <Txt style={{ fontWeight: '700', color: c.textFaint }}>Descanso</Txt>
-                  </View>
+                    {date >= week.today ? (
+                      <Txt variant="small" style={{ color: c.textFaint }}>
+                        Toca para hacer un día guardado
+                      </Txt>
+                    ) : null}
+                  </Pressable>
                 ) : (
                   days.map((p) => <DayRow key={p.dayId} p={p} routine={routine} week={week} />)
                 )}
@@ -172,6 +186,7 @@ function DayRow({ p, routine, week }: { p: PlannedDay; routine: Routine; week: W
           {daySummary(shown)}
           {changedToday ? ' · con cambios de hoy' : ''}
           {moved && day.weekday ? ` · movido desde el ${WEEKDAY_LABEL[day.weekday].toLowerCase()}` : ''}
+          {isSavedDay(day.id) ? ' · día guardado, solo esta semana' : ''}
         </Txt>
         {status === 'pendiente' ? null : <StatusTag status={status} />}
       </View>

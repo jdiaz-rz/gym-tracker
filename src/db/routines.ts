@@ -2,11 +2,10 @@
 import * as Crypto from 'expo-crypto';
 import type { SQLiteDatabase } from 'expo-sqlite';
 
-import { type Routine, type ScheduledExercise, type Weekday, cleanDayName } from '@/domain/routine';
+import { type Routine, SAVED_ROUTINE_ID, type ScheduledExercise, type Weekday, cleanDayName } from '@/domain/routine';
 import { addDays } from '@/domain/week';
 
-import { getRoutine } from './routine';
-import { writeScheduled } from './routine-edit';
+import { dayById, writeScheduled } from './routine-edit';
 import { ARNOLD_SPLIT, type SeedRoutine } from './routine-seed';
 
 /** Lo que se copia al crear una rutina o un día: nombres, días de la semana y ejercicios. */
@@ -57,7 +56,8 @@ export function sourceOfRoutine(r: Routine): RoutineSource {
 export async function listRoutines(db: SQLiteDatabase): Promise<RoutineSummary[]> {
   const active = await db.getFirstAsync<{ value: string }>(`SELECT value FROM setting WHERE key = 'active_routine'`);
   const routines = await db.getAllAsync<{ id: string; name: string }>(
-    `SELECT id, name FROM routine ORDER BY created_at, name`,
+    `SELECT id, name FROM routine WHERE id <> ? ORDER BY created_at, name`,
+    SAVED_ROUTINE_ID,
   );
   const days = await db.getAllAsync<{ routine_id: string; name: string; weekday: number | null }>(
     `SELECT routine_id, name, weekday FROM routine_day ORDER BY weekday, position`,
@@ -87,7 +87,7 @@ export async function createRoutine(db: SQLiteDatabase, name: string, source: Ro
   return id;
 }
 
-async function insertDay(
+export async function insertDay(
   db: SQLiteDatabase,
   routineId: string,
   position: number,
@@ -113,7 +113,7 @@ export async function renameRoutine(db: SQLiteDatabase, id: string, name: string
 }
 
 /** Borra días de rutina y lo que cuelga de ellos. Las series y sesiones se conservan en el historial. */
-async function deleteDays(db: SQLiteDatabase, dayIds: string[]): Promise<void> {
+export async function deleteDays(db: SQLiteDatabase, dayIds: string[]): Promise<void> {
   for (const dayId of dayIds) {
     await db.runAsync(
       `UPDATE exercise_set SET scheduled_exercise_id = NULL
@@ -218,7 +218,7 @@ export function needsFrom(active: boolean, weekday: Weekday, week: WeekNow | nul
 }
 
 /**
- * Agrega un día (vacío o copia de otro) a la rutina en un día de la semana libre. En la rutina activa,
+ * Agrega un día (vacío, o copia de otro de cualquier rutina o de un día guardado) a la rutina en un día de la semana libre. En la rutina activa,
  * si su fecha de esta semana ya pasó o se eligió "desde el próximo lunes", esta semana queda saltado.
  */
 export async function addDay(
@@ -240,7 +240,7 @@ export async function addDay(
       `SELECT MAX(position) AS n FROM routine_day WHERE routine_id = ?`,
       routineId,
     );
-    const source = copyOf ? (await getRoutine(db, routineId))?.days.find((d) => d.id === copyOf) : null;
+    const source = copyOf ? await dayById(db, copyOf) : null;
     dayId = await insertDay(db, routineId, (last?.n ?? -1) + 1, {
       name: source?.name ?? 'Día nuevo',
       weekday,

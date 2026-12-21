@@ -24,6 +24,13 @@ export function cleanDayName(name: string): string {
   return rest || name;
 }
 
+/** Rutina oculta que guarda los días guardados (días sueltos, sin día de la semana). */
+export const SAVED_ROUTINE_ID = 'dias-guardados';
+
+export function isSavedDay(dayId: string): boolean {
+  return dayId.startsWith(`${SAVED_ROUTINE_ID}.`);
+}
+
 export type RoutineMode = 'semanal' | 'ciclo';
 
 /** Cómo se resuelven varias opciones: se elige una en la sesión, o se turnan sesión a sesión. */

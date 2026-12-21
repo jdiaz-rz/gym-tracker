@@ -7,7 +7,7 @@ import { type RoutineDay, type ScheduledExercise, type Weekday, cleanDayName } f
 import { baseItems } from '@/domain/today';
 import type { PlannedDay } from '@/domain/week';
 
-import { removeScheduled } from './routine';
+import { getRoutine, removeScheduled } from './routine';
 import { loadItems, writeItems } from './today';
 
 /** Un día de rutina con los demás días de su rutina y si es la rutina activa. */
@@ -25,6 +25,13 @@ export async function siblingsOf(db: SQLiteDatabase, routineId: string): Promise
     routineId,
   );
   return rows.map((r) => ({ id: r.id, name: cleanDayName(r.name), weekday: r.weekday as Weekday | null }));
+}
+
+/** Un día de cualquier rutina (también de los días guardados) por su id. */
+export async function dayById(db: SQLiteDatabase, dayId: string): Promise<RoutineDay | null> {
+  const routineId = await routineOfDay(db, dayId);
+  const routine = routineId ? await getRoutine(db, routineId) : null;
+  return routine?.days.find((d) => d.id === dayId) ?? null;
 }
 
 export async function routineOfDay(db: SQLiteDatabase, dayId: string): Promise<string | null> {

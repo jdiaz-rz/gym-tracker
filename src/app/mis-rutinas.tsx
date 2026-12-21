@@ -26,6 +26,7 @@ import { contentWidth, space, useTheme } from '@/theme';
 import { SHORT_WEEKDAY } from '@/ui/day-editor';
 import { Button, Card, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
+import { SavedDaysSection } from '@/ui/saved-days-section';
 import { SmallButton } from '@/ui/today-editor';
 
 type Open = { id: string; kind: 'usar' | 'borrar' } | null;
@@ -242,6 +243,7 @@ export default function MyRoutinesScreen() {
           </View>
         </Card>
       )}
+      <SavedDaysSection />
     </ScrollView>
   );
 }

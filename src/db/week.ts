@@ -1,11 +1,11 @@
 // Semana en curso: guarda y lee los cambios de días y los ejercicios sumados a un día.
 import type { SQLiteDatabase } from 'expo-sqlite';
 
-import type { Routine, RoutineDay, ScheduledExercise } from '@/domain/routine';
+import { type Routine, type RoutineDay, SAVED_ROUTINE_ID, type ScheduledExercise } from '@/domain/routine';
 import { type TodayItem, baseItems, buildList, differsFromRoutine, itemOf, updateItem } from '@/domain/today';
 import { type Mark, type PlannedDay, addDays, basePlan, dayOn, weekStartOf, withStored } from '@/domain/week';
 
-import { getActiveRoutine } from './routine';
+import { getActiveRoutine, getRoutine } from './routine';
 import { loadItems, saveItems, writeItems } from './today';
 
 export type Week = {
@@ -26,6 +26,34 @@ export type Week = {
   hasSetsToday: boolean;
 };
 
+/**
+ * La rutina con los días guardados puestos esta semana sumados a sus días (sin día de la semana),
+ * para que la semana, Hoy y las hojas los encuentren como a cualquier otro día.
+ */
+export async function withSavedDays(db: SQLiteDatabase, routine: Routine, weekStart: string): Promise<Routine> {
+  const rows = await db.getAllAsync<{ routine_day_id: string }>(
+    `SELECT p.routine_day_id FROM planned_day p JOIN routine_day d ON d.id = p.routine_day_id
+     WHERE p.week_start = ? AND d.routine_id = ?`,
+    weekStart,
+    SAVED_ROUTINE_ID,
+  );
+  if (!rows.length) return routine;
+  const saved = (await getRoutine(db, SAVED_ROUTINE_ID))?.days ?? [];
+  const placed = saved.filter((d) => rows.some((r) => r.routine_day_id === d.id));
+  return { ...routine, days: [...routine.days, ...placed.map((d) => ({ ...d, weekday: null }))] };
+}
+
+/** Rutina activa (con los días guardados de esta semana) y la semana en curso; null si no hay rutina. */
+export async function loadWeekState(
+  db: SQLiteDatabase,
+  today: string,
+): Promise<{ routine: Routine; week: Week } | null> {
+  const active = await getActiveRoutine(db);
+  if (!active) return null;
+  const routine = await withSavedDays(db, active, weekStartOf(today));
+  return { routine, week: await loadWeek(db, routine, today) };
+}
+
 export async function loadWeek(db: SQLiteDatabase, routine: Routine, today: string): Promise<Week> {
   const weekStart = weekStartOf(today);
   const stored = await db.getAllAsync<{ routine_day_id: string; date: string | null; mark: Mark }>(
@@ -35,6 +63,7 @@ export async function loadWeek(db: SQLiteDatabase, routine: Routine, today: stri
   const plan = withStored(
     basePlan(routine, weekStart),
     stored.map((r) => ({ dayId: r.routine_day_id, date: r.date, mark: r.mark })),
+    routine.days.map((d) => d.id),
   );
   const doneRows = await db.getAllAsync<{ routine_day_id: string }>(
     `SELECT DISTINCT se.routine_day_id FROM session se
@@ -128,9 +157,9 @@ export function todayChanged(week: Week, day: RoutineDay): boolean {
 
 /** Cambia solo hoy el descanso de un ejercicio de la lista de hoy (por su id en la lista). */
 export async function setTodayRest(db: SQLiteDatabase, today: string, exId: string, sec: number): Promise<void> {
-  const routine = await getActiveRoutine(db);
-  if (!routine) return;
-  const week = await loadWeek(db, routine, today);
+  const state = await loadWeekState(db, today);
+  if (!state) return;
+  const { week } = state;
   const item = itemOf(week.todayItems, exId);
   if (!week.todayDay || !item) return;
   await saveItems(db, today, week.todayDay.id, updateItem(week.todayItems, item.id, { restSec: sec }));
