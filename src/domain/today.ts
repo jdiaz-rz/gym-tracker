@@ -115,7 +115,7 @@ export function belongsTo(set: Pick<LoggedSet, 'scheduledExerciseId' | 'exercise
  * Sube (-1) o baja (+1) el bloque que contiene la partida `index`. Una biserie se mueve entera.
  * `list` es la lista construida con `buildList` a partir de `items` (misma posición = misma partida).
  */
-export function moveBlock(items: TodayItem[], list: ScheduledExercise[], index: number, dir: -1 | 1): TodayItem[] {
+export function moveBlock<T>(items: T[], list: ScheduledExercise[], index: number, dir: -1 | 1): T[] {
   const blocks = toBlocks(list);
   const ranges: [number, number][] = [];
   let start = 0;

@@ -54,6 +54,12 @@ _Evitar_: programa, plan
 **Rutina activa**:
 La rutina que decide qué toca cada día. Solo hay una a la vez. Se pueden tener varias rutinas guardadas y cambiar de una a otra; al cambiar, la app pregunta si cuenta desde hoy o desde el próximo lunes.
 
+**Rutina de ejemplo**:
+Rutina que trae la app (por ahora, el Arnold Split). No se usa directo: se copia a "Mis rutinas" y la copia se puede editar; la de ejemplo queda siempre igual.
+
+**Duplicar día**:
+Copiar un día de rutina a otro día de la semana dentro de la misma rutina. Cada día de la semana tiene como mucho un día de rutina.
+
 **Día guardado**:
 Un día de rutina suelto, fuera de las rutinas (p. ej. "Pierna B"), que se puede poner en una fecha sin cambiar la rutina activa.
 

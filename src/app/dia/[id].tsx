@@ -1,11 +1,11 @@
-import { Stack, useLocalSearchParams } from 'expo-router';
-import { ScrollView } from 'react-native';
+import { Stack, router, useLocalSearchParams } from 'expo-router';
+import { ScrollView, View } from 'react-native';
 
 import { todayChanged } from '@/db/week';
 import { WEEKDAY_LABEL } from '@/domain/routine';
 import { contentWidth, space, useTheme } from '@/theme';
 import { DayPlan, daySummary } from '@/ui/day-plan';
-import { Txt } from '@/ui/primitives';
+import { Button, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { useWeek } from '@/ui/use-week';
 
@@ -37,6 +37,15 @@ export default function RoutineDayScreen() {
             </Txt>
           ) : null}
           <DayPlan day={day} />
+          {base ? (
+            <View style={{ marginTop: space.lg }}>
+              <Button
+                title="Editar este día"
+                kind="secondary"
+                onPress={() => router.push({ pathname: '/editar-dia/[id]', params: { id: base.id } })}
+              />
+            </View>
+          ) : null}
         </>
       ) : (
         <Txt muted>{state === undefined ? 'Cargando…' : 'Este día no existe en la rutina activa.'}</Txt>

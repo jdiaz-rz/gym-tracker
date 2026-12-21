@@ -40,10 +40,13 @@ export async function setScheduledRest(db: SQLiteDatabase, scheduledExerciseId: 
 }
 
 export async function getActiveRoutine(db: SQLiteDatabase): Promise<Routine | null> {
-  const r = await db.getFirstAsync<RoutineRow>(
-    `SELECT r.id, r.name, r.mode FROM routine r
-     JOIN setting s ON s.key = 'active_routine' AND s.value = r.id`,
-  );
+  const active = await db.getFirstAsync<{ value: string }>(`SELECT value FROM setting WHERE key = 'active_routine'`);
+  return active ? getRoutine(db, active.value) : null;
+}
+
+/** Una rutina completa por su id, o null si no existe. */
+export async function getRoutine(db: SQLiteDatabase, routineId: string): Promise<Routine | null> {
+  const r = await db.getFirstAsync<RoutineRow>(`SELECT id, name, mode FROM routine WHERE id = ?`, routineId);
   if (!r) return null;
 
   const days = await db.getAllAsync<DayRow>(
