@@ -2,14 +2,15 @@
 import * as Crypto from 'expo-crypto';
 import type { SQLiteDatabase } from 'expo-sqlite';
 
-import type {
-  Effort,
-  OptionMode,
-  Routine,
-  RoutineDay,
-  RoutineMode,
-  ScheduledExercise,
-  Weekday,
+import {
+  type Effort,
+  type OptionMode,
+  type Routine,
+  type RoutineDay,
+  type RoutineMode,
+  type ScheduledExercise,
+  type Weekday,
+  cleanDayName,
 } from '@/domain/routine';
 
 type RoutineRow = { id: string; name: string; mode: RoutineMode };
@@ -87,7 +88,8 @@ export async function getActiveRoutine(db: SQLiteDatabase): Promise<Routine | nu
 
   const toDay = (d: DayRow): RoutineDay => ({
     id: d.id,
-    name: d.name,
+    // Los días guardados con número ("Día 4 – …", de versiones viejas o copias) se muestran sin él.
+    name: cleanDayName(d.name),
     weekday: d.weekday as Weekday | null,
     exercises: scheduled.filter((s) => s.routine_day_id === d.id).map(toExercise),
   });

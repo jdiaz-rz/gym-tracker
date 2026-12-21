@@ -15,6 +15,15 @@ export const WEEKDAY_LABEL: Record<Weekday, string> = {
 
 export const WEEKDAYS: Weekday[] = [1, 2, 3, 4, 5, 6, 7];
 
+/**
+ * Nombre de un día sin el número del principio ("Día 4 – Pecho/Espalda" → "Pecho/Espalda"): el número
+ * quedaba mal al mover el día a otra fecha, y el día de la semana ya se ve en la pantalla.
+ */
+export function cleanDayName(name: string): string {
+  const rest = name.replace(/^d[ií]a\s*\d+\s*[–—:-]\s*/i, '').trim();
+  return rest || name;
+}
+
 export type RoutineMode = 'semanal' | 'ciclo';
 
 /** Cómo se resuelven varias opciones: se elige una en la sesión, o se turnan sesión a sesión. */

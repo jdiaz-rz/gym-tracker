@@ -154,7 +154,7 @@ function DayRow({ p, routine, week }: { p: PlannedDay; routine: Routine; week: W
         <Txt variant="small" muted>
           {daySummary(shown)}
           {changedToday ? ' · con cambios de hoy' : ''}
-          {moved && day.weekday ? ` · era el ${WEEKDAY_LABEL[day.weekday].toLowerCase()}` : ''}
+          {moved && day.weekday ? ` · movido desde el ${WEEKDAY_LABEL[day.weekday].toLowerCase()}` : ''}
         </Txt>
         {status === 'pendiente' ? null : <StatusTag status={status} />}
       </View>

@@ -1,4 +1,4 @@
-import type { Routine, RoutineDay, Weekday } from '../routine';
+import { type Routine, type RoutineDay, type Weekday, cleanDayName } from '../routine';
 import {
   addDays,
   basePlan,
@@ -111,5 +111,14 @@ describe('semana', () => {
     expect(borrowCandidates(plan, new Set(['d1']), '2026-12-17').map((p) => p.dayId)).toEqual(['d2', 'd3']);
     const partial = setMark(plan, 'd2', 'en_parte');
     expect(borrowCandidates(partial, new Set(['d1']), '2026-12-17').map((p) => p.dayId)).toEqual(['d3']);
+  });
+});
+
+describe('nombre del día', () => {
+  it('quita el número del principio y deja el resto igual', () => {
+    expect(cleanDayName('Día 4 – Pecho/Espalda')).toBe('Pecho/Espalda');
+    expect(cleanDayName('Dia 12 - Pierna')).toBe('Pierna');
+    expect(cleanDayName('Pierna B')).toBe('Pierna B');
+    expect(cleanDayName('Día 1')).toBe('Día 1');
   });
 });

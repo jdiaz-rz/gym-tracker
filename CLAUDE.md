@@ -63,10 +63,11 @@
 
 ## Estado
 - **Funciona:** catálogo con variantes; rutina Arnold Split; Hoy con el día que toca y su progreso; hoja para anotar carga, repeticiones y en reserva por variante, con la vez anterior y la carga propuesta; corregir y borrar series; total de mancuernas; máximo y última vez en la ficha con conversión kg/lb. Temporizador de descanso con tiempo elegido por ejercicio, barra en todas las pantallas, avisos a 10 s y al final, modo manual en Ajustes. Mover días de la semana: intercambiar, correr, saltar, sumar ejercicios de otro día y aviso de días sin hacer. Editar hoy: orden, cambiar, agregar o quitar ejercicios y series/repeticiones, con opción de pasarlo a la rutina. Sugerencia de carga con peso ya puesto (o solo consejo, en Ajustes) y fuerza estimada. Pestaña Progreso: metas con barra y ritmo, récords por zona, gráfica (fuerza estimada o peso de trabajo) e historial con trofeos; aviso de nuevo récord con vibración. Copia de seguridad: exportar (guardar en Documentos/Gym o compartir), importar con resumen y deshacer, y aviso en Hoy. Foto de la máquina (cámara o galería, se puede eliminar), ajustes con flechas (asiento, respaldo, rodillo, polea/soporte y propios; pueden quedar vacíos) y nota por variante, en Hoy y en la ficha, con visor a pantalla completa y zoom. Verificado en web y con pruebas sobre SQLite real; el catálogo también en Android.
-- **Sigue:** V1 completa; probar la foto y el zoom con dos dedos en el celular. Después, elegir entre las ideas de docs/ideas.md o empezar la V2.
+- **Sigue:** varias rutinas guardadas, editar un día para siempre y días guardados (en entrevista; no programar hasta confirmar).
 - **Problemas conocidos:** no se pueden renombrar ni archivar ejercicios o variantes; el tema claro no se puede elegir; en web no hay avisos con la app cerrada; sin permiso de alarmas exactas Android puede retrasar un poco el aviso.
 
 ## Actualizaciones
+- 2026-12-20: los días ya no llevan número ("Pecho/Espalda" en vez de "Día 4 – Pecho/Espalda"); en Semana un día movido dice "movido desde el jueves".
 - 2026-12-20: en la hoja de cada ejercicio se cambian solo hoy series (quitar o agregar), repeticiones, esfuerzo y descanso, con opción de pasarlo a la rutina; la lista de Hoy lo muestra.
 - 2026-12-20: Semana y el detalle del día muestran el día de hoy con sus cambios (series, repeticiones, ejercicios), no la rutina.
 - 2026-12-20: foto: botón Eliminar foto; ajustes de la máquina con flechas (4 listos y propios) que pueden quedar vacíos.
@@ -76,4 +77,3 @@
 - 2026-12-20: metas sin fecha límite; Récords muestra primero lo más pesado que has levantado y dentro la fuerza estimada.
 - 2026-12-20: función 7: pestaña Progreso con metas, récords por zona, gráfica e historial de cada ejercicio, y aviso de nuevo récord.
 - 2026-12-20: función 6: la hoja sugiere subir, mantener o bajar el peso, cuántas repeticiones esperar y la fuerza estimada; ideas nuevas anotadas.
-- 2026-12-20: función 5b: Editar hoy (orden, cambiar, agregar, quitar, series y repeticiones) con "También en mi rutina" y opción en Ajustes.

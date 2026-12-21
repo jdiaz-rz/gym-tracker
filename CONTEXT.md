@@ -52,10 +52,13 @@ Plan base que se repite. En modo semanal sus días se asignan a días de la sema
 _Evitar_: programa, plan
 
 **Rutina activa**:
-La rutina que decide qué toca cada día. Solo hay una a la vez.
+La rutina que decide qué toca cada día. Solo hay una a la vez. Se pueden tener varias rutinas guardadas y cambiar de una a otra; al cambiar, la app pregunta si cuenta desde hoy o desde el próximo lunes.
+
+**Día guardado**:
+Un día de rutina suelto, fuera de las rutinas (p. ej. "Pierna B"), que se puede poner en una fecha sin cambiar la rutina activa.
 
 **Día de rutina**:
-Lista ordenada de ejercicios programados que forman una sesión tipo (p. ej. "Día 1 – Pecho/Espalda"). En modo semanal se asigna a un día de la semana; la semana empieza el lunes.
+Lista ordenada de ejercicios programados que forman una sesión tipo (p. ej. "Pecho/Espalda"). En modo semanal se asigna a un día de la semana; la semana empieza el lunes. Su nombre no lleva número: el día de la semana ya lo dice la fecha.
 _Evitar_: entrenamiento (para el plan)
 
 **Día de descanso**:

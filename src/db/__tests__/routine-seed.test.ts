@@ -101,14 +101,14 @@ describe('qué toca hoy', () => {
 
   it('lunes es día 1 y sábado día 6', () => {
     expect(weekdayOf(date(14))).toBe(1);
-    expect(dayForDate(routine, date(14))?.name).toBe('Día 1 – Pecho/Espalda');
-    expect(dayForDate(routine, date(19))?.name).toBe('Día 6 – Pierna');
+    expect(dayForDate(routine, date(14))?.name).toBe('Pecho/Espalda');
+    expect(dayForDate(routine, date(19))?.name).toBe('Pierna');
   });
 
   it('el domingo es descanso y lo siguiente es el día 1, mañana', () => {
     expect(weekdayOf(date(20))).toBe(7);
     expect(dayForDate(routine, date(20))).toBeNull();
-    expect(nextTrainingDay(routine, date(20))).toMatchObject({ day: { name: 'Día 1 – Pecho/Espalda' }, inDays: 1 });
+    expect(nextTrainingDay(routine, date(20))).toMatchObject({ day: { name: 'Pecho/Espalda' }, inDays: 1 });
   });
 
   it('el sábado, lo siguiente es el lunes, en dos días', () => {
