@@ -52,6 +52,70 @@ export const routines = {
     undoRepeat: 'No repetir',
     stopsRotation: 'Elegir una rutina a mano apaga el turno de rutinas.',
   },
+  ai: {
+    menu: 'Crear con una IA',
+    step1:
+      '1. Copia las instrucciones y pégalas en la IA que uses (ChatGPT, Claude, Gemini…). Puedes darle tu rutina escrita o en foto, o pedirle que te arme una.',
+    share: 'Copiar instrucciones',
+    copied: 'Instrucciones copiadas. Pégalas en la IA.',
+    shareFailed: 'No se pudo copiar. Mantén presionado el texto de abajo para copiarlo.',
+    showPrompt: 'Ver las instrucciones',
+    hidePrompt: 'Ocultar las instrucciones',
+    step2: '2. Pega aquí lo que te respondió la IA.',
+    placeholder: 'RUTINA: …\nDÍA: Lunes | …\nPress de banca | 4 | 6-8 | 1-2 en reserva | 2-3 min',
+    review: 'Revisar',
+    nothing:
+      'No encontré ningún día con ejercicios. Revisa que el texto tenga líneas "DÍA:" y una línea por ejercicio.',
+    reviewTitle: 'Esto es lo que entendí',
+    reviewNote: 'Revísalo antes de crear la rutina. Después la puedes editar como cualquier otra.',
+    unknown: (name: string) => `No está en la app: «${name}»`,
+    pick: 'Elegir de la lista',
+    createIt: 'Crearlo',
+    skip: 'Quitar',
+    skipped: 'Quitado',
+    pickTitle: (name: string) => `¿Cuál ejercicio es «${name}»?`,
+    filled: (what: string) => `Faltaba ${what}: puse un valor normal.`,
+    fields: { sets: 'series', reps: 'repeticiones', effort: 'esfuerzo', rest: 'descanso' },
+    movedMissing: 'No decía el día de la semana: lo puse en el primero libre.',
+    movedTaken: 'Ese día de la semana ya estaba: lo puse en el siguiente libre.',
+    superset: 'Biserie con el anterior',
+    ignored: (n: number) => (n === 1 ? 'No entendí 1 línea:' : `No entendí ${n} líneas:`),
+    create: 'Crear rutina',
+    pendingUnknown: (n: number) =>
+      n === 1
+        ? 'Falta resolver 1 ejercicio (elígelo, créalo o quítalo).'
+        : `Faltan resolver ${n} ejercicios (elígelos, créalos o quítalos).`,
+    back: 'Pegar otro texto',
+    prompt: (
+      names: string[],
+    ) => `Quiero pasar una rutina de gimnasio a mi app. Respóndeme SOLO con la rutina en este formato, sin tablas, sin explicaciones y sin nada antes ni después:
+
+RUTINA: nombre de la rutina
+DÍA: día de la semana | nombre del día
+Ejercicio | series | repeticiones | esfuerzo | descanso | nota
+
+Reglas:
+- Una línea DÍA por cada día de entrenamiento (lunes a domingo). Los días que no aparecen son de descanso.
+- Debajo de cada DÍA, una línea por ejercicio, en el orden en que se hacen.
+- Repeticiones como rango, por ejemplo 8-12.
+- Esfuerzo: "al fallo" o "1-2 en reserva" (repeticiones que quedan sin hacer al terminar la serie).
+- Descanso en minutos o segundos, por ejemplo 2-3 min o 90 s.
+- La nota es opcional (por ejemplo: con lastre).
+- Si dos ejercicios van en biserie (seguidos sin descanso), empieza la línea del segundo con +.
+- Usa solo nombres de esta lista, escritos igual. Si un ejercicio no está, escribe su nombre más común (van separados por punto y coma): ${names.join('; ')}.
+
+Ejemplo:
+RUTINA: Torso/Pierna
+DÍA: Lunes | Torso
+Press de banca | 4 | 6-8 | 1-2 en reserva | 2-3 min
+Remo con barra | 4 | 6-8 | 1-2 en reserva | 2-3 min
+Aperturas en máquina | 3 | 12-15 | al fallo | 1-1.5 min
++ Elevaciones laterales | 3 | 12-15 | al fallo | 1-1.5 min
+DÍA: Martes | Pierna
+Sentadilla | 4 | 6-8 | 1-2 en reserva | 3 min
+
+Si te paso mi rutina (escrita o en una foto), pásala a este formato sin cambiar los ejercicios ni las cantidades. Si no te paso ninguna, antes de crearla pregúntame cuántos días a la semana puedo entrenar, cuál es mi objetivo, mi nivel y qué máquinas o equipo tengo.`,
+  },
   edit: {
     missing: 'Esta rutina no existe.',
     startsHow: (day: string) => `¿Cómo empieza el ${day.toLowerCase()}?`,

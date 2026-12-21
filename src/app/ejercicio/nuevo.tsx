@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
@@ -18,7 +18,9 @@ export default function NewExerciseScreen() {
   const c = useTheme();
   const t = useT();
   const k = t.catalog.new;
-  const [name, setName] = useState('');
+  // Desde "Crear con una IA": llega con el nombre puesto y al guardar vuelve a la revisión.
+  const params = useLocalSearchParams<{ nombre?: string; volver?: string }>();
+  const [name, setName] = useState(params.nombre ?? '');
   const [muscle, setMuscle] = useState<Muscle | null>(null);
   const [kind, setKind] = useState<ExerciseKind>('aislamiento');
   const [equipment, setEquipment] = useState<Equipment>('maquina');
@@ -37,7 +39,8 @@ export default function NewExerciseScreen() {
       kind,
       firstVariant: { name: variantName.trim() || t.labels.equipment[equipment], equipment, unit },
     });
-    router.replace({ pathname: '/ejercicio/[id]', params: { id } });
+    if (params.volver) router.back();
+    else router.replace({ pathname: '/ejercicio/[id]', params: { id } });
   };
 
   return (

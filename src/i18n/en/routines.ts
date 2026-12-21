@@ -54,6 +54,69 @@ export const routines: Dict['routines'] = {
     undoRepeat: "Don't repeat",
     stopsRotation: 'Picking a routine yourself turns off the rotation.',
   },
+  ai: {
+    menu: 'Create with an AI',
+    step1:
+      '1. Copy the instructions and paste them into the AI you use (ChatGPT, Claude, Gemini…). You can give it your routine in writing or as a photo, or ask it to build one for you.',
+    share: 'Copy instructions',
+    copied: 'Instructions copied. Paste them into the AI.',
+    shareFailed: "Couldn't copy. Press and hold the text below to copy it.",
+    showPrompt: 'Show the instructions',
+    hidePrompt: 'Hide the instructions',
+    step2: '2. Paste the AI’s answer here.',
+    placeholder: 'ROUTINE: …\nDAY: Monday | …\nBench press | 4 | 6-8 | 1-2 in reserve | 2-3 min',
+    review: 'Review',
+    nothing: 'I couldn’t find any day with exercises. Check that the text has "DAY:" lines and one line per exercise.',
+    reviewTitle: 'Here’s what I understood',
+    reviewNote: 'Check it before creating the routine. You can edit it afterwards like any other.',
+    unknown: (name) => `Not in the app: “${name}”`,
+    pick: 'Pick from the list',
+    createIt: 'Create it',
+    skip: 'Remove',
+    skipped: 'Removed',
+    pickTitle: (name) => `Which exercise is “${name}”?`,
+    filled: (what) => `${what} was missing: I used a typical value.`,
+    fields: { sets: 'Sets', reps: 'Reps', effort: 'Effort', rest: 'Rest' },
+    movedMissing: 'It didn’t say the weekday: I put it on the first free one.',
+    movedTaken: 'That weekday was already taken: I put it on the next free one.',
+    superset: 'Superset with the previous one',
+    ignored: (n) => (n === 1 ? 'I didn’t understand 1 line:' : `I didn’t understand ${n} lines:`),
+    create: 'Create routine',
+    pendingUnknown: (n) =>
+      n === 1
+        ? '1 exercise still needs a choice (pick it, create it or remove it).'
+        : `${n} exercises still need a choice (pick, create or remove them).`,
+    back: 'Paste another text',
+    prompt: (
+      names,
+    ) => `I want to move a gym routine into my app. Reply ONLY with the routine in this format, with no tables, no explanations and nothing before or after:
+
+ROUTINE: routine name
+DAY: weekday | day name
+Exercise | sets | reps | effort | rest | note
+
+Rules:
+- One DAY line for each training day (Monday to Sunday). Days that don't appear are rest days.
+- Under each DAY, one line per exercise, in the order they're done.
+- Reps as a range, for example 8-12.
+- Effort: "to failure" or "1-2 in reserve" (reps left undone when finishing the set).
+- Rest in minutes or seconds, for example 2-3 min or 90 s.
+- The note is optional (for example: weighted).
+- If two exercises are a superset (back to back with no rest), start the second one's line with +.
+- Only use names from this list, written exactly the same. If an exercise isn't there, write its most common name (separated by semicolons): ${names.join('; ')}.
+
+Example:
+ROUTINE: Upper/Lower
+DAY: Monday | Upper
+Bench press | 4 | 6-8 | 1-2 in reserve | 2-3 min
+Barbell row | 4 | 6-8 | 1-2 in reserve | 2-3 min
+Machine chest fly | 3 | 12-15 | to failure | 1-1.5 min
++ Lateral raises | 3 | 12-15 | to failure | 1-1.5 min
+DAY: Tuesday | Lower
+Squat | 4 | 6-8 | 1-2 in reserve | 3 min
+
+If I give you my routine (written or in a photo), convert it to this format without changing the exercises or the numbers. If I don't give you one, before building it ask me how many days a week I can train, my goal, my level and what machines or equipment I have.`,
+  },
   edit: {
     missing: "This routine doesn't exist.",
     startsHow: (day) => `How does ${day} start?`,

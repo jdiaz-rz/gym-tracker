@@ -1,0 +1,153 @@
+// Crear una rutina con ayuda de una IA: copiar las instrucciones, pegar la respuesta, revisar y crear.
+// La app no se conecta a ninguna IA: la persona copia y pega el texto (ver docs/ideas.md y CLAUDE.md).
+import { router, useFocusEffect } from 'expo-router';
+import { useSQLiteContext } from 'expo-sqlite';
+import { useCallback, useEffect, useState } from 'react';
+import { Platform, ScrollView, Share, TextInput, View } from 'react-native';
+
+import { useT } from '@/i18n';
+import { listExercises } from '@/db/catalog';
+import { type Chosen, createFromText, matchExercises } from '@/db/routine-text';
+import { type TextRoutine, parseRoutineText } from '@/domain/routine-text';
+import { contentWidth, radius, space, useTheme } from '@/theme';
+import { AiReview } from '@/ui/ai-review';
+import { Button, Txt } from '@/ui/primitives';
+import { SmallButton } from '@/ui/today-editor';
+
+async function copyText(text: string): Promise<boolean> {
+  try {
+    if (Platform.OS === 'web') {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+    // En el celular, el menú de compartir tiene "Copiar" y permite mandarlo directo a la app de la IA.
+    await Share.share({ message: text });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export default function AiRoutineScreen() {
+  const c = useTheme();
+  const t = useT();
+  const k = t.routines.ai;
+  const db = useSQLiteContext();
+  const [names, setNames] = useState<string[]>([]);
+  const [showPrompt, setShowPrompt] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [text, setText] = useState('');
+  const [parsed, setParsed] = useState<TextRoutine | null>(null);
+  const [chosen, setChosen] = useState<Chosen>({});
+  const [removed, setRemoved] = useState<number[]>([]);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    listExercises(db).then(
+      (list) => alive && setNames(list.map((e) => e.name).sort((a, b) => a.localeCompare(b, 'es'))),
+    );
+    return () => {
+      alive = false;
+    };
+  }, [db]);
+
+  // Al volver de crear un ejercicio, se reconoce solo (los elegidos a mano se conservan).
+  useFocusEffect(
+    useCallback(() => {
+      if (!parsed) return;
+      let alive = true;
+      matchExercises(db, parsed).then((found) => alive && setChosen((prev) => ({ ...found, ...prev })));
+      return () => {
+        alive = false;
+      };
+    }, [db, parsed]),
+  );
+
+  const prompt = k.prompt(names);
+  const review = async () => {
+    const p = parseRoutineText(text);
+    if (!p.days.some((d) => d.exercises.length)) {
+      setNotice(k.nothing);
+      return;
+    }
+    setNotice(null);
+    setRemoved([]);
+    setChosen(await matchExercises(db, p));
+    setParsed(p);
+  };
+  const create = async () => {
+    if (!parsed) return;
+    setBusy(true);
+    const kept = Object.fromEntries(Object.entries(chosen).filter(([line]) => !removed.includes(Number(line))));
+    const id = await createFromText(db, parsed, kept, t.routines.list.defaultName);
+    setBusy(false);
+    router.replace({ pathname: '/editar-rutina/[id]', params: { id } });
+  };
+
+  return (
+    <ScrollView
+      style={{ flex: 1, backgroundColor: c.background }}
+      contentContainerStyle={[contentWidth, { padding: space.lg, gap: space.md, paddingBottom: space.xxl }]}
+      keyboardShouldPersistTaps="handled">
+      {parsed ? (
+        <AiReview
+          parsed={parsed}
+          chosen={chosen}
+          removed={removed}
+          busy={busy}
+          onChoose={(line, ex) => setChosen((prev) => ({ ...prev, [line]: ex }))}
+          onRemove={(line) =>
+            setRemoved((prev) => (prev.includes(line) ? prev.filter((l) => l !== line) : [...prev, line]))
+          }
+          onCreate={create}
+          onBack={() => setParsed(null)}
+        />
+      ) : (
+        <>
+          <Txt>{k.step1}</Txt>
+          <Button
+            title={k.share}
+            disabled={!names.length}
+            onPress={async () => setNotice((await copyText(prompt)) ? k.copied : k.shareFailed)}
+          />
+          <View style={{ flexDirection: 'row' }}>
+            <SmallButton title={showPrompt ? k.hidePrompt : k.showPrompt} onPress={() => setShowPrompt((v) => !v)} />
+          </View>
+          {showPrompt ? (
+            <Txt variant="small" muted selectable>
+              {prompt}
+            </Txt>
+          ) : null}
+          <Txt style={{ marginTop: space.md }}>{k.step2}</Txt>
+          <TextInput
+            multiline
+            value={text}
+            onChangeText={setText}
+            placeholder={k.placeholder}
+            placeholderTextColor={c.textFaint}
+            autoCapitalize="none"
+            autoCorrect={false}
+            textAlignVertical="top"
+            style={{
+              minHeight: 180,
+              padding: space.md,
+              borderRadius: radius.md,
+              borderWidth: 1,
+              borderColor: c.border,
+              backgroundColor: c.surface,
+              color: c.text,
+              fontSize: 14,
+            }}
+          />
+          {notice ? (
+            <Txt variant="small" style={{ color: c.textMuted }}>
+              {notice}
+            </Txt>
+          ) : null}
+          <Button title={k.review} kind="secondary" disabled={!text.trim()} onPress={review} />
+        </>
+      )}
+    </ScrollView>
+  );
+}

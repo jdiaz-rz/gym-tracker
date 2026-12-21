@@ -34,6 +34,7 @@ export const en: Dict = {
     calendar: 'Calendar',
     goal: 'Goal',
     newExercise: 'New exercise',
+    aiRoutine: 'Create with an AI',
   },
   settings: {
     missing: "This section doesn't exist.",

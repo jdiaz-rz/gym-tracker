@@ -33,6 +33,7 @@ export const es = {
     calendar: 'Calendario',
     goal: 'Meta',
     newExercise: 'Nuevo ejercicio',
+    aiRoutine: 'Crear con una IA',
   },
   settings: {
     missing: 'Este apartado no existe.',

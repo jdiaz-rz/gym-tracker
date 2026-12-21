@@ -227,6 +227,14 @@ export default function MyRoutinesScreen() {
               <Button title={k.empty} kind="secondary" disabled={busy} onPress={() => create(k.defaultName, null)} />
               <Button title={k.copyMine} kind="secondary" onPress={() => setCreating('copia')} />
               <Button title={k.copyExample} kind="secondary" onPress={() => setCreating('ejemplo')} />
+              <Button
+                title={t.routines.ai.menu}
+                kind="secondary"
+                onPress={() => {
+                  setCreating(null);
+                  router.push('/rutina-ia');
+                }}
+              />
             </>
           ) : creating === 'copia' ? (
             list.map((r) => (
