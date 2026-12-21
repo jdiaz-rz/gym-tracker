@@ -8,6 +8,7 @@ import { addDays } from '@/domain/week';
 
 import { routineText, storedText } from './factory-names';
 import { dayById, writeScheduled } from './routine-edit';
+import { applyRotation, leaveRotation, stopRotation } from './rotation';
 import type { SeedRoutine } from './routine-seed';
 
 /** Lo que se copia al crear una rutina o un día: nombres, días de la semana y ejercicios. */
@@ -138,8 +139,8 @@ export async function deleteDays(db: SQLiteDatabase, dayIds: string[]): Promise<
   }
 }
 
-/** Borra una rutina que no es la activa ni la que viene. */
-export async function deleteRoutine(db: SQLiteDatabase, id: string): Promise<void> {
+/** Borra una rutina que no es la activa ni la que viene. Si estaba en el turno de rutinas, sale de él. */
+export async function deleteRoutine(db: SQLiteDatabase, id: string, today: string): Promise<void> {
   const pending = await getPendingRoutine(db);
   const active = await db.getFirstAsync<{ value: string }>(`SELECT value FROM setting WHERE key = 'active_routine'`);
   if (active?.value === id || pending?.routineId === id) throw new Error(texts().errors.routineInUse);
@@ -150,6 +151,7 @@ export async function deleteRoutine(db: SQLiteDatabase, id: string): Promise<voi
       days.map((d) => d.id),
     );
     await db.runAsync(`DELETE FROM routine WHERE id = ?`, id);
+    await leaveRotation(db, id, today);
   });
 }
 
@@ -166,8 +168,9 @@ export async function cancelPendingRoutine(db: SQLiteDatabase): Promise<void> {
   await db.runAsync(`DELETE FROM setting WHERE key = 'next_routine'`);
 }
 
-/** Si llegó el lunes de un cambio de rutina programado, lo aplica. */
+/** Si llegó el lunes de un cambio de rutina programado, lo aplica; con turno de rutinas, pone la que toca. */
 export async function applyPendingRoutine(db: SQLiteDatabase, today: string): Promise<void> {
+  await applyRotation(db, today);
   const p = await getPendingRoutine(db);
   if (!p || today < p.from) return;
   await db.withTransactionAsync(async () => {
@@ -178,10 +181,12 @@ export async function applyPendingRoutine(db: SQLiteDatabase, today: string): Pr
 
 /**
  * Usa otra rutina. Desde el próximo lunes: esta semana sigue con la de ahora. Desde esta semana: cambia ya,
- * y los días de la nueva que ya pasaron esta semana quedan saltados (no "sin hacer").
+ * y los días de la nueva que ya pasaron esta semana quedan saltados (no "sin hacer"). Elegirla a mano
+ * apaga el turno de rutinas.
  */
 export async function switchRoutine(db: SQLiteDatabase, id: string, from: From, week: WeekNow): Promise<void> {
   await db.withTransactionAsync(async () => {
+    await stopRotation(db);
     if (from === 'proximo_lunes') {
       await db.runAsync(
         `INSERT OR REPLACE INTO setting (key, value) VALUES ('next_routine', ?)`,

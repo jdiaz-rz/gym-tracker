@@ -66,7 +66,7 @@ describe('mis rutinas', () => {
     expect(await getPendingRoutine(db)).toEqual({ routineId: id, from: '2026-12-21' });
     await applyPendingRoutine(db, '2026-12-20');
     expect((await getActiveRoutine(db))!.id).toBe(arnold.id);
-    await expect(deleteRoutine(db, id)).rejects.toThrow();
+    await expect(deleteRoutine(db, id, '2026-12-21')).rejects.toThrow();
     await applyPendingRoutine(db, '2026-12-21');
     expect((await getActiveRoutine(db))!.id).toBe(id);
     expect(await getPendingRoutine(db)).toBeNull();
@@ -93,7 +93,7 @@ describe('mis rutinas', () => {
       rir: null,
     });
     await switchRoutine(db, arnold.id, 'esta_semana', week);
-    await deleteRoutine(db, id);
+    await deleteRoutine(db, id, '2026-12-21');
     expect(await getRoutine(db, id)).toBeNull();
     const sets = await getSetsForDate(db, WED);
     expect(sets).toHaveLength(1);

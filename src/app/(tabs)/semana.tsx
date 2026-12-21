@@ -1,5 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
+import type { ReactNode } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -11,6 +12,7 @@ import { contentWidth, space, touch, useTheme } from '@/theme';
 import { daySummary } from '@/ui/day-plan';
 import { AccentBar, Card, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
+import { RotationStatus, useRotation } from '@/ui/rotation-status';
 import { TopBar } from '@/ui/top-bar';
 import { useWeek } from '@/ui/use-week';
 
@@ -18,7 +20,8 @@ import { useWeek } from '@/ui/use-week';
 export default function WeekScreen() {
   const c = useTheme();
   const insets = useSafeAreaInsets();
-  const { state } = useWeek();
+  const { state, reload } = useWeek();
+  const turn = useRotation();
   const t = useT();
 
   return (
@@ -48,13 +51,30 @@ export default function WeekScreen() {
           {t.today.screen.noRoutine}
         </Txt>
       ) : (
-        <WeekList routine={state.routine} week={state.week} />
+        <>
+          <WeekList routine={state.routine} week={state.week}>
+            {turn.rotation ? (
+              <View style={{ marginBottom: space.lg }}>
+                <RotationStatus
+                  rotation={turn.rotation}
+                  names={turn.names}
+                  today={state.week.today}
+                  showNow={false}
+                  onChanged={() => {
+                    turn.reload();
+                    reload();
+                  }}
+                />
+              </View>
+            ) : null}
+          </WeekList>
+        </>
       )}
     </ScrollView>
   );
 }
 
-function WeekList({ routine, week }: { routine: Routine; week: Week }) {
+function WeekList({ routine, week, children }: { routine: Routine; week: Week; children?: ReactNode }) {
   const c = useTheme();
   const t = useT();
   const s = t.week.screen;
@@ -67,7 +87,7 @@ function WeekList({ routine, week }: { routine: Routine; week: Week }) {
         onPress={() => router.push('/mis-rutinas')}
         style={({ pressed }) => ({
           marginTop: space.md,
-          marginBottom: space.lg,
+          marginBottom: children ? space.xs : space.lg,
           flexDirection: 'row',
           alignItems: 'center',
           gap: space.xs,
@@ -81,6 +101,7 @@ function WeekList({ routine, week }: { routine: Routine; week: Week }) {
         </Txt>
         <Ionicons name="chevron-forward" size={16} color={c.textMuted} />
       </Pressable>
+      {children}
       <Card>
         {weekDates(week.weekStart).map((date, i) => {
           const days = week.plan.filter((p) => p.date === date);

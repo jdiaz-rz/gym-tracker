@@ -244,6 +244,15 @@ const MIGRATIONS: Migration[] = [
   },
   // 15: los nombres que pone la app se guardan en español y se traducen al mostrarlos
   storeRoutineTextsInSpanish,
+  // 16: qué rutina se usó cada semana (para el calendario y el turno de rutinas)
+  async (db) => {
+    await db.execAsync(`
+      CREATE TABLE week_routine (
+        week_start TEXT PRIMARY KEY,
+        routine_id TEXT NOT NULL
+      );
+    `);
+  },
 ];
 
 async function insertRoutineSeed(db: SQLiteDatabase, r: SeedRoutine) {

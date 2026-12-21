@@ -6,6 +6,7 @@ import { type TodayItem, baseItems, buildList, differsFromRoutine, itemOf, updat
 import { type Mark, type PlannedDay, addDays, basePlan, dayOn, weekStartOf, withStored } from '@/domain/week';
 
 import { getActiveRoutine, getRoutine } from './routine';
+import { recordWeekRoutine } from './rotation';
 import { loadItems, saveItems, writeItems } from './today';
 
 export type Week = {
@@ -50,6 +51,7 @@ export async function loadWeekState(
 ): Promise<{ routine: Routine; week: Week } | null> {
   const active = await getActiveRoutine(db);
   if (!active) return null;
+  await recordWeekRoutine(db, weekStartOf(today), active.id);
   const routine = await withSavedDays(db, active, weekStartOf(today));
   return { routine, week: await loadWeek(db, routine, today) };
 }

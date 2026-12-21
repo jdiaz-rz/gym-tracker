@@ -3,14 +3,14 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { type CalendarMark, type DoneDay, markOf, scheduledDates } from '@/domain/calendar';
 import type { WeightUnit } from '@/domain/units';
-import { cleanDayName } from '@/domain/routine';
+import { type Routine, cleanDayName } from '@/domain/routine';
 import { recordIds } from '@/domain/records';
 import { ADDED_DEFAULTS } from '@/domain/today';
 import { type Mark, addDays, basePlan, weekStartOf, withStored } from '@/domain/week';
 
 import { exerciseName, routineText, variantName } from './factory-names';
 import { getVariantSets } from './progress';
-import { getActiveRoutine } from './routine';
+import { getActiveRoutine, getRoutine } from './routine';
 
 /** `first`: primer día con series (null si aún no hay ninguno). */
 export type CalendarData = { marks: Record<string, CalendarMark>; trained: number; first: string | null };
@@ -25,7 +25,8 @@ export async function firstTrainingDate(db: SQLiteDatabase): Promise<string | nu
 
 /**
  * Color de cada fecha entre `from` y `to`. Las series hechas son exactas; qué tocaba cada día se saca de
- * la rutina activa con los cambios guardados de cada semana (en semanas viejas puede no ser exacto).
+ * la rutina que se usó esa semana (week_routine) con sus cambios guardados. Semanas de antes de anotarlo, o
+ * con una rutina ya borrada, usan la activa (pueden no ser exactas).
  */
 export async function loadCalendar(db: SQLiteDatabase, from: string, to: string, today: string): Promise<CalendarData> {
   const first = await firstTrainingDate(db);
@@ -69,7 +70,19 @@ export async function loadCalendar(db: SQLiteDatabase, from: string, to: string,
   }
 
   // Qué fechas tocaba entrenar, semana por semana.
-  const routine = await getActiveRoutine(db);
+  const active = await getActiveRoutine(db);
+  const used = await db.getAllAsync<{ week_start: string; routine_id: string }>(
+    `SELECT week_start, routine_id FROM week_routine WHERE week_start BETWEEN ? AND ?`,
+    weekStartOf(from),
+    to,
+  );
+  const routines = new Map<string, Routine | null>();
+  const routineOf = async (ws: string) => {
+    const id = used.find((u) => u.week_start === ws)?.routine_id;
+    if (!id || id === active?.id) return active;
+    if (!routines.has(id)) routines.set(id, await getRoutine(db, id));
+    return routines.get(id) ?? active;
+  };
   const stored = await db.getAllAsync<{ week_start: string; routine_day_id: string; date: string | null; mark: Mark }>(
     `SELECT week_start, routine_day_id, date, mark FROM planned_day WHERE week_start BETWEEN ? AND ?`,
     weekStartOf(from),
@@ -77,6 +90,7 @@ export async function loadCalendar(db: SQLiteDatabase, from: string, to: string,
   );
   const scheduled = new Set<string>();
   for (let ws = weekStartOf(from); ws <= to; ws = addDays(ws, 7)) {
+    const routine = await routineOf(ws);
     const mine = stored
       .filter((r) => r.week_start === ws)
       .map((r) => ({ dayId: r.routine_day_id, date: r.date, mark: r.mark }));

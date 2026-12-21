@@ -7,7 +7,9 @@ import { useLang, useT } from '@/i18n';
 import { routineText } from '@/db/factory-names';
 import { getRoutine } from '@/db/routine';
 import { EXAMPLES } from '@/db/example-routines';
+import { getRotation } from '@/db/rotation';
 import {
+  applyPendingRoutine,
   type From,
   type PendingRoutine,
   type RoutineSource,
@@ -23,10 +25,12 @@ import {
 } from '@/db/routines';
 import { localDate } from '@/domain/logging';
 import { WEEKDAYS } from '@/domain/routine';
+import type { Rotation } from '@/domain/rotation';
 import { weekStartOf } from '@/domain/week';
 import { contentWidth, space, useTheme } from '@/theme';
 import { Button, Card, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
+import { RotationSection } from '@/ui/rotation-section';
 import { SavedDaysSection } from '@/ui/saved-days-section';
 import { SmallButton } from '@/ui/today-editor';
 
@@ -42,6 +46,7 @@ export default function MyRoutinesScreen() {
   const db = useSQLiteContext();
   const [list, setList] = useState<RoutineSummary[] | undefined>(undefined);
   const [pending, setPending] = useState<PendingRoutine | null>(null);
+  const [rotation, setRotation] = useState<Rotation | null>(null);
   const [version, setVersion] = useState(0);
   const [open, setOpen] = useState<Open>(null);
   const [creating, setCreating] = useState<Creating>(null);
@@ -54,10 +59,13 @@ export default function MyRoutinesScreen() {
       if (version < 0) return;
       let alive = true;
       (async () => {
-        const [l, p] = await Promise.all([listRoutines(db), getPendingRoutine(db)]);
+        // Con turno de rutinas, el lunes ya debe figurar como activa la que toca.
+        await applyPendingRoutine(db, localDate(new Date()));
+        const [l, p, rot] = await Promise.all([listRoutines(db), getPendingRoutine(db), getRotation(db)]);
         if (alive) {
           setList(l);
           setPending(p);
+          setRotation(rot);
         }
       })();
       return () => {
@@ -167,6 +175,11 @@ export default function MyRoutinesScreen() {
                 <Txt variant="small" muted>
                   {k.whenNote}
                 </Txt>
+                {rotation ? (
+                  <Txt variant="small" style={{ color: c.warning }}>
+                    {t.routines.rotation.stopsRotation}
+                  </Txt>
+                ) : null}
                 {(['proximo_lunes', 'esta_semana'] as From[]).map((from) => (
                   <Button
                     key={from}
@@ -194,7 +207,7 @@ export default function MyRoutinesScreen() {
                     title={k.yesDelete}
                     accent
                     disabled={busy}
-                    onPress={() => act(() => deleteRoutine(db, r.id), k.deleted(r.name))}
+                    onPress={() => act(() => deleteRoutine(db, r.id, localDate(new Date())), k.deleted(r.name))}
                   />
                   <SmallButton title={t.common.cancel} onPress={() => setOpen(null)} />
                 </View>
@@ -242,6 +255,15 @@ export default function MyRoutinesScreen() {
           </View>
         </Card>
       )}
+      <RotationSection
+        routines={list}
+        rotation={rotation}
+        today={today}
+        onChanged={(text) => {
+          setNotice(text);
+          setVersion((v) => v + 1);
+        }}
+      />
       <SavedDaysSection />
     </ScrollView>
   );

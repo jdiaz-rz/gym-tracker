@@ -54,6 +54,10 @@ _Evitar_: programa, plan
 **Rutina activa**:
 La rutina que decide qué toca cada día. Solo hay una a la vez. Se pueden tener varias rutinas guardadas y cambiar de una a otra; al cambiar, la app pregunta si cuenta desde hoy o desde el próximo lunes.
 
+**Turno de rutinas**:
+Dos o más rutinas que se turnan solas como rutina activa, cada una durante las semanas seguidas que se elijan, cambiando el lunes. Empieza con la rutina activa esta semana. Una semana se puede repetir ("repetir esta rutina la próxima semana"), lo que corre el resto del turno. Elegir una rutina a mano lo apaga.
+_Evitar_: rotación, ciclo (el modo ciclo es otra cosa: recorre los días de una rutina sin importar la fecha)
+
 **Rutina de ejemplo**:
 Rutina que trae la app: cuerpo completo (3 días), torso/pierna (4), push/pull/legs + torso/pierna (5), push/pull/legs (6) y el Arnold Split. Cada una dice qué días de la semana usa. No se usa directo: se copia a "Mis rutinas" y la copia se puede editar; la de ejemplo queda siempre igual.
 

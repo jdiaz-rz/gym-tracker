@@ -2,6 +2,8 @@
 import { loadCalendar, loadDayHistory } from '../calendar';
 import { migrate } from '../migrations';
 import { getActiveRoutine } from '../routine';
+import { recordWeekRoutine } from '../rotation';
+import { createRoutine } from '../routines';
 import { addSet, deleteSet } from '../session';
 import { openTestDatabase } from '../testing/node-sqlite';
 
@@ -76,6 +78,21 @@ describe('calendario', () => {
     cal = await loadCalendar(db, '2026-12-01', '2026-12-31', TODAY);
     expect(cal.marks['2026-12-15']).toBe('saltado');
     expect(cal.trained).toBe(2);
+  });
+
+  it('en semanas pasadas usa la rutina que tocó esa semana', async () => {
+    const { db, arnold } = await setup();
+    // Rutina de solo lunes, usada la semana del 7 (el turno o un cambio la anotaron).
+    const id = await createRoutine(db, 'Solo lunes', {
+      name: 'Solo lunes',
+      days: [{ name: 'Lunes', weekday: 1, exercises: arnold.days[0].exercises }],
+    });
+    await recordWeekRoutine(db, '2026-12-07', id);
+    await logSets(db, '2026-12-01', arnold.days[1], 1); // primera serie, la semana anterior
+    const cal = await loadCalendar(db, '2026-12-01', '2026-12-31', TODAY);
+    expect(cal.marks['2026-12-07']).toBe('saltado'); // lunes: tocaba
+    expect(cal.marks['2026-12-08']).toBe('descanso'); // martes: con esa rutina no tocaba
+    expect(cal.marks['2026-12-15']).toBe('saltado'); // semana sin anotar: la activa (Arnold)
   });
 
   it('muestra lo que se hizo un día, con el récord', async () => {
