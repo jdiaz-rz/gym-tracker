@@ -1,0 +1,42 @@
+import { markOf, monthGrid, monthRange, shiftMonth } from '../calendar';
+
+describe('markOf', () => {
+  const today = '2026-12-20';
+  const first = '2026-12-01';
+
+  it('marca completo o en parte según las series que tocaban', () => {
+    expect(markOf('2026-12-14', today, first, { sets: 26, planned: 26 }, true)).toBe('completo');
+    expect(markOf('2026-12-14', today, first, { sets: 28, planned: 26 }, true)).toBe('completo');
+    expect(markOf('2026-12-14', today, first, { sets: 10, planned: 26 }, true)).toBe('en_parte');
+    expect(markOf('2026-12-14', today, first, { sets: 4, planned: null }, false)).toBe('completo');
+    // Hoy también cuenta si ya hay series.
+    expect(markOf(today, today, first, { sets: 3, planned: 25 }, true)).toBe('en_parte');
+  });
+
+  it('distingue saltado, descanso y días sin datos', () => {
+    expect(markOf('2026-12-15', today, first, undefined, true)).toBe('saltado');
+    expect(markOf('2026-12-13', today, first, undefined, false)).toBe('descanso');
+    expect(markOf('2026-12-15', today, first, { sets: 0, planned: 25 }, true)).toBe('saltado');
+    expect(markOf(today, today, first, undefined, true)).toBe('vacio');
+    expect(markOf('2026-12-21', today, first, undefined, true)).toBe('vacio');
+    expect(markOf('2026-11-30', today, first, undefined, true)).toBe('vacio');
+    expect(markOf('2026-12-15', today, null, undefined, true)).toBe('vacio');
+  });
+});
+
+describe('cuadrícula del mes', () => {
+  it('empieza el lunes y rellena los huecos', () => {
+    // Diciembre de 2026 empieza un martes y termina un jueves.
+    const grid = monthGrid(2026, 12);
+    expect(grid).toHaveLength(5);
+    expect(grid[0]).toEqual([null, '2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04', '2026-12-05', '2026-12-06']);
+    expect(grid[4]).toEqual(['2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31', null, null, null]);
+  });
+
+  it('calcula el rango y cambia de mes cruzando el año', () => {
+    expect(monthRange(2026, 2)).toEqual({ from: '2026-02-01', to: '2026-02-28' });
+    expect(monthRange(2026, 12)).toEqual({ from: '2026-12-01', to: '2026-12-31' });
+    expect(shiftMonth(2026, 12, 1)).toEqual({ year: 2027, month: 1 });
+    expect(shiftMonth(2026, 1, -1)).toEqual({ year: 2025, month: 12 });
+  });
+});

@@ -1,0 +1,78 @@
+// Calendario de entrenamientos: color de cada día y cuadrícula del mes. Funciones puras.
+import { type PlannedDay, addDays, weekdayOfDate } from './week';
+
+/**
+ * Cómo se ve un día:
+ * completo (hiciste todas las series que tocaban, o un día fuera de la rutina), en_parte (algunas),
+ * saltado (tocaba entrenar y no hubo series), descanso (no tocaba) y vacio (aún no llega o es antes de empezar).
+ */
+export type CalendarMark = 'completo' | 'en_parte' | 'saltado' | 'descanso' | 'vacio';
+
+export const MARK_LABEL: Record<CalendarMark, string> = {
+  completo: 'Completo',
+  en_parte: 'En parte',
+  saltado: 'Saltado',
+  descanso: 'Descanso',
+  vacio: 'Sin datos',
+};
+
+/** Lo que se hizo un día: series anotadas y series que tocaban (null = día fuera de la rutina). */
+export type DoneDay = { sets: number; planned: number | null };
+
+export const MONTH_LABEL = [
+  'Enero',
+  'Febrero',
+  'Marzo',
+  'Abril',
+  'Mayo',
+  'Junio',
+  'Julio',
+  'Agosto',
+  'Septiembre',
+  'Octubre',
+  'Noviembre',
+  'Diciembre',
+] as const;
+
+/**
+ * Color de una fecha. `first` es el primer día con series (antes de él no se marca nada) y `scheduled`
+ * dice si ese día tocaba entrenar según la semana.
+ */
+export function markOf(
+  date: string,
+  today: string,
+  first: string | null,
+  done: DoneDay | undefined,
+  scheduled: boolean,
+): CalendarMark {
+  if (done && done.sets > 0) return done.planned === null || done.sets >= done.planned ? 'completo' : 'en_parte';
+  if (first === null || date < first || date >= today) return 'vacio';
+  return scheduled ? 'saltado' : 'descanso';
+}
+
+/** Fechas que tocaba entrenar en una semana ya armada (con sus cambios). */
+export function scheduledDates(plan: PlannedDay[]): string[] {
+  return plan.flatMap((p) => (p.date === null ? [] : [p.date]));
+}
+
+/** Primer y último día del mes (`month` de 1 a 12). */
+export function monthRange(year: number, month: number): { from: string; to: string } {
+  const from = `${year}-${String(month).padStart(2, '0')}-01`;
+  const next = month === 12 ? `${year + 1}-01-01` : `${year}-${String(month + 1).padStart(2, '0')}-01`;
+  return { from, to: addDays(next, -1) };
+}
+
+/** Semanas del mes de lunes a domingo; null en los huecos antes del 1 y después del último día. */
+export function monthGrid(year: number, month: number): (string | null)[][] {
+  const { from, to } = monthRange(year, month);
+  const cells: (string | null)[] = Array.from({ length: weekdayOfDate(from) - 1 }, () => null);
+  for (let d = from; d <= to; d = addDays(d, 1)) cells.push(d);
+  while (cells.length % 7) cells.push(null);
+  return Array.from({ length: cells.length / 7 }, (_, i) => cells.slice(i * 7, i * 7 + 7));
+}
+
+/** Mes anterior o siguiente. */
+export function shiftMonth(year: number, month: number, delta: number): { year: number; month: number } {
+  const i = year * 12 + (month - 1) + delta;
+  return { year: Math.floor(i / 12), month: (i % 12) + 1 };
+}

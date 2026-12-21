@@ -20,9 +20,7 @@
 - `src/db/catalog-seed.ts`, `src/db/catalog.ts`: catálogo de fábrica con ids estables y su acceso a datos.
 - `src/db/routine-seed.ts`, `src/db/routine.ts`: rutina de fábrica Arnold Split (lunes a sábado) y lectura/cambios de la rutina activa.
 - `src/db/session.ts`: sesiones y series: anotar, corregir, borrar, la vez anterior y progreso del día.
-- `src/db/testing/node-sqlite.ts`: adaptador para probar migraciones y consultas sobre el SQLite de Node.
-- `src/app/`: pantallas y navegación (Expo Router); `(tabs)/` contiene las pestañas.
-- `src/ui/primitives.tsx`: componentes base (texto, botón, chip, tarjeta, campo).
+- `src/app/`: pantallas y navegación (Expo Router); `(tabs)/` contiene las pestañas. `src/db/testing/node-sqlite.ts`: SQLite de Node para las pruebas.
 - `src/ui/day-plan.tsx`: lista de ejercicios de un día con biseries y progreso; carga de la rutina activa.
 - `src/app/sesion/[id].tsx`, `src/ui/set-row.tsx`: hoja para anotar las series de un ejercicio de hoy y su fila con flechas para carga y repeticiones.
 - `src/ui/rest-timer.tsx`, `rest-bar.tsx`, `rest-control.tsx`, `rest-alerts.ts`: temporizador de descanso compartido, su barra flotante, el control de tiempo en la hoja y sus avisos (notificaciones y vibración).
@@ -30,17 +28,19 @@
 - `src/domain/week.ts`, `src/db/week.ts`, `src/ui/use-week.ts`: semana en curso (días movidos, saltados, hechos en parte y ejercicios sumados).
 - `src/domain/progression.ts`, `src/ui/suggestion-card.tsx`: sugerencia de carga (doble progresión) y fuerza estimada (Epley).
 - `src/domain/records.ts`, `src/db/progress.ts`, `src/app/(tabs)/progreso.tsx`, `src/app/progreso/[id].tsx`, `src/app/meta.tsx`, `src/ui/line-chart.tsx`, `src/ui/goal-bar.tsx`: récords, metas (a tiempo o atrasado), gráfica e historial por variante.
+- `src/domain/calendar.ts`, `src/db/calendar.ts`, `src/ui/calendar.tsx`, `src/app/calendario/[anio].tsx`, `src/app/historial/[fecha].tsx`: calendario en Progreso (mes, año y lo que se hizo un día).
 - `src/domain/backup.ts`, `src/db/backup.ts`, `src/ui/backup-*.ts(x)`: copia de seguridad (exportar, importar, deshacer y aviso en Hoy).
 - `src/domain/machine.ts`, `src/db/machine.ts`, `src/ui/machine-card.tsx`, `src/ui/photo-files.ts`, `src/app/foto/[id].tsx`: foto, ajustes con nivel (4 de fábrica y propios) y nota de la máquina por variante, y visor con zoom.
 - `docs/ideas.md`: ideas y cambios pedidos que aún no se hacen.
 - `src/app/cambiar-dia.tsx`: intercambiar, correr la semana, saltar hoy y sumar ejercicios de otro día.
 - `src/domain/today.ts`, `src/db/today.ts`, `src/app/editar-hoy.tsx`, `src/ui/today-editor.tsx`, `today-notice.tsx`, `today-plan.tsx`: cambios de hoy (orden, cambiar, agregar, quitar, series, repeticiones, esfuerzo, descanso), también desde la hoja de cada ejercicio, y pasarlos a la rutina.
 - `src/domain/day-draft.ts`, `src/db/routine-edit.ts`, `src/db/routines.ts`, `src/app/editar-dia/[id].tsx`, `editar-rutina/[id].tsx`, `mis-rutinas.tsx`, `src/ui/day-editor.tsx`: Mis rutinas (crear vacía o copia, copiar una de ejemplo, borrar, usar desde hoy o el lunes), días de cada rutina (agregar, duplicar, quitar) y editar un día para siempre. `src/db/saved-days.ts`, `usar-dia-guardado.tsx`, `saved-days-section.tsx`, `day-actions.tsx`: días guardados.
-- `src/theme/index.ts`: paleta, espaciado, tipografía y ancho máximo de contenido.
+- `src/theme/index.ts`, `src/ui/primitives.tsx`: paleta, espaciado y tipografía; componentes base (texto, botón, chip, tarjeta, campo).
 - `metro.config.js`: soporte de WebAssembly y cabeceras COOP/COEP para SQLite en web.
 - `scripts/generate-icons.js` (`npm run icons`): genera ícono, Android adaptable, splash y favicon desde un único SVG; fuente en `assets/brand/icon.svg`.
 
 ## Decisiones
+- 2026-12-20, el calendario no guarda nada: se calcula al abrirlo con las series guardadas (borrar series lo cambia). Qué tocaba cada día sale de la rutina activa con los cambios guardados de cada semana; en semanas viejas puede no ser exacto si se cambió de rutina.
 - 2026-12-20, los días guardados viven en una rutina oculta (`dias-guardados`) sin días de la semana, así se editan con Editar día. Usarlo una semana lo pone en `planned_day` de esa fecha y el día que tocaba queda saltado; la semana suma esos días a la rutina al cargar. Sus cambios de hoy no se ofrecen para la rutina.
 - 2026-12-20, cambiar de rutina desde el próximo lunes queda programado (ajuste `next_routine`) y se aplica al abrir la app ese día; desde hoy, los días de la nueva que ya pasaron quedan saltados esta semana. Borrar una rutina o un día deja las series en el historial sin ejercicio programado. Agregar o duplicar un día en la rutina activa pregunta desde cuándo; quitarlo vale desde ya. Editar un día usa un borrador y un solo Guardar; elegir un día de la semana ocupado intercambia los dos días. En la rutina activa se pregunta si cuenta desde esta semana o desde el próximo lunes (este guarda las fechas de esta semana).
 - 2026-12-20, el descanso elegido en la hoja (o con la barra) vale solo hoy, como series, repeticiones y esfuerzo, y se ofrece pasarlo a la rutina; antes se recordaba para siempre. La lista de Hoy muestra lo de hoy (series, esfuerzo, descanso elegido).
@@ -63,10 +63,11 @@
 
 ## Estado
 - **Funciona:** catálogo con variantes; rutina Arnold Split; Hoy con el día que toca y su progreso; hoja para anotar carga, repeticiones y en reserva por variante, con la vez anterior y la carga propuesta; corregir y borrar series; total de mancuernas; máximo y última vez en la ficha con conversión kg/lb. Temporizador de descanso con tiempo elegido por ejercicio, barra en todas las pantallas, avisos a 10 s y al final, modo manual en Ajustes. Mover días de la semana: intercambiar, correr, saltar, sumar ejercicios de otro día y aviso de días sin hacer. Editar hoy: orden, cambiar, agregar o quitar ejercicios y series/repeticiones, con opción de pasarlo a la rutina. Sugerencia de carga con peso ya puesto (o solo consejo, en Ajustes) y fuerza estimada. Pestaña Progreso: metas con barra y ritmo, récords por zona, gráfica (fuerza estimada o peso de trabajo) e historial con trofeos; aviso de nuevo récord con vibración. Copia de seguridad: exportar (guardar en Documentos/Gym o compartir), importar con resumen y deshacer, y aviso en Hoy. Foto de la máquina (cámara o galería, se puede eliminar), ajustes con flechas (asiento, respaldo, rodillo, polea/soporte y propios; pueden quedar vacíos) y nota por variante, en Hoy y en la ficha, con visor a pantalla completa y zoom. Verificado en web y con pruebas sobre SQLite real; el catálogo también en Android.
-- **Sigue:** probar la ficha con variante aparte en el celular. Después, otra idea de docs/ideas.md (calendario, opciones del mismo ejercicio, textos e íconos).
+- **Sigue:** probar el calendario en el celular. Después, otra idea de docs/ideas.md (opciones del mismo ejercicio, textos e íconos).
 - **Problemas conocidos:** no se pueden renombrar ni archivar ejercicios o variantes; el tema claro no se puede elegir; en web no hay avisos con la app cerrada; sin permiso de alarmas exactas Android puede retrasar un poco el aviso.
 
 ## Actualizaciones
+- 2026-12-20: calendario en Progreso: días completos, en parte, saltados y de descanso; vista del año y lo que hiciste cada día.
 - 2026-12-20: en la ficha del ejercicio la variante se elige arriba y se ve una sola a la vez, como en Hoy.
 - 2026-12-20: Ajustes es una lista de apartados que muestran cómo están; la copia de seguridad tiene textos más cortos y las opciones de exportar en un recuadro aparte.
 - 2026-12-20: en Días guardados, "+ Nuevo día guardado" puede copiar un día de cualquier rutina.
@@ -76,4 +77,3 @@
 - 2026-12-20: los días ya no llevan número ("Pecho/Espalda" en vez de "Día 4 – Pecho/Espalda"); en Semana un día movido dice "movido desde el jueves".
 - 2026-12-20: en la hoja de cada ejercicio se cambian solo hoy series (quitar o agregar), repeticiones, esfuerzo y descanso, con opción de pasarlo a la rutina; la lista de Hoy lo muestra.
 - 2026-12-20: Semana y el detalle del día muestran el día de hoy con sus cambios (series, repeticiones, ejercicios), no la rutina.
-- 2026-12-20: foto: botón Eliminar foto; ajustes de la máquina con flechas (4 listos y propios) que pueden quedar vacíos.

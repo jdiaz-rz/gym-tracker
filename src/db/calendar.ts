@@ -1,0 +1,145 @@
+// Calendario de entrenamientos: color de cada día de un rango y lo que se hizo un día.
+import type { SQLiteDatabase } from 'expo-sqlite';
+
+import { type CalendarMark, type DoneDay, markOf, scheduledDates } from '@/domain/calendar';
+import type { WeightUnit } from '@/domain/units';
+import { cleanDayName } from '@/domain/routine';
+import { recordIds } from '@/domain/records';
+import { ADDED_DEFAULTS } from '@/domain/today';
+import { type Mark, addDays, basePlan, weekStartOf, withStored } from '@/domain/week';
+
+import { getVariantSets } from './progress';
+import { getActiveRoutine } from './routine';
+
+export type CalendarData = { marks: Record<string, CalendarMark>; trained: number };
+
+/**
+ * Color de cada fecha entre `from` y `to`. Las series hechas son exactas; qué tocaba cada día se saca de
+ * la rutina activa con los cambios guardados de cada semana (en semanas viejas puede no ser exacto).
+ */
+export async function loadCalendar(db: SQLiteDatabase, from: string, to: string, today: string): Promise<CalendarData> {
+  const first = await db.getFirstAsync<{ date: string | null }>(
+    `SELECT MIN(se.date) AS date FROM session se WHERE EXISTS (SELECT 1 FROM exercise_set st WHERE st.session_id = se.id)`,
+  );
+  const sessions = await db.getAllAsync<{ date: string; day: string | null; n: number }>(
+    `SELECT se.date, se.routine_day_id AS day, COUNT(st.id) AS n
+     FROM session se JOIN exercise_set st ON st.session_id = se.id
+     WHERE se.date BETWEEN ? AND ? GROUP BY se.id`,
+    from,
+    to,
+  );
+  // Series que tocaban: con los cambios de ese día si los hubo; si no, las del día más las sumadas de otro.
+  const changed = await db.getAllAsync<{ date: string; day: string; total: number }>(
+    `SELECT i.date, i.routine_day_id AS day, SUM(COALESCE(i.sets, se.sets, ?)) AS total
+     FROM day_item i LEFT JOIN scheduled_exercise se ON se.id = i.scheduled_exercise_id
+     WHERE i.date BETWEEN ? AND ? AND (i.scheduled_exercise_id IS NULL OR se.id IS NOT NULL)
+     GROUP BY i.date, i.routine_day_id`,
+    ADDED_DEFAULTS.sets,
+    from,
+    to,
+  );
+  const dayTotals = await db.getAllAsync<{ day: string; total: number }>(
+    `SELECT routine_day_id AS day, SUM(sets) AS total FROM scheduled_exercise GROUP BY routine_day_id`,
+  );
+  const extras = await db.getAllAsync<{ date: string; total: number }>(
+    `SELECT x.date, SUM(se.sets) AS total FROM day_extra x JOIN scheduled_exercise se ON se.id = x.scheduled_exercise_id
+     WHERE x.date BETWEEN ? AND ? GROUP BY x.date`,
+    from,
+    to,
+  );
+  const done = new Map<string, DoneDay>();
+  for (const s of sessions) {
+    let planned: number | null = null;
+    if (s.day) {
+      const own = changed.find((c) => c.date === s.date && c.day === s.day);
+      planned = own
+        ? own.total
+        : (dayTotals.find((d) => d.day === s.day)?.total ?? 0) + (extras.find((x) => x.date === s.date)?.total ?? 0);
+      if (!planned) planned = null;
+    }
+    done.set(s.date, { sets: s.n, planned });
+  }
+
+  // Qué fechas tocaba entrenar, semana por semana.
+  const routine = await getActiveRoutine(db);
+  const stored = await db.getAllAsync<{ week_start: string; routine_day_id: string; date: string | null; mark: Mark }>(
+    `SELECT week_start, routine_day_id, date, mark FROM planned_day WHERE week_start BETWEEN ? AND ?`,
+    weekStartOf(from),
+    to,
+  );
+  const scheduled = new Set<string>();
+  for (let ws = weekStartOf(from); ws <= to; ws = addDays(ws, 7)) {
+    const mine = stored
+      .filter((r) => r.week_start === ws)
+      .map((r) => ({ dayId: r.routine_day_id, date: r.date, mark: r.mark }));
+    const plan = withStored(
+      routine ? basePlan(routine, ws) : [],
+      mine,
+      mine.map((m) => m.dayId),
+    );
+    for (const d of scheduledDates(plan)) scheduled.add(d);
+  }
+
+  const marks: Record<string, CalendarMark> = {};
+  for (let d = from; d <= to; d = addDays(d, 1)) {
+    marks[d] = markOf(d, today, first?.date ?? null, done.get(d), scheduled.has(d));
+  }
+  return { marks, trained: sessions.length };
+}
+
+export type HistoryExercise = {
+  exerciseName: string;
+  variantName: string;
+  unit: WeightUnit;
+  sets: { id: string; weightKg: number; reps: number; rir: number | null }[];
+  /** Alguna serie superó el récord de esa variante. */
+  record: boolean;
+};
+
+export type DayHistory = { dayName: string | null; exercises: HistoryExercise[]; totalSets: number };
+
+/** Lo que se hizo una fecha: ejercicios en el orden en que se anotaron, con sus series y récords. */
+export async function loadDayHistory(db: SQLiteDatabase, date: string): Promise<DayHistory> {
+  const rows = await db.getAllAsync<{
+    id: string;
+    exercise_id: string;
+    exercise_name: string;
+    variant_id: string;
+    variant_name: string;
+    unit: WeightUnit;
+    weight_kg: number;
+    reps: number;
+    rir: number | null;
+  }>(
+    `SELECT st.id, st.exercise_id, e.name AS exercise_name, st.variant_id, v.name AS variant_name, v.unit,
+            st.weight_kg, st.reps, st.rir
+     FROM exercise_set st JOIN session se ON se.id = st.session_id
+       JOIN exercise e ON e.id = st.exercise_id JOIN variant v ON v.id = st.variant_id
+     WHERE se.date = ? ORDER BY st.created_at`,
+    date,
+  );
+  const day = await db.getFirstAsync<{ name: string }>(
+    `SELECT d.name FROM session se JOIN routine_day d ON d.id = se.routine_day_id WHERE se.date = ?`,
+    date,
+  );
+  const groups = new Map<string, HistoryExercise & { variantId: string }>();
+  for (const r of rows) {
+    const key = `${r.exercise_id}|${r.variant_id}`;
+    const g = groups.get(key) ?? {
+      exerciseName: r.exercise_name,
+      variantName: r.variant_name,
+      unit: r.unit,
+      variantId: r.variant_id,
+      sets: [],
+      record: false,
+    };
+    g.sets.push({ id: r.id, weightKg: r.weight_kg, reps: r.reps, rir: r.rir });
+    groups.set(key, g);
+  }
+  const exercises: HistoryExercise[] = [];
+  for (const { variantId, ...g } of groups.values()) {
+    const records = recordIds(await getVariantSets(db, variantId));
+    exercises.push({ ...g, record: g.sets.some((s) => records.has(s.id)) });
+  }
+  return { dayName: day ? cleanDayName(day.name) : null, exercises, totalSets: rows.length };
+}

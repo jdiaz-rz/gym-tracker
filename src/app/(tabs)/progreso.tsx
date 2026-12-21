@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { router, useFocusEffect } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
@@ -10,18 +10,23 @@ import { ZONE_LABEL } from '@/domain/anatomy';
 import { groupByZone } from '@/domain/catalog';
 import { loadText, localDate } from '@/domain/logging';
 import { contentWidth, space, touch, useTheme } from '@/theme';
+import { MonthCalendar } from '@/ui/calendar';
 import { GoalBar } from '@/ui/goal-bar';
 import { AccentBar, Button, Card, SectionLabel, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { TopBar } from '@/ui/top-bar';
 
-// Pantalla "Progreso": metas arriba y récords por zona; cada ejercicio abre su gráfica e historial.
+// Pantalla "Progreso": calendario de entrenamientos arriba, metas y récords por zona; cada ejercicio abre su gráfica e historial.
 export default function ProgressScreen() {
   const c = useTheme();
   const db = useSQLiteContext();
   const insets = useSafeAreaInsets();
   const [data, setData] = useState<{ goals: GoalView[]; records: ExerciseRecord[] } | null>(null);
   const today = localDate(new Date());
+  // Al tocar un mes en la vista del año, el calendario abre ese mes (AAAA-MM).
+  const { mes } = useLocalSearchParams<{ mes?: string }>();
+  const initial =
+    mes && /^\d{4}-\d{2}$/.test(mes) ? { year: Number(mes.slice(0, 4)), month: Number(mes.slice(5)) } : undefined;
 
   useFocusEffect(
     useCallback(() => {
@@ -49,6 +54,9 @@ export default function ProgressScreen() {
       <View style={{ marginTop: space.sm }}>
         <AccentBar />
       </View>
+
+      <SectionLabel>Calendario</SectionLabel>
+      <MonthCalendar key={mes ?? 'hoy'} initial={initial} />
 
       {!data ? (
         <Txt muted style={{ marginTop: space.xl }}>

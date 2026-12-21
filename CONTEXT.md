@@ -144,6 +144,10 @@ _Evitar_: RIR (en la interfaz)
 
 ## Progreso
 
+**Calendario**:
+Vista por mes (y por año) de cómo fue cada día: completo (todas las series que tocaban, o un día fuera de la rutina), en parte (algunas), saltado (tocaba entrenar y no hubo series) o descanso (no tocaba). Antes del primer entrenamiento y los días que aún no llegan no se marcan.
+_Evitar_: racha, historial (el historial es por variante)
+
 **Doble progresión**:
 Forma de progresar: con el mismo peso se suben repeticiones hasta el tope del rango en todas las series; entonces se sube el peso en el aumento mínimo y se vuelve a empezar desde abajo del rango.
 
