@@ -1,42 +1,12 @@
 // Vista "Años": cada año en una tira de puntitos (columnas de semanas, lunes arriba), del más nuevo al más viejo.
 import { Pressable, View } from 'react-native';
 
-import type { CalendarMark } from '@/domain/calendar';
-import { MARK_LABEL, yearWeeks } from '@/domain/calendar';
+import { type CalendarMark, yearWeeks } from '@/domain/calendar';
 import { space, useTheme } from '@/theme';
+import { useDotColors } from '@/ui/calendar';
 import { Txt } from '@/ui/primitives';
 
 const SHORT_MONTH = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
-
-/** Colores de los puntitos: a este tamaño no caben la rayita ni el medio cuadro. */
-function useDotColors(): Record<CalendarMark, string> {
-  const c = useTheme();
-  return {
-    completo: c.accent,
-    en_parte: `${c.accent}80`,
-    saltado: '#3A3A3A',
-    descanso: c.surfaceRaised,
-    vacio: c.surface,
-  };
-}
-
-export function DotLegend() {
-  const c = useTheme();
-  const colors = useDotColors();
-  const items: CalendarMark[] = ['completo', 'en_parte', 'saltado', 'descanso'];
-  return (
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.md }}>
-      {items.map((m) => (
-        <View key={m} style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
-          <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: colors[m] }} />
-          <Txt variant="small" style={{ color: c.textMuted }}>
-            {MARK_LABEL[m]}
-          </Txt>
-        </View>
-      ))}
-    </View>
-  );
-}
 
 export function YearStrip({
   year,

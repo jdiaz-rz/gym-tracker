@@ -1,4 +1,4 @@
-// Las pantallas de cada apartado de Ajustes: descanso, sugerencia de peso, cambios de hoy y avisos.
+// Las pantallas de cada apartado de Ajustes: descanso, sugerencia de peso, cambios de hoy, calendario y avisos.
 import { useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
@@ -6,6 +6,7 @@ import { Platform, View } from 'react-native';
 
 import { getSetting, setSetting } from '@/db/settings';
 import { space, useTheme } from '@/theme';
+import { useCalendarPrefs } from '@/ui/calendar-prefs';
 import { Button, Card, Chip, Txt } from '@/ui/primitives';
 import { testRestAlert } from '@/ui/rest-alerts';
 import { useRestTimer } from '@/ui/rest-timer';
@@ -116,6 +117,32 @@ export function AlertSettings() {
           </Txt>
         </>
       )}
+    </Card>
+  );
+}
+
+export function CalendarSettings() {
+  const prefs = useCalendarPrefs();
+  return (
+    <Card style={{ padding: space.lg, gap: space.md }}>
+      <Txt style={{ fontWeight: '700' }}>Colores</Txt>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+        <Chip label="Todos" selected={!prefs.simple} onPress={() => prefs.chooseSimple(false)} />
+        <Chip label="Solo entrenado y descanso" selected={prefs.simple} onPress={() => prefs.chooseSimple(true)} />
+      </View>
+      <Txt variant="small" muted>
+        {prefs.simple
+          ? 'Los días hechos en parte cuentan como entrenados y los saltados como descanso.'
+          : 'Se distinguen los días completos, en parte, saltados y de descanso.'}
+      </Txt>
+      <Txt style={{ fontWeight: '700' }}>El mes en Progreso</Txt>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+        <Chip label="Cuadros" selected={!prefs.dots} onPress={() => prefs.chooseDots(false)} />
+        <Chip label="Puntitos" selected={prefs.dots} onPress={() => prefs.chooseDots(true)} />
+      </View>
+      <Txt variant="small" muted>
+        También lo cambias desde el mismo calendario.
+      </Txt>
     </Card>
   );
 }

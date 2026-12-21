@@ -93,3 +93,22 @@ export function yearWeeks(year: number): { weeks: (string | null)[][]; monthStar
   }
   return { weeks, monthStarts };
 }
+
+/**
+ * Colores simples (si la persona apaga "en parte" y "saltado"): en parte cuenta como entrenado y
+ * saltado como descanso.
+ */
+export function simpleMark(mark: CalendarMark): CalendarMark {
+  return mark === 'en_parte' ? 'completo' : mark === 'saltado' ? 'descanso' : mark;
+}
+
+/** Los colores del calendario, simplificados o no. */
+export function shownMarks(marks: Record<string, CalendarMark>, simple: boolean): Record<string, CalendarMark> {
+  if (!simple) return marks;
+  return Object.fromEntries(Object.entries(marks).map(([d, m]) => [d, simpleMark(m)]));
+}
+
+/** Nombre de un color en la leyenda: con colores simples, "completo" se llama "Entrenado". */
+export function markLabel(mark: CalendarMark, simple: boolean): string {
+  return simple && mark === 'completo' ? 'Entrenado' : MARK_LABEL[mark];
+}

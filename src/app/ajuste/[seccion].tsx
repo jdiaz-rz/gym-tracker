@@ -6,12 +6,13 @@ import { contentWidth, space, useTheme } from '@/theme';
 import { BackupSection } from '@/ui/backup-section';
 import { Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
-import { AlertSettings, RestSettings, SuggestSettings, TodaySettings } from '@/ui/settings-sections';
+import { AlertSettings, CalendarSettings, RestSettings, SuggestSettings, TodaySettings } from '@/ui/settings-sections';
 
 const SECTIONS = {
   descanso: { title: 'Descanso', Body: RestSettings },
   sugerencia: { title: 'Sugerencia de peso', Body: SuggestSettings },
   'cambios-hoy': { title: 'Cambios de hoy', Body: TodaySettings },
+  calendario: { title: 'Calendario', Body: CalendarSettings },
   avisos: { title: 'Avisos', Body: AlertSettings },
   copia: { title: 'Copia de seguridad', Body: BackupSection },
 } as const;

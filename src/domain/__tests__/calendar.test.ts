@@ -1,4 +1,4 @@
-import { markOf, monthGrid, monthRange, shiftMonth, yearWeeks } from '../calendar';
+import { markLabel, markOf, monthGrid, monthRange, shiftMonth, shownMarks, yearWeeks } from '../calendar';
 
 describe('markOf', () => {
   const today = '2026-12-20';
@@ -51,5 +51,15 @@ describe('yearWeeks', () => {
     expect(monthStarts).toHaveLength(12);
     expect(monthStarts[0]).toBe(0);
     expect(monthStarts[11]).toBe(48); // 1 de diciembre, martes de la semana 49
+  });
+});
+
+describe('colores simples', () => {
+  it('en parte cuenta como entrenado y saltado como descanso', () => {
+    const marks = { a: 'completo', b: 'en_parte', c: 'saltado', d: 'descanso', e: 'vacio' } as const;
+    expect(shownMarks(marks, false)).toBe(marks);
+    expect(shownMarks(marks, true)).toEqual({ a: 'completo', b: 'completo', c: 'descanso', d: 'descanso', e: 'vacio' });
+    expect(markLabel('completo', true)).toBe('Entrenado');
+    expect(markLabel('completo', false)).toBe('Completo');
   });
 });

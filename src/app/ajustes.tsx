@@ -14,7 +14,13 @@ import { Card, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { useRestTimer } from '@/ui/rest-timer';
 
-type Status = { routine: string | null; prefill: boolean; ask: boolean; lastBackup: string | null };
+type Status = {
+  routine: string | null;
+  prefill: boolean;
+  ask: boolean;
+  calendarSimple: boolean;
+  lastBackup: string | null;
+};
 
 export default function SettingsScreen() {
   const c = useTheme();
@@ -30,13 +36,15 @@ export default function SettingsScreen() {
         getActiveRoutine(db),
         getSetting(db, 'suggest_prefill'),
         getSetting(db, 'today_changes_ask'),
+        getSetting(db, 'calendar_simple'),
         getBackupStatus(db, today),
-      ]).then(([routine, prefill, ask, backup]) => {
+      ]).then(([routine, prefill, ask, simple, backup]) => {
         if (!alive) return;
         setS({
           routine: routine?.name ?? null,
           prefill: prefill !== '0',
           ask: ask !== '0',
+          calendarSimple: simple === '1',
           lastBackup: backup.lastBackup,
         });
       });
@@ -62,6 +70,11 @@ export default function SettingsScreen() {
       title: 'Cambios de hoy',
       detail: s?.ask === false ? 'Solo hoy, sin preguntar' : 'Pregunta si van a la rutina',
       href: { pathname: '/ajuste/[seccion]', params: { seccion: 'cambios-hoy' } },
+    },
+    {
+      title: 'Calendario',
+      detail: s?.calendarSimple ? 'Solo entrenado y descanso' : 'Todos los colores',
+      href: { pathname: '/ajuste/[seccion]', params: { seccion: 'calendario' } },
     },
     {
       title: 'Avisos',
