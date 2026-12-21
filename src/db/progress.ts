@@ -6,6 +6,7 @@ import type { Exercise, Variant } from '@/domain/catalog';
 import { type Goal, type HistSet, bestOf } from '@/domain/records';
 
 import { getExercise, getVariant } from './catalog';
+import { exerciseName, variantName } from './factory-names';
 
 /** Todas las series de una variante, de la más vieja a la más nueva. */
 export async function getVariantSets(db: SQLiteDatabase, variantId: string): Promise<HistSet[]> {
@@ -70,8 +71,17 @@ export async function listRecords(db: SQLiteDatabase): Promise<ExerciseRecord[]>
     const r = main.rows[0];
     const sets = main.rows.map((x) => ({ weightKg: x.weight_kg, reps: x.reps }));
     return {
-      exercise: { id: r.exercise_id, name: r.exercise_name, primaryMuscle: r.primary_muscle },
-      variant: { id: r.variant_id, name: r.variant_name, unit: r.unit, dumbbellPair: r.dumbbell_pair === 1 },
+      exercise: {
+        id: r.exercise_id,
+        name: exerciseName(r.exercise_id, r.exercise_name),
+        primaryMuscle: r.primary_muscle,
+      },
+      variant: {
+        id: r.variant_id,
+        name: variantName(r.variant_id, r.variant_name),
+        unit: r.unit,
+        dumbbellPair: r.dumbbell_pair === 1,
+      },
       heaviestKg: Math.max(...sets.map((s) => s.weightKg)),
       bestKg: bestOf(sets),
       maxReps: Math.max(...sets.map((s) => s.reps)),

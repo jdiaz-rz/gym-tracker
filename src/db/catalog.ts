@@ -6,6 +6,8 @@ import { type Muscle, isMuscle } from '@/domain/anatomy';
 import { type Equipment, type Exercise, type ExerciseKind, type Variant, defaultIncrement } from '@/domain/catalog';
 import type { WeightUnit } from '@/domain/units';
 
+import { exerciseName, searchNames, variantName } from './factory-names';
+
 type ExerciseRow = {
   id: string;
   name: string;
@@ -34,8 +36,8 @@ const split = (s: string) => (s ? s.split('|') : []);
 function toExercise(r: ExerciseRow): Exercise {
   return {
     id: r.id,
-    name: r.name,
-    aliases: split(r.aliases),
+    name: exerciseName(r.id, r.name),
+    aliases: [...split(r.aliases), ...searchNames(r.id, r.name)],
     primaryMuscle: r.primary_muscle as Muscle,
     secondaryMuscles: split(r.secondary_muscles).filter(isMuscle),
     kind: r.kind,
@@ -47,7 +49,7 @@ function toVariant(r: VariantRow): Variant {
   return {
     id: r.id,
     exerciseId: r.exercise_id,
-    name: r.name,
+    name: variantName(r.id, r.name),
     equipment: r.equipment,
     unit: r.unit,
     increment: r.increment,

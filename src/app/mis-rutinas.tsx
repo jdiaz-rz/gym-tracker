@@ -3,7 +3,8 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
-import { useT } from '@/i18n';
+import { useLang, useT } from '@/i18n';
+import { seedIn } from '@/db/factory-names';
 import { getRoutine } from '@/db/routine';
 import {
   EXAMPLES,
@@ -37,6 +38,7 @@ export default function MyRoutinesScreen() {
   const c = useTheme();
   const t = useT();
   const k = t.routines.list;
+  const lang = useLang();
   const db = useSQLiteContext();
   const [list, setList] = useState<RoutineSummary[] | undefined>(undefined);
   const [pending, setPending] = useState<PendingRoutine | null>(null);
@@ -224,7 +226,7 @@ export default function MyRoutinesScreen() {
               />
             ))
           ) : (
-            EXAMPLES.map((e) => (
+            EXAMPLES.map((r) => seedIn(r, lang)).map((e) => (
               <Button
                 key={e.id}
                 title={e.name}

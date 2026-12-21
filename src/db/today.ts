@@ -4,6 +4,7 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 import type { Effort } from '@/domain/routine';
 import { ADDED_DEFAULTS, NO_CHANGES, type TodayItem, hasChanges } from '@/domain/today';
 
+import { exerciseName } from './factory-names';
 import {
   addScheduled,
   removeScheduled,
@@ -51,7 +52,7 @@ export async function loadItems(db: SQLiteDatabase, date: string, dayId: string)
     id: r.id,
     scheduledId: r.scheduled_exercise_id,
     exerciseId: r.exercise_id,
-    exerciseName: r.exercise_name,
+    exerciseName: r.exercise_id && r.exercise_name ? exerciseName(r.exercise_id, r.exercise_name) : null,
     sets: r.sets,
     repsMin: r.reps_min,
     repsMax: r.reps_max,

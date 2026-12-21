@@ -20,7 +20,7 @@ export const session: Dict['session'] = {
     todaySets: "Today's sets",
     load: (unit) => `Load (${unit})`,
     reps: 'Reps',
-    reserve: 'In reserve',
+    reserve: 'Reserve',
     removeSet: '− Remove set',
     addSet: '+ Add set',
     goToPartner: (name) => `Superset: go to ${name}`,

@@ -294,11 +294,13 @@ async function insertRoutineSeed(db: SQLiteDatabase, r: SeedRoutine) {
   }
 }
 
-/** Aplica en orden las migraciones pendientes, cada una en su propia transacción. Se ejecuta al iniciar la app. */
-export async function migrate(db: SQLiteDatabase): Promise<void> {
+/** Aplica en orden las migraciones pendientes, cada una en su propia transacción. Se ejecuta al iniciar la app.
+ * Devuelve si la base era nueva (primera vez que se abre la app). */
+export async function migrate(db: SQLiteDatabase): Promise<boolean> {
   await db.execAsync(`PRAGMA journal_mode = 'wal'; PRAGMA foreign_keys = ON;`);
   const row = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
   let version = row?.user_version ?? 0;
+  const isNew = version === 0;
   while (version < MIGRATIONS.length) {
     const step = MIGRATIONS[version];
     await db.withTransactionAsync(async () => {
@@ -307,4 +309,5 @@ export async function migrate(db: SQLiteDatabase): Promise<void> {
     });
     version += 1;
   }
+  return isNew;
 }

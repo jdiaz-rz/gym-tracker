@@ -13,6 +13,8 @@ import {
   cleanDayName,
 } from '@/domain/routine';
 
+import { exerciseName } from './factory-names';
+
 type RoutineRow = { id: string; name: string; mode: RoutineMode };
 type DayRow = { id: string; name: string; weekday: number | null };
 type ScheduledRow = {
@@ -75,7 +77,7 @@ export async function getRoutine(db: SQLiteDatabase, routineId: string): Promise
       id: s.id,
       options: options
         .filter((o) => o.scheduled_exercise_id === s.id)
-        .map((o) => ({ exerciseId: o.exercise_id, exerciseName: o.name })),
+        .map((o) => ({ exerciseId: o.exercise_id, exerciseName: exerciseName(o.exercise_id, o.name) })),
       optionMode: s.option_mode,
       sets: s.sets,
       repsMin: s.reps_min,
