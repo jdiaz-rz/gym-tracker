@@ -1,5 +1,6 @@
 /// <reference types="node" />
-import { migrate, splitMixedSlots } from '../migrations';
+import { splitMixedSlots } from '../catalog-fixes';
+import { migrate } from '../migrations';
 import { getActiveRoutine, getRoutine } from '../routine';
 import { createRoutine, sourceOfRoutine } from '../routines';
 import { openTestDatabase } from '../testing/node-sqlite';

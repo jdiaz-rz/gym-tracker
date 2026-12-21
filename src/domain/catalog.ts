@@ -10,7 +10,7 @@ export const EQUIPMENT = {
   mancuernas: 'Mancuernas',
   maquina: 'Máquina',
   polea: 'Polea',
-  smith: 'Smith',
+  smith: 'Máquina Smith',
   discos: 'Discos',
   peso_corporal: 'Peso corporal',
 } as const;
@@ -89,8 +89,6 @@ export type ZoneGroup<T> = { zone: Zone; items: T[] };
 export function groupByZone<T extends Pick<Exercise, 'name' | 'primaryMuscle'>>(exercises: T[]): ZoneGroup<T>[] {
   return ZONES.map((zone) => ({
     zone,
-    items: exercises
-      .filter((e) => zoneOf(e.primaryMuscle) === zone)
-      .sort((a, b) => a.name.localeCompare(b.name, 'es')),
+    items: exercises.filter((e) => zoneOf(e.primaryMuscle) === zone).sort((a, b) => a.name.localeCompare(b.name, 'es')),
   })).filter((g) => g.items.length > 0);
 }

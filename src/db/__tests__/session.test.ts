@@ -32,7 +32,7 @@ describe('migraciones', () => {
   it('crean la rutina activa completa sobre una base vacía', async () => {
     const { routine } = await setup();
     expect(routine.days).toHaveLength(6);
-    expect(routine.days[0].exercises[0].options[0].exerciseName).toBe('Press banca');
+    expect(routine.days[0].exercises[0].options[0].exerciseName).toBe('Press de banca');
   });
 
   it('marcan como par de mancuernas solo las variantes de dos mancuernas', async () => {
@@ -41,7 +41,7 @@ describe('migraciones', () => {
       (await getExercise(db, exerciseId))?.variants.find((v) => v.id === variantId)?.dumbbellPair;
     expect(await pair('press-banca', 'press-banca.mancuernas')).toBe(true);
     expect(await pair('remo-mancuerna', 'remo-mancuerna.mancuerna')).toBe(false);
-    expect(await pair('sentadilla', 'sentadilla.goblet')).toBe(false);
+    expect(await pair('sentadilla-goblet', 'sentadilla.goblet')).toBe(false);
     expect(await pair('press-banca', 'press-banca.barra')).toBe(false);
     await setVariantDumbbellPair(db, 'remo-mancuerna.mancuerna', true);
     expect(await pair('remo-mancuerna', 'remo-mancuerna.mancuerna')).toBe(true);

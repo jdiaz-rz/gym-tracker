@@ -5,11 +5,11 @@ Dominio de la app: cómo se planifica, se ejecuta y se mide el entrenamiento con
 ## Catálogo
 
 **Ejercicio**:
-Movimiento con identidad propia (p. ej. curl predicador), independiente del equipo con que se haga. Tiene un músculo principal, músculos secundarios y un tipo: compuesto o aislamiento.
+Movimiento con identidad propia (p. ej. curl predicador), independiente del equipo con que se haga. El agarre o la posición son parte del ejercicio: jalón al pecho con agarre ancho y con agarre neutro son ejercicios distintos. Su nombre es el más usado en los gimnasios en español, aunque sea en inglés (hip thrust, face pull). Tiene un músculo principal, músculos secundarios y un tipo: compuesto o aislamiento.
 _Evitar_: movimiento, actividad
 
 **Variante**:
-Forma concreta de hacer un ejercicio con un equipo o máquina determinados. Define la unidad de carga y el incremento mínimo. El historial y las comparaciones se hacen siempre dentro de una misma variante.
+Forma concreta de hacer un ejercicio con un equipo o máquina determinados (barra, mancuernas, polea, máquina…); solo cambia el equipo, nunca el agarre ni la posición. Define la unidad de carga y el incremento mínimo. El historial y las comparaciones se hacen siempre dentro de una misma variante.
 _Evitar_: versión, máquina (cuando se habla del ejercicio)
 
 **Foto de la máquina**:

@@ -47,11 +47,13 @@ describe('rutina Arnold Split', () => {
   });
 
   it('el día 1 empieza con press banca y el día 4 con press sentado, sin banca', () => {
-    expect(firstNames(1)[0]).toBe('Press banca');
-    expect(firstNames(4)[0]).toBe('Press sentado en máquina');
-    expect(firstNames(4)).not.toContain('Press banca');
+    expect(firstNames(1)[0]).toBe('Press de banca');
+    expect(firstNames(4)[0]).toBe('Press de pecho en máquina sentado');
+    expect(firstNames(4)).not.toContain('Press de banca');
     // Igual que el lunes sin banca, salvo el remo: el jueves lleva pull-over.
-    expect(firstNames(4).map((n) => (n === 'Pull over' ? 'Remo sentado en polea' : n))).toEqual(firstNames(1).slice(1));
+    expect(firstNames(4).map((n) => (n === 'Pullover en polea' ? 'Remo sentado en polea agarre en V' : n))).toEqual(
+      firstNames(1).slice(1),
+    );
   });
 
   it('respeta series, repeticiones, esfuerzo y descanso del plan', () => {

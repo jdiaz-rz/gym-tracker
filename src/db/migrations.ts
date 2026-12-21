@@ -2,9 +2,7 @@
 // Solo se agregan: una migración publicada nunca se edita; cualquier cambio va en una nueva al final.
 import type { SQLiteDatabase } from 'expo-sqlite';
 
-import { defaultIncrement } from '@/domain/catalog';
-
-import { CATALOG_SEED } from './catalog-seed';
+import { fixCatalog, insertCatalogSeed, splitMixedSlots } from './catalog-fixes';
 import { ARNOLD_SPLIT, type SeedRoutine } from './routine-seed';
 
 type Migration = (db: SQLiteDatabase) => Promise<void>;
@@ -237,72 +235,13 @@ const MIGRATIONS: Migration[] = [
     await insertCatalogSeed(db);
     await splitMixedSlots(db);
   },
+  // 14: los agarres y posiciones pasan a ser ejercicios propios; nombres en español, los más usados
+  async (db) => {
+    await fixCatalog(db);
+    // Se agregó en la 13 sin la marca de par de mancuernas.
+    await db.runAsync(`UPDATE variant SET dumbbell_pair = 1 WHERE id = 'peso-muerto-piernas-rigidas.mancuernas'`);
+  },
 ];
-
-async function insertCatalogSeed(db: SQLiteDatabase) {
-  const now = new Date().toISOString();
-  for (const e of CATALOG_SEED) {
-    await db.runAsync(
-      `INSERT OR IGNORE INTO exercise (id, name, aliases, primary_muscle, secondary_muscles, kind, is_custom, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, 0, ?)`,
-      e.id,
-      e.name,
-      e.aliases.join('|'),
-      e.primaryMuscle,
-      e.secondaryMuscles.join('|'),
-      e.kind,
-      now,
-    );
-    for (const [i, v] of e.variants.entries()) {
-      await db.runAsync(
-        `INSERT OR IGNORE INTO variant (id, exercise_id, name, equipment, unit, increment, is_default, is_custom, sort_order, created_at)
-         VALUES (?, ?, ?, ?, 'kg', ?, ?, 0, ?, ?)`,
-        v.id,
-        e.id,
-        v.name,
-        v.equipment,
-        defaultIncrement(v.equipment, 'kg'),
-        i === 0 ? 1 : 0,
-        i,
-        now,
-      );
-    }
-  }
-}
-
-/**
- * Deja un solo ejercicio en cada puesto que juntaba varios. En cada rutina, los puestos con las mismas
- * opciones se reparten en orden de la semana: el primero se queda con la primera opción, el segundo con
- * la siguiente… (Arnold: miércoles hip thrust y sábado peso muerto rumano; lunes remo sentado y jueves
- * pull-over). El historial no cambia: las series siguen ligadas al mismo puesto y a su ejercicio.
- */
-export async function splitMixedSlots(db: SQLiteDatabase): Promise<void> {
-  const rows = await db.getAllAsync<{ routine_id: string; slot: string; exercise_id: string }>(
-    `SELECT d.routine_id, se.id AS slot, o.exercise_id
-     FROM scheduled_exercise se JOIN routine_day d ON d.id = se.routine_day_id
-       JOIN scheduled_option o ON o.scheduled_exercise_id = se.id
-     WHERE se.id IN (SELECT scheduled_exercise_id FROM scheduled_option GROUP BY scheduled_exercise_id HAVING COUNT(*) > 1)
-     ORDER BY d.routine_id, d.weekday IS NULL, d.weekday, d.position, se.position, o.position`,
-  );
-  const slots = new Map<string, { routine: string; options: string[] }>();
-  for (const r of rows) {
-    const s = slots.get(r.slot) ?? { routine: r.routine_id, options: [] };
-    s.options.push(r.exercise_id);
-    slots.set(r.slot, s);
-  }
-  // Por rutina y grupo de opciones: el orden del primer puesto y cuántos van.
-  const groups = new Map<string, { order: string[]; next: number }>();
-  for (const [slot, s] of slots) {
-    const key = `${s.routine}|${[...s.options].sort().join('|')}`;
-    const g = groups.get(key) ?? { order: s.options, next: 0 };
-    const keep = g.order[g.next % g.order.length];
-    g.next += 1;
-    groups.set(key, g);
-    await db.runAsync(`DELETE FROM scheduled_option WHERE scheduled_exercise_id = ? AND exercise_id <> ?`, slot, keep);
-    await db.runAsync(`UPDATE scheduled_option SET position = 0 WHERE scheduled_exercise_id = ?`, slot);
-    await db.runAsync(`UPDATE scheduled_exercise SET option_mode = 'elegir' WHERE id = ?`, slot);
-  }
-}
 
 async function insertRoutineSeed(db: SQLiteDatabase, r: SeedRoutine) {
   await db.runAsync(

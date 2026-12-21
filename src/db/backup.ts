@@ -4,6 +4,7 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 import { BACKUP_FORMAT, BACKUP_TABLES, BACKUP_VERSION, type Backup, type Row, shouldRemind } from '@/domain/backup';
 import { localDate } from '@/domain/logging';
 
+import { fixCatalog } from './catalog-fixes';
 import { getSetting, setSetting } from './settings';
 
 export async function schemaVersion(db: SQLiteDatabase): Promise<number> {
@@ -59,6 +60,8 @@ export async function importData(db: SQLiteDatabase, backup: Backup, nowIso: str
   const before = await exportData(db, nowIso);
   await db.withTransactionAsync(async () => {
     await replaceAll(db, backup);
+    // Una copia de una versión vieja trae el catálogo y las rutinas de antes.
+    await fixCatalog(db);
     await db.runAsync(
       `INSERT OR REPLACE INTO backup_snapshot (id, created_at, data) VALUES (1, ?, ?)`,
       nowIso,

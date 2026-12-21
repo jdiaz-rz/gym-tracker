@@ -17,7 +17,7 @@
 - `docs/adr/`: decisiones de arquitectura con su contexto.
 - `src/domain/`: lógica pura sin dependencias de React ni de SQLite (unidades, anatomía, catálogo, búsqueda, rutina y qué toca cada día, lectura de cargas y resumen de series). Cubierta por pruebas unitarias.
 - `src/db/migrations.ts`: esquema y migraciones versionadas con `PRAGMA user_version` (solo se agregan, nunca se editan).
-- `src/db/catalog-seed.ts`, `src/db/catalog.ts`: catálogo de fábrica con ids estables y su acceso a datos.
+- `src/db/catalog-seed.ts`, `src/db/catalog.ts`, `src/db/catalog-fixes.ts`: catálogo de fábrica con ids estables, su acceso a datos y los arreglos que se repiten al importar.
 - `src/db/routine-seed.ts`, `src/db/routine.ts`: rutina de fábrica Arnold Split (lunes a sábado) y lectura/cambios de la rutina activa.
 - `src/db/session.ts`: sesiones y series: anotar, corregir, borrar, la vez anterior y progreso del día.
 - `src/app/`: pantallas y navegación (Expo Router); `(tabs)/` contiene las pestañas. `src/db/testing/node-sqlite.ts`: SQLite de Node para las pruebas. `docs/ideas.md`: ideas pendientes.
@@ -39,7 +39,7 @@
 - `scripts/generate-icons.js` (`npm run icons`): genera ícono, Android adaptable, splash y favicon desde un único SVG; fuente en `assets/brand/icon.svg`.
 
 ## Decisiones
-- 2026-12-20, un ejercicio por puesto: las variantes son solo el equipo. La migración 13 repartió los puestos mezclados en orden de la semana (mié hip thrust, sáb peso muerto rumano; lun remo sentado, jue pull-over). El código de "elegir/alternar" sigue pero ya no se usa.
+- 2026-12-20, un ejercicio por puesto y variantes solo de equipo: la migración 13 repartió los puestos mezclados en orden de la semana; la 14 pasó los agarres y posiciones a ejercicios propios (la variante conserva su id, así sus series, metas y fotos la siguen) y puso nombres en español, los más usados. `catalog-fixes.ts` repite estos arreglos al importar una copia vieja. El código de "elegir/alternar" sigue pero ya no se usa.
 - 2026-12-20, el calendario no guarda nada: se calcula al abrirlo con las series guardadas (borrar series lo cambia). Qué tocaba cada día sale de la rutina activa con los cambios guardados de cada semana; en semanas viejas puede no ser exacto si se cambió de rutina.
 - 2026-12-20, los días guardados viven en una rutina oculta (`dias-guardados`) sin días de la semana, así se editan con Editar día. Usarlo una semana lo pone en `planned_day` de esa fecha y el día que tocaba queda saltado; la semana suma esos días a la rutina al cargar. Sus cambios de hoy no se ofrecen para la rutina.
 - 2026-12-20, cambiar de rutina desde el próximo lunes queda programado (ajuste `next_routine`) y se aplica al abrir la app ese día; desde hoy, los días de la nueva que ya pasaron quedan saltados esta semana. Borrar una rutina o un día deja las series en el historial sin ejercicio programado. Agregar o duplicar un día en la rutina activa pregunta desde cuándo; quitarlo vale desde ya. Editar un día usa un borrador y un solo Guardar; elegir un día de la semana ocupado intercambia los dos días. En la rutina activa se pregunta si cuenta desde esta semana o desde el próximo lunes (este guarda las fechas de esta semana).
@@ -63,10 +63,11 @@
 
 ## Estado
 - **Funciona:** catálogo con variantes; rutina Arnold Split; Hoy con el día que toca y su progreso; hoja para anotar carga, repeticiones y en reserva por variante, con la vez anterior y la carga propuesta; corregir y borrar series; total de mancuernas; máximo y última vez en la ficha con conversión kg/lb. Temporizador de descanso con tiempo elegido por ejercicio, barra en todas las pantallas, avisos a 10 s y al final, modo manual en Ajustes. Mover días de la semana: intercambiar, correr, saltar, sumar ejercicios de otro día y aviso de días sin hacer. Editar hoy: orden, cambiar, agregar o quitar ejercicios y series/repeticiones, con opción de pasarlo a la rutina. Sugerencia de carga con peso ya puesto (o solo consejo, en Ajustes) y fuerza estimada. Pestaña Progreso: metas con barra y ritmo, récords por zona, gráfica (fuerza estimada o peso de trabajo) e historial con trofeos; aviso de nuevo récord con vibración. Copia de seguridad: exportar (guardar en Documentos/Gym o compartir), importar con resumen y deshacer, y aviso en Hoy. Foto de la máquina (cámara o galería, se puede eliminar), ajustes con flechas (asiento, respaldo, rodillo, polea/soporte y propios; pueden quedar vacíos) y nota por variante, en Hoy y en la ficha, con visor a pantalla completa y zoom. Verificado en web y con pruebas sobre SQLite real; el catálogo también en Android.
-- **Sigue:** nombres de ejercicios en un solo idioma (esperando que se aprueben), pensando en el cambio de idioma más adelante.
+- **Sigue:** cambio de idioma (español/inglés) usando los ids fijos de cada ejercicio; dividir `catalog-seed.ts` por zonas (ya pasa de 600 líneas).
 - **Problemas conocidos:** no se pueden renombrar ni archivar ejercicios o variantes; el tema claro no se puede elegir; en web no hay avisos con la app cerrada; sin permiso de alarmas exactas Android puede retrasar un poco el aviso.
 
 ## Actualizaciones
+- 2026-12-20: nombres de ejercicios en español (los más usados) y los agarres o posiciones como ejercicios propios (jalón neutro, remo agarre ancho, tríceps con barra, sentadilla goblet…), con su historial.
 - 2026-12-20: un ejercicio por puesto (Pierna y Pecho/Espalda ya no mezclan ejercicios) y dos pesos muertos nuevos: sumo y piernas rígidas.
 - 2026-12-20: calendario: el mes también en cuadritos pequeños, y opción "Solo entrenado y descanso" (en el calendario y en Ajustes).
 - 2026-12-20: calendario: vista "Años" con cada año en una tira de cuadritos, del más nuevo al más viejo.
@@ -76,4 +77,3 @@
 - 2026-12-20: en Días guardados, "+ Nuevo día guardado" puede copiar un día de cualquier rutina.
 - 2026-12-20: días guardados: guardar cualquier día, hacerlo una semana en lugar del que toca (Hoy, Semana o el detalle del día) y copiarlo a una rutina.
 - 2026-12-20: "Mis rutinas" (desde Semana o Ajustes): varias rutinas, cambiar de una a otra, copiar, borrar, crear nuevas y armar sus días.
-- 2026-12-20: "Editar este día" en el detalle de cada día: nombre, día de la semana y ejercicios, para todas las semanas.
