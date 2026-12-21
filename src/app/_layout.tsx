@@ -2,21 +2,17 @@ import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
 import { type SQLiteDatabase, SQLiteProvider } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
 
-import { translateNewRoutine } from '@/db/factory-names';
 import { migrate } from '@/db/migrations';
-import { ARNOLD_SPLIT } from '@/db/routine-seed';
 import { getSetting } from '@/db/settings';
-import { currentLang, parseLangChoice, resolveLang, setLang, useT } from '@/i18n';
+import { parseLangChoice, resolveLang, setLang, useT } from '@/i18n';
 import { useTheme } from '@/theme';
 import { RestBar } from '@/ui/rest-bar';
 import { RestTimerProvider } from '@/ui/rest-timer';
 
 /** Prepara la base y elige el idioma antes de mostrar la primera pantalla. */
 async function init(db: SQLiteDatabase) {
-  const isNew = await migrate(db);
+  await migrate(db);
   setLang(resolveLang(parseLangChoice(await getSetting(db, 'language'))));
-  // Una instalación nueva en otro idioma trae la rutina de ejemplo en ese idioma; una ya en uso no se toca.
-  if (isNew) await translateNewRoutine(db, ARNOLD_SPLIT.id, currentLang());
 }
 
 export default function RootLayout() {

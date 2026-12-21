@@ -1,14 +1,20 @@
 /// <reference types="node" />
 import { matchesSearch } from '@/domain/catalog';
+import { draftOf } from '@/domain/day-draft';
 import { setLang } from '@/i18n';
+import { en } from '@/i18n/en';
 import { factory } from '@/i18n/en/factory';
+import { es } from '@/i18n/es';
 
 import { addExercise, getExercise, listExercises } from '../catalog';
 import { CATALOG_SEED } from '../catalog-seed';
-import { seedIn, translateNewRoutine } from '../factory-names';
+import { storeRoutineTextsInSpanish } from '../factory-names';
 import { migrate } from '../migrations';
-import { getRoutine } from '../routine';
+import { getActiveRoutine, getRoutine } from '../routine';
+import { saveDay } from '../routine-edit';
 import { ARNOLD_SPLIT } from '../routine-seed';
+import { addDay, createRoutine, listRoutines, renameRoutine, sourceOfSeed } from '../routines';
+import { listSavedDays, saveAsDay } from '../saved-days';
 import { openTestDatabase } from '../testing/node-sqlite';
 
 jest.mock('expo-crypto', () => ({
@@ -19,7 +25,7 @@ afterEach(() => setLang('es'));
 
 const freshDb = async () => {
   const db = openTestDatabase();
-  expect(await migrate(db)).toBe(true);
+  await migrate(db);
   return db;
 };
 
@@ -34,7 +40,16 @@ describe('nombres de fábrica en inglés', () => {
       ARNOLD_SPLIT.name,
       ...ARNOLD_SPLIT.days.flatMap((d) => [d.name, ...d.exercises.map((e) => e.note)]),
     ].filter(Boolean);
-    expect(Object.keys(factory.routine).sort()).toEqual([...new Set(texts)].sort());
+    const starting = [
+      [es.routines.list.defaultName, en.routines.list.defaultName],
+      [es.names.newDay, en.names.newDay],
+      [es.names.savedDay, en.names.savedDay],
+    ];
+    expect(Object.keys(factory.routine).sort()).toEqual([...new Set(texts), ...starting.map(([k]) => k)].sort());
+    for (const [from, to] of starting) expect(factory.routine[from]).toBe(to);
+    expect(en.routines.list.copyOf('X')).toBe(`${factory.copyOf}X`);
+    // Ida y vuelta sin ambigüedad: no hay dos textos con la misma traducción.
+    expect(new Set(Object.values(factory.routine)).size).toBe(Object.keys(factory.routine).length);
   });
 
   it('siguen al idioma, pero no cambian lo que escribió o renombró la persona', async () => {
@@ -73,25 +88,68 @@ describe('nombres de fábrica en inglés', () => {
     expect(find('pushups')).toEqual(['flexiones']);
   });
 
-  it('la rutina de una instalación nueva pasa al inglés y la de ejemplo se copia en inglés', async () => {
+  it('la rutina, sus días y sus notas siguen al idioma aunque ya estén en uso', async () => {
     const db = await freshDb();
-    await translateNewRoutine(db, ARNOLD_SPLIT.id, 'en');
+    const names = async () => {
+      const r = (await getActiveRoutine(db))!;
+      return [r.name, ...r.days.slice(0, 3).map((d) => d.name), r.days[1].exercises[0].note];
+    };
+    const spanish = await names();
+    expect(spanish).toEqual([ARNOLD_SPLIT.name, 'Pecho/Espalda', 'Brazo/Hombro', 'Pierna', 'Con lastre']);
     setLang('en');
-    const r = (await getRoutine(db, ARNOLD_SPLIT.id))!;
-    expect(r.name).toBe('Arnold Split – Chest and triceps priority');
-    expect(r.days.map((d) => d.name)).toEqual([
+    expect(await names()).toEqual([
+      'Arnold Split – Chest and triceps priority',
       'Chest/Back',
       'Arms/Shoulders',
       'Legs',
-      'Chest/Back',
-      'Arms/Shoulders',
-      'Legs',
+      'With added weight',
     ]);
-    expect(r.days[0].exercises[0].options[0].exerciseName).toBe('Bench press');
-    expect(r.days[1].exercises[0].note).toBe('With added weight');
-    expect(seedIn(ARNOLD_SPLIT, 'en').days[2].name).toBe('Legs');
-    expect(seedIn(ARNOLD_SPLIT, 'es')).toEqual(ARNOLD_SPLIT);
-    // Abrirla otra vez ya no es "nueva".
-    expect(await migrate(db)).toBe(false);
+    setLang('es');
+    expect(await names()).toEqual(spanish);
+  });
+
+  it('una copia de la de ejemplo hecha en inglés también cambia, y se puede guardar sin perderlo', async () => {
+    const db = await freshDb();
+    setLang('en');
+    const id = await createRoutine(db, 'Copy of Arnold Split – Chest and triceps priority', sourceOfSeed(ARNOLD_SPLIT));
+    const day = (await getRoutine(db, id))!.days[0];
+    expect(day.name).toBe('Chest/Back');
+    await saveDay(db, day.id, draftOf(day), { week: null, from: null });
+    await addDay(db, id, 7, day.id, { week: null, from: null });
+    await saveAsDay(db, day.id);
+    setLang('es');
+    const r = (await getRoutine(db, id))!;
+    expect(r.name).toBe(`Copia de ${ARNOLD_SPLIT.name}`);
+    expect(r.days.map((d) => d.name)).toEqual([...ARNOLD_SPLIT.days.map((d) => d.name), 'Pecho/Espalda']);
+    expect((await listSavedDays(db))[0].name).toBe('Pecho/Espalda');
+    expect((await listRoutines(db)).find((x) => x.id === id)!.days[0].name).toBe('Pecho/Espalda');
+  });
+
+  it('lo que escribe la persona no se traduce', async () => {
+    const db = await freshDb();
+    const day = (await getActiveRoutine(db))!.days[2];
+    await saveDay(db, day.id, { ...draftOf(day), name: 'Legs' }, { week: null, from: null });
+    await renameRoutine(db, ARNOLD_SPLIT.id, 'Mi rutina');
+    for (const lang of ['es', 'en'] as const) {
+      setLang(lang);
+      const r = (await getActiveRoutine(db))!;
+      expect([r.name, r.days[2].name]).toEqual(['Mi rutina', 'Legs']);
+    }
+  });
+
+  it('arregla las copias que una versión anterior guardó en inglés', async () => {
+    const db = await freshDb();
+    const id = await createRoutine(db, 'Copy of Arnold Split – Chest and triceps priority', sourceOfSeed(ARNOLD_SPLIT));
+    for (const d of (await getRoutine(db, id))!.days) {
+      await db.runAsync(`UPDATE routine_day SET name = ? WHERE id = ?`, factory.routine[d.name], d.id);
+    }
+    await db.runAsync(`UPDATE scheduled_exercise SET note = 'With added weight' WHERE note = 'Con lastre'`);
+    const mine = await createRoutine(db, 'PPL', { name: '', days: [{ name: 'Legs', weekday: 1, exercises: [] }] });
+    await storeRoutineTextsInSpanish(db);
+    const r = (await getRoutine(db, id))!;
+    expect(r.name).toBe(`Copia de ${ARNOLD_SPLIT.name}`);
+    expect(r.days.map((d) => d.name)).toEqual(ARNOLD_SPLIT.days.map((d) => d.name));
+    expect(r.days[1].exercises[0].note).toBe('Con lastre');
+    expect((await getRoutine(db, mine))!.days[0].name).toBe('Legs');
   });
 });

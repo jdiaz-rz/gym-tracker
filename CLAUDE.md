@@ -39,7 +39,7 @@
 - `scripts/generate-icons.js` (`npm run icons`): genera ícono, Android adaptable, splash y favicon desde un único SVG; fuente en `assets/brand/icon.svg`.
 
 ## Decisiones
-- 2026-12-20, idiomas español e inglés sin librerías: cada texto es una clave en `src/i18n/es.ts` y `en.ts` (funciones para plurales y datos); las pantallas usan `useT()`, que las redibuja al cambiar, y pasan `t` a las funciones que arman textos (con React Compiler, leer el idioma por dentro dejaría textos viejos); fuera de pantalla se usa `texts()`. Automático sigue al celular (español si está en español, si no inglés), con opción fija en Ajustes > Idioma (ajuste `language`). Se traduce lo fijo y lo de fábrica, no lo que escribe la persona. La base guarda los nombres en español y se traducen al leerlos por su id (si siguen siendo los de fábrica); así la copia sirve en cualquier idioma. Un ejercicio nuevo del catálogo necesita su nombre en `en/factory.ts` (una prueba lo exige).
+- 2026-12-20, idiomas español e inglés sin librerías: cada texto es una clave en `src/i18n/es.ts` y `en.ts` (funciones para plurales y datos); las pantallas usan `useT()`, que las redibuja al cambiar, y pasan `t` a las funciones que arman textos (con React Compiler, leer el idioma por dentro dejaría textos viejos); fuera de pantalla se usa `texts()`. Automático sigue al celular (español si está en español, si no inglés), con opción fija en Ajustes > Idioma (ajuste `language`). Se traduce lo fijo y lo de fábrica, no lo que escribe la persona. La base guarda en español lo que pone la app (ejercicios y variantes por su id; nombres de rutina, días y notas por su texto) y lo traduce al leerlo; al guardar, `storedText` lo devuelve a español, así sigue al idioma y la copia sirve en cualquiera. Un ejercicio o texto de rutina nuevo necesita su traducción en `en/factory.ts` (una prueba lo exige).
 - 2026-12-20, un ejercicio por puesto y variantes solo de equipo: la migración 13 repartió los puestos mezclados en orden de la semana; la 14 pasó los agarres y posiciones a ejercicios propios (la variante conserva su id, así sus series, metas y fotos la siguen) y puso nombres en español, los más usados. `catalog-fixes.ts` repite estos arreglos al importar una copia vieja. El código de "elegir/alternar" sigue pero ya no se usa.
 - 2026-12-20, el calendario no guarda nada: se calcula al abrirlo con las series guardadas (borrar series lo cambia). Qué tocaba cada día sale de la rutina activa con los cambios guardados de cada semana; en semanas viejas puede no ser exacto si se cambió de rutina.
 - 2026-12-20, los días guardados viven en una rutina oculta (`dias-guardados`) sin días de la semana, así se editan con Editar día. Usarlo una semana lo pone en `planned_day` de esa fecha y el día que tocaba queda saltado; la semana suma esos días a la rutina al cargar. Sus cambios de hoy no se ofrecen para la rutina.
@@ -67,6 +67,7 @@
 - **Problemas conocidos:** no se pueden renombrar ni archivar ejercicios o variantes; el tema claro no se puede elegir; en web no hay avisos con la app cerrada; en web, dos pestañas a la vez no pueden abrir la misma base; sin permiso de alarmas exactas Android puede retrasar un poco el aviso.
 
 ## Actualizaciones
+- 2026-12-21: los nombres de la rutina, los días y las notas que trae la app cambian con el idioma aunque ya estén en uso.
 - 2026-12-21: idioma, parte 3: ejercicios, variantes y rutina de ejemplo en inglés, y la búsqueda encuentra en español y en inglés.
 - 2026-12-21: idioma, parte 2: en inglés ya sale toda la app (pantallas, fechas, avisos, mensajes); los nombres de ejercicios siguen en español hasta la parte 3.
 - 2026-12-20: idioma, parte 1: Ajustes > Idioma (automático, español o inglés); en inglés ya salen las pestañas, los títulos y Ajustes.
@@ -76,4 +77,3 @@
 - 2026-12-20: calendario: vista "Años" con cada año en una tira de cuadritos, del más nuevo al más viejo.
 - 2026-12-20: calendario en Progreso: días completos, en parte, saltados y de descanso; vista del año y lo que hiciste cada día.
 - 2026-12-20: en la ficha del ejercicio la variante se elige arriba y se ve una sola a la vez, como en Hoy.
-- 2026-12-20: Ajustes es una lista de apartados que muestran cómo están; la copia de seguridad tiene textos más cortos y las opciones de exportar en un recuadro aparte.

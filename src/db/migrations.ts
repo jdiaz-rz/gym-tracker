@@ -3,6 +3,7 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { fixCatalog, insertCatalogSeed, splitMixedSlots } from './catalog-fixes';
+import { storeRoutineTextsInSpanish } from './factory-names';
 import { ARNOLD_SPLIT, type SeedRoutine } from './routine-seed';
 
 type Migration = (db: SQLiteDatabase) => Promise<void>;
@@ -241,6 +242,8 @@ const MIGRATIONS: Migration[] = [
     // Se agregó en la 13 sin la marca de par de mancuernas.
     await db.runAsync(`UPDATE variant SET dumbbell_pair = 1 WHERE id = 'peso-muerto-piernas-rigidas.mancuernas'`);
   },
+  // 15: los nombres que pone la app se guardan en español y se traducen al mostrarlos
+  storeRoutineTextsInSpanish,
 ];
 
 async function insertRoutineSeed(db: SQLiteDatabase, r: SeedRoutine) {
@@ -294,13 +297,11 @@ async function insertRoutineSeed(db: SQLiteDatabase, r: SeedRoutine) {
   }
 }
 
-/** Aplica en orden las migraciones pendientes, cada una en su propia transacción. Se ejecuta al iniciar la app.
- * Devuelve si la base era nueva (primera vez que se abre la app). */
-export async function migrate(db: SQLiteDatabase): Promise<boolean> {
+/** Aplica en orden las migraciones pendientes, cada una en su propia transacción. Se ejecuta al iniciar la app. */
+export async function migrate(db: SQLiteDatabase): Promise<void> {
   await db.execAsync(`PRAGMA journal_mode = 'wal'; PRAGMA foreign_keys = ON;`);
   const row = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
   let version = row?.user_version ?? 0;
-  const isNew = version === 0;
   while (version < MIGRATIONS.length) {
     const step = MIGRATIONS[version];
     await db.withTransactionAsync(async () => {
@@ -309,5 +310,4 @@ export async function migrate(db: SQLiteDatabase): Promise<boolean> {
     });
     version += 1;
   }
-  return isNew;
 }

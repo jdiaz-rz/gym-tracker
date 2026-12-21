@@ -8,7 +8,7 @@ import { recordIds } from '@/domain/records';
 import { ADDED_DEFAULTS } from '@/domain/today';
 import { type Mark, addDays, basePlan, weekStartOf, withStored } from '@/domain/week';
 
-import { exerciseName, variantName } from './factory-names';
+import { exerciseName, routineText, variantName } from './factory-names';
 import { getVariantSets } from './progress';
 import { getActiveRoutine } from './routine';
 
@@ -149,5 +149,5 @@ export async function loadDayHistory(db: SQLiteDatabase, date: string): Promise<
     const records = recordIds(await getVariantSets(db, variantId));
     exercises.push({ ...g, record: g.sets.some((s) => records.has(s.id)) });
   }
-  return { dayName: day ? cleanDayName(day.name) : null, exercises, totalSets: rows.length };
+  return { dayName: day ? routineText(cleanDayName(day.name)) : null, exercises, totalSets: rows.length };
 }

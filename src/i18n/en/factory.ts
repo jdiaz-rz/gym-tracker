@@ -6,8 +6,10 @@ export type FactoryNames = {
   exercises: Record<string, [name: string, ...aliases: string[]]>;
   /** By the Spanish factory name. */
   variants: Record<string, string>;
-  /** By the Spanish factory text: routine name, day names and notes. */
+  /** By the Spanish text: the example routine's names and notes, and the names new ones start with. */
   routine: Record<string, string>;
+  /** What a copy's name starts with. */
+  copyOf: string;
 };
 
 export const factory: FactoryNames = {
@@ -116,5 +118,9 @@ export const factory: FactoryNames = {
     'Con lastre': 'With added weight',
     'En polea': 'On the cable',
     'No unilateral': 'Both arms together',
+    'Rutina nueva': 'New routine',
+    'Día nuevo': 'New day',
+    'Día guardado': 'Saved day',
   },
+  copyOf: 'Copy of ',
 };

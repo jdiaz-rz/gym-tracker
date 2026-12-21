@@ -8,6 +8,7 @@ import { type RoutineDay, type ScheduledExercise, type Weekday, cleanDayName } f
 import { baseItems } from '@/domain/today';
 import type { PlannedDay } from '@/domain/week';
 
+import { routineText, storedText } from './factory-names';
 import { getRoutine, removeScheduled } from './routine';
 import { loadItems, writeItems } from './today';
 
@@ -25,7 +26,7 @@ export async function siblingsOf(db: SQLiteDatabase, routineId: string): Promise
     `SELECT id, name, weekday FROM routine_day WHERE routine_id = ? ORDER BY position`,
     routineId,
   );
-  return rows.map((r) => ({ id: r.id, name: cleanDayName(r.name), weekday: r.weekday as Weekday | null }));
+  return rows.map((r) => ({ id: r.id, name: routineText(cleanDayName(r.name)), weekday: r.weekday as Weekday | null }));
 }
 
 /** Un día de cualquier rutina (también de los días guardados) por su id. */
@@ -88,7 +89,7 @@ export async function saveDay(
     if (other) await db.runAsync(`UPDATE routine_day SET weekday = ? WHERE id = ?`, old.weekday, other.id);
     await db.runAsync(
       `UPDATE routine_day SET name = ?, weekday = ? WHERE id = ?`,
-      draft.name.trim(),
+      storedText(draft.name.trim()),
       draft.weekday,
       dayId,
     );
@@ -143,7 +144,7 @@ export async function writeScheduled(
     ex.restMaxSec,
     ex.restSec,
     ex.supersetGroup,
-    ex.note,
+    storedText(ex.note),
   ];
   if (insert) {
     await db.runAsync(

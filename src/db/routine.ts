@@ -13,7 +13,7 @@ import {
   cleanDayName,
 } from '@/domain/routine';
 
-import { exerciseName } from './factory-names';
+import { exerciseName, routineText } from './factory-names';
 
 type RoutineRow = { id: string; name: string; mode: RoutineMode };
 type DayRow = { id: string; name: string; weekday: number | null };
@@ -87,19 +87,19 @@ export async function getRoutine(db: SQLiteDatabase, routineId: string): Promise
       restMaxSec: s.rest_max_sec,
       restSec: s.rest_sec,
       supersetGroup: s.superset_group,
-      note: s.note,
+      note: routineText(s.note),
     };
   };
 
   const toDay = (d: DayRow): RoutineDay => ({
     id: d.id,
     // Los días guardados con número ("Día 4 – …", de versiones viejas o copias) se muestran sin él.
-    name: cleanDayName(d.name),
+    name: routineText(cleanDayName(d.name)),
     weekday: d.weekday as Weekday | null,
     exercises: scheduled.filter((s) => s.routine_day_id === d.id).map(toExercise),
   });
 
-  return { id: r.id, name: r.name, mode: r.mode, days: days.map(toDay) };
+  return { id: r.id, name: routineText(r.name), mode: r.mode, days: days.map(toDay) };
 }
 
 // ——— Cambios a la rutina (desde "También en mi rutina") ———

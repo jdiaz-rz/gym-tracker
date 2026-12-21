@@ -6,7 +6,6 @@ import { type Lang, currentLang } from '@/i18n';
 import { type FactoryNames, factory as en } from '@/i18n/en/factory';
 
 import { CATALOG_SEED } from './catalog-seed';
-import type { SeedRoutine } from './routine-seed';
 
 /** Los idiomas que no son el de la base. Uno nuevo se agrega aquí. */
 const FACTORY: Partial<Record<Lang, FactoryNames>> = { en };
@@ -30,34 +29,48 @@ export function searchNames(id: string, stored: string): string[] {
   return [stored, ...Object.values(FACTORY).flatMap((f) => f.exercises[id] ?? [])];
 }
 
-/** Una rutina de ejemplo con su nombre, días y notas en ese idioma. */
-export function seedIn(seed: SeedRoutine, lang: Lang): SeedRoutine {
-  const tr = (text: string) => FACTORY[lang]?.routine[text] ?? text;
-  return {
-    ...seed,
-    name: tr(seed.name),
-    days: seed.days.map((d) => ({
-      ...d,
-      name: tr(d.name),
-      exercises: d.exercises.map((e) => ({ ...e, note: tr(e.note) })),
-    })),
-  };
+const COPY_OF = 'Copia de ';
+
+/** Nombre de rutina o de día, o nota: si es uno de los que pone la app, en el idioma actual. */
+export function routineText(stored: string, lang: Lang = currentLang()): string {
+  const f = FACTORY[lang];
+  if (!f) return stored;
+  if (stored.startsWith(COPY_OF)) return f.copyOf + routineText(stored.slice(COPY_OF.length), lang);
+  return f.routine[stored] ?? stored;
 }
 
-/** Pasa a ese idioma la rutina que trae una instalación nueva. No usar con una rutina ya en uso. */
-export async function translateNewRoutine(db: SQLiteDatabase, routineId: string, lang: Lang): Promise<void> {
-  const texts = Object.entries(FACTORY[lang]?.routine ?? {});
-  await db.withTransactionAsync(async () => {
-    for (const [from, to] of texts) {
-      await db.runAsync(`UPDATE routine SET name = ? WHERE id = ? AND name = ?`, to, routineId, from);
-      await db.runAsync(`UPDATE routine_day SET name = ? WHERE routine_id = ? AND name = ?`, to, routineId, from);
-      await db.runAsync(
-        `UPDATE scheduled_exercise SET note = ?
-         WHERE note = ? AND routine_day_id IN (SELECT id FROM routine_day WHERE routine_id = ?)`,
-        to,
-        from,
-        routineId,
-      );
+/**
+ * Lo contrario de routineText: cómo se guarda un texto que se ve en el idioma actual. Los que pone la app
+ * se guardan en español para que sigan al idioma; cualquier otro, tal como se escribió.
+ */
+export function storedText(shown: string, lang: Lang = currentLang()): string {
+  const f = FACTORY[lang];
+  if (!f) return shown;
+  if (shown.startsWith(f.copyOf)) return COPY_OF + storedText(shown.slice(f.copyOf.length), lang);
+  return Object.entries(f.routine).find(([, text]) => text === shown)?.[0] ?? shown;
+}
+
+/**
+ * Pasa a español lo que una versión anterior guardó en inglés al copiar la rutina de ejemplo. Un día suelto
+ * que se llame "Legs" pudo escribirlo la persona: los días solo se cambian junto a otros de la de ejemplo.
+ */
+export async function storeRoutineTextsInSpanish(db: SQLiteDatabase): Promise<void> {
+  const routines = await db.getAllAsync<{ id: string; name: string }>(`SELECT id, name FROM routine`);
+  for (const r of routines) {
+    const name = storedText(r.name, 'en');
+    if (name !== r.name) await db.runAsync(`UPDATE routine SET name = ? WHERE id = ?`, name, r.id);
+    const days = await db.getAllAsync<{ id: string; name: string }>(
+      `SELECT id, name FROM routine_day WHERE routine_id = ?`,
+      r.id,
+    );
+    if (!days.some((d) => d.name === en.routine['Pecho/Espalda'] || d.name === en.routine['Brazo/Hombro'])) continue;
+    for (const d of days) {
+      await db.runAsync(`UPDATE routine_day SET name = ? WHERE id = ?`, storedText(d.name, 'en'), d.id);
     }
-  });
+  }
+  const notes = await db.getAllAsync<{ note: string }>(`SELECT DISTINCT note FROM scheduled_exercise WHERE note <> ''`);
+  for (const { note } of notes) {
+    const text = storedText(note, 'en');
+    if (text !== note) await db.runAsync(`UPDATE scheduled_exercise SET note = ? WHERE note = ?`, text, note);
+  }
 }

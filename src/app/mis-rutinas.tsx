@@ -4,7 +4,7 @@ import { useCallback, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
 import { useLang, useT } from '@/i18n';
-import { seedIn } from '@/db/factory-names';
+import { routineText } from '@/db/factory-names';
 import { getRoutine } from '@/db/routine';
 import {
   EXAMPLES,
@@ -226,13 +226,13 @@ export default function MyRoutinesScreen() {
               />
             ))
           ) : (
-            EXAMPLES.map((r) => seedIn(r, lang)).map((e) => (
+            EXAMPLES.map((e) => (
               <Button
                 key={e.id}
-                title={e.name}
+                title={routineText(e.name, lang)}
                 kind="secondary"
                 disabled={busy}
-                onPress={() => create(k.copyOf(e.name), sourceOfSeed(e))}
+                onPress={() => create(k.copyOf(routineText(e.name, lang)), sourceOfSeed(e))}
               />
             ))
           )}

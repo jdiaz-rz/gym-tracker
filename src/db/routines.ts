@@ -6,6 +6,7 @@ import { type Routine, SAVED_ROUTINE_ID, type ScheduledExercise, type Weekday, c
 import { texts } from '@/i18n';
 import { addDays } from '@/domain/week';
 
+import { routineText, storedText } from './factory-names';
 import { dayById, writeScheduled } from './routine-edit';
 import { ARNOLD_SPLIT, type SeedRoutine } from './routine-seed';
 
@@ -65,11 +66,11 @@ export async function listRoutines(db: SQLiteDatabase): Promise<RoutineSummary[]
   );
   return routines.map((r) => ({
     id: r.id,
-    name: r.name,
+    name: routineText(r.name),
     active: r.id === active?.value,
     days: days
       .filter((d) => d.routine_id === r.id)
-      .map((d) => ({ name: cleanDayName(d.name), weekday: d.weekday as Weekday | null })),
+      .map((d) => ({ name: routineText(cleanDayName(d.name)), weekday: d.weekday as Weekday | null })),
   }));
 }
 
@@ -80,7 +81,7 @@ export async function createRoutine(db: SQLiteDatabase, name: string, source: Ro
     await db.runAsync(
       `INSERT INTO routine (id, name, mode, is_custom, created_at) VALUES (?, ?, 'semanal', 1, ?)`,
       id,
-      name.trim(),
+      storedText(name.trim()),
       new Date().toISOString(),
     );
     for (const [i, d] of (source?.days ?? []).entries()) await insertDay(db, id, i, d);
@@ -100,7 +101,7 @@ export async function insertDay(
     dayId,
     routineId,
     position,
-    d.name,
+    storedText(d.name),
     d.weekday,
   );
   for (const [i, ex] of d.exercises.entries()) {
@@ -110,7 +111,7 @@ export async function insertDay(
 }
 
 export async function renameRoutine(db: SQLiteDatabase, id: string, name: string): Promise<void> {
-  if (name.trim()) await db.runAsync(`UPDATE routine SET name = ? WHERE id = ?`, name.trim(), id);
+  if (name.trim()) await db.runAsync(`UPDATE routine SET name = ? WHERE id = ?`, storedText(name.trim()), id);
 }
 
 /** Borra días de rutina y lo que cuelga de ellos. Las series y sesiones se conservan en el historial. */
