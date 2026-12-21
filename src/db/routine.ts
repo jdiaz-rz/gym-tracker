@@ -16,7 +16,7 @@ import {
 import { exerciseName, routineText } from './factory-names';
 
 type RoutineRow = { id: string; name: string; mode: RoutineMode };
-type DayRow = { id: string; name: string; weekday: number | null };
+type DayRow = { id: string; name: string; weekday: number | null; rest_after: number };
 type ScheduledRow = {
   id: string;
   routine_day_id: string;
@@ -52,7 +52,7 @@ export async function getRoutine(db: SQLiteDatabase, routineId: string): Promise
   if (!r) return null;
 
   const days = await db.getAllAsync<DayRow>(
-    `SELECT id, name, weekday FROM routine_day WHERE routine_id = ? ORDER BY position`,
+    `SELECT id, name, weekday, rest_after FROM routine_day WHERE routine_id = ? ORDER BY position`,
     r.id,
   );
   const scheduled = await db.getAllAsync<ScheduledRow>(
@@ -97,6 +97,7 @@ export async function getRoutine(db: SQLiteDatabase, routineId: string): Promise
     name: routineText(cleanDayName(d.name)),
     weekday: d.weekday as Weekday | null,
     exercises: scheduled.filter((s) => s.routine_day_id === d.id).map(toExercise),
+    restAfter: d.rest_after,
   });
 
   return { id: r.id, name: routineText(r.name), mode: r.mode, days: days.map(toDay) };

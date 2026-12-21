@@ -30,7 +30,7 @@ import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { IconButton } from '@/ui/today-editor';
 import { useWeek } from '@/ui/use-week';
 
-type Loaded = { day: RoutineDay; siblings: Sibling[]; routineId: string };
+type Loaded = { day: RoutineDay; siblings: Sibling[]; routineId: string; cycle: boolean };
 type Picker = { mode: 'add' } | { mode: 'replace'; exId: string; name: string };
 
 // Editar un día de rutina para siempre: nombre, día de la semana y ejercicios. Nada se guarda hasta tocar Guardar.
@@ -55,7 +55,7 @@ export default function EditDayScreen() {
       const day = routine?.days.find((d) => d.id === id);
       if (!alive) return;
       if (!routineId || !day) return setLoaded(null);
-      setLoaded({ day, siblings: await siblingsOf(db, routineId), routineId });
+      setLoaded({ day, siblings: await siblingsOf(db, routineId), routineId, cycle: routine?.mode === 'ciclo' });
       setDraft(draftOf(day));
     })();
     return () => {
@@ -127,7 +127,7 @@ export default function EditDayScreen() {
       keyboardShouldPersistTaps="handled">
       <Txt muted>{savedDay ? k.savedNote : k.routineNote}</Txt>
       <Field label={k.name} value={draft.name} onChangeText={(name) => setDraft({ ...draft, name })} />
-      {savedDay ? null : (
+      {savedDay || loaded.cycle ? null : (
         <View style={{ gap: space.xs }}>
           <Txt variant="label" muted>
             {k.weekday}

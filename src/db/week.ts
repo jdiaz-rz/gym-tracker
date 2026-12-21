@@ -1,10 +1,11 @@
 // Semana en curso: guarda y lee los cambios de días y los ejercicios sumados a un día.
 import type { SQLiteDatabase } from 'expo-sqlite';
 
-import { type Routine, type RoutineDay, SAVED_ROUTINE_ID, type ScheduledExercise } from '@/domain/routine';
+import { type Routine, type RoutineDay, SAVED_ROUTINE_ID, type ScheduledExercise, isSavedDay } from '@/domain/routine';
 import { type TodayItem, baseItems, buildList, differsFromRoutine, itemOf, updateItem } from '@/domain/today';
 import { type Mark, type PlannedDay, addDays, basePlan, dayOn, weekStartOf, withStored } from '@/domain/week';
 
+import { type CycleState, loadCycle } from './cycle';
 import { getActiveRoutine, getRoutine } from './routine';
 import { recordWeekRoutine } from './rotation';
 import { loadItems, saveItems, writeItems } from './today';
@@ -25,6 +26,8 @@ export type Week = {
   todayItems: TodayItem[];
   /** Hoy ya tiene series anotadas. */
   hasSetsToday: boolean;
+  /** Rutina en modo ciclo: qué toca hoy y lo que sigue. */
+  cycle?: CycleState | null;
 };
 
 /**
@@ -62,11 +65,20 @@ export async function loadWeek(db: SQLiteDatabase, routine: Routine, today: stri
     `SELECT routine_day_id, date, mark FROM planned_day WHERE week_start = ?`,
     weekStart,
   );
-  const plan = withStored(
+  const cyclic = routine.mode === 'ciclo';
+  const cycle = cyclic ? await loadCycle(db, routine, today) : null;
+  // En ciclo la semana no tiene días fijos: solo los días guardados puestos y, hoy, el que toca.
+  const known = routine.days.map((d) => d.id).filter((id) => !cyclic || isSavedDay(id));
+  let plan = withStored(
     basePlan(routine, weekStart),
-    stored.map((r) => ({ dayId: r.routine_day_id, date: r.date, mark: r.mark })),
-    routine.days.map((d) => d.id),
+    stored
+      .filter((r) => known.includes(r.routine_day_id))
+      .map((r) => ({ dayId: r.routine_day_id, date: r.date, mark: r.mark })),
+    known,
   );
+  if (cycle?.now.kind === 'dia' && !dayOn(plan, today)) {
+    plan = [...plan, { dayId: cycle.now.dayId, date: today, mark: 'normal' }];
+  }
   const doneRows = await db.getAllAsync<{ routine_day_id: string }>(
     `SELECT DISTINCT se.routine_day_id FROM session se
      WHERE se.date BETWEEN ? AND ? AND se.routine_day_id IS NOT NULL
@@ -100,6 +112,7 @@ export async function loadWeek(db: SQLiteDatabase, routine: Routine, today: stri
     extras,
     todayItems,
     hasSetsToday: (setsToday?.n ?? 0) > 0,
+    cycle,
   };
 }
 

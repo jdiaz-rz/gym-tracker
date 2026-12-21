@@ -3,7 +3,7 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { type CalendarMark, type DoneDay, markOf, scheduledDates } from '@/domain/calendar';
 import type { WeightUnit } from '@/domain/units';
-import { type Routine, cleanDayName } from '@/domain/routine';
+import { type Routine, cleanDayName, isSavedDay } from '@/domain/routine';
 import { recordIds } from '@/domain/records';
 import { ADDED_DEFAULTS } from '@/domain/today';
 import { type Mark, addDays, basePlan, weekStartOf, withStored } from '@/domain/week';
@@ -92,7 +92,7 @@ export async function loadCalendar(db: SQLiteDatabase, from: string, to: string,
   for (let ws = weekStartOf(from); ws <= to; ws = addDays(ws, 7)) {
     const routine = await routineOf(ws);
     const mine = stored
-      .filter((r) => r.week_start === ws)
+      .filter((r) => r.week_start === ws && (routine?.mode !== 'ciclo' || isSavedDay(r.routine_day_id)))
       .map((r) => ({ dayId: r.routine_day_id, date: r.date, mark: r.mark }));
     const plan = withStored(
       routine ? basePlan(routine, ws) : [],

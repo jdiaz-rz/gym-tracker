@@ -6,12 +6,14 @@ import { Pressable, ScrollView, View } from 'react-native';
 import { useT } from '@/i18n';
 import { getRoutine } from '@/db/routine';
 import { type From, addDay, needsFrom, removeDay, renameRoutine } from '@/db/routines';
+import { setRoutineMode } from '@/db/cycle';
 import { listSavedDays, saveAsDay } from '@/db/saved-days';
 import { WEEKDAYS, type Routine, type RoutineDay, type Weekday } from '@/domain/routine';
 import { contentWidth, space, touch, useTheme } from '@/theme';
 import { daySummary } from '@/ui/day-plan';
 import { Button, Card, Chip, Field, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
+import { CycleEditor } from '@/ui/cycle-editor';
 import { SmallButton } from '@/ui/today-editor';
 import { useWeek } from '@/ui/use-week';
 
@@ -192,8 +194,39 @@ export default function EditRoutineScreen() {
           }
         }}
       />
+      <View style={{ gap: space.sm }}>
+        <Txt variant="small" style={{ fontWeight: '700' }}>
+          {t.routines.cycle.modeTitle}
+        </Txt>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+          {(['semanal', 'ciclo'] as const).map((m) => (
+            <Chip
+              key={m}
+              label={m === 'semanal' ? t.routines.cycle.weekly : t.routines.cycle.cycle}
+              selected={routine.mode === m}
+              onPress={async () => {
+                if (routine.mode === m || busy) return;
+                setBusy(true);
+                try {
+                  await setRoutineMode(db, routine.id, m);
+                  setNotice(null);
+                } catch (e) {
+                  setNotice((e as Error).message);
+                } finally {
+                  setBusy(false);
+                  setAction(null);
+                  setVersion((v) => v + 1);
+                }
+              }}
+            />
+          ))}
+        </View>
+        <Txt variant="small" muted>
+          {routine.mode === 'ciclo' ? t.routines.cycle.cycleNote : t.routines.cycle.weeklyNote}
+        </Txt>
+      </View>
       <Txt variant="small" muted>
-        {active ? k.activeNote : k.tapNote}
+        {active ? k.activeNote : routine.mode === 'ciclo' ? t.routines.cycle.tapNote : k.tapNote}
       </Txt>
       {notice ? (
         <Txt variant="small" style={{ color: c.textFaint }}>
@@ -201,58 +234,62 @@ export default function EditRoutineScreen() {
         </Txt>
       ) : null}
 
-      <Card>
-        {WEEKDAYS.map((w, i) => {
-          const day = dayOn(w);
-          return (
-            <View
-              key={w}
-              style={{ borderTopWidth: i === 0 ? 0 : 1, borderTopColor: c.border, paddingHorizontal: space.lg }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: touch + 12, gap: space.md }}>
-                <Txt variant="small" style={{ width: 72, fontWeight: '700', color: c.textMuted }}>
-                  {t.common.weekdays[w]}
-                </Txt>
-                {day ? (
-                  <Pressable
-                    accessibilityRole="button"
-                    onPress={() => openEditor(day.id)}
-                    style={({ pressed }) => ({ flex: 1, paddingVertical: space.md, opacity: pressed ? 0.6 : 1 })}>
-                    <Txt style={{ fontWeight: '700' }}>{day.name}</Txt>
-                    <Txt variant="small" style={{ color: day.exercises.length ? c.textMuted : c.warning }}>
-                      {day.exercises.length ? daySummary(day, t) : k.emptyDay}
-                    </Txt>
-                  </Pressable>
-                ) : (
-                  <Txt style={{ flex: 1, fontWeight: '700', color: c.textFaint }}>{t.week.screen.rest}</Txt>
-                )}
-                {day ? null : (
-                  <SmallButton
-                    title={k.addDay}
-                    disabled={busy}
-                    onPress={() => (saved.length ? setAction({ kind: 'agregar', weekday: w }) : askOrAdd(w, null))}
-                  />
-                )}
-              </View>
-              {day ? (
-                <View
-                  style={{ flexDirection: 'row', gap: space.sm, paddingBottom: space.md, marginLeft: 72 + space.md }}>
-                  <SmallButton title={k.duplicate} onPress={() => setAction({ kind: 'duplicar', weekday: w, day })} />
-                  <SmallButton title={k.remove} onPress={() => setAction({ kind: 'quitar', weekday: w, day })} />
-                  <SmallButton
-                    title={k.saveAsDay}
-                    onPress={async () => {
-                      await saveAsDay(db, day.id);
-                      setNotice(k.savedAsDay(day.name));
-                      setVersion((v) => v + 1);
-                    }}
-                  />
+      {routine.mode === 'ciclo' ? (
+        <CycleEditor routine={routine} saved={saved} onChanged={() => setVersion((v) => v + 1)} onNotice={setNotice} />
+      ) : (
+        <Card>
+          {WEEKDAYS.map((w, i) => {
+            const day = dayOn(w);
+            return (
+              <View
+                key={w}
+                style={{ borderTopWidth: i === 0 ? 0 : 1, borderTopColor: c.border, paddingHorizontal: space.lg }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: touch + 12, gap: space.md }}>
+                  <Txt variant="small" style={{ width: 72, fontWeight: '700', color: c.textMuted }}>
+                    {t.common.weekdays[w]}
+                  </Txt>
+                  {day ? (
+                    <Pressable
+                      accessibilityRole="button"
+                      onPress={() => openEditor(day.id)}
+                      style={({ pressed }) => ({ flex: 1, paddingVertical: space.md, opacity: pressed ? 0.6 : 1 })}>
+                      <Txt style={{ fontWeight: '700' }}>{day.name}</Txt>
+                      <Txt variant="small" style={{ color: day.exercises.length ? c.textMuted : c.warning }}>
+                        {day.exercises.length ? daySummary(day, t) : k.emptyDay}
+                      </Txt>
+                    </Pressable>
+                  ) : (
+                    <Txt style={{ flex: 1, fontWeight: '700', color: c.textFaint }}>{t.week.screen.rest}</Txt>
+                  )}
+                  {day ? null : (
+                    <SmallButton
+                      title={k.addDay}
+                      disabled={busy}
+                      onPress={() => (saved.length ? setAction({ kind: 'agregar', weekday: w }) : askOrAdd(w, null))}
+                    />
+                  )}
                 </View>
-              ) : null}
-              {panel(w)}
-            </View>
-          );
-        })}
-      </Card>
+                {day ? (
+                  <View
+                    style={{ flexDirection: 'row', gap: space.sm, paddingBottom: space.md, marginLeft: 72 + space.md }}>
+                    <SmallButton title={k.duplicate} onPress={() => setAction({ kind: 'duplicar', weekday: w, day })} />
+                    <SmallButton title={k.remove} onPress={() => setAction({ kind: 'quitar', weekday: w, day })} />
+                    <SmallButton
+                      title={k.saveAsDay}
+                      onPress={async () => {
+                        await saveAsDay(db, day.id);
+                        setNotice(k.savedAsDay(day.name));
+                        setVersion((v) => v + 1);
+                      }}
+                    />
+                  </View>
+                ) : null}
+                {panel(w)}
+              </View>
+            );
+          })}
+        </Card>
+      )}
     </ScrollView>
   );
 }

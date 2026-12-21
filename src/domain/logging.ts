@@ -72,7 +72,11 @@ export function proposedLoadKg(
 /** "lun 14 dic" ("Mon, Dec 14") a partir de AAAA-MM-DD. */
 export function shortDate(date: string, t: Dict): string {
   const [y, m, d] = date.split('-').map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString(t.common.locale, { weekday: 'short', day: 'numeric', month: 'short' });
+  return new Date(y, m - 1, d).toLocaleDateString(t.common.locale, {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+  });
 }
 
 /** "domingo, 20 de diciembre" ("Sunday, December 20") a partir de AAAA-MM-DD. */

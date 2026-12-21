@@ -13,6 +13,7 @@ import { daySummary } from '@/ui/day-plan';
 import { AccentBar, Card, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { RotationStatus, useRotation } from '@/ui/rotation-status';
+import { CycleWeek } from '@/ui/cycle-week';
 import { TopBar } from '@/ui/top-bar';
 import { useWeek } from '@/ui/use-week';
 
@@ -52,7 +53,7 @@ export default function WeekScreen() {
         </Txt>
       ) : (
         <>
-          <WeekList routine={state.routine} week={state.week}>
+          <Shown routine={state.routine} week={state.week}>
             {turn.rotation ? (
               <View style={{ marginBottom: space.lg }}>
                 <RotationStatus
@@ -67,11 +68,16 @@ export default function WeekScreen() {
                 />
               </View>
             ) : null}
-          </WeekList>
+          </Shown>
         </>
       )}
     </ScrollView>
   );
+}
+
+// La semana con días fijos (semanal) o en orden (ciclo).
+function Shown(props: { routine: Routine; week: Week; children?: ReactNode }) {
+  return props.routine.mode === 'ciclo' ? <CycleWeek {...props} /> : <WeekList {...props} />;
 }
 
 function WeekList({ routine, week, children }: { routine: Routine; week: Week; children?: ReactNode }) {

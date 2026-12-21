@@ -253,6 +253,19 @@ const MIGRATIONS: Migration[] = [
       );
     `);
   },
+  // 17: modo ciclo: descansos después de cada día y días saltados o elegidos a mano
+  async (db) => {
+    await db.execAsync(`
+      ALTER TABLE routine_day ADD COLUMN rest_after INTEGER NOT NULL DEFAULT 0 CHECK (rest_after BETWEEN 0 AND 6);
+      CREATE TABLE cycle_mark (
+        date TEXT NOT NULL,
+        routine_day_id TEXT NOT NULL REFERENCES routine_day(id) ON DELETE CASCADE,
+        kind TEXT NOT NULL CHECK (kind IN ('saltado', 'elegido')),
+        created_at TEXT NOT NULL
+      );
+      CREATE INDEX cycle_mark_by_date ON cycle_mark(date);
+    `);
+  },
 ];
 
 async function insertRoutineSeed(db: SQLiteDatabase, r: SeedRoutine) {

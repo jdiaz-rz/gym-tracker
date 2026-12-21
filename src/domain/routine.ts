@@ -55,6 +55,8 @@ export type RoutineDay = {
   name: string;
   weekday: Weekday | null;
   exercises: ScheduledExercise[];
+  /** Modo ciclo: días de descanso que van después de este día. */
+  restAfter?: number;
 };
 
 export type Routine = { id: string; name: string; mode: RoutineMode; days: RoutineDay[] };

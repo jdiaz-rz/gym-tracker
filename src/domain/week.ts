@@ -53,6 +53,8 @@ export function relativeDay(date: string, today: string, t: Dict): string {
 
 /** La semana tal como la dice la rutina, sin cambios. */
 export function basePlan(routine: Routine, weekStart: string): PlannedDay[] {
+  // En modo ciclo los días no tienen fecha fija.
+  if (routine.mode === 'ciclo') return [];
   return routine.days
     .filter((d) => d.weekday !== null)
     .map((d) => ({ dayId: d.id, date: addDays(weekStart, d.weekday! - 1), mark: 'normal' as Mark }));

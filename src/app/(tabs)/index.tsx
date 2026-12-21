@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
+import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -9,6 +10,7 @@ import { localDate, longDate } from '@/domain/logging';
 import { type Mark, missedDays, relativeDay, setMark } from '@/domain/week';
 import { contentWidth, space, useTheme } from '@/theme';
 import { BackupReminder } from '@/ui/backup-reminder';
+import { CycleChange, CycleNotice, CycleRest } from '@/ui/cycle-today';
 import { DayPlan, daySummary, useDayProgress } from '@/ui/day-plan';
 import { AccentBar, Button, Card, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
@@ -27,6 +29,8 @@ export default function TodayScreen() {
   const week = state?.week;
   const day = week?.todayDay ?? null;
   const progress = useDayProgress(day);
+  const [changing, setChanging] = useState(false);
+  const cycle = week?.cycle ?? null;
 
   const changeDay = (paso: string, dia?: string) =>
     router.push({ pathname: '/cambiar-dia', params: dia ? { paso, dia } : { paso } });
@@ -75,6 +79,7 @@ export default function TodayScreen() {
         </Card>
       ) : (
         <>
+          {cycle ? <CycleNotice week={week} routine={state.routine} onChanged={reload} /> : null}
           {[latest]
             .flatMap((p) => (p ? [p] : []))
             .map((p) => (
@@ -122,11 +127,27 @@ export default function TodayScreen() {
                 <View style={{ flex: 1 }}>
                   <Button title={s.editToday} kind="secondary" onPress={() => router.push('/editar-hoy')} />
                 </View>
-                <View style={{ flex: 1 }}>
-                  <Button title={s.changeDay} kind="secondary" onPress={() => changeDay('menu')} />
-                </View>
+                {cycle && week.hasSetsToday ? null : (
+                  <View style={{ flex: 1 }}>
+                    <Button
+                      title={s.changeDay}
+                      kind="secondary"
+                      onPress={() => (cycle ? setChanging((v) => !v) : changeDay('menu'))}
+                    />
+                  </View>
+                )}
               </View>
+              {cycle && changing ? (
+                <CycleChange
+                  week={week}
+                  routine={state.routine}
+                  onChanged={reload}
+                  onClose={() => setChanging(false)}
+                />
+              ) : null}
             </>
+          ) : cycle?.now.kind === 'descanso' ? (
+            <CycleRest week={week} routine={state.routine} onChanged={reload} />
           ) : week.skippedToday ? (
             <Card style={{ marginTop: space.xl, padding: space.lg, gap: space.md }}>
               <Txt variant="heading">{s.skippedTitle}</Txt>

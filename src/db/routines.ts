@@ -2,7 +2,14 @@
 import * as Crypto from 'expo-crypto';
 import type { SQLiteDatabase } from 'expo-sqlite';
 
-import { type Routine, SAVED_ROUTINE_ID, type ScheduledExercise, type Weekday, cleanDayName } from '@/domain/routine';
+import {
+  type Routine,
+  type RoutineMode,
+  SAVED_ROUTINE_ID,
+  type ScheduledExercise,
+  type Weekday,
+  cleanDayName,
+} from '@/domain/routine';
 import { texts } from '@/i18n';
 import { addDays } from '@/domain/week';
 
@@ -14,7 +21,8 @@ import type { SeedRoutine } from './routine-seed';
 /** Lo que se copia al crear una rutina o un día: nombres, días de la semana y ejercicios. */
 export type RoutineSource = {
   name: string;
-  days: { name: string; weekday: Weekday | null; exercises: ScheduledExercise[] }[];
+  mode?: RoutineMode;
+  days: { name: string; weekday: Weekday | null; exercises: ScheduledExercise[]; restAfter?: number }[];
 };
 
 /** Rutinas que trae la app: no se usan directo, se copian a "Mis rutinas". */
@@ -24,6 +32,7 @@ export type RoutineSummary = {
   name: string;
   days: { name: string; weekday: Weekday | null }[];
   active: boolean;
+  mode: RoutineMode;
 };
 
 /** Cambio de rutina programado para un lunes. */
@@ -52,13 +61,13 @@ export function sourceOfSeed(seed: SeedRoutine): RoutineSource {
 }
 
 export function sourceOfRoutine(r: Routine): RoutineSource {
-  return { name: r.name, days: r.days };
+  return { name: r.name, mode: r.mode, days: r.days };
 }
 
 export async function listRoutines(db: SQLiteDatabase): Promise<RoutineSummary[]> {
   const active = await db.getFirstAsync<{ value: string }>(`SELECT value FROM setting WHERE key = 'active_routine'`);
-  const routines = await db.getAllAsync<{ id: string; name: string }>(
-    `SELECT id, name FROM routine WHERE id <> ? ORDER BY created_at, name`,
+  const routines = await db.getAllAsync<{ id: string; name: string; mode: RoutineMode }>(
+    `SELECT id, name, mode FROM routine WHERE id <> ? ORDER BY created_at, name`,
     SAVED_ROUTINE_ID,
   );
   const days = await db.getAllAsync<{ routine_id: string; name: string; weekday: number | null }>(
@@ -68,6 +77,7 @@ export async function listRoutines(db: SQLiteDatabase): Promise<RoutineSummary[]
     id: r.id,
     name: routineText(r.name),
     active: r.id === active?.value,
+    mode: r.mode,
     days: days
       .filter((d) => d.routine_id === r.id)
       .map((d) => ({ name: routineText(cleanDayName(d.name)), weekday: d.weekday as Weekday | null })),
@@ -79,9 +89,10 @@ export async function createRoutine(db: SQLiteDatabase, name: string, source: Ro
   const id = `rutina.${newId()}`;
   await db.withTransactionAsync(async () => {
     await db.runAsync(
-      `INSERT INTO routine (id, name, mode, is_custom, created_at) VALUES (?, ?, 'semanal', 1, ?)`,
+      `INSERT INTO routine (id, name, mode, is_custom, created_at) VALUES (?, ?, ?, 1, ?)`,
       id,
       storedText(name.trim()),
+      source?.mode ?? 'semanal',
       new Date().toISOString(),
     );
     for (const [i, d] of (source?.days ?? []).entries()) await insertDay(db, id, i, d);
@@ -97,12 +108,13 @@ export async function insertDay(
 ): Promise<string> {
   const dayId = `${routineId}.${newId()}`;
   await db.runAsync(
-    `INSERT INTO routine_day (id, routine_id, position, name, weekday) VALUES (?, ?, ?, ?, ?)`,
+    `INSERT INTO routine_day (id, routine_id, position, name, weekday, rest_after) VALUES (?, ?, ?, ?, ?, ?)`,
     dayId,
     routineId,
     position,
     storedText(d.name),
     d.weekday,
+    d.restAfter ?? 0,
   );
   for (const [i, ex] of d.exercises.entries()) {
     await writeScheduled(db, dayId, i, { ...ex, id: `${dayId}.${newId()}` }, true);

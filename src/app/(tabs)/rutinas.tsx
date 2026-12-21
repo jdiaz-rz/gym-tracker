@@ -159,9 +159,11 @@ export default function MyRoutinesScreen() {
               ) : null}
             </View>
             <Txt variant="small" muted>
-              {days.length
-                ? `${days.map((w) => t.common.weekdaysShort[w]).join(' · ')} · ${t.common.days(days.length)}`
-                : k.noDays}
+              {r.mode === 'ciclo' && r.days.length
+                ? `${t.routines.cycle.inOrder} · ${t.common.days(r.days.length)}`
+                : days.length
+                  ? `${days.map((w) => t.common.weekdaysShort[w]).join(' · ')} · ${t.common.days(days.length)}`
+                  : k.noDays}
             </Txt>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
               {!r.active && !isPending ? (
