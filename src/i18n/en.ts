@@ -1,6 +1,7 @@
 // English texts. Same keys as es.ts (the Dict type checks it).
 import { catalog } from './en/catalog';
 import { common, errors, labels, names } from './en/common';
+import { profile } from './en/profile';
 import { progress } from './en/progress';
 import { routines } from './en/routines';
 import { session } from './en/session';
@@ -18,6 +19,7 @@ export const en: Dict = {
   week,
   routines,
   progress,
+  profile,
   catalog,
   dayEdit: {
     swapNoWeekday: (name) => `${name} is left without a weekday.`,
@@ -39,6 +41,7 @@ export const en: Dict = {
   settings: {
     missing: "This section doesn't exist.",
     sections: {
+      perfil: 'Profile',
       idioma: 'Language',
       descanso: 'Rest',
       sugerencia: 'Weight suggestion',

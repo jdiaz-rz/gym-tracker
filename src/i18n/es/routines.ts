@@ -146,6 +146,8 @@ export const routines = {
     back: 'Pegar otro texto',
     prompt: (
       names: string[],
+      goal: string | null,
+      level: string | null,
     ) => `Quiero pasar una rutina de gimnasio a mi app. Respóndeme SOLO con la rutina en este formato, sin tablas, sin explicaciones y sin nada antes ni después:
 
 RUTINA: nombre de la rutina
@@ -172,7 +174,7 @@ Aperturas en máquina | 3 | 12-15 | al fallo | 1-1.5 min
 DÍA: Martes | Pierna
 Sentadilla | 4 | 6-8 | 1-2 en reserva | 3 min
 
-Si te paso mi rutina (escrita o en una foto), pásala a este formato sin cambiar los ejercicios ni las cantidades. Si no te paso ninguna, antes de crearla pregúntame cuántos días a la semana puedo entrenar, cuál es mi objetivo, mi nivel y qué máquinas o equipo tengo.`,
+Si te paso mi rutina (escrita o en una foto), pásala a este formato sin cambiar los ejercicios ni las cantidades. Si no te paso ninguna, créala para mí.${goal ? ` Mi objetivo: ${goal.toLowerCase()}.` : ''}${level ? ` Mi nivel: ${level.toLowerCase()}.` : ''} Antes de crearla pregúntame cuántos días a la semana puedo entrenar${goal ? '' : ', cuál es mi objetivo'}${level ? '' : ', cuál es mi nivel'} y qué máquinas o equipo tengo.`,
   },
   edit: {
     missing: 'Esta rutina no existe.',

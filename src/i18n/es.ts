@@ -1,6 +1,7 @@
 // Textos en español. Es el idioma de referencia: los demás deben tener las mismas claves (tipo Dict).
 import { catalog } from './es/catalog';
 import { common, errors, labels, names } from './es/common';
+import { profile } from './es/profile';
 import { progress } from './es/progress';
 import { routines } from './es/routines';
 import { session } from './es/session';
@@ -17,6 +18,7 @@ export const es = {
   week,
   routines,
   progress,
+  profile,
   catalog,
   dayEdit: {
     swapNoWeekday: (name: string) => `${name} queda sin día de la semana.`,
@@ -38,6 +40,7 @@ export const es = {
   settings: {
     missing: 'Este apartado no existe.',
     sections: {
+      perfil: 'Perfil',
       idioma: 'Idioma',
       descanso: 'Descanso',
       sugerencia: 'Sugerencia de peso',

@@ -10,6 +10,7 @@ import { type ExerciseRecord, type GoalView, listGoals, listRecords } from '@/db
 import { groupByZone } from '@/domain/catalog';
 import { loadText, localDate } from '@/domain/logging';
 import { contentWidth, space, touch, useTheme } from '@/theme';
+import { BodyWeightChart } from '@/ui/body-weight-chart';
 import { MonthCalendar } from '@/ui/calendar';
 import { GoalBar } from '@/ui/goal-bar';
 import { AccentBar, Button, Card, SectionLabel, Txt } from '@/ui/primitives';
@@ -88,6 +89,8 @@ export default function ProgressScreen() {
             ) : null}
             <Button kind="secondary" title={k.newGoal} onPress={() => router.push('/meta')} />
           </View>
+
+          <BodyWeightChart />
 
           <SectionLabel>{k.records}</SectionLabel>
           {groups.length === 0 ? (

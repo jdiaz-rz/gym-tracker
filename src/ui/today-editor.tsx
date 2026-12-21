@@ -168,11 +168,14 @@ export function IconButton({
 
 export function SmallButton({
   title,
+  label,
   onPress,
   disabled,
   accent,
 }: {
   title: string;
+  /** Nombre completo para el lector de pantalla, si el título solo no alcanza. */
+  label?: string;
   onPress: () => void;
   disabled?: boolean;
   accent?: boolean;
@@ -181,6 +184,7 @@ export function SmallButton({
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={label}
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}

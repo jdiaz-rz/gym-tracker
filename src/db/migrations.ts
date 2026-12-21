@@ -278,6 +278,16 @@ const MIGRATIONS: Migration[] = [
       ALTER TABLE session ADD COLUMN deload INTEGER NOT NULL DEFAULT 0;
     `);
   },
+  // 19: perfil: historial del peso corporal (uno por fecha)
+  async (db) => {
+    await db.execAsync(`
+      CREATE TABLE body_weight (
+        date TEXT PRIMARY KEY NOT NULL,
+        weight_kg REAL NOT NULL CHECK (weight_kg > 0),
+        created_at TEXT NOT NULL
+      );
+    `);
+  },
 ];
 
 async function insertRoutineSeed(db: SQLiteDatabase, r: SeedRoutine) {

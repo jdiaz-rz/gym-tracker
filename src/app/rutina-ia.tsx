@@ -7,7 +7,9 @@ import { Platform, ScrollView, Share, TextInput, View } from 'react-native';
 
 import { useT } from '@/i18n';
 import { listExercises } from '@/db/catalog';
+import { getProfile } from '@/db/profile';
 import { type Chosen, createFromText, matchExercises } from '@/db/routine-text';
+import type { Profile } from '@/domain/profile';
 import { type TextRoutine, parseRoutineText } from '@/domain/routine-text';
 import { contentWidth, radius, space, useTheme } from '@/theme';
 import { AiReview } from '@/ui/ai-review';
@@ -34,6 +36,7 @@ export default function AiRoutineScreen() {
   const k = t.routines.ai;
   const db = useSQLiteContext();
   const [names, setNames] = useState<string[]>([]);
+  const [profile, setProfile] = useState<Profile | null>(null);
   const [showPrompt, setShowPrompt] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [text, setText] = useState('');
@@ -47,6 +50,7 @@ export default function AiRoutineScreen() {
     listExercises(db).then(
       (list) => alive && setNames(list.map((e) => e.name).sort((a, b) => a.localeCompare(b, 'es'))),
     );
+    getProfile(db).then((p) => alive && setProfile(p));
     return () => {
       alive = false;
     };
@@ -64,7 +68,11 @@ export default function AiRoutineScreen() {
     }, [db, parsed]),
   );
 
-  const prompt = k.prompt(names);
+  const prompt = k.prompt(
+    names,
+    profile?.goal ? t.profile.goals[profile.goal] : null,
+    profile?.level ? t.profile.levels[profile.level] : null,
+  );
   const review = async () => {
     const p = parseRoutineText(text);
     if (!p.days.some((d) => d.exercises.length)) {

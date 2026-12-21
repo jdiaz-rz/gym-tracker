@@ -19,12 +19,15 @@ export function LineChart({
   selected,
   onSelect,
   format,
+  label,
 }: {
   points: ChartPoint[];
   selected: number | null;
   onSelect: (index: number) => void;
   /** Texto de un valor del eje (p. ej. "100 kg"). */
   format: (value: number) => string;
+  /** Qué muestra, para el lector de pantalla. */
+  label?: string;
 }) {
   const c = useTheme();
   const t = useT();
@@ -66,7 +69,7 @@ export function LineChart({
         <View style={{ flex: 1 }}>
           <Pressable
             accessibilityRole="adjustable"
-            accessibilityLabel={t.progress.exercise.chart}
+            accessibilityLabel={label ?? t.progress.exercise.chart}
             onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
             onPress={(e) => points.length && onSelect(nearest(e.nativeEvent.locationX))}
             style={{ height: HEIGHT }}>

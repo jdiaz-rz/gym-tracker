@@ -178,7 +178,25 @@ _Evitar_: PR (en la interfaz)
 
 **Meta**:
 Carga que se quiere levantar de verdad (al menos 1 repetición) en una variante, con o sin fecha límite (p. ej. 100 kg en press banca con barra en un año). El avance es la carga máxima. Con fecha límite se compara con una línea recta desde el día en que se creó para decir si va a tiempo; sin fecha solo se ve cuánto falta.
-_Evitar_: objetivo
+_Evitar_: objetivo (es otra cosa: ver Perfil)
+
+## Perfil
+
+**Perfil**:
+Lo que la persona cuenta de sí misma: peso corporal, objetivo y nivel. Todo es opcional y se puede corregir o borrar.
+
+**Peso corporal**:
+Lo que pesa la persona en una fecha (uno por día). Su unidad se elige en el perfil, aparte de la de las máquinas.
+_Evitar_: peso (a secas)
+
+**Objetivo**:
+Para qué entrena la persona en general: fuerza, ganar músculo o estar en forma. No es una meta, que es una carga concreta en un ejercicio.
+
+**Nivel**:
+Experiencia entrenando, según la propia persona: principiante, intermedio o avanzado.
+
+**Total movido**:
+Peso corporal más el lastre, en los ejercicios donde se mueve el cuerpo entero (dominadas y fondos sin máquina). Solo informa: no cuenta para récords ni sugerencias.
 
 ## Datos
 

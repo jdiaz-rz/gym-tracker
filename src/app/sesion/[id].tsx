@@ -14,6 +14,7 @@ import { bestOf, isNewRecord } from '@/domain/records';
 import { restsAfter } from '@/domain/rest';
 import { type RoutineDay, formatRest } from '@/domain/routine';
 import { contentWidth, space, useTheme } from '@/theme';
+import { BodyTotal } from '@/ui/body-total';
 import { MachineCard } from '@/ui/machine-card';
 import { Button, Card, Chip, SectionLabel, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
@@ -334,6 +335,7 @@ export default function LogScreen() {
             {loadHint}
           </Txt>
         ) : null}
+        <BodyTotal exerciseId={exercise.id} variant={variant} today={today} />
 
         <View style={{ marginTop: space.lg, gap: space.md }}>
           <View style={{ flexDirection: 'row', gap: space.md }}>

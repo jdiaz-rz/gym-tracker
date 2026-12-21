@@ -6,13 +6,16 @@ import { Pressable, ScrollView, View } from 'react-native';
 
 import { getBackupStatus } from '@/db/backup';
 import { type DeloadSettings, getDeloadSettings } from '@/db/deload';
+import { getProfile } from '@/db/profile';
 import { getSetting } from '@/db/settings';
 import { localDate } from '@/domain/logging';
+import type { Profile } from '@/domain/profile';
 import { contentWidth, space, touch, useTheme } from '@/theme';
 import { LANG_NAMES, type LangChoice, parseLangChoice, resolveLang, useT } from '@/i18n';
 import { daysAgo } from '@/ui/backup-section';
 import { deloadDetail } from '@/ui/deload-ui';
 import { Card, Txt } from '@/ui/primitives';
+import { profileDetail } from '@/ui/profile-section';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { useRestTimer } from '@/ui/rest-timer';
 
@@ -23,6 +26,7 @@ type Status = {
   lastBackup: string | null;
   language: LangChoice;
   deload: DeloadSettings;
+  profile: Profile;
 };
 
 export default function SettingsScreen() {
@@ -43,7 +47,8 @@ export default function SettingsScreen() {
         getBackupStatus(db, today),
         getSetting(db, 'language'),
         getDeloadSettings(db),
-      ]).then(([prefill, ask, simple, backup, language, deload]) => {
+        getProfile(db),
+      ]).then(([prefill, ask, simple, backup, language, deload, profile]) => {
         if (!alive) return;
         setS({
           prefill: prefill !== '0',
@@ -52,6 +57,7 @@ export default function SettingsScreen() {
           lastBackup: backup.lastBackup,
           language: parseLangChoice(language),
           deload,
+          profile,
         });
       });
       return () => {
@@ -63,6 +69,11 @@ export default function SettingsScreen() {
   const d = t.settings.detail;
   const lang = s?.language ?? 'auto';
   const rows: { title: string; detail: string; warn?: boolean; href: Href }[] = [
+    {
+      title: t.settings.sections.perfil,
+      detail: profileDetail(s?.profile ?? null, t),
+      href: { pathname: '/ajuste/[seccion]', params: { seccion: 'perfil' } },
+    },
     {
       title: t.settings.sections.idioma,
       detail: lang === 'auto' ? t.settings.language.auto(LANG_NAMES[resolveLang('auto')]) : LANG_NAMES[lang],
