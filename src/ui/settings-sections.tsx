@@ -1,10 +1,11 @@
-// Las pantallas de cada apartado de Ajustes: descanso, sugerencia de peso, cambios de hoy, calendario y avisos.
+// Las pantallas de cada apartado de Ajustes: idioma, descanso, sugerencia de peso, cambios de hoy, calendario y avisos.
 import { useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 import { Platform, View } from 'react-native';
 
 import { getSetting, setSetting } from '@/db/settings';
+import { LANG_NAMES, type Lang, type LangChoice, parseLangChoice, resolveLang, setLang, useT } from '@/i18n';
 import { space, useTheme } from '@/theme';
 import { useCalendarPrefs } from '@/ui/calendar-prefs';
 import { Button, Card, Chip, Txt } from '@/ui/primitives';
@@ -27,20 +28,55 @@ function useFlag(key: string): [boolean | null, (value: boolean) => void] {
   return [value, choose];
 }
 
-export function RestSettings() {
-  const rest = useRestTimer();
+export function LanguageSettings() {
+  const db = useSQLiteContext();
+  const t = useT();
+  const [choice, setChoice] = useState<LangChoice | null>(null);
+  useFocusEffect(
+    useCallback(() => {
+      getSetting(db, 'language').then((v) => setChoice(parseLangChoice(v)));
+    }, [db]),
+  );
+  const choose = (v: LangChoice) => {
+    setChoice(v);
+    setSetting(db, 'language', v);
+    setLang(resolveLang(v));
+  };
+  const fixed: Lang[] = ['es', 'en'];
   return (
     <Card style={{ padding: space.lg, gap: space.md }}>
-      <Txt style={{ fontWeight: '700' }}>¿Cuándo empieza?</Txt>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-        <Chip label="Automático" selected={rest.autostart} onPress={() => rest.setAutostart(true)} />
-        <Chip label="Manual" selected={!rest.autostart} onPress={() => rest.setAutostart(false)} />
+        <Chip
+          label={t.settings.language.auto(LANG_NAMES[resolveLang('auto')])}
+          selected={choice === 'auto'}
+          onPress={() => choose('auto')}
+        />
+        {fixed.map((l) => (
+          <Chip key={l} label={LANG_NAMES[l]} selected={choice === l} onPress={() => choose(l)} />
+        ))}
       </View>
       <Txt variant="small" muted>
-        {rest.autostart ? 'Empieza al guardar una serie.' : 'Empieza al tocar «Descansar» en la hoja del ejercicio.'}
+        {t.settings.language.hint}
+      </Txt>
+    </Card>
+  );
+}
+
+export function RestSettings() {
+  const rest = useRestTimer();
+  const r = useT().settings.rest;
+  return (
+    <Card style={{ padding: space.lg, gap: space.md }}>
+      <Txt style={{ fontWeight: '700' }}>{r.when}</Txt>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+        <Chip label={r.auto} selected={rest.autostart} onPress={() => rest.setAutostart(true)} />
+        <Chip label={r.manual} selected={!rest.autostart} onPress={() => rest.setAutostart(false)} />
+      </View>
+      <Txt variant="small" muted>
+        {rest.autostart ? r.autoHint : r.manualHint}
       </Txt>
       <Txt variant="small" muted>
-        El tiempo de cada ejercicio se cambia en su hoja con − y +.
+        {r.perExercise}
       </Txt>
     </Card>
   );
@@ -48,17 +84,16 @@ export function RestSettings() {
 
 export function SuggestSettings() {
   const [prefill, choose] = useFlag('suggest_prefill');
+  const s = useT().settings.suggest;
   return (
     <Card style={{ padding: space.lg, gap: space.md }}>
-      <Txt style={{ fontWeight: '700' }}>Cuando toca subir o bajar</Txt>
+      <Txt style={{ fontWeight: '700' }}>{s.title}</Txt>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-        <Chip label="Poner el peso sugerido" selected={prefill === true} onPress={() => choose(true)} />
-        <Chip label="Solo mostrar el consejo" selected={prefill === false} onPress={() => choose(false)} />
+        <Chip label={s.prefill} selected={prefill === true} onPress={() => choose(true)} />
+        <Chip label={s.tip} selected={prefill === false} onPress={() => choose(false)} />
       </View>
       <Txt variant="small" muted>
-        {prefill === false
-          ? 'Las series traen el peso de la vez anterior; el consejo tiene un botón «Usar».'
-          : 'Las series ya traen el peso sugerido; lo cambias con las flechas.'}
+        {prefill === false ? s.tipHint : s.prefillHint}
       </Txt>
     </Card>
   );
@@ -66,17 +101,16 @@ export function SuggestSettings() {
 
 export function TodaySettings() {
   const [ask, choose] = useFlag('today_changes_ask');
+  const s = useT().settings.today;
   return (
     <Card style={{ padding: space.lg, gap: space.md }}>
-      <Txt style={{ fontWeight: '700' }}>Al cambiar el entrenamiento de hoy</Txt>
+      <Txt style={{ fontWeight: '700' }}>{s.title}</Txt>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-        <Chip label="Preguntar si va a la rutina" selected={ask === true} onPress={() => choose(true)} />
-        <Chip label="Solo hoy, sin preguntar" selected={ask === false} onPress={() => choose(false)} />
+        <Chip label={s.ask} selected={ask === true} onPress={() => choose(true)} />
+        <Chip label={s.only} selected={ask === false} onPress={() => choose(false)} />
       </View>
       <Txt variant="small" muted>
-        {ask === false
-          ? 'Los cambios quedan solo para hoy. En Editar hoy puedes pasarlos todos a tu rutina.'
-          : 'Tras cada cambio puedes tocar «También en mi rutina» para que quede así siempre.'}
+        {ask === false ? s.onlyHint : s.askHint}
       </Txt>
     </Card>
   );
@@ -85,35 +119,32 @@ export function TodaySettings() {
 export function AlertSettings() {
   const c = useTheme();
   const [test, setTest] = useState<'idle' | 'sent' | 'denied'>('idle');
+  const a = useT().settings.alerts;
   return (
     <Card style={{ padding: space.lg, gap: space.md }}>
-      <Txt muted>
-        10 segundos antes del final el celular vibra corto, y al terminar vibra largo. Con la app cerrada o el celular
-        bloqueado llega una notificación.
-      </Txt>
+      <Txt muted>{a.intro}</Txt>
       {Platform.OS === 'web' ? (
         <Txt variant="small" style={{ color: c.warning }}>
-          En el navegador no hay avisos con la app cerrada; en el celular sí.
+          {a.web}
         </Txt>
       ) : (
         <>
           <Button
             kind="secondary"
-            title="Probar aviso (llega en 10 s)"
+            title={a.test}
             onPress={async () => setTest((await testRestAlert()) ? 'sent' : 'denied')}
           />
           {test === 'sent' ? (
             <Txt variant="small" muted>
-              Bloquea el celular ahora y espera el aviso.
+              {a.sent}
             </Txt>
           ) : test === 'denied' ? (
             <Txt variant="small" style={{ color: c.warning }}>
-              Las notificaciones están desactivadas. Actívalas en los ajustes del celular para esta app.
+              {a.denied}
             </Txt>
           ) : null}
           <Txt variant="small" muted>
-            Para que la pantalla se encienda con el aviso, busca en los ajustes del celular «Activar pantalla» o
-            «Encender pantalla con notificaciones» (el nombre cambia según la marca).
+            {a.screenOn}
           </Txt>
         </>
       )}
@@ -123,25 +154,24 @@ export function AlertSettings() {
 
 export function CalendarSettings() {
   const prefs = useCalendarPrefs();
+  const s = useT().settings.calendar;
   return (
     <Card style={{ padding: space.lg, gap: space.md }}>
-      <Txt style={{ fontWeight: '700' }}>Colores</Txt>
+      <Txt style={{ fontWeight: '700' }}>{s.colors}</Txt>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-        <Chip label="Todos" selected={!prefs.simple} onPress={() => prefs.chooseSimple(false)} />
-        <Chip label="Solo entrenado y descanso" selected={prefs.simple} onPress={() => prefs.chooseSimple(true)} />
+        <Chip label={s.all} selected={!prefs.simple} onPress={() => prefs.chooseSimple(false)} />
+        <Chip label={s.simple} selected={prefs.simple} onPress={() => prefs.chooseSimple(true)} />
       </View>
       <Txt variant="small" muted>
-        {prefs.simple
-          ? 'Los días hechos en parte cuentan como entrenados y los saltados como descanso.'
-          : 'Se distinguen los días completos, en parte, saltados y de descanso.'}
+        {prefs.simple ? s.simpleHint : s.allHint}
       </Txt>
-      <Txt style={{ fontWeight: '700' }}>El mes en Progreso</Txt>
+      <Txt style={{ fontWeight: '700' }}>{s.month}</Txt>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-        <Chip label="Grande" selected={!prefs.dots} onPress={() => prefs.chooseDots(false)} />
-        <Chip label="Pequeño" selected={prefs.dots} onPress={() => prefs.chooseDots(true)} />
+        <Chip label={s.big} selected={!prefs.dots} onPress={() => prefs.chooseDots(false)} />
+        <Chip label={s.small} selected={prefs.dots} onPress={() => prefs.chooseDots(true)} />
       </View>
       <Txt variant="small" muted>
-        También lo cambias desde el mismo calendario.
+        {s.monthHint}
       </Txt>
     </Card>
   );

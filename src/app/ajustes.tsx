@@ -9,7 +9,8 @@ import { getActiveRoutine } from '@/db/routine';
 import { getSetting } from '@/db/settings';
 import { localDate } from '@/domain/logging';
 import { contentWidth, space, touch, useTheme } from '@/theme';
-import { agoText } from '@/ui/backup-section';
+import { LANG_NAMES, type LangChoice, parseLangChoice, resolveLang, useT } from '@/i18n';
+import { daysAgo } from '@/ui/backup-section';
 import { Card, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { useRestTimer } from '@/ui/rest-timer';
@@ -20,12 +21,14 @@ type Status = {
   ask: boolean;
   calendarSimple: boolean;
   lastBackup: string | null;
+  language: LangChoice;
 };
 
 export default function SettingsScreen() {
   const c = useTheme();
   const db = useSQLiteContext();
   const rest = useRestTimer();
+  const t = useT();
   const today = localDate(new Date());
   const [s, setS] = useState<Status | null>(null);
 
@@ -38,7 +41,8 @@ export default function SettingsScreen() {
         getSetting(db, 'today_changes_ask'),
         getSetting(db, 'calendar_simple'),
         getBackupStatus(db, today),
-      ]).then(([routine, prefill, ask, simple, backup]) => {
+        getSetting(db, 'language'),
+      ]).then(([routine, prefill, ask, simple, backup, language]) => {
         if (!alive) return;
         setS({
           routine: routine?.name ?? null,
@@ -46,6 +50,7 @@ export default function SettingsScreen() {
           ask: ask !== '0',
           calendarSimple: simple === '1',
           lastBackup: backup.lastBackup,
+          language: parseLangChoice(language),
         });
       });
       return () => {
@@ -54,36 +59,43 @@ export default function SettingsScreen() {
     }, [db, today]),
   );
 
+  const d = t.settings.detail;
+  const lang = s?.language ?? 'auto';
   const rows: { title: string; detail: string; warn?: boolean; href: Href }[] = [
-    { title: 'Rutina', detail: s?.routine ?? 'Mis rutinas', href: '/mis-rutinas' },
+    { title: t.settings.routine, detail: s?.routine ?? t.titles.myRoutines, href: '/mis-rutinas' },
     {
-      title: 'Descanso',
-      detail: rest.autostart ? 'Empieza solo al guardar una serie' : 'Empieza al tocar «Descansar»',
+      title: t.settings.sections.idioma,
+      detail: lang === 'auto' ? t.settings.language.auto(LANG_NAMES[resolveLang('auto')]) : LANG_NAMES[lang],
+      href: { pathname: '/ajuste/[seccion]', params: { seccion: 'idioma' } },
+    },
+    {
+      title: t.settings.sections.descanso,
+      detail: rest.autostart ? d.restAuto : d.restManual,
       href: { pathname: '/ajuste/[seccion]', params: { seccion: 'descanso' } },
     },
     {
-      title: 'Sugerencia de peso',
-      detail: s?.prefill === false ? 'Solo muestra el consejo' : 'Pone el peso sugerido',
+      title: t.settings.sections.sugerencia,
+      detail: s?.prefill === false ? d.suggestTip : d.suggestPrefill,
       href: { pathname: '/ajuste/[seccion]', params: { seccion: 'sugerencia' } },
     },
     {
-      title: 'Cambios de hoy',
-      detail: s?.ask === false ? 'Solo hoy, sin preguntar' : 'Pregunta si van a la rutina',
+      title: t.settings.sections['cambios-hoy'],
+      detail: s?.ask === false ? d.todayOnly : d.todayAsk,
       href: { pathname: '/ajuste/[seccion]', params: { seccion: 'cambios-hoy' } },
     },
     {
-      title: 'Calendario',
-      detail: s?.calendarSimple ? 'Solo entrenado y descanso' : 'Todos los colores',
+      title: t.settings.sections.calendario,
+      detail: s?.calendarSimple ? d.calendarSimple : d.calendarAll,
       href: { pathname: '/ajuste/[seccion]', params: { seccion: 'calendario' } },
     },
     {
-      title: 'Avisos',
-      detail: 'Vibración y notificación del descanso',
+      title: t.settings.sections.avisos,
+      detail: d.alerts,
       href: { pathname: '/ajuste/[seccion]', params: { seccion: 'avisos' } },
     },
     {
-      title: 'Copia de seguridad',
-      detail: s?.lastBackup ? `Última copia: ${agoText(s.lastBackup, today)}` : 'Todavía no has hecho una copia',
+      title: t.settings.sections.copia,
+      detail: s?.lastBackup ? d.lastBackup(t.common.ago(daysAgo(s.lastBackup, today))) : d.noBackup,
       warn: s !== null && !s.lastBackup,
       href: { pathname: '/ajuste/[seccion]', params: { seccion: 'copia' } },
     },

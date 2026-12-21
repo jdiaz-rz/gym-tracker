@@ -2,33 +2,44 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { ScrollView } from 'react-native';
 
+import { useT } from '@/i18n';
 import { contentWidth, space, useTheme } from '@/theme';
 import { BackupSection } from '@/ui/backup-section';
 import { Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
-import { AlertSettings, CalendarSettings, RestSettings, SuggestSettings, TodaySettings } from '@/ui/settings-sections';
+import {
+  AlertSettings,
+  CalendarSettings,
+  LanguageSettings,
+  RestSettings,
+  SuggestSettings,
+  TodaySettings,
+} from '@/ui/settings-sections';
 
 const SECTIONS = {
-  descanso: { title: 'Descanso', Body: RestSettings },
-  sugerencia: { title: 'Sugerencia de peso', Body: SuggestSettings },
-  'cambios-hoy': { title: 'Cambios de hoy', Body: TodaySettings },
-  calendario: { title: 'Calendario', Body: CalendarSettings },
-  avisos: { title: 'Avisos', Body: AlertSettings },
-  copia: { title: 'Copia de seguridad', Body: BackupSection },
+  idioma: LanguageSettings,
+  descanso: RestSettings,
+  sugerencia: SuggestSettings,
+  'cambios-hoy': TodaySettings,
+  calendario: CalendarSettings,
+  avisos: AlertSettings,
+  copia: BackupSection,
 } as const;
 
 type SectionId = keyof typeof SECTIONS;
 
 export default function SettingsSectionScreen() {
   const c = useTheme();
+  const t = useT();
   const { seccion } = useLocalSearchParams<{ seccion: string }>();
-  const section = SECTIONS[seccion as SectionId];
+  const id = seccion in SECTIONS ? (seccion as SectionId) : null;
+  const Body = id ? SECTIONS[id] : null;
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: c.background }}
       contentContainerStyle={[contentWidth, { padding: space.lg, paddingBottom: space.xxl + REST_BAR_SPACE }]}>
-      <Stack.Screen options={{ title: section?.title ?? 'Ajustes' }} />
-      {section ? <section.Body /> : <Txt muted>Este apartado no existe.</Txt>}
+      <Stack.Screen options={{ title: id ? t.settings.sections[id] : t.titles.settings }} />
+      {Body ? <Body /> : <Txt muted>{t.settings.missing}</Txt>}
     </ScrollView>
   );
 }

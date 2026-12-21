@@ -1,10 +1,12 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Tabs } from 'expo-router/js-tabs';
 
+import { useT } from '@/i18n';
 import { useTheme } from '@/theme';
 
 export default function TabsLayout() {
   const c = useTheme();
+  const t = useT();
   return (
     <Tabs
       screenOptions={{
@@ -17,28 +19,28 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Hoy',
+          title: t.tabs.today,
           tabBarIcon: ({ color, size }) => <Ionicons name="today-outline" color={color as string} size={size} />,
         }}
       />
       <Tabs.Screen
         name="semana"
         options={{
-          title: 'Semana',
+          title: t.tabs.week,
           tabBarIcon: ({ color, size }) => <Ionicons name="calendar-outline" color={color as string} size={size} />,
         }}
       />
       <Tabs.Screen
         name="progreso"
         options={{
-          title: 'Progreso',
+          title: t.tabs.progress,
           tabBarIcon: ({ color, size }) => <Ionicons name="trending-up-outline" color={color as string} size={size} />,
         }}
       />
       <Tabs.Screen
         name="ejercicios"
         options={{
-          title: 'Ejercicios',
+          title: t.tabs.exercises,
           tabBarIcon: ({ color, size }) => <Ionicons name="barbell-outline" color={color as string} size={size} />,
         }}
       />

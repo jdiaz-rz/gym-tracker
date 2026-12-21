@@ -42,7 +42,8 @@
           "photosPermission": "La app abre tus fotos para elegir la foto de la máquina.",
           "microphonePermission": false
         }
-      ]
+      ],
+      "expo-localization"
     ],
     "experiments": {
       "typedRoutes": true,

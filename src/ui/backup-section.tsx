@@ -9,6 +9,7 @@ import { getSetting } from '@/db/settings';
 import { type Backup, backupSummary, parseBackup } from '@/domain/backup';
 import { localDate, shortDate } from '@/domain/logging';
 import { daysBetween } from '@/domain/records';
+import { useT } from '@/i18n';
 import { radius, space, useTheme } from '@/theme';
 import {
   CAN_SAVE_TO_DEVICE,
@@ -23,16 +24,18 @@ import { useRestTimer } from '@/ui/rest-timer';
 
 type Message = { text: string; warn?: boolean };
 
-/** "hoy", "ayer", "hace 5 días". */
-export function agoText(iso: string, today: string): string {
-  const n = daysBetween(localDate(new Date(iso)), today);
-  return n <= 0 ? 'hoy' : n === 1 ? 'ayer' : `hace ${n} días`;
+/** Días desde una fecha y hora guardada hasta hoy (0 = hoy). */
+export function daysAgo(iso: string, today: string): number {
+  return daysBetween(localDate(new Date(iso)), today);
 }
 
 export function BackupSection() {
   const db = useSQLiteContext();
   const c = useTheme();
   const rest = useRestTimer();
+  const t = useT();
+  const b = t.backup;
+  const web = Platform.OS === 'web';
   const today = localDate(new Date());
   const [last, setLast] = useState<string | null>(null);
   const [snapshot, setSnapshot] = useState<string | null>(null);
@@ -75,7 +78,7 @@ export function BackupSection() {
     try {
       await task();
     } catch (e) {
-      setMessage({ text: `No se pudo: ${e instanceof Error ? e.message : String(e)}`, warn: true });
+      setMessage({ text: t.common.couldNot(e instanceof Error ? e.message : String(e)), warn: true });
     } finally {
       setBusy(false);
     }
@@ -87,12 +90,7 @@ export function BackupSection() {
       if (done === null) return; // canceló al elegir la carpeta
       setChoosing(false);
       setMessage({
-        text:
-          Platform.OS === 'web'
-            ? `Se descargó ${done.name}. Súbela a Drive o a tu correo.`
-            : done.folder
-              ? `Guardada en ${done.folder}.`
-              : 'Copia lista. Guárdala en Drive o en tu correo.',
+        text: web ? b.downloaded(done.name) : done.folder ? b.savedIn(done.folder) : b.ready,
       });
       reload();
     });
@@ -116,14 +114,14 @@ export function BackupSection() {
       if (!pending) return;
       await importData(db, pending, new Date().toISOString());
       setPending(null);
-      await afterReplace('Listo: ahora tienes los datos de la copia. Puedes deshacerlo abajo.');
+      await afterReplace(b.imported);
     });
 
   const onUndo = () =>
     run(async () => {
       if (!confirmUndo) return setConfirmUndo(true);
       setConfirmUndo(false);
-      if (await undoImport(db)) await afterReplace('Listo: volviste a tus datos de antes.');
+      if (await undoImport(db)) await afterReplace(b.undone);
     });
 
   const summary = pending ? backupSummary(pending) : null;
@@ -131,14 +129,13 @@ export function BackupSection() {
   return (
     <Card style={{ padding: space.lg, gap: space.md }}>
       <Txt style={{ fontWeight: '700' }}>
-        {last ? `Última copia: ${agoText(last, today)}` : 'Todavía no has hecho una copia'}
+        {last ? t.settings.detail.lastBackup(t.common.ago(daysAgo(last, today))) : t.settings.detail.noBackup}
       </Txt>
       <Txt variant="small" muted>
-        Tus datos solo están en este {Platform.OS === 'web' ? 'navegador' : 'celular'}. Guarda una copia en Drive o en
-        tu correo para no perderlos.
+        {b.onlyHere(web)}
       </Txt>
       <Button
-        title={choosing ? 'Cancelar' : 'Exportar copia'}
+        title={choosing ? t.common.cancel : b.export}
         kind={choosing ? 'secondary' : 'primary'}
         disabled={busy}
         onPress={onExportPress}
@@ -153,45 +150,38 @@ export function BackupSection() {
             padding: space.md,
             gap: space.sm,
           }}>
-          <Txt style={{ fontWeight: '700' }}>¿Dónde la guardas?</Txt>
+          <Txt style={{ fontWeight: '700' }}>{b.where}</Txt>
           <Button
-            title={folder ? `En el celular (${folderLabel(folder)})` : 'En el celular'}
+            title={folder ? b.onDeviceIn(folderLabel(folder)) : b.onDevice}
             disabled={busy}
             onPress={() => onExport('device')}
           />
-          <Button
-            kind="secondary"
-            title="Compartir (Drive, correo…)"
-            disabled={busy}
-            onPress={() => onExport('share')}
-          />
+          <Button kind="secondary" title={b.share} disabled={busy} onPress={() => onExport('share')} />
           <Txt variant="small" muted>
-            {folder
-              ? 'Si pierdes el celular, solo te salva la copia de Drive o del correo.'
-              : 'La primera vez elige Documentos y toca «Usar esta carpeta» y «Permitir».'}
+            {folder ? b.folderHint : b.firstTime}
           </Txt>
           {folder ? (
-            <Button kind="secondary" title="Cambiar carpeta" disabled={busy} onPress={() => onExport('device', true)} />
+            <Button kind="secondary" title={b.changeFolder} disabled={busy} onPress={() => onExport('device', true)} />
           ) : null}
         </View>
       ) : (
-        <Button kind="secondary" title="Importar una copia" disabled={busy} onPress={onPick} />
+        <Button kind="secondary" title={b.import} disabled={busy} onPress={onPick} />
       )}
 
       {summary && pending ? (
         <View style={{ borderTopWidth: 1, borderTopColor: c.border, paddingTop: space.md, gap: space.sm }}>
-          <Txt style={{ fontWeight: '700' }}>Copia del {shortDate(localDate(new Date(pending.exportedAt)))}</Txt>
+          <Txt style={{ fontWeight: '700' }}>{b.copyOf(shortDate(localDate(new Date(pending.exportedAt))))}</Txt>
           <Txt variant="small" muted>
-            {summary.sets} series en {summary.sessions} sesiones
-            {summary.lastSession ? ` (la última el ${shortDate(summary.lastSession)})` : ''}
-            {summary.goals ? ` · ${summary.goals} ${summary.goals === 1 ? 'meta' : 'metas'}` : ''}
-            {summary.photos ? ` · ${summary.photos} ${summary.photos === 1 ? 'foto' : 'fotos'}` : ''}.
+            {b.summary(summary.sets, summary.sessions)}
+            {summary.lastSession ? b.lastSession(shortDate(summary.lastSession)) : ''}
+            {summary.goals ? b.goals(summary.goals) : ''}
+            {summary.photos ? b.photos(summary.photos) : ''}.
           </Txt>
           <Txt variant="small" style={{ color: c.warning }}>
-            Reemplaza todo lo de este {Platform.OS === 'web' ? 'navegador' : 'celular'}. Puedes deshacerlo.
+            {b.replacesAll(web)}
           </Txt>
-          <Button title="Reemplazar mis datos" disabled={busy} onPress={onImport} />
-          <Button kind="secondary" title="Cancelar" disabled={busy} onPress={() => setPending(null)} />
+          <Button title={b.replace} disabled={busy} onPress={onImport} />
+          <Button kind="secondary" title={t.common.cancel} disabled={busy} onPress={() => setPending(null)} />
         </View>
       ) : null}
 
@@ -205,11 +195,7 @@ export function BackupSection() {
         <Button
           kind="secondary"
           disabled={busy}
-          title={
-            confirmUndo
-              ? 'Toca otra vez para deshacer'
-              : `Deshacer importación (${shortDate(localDate(new Date(snapshot)))})`
-          }
+          title={confirmUndo ? b.undoAgain : b.undo(shortDate(localDate(new Date(snapshot))))}
           onPress={onUndo}
         />
       ) : null}

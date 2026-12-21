@@ -11,12 +11,14 @@ import { localDate } from '@/domain/logging';
 import { addDays } from '@/domain/week';
 import { space, useTheme } from '@/theme';
 import { exportBackup } from '@/ui/backup-files';
-import { agoText } from '@/ui/backup-section';
+import { useT } from '@/i18n';
+import { daysAgo } from '@/ui/backup-section';
 import { Button, Card, Txt } from '@/ui/primitives';
 
 export function BackupReminder() {
   const db = useSQLiteContext();
   const c = useTheme();
+  const t = useT();
   const today = localDate(new Date());
   const [status, setStatus] = useState<{ remind: boolean; lastBackup: string | null } | null>(null);
   const [done, setDone] = useState<string | null>(null);
@@ -45,13 +47,13 @@ export function BackupReminder() {
     <Card style={{ marginTop: space.lg, padding: space.lg, gap: space.md }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
         <Ionicons name="cloud-upload-outline" size={20} color={c.textMuted} />
-        <Txt style={{ fontWeight: '700', flex: 1 }}>Haz una copia de tus datos</Txt>
+        <Txt style={{ fontWeight: '700', flex: 1 }}>{t.backup.reminderTitle}</Txt>
       </View>
       <Txt variant="small" muted>
         {status.lastBackup
-          ? `Tu última copia fue ${agoText(status.lastBackup, today)} y anotaste series después.`
-          : 'Todavía no tienes ninguna copia de tus series.'}{' '}
-        Si pierdes el celular o se borra la app, la copia te las devuelve.
+          ? t.backup.reminderLast(t.common.ago(daysAgo(status.lastBackup, today)))
+          : t.backup.reminderNone}{' '}
+        {t.backup.reminderWhy}
       </Txt>
       {error ? (
         <Txt variant="small" style={{ color: c.warning }}>
@@ -61,13 +63,13 @@ export function BackupReminder() {
       <View style={{ flexDirection: 'row', gap: space.sm }}>
         <View style={{ flex: 1 }}>
           <Button
-            title="Hacer copia"
+            title={t.backup.reminderDo}
             onPress={async () => {
               try {
                 const done = await exportBackup(db);
                 if (done) setDone(done.name);
               } catch (e) {
-                setError(`No se pudo: ${e instanceof Error ? e.message : String(e)}`);
+                setError(t.common.couldNot(e instanceof Error ? e.message : String(e)));
               }
             }}
           />
@@ -75,7 +77,7 @@ export function BackupReminder() {
         <View style={{ flex: 1 }}>
           <Button
             kind="secondary"
-            title="Ahora no"
+            title={t.backup.notNow}
             onPress={async () => {
               await snoozeReminder(db, addDays(today, SNOOZE_DAYS));
               setStatus({ ...status, remind: false });

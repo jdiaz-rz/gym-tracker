@@ -1,14 +1,23 @@
 import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
-import { SQLiteProvider } from 'expo-sqlite';
+import { type SQLiteDatabase, SQLiteProvider } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
 
 import { migrate } from '@/db/migrations';
+import { getSetting } from '@/db/settings';
+import { parseLangChoice, resolveLang, setLang, useT } from '@/i18n';
 import { useTheme } from '@/theme';
 import { RestBar } from '@/ui/rest-bar';
 import { RestTimerProvider } from '@/ui/rest-timer';
 
+/** Prepara la base y elige el idioma antes de mostrar la primera pantalla. */
+async function init(db: SQLiteDatabase) {
+  await migrate(db);
+  setLang(resolveLang(parseLangChoice(await getSetting(db, 'language'))));
+}
+
 export default function RootLayout() {
   const c = useTheme();
+  const t = useT();
   const navTheme = {
     ...DarkTheme,
     colors: {
@@ -23,7 +32,7 @@ export default function RootLayout() {
   };
 
   return (
-    <SQLiteProvider databaseName="gym.db" onInit={migrate}>
+    <SQLiteProvider databaseName="gym.db" onInit={init}>
       <RestTimerProvider>
         <ThemeProvider value={navTheme}>
           <StatusBar style="light" />
@@ -32,23 +41,23 @@ export default function RootLayout() {
             <Stack.Screen name="dia/[id]" options={{ title: '' }} />
             <Stack.Screen name="ejercicio/[id]" options={{ title: '' }} />
             <Stack.Screen name="sesion/[id]" options={{ title: '' }} />
-            <Stack.Screen name="ajustes" options={{ title: 'Ajustes' }} />
+            <Stack.Screen name="ajustes" options={{ title: t.titles.settings }} />
             <Stack.Screen name="ajuste/[seccion]" options={{ title: '' }} />
-            <Stack.Screen name="cambiar-dia" options={{ title: 'Cambiar día' }} />
-            <Stack.Screen name="editar-hoy" options={{ title: 'Editar hoy' }} />
-            <Stack.Screen name="editar-dia/[id]" options={{ title: 'Editar día' }} />
-            <Stack.Screen name="mis-rutinas" options={{ title: 'Mis rutinas' }} />
-            <Stack.Screen name="usar-dia-guardado" options={{ title: 'Hacer un día guardado' }} />
+            <Stack.Screen name="cambiar-dia" options={{ title: t.titles.changeDay }} />
+            <Stack.Screen name="editar-hoy" options={{ title: t.titles.editToday }} />
+            <Stack.Screen name="editar-dia/[id]" options={{ title: t.titles.editDay }} />
+            <Stack.Screen name="mis-rutinas" options={{ title: t.titles.myRoutines }} />
+            <Stack.Screen name="usar-dia-guardado" options={{ title: t.titles.useSavedDay }} />
             <Stack.Screen name="editar-rutina/[id]" options={{ title: '' }} />
             <Stack.Screen name="progreso/[id]" options={{ title: '' }} />
-            <Stack.Screen name="calendario/[anio]" options={{ title: 'Calendario' }} />
+            <Stack.Screen name="calendario/[anio]" options={{ title: t.titles.calendar }} />
             <Stack.Screen name="historial/[fecha]" options={{ title: '' }} />
-            <Stack.Screen name="meta" options={{ title: 'Meta' }} />
+            <Stack.Screen name="meta" options={{ title: t.titles.goal }} />
             <Stack.Screen
               name="foto/[id]"
               options={{ headerShown: false, presentation: 'fullScreenModal', animation: 'fade' }}
             />
-            <Stack.Screen name="ejercicio/nuevo" options={{ title: 'Nuevo ejercicio', presentation: 'modal' }} />
+            <Stack.Screen name="ejercicio/nuevo" options={{ title: t.titles.newExercise, presentation: 'modal' }} />
           </Stack>
           <RestBar />
         </ThemeProvider>
