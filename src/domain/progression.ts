@@ -33,7 +33,9 @@ export function workingSets(sets: SetLike[]): { weightKg: number; sets: SetLike[
 export type Suggestion =
   | { kind: 'subir'; weightKg: number; fromKg: number; expectedReps: number | null }
   | { kind: 'mantener'; weightKg: number; why: 'en_rango' | 'incompleta' | 'bajo_una_vez' }
-  | { kind: 'bajar'; weightKg: number; fromKg: number };
+  | { kind: 'bajar'; weightKg: number; fromKg: number }
+  /** Descarga: el peso de trabajo de la última vez, o un 10 % menos (`lighter`). */
+  | { kind: 'descarga'; weightKg: number; lighter: boolean };
 
 /**
  * Doble progresión para la próxima sesión de una variante.

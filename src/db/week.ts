@@ -2,10 +2,12 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { type Routine, type RoutineDay, SAVED_ROUTINE_ID, type ScheduledExercise, isSavedDay } from '@/domain/routine';
+import { deloadRoutine } from '@/domain/deload';
 import { type TodayItem, baseItems, buildList, differsFromRoutine, itemOf, updateItem } from '@/domain/today';
 import { type Mark, type PlannedDay, addDays, basePlan, dayOn, weekStartOf, withStored } from '@/domain/week';
 
 import { type CycleState, loadCycle } from './cycle';
+import { type Deload, applyDeload, currentDeload } from './deload';
 import { getActiveRoutine, getRoutine } from './routine';
 import { recordWeekRoutine } from './rotation';
 import { loadItems, saveItems, writeItems } from './today';
@@ -28,6 +30,8 @@ export type Week = {
   hasSetsToday: boolean;
   /** Rutina en modo ciclo: qué toca hoy y lo que sigue. */
   cycle?: CycleState | null;
+  /** Descarga en curso (la lista de hoy ya viene con menos series). */
+  deload?: Deload | null;
 };
 
 /**
@@ -55,6 +59,7 @@ export async function loadWeekState(
   const active = await getActiveRoutine(db);
   if (!active) return null;
   await recordWeekRoutine(db, weekStartOf(today), active.id);
+  await applyDeload(db, active, today);
   const routine = await withSavedDays(db, active, weekStartOf(today));
   return { routine, week: await loadWeek(db, routine, today) };
 }
@@ -66,6 +71,7 @@ export async function loadWeek(db: SQLiteDatabase, routine: Routine, today: stri
     weekStart,
   );
   const cyclic = routine.mode === 'ciclo';
+  const deload = await currentDeload(db, today);
   const cycle = cyclic ? await loadCycle(db, routine, today) : null;
   // En ciclo la semana no tiene días fijos: solo los días guardados puestos y, hoy, el que toca.
   const known = routine.days.map((d) => d.id).filter((id) => !cyclic || isSavedDay(id));
@@ -98,7 +104,7 @@ export async function loadWeek(db: SQLiteDatabase, routine: Routine, today: stri
     todayItems =
       (await loadItems(db, today, base.id)) ??
       baseItems([...base.exercises.map((e) => e.id), ...(await getExtraIds(db, today))]);
-    list = buildList(todayItems, routine, base.id);
+    list = buildList(todayItems, deload ? deloadRoutine(routine) : routine, base.id);
   }
   const extras = list.filter((e) => !e.adhoc && !base?.exercises.some((b) => b.id === e.id));
   const skipped = plan.find((p) => p.date === today && p.mark === 'saltado');
@@ -113,6 +119,7 @@ export async function loadWeek(db: SQLiteDatabase, routine: Routine, today: stri
     todayItems,
     hasSetsToday: (setsToday?.n ?? 0) > 0,
     cycle,
+    deload,
   };
 }
 

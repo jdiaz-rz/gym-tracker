@@ -45,6 +45,7 @@ export const en: Dict = {
       'cambios-hoy': "Today's changes",
       calendario: 'Calendar',
       avisos: 'Alerts',
+      descarga: 'Deload',
       copia: 'Backup',
     },
     detail: {

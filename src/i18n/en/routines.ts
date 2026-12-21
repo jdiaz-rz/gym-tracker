@@ -66,6 +66,28 @@ export const routines: Dict['routines'] = {
     rest: 'Rest',
     inOrder: 'In order (cycle)',
   },
+  deload: {
+    title: 'Deload week',
+    titleCycle: 'Deload: one cycle round',
+    what: 'Half the sets and not to failure.',
+    whatLighter: 'Half the sets, 10% less weight and not to failure.',
+    until: (when) => `Until ${when}.`,
+    end: 'End the deload',
+    start: 'Deload now',
+    startNote: 'An easier week to recover: half the sets and not to failure. You can end it whenever you want.',
+    started: 'Done: the deload started today.',
+    every: 'How often it starts by itself',
+    never: 'Never',
+    weeks: (n) => `Every ${n} weeks`,
+    everyNote:
+      'Counts from the last deload, even if you asked for it or ended it early. It starts on Monday and lasts the week; with a cycle routine, it starts that day and lasts one round.',
+    how: 'What it’s like',
+    series: 'Fewer sets',
+    seriesWeight: 'Fewer sets and less weight',
+    howNote:
+      'Fewer sets: half, with the same weight and not to failure. Fewer sets and less weight: also 10% less, for when you’re very tired. Deload sessions don’t count for the weight suggestion.',
+    detailNever: 'Only when you ask',
+  },
   rotation: {
     title: 'Rotate routines',
     intro: 'Pick two or more routines and the app switches between them on its own every Monday.',

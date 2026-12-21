@@ -5,11 +5,13 @@ import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 
 import { getBackupStatus } from '@/db/backup';
+import { type DeloadSettings, getDeloadSettings } from '@/db/deload';
 import { getSetting } from '@/db/settings';
 import { localDate } from '@/domain/logging';
 import { contentWidth, space, touch, useTheme } from '@/theme';
 import { LANG_NAMES, type LangChoice, parseLangChoice, resolveLang, useT } from '@/i18n';
 import { daysAgo } from '@/ui/backup-section';
+import { deloadDetail } from '@/ui/deload-ui';
 import { Card, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { useRestTimer } from '@/ui/rest-timer';
@@ -20,6 +22,7 @@ type Status = {
   calendarSimple: boolean;
   lastBackup: string | null;
   language: LangChoice;
+  deload: DeloadSettings;
 };
 
 export default function SettingsScreen() {
@@ -39,7 +42,8 @@ export default function SettingsScreen() {
         getSetting(db, 'calendar_simple'),
         getBackupStatus(db, today),
         getSetting(db, 'language'),
-      ]).then(([prefill, ask, simple, backup, language]) => {
+        getDeloadSettings(db),
+      ]).then(([prefill, ask, simple, backup, language, deload]) => {
         if (!alive) return;
         setS({
           prefill: prefill !== '0',
@@ -47,6 +51,7 @@ export default function SettingsScreen() {
           calendarSimple: simple === '1',
           lastBackup: backup.lastBackup,
           language: parseLangChoice(language),
+          deload,
         });
       });
       return () => {
@@ -82,6 +87,11 @@ export default function SettingsScreen() {
       title: t.settings.sections.calendario,
       detail: s?.calendarSimple ? d.calendarSimple : d.calendarAll,
       href: { pathname: '/ajuste/[seccion]', params: { seccion: 'calendario' } },
+    },
+    {
+      title: t.settings.sections.descarga,
+      detail: deloadDetail(s?.deload ?? null, t),
+      href: { pathname: '/ajuste/[seccion]', params: { seccion: 'descarga' } },
     },
     {
       title: t.settings.sections.avisos,

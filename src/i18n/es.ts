@@ -44,6 +44,7 @@ export const es = {
       'cambios-hoy': 'Cambios de hoy',
       calendario: 'Calendario',
       avisos: 'Avisos',
+      descarga: 'Descarga',
       copia: 'Copia de seguridad',
     },
     detail: {

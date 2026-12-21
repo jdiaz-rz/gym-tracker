@@ -51,6 +51,10 @@ export function SuggestionCard({
       title = s.down(w(suggestion.weightKg));
       body = s.downWhy(repsMin, w(suggestion.fromKg));
       break;
+    case 'descarga':
+      title = s.deloadTitle(w(suggestion.weightKg));
+      body = suggestion.lighter ? s.deloadLighter : s.deloadSame;
+      break;
     default:
       title = s.keep(w(suggestion.weightKg));
       body =

@@ -48,6 +48,8 @@ export type NewSet = {
   weightKg: number;
   reps: number;
   rir: number | null;
+  /** La sesión es de descarga (no cuenta para la sugerencia de peso). */
+  deload?: boolean;
 };
 
 /**
@@ -59,12 +61,13 @@ export async function addSet(db: SQLiteDatabase, s: NewSet): Promise<string> {
   const now = new Date().toISOString();
   await db.withTransactionAsync(async () => {
     await db.runAsync(
-      `INSERT INTO session (id, date, routine_day_id, created_at) VALUES (?, ?, ?, ?)
-       ON CONFLICT (date) DO UPDATE SET routine_day_id = excluded.routine_day_id`,
+      `INSERT INTO session (id, date, routine_day_id, created_at, deload) VALUES (?, ?, ?, ?, ?)
+       ON CONFLICT (date) DO UPDATE SET routine_day_id = excluded.routine_day_id, deload = excluded.deload`,
       Crypto.randomUUID(),
       s.date,
       s.routineDayId,
       now,
+      s.deload ? 1 : 0,
     );
     await db.runAsync(
       `INSERT INTO exercise_set
@@ -109,12 +112,18 @@ export async function getSetsForDate(db: SQLiteDatabase, date: string): Promise<
 }
 
 /** La vez anterior: series de la sesión más reciente antes de `beforeDate` con esa variante. */
-export async function getPreviousSets(db: SQLiteDatabase, variantId: string, beforeDate: string): Promise<LoggedSet[]> {
+/** Series de la última sesión antes de una fecha con esa variante. Con `skipDeload`, sin contar descargas. */
+export async function getPreviousSets(
+  db: SQLiteDatabase,
+  variantId: string,
+  beforeDate: string,
+  skipDeload = false,
+): Promise<LoggedSet[]> {
   const rows = await db.getAllAsync<SetRow>(
     `${SELECT_SETS}
      WHERE st.variant_id = ? AND se.date = (
        SELECT MAX(s2.date) FROM exercise_set t2 JOIN session s2 ON s2.id = t2.session_id
-       WHERE t2.variant_id = ? AND s2.date < ?)
+       WHERE t2.variant_id = ? AND s2.date < ? ${skipDeload ? 'AND s2.deload = 0' : ''})
      ORDER BY st.created_at`,
     variantId,
     variantId,
@@ -192,8 +201,9 @@ export async function loadLogState(
   const wanted = pick.variantId ?? today.at(-1)?.variantId ?? (await getLastVariantId(db, exerciseId));
   const variant =
     catalog.variants.find((v) => v.id === wanted) ?? catalog.variants.find((v) => v.isDefault) ?? catalog.variants[0];
-  const previous = await getPreviousSets(db, variant.id, date);
-  const beforeLast = previous.length ? await getPreviousSets(db, variant.id, previous[0].date) : [];
+  // Las descargas no cuentan: la vez anterior y la sugerencia miran las sesiones normales.
+  const previous = await getPreviousSets(db, variant.id, date, true);
+  const beforeLast = previous.length ? await getPreviousSets(db, variant.id, previous[0].date, true) : [];
   const earlier = (await getVariantSets(db, variant.id)).filter((s) => s.date < date);
   const earlierBestKg = bestOf(earlier);
   return {

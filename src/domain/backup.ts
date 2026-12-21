@@ -21,6 +21,7 @@ export const BACKUP_TABLES = [
   'planned_day',
   'week_routine',
   'cycle_mark',
+  'deload',
   'day_extra',
   'day_item',
   'goal',

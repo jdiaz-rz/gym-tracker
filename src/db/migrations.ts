@@ -266,6 +266,18 @@ const MIGRATIONS: Migration[] = [
       CREATE INDEX cycle_mark_by_date ON cycle_mark(date);
     `);
   },
+  // 18: descargas (semana o vuelta del ciclo más suave) y qué sesiones fueron de descarga
+  async (db) => {
+    await db.execAsync(`
+      CREATE TABLE deload (
+        start TEXT PRIMARY KEY NOT NULL,
+        end TEXT,
+        cycle_days INTEGER CHECK (cycle_days > 0),
+        created_at TEXT NOT NULL
+      );
+      ALTER TABLE session ADD COLUMN deload INTEGER NOT NULL DEFAULT 0;
+    `);
+  },
 ];
 
 async function insertRoutineSeed(db: SQLiteDatabase, r: SeedRoutine) {

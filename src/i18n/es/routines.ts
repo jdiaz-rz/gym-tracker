@@ -65,6 +65,29 @@ export const routines = {
     rest: 'Descanso',
     inOrder: 'En orden (ciclo)',
   },
+  deload: {
+    title: 'Semana de descarga',
+    titleCycle: 'Descarga: una vuelta del ciclo',
+    what: 'Mitad de las series y sin llegar al fallo.',
+    whatLighter: 'Mitad de las series, un 10 % menos de peso y sin llegar al fallo.',
+    until: (when: string) => `Hasta ${when}.`,
+    end: 'Terminar la descarga',
+    start: 'Hacer una descarga ahora',
+    startNote:
+      'Una semana más suave para recuperarte: mitad de las series y sin llegar al fallo. La puedes terminar cuando quieras.',
+    started: 'Listo: la descarga empezó hoy.',
+    every: 'Cada cuánto toca sola',
+    never: 'Nunca',
+    weeks: (n: number) => `Cada ${n} semanas`,
+    everyNote:
+      'Cuenta desde la última descarga, aunque la hayas pedido tú o terminado antes. Empieza el lunes y dura la semana; con una rutina en ciclo, empieza ese día y dura una vuelta.',
+    how: 'Cómo es',
+    series: 'Menos series',
+    seriesWeight: 'Menos series y menos peso',
+    howNote:
+      'Menos series: la mitad, con el mismo peso y sin llegar al fallo. Menos series y menos peso: además, un 10 % menos, para cuando llegas muy cansado. Las sesiones de descarga no cuentan para la sugerencia de peso.',
+    detailNever: 'Solo cuando la pidas',
+  },
   rotation: {
     title: 'Turnar rutinas',
     intro: 'Elige dos o más rutinas y la app cambia sola de una a otra cada lunes.',

@@ -8,6 +8,7 @@ import { useT } from '@/i18n';
 import { type LogState, addSet, deleteSet, loadLogState, updateSet } from '@/db/session';
 import { getSetting } from '@/db/settings';
 import { FIRST_REPS_HINT, loadText, localDate, proposedLoadKg, shortDate, summarizeSets } from '@/domain/logging';
+import { deloadExercise, deloadSuggestion } from '@/domain/deload';
 import { epley, suggestLoad } from '@/domain/progression';
 import { bestOf, isNewRecord } from '@/domain/records';
 import { restsAfter } from '@/domain/rest';
@@ -79,20 +80,25 @@ export default function LogScreen() {
 
   const { ex, day, partner } = found;
   const { exercise, variants, variant, today, previous, beforeLast, earlierBestKg } = state;
-  const suggestion = suggestLoad({
-    last: previous,
-    beforeLast,
-    repsMin: ex.repsMin,
-    repsMax: ex.repsMax,
-    plannedSets: ex.sets,
-    increment: variant.increment,
-    unit: variant.unit,
-  });
+  const deload = weekState?.week.deload ?? null;
+  const suggestion = deload
+    ? deloadSuggestion(previous, deload.mode, variant.increment, variant.unit)
+    : suggestLoad({
+        last: previous,
+        beforeLast,
+        repsMin: ex.repsMin,
+        repsMax: ex.repsMax,
+        plannedSets: ex.sets,
+        increment: variant.increment,
+        unit: variant.unit,
+      });
   // El peso sugerido se pone en las series de hoy mientras no haya ninguna anotada.
   const useSuggested = suggestion !== null && today.length === 0 && (prefill || acceptedFor === variant.id);
   const unitOf = (variantId: string) => variants.find((v) => v.id === variantId)?.unit ?? variant.unit;
   const pending = Math.max(0, ex.sets - today.length);
-  const routineEx = weekState?.routine.days.flatMap((d) => d.exercises).find((e) => e.id === ex.id);
+  const inRoutine = weekState?.routine.days.flatMap((d) => d.exercises).find((e) => e.id === ex.id);
+  // En descarga se compara con la rutina ya reducida: la descarga no es un cambio de hoy.
+  const routineEx = inRoutine && deload ? deloadExercise(inRoutine) : inRoutine;
   const changeToday = (patch: Parameters<typeof edits.changeExercise>[1], text: string) =>
     edits.changeExercise(ex.id, patch, text);
   const showRir = ex.effort.kind === 'reserva';
@@ -119,6 +125,7 @@ export default function LogScreen() {
       exerciseId: exercise.id,
       variantId: variant.id,
       ...v,
+      deload: deload !== null,
     });
     setRecord(beat ? { variantId: variant.id, kg: epley(v.weightKg, v.reps), beforeKg: bestOf(before) ?? 0 } : null);
     if (beat && Platform.OS !== 'web') Vibration.vibrate([0, 80, 60, 80]);

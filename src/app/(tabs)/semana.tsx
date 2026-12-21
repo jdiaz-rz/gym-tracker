@@ -14,6 +14,7 @@ import { AccentBar, Card, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { RotationStatus, useRotation } from '@/ui/rotation-status';
 import { CycleWeek } from '@/ui/cycle-week';
+import { DeloadBanner, StartDeload } from '@/ui/deload-ui';
 import { TopBar } from '@/ui/top-bar';
 import { useWeek } from '@/ui/use-week';
 
@@ -53,6 +54,7 @@ export default function WeekScreen() {
         </Txt>
       ) : (
         <>
+          <DeloadBanner week={state.week} onChanged={reload} />
           <Shown routine={state.routine} week={state.week}>
             {turn.rotation ? (
               <View style={{ marginBottom: space.lg }}>
@@ -69,6 +71,7 @@ export default function WeekScreen() {
               </View>
             ) : null}
           </Shown>
+          <StartDeload routine={state.routine} week={state.week} onChanged={reload} />
         </>
       )}
     </ScrollView>

@@ -11,6 +11,7 @@ import { type Mark, missedDays, relativeDay, setMark } from '@/domain/week';
 import { contentWidth, space, useTheme } from '@/theme';
 import { BackupReminder } from '@/ui/backup-reminder';
 import { CycleChange, CycleNotice, CycleRest } from '@/ui/cycle-today';
+import { DeloadBanner } from '@/ui/deload-ui';
 import { DayPlan, daySummary, useDayProgress } from '@/ui/day-plan';
 import { AccentBar, Button, Card, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
@@ -79,6 +80,7 @@ export default function TodayScreen() {
         </Card>
       ) : (
         <>
+          <DeloadBanner week={week} onChanged={reload} />
           {cycle ? <CycleNotice week={week} routine={state.routine} onChanged={reload} /> : null}
           {[latest]
             .flatMap((p) => (p ? [p] : []))

@@ -5,6 +5,7 @@ import { ScrollView } from 'react-native';
 import { useT } from '@/i18n';
 import { contentWidth, space, useTheme } from '@/theme';
 import { BackupSection } from '@/ui/backup-section';
+import { DeloadSettings } from '@/ui/deload-ui';
 import { Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import {
@@ -23,6 +24,7 @@ const SECTIONS = {
   'cambios-hoy': TodaySettings,
   calendario: CalendarSettings,
   avisos: AlertSettings,
+  descarga: DeloadSettings,
   copia: BackupSection,
 } as const;
 
