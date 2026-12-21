@@ -38,7 +38,6 @@ export const en: Dict = {
   },
   settings: {
     missing: "This section doesn't exist.",
-    routine: 'Routine',
     sections: {
       idioma: 'Language',
       descanso: 'Rest',

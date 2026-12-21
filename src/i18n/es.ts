@@ -37,7 +37,6 @@ export const es = {
   },
   settings: {
     missing: 'Este apartado no existe.',
-    routine: 'Rutina',
     sections: {
       idioma: 'Idioma',
       descanso: 'Descanso',

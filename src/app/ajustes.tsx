@@ -5,7 +5,6 @@ import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 
 import { getBackupStatus } from '@/db/backup';
-import { getActiveRoutine } from '@/db/routine';
 import { getSetting } from '@/db/settings';
 import { localDate } from '@/domain/logging';
 import { contentWidth, space, touch, useTheme } from '@/theme';
@@ -16,7 +15,6 @@ import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { useRestTimer } from '@/ui/rest-timer';
 
 type Status = {
-  routine: string | null;
   prefill: boolean;
   ask: boolean;
   calendarSimple: boolean;
@@ -36,16 +34,14 @@ export default function SettingsScreen() {
     useCallback(() => {
       let alive = true;
       Promise.all([
-        getActiveRoutine(db),
         getSetting(db, 'suggest_prefill'),
         getSetting(db, 'today_changes_ask'),
         getSetting(db, 'calendar_simple'),
         getBackupStatus(db, today),
         getSetting(db, 'language'),
-      ]).then(([routine, prefill, ask, simple, backup, language]) => {
+      ]).then(([prefill, ask, simple, backup, language]) => {
         if (!alive) return;
         setS({
-          routine: routine?.name ?? null,
           prefill: prefill !== '0',
           ask: ask !== '0',
           calendarSimple: simple === '1',
@@ -62,7 +58,6 @@ export default function SettingsScreen() {
   const d = t.settings.detail;
   const lang = s?.language ?? 'auto';
   const rows: { title: string; detail: string; warn?: boolean; href: Href }[] = [
-    { title: t.settings.routine, detail: s?.routine ?? t.titles.myRoutines, href: '/rutinas' },
     {
       title: t.settings.sections.idioma,
       detail: lang === 'auto' ? t.settings.language.auto(LANG_NAMES[resolveLang('auto')]) : LANG_NAMES[lang],
