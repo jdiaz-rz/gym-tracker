@@ -1,0 +1,8 @@
+// En Windows, ninja no acepta rutas de más de 260 letras y las de los módulos nativos las pasan. Con un archivo
+// "unity" por cada fuente se compila lo mismo, pero con nombres cortos.
+allprojects { project ->
+  project.plugins.withId('com.android.application') {
+    project.android.defaultConfig.externalNativeBuild.cmake.arguments(
+      '-DCMAKE_UNITY_BUILD=ON', '-DCMAKE_UNITY_BUILD_BATCH_SIZE=1')
+  }
+}

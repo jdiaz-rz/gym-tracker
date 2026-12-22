@@ -79,6 +79,20 @@ npx expo start          # celular con Expo Go (escanear el QR)
 npx expo start --web    # navegador
 ```
 
+### Instalador para Android
+
+```bash
+npm run apk             # deja el APK firmado en apk/
+```
+
+Se arma en el propio PC (Windows), sin servicios en la nube. Necesita JDK 17, el SDK de Android con NDK 27.1 y CMake 3.22.1 y 3.30.5, y una llave de firma propia indicada en `.env`:
+
+```
+GYM_KEYSTORE_FILE=ruta/a/la/llave.jks
+GYM_KEYSTORE_PASSWORD=...
+GYM_KEY_ALIAS=...
+```
+
 ## Probar
 
 ```bash

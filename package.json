@@ -59,7 +59,8 @@
     "web": "expo start --web",
     "lint": "expo lint",
     "test": "jest",
-    "icons": "node scripts/generate-icons.js"
+    "icons": "node scripts/generate-icons.js",
+    "apk": "node scripts/build-apk.js"
   },
   "private": true,
   "jest": {

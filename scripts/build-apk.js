@@ -1,0 +1,48 @@
+// Arma el APK para instalar en el celular, en este PC y sin subir nada: `npm run apk`.
+// La llave de la firma vive fuera del repositorio y su contraseña en `.env`; sin esa llave no se puede actualizar
+// una app ya instalada.
+const { execFileSync } = require('node:child_process');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.join(__dirname, '..');
+process.loadEnvFile(path.join(root, '.env'));
+const { GYM_KEYSTORE_FILE, GYM_KEYSTORE_PASSWORD, GYM_KEY_ALIAS } = process.env;
+if (!GYM_KEYSTORE_PASSWORD || !fs.existsSync(GYM_KEYSTORE_FILE ?? ''))
+  throw new Error('Falta la llave de la firma: revisa GYM_KEYSTORE_* en .env');
+
+const run = (command, cwd, env = {}) =>
+  execFileSync(command, {
+    cwd,
+    stdio: 'inherit',
+    shell: true,
+    env: { ...process.env, NODE_ENV: 'production', ...env },
+  });
+
+// Crea o actualiza android/ desde app.json. De paso cambia los comandos de package.json: se dejan como estaban.
+const manifest = path.join(root, 'package.json');
+const before = fs.readFileSync(manifest);
+try {
+  run('npx expo prebuild --platform android --no-install', root);
+} finally {
+  fs.writeFileSync(manifest, before);
+}
+
+const signing = 'ORG_GRADLE_PROJECT_android.injected.signing';
+run(
+  '.\\gradlew.bat assembleRelease -I ../scripts/short-paths.init.gradle -PreactNativeArchitectures=arm64-v8a --console=plain',
+  path.join(root, 'android'),
+  {
+    ANDROID_HOME: process.env.ANDROID_HOME || path.join(process.env.LOCALAPPDATA, 'Android', 'Sdk'),
+    [`${signing}.store.file`]: GYM_KEYSTORE_FILE,
+    [`${signing}.store.password`]: GYM_KEYSTORE_PASSWORD,
+    [`${signing}.key.alias`]: GYM_KEY_ALIAS,
+    [`${signing}.key.password`]: GYM_KEYSTORE_PASSWORD,
+  },
+);
+
+const { version } = require('../app.json').expo;
+const out = path.join(root, 'apk', `gym-${version}.apk`);
+fs.mkdirSync(path.dirname(out), { recursive: true });
+fs.copyFileSync(path.join(root, 'android/app/build/outputs/apk/release/app-release.apk'), out);
+console.log(`\nListo: ${out} (${(fs.statSync(out).size / 1048576).toFixed(0)} MB)`);
