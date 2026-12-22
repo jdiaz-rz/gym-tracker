@@ -15,6 +15,8 @@ export default function TabsLayout() {
       backBehavior="initialRoute"
       screenOptions={{
         headerShown: false,
+        // Con el teclado abierto las pestañas solo quitarían espacio.
+        tabBarHideOnKeyboard: true,
         tabBarActiveTintColor: c.text,
         tabBarInactiveTintColor: c.textFaint,
         tabBarStyle: { backgroundColor: c.background, borderTopColor: c.border },

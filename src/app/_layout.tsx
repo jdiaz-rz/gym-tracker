@@ -6,6 +6,7 @@ import { migrate } from '@/db/migrations';
 import { getSetting } from '@/db/settings';
 import { parseLangChoice, resolveLang, setLang, useT } from '@/i18n';
 import { useTheme } from '@/theme';
+import { KeyboardSpace } from '@/ui/keyboard-space';
 import { RestBar } from '@/ui/rest-bar';
 import { RestTimerProvider } from '@/ui/rest-timer';
 
@@ -36,31 +37,33 @@ export default function RootLayout() {
       <RestTimerProvider>
         <ThemeProvider value={navTheme}>
           <StatusBar style="light" />
-          <Stack screenOptions={{ headerTintColor: c.text, headerShadowVisible: false }}>
-            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-            <Stack.Screen name="dia/[id]" options={{ title: '' }} />
-            <Stack.Screen name="ejercicio/[id]" options={{ title: '' }} />
-            <Stack.Screen name="sesion/[id]" options={{ title: '' }} />
-            <Stack.Screen name="ajustes" options={{ title: t.titles.settings }} />
-            <Stack.Screen name="ajuste/[seccion]" options={{ title: '' }} />
-            <Stack.Screen name="cambiar-dia" options={{ title: t.titles.changeDay }} />
-            <Stack.Screen name="editar-hoy" options={{ title: t.titles.editToday }} />
-            <Stack.Screen name="editar-dia/[id]" options={{ title: t.titles.editDay }} />
-            <Stack.Screen name="rutina-ia" options={{ title: t.titles.aiRoutine }} />
-            <Stack.Screen name="usar-dia-guardado" options={{ title: t.titles.useSavedDay }} />
-            <Stack.Screen name="editar-rutina/[id]" options={{ title: '' }} />
-            <Stack.Screen name="progreso/[id]" options={{ title: '' }} />
-            <Stack.Screen name="calendario/[anio]" options={{ title: t.titles.calendar }} />
-            <Stack.Screen name="historial/[fecha]" options={{ title: '' }} />
-            <Stack.Screen name="molestia" options={{ title: '' }} />
-            <Stack.Screen name="indicacion" options={{ title: t.titles.indication }} />
-            <Stack.Screen name="meta" options={{ title: t.titles.goal }} />
-            <Stack.Screen
-              name="foto/[id]"
-              options={{ headerShown: false, presentation: 'fullScreenModal', animation: 'fade' }}
-            />
-            <Stack.Screen name="ejercicio/nuevo" options={{ title: t.titles.newExercise, presentation: 'modal' }} />
-          </Stack>
+          <KeyboardSpace>
+            <Stack screenOptions={{ headerTintColor: c.text, headerShadowVisible: false }}>
+              <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+              <Stack.Screen name="dia/[id]" options={{ title: '' }} />
+              <Stack.Screen name="ejercicio/[id]" options={{ title: '' }} />
+              <Stack.Screen name="sesion/[id]" options={{ title: '' }} />
+              <Stack.Screen name="ajustes" options={{ title: t.titles.settings }} />
+              <Stack.Screen name="ajuste/[seccion]" options={{ title: '' }} />
+              <Stack.Screen name="cambiar-dia" options={{ title: t.titles.changeDay }} />
+              <Stack.Screen name="editar-hoy" options={{ title: t.titles.editToday }} />
+              <Stack.Screen name="editar-dia/[id]" options={{ title: t.titles.editDay }} />
+              <Stack.Screen name="rutina-ia" options={{ title: t.titles.aiRoutine }} />
+              <Stack.Screen name="usar-dia-guardado" options={{ title: t.titles.useSavedDay }} />
+              <Stack.Screen name="editar-rutina/[id]" options={{ title: '' }} />
+              <Stack.Screen name="progreso/[id]" options={{ title: '' }} />
+              <Stack.Screen name="calendario/[anio]" options={{ title: t.titles.calendar }} />
+              <Stack.Screen name="historial/[fecha]" options={{ title: '' }} />
+              <Stack.Screen name="molestia" options={{ title: '' }} />
+              <Stack.Screen name="indicacion" options={{ title: t.titles.indication }} />
+              <Stack.Screen name="meta" options={{ title: t.titles.goal }} />
+              <Stack.Screen
+                name="foto/[id]"
+                options={{ headerShown: false, presentation: 'fullScreenModal', animation: 'fade' }}
+              />
+              <Stack.Screen name="ejercicio/nuevo" options={{ title: t.titles.newExercise, presentation: 'modal' }} />
+            </Stack>
+          </KeyboardSpace>
           <RestBar />
         </ThemeProvider>
       </RestTimerProvider>
