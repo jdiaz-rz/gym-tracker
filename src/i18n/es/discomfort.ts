@@ -71,7 +71,8 @@ export const discomfort = {
     confirmDeleteAll:
       '¿Borrar todas tus molestias y las indicaciones de profesionales? No se puede deshacer. Las copias que ya guardaste en un archivo no cambian: bórralas aparte si lo necesitas.',
     yesDeleteAll: 'Sí, borrar todo',
-    privacy: 'Se guarda solo en este celular y en las copias de seguridad que hagas.',
+    privacy:
+      'Se guarda solo en este celular, en las copias que hagas y, si la tienes activada, en la copia de Google de tu Android.',
   },
   form: {
     newTitle: 'Nueva molestia',

@@ -21,7 +21,7 @@ export const profile = {
   levels: { principiante: 'Principiante', intermedio: 'Intermedio', avanzado: 'Avanzado' },
   usedInAi: 'Son opcionales. Se agregan a las instrucciones de «Crear con una IA». Toca el elegido para quitarlo.',
   privacy:
-    'Todo es opcional y se guarda solo en este celular y en las copias de seguridad que hagas. Puedes corregirlo o borrarlo cuando quieras.',
+    'Todo es opcional y se guarda solo en este celular, en las copias que hagas y, si la tienes activada, en la copia de Google de tu Android. Puedes corregirlo o borrarlo cuando quieras.',
   deleteAll: 'Borrar mi perfil',
   confirmDelete:
     '¿Borrar tu objetivo, tu nivel y todo el historial de peso corporal? No se puede deshacer. Tus entrenamientos se conservan. Las copias que ya guardaste en un archivo no cambian: bórralas aparte si lo necesitas.',

@@ -67,7 +67,8 @@ export const discomfort: Dict['discomfort'] = {
     confirmDeleteAll:
       'Delete all your discomforts and the advice from professionals? This can’t be undone. Backups you already saved to a file don’t change: delete them separately if you need to.',
     yesDeleteAll: 'Yes, delete everything',
-    privacy: 'It’s stored only on this phone and in the backups you make.',
+    privacy:
+      'It’s stored only on this phone, in the backups you make and, if you have it turned on, in your Android’s Google backup.',
   },
   form: {
     newTitle: 'New discomfort',

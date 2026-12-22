@@ -23,7 +23,7 @@ export const profile: Dict['profile'] = {
   levels: { principiante: 'Beginner', intermedio: 'Intermediate', avanzado: 'Advanced' },
   usedInAi: 'They’re optional. They’re added to the “Create with an AI” instructions. Tap the chosen one to clear it.',
   privacy:
-    'Everything is optional and is stored only on this phone and in the backups you make. You can correct or delete it whenever you want.',
+    'Everything is optional and is stored only on this phone, in the backups you make and, if you have it turned on, in your Android’s Google backup. You can correct or delete it whenever you want.',
   deleteAll: 'Delete my profile',
   confirmDelete:
     'Delete your goal, your level and your whole body weight history? This can’t be undone. Your workouts are kept. Backups you already saved to a file don’t change: delete them separately if you need to.',

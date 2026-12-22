@@ -128,7 +128,7 @@ export const es = {
   },
   backup: {
     onlyHere: (web: boolean) =>
-      `Tus datos solo están en este ${web ? 'navegador' : 'celular'}. Guarda una copia en Drive o en tu correo para no perderlos.`,
+      `Tus datos se guardan en este ${web ? 'navegador' : 'celular'}. Guarda una copia en Drive o en tu correo para no perderlos.`,
     export: 'Exportar copia',
     where: '¿Dónde la guardas?',
     onDevice: 'En el celular',

@@ -129,7 +129,7 @@ export const en: Dict = {
   },
   backup: {
     onlyHere: (web) =>
-      `Your data is only on this ${web ? 'browser' : 'phone'}. Save a backup to Drive or your email so you don't lose it.`,
+      `Your data is stored on this ${web ? 'browser' : 'phone'}. Save a backup to Drive or your email so you don't lose it.`,
     export: 'Export backup',
     where: 'Where do you save it?',
     onDevice: 'On the phone',
