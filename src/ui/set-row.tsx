@@ -1,11 +1,11 @@
 // Fila para anotar o corregir una serie: carga, repeticiones y (opcional) repeticiones en reserva.
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { useT } from '@/i18n';
 import { parseCount, parseLoad, stepText } from '@/domain/logging';
-import { type WeightUnit, toKg } from '@/domain/units';
+import { type DraftText, draftValues } from '@/domain/set-draft';
+import type { WeightUnit } from '@/domain/units';
 import { radius, space, touch, useTheme } from '@/theme';
 import { Txt } from '@/ui/primitives';
 
@@ -23,6 +23,8 @@ export function SetRow({
   dumbbellPair,
   showRir,
   initial,
+  typed,
+  onType,
   saved,
   repsHint,
   tag,
@@ -35,8 +37,12 @@ export function SetRow({
   increment: number;
   dumbbellPair: boolean;
   showRir: boolean;
-  /** Textos iniciales de los campos (carga en la unidad de la variante). */
-  initial: { load: string; reps: string; rir: string };
+  /** Textos de los campos mientras no se escriba nada (carga en la unidad de la variante). */
+  initial: DraftText;
+  /** Lo que se escribió y no se ha guardado, o null. */
+  typed: DraftText | null;
+  /** Cambió lo escrito; null si quedó como al principio. */
+  onType: (text: DraftText | null) => void;
   saved: boolean;
   repsHint: string;
   /** Nota corta bajo la fila (p. ej. otra variante). */
@@ -46,20 +52,23 @@ export function SetRow({
 }) {
   const c = useTheme();
   const t = useT();
-  const [load, setLoad] = useState(initial.load);
-  const [reps, setReps] = useState(initial.reps);
-  const [rir, setRir] = useState(initial.rir);
+  const { load, reps, rir } = typed ?? initial;
+  const type = (change: Partial<DraftText>) => {
+    const next = { load, reps, rir, ...change };
+    const same = next.load === initial.load && next.reps === initial.reps && next.rir === initial.rir;
+    onType(same ? null : next);
+  };
+  const setLoad = (text: string) => type({ load: text });
+  const setReps = (text: string) => type({ reps: text });
+  const setRir = (text: string) => type({ rir: text });
 
   const loadValue = parseLoad(load);
-  const repsValue = parseCount(reps, 1);
-  const rirValue = rir.trim() === '' ? null : parseCount(rir, 0);
-  const valid = loadValue !== null && repsValue !== null && (rir.trim() === '' || rirValue !== null);
-  const dirty = load !== initial.load || reps !== initial.reps || rir !== initial.rir;
-  const canSave = valid && (!saved || dirty);
+  const values = draftValues({ load, reps, rir, unit });
+  const dirty = typed !== null;
+  const canSave = values !== null && (!saved || dirty);
 
   const save = () => {
-    if (!canSave || loadValue === null || repsValue === null) return;
-    onSave({ weightKg: toKg(loadValue, unit), reps: repsValue, rir: rirValue });
+    if (canSave && values) onSave(values);
   };
 
   const r = t.session.row;

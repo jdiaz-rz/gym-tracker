@@ -82,6 +82,14 @@ export const session: Dict['session'] = {
     testTitle: 'Test alert',
     testBody: "This is how you'll be told the rest is over",
   },
+  unsaved: {
+    one: (n) => `Set ${n} not saved`,
+    changed: (n) => `Unsaved change in set ${n}`,
+    many: (n) => `${n} sets not saved`,
+    incomplete: 'something is missing',
+    complete: 'Complete',
+    discard: 'Discard',
+  },
   machine: {
     add: 'Add a photo and machine settings',
     seePhoto: 'See the machine photo full size',

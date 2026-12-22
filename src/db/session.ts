@@ -6,11 +6,13 @@ import type { Exercise, Variant } from '@/domain/catalog';
 import type { LoggedSet } from '@/domain/logging';
 import { type HistSet, type Rule, ruleFor } from '@/domain/records';
 import { type RoutineDay, type ScheduledExercise, proposedOption } from '@/domain/routine';
+import { type SetDraft, positionOf, unsavedSets } from '@/domain/set-draft';
 import { belongsTo } from '@/domain/today';
 
 import { getExercise, isAssistedVariant } from './catalog';
 import { listBodyWeights } from './profile';
 import { getVariantSets } from './progress';
+import { listDrafts } from './set-draft';
 
 type SetRow = {
   id: string;
@@ -175,10 +177,12 @@ export type LogState = {
   earlier: HistSet[];
   /** Cómo se comparan las series de esta variante. */
   rule: Rule;
+  /** Lo escrito hoy en este ejercicio sin guardar, de cualquier variante. */
+  drafts: SetDraft[];
 };
 
 /**
- * Resuelve qué ejercicio y qué variante mostrar: lo elegido en pantalla, o lo de hoy,
+ * Resuelve qué ejercicio y qué variante mostrar: lo elegido en pantalla, lo que quedó escrito sin guardar, lo de hoy,
  * o lo que propone la rutina (alternancia) y la última variante usada.
  */
 export async function loadLogState(
@@ -188,7 +192,8 @@ export async function loadLogState(
   pick: { exerciseId?: string; variantId?: string },
 ): Promise<LogState | null> {
   const mine = (await getSetsForDate(db, date)).filter((s) => belongsTo(s, scheduled));
-  let exerciseId = pick.exerciseId ?? mine.at(-1)?.exerciseId;
+  const waiting = unsavedSets(scheduled, mine, await listDrafts(db, date)).map((u) => u.draft);
+  let exerciseId = pick.exerciseId ?? waiting.at(-1)?.exerciseId ?? mine.at(-1)?.exerciseId;
   if (!exerciseId) {
     const last = await getLastDoneAmong(
       db,
@@ -204,7 +209,10 @@ export async function loadLogState(
   // Una variante borrada sigue aquí solo si hoy ya tiene series.
   const variants = catalog.variants.filter((v) => !v.archived || today.some((s) => s.variantId === v.id));
   if (variants.length === 0) return null;
-  const wanted = pick.variantId ?? today.at(-1)?.variantId ?? (await getLastVariantId(db, exerciseId));
+  // Corregir una serie ya guardada no cambia la variante: esas se ven siempre.
+  const typed = waiting.filter((d) => d.exerciseId === exerciseId && positionOf(d.key) !== null).at(-1);
+  const wanted =
+    pick.variantId ?? typed?.variantId ?? today.at(-1)?.variantId ?? (await getLastVariantId(db, exerciseId));
   const variant = variants.find((v) => v.id === wanted) ?? variants.find((v) => v.isDefault) ?? variants[0];
   // Las descargas no cuentan: la vez anterior y la sugerencia miran las sesiones normales.
   const previous = await getPreviousSets(db, variant.id, date, true);
@@ -219,6 +227,8 @@ export async function loadLogState(
     beforeLast,
     earlier,
     rule: ruleFor(variant, exerciseId, await listBodyWeights(db)),
+    // Al final: se lee lo más reciente que se haya escrito.
+    drafts: (await listDrafts(db, date)).filter((d) => d.slotId === scheduled.id && d.exerciseId === exerciseId),
   };
 }
 

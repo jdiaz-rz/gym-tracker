@@ -145,6 +145,9 @@ _Evitar_: entreno, workout
 Registro de una tanda dentro de una sesión: variante, carga, repeticiones y, opcionalmente, repeticiones en reserva.
 _Evitar_: set
 
+**Serie sin guardar**:
+Lo que se escribió en una serie sin tocar ✓. Se conserva hasta el final del día y Hoy lo avisa, pero no cuenta para el progreso, los récords ni el historial hasta que se guarde.
+
 **Carga**:
 El peso anotado en una serie, en la unidad de la variante. Con barra es el total incluida la barra; con par de mancuernas, el de una mancuerna; en ejercicios con peso corporal, el lastre añadido (0 si no hay); en máquina asistida, la ayuda.
 _Evitar_: peso (cuando puede confundirse con el peso corporal)

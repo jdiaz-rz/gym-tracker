@@ -6,6 +6,7 @@ import { fixCatalog, insertCatalogSeed, splitMixedSlots } from './catalog-fixes'
 import { NO_OWN_REST, fixRestRanges } from './rest';
 import { storeRoutineTextsInSpanish } from './factory-names';
 import { ARNOLD_SPLIT, type SeedRoutine } from './routine-seed';
+import { createSetDrafts } from './set-draft';
 
 type Migration = (db: SQLiteDatabase) => Promise<void>;
 
@@ -330,6 +331,8 @@ const MIGRATIONS: Migration[] = [
   },
   // 21: el descanso es un tiempo fijo y no un rango
   fixRestRanges,
+  // 22: series escritas y todavía sin guardar
+  createSetDrafts,
 ];
 
 async function insertRoutineSeed(db: SQLiteDatabase, r: SeedRoutine) {

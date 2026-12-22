@@ -2,7 +2,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useCallback, useState } from 'react';
+import { type ReactNode, useCallback, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { useT } from '@/i18n';
@@ -72,12 +72,15 @@ export function DayPlan({
   day,
   progress,
   flags,
+  below,
   onOpen = openCatalog,
 }: {
   day: RoutineDay;
   progress?: DayProgress;
   /** Avisos por molestias o indicaciones, por ejercicio. */
   flags?: Record<string, ExerciseFlag>;
+  /** Lo que va debajo de un ejercicio (p. ej. series sin guardar). */
+  below?: (ex: ScheduledExercise) => ReactNode;
   onOpen?: Open;
 }) {
   const blocks = toBlocks(day.exercises);
@@ -86,7 +89,15 @@ export function DayPlan({
   return (
     <View style={{ gap: space.md }}>
       {blocks.map((b, i) => (
-        <BlockCard key={b.items[0].id} block={b} start={starts[i]} progress={progress} flags={flags} onOpen={onOpen} />
+        <BlockCard
+          key={b.items[0].id}
+          block={b}
+          start={starts[i]}
+          progress={progress}
+          flags={flags}
+          below={below}
+          onOpen={onOpen}
+        />
       ))}
     </View>
   );
@@ -97,12 +108,14 @@ function BlockCard({
   start,
   progress,
   flags,
+  below,
   onOpen,
 }: {
   block: Block;
   start: number;
   progress?: DayProgress;
   flags?: Record<string, ExerciseFlag>;
+  below?: (ex: ScheduledExercise) => ReactNode;
   onOpen: Open;
 }) {
   const t = useT();
@@ -116,15 +129,17 @@ function BlockCard({
         </Txt>
       ) : null}
       {block.items.map((ex, i) => (
-        <ExerciseRow
-          key={ex.id}
-          ex={ex}
-          number={start + i}
-          showRest={!biserie}
-          progress={progress?.[ex.id]}
-          flags={flags}
-          onOpen={onOpen}
-        />
+        <View key={ex.id}>
+          <ExerciseRow
+            ex={ex}
+            number={start + i}
+            showRest={!biserie}
+            progress={progress?.[ex.id]}
+            flags={flags}
+            onOpen={onOpen}
+          />
+          {below?.(ex)}
+        </View>
       ))}
       {biserie ? (
         <Txt variant="small" muted style={{ paddingHorizontal: space.lg, paddingBottom: space.sm }}>

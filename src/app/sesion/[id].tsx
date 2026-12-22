@@ -6,6 +6,7 @@ import { Platform, ScrollView, Vibration, View } from 'react-native';
 
 import { useT } from '@/i18n';
 import { type LogState, addSet, getDayProgress, loadLogState } from '@/db/session';
+import { settleDraft } from '@/db/set-draft';
 import { getSetting } from '@/db/settings';
 import { isAssisted } from '@/domain/catalog';
 import { localDate, shortDate, summarizeSets } from '@/domain/logging';
@@ -150,7 +151,7 @@ export default function LogScreen() {
   /** Descansa y deja dicho qué serie sigue: otra de este ejercicio o la del siguiente. */
   const beginRest = async () => rest.start(ex, nextSet(day.exercises, await getDayProgress(db, day, date), ex.id));
 
-  const save = async (v: SetValues) => {
+  const save = async (v: SetValues, key: string) => {
     // Se compara con lo mejor de antes de hoy y con las series de hoy ya anotadas en esta variante.
     const before = [...earlier, ...today.filter((s) => s.variantId === variant.id)];
     const best = isNewRecord(v, before, earlier.length > 0, rule, date) ? bestSet(before, rule, date) : null;
@@ -163,6 +164,7 @@ export default function LogScreen() {
       ...v,
       deload: deload !== null,
     });
+    await settleDraft(db, date, { key, slotId: ex.id, exerciseId: exercise.id }, today.length);
     setRecord(best ? { variantId: variant.id, now: v, before: best } : null);
     if (best && Platform.OS !== 'web') Vibration.vibrate([0, 80, 60, 80]);
     reload();
@@ -327,6 +329,10 @@ export default function LogScreen() {
           showRir={ex.effort.kind === 'reserva'}
           suggested={useSuggested ? suggestion : null}
           capKg={assisted ? null : (flag?.cap?.maxKg ?? null)}
+          date={date}
+          slotId={ex.id}
+          drafts={state.drafts}
+          onDrafts={(drafts) => setState((s) => s && { ...s, drafts })}
           onSave={save}
           onChanged={reload}
         />

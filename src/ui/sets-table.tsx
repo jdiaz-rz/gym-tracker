@@ -4,9 +4,11 @@ import { View } from 'react-native';
 
 import { useT } from '@/i18n';
 import { deleteSet, updateSet } from '@/db/session';
+import { deleteDraft, saveDraft } from '@/db/set-draft';
 import type { Variant } from '@/domain/catalog';
 import { FIRST_REPS_HINT, type LoggedSet, loadText, proposedLoadKg } from '@/domain/logging';
 import type { Suggestion } from '@/domain/progression';
+import { type DraftText, type SetDraft, followLoad, inUnit, newKey } from '@/domain/set-draft';
 import { space } from '@/theme';
 import { SectionLabel, Txt } from '@/ui/primitives';
 import { ARROWS, COL, GAP, SetRow, type SetValues } from '@/ui/set-row';
@@ -20,6 +22,10 @@ export function SetsTable({
   showRir,
   suggested,
   capKg,
+  date,
+  slotId,
+  drafts,
+  onDrafts,
   onSave,
   onChanged,
 }: {
@@ -34,14 +40,42 @@ export function SetsTable({
   suggested: Suggestion | null;
   /** Máximo que puso un profesional: nunca se propone más. */
   capKg: number | null;
-  onSave: (v: SetValues) => Promise<void>;
+  date: string;
+  /** El ejercicio de la lista de hoy. */
+  slotId: string;
+  /** Lo escrito en este ejercicio sin guardar. */
+  drafts: SetDraft[];
+  onDrafts: (drafts: SetDraft[]) => void;
+  /** `key`: la serie que se guarda (ver `SetDraft`). */
+  onSave: (v: SetValues, key: string) => Promise<void>;
   onChanged: () => void;
 }) {
   const db = useSQLiteContext();
   const t = useT();
   const k = t.session.sheet;
-  const unitOf = (variantId: string) => variants.find((v) => v.id === variantId)?.unit ?? variant.unit;
+  const typedIn = (key: string, v: Variant) => {
+    const draft = drafts.find((d) => d.key === key && d.variantId === v.id);
+    return draft ? inUnit(draft, v.unit, t) : null;
+  };
+  /** Lo escrito se guarda aparte con cada tecla: si se sale sin tocar ✓, sigue ahí y Hoy avisa. */
+  const type = async (key: string, v: Variant, text: DraftText | null) => {
+    const place = { key, slotId, exerciseId: variant.exerciseId, variantId: v.id, unit: v.unit };
+    const others = drafts.filter((d) => d.key !== key);
+    onDrafts(text ? [...others, { ...place, ...text }] : others);
+    await (text ? saveDraft(db, date, { ...place, ...text }) : deleteDraft(db, date, place));
+  };
   const pending = Math.max(0, planned - today.length);
+  const capped = (kg: number) => loadText(capKg !== null ? Math.min(kg, capKg) : kg, variant.unit, t);
+  /** Carga con que aparece la serie n (desde 0) que falta. */
+  const proposed = (n: number) => {
+    const kg = suggested ? suggested.weightKg : proposedLoadKg(previous, today, n);
+    return kg !== null ? capped(kg) : variant.equipment === 'peso_corporal' ? '0' : '';
+  };
+  const saveNew = async (v: SetValues, key: string) => {
+    const saved = { key, variantId: variant.id, load: capped(v.weightKg) };
+    for (const d of followLoad(drafts, saved, proposed)) await saveDraft(db, date, d);
+    await onSave(v, key);
+  };
   return (
     <>
       <SectionLabel>{k.todaySets}</SectionLabel>
@@ -62,26 +96,30 @@ export function SetsTable({
 
       <View style={{ gap: space.md }}>
         {today.map((s, i) => {
-          const unit = unitOf(s.variantId);
           const other = s.variantId !== variant.id ? variants.find((v) => v.id === s.variantId) : undefined;
+          const own = other ?? variant;
+          const unit = own.unit;
           return (
             <SetRow
-              key={`${s.id}:${s.weightKg}:${s.reps}:${s.rir}`}
+              key={s.id}
               number={i + 1}
               unit={unit}
-              increment={(other ?? variant).increment}
-              dumbbellPair={(other ?? variant).dumbbellPair}
+              increment={own.increment}
+              dumbbellPair={own.dumbbellPair}
               showRir={showRir}
               initial={{
                 load: loadText(s.weightKg, unit, t),
                 reps: String(s.reps),
                 rir: s.rir === null ? '' : String(s.rir),
               }}
+              typed={typedIn(s.id, own)}
+              onType={(text) => type(s.id, own, text)}
               saved
               repsHint=""
               tag={other ? other.name : undefined}
               onSave={async (v) => {
                 await updateSet(db, s.id, v);
+                await deleteDraft(db, date, { key: s.id, slotId, exerciseId: variant.exerciseId });
                 onChanged();
               }}
               onDelete={async () => {
@@ -93,9 +131,6 @@ export function SetsTable({
         })}
         {Array.from({ length: pending }, (_, i) => {
           const n = today.length + i;
-          const base = suggested ? suggested.weightKg : proposedLoadKg(previous, today, n);
-          const kg = base !== null && capKg !== null ? Math.min(base, capKg) : base;
-          const load = kg !== null ? loadText(kg, variant.unit, t) : variant.equipment === 'peso_corporal' ? '0' : '';
           // Repeticiones de la vez anterior; si es la primera vez, las de la última serie de hoy o 10.
           // Si se sube de peso, las que estima la fuerza estimada.
           const hint =
@@ -106,16 +141,18 @@ export function SetsTable({
             FIRST_REPS_HINT;
           return (
             <SetRow
-              key={`nueva:${variant.id}:${n}:${load}`}
+              key={newKey(n)}
               number={n + 1}
               unit={variant.unit}
               increment={variant.increment}
               dumbbellPair={variant.dumbbellPair}
               showRir={showRir}
-              initial={{ load, reps: '', rir: '' }}
+              initial={{ load: proposed(n), reps: '', rir: '' }}
+              typed={typedIn(newKey(n), variant)}
+              onType={(text) => type(newKey(n), variant, text)}
               saved={false}
               repsHint={String(hint)}
-              onSave={onSave}
+              onSave={(v) => saveNew(v, newKey(n))}
             />
           );
         })}

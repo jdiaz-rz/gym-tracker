@@ -17,6 +17,7 @@ import { DayPlan, daySummary, useDayProgress } from '@/ui/day-plan';
 import { AccentBar, Button, Card, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { TopBar } from '@/ui/top-bar';
+import { UnsavedSets, useUnsavedSets } from '@/ui/unsaved-sets';
 import { useBody } from '@/ui/use-body';
 import { useToday } from '@/ui/use-today';
 import { useWeek } from '@/ui/use-week';
@@ -34,6 +35,8 @@ export default function TodayScreen() {
   const week = state?.week;
   const day = week?.todayDay ?? null;
   const progress = useDayProgress(day);
+  const unsaved = useUnsavedSets(day, today);
+  const openSheet = (id: string) => router.push({ pathname: '/sesion/[id]', params: { id } });
   const { body, reload: reloadBody } = useBody(today);
   const [changing, setChanging] = useState(false);
   const cycle = week?.cycle ?? null;
@@ -130,7 +133,20 @@ export default function TodayScreen() {
                 day={day}
                 progress={progress}
                 flags={body?.flags}
-                onOpen={(ex) => router.push({ pathname: '/sesion/[id]', params: { id: ex.id } })}
+                below={(ex) =>
+                  unsaved[ex.id] ? (
+                    <UnsavedSets
+                      items={unsaved[ex.id]}
+                      day={day}
+                      slotId={ex.id}
+                      today={today}
+                      deload={week.deload !== null}
+                      onOpen={() => openSheet(ex.id)}
+                      onChanged={reload}
+                    />
+                  ) : null
+                }
+                onOpen={(ex) => openSheet(ex.id)}
               />
               <View style={{ marginTop: space.lg, flexDirection: 'row', gap: space.sm }}>
                 <View style={{ flex: 1 }}>

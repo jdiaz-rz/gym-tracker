@@ -81,6 +81,14 @@ export const session = {
     testTitle: 'Prueba de aviso',
     testBody: 'Así te avisará el fin del descanso',
   },
+  unsaved: {
+    one: (n: number) => `Serie ${n} sin guardar`,
+    changed: (n: number) => `Cambio sin guardar en la serie ${n}`,
+    many: (n: number) => `${n} series sin guardar`,
+    incomplete: 'falta algo por llenar',
+    complete: 'Completar',
+    discard: 'Descartar',
+  },
   machine: {
     add: 'Agregar foto y ajustes de la máquina',
     seePhoto: 'Ver la foto de la máquina en grande',
