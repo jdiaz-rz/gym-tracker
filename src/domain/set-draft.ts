@@ -10,7 +10,7 @@ import { type WeightUnit, toKg } from './units';
 export type DraftText = { load: string; reps: string; rir: string };
 
 export type SetDraft = DraftText & {
-  /** `nueva:2` = la tercera serie, sin guardar; si no, el id de la serie guardada que se está corrigiendo. */
+  /** `nueva:2` = la tercera serie, sin guardar (`calentamiento:0`, el primer calentamiento); si no, el id de la serie guardada que se está corrigiendo. */
   key: string;
   slotId: string;
   exerciseId: string;
@@ -24,6 +24,23 @@ const NEW = 'nueva:';
 export const newKey = (position: number) => `${NEW}${position}`;
 /** Posición de una serie que falta, o null si es la corrección de una guardada. */
 export const positionOf = (key: string) => (key.startsWith(NEW) ? Number(key.slice(NEW.length)) : null);
+
+const WARM = 'calentamiento:';
+/** Clave de un calentamiento sin guardar, por su posición (desde 0). */
+export const warmKey = (position: number) => `${WARM}${position}`;
+
+/** El puesto de algo sin guardar, sea serie o calentamiento; null si es la corrección de algo guardado. */
+export function placeOf(key: string): { kind: string; position: number } | null {
+  const kind = [NEW, WARM].find((k) => key.startsWith(k));
+  return kind ? { kind, position: Number(key.slice(kind.length)) } : null;
+}
+
+/** Primer puesto sin nada escrito desde `filled`: el que ocupa una serie que llega ya guardada. */
+export function freeKey(drafts: { key: string }[], filled: number, keyAt: (position: number) => string): string {
+  let p = filled;
+  while (drafts.some((d) => d.key === keyAt(p))) p += 1;
+  return keyAt(p);
+}
 
 /** Los valores escritos, o null si falta algo o no se entiende. */
 export function draftValues(
@@ -48,12 +65,13 @@ export function inUnit(d: SetDraft, unit: WeightUnit, t: Dict): SetDraft {
  * primer lugar libre, así que las escritas antes que ella bajan un puesto.
  */
 export function afterSaving<T extends { key: string }>(drafts: T[], key: string, filled: number): T[] {
-  const saved = positionOf(key);
+  const saved = placeOf(key);
   return drafts
     .filter((d) => d.key !== key)
     .map((d) => {
-      const p = positionOf(d.key);
-      return p !== null && saved !== null && p >= filled && p < saved ? { ...d, key: newKey(p + 1) } : d;
+      const p = placeOf(d.key);
+      const pushed = p && saved && p.kind === saved.kind && p.position >= filled && p.position < saved.position;
+      return pushed ? { ...d, key: `${p.kind}${p.position + 1}` } : d;
     });
 }
 

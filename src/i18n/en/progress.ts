@@ -93,6 +93,8 @@ export const progress: Dict['progress'] = {
     workout: 'Workout',
     noSets: 'That day has no logged sets.',
     set: (n) => `Set ${n}`,
+    warmup: 'Warm-up',
+    warmupNote: "W is a warm-up: it's logged, but it doesn't count.",
     inReserve: (n) => ` · ${n} in reserve`,
     trophy: 'The trophy marks the exercises where you beat your record that day.',
   },

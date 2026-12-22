@@ -41,7 +41,8 @@ export default function DayHistoryScreen() {
     }, [db, fecha]),
   );
 
-  const n = day?.exercises.length ?? 0;
+  // Uno con solo calentamiento se ve, pero no cuenta como hecho.
+  const n = day?.exercises.filter((e) => e.sets.length > 0).length ?? 0;
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: c.background }}
@@ -56,7 +57,7 @@ export default function DayHistoryScreen() {
           {[day.dayName, t.common.exercises(n), t.common.sets(day.totalSets)].filter(Boolean).join(' · ')}
         </Txt>
       ) : null}
-      {day && n === 0 ? <Txt muted>{k.noSets}</Txt> : null}
+      {day?.exercises.length === 0 ? <Txt muted>{k.noSets}</Txt> : null}
       {day?.exercises.map((e, i) => (
         <Card key={i} style={{ padding: space.md, gap: space.sm }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
@@ -70,6 +71,16 @@ export default function DayHistoryScreen() {
               <Ionicons name="trophy" size={18} color={c.warning} accessibilityLabel={t.progress.exercise.record} />
             ) : null}
           </View>
+          {e.warmups.map((s) => (
+            <View key={s.id} style={{ flexDirection: 'row', gap: space.md }}>
+              <Txt variant="small" accessibilityLabel={k.warmup} style={{ width: 56, color: c.textFaint }}>
+                {t.session.warmup.mark}
+              </Txt>
+              <Txt variant="small" muted style={{ flex: 1 }}>
+                {loadText(s.weightKg, e.unit, t)} {e.unit} × {s.reps}
+              </Txt>
+            </View>
+          ))}
           {e.sets.map((s, si) => (
             <View key={s.id} style={{ flexDirection: 'row', gap: space.md }}>
               <Txt variant="small" style={{ width: 56, color: c.textFaint }}>
@@ -83,6 +94,11 @@ export default function DayHistoryScreen() {
           ))}
         </Card>
       ))}
+      {day?.exercises.some((e) => e.warmups.length > 0) ? (
+        <Txt variant="small" style={{ color: c.textFaint }}>
+          {k.warmupNote}
+        </Txt>
+      ) : null}
       {day?.exercises.some((e) => e.record) ? (
         <Txt variant="small" style={{ color: c.textFaint }}>
           {k.trophy}

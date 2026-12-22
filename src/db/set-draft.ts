@@ -1,7 +1,7 @@
 // Borradores de series: lo escrito en la hoja sin tocar el ✓. Duran el día y no entran en la copia de seguridad.
 import type { SQLiteDatabase } from 'expo-sqlite';
 
-import { type SetDraft, afterSaving, inUnit, positionOf } from '@/domain/set-draft';
+import { type SetDraft, afterSaving, inUnit, placeOf } from '@/domain/set-draft';
 import type { WeightUnit } from '@/domain/units';
 import { texts } from '@/i18n';
 
@@ -116,11 +116,13 @@ export const settleDraft = (db: SQLiteDatabase, date: string, saved: Place, fill
 async function settle(db: SQLiteDatabase, date: string, saved: Place, filled: number): Promise<void> {
   await remove(db, date, saved);
   const mine = (await read(db, date)).filter(
-    (d) => d.slotId === saved.slotId && d.exerciseId === saved.exerciseId && positionOf(d.key) !== null,
+    (d) => d.slotId === saved.slotId && d.exerciseId === saved.exerciseId && placeOf(d.key) !== null,
   );
   const moved = afterSaving(mine, saved.key, filled);
   // De la última a la primera, para no pisar la del puesto siguiente.
-  for (const [i, d] of [...mine.entries()].sort(([, a], [, b]) => positionOf(b.key)! - positionOf(a.key)!)) {
+  for (const [i, d] of [...mine.entries()].sort(
+    ([, a], [, b]) => placeOf(b.key)!.position - placeOf(a.key)!.position,
+  )) {
     if (moved[i].key === d.key) continue;
     await remove(db, date, d);
     await write(db, date, moved[i]);

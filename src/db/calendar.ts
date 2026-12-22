@@ -13,6 +13,7 @@ import { exerciseName, routineText, variantName } from './factory-names';
 import { listBodyWeights } from './profile';
 import { getVariantSets } from './progress';
 import { getActiveRoutine, getRoutine } from './routine';
+import { listWarmups } from './warmup';
 
 /** `first`: primer día con series (null si aún no hay ninguno). */
 export type CalendarData = { marks: Record<string, CalendarMark>; trained: number; first: string | null };
@@ -115,6 +116,8 @@ export type HistoryExercise = {
   exerciseName: string;
   variantName: string;
   unit: WeightUnit;
+  /** Calentamiento: se muestra, pero no cuenta. */
+  warmups: { id: string; weightKg: number; reps: number }[];
   sets: { id: string; weightKg: number; reps: number; rir: number | null }[];
   /** Alguna serie superó el récord de esa variante. */
   record: boolean;
@@ -124,18 +127,15 @@ export type DayHistory = { dayName: string | null; exercises: HistoryExercise[];
 
 /** Lo que se hizo una fecha: ejercicios en el orden en que se anotaron, con sus series y récords. */
 export async function loadDayHistory(db: SQLiteDatabase, date: string): Promise<DayHistory> {
-  const rows = await db.getAllAsync<{
-    id: string;
+  type Names = {
     exercise_id: string;
     exercise_name: string;
     variant_id: string;
     variant_name: string;
     equipment: Equipment;
     unit: WeightUnit;
-    weight_kg: number;
-    reps: number;
-    rir: number | null;
-  }>(
+  };
+  const rows = await db.getAllAsync<Names & { id: string; weight_kg: number; reps: number; rir: number | null }>(
     `SELECT st.id, st.exercise_id, e.name AS exercise_name, st.variant_id, v.name AS variant_name, v.equipment,
             v.unit, st.weight_kg, st.reps, st.rir
      FROM exercise_set st JOIN session se ON se.id = st.session_id
@@ -149,7 +149,7 @@ export async function loadDayHistory(db: SQLiteDatabase, date: string): Promise<
   );
   const weights = await listBodyWeights(db);
   const groups = new Map<string, HistoryExercise & { variantId: string; rule: Rule }>();
-  for (const r of rows) {
+  const groupOf = (r: Names) => {
     const key = `${r.exercise_id}|${r.variant_id}`;
     const g = groups.get(key) ?? {
       exerciseName: exerciseName(r.exercise_id, r.exercise_name),
@@ -157,11 +157,21 @@ export async function loadDayHistory(db: SQLiteDatabase, date: string): Promise<
       unit: r.unit,
       variantId: r.variant_id,
       rule: ruleFor({ id: r.variant_id, name: r.variant_name, equipment: r.equipment }, r.exercise_id, weights),
+      warmups: [],
       sets: [],
       record: false,
     };
-    g.sets.push({ id: r.id, weightKg: r.weight_kg, reps: r.reps, rir: r.rir });
     groups.set(key, g);
+    return g;
+  };
+  for (const r of rows) groupOf(r).sets.push({ id: r.id, weightKg: r.weight_kg, reps: r.reps, rir: r.rir });
+  for (const w of await listWarmups(db, date)) {
+    const names = await db.getFirstAsync<Names>(
+      `SELECT v.exercise_id, e.name AS exercise_name, v.id AS variant_id, v.name AS variant_name, v.equipment, v.unit
+       FROM variant v JOIN exercise e ON e.id = v.exercise_id WHERE v.id = ?`,
+      w.variantId,
+    );
+    if (names) groupOf(names).warmups.push(w);
   }
   const exercises: HistoryExercise[] = [];
   for (const { variantId, rule, ...g } of groups.values()) {

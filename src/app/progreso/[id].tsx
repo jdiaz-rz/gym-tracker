@@ -7,8 +7,10 @@ import { ScrollView, View } from 'react-native';
 import { getExercise } from '@/db/catalog';
 import { listBodyWeights } from '@/db/profile';
 import { type GoalView, getVariantSets, listGoals } from '@/db/progress';
+import { variantWarmups } from '@/db/warmup';
 import { type Exercise, type Variant, isAssisted } from '@/domain/catalog';
 import { loadText, shortDate, summarizeSets } from '@/domain/logging';
+import type { WarmupSet } from '@/domain/warmup';
 import { type BodyWeight, movesWholeBody } from '@/domain/profile';
 import { type HistSet, type SessionPoint, recordIds, ruleFor, sessionsOf, topSet } from '@/domain/records';
 import { useT } from '@/i18n';
@@ -32,7 +34,7 @@ export default function ExerciseProgressScreen() {
   const today = useToday();
   const [data, setData] = useState<{
     exercise: Exercise;
-    variants: { variant: Variant; sets: HistSet[] }[];
+    variants: { variant: Variant; sets: HistSet[]; warmups: WarmupSet[] }[];
     goals: GoalView[];
     weights: BodyWeight[];
   } | null>(null);
@@ -48,7 +50,11 @@ export default function ExerciseProgressScreen() {
         const found = await getExercise(db, id, true);
         if (!found) return;
         const variants = await Promise.all(
-          found.variants.map(async (v) => ({ variant: v, sets: await getVariantSets(db, v.id) })),
+          found.variants.map(async (v) => ({
+            variant: v,
+            sets: await getVariantSets(db, v.id),
+            warmups: await variantWarmups(db, v.id),
+          })),
         );
         const goals = (await listGoals(db)).filter((g) => g.exercise.id === id);
         const weights = await listBodyWeights(db);
@@ -264,6 +270,7 @@ export default function ExerciseProgressScreen() {
           <Card>
             {[...sessions].reverse().map((s, i) => {
               const record = s.sets.some((x) => records.has(x.id));
+              const warm = current.warmups.filter((w) => w.date === s.date);
               return (
                 <View
                   key={s.date}
@@ -279,9 +286,16 @@ export default function ExerciseProgressScreen() {
                   <Txt variant="small" muted style={{ width: 92 }}>
                     {shortDate(s.date, t)}
                   </Txt>
-                  <Txt variant="small" style={{ flex: 1, fontWeight: '700' }}>
-                    {summarizeSets(s.sets, unit, t)}
-                  </Txt>
+                  <View style={{ flex: 1 }}>
+                    <Txt variant="small" style={{ fontWeight: '700' }}>
+                      {summarizeSets(s.sets, unit, t)}
+                    </Txt>
+                    {warm.length ? (
+                      <Txt variant="small" muted>
+                        {t.progress.day.warmup}: {summarizeSets(warm, unit, t)}
+                      </Txt>
+                    ) : null}
+                  </View>
                   {record ? <Ionicons name="trophy" size={16} color={c.warning} accessibilityLabel={k.record} /> : null}
                 </View>
               );

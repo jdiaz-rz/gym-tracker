@@ -8,11 +8,13 @@ import { type HistSet, type Rule, ruleFor } from '@/domain/records';
 import { type RoutineDay, type ScheduledExercise, proposedOption } from '@/domain/routine';
 import { type SetDraft, positionOf, unsavedSets } from '@/domain/set-draft';
 import { belongsTo } from '@/domain/today';
+import type { WarmupSet } from '@/domain/warmup';
 
 import { getExercise, isAssistedVariant } from './catalog';
 import { listBodyWeights } from './profile';
 import { getVariantSets } from './progress';
 import { listDrafts } from './set-draft';
+import { addWarmup, deleteWarmup, lastWarmups, listWarmups } from './warmup';
 
 type SetRow = {
   id: string;
@@ -26,7 +28,7 @@ type SetRow = {
 };
 
 const SELECT_SETS = `SELECT st.id, se.date, st.scheduled_exercise_id, st.exercise_id, st.variant_id,
-  st.weight_kg, st.reps, st.rir
+  st.weight_kg, st.reps, st.rir, st.created_at
   FROM exercise_set st JOIN session se ON se.id = st.session_id`;
 
 function toSet(r: SetRow): LoggedSet {
@@ -55,39 +57,63 @@ export type NewSet = {
   deload?: boolean;
 };
 
+/** Dónde se anota lo que se hace en una hoja: la fecha, el día y el ejercicio de la rutina. */
+export type SetPlace = Pick<NewSet, 'date' | 'routineDayId' | 'scheduledExerciseId' | 'deload'>;
+
 /**
  * Anota una serie. La sesión de esa fecha se crea sola con la primera serie y queda ligada al día que toca
  * hoy (si se movió el día después de borrar todas las series, se actualiza).
  */
 export async function addSet(db: SQLiteDatabase, s: NewSet): Promise<string> {
   const id = Crypto.randomUUID();
-  const now = new Date().toISOString();
-  await db.withTransactionAsync(async () => {
-    await db.runAsync(
-      `INSERT INTO session (id, date, routine_day_id, created_at, deload) VALUES (?, ?, ?, ?, ?)
+  await db.withTransactionAsync(() => insertSet(db, s, id, new Date().toISOString()));
+  return id;
+}
+
+async function insertSet(db: SQLiteDatabase, s: NewSet, id: string, createdAt: string): Promise<void> {
+  await db.runAsync(
+    `INSERT INTO session (id, date, routine_day_id, created_at, deload) VALUES (?, ?, ?, ?, ?)
        ON CONFLICT (date) DO UPDATE SET routine_day_id = excluded.routine_day_id, deload = excluded.deload`,
-      Crypto.randomUUID(),
-      s.date,
-      s.routineDayId,
-      now,
-      s.deload ? 1 : 0,
-    );
-    await db.runAsync(
-      `INSERT INTO exercise_set
+    Crypto.randomUUID(),
+    s.date,
+    s.routineDayId,
+    createdAt,
+    s.deload ? 1 : 0,
+  );
+  await db.runAsync(
+    `INSERT INTO exercise_set
          (id, session_id, scheduled_exercise_id, exercise_id, variant_id, weight_kg, reps, rir, created_at)
        VALUES (?, (SELECT id FROM session WHERE date = ?), ?, ?, ?, ?, ?, ?, ?)`,
-      id,
-      s.date,
-      s.scheduledExerciseId,
-      s.exerciseId,
-      s.variantId,
-      s.weightKg,
-      s.reps,
-      s.rir,
-      now,
-    );
+    id,
+    s.date,
+    s.scheduledExerciseId,
+    s.exerciseId,
+    s.variantId,
+    s.weightKg,
+    s.reps,
+    s.rir,
+    createdAt,
+  );
+}
+
+/** Una serie ya guardada era de calentamiento: deja de contar. */
+export async function toWarmup(db: SQLiteDatabase, setId: string): Promise<void> {
+  const s = await db.getFirstAsync<SetRow & { created_at: string }>(`${SELECT_SETS} WHERE st.id = ?`, setId);
+  if (!s) return;
+  await db.withTransactionAsync(async () => {
+    await deleteSet(db, setId);
+    const { id, date, weightKg, reps, rir, exerciseId, variantId } = toSet(s);
+    await addWarmup(db, { id, date, weightKg, reps, rir, exerciseId, variantId, createdAt: s.created_at });
   });
-  return id;
+}
+
+/** Un calentamiento ya guardado era una serie de verdad: pasa a contar. */
+export async function toWorkingSet(db: SQLiteDatabase, w: WarmupSet, place: SetPlace): Promise<void> {
+  const { exerciseId, variantId, weightKg, reps, rir } = w;
+  await db.withTransactionAsync(async () => {
+    await deleteWarmup(db, w.id);
+    await insertSet(db, { ...place, exerciseId, variantId, weightKg, reps, rir }, w.id, w.createdAt);
+  });
 }
 
 export async function updateSet(
@@ -177,6 +203,9 @@ export type LogState = {
   earlier: HistSet[];
   /** Cómo se comparan las series de esta variante. */
   rule: Rule;
+  /** Calentamiento de hoy en este ejercicio (cualquier variante) y el de la última vez que se hizo. */
+  warmups: WarmupSet[];
+  lastWarmups: WarmupSet[];
   /** Lo escrito hoy en este ejercicio sin guardar, de cualquier variante. */
   drafts: SetDraft[];
 };
@@ -193,7 +222,8 @@ export async function loadLogState(
 ): Promise<LogState | null> {
   const mine = (await getSetsForDate(db, date)).filter((s) => belongsTo(s, scheduled));
   const waiting = unsavedSets(scheduled, mine, await listDrafts(db, date)).map((u) => u.draft);
-  let exerciseId = pick.exerciseId ?? waiting.at(-1)?.exerciseId ?? mine.at(-1)?.exerciseId;
+  const warm = await warmupsOf(db, scheduled, date);
+  let exerciseId = pick.exerciseId ?? waiting.at(-1)?.exerciseId ?? mine.at(-1)?.exerciseId ?? warm.at(-1)?.exerciseId;
   if (!exerciseId) {
     const last = await getLastDoneAmong(
       db,
@@ -206,13 +236,20 @@ export async function loadLogState(
   if (!catalog) return null;
 
   const today = mine.filter((s) => s.exerciseId === exerciseId);
+  const warmups = warm.filter((w) => w.exerciseId === exerciseId);
   // Una variante borrada sigue aquí solo si hoy ya tiene series.
-  const variants = catalog.variants.filter((v) => !v.archived || today.some((s) => s.variantId === v.id));
+  const variants = catalog.variants.filter(
+    (v) => !v.archived || [...today, ...warmups].some((s) => s.variantId === v.id),
+  );
   if (variants.length === 0) return null;
   // Corregir una serie ya guardada no cambia la variante: esas se ven siempre.
   const typed = waiting.filter((d) => d.exerciseId === exerciseId && positionOf(d.key) !== null).at(-1);
   const wanted =
-    pick.variantId ?? typed?.variantId ?? today.at(-1)?.variantId ?? (await getLastVariantId(db, exerciseId));
+    pick.variantId ??
+    typed?.variantId ??
+    today.at(-1)?.variantId ??
+    warmups.at(-1)?.variantId ??
+    (await getLastVariantId(db, exerciseId));
   const variant = variants.find((v) => v.id === wanted) ?? variants.find((v) => v.isDefault) ?? variants[0];
   // Las descargas no cuentan: la vez anterior y la sugerencia miran las sesiones normales.
   const previous = await getPreviousSets(db, variant.id, date, true);
@@ -227,9 +264,16 @@ export async function loadLogState(
     beforeLast,
     earlier,
     rule: ruleFor(variant, exerciseId, await listBodyWeights(db)),
+    warmups,
+    lastWarmups: await lastWarmups(db, exerciseId, date),
     // Al final: se lee lo más reciente que se haya escrito.
     drafts: (await listDrafts(db, date)).filter((d) => d.slotId === scheduled.id && d.exerciseId === exerciseId),
   };
+}
+
+/** El calentamiento de esa fecha en los ejercicios de un puesto de la lista. */
+async function warmupsOf(db: SQLiteDatabase, ex: ScheduledExercise, date: string): Promise<WarmupSet[]> {
+  return (await listWarmups(db, date)).filter((w) => ex.options.some((o) => o.exerciseId === w.exerciseId));
 }
 
 export type DayProgress = Record<string, { done: number; exerciseId: string }>;
@@ -240,7 +284,7 @@ export async function getDayProgress(db: SQLiteDatabase, day: RoutineDay, date: 
   const progress: DayProgress = {};
   for (const ex of day.exercises) {
     const mine = sets.filter((s) => belongsTo(s, ex));
-    let exerciseId = mine.at(-1)?.exerciseId;
+    let exerciseId = mine.at(-1)?.exerciseId ?? (await warmupsOf(db, ex, date)).at(-1)?.exerciseId;
     if (!exerciseId) {
       const last = await getLastDoneAmong(
         db,

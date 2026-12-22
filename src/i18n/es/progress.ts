@@ -92,6 +92,8 @@ export const progress = {
     workout: 'Entrenamiento',
     noSets: 'Ese día no tiene series anotadas.',
     set: (n: number) => `Serie ${n}`,
+    warmup: 'Calentamiento',
+    warmupNote: 'La C es calentamiento: queda anotada, pero no cuenta.',
     inReserve: (n: number) => ` · ${n} en reserva`,
     trophy: 'El trofeo marca los ejercicios en que superaste tu récord ese día.',
   },

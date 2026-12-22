@@ -10,7 +10,9 @@ export type ExerciseUsage = { sets: number; days: number };
 /** Cuántas series tiene y en cuántos días de rutina (o días guardados) está. */
 export async function exerciseUsage(db: SQLiteDatabase, id: string): Promise<ExerciseUsage> {
   const sets = await db.getFirstAsync<{ n: number }>(
-    `SELECT COUNT(*) AS n FROM exercise_set WHERE exercise_id = ?`,
+    `SELECT (SELECT COUNT(*) FROM exercise_set WHERE exercise_id = ?)
+          + (SELECT COUNT(*) FROM warmup_set WHERE exercise_id = ?) AS n`,
+    id,
     id,
   );
   const days = await db.getFirstAsync<{ n: number }>(

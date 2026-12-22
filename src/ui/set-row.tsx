@@ -1,4 +1,4 @@
-// Fila para anotar o corregir una serie: carga, repeticiones y (opcional) repeticiones en reserva.
+// Fila para anotar o corregir una serie (o un calentamiento): carga, repeticiones y (opcional) repeticiones en reserva.
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -19,6 +19,7 @@ export const ARROWS = 30;
 
 export function SetRow({
   number,
+  warmup = false,
   unit,
   increment,
   dumbbellPair,
@@ -32,8 +33,11 @@ export function SetRow({
   plates,
   onSave,
   onDelete,
+  onSwap,
 }: {
   number: number;
+  /** Es de calentamiento: lleva una C en vez del número y no tiene repeticiones en reserva. */
+  warmup?: boolean;
   unit: WeightUnit;
   /** Aumento mínimo de la variante, en su unidad: lo que suben o bajan las flechas de carga. */
   increment: number;
@@ -53,6 +57,8 @@ export function SetRow({
   plates?: string | null;
   onSave: (v: SetValues) => void;
   onDelete?: () => void;
+  /** Tocar el número de una guardada: pasa de serie a calentamiento, o al revés. */
+  onSwap?: () => void;
 }) {
   const c = useTheme();
   const t = useT();
@@ -75,22 +81,27 @@ export function SetRow({
     if (canSave && values) onSave(values);
   };
 
-  const r = t.session.row;
+  const r = warmup ? t.session.warmup.row : t.session.row;
   const input = [styles.input, { color: c.text, backgroundColor: c.surfaceRaised, borderColor: c.border }];
   const hintReps = parseCount(repsHint, 1);
 
   return (
     <View style={{ gap: 2 }}>
       <View style={styles.row}>
-        <View
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={saved ? r.swap(number) : r.name(number)}
+          disabled={!saved || dirty}
+          onPress={onSwap}
+          hitSlop={{ top: 12, bottom: 12, left: 12, right: 2 }}
           style={[
             styles.badge,
             { borderColor: saved ? c.text : c.border, backgroundColor: saved && !dirty ? c.text : 'transparent' },
           ]}>
           <Txt variant="small" style={{ fontWeight: '700', color: saved && !dirty ? c.background : c.textMuted }}>
-            {number}
+            {warmup ? t.session.warmup.mark : number}
           </Txt>
-        </View>
+        </Pressable>
         <View style={styles.withArrows}>
           <CenteredInput
             value={load}
@@ -126,7 +137,8 @@ export function SetRow({
             onDown={() => setReps(stepText(reps, hintReps, -1, 1, t))}
           />
         </View>
-        {showRir ? (
+        {showRir && warmup ? <View style={{ width: COL.rir }} /> : null}
+        {showRir && !warmup ? (
           <CenteredInput
             value={rir}
             onChangeText={setRir}

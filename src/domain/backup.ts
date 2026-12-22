@@ -18,6 +18,7 @@ export const BACKUP_TABLES = [
   'scheduled_option',
   'session',
   'exercise_set',
+  'warmup_set',
   'planned_day',
   'week_routine',
   'cycle_mark',

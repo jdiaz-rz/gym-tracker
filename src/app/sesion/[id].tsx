@@ -92,6 +92,12 @@ export default function LogScreen() {
   const { ex, day, partner } = found;
   const { exercise, variants, variant, today, previous, beforeLast, earlier, rule } = state;
   const deload = weekState?.week.deload ?? null;
+  const place = {
+    date,
+    routineDayId: day.id,
+    scheduledExerciseId: ex.adhoc ? null : ex.id,
+    deload: deload !== null,
+  };
   const flag = body.flags[exercise.id];
   // En una máquina asistida más peso es más ayuda: progresar es bajarlo.
   const assisted = isAssisted(variant);
@@ -155,15 +161,7 @@ export default function LogScreen() {
     // Se compara con lo mejor de antes de hoy y con las series de hoy ya anotadas en esta variante.
     const before = [...earlier, ...today.filter((s) => s.variantId === variant.id)];
     const best = isNewRecord(v, before, earlier.length > 0, rule, date) ? bestSet(before, rule, date) : null;
-    await addSet(db, {
-      date,
-      routineDayId: day.id,
-      scheduledExerciseId: ex.adhoc ? null : ex.id,
-      exerciseId: exercise.id,
-      variantId: variant.id,
-      ...v,
-      deload: deload !== null,
-    });
+    await addSet(db, { ...place, exerciseId: exercise.id, variantId: variant.id, ...v });
     await settleDraft(db, date, { key, slotId: ex.id, exerciseId: exercise.id }, today.length);
     setRecord(best ? { variantId: variant.id, now: v, before: best } : null);
     if (best && Platform.OS !== 'web') Vibration.vibrate([0, 80, 60, 80]);
@@ -324,12 +322,14 @@ export default function LogScreen() {
           variant={variant}
           today={today}
           previous={previous}
+          warmups={state.warmups}
+          lastWarmups={state.lastWarmups}
           planned={ex.sets}
           showRir={ex.effort.kind === 'reserva'}
           suggested={useSuggested ? suggestion : null}
           capKg={assisted ? null : (flag?.cap?.maxKg ?? null)}
           action={<RestButton ex={ex} onStart={beginRest} />}
-          date={date}
+          place={place}
           slotId={ex.id}
           drafts={state.drafts}
           onDrafts={(drafts) => setState((s) => s && { ...s, drafts })}

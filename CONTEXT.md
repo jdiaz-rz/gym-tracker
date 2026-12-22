@@ -176,7 +176,11 @@ Forma de progresar: con el mismo peso se suben repeticiones hasta el tope del ra
 Lo que la app propone para la próxima sesión de una variante según la vez anterior: subir (todas las series al tope del rango), mantener, o bajar (dos sesiones seguidas por debajo del mínimo del rango).
 
 **Peso de trabajo**:
-La carga más alta usada en una sesión de una variante; las series con menos carga (calentamiento, bajadas) no cuentan para la sugerencia.
+La carga más alta usada en una sesión de una variante; las series con menos carga (bajadas) no cuentan para la sugerencia.
+
+**Calentamiento**:
+Serie suave antes de las de verdad, marcada con una C. Queda anotada y se ve en el historial, pero no cuenta para las series del día, los récords, las metas, las gráficas, el calendario ni la sugerencia de carga. Una serie puede pasar a calentamiento y al revés.
+_Evitar_: aproximación
 
 **Fuerza estimada**:
 Carga máxima estimada para una repetición, calculada con la fórmula de Epley a partir de una serie. Permite comparar series con cargas y repeticiones distintas. En dominadas y fondos con el propio peso cuenta el cuerpo más el lastre; se puede mostrar el total o solo el lastre.

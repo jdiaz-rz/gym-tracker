@@ -4,29 +4,33 @@ import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
 import { useT } from '@/i18n';
-import { deleteSet, updateSet } from '@/db/session';
-import { deleteDraft, saveDraft } from '@/db/set-draft';
-import type { Variant } from '@/domain/catalog';
+import { type SetPlace, deleteSet, toWarmup, updateSet } from '@/db/session';
+import { deleteDraft, saveDraft, settleDraft } from '@/db/set-draft';
+import { type Variant, isAssisted } from '@/domain/catalog';
 import { FIRST_REPS_HINT, type LoggedSet, loadText, parseLoad, proposedLoadKg } from '@/domain/logging';
 import { barOf, loadingText, platesFor } from '@/domain/plates';
 import type { Suggestion } from '@/domain/progression';
-import { type DraftText, type SetDraft, followLoad, inUnit, newKey } from '@/domain/set-draft';
+import { type DraftText, type SetDraft, followLoad, freeKey, inUnit, newKey, warmKey } from '@/domain/set-draft';
+import { type WarmupSet, warmupLoad } from '@/domain/warmup';
 import { space } from '@/theme';
 import { BarLine, usePlates } from '@/ui/plates';
 import { SectionLabel, Txt } from '@/ui/primitives';
 import { ARROWS, COL, GAP, SetRow, type SetValues } from '@/ui/set-row';
+import { WarmupRows } from '@/ui/warmup-rows';
 
 export function SetsTable({
   variants,
   variant,
   today,
   previous,
+  warmups,
+  lastWarmups,
   planned,
   showRir,
   suggested,
   capKg,
   action,
-  date,
+  place,
   slotId,
   drafts,
   onDrafts,
@@ -37,6 +41,9 @@ export function SetsTable({
   variant: Variant;
   today: LoggedSet[];
   previous: LoggedSet[];
+  /** Calentamiento de hoy y el de la última vez. */
+  warmups: WarmupSet[];
+  lastWarmups: WarmupSet[];
   /** Series que tocan hoy. */
   planned: number;
   showRir: boolean;
@@ -46,7 +53,8 @@ export function SetsTable({
   capKg: number | null;
   /** Botón a la derecha del título. */
   action: ReactNode;
-  date: string;
+  /** Dónde se anotan. */
+  place: SetPlace;
   /** El ejercicio de la lista de hoy. */
   slotId: string;
   /** Lo escrito en este ejercicio sin guardar. */
@@ -56,6 +64,7 @@ export function SetsTable({
   onSave: (v: SetValues, key: string) => Promise<void>;
   onChanged: () => void;
 }) {
+  const { date } = place;
   const db = useSQLiteContext();
   const t = useT();
   const k = t.session.sheet;
@@ -65,10 +74,10 @@ export function SetsTable({
   };
   /** Lo escrito se guarda aparte con cada tecla: si se sale sin tocar ✓, sigue ahí y Hoy avisa. */
   const type = async (key: string, v: Variant, text: DraftText | null) => {
-    const place = { key, slotId, exerciseId: variant.exerciseId, variantId: v.id, unit: v.unit };
+    const spot = { key, slotId, exerciseId: variant.exerciseId, variantId: v.id, unit: v.unit };
     const others = drafts.filter((d) => d.key !== key);
-    onDrafts(text ? [...others, { ...place, ...text }] : others);
-    await (text ? saveDraft(db, date, { ...place, ...text }) : deleteDraft(db, date, place));
+    onDrafts(text ? [...others, { ...spot, ...text }] : others);
+    await (text ? saveDraft(db, date, { ...spot, ...text }) : deleteDraft(db, date, spot));
   };
   const pending = Math.max(0, planned - today.length);
   const capped = (kg: number) => loadText(capKg !== null ? Math.min(kg, capKg) : kg, variant.unit, t);
@@ -79,13 +88,23 @@ export function SetsTable({
   };
   const [setup, saveSetup] = usePlates();
   const loadIn = (n: number) => parseLoad(typedIn(newKey(n), variant)?.load ?? proposed(n));
-  /** Los discos de la serie n, o null si no aplica o son los mismos de la que está justo arriba. */
-  const platesIn = (n: number) => {
-    const bar = setup ? barOf(setup, variant) : null;
-    const load = loadIn(n);
-    if (!setup || typeof bar !== 'number' || !load) return null;
-    if (n > today.length && load === loadIn(n - 1)) return null;
-    return loadingText(platesFor(load, bar, setup.plates[variant.unit]), bar, variant.unit, t);
+  const bar = setup ? barOf(setup, variant) : null;
+  const barWeight = typeof bar === 'number' ? bar : null;
+  /** Qué discos poner para esa carga, o null si no aplica. */
+  const platesText = (load: number | null) =>
+    setup && barWeight !== null && load
+      ? loadingText(platesFor(load, barWeight, setup.plates[variant.unit]), barWeight, variant.unit, t)
+      : null;
+  /** Los de la serie n; null si son los mismos de la que está justo arriba. */
+  const platesIn = (n: number) => (n > today.length && loadIn(n) === loadIn(n - 1) ? null : platesText(loadIn(n)));
+  /** Carga con que aparece el calentamiento n: una parte de la que se va a usar, y sin lastre con el propio peso. */
+  const warmupIn = (n: number) => {
+    if (isAssisted(variant)) return '';
+    if (variant.equipment === 'peso_corporal') return '0';
+    const first = today.find((s) => s.variantId === variant.id);
+    const work = first ? parseLoad(loadText(first.weightKg, variant.unit, t)) : loadIn(today.length);
+    if (work === null) return '';
+    return String(warmupLoad(work, n, variant.increment, barWeight)).replace('.', t.common.decimal);
   };
   const saveNew = async (v: SetValues, key: string) => {
     const saved = { key, variantId: variant.id, load: capped(v.weightKg) };
@@ -116,6 +135,23 @@ export function SetsTable({
       </View>
 
       <View style={{ gap: space.md }}>
+        <WarmupRows
+          key={variant.exerciseId}
+          variants={variants}
+          variant={variant}
+          warmups={warmups}
+          last={lastWarmups}
+          sets={today.length}
+          showRir={showRir}
+          place={place}
+          slotId={slotId}
+          drafts={drafts}
+          typedIn={typedIn}
+          onType={type}
+          proposed={warmupIn}
+          platesText={(load) => platesText(parseLoad(load))}
+          onChanged={onChanged}
+        />
         {today.map((s, i) => {
           const other = s.variantId !== variant.id ? variants.find((v) => v.id === s.variantId) : undefined;
           const own = other ?? variant;
@@ -145,6 +181,12 @@ export function SetsTable({
               }}
               onDelete={async () => {
                 await deleteSet(db, s.id);
+                onChanged();
+              }}
+              onSwap={async () => {
+                await toWarmup(db, s.id);
+                const key = freeKey(drafts, warmups.length, warmKey);
+                await settleDraft(db, date, { key, slotId, exerciseId: variant.exerciseId }, warmups.length);
                 onChanged();
               }}
             />
@@ -179,6 +221,11 @@ export function SetsTable({
           );
         })}
       </View>
+      {today.length + warmups.length > 0 ? (
+        <Txt variant="small" muted style={{ marginTop: space.md }}>
+          {t.session.warmup.hint}
+        </Txt>
+      ) : null}
       {setup && pending > 0 ? <BarLine setup={setup} variant={variant} onChange={saveSetup} /> : null}
     </>
   );

@@ -8,8 +8,10 @@ export type VariantUsage = { sets: number; goals: number };
 
 export async function variantUsage(db: SQLiteDatabase, id: string): Promise<VariantUsage> {
   const row = await db.getFirstAsync<VariantUsage>(
-    `SELECT (SELECT COUNT(*) FROM exercise_set WHERE variant_id = ?) AS sets,
+    `SELECT (SELECT COUNT(*) FROM exercise_set WHERE variant_id = ?)
+              + (SELECT COUNT(*) FROM warmup_set WHERE variant_id = ?) AS sets,
             (SELECT COUNT(*) FROM goal WHERE variant_id = ?) AS goals`,
+    id,
     id,
     id,
   );
