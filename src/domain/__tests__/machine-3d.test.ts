@@ -91,6 +91,19 @@ describe('máquinas en 3D', () => {
     expect(lieY).toBeGreaterThan(0.25);
   });
 
+  it('hack: el respaldo baja por la guía sin llegar a la plataforma, que está quieta', () => {
+    const { fixed, moving } = machine3D('sentadilla-hack.maquina')!;
+    const [dx, dy] = moving[0].travel;
+    expect(dy).toBeLessThan(-0.3);
+    expect(dx).toBeLessThan(-0.2); // baja hacia adelante, donde están los pies
+    const at = (p?: Piece) => (p && p.kind === 'block' ? p.at : [NaN, NaN]);
+    const feet = at(fixed.find((p) => p.part === 'plataforma'));
+    const back = at(moving[0].pieces.find((p) => p.part === 'respaldo'));
+    expect(moving[0].pieces.some((p) => p.part === 'plataforma')).toBe(false);
+    // Medio respaldo (0,42) y todavía queda espacio para las piernas dobladas.
+    expect(Math.hypot(back[0] + dx - feet[0], back[1] + dy - feet[1])).toBeGreaterThan(0.62);
+  });
+
   const SMITH = CATALOG_SEED.flatMap((e) => e.variants).filter((v) => v.equipment === 'smith');
 
   it.each(SMITH.map((v) => v.id))(

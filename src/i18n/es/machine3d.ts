@@ -5,9 +5,9 @@ import type { PartTip } from '@/domain/machine-3d/types';
 const parts: Record<PartId, { name: string; what: string }> = {
   respaldo: { name: 'Respaldo', what: 'Donde apoyas la espalda. En algunas máquinas se puede inclinar o mover.' },
   asiento: { name: 'Asiento', what: 'Donde apoyas la cadera. En algunas máquinas se puede mover.' },
-  plataforma: { name: 'Plataforma', what: 'Donde pones los pies y empujas. Baja hacia ti y vuelve a subir.' },
+  plataforma: { name: 'Plataforma', what: 'Donde pones los pies y empujas.' },
   discos: { name: 'Discos', what: 'Aquí se carga el peso, igual en los dos lados.' },
-  seguros: { name: 'Seguros', what: 'Traban la plataforma. Se sueltan al empezar y se vuelven a poner al terminar.' },
+  seguros: { name: 'Seguros', what: 'Traban el peso. Se sueltan al empezar y se vuelven a poner al terminar.' },
   rodillo: { name: 'Rodillo', what: 'La almohadilla redonda que se ajusta a tu cuerpo.' },
   apoyapies: { name: 'Apoyapiés', what: 'Pon aquí los pies, con las rodillas un poco dobladas.' },
   manijas: {
@@ -33,6 +33,7 @@ const parts: Record<PartId, { name: string; what: string }> = {
   muslera: { name: 'Sujetamuslos', what: 'Bájalo hasta que apriete un poco los muslos, para que no se levanten.' },
   camilla: { name: 'Camilla', what: 'Acuéstate boca abajo, con las rodillas apenas por fuera del borde.' },
   agarraderas: { name: 'Agarraderas', what: 'Sujétate de aquí para que la cadera no se despegue.' },
+  hombreras: { name: 'Hombreras', what: 'Van sobre los hombros: con ellas empujas el peso hacia arriba.' },
 };
 
 const tips: Record<PartTip, string> = {
@@ -44,6 +45,9 @@ const tips: Record<PartTip, string> = {
   'asiento-pecho-bajo': 'Aquí, déjalo de modo que las manijas queden en la parte baja del pecho.',
   'asiento-hombros': 'Aquí, déjalo de modo que las manijas queden a la altura de los hombros.',
   'respaldo-rodilla': 'Aquí, muévelo hasta que la rodilla quede en línea con el eje.',
+  'respaldo-contigo': 'Aquí baja contigo: deja la espalda y la cadera siempre pegadas.',
+  'plataforma-baja': 'Aquí baja hacia ti y vuelve a subir.',
+  'plataforma-quieta': 'Aquí no se mueve: bajas tú con el respaldo.',
   'rodillo-muslos': 'Aquí va justo encima de los muslos, para que el peso no te levante del asiento.',
   'rodillo-empeine': 'Aquí va por delante, justo encima del empeine.',
   'rodillo-talon': 'Aquí va por detrás, justo encima del talón.',
@@ -86,6 +90,6 @@ export const machine3d = {
     sheetOpen: 'Mostrar pequeña',
     sheetHint: 'Aparece pequeña y quieta; tócala para agrandarla. Si le pusiste foto a la máquina, se ve tu foto.',
     sheetTapHint: 'La hoja muestra un botón para abrirla.',
-    some: 'Por ahora están en 3D la prensa 45°, las poleas, el jalón al pecho, el remo sentado, los press en máquina, la Smith, la extensión de cuádriceps y el curl femoral.',
+    some: 'Por ahora están en 3D la prensa 45°, las poleas, el jalón al pecho, el remo sentado, los press en máquina, la Smith, la extensión de cuádriceps, el curl femoral y la sentadilla hack.',
   },
 };

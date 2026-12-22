@@ -269,6 +269,7 @@ export const legPress45: Machine3D = {
     },
   ],
   parts: ['respaldo', 'asiento', 'plataforma', 'discos', 'seguros'],
+  tips: { plataforma: 'plataforma-baja' },
   center: [0.3, 0.72, 0],
   radius: 1.45,
 };

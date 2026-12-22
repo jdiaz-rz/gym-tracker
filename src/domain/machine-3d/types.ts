@@ -28,6 +28,7 @@ export const PARTS = [
   'muslera',
   'camilla',
   'agarraderas',
+  'hombreras',
 ] as const;
 export type PartId = (typeof PARTS)[number];
 
@@ -79,6 +80,9 @@ export type PartTip =
   | 'asiento-pecho-bajo'
   | 'asiento-hombros'
   | 'respaldo-rodilla'
+  | 'respaldo-contigo'
+  | 'plataforma-baja'
+  | 'plataforma-quieta'
   | 'rodillo-muslos'
   | 'rodillo-empeine'
   | 'rodillo-talon'

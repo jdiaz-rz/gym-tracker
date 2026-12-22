@@ -16,12 +16,12 @@ export const machine3d: Dict['machine3d'] = {
     asiento: { name: 'Seat', what: 'Where your hips rest. On some machines you can move it.' },
     plataforma: {
       name: 'Platform',
-      what: 'Where you put your feet and push. It comes down toward you and goes back up.',
+      what: 'Where you put your feet and push.',
     },
     discos: { name: 'Plates', what: 'The weight goes here, the same on both sides.' },
     seguros: {
       name: 'Safety locks',
-      what: 'They lock the platform. Release them to start and put them back when you finish.',
+      what: 'They lock the weight. Release them to start and put them back when you finish.',
     },
     rodillo: {
       name: 'Roller pad',
@@ -54,6 +54,7 @@ export const machine3d: Dict['machine3d'] = {
     muslera: { name: 'Thigh pad', what: 'Lower it until it presses your thighs a little, so they don’t lift.' },
     camilla: { name: 'Lying pad', what: 'Lie face down, with your knees just past the edge.' },
     agarraderas: { name: 'Side handles', what: 'Hold on here so your hips don’t lift.' },
+    hombreras: { name: 'Shoulder pads', what: 'They sit on your shoulders: you push the weight up with them.' },
   },
   tips: {
     'polea-alta': 'For this exercise it usually goes at the top.',
@@ -64,6 +65,9 @@ export const machine3d: Dict['machine3d'] = {
     'asiento-pecho-bajo': 'Here, set it so the handles line up with your lower chest.',
     'asiento-hombros': 'Here, set it so the handles are at shoulder height.',
     'respaldo-rodilla': 'Here, move it until your knee lines up with the pivot.',
+    'respaldo-contigo': 'Here it moves with you: keep your back and hips against it.',
+    'plataforma-baja': 'Here it comes down toward you and goes back up.',
+    'plataforma-quieta': 'Here it doesn’t move: you go down with the backrest.',
     'rodillo-muslos': 'Here it sits right above your thighs, so the weight doesn’t lift you off the seat.',
     'rodillo-empeine': 'Here it goes in front, right above the top of your foot.',
     'rodillo-talon': 'Here it goes behind, right above your heel.',
@@ -93,6 +97,6 @@ export const machine3d: Dict['machine3d'] = {
     sheetOpen: 'Show it small',
     sheetHint: 'It appears small and still; tap it to enlarge it. If the machine has your photo, you see your photo.',
     sheetTapHint: 'The sheet shows a button to open it.',
-    some: 'For now the 45° leg press, the cable machines, the lat pulldown, the seated row, the press machines, the Smith machine, the leg extension and the leg curl are in 3D.',
+    some: 'For now the 45° leg press, the cable machines, the lat pulldown, the seated row, the press machines, the Smith machine, the leg extension, the leg curl and the hack squat are in 3D.',
   },
 };

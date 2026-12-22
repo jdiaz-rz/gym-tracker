@@ -1,5 +1,6 @@
 // Máquinas en 3D: qué variante de fábrica tiene dibujo. Una máquina nueva es otra lista de piezas aquí.
 import { CABLE_MODELS } from './cable';
+import { hackSquat } from './hack';
 import { LEG_CURL_MODELS } from './leg-curl';
 import { legPress45 } from './leg-press';
 import { PRESS_MODELS } from './press';
@@ -12,6 +13,7 @@ export type { Cable, CableEnd, Finish, Machine3D, Motion, PartId, Piece, Vec3 } 
 
 const MODELS: Record<string, Machine3D> = {
   'prensa.45': legPress45,
+  'sentadilla-hack.maquina': hackSquat,
   ...CABLE_MODELS,
   ...SEATED_MODELS,
   ...PRESS_MODELS,
