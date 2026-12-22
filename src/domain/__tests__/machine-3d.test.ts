@@ -52,13 +52,7 @@ describe('máquinas en 3D', () => {
     const missing = CATALOG_SEED.flatMap((e) => e.variants)
       .filter((v) => v.equipment === 'polea' && !machine3D(v.id))
       .map((v) => v.id);
-    expect(missing.sort()).toEqual([
-      'curl-predicador.polea',
-      'jalon-pecho.ancho',
-      'jalon-pecho.neutro',
-      'remo-sentado-polea.ancho',
-      'remo-sentado-polea.v',
-    ]);
+    expect(missing.sort()).toEqual(['curl-predicador.polea']);
   });
 
   it('las partes con ajuste usan los nombres de los ajustes de la máquina', () => {

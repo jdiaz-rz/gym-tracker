@@ -13,7 +13,7 @@ export const machine3d: Dict['machine3d'] = {
   partsTitle: 'Tap a part to find it:',
   parts: {
     respaldo: { name: 'Backrest', what: 'Where your back rests. On many leg presses it can recline more or less.' },
-    asiento: { name: 'Seat', what: 'Where your hips rest. On some machines it moves closer or farther.' },
+    asiento: { name: 'Seat', what: 'Where your hips rest. On some machines you can move it.' },
     plataforma: {
       name: 'Platform',
       what: 'Where you put your feet and push. It comes down toward you and goes back up.',
@@ -23,6 +23,11 @@ export const machine3d: Dict['machine3d'] = {
       name: 'Safety locks',
       what: 'They lock the platform. Release them to start and put them back when you finish.',
     },
+    rodillo: {
+      name: 'Thigh pad',
+      what: 'It sits right above your thighs, so the weight doesn’t lift you off the seat.',
+    },
+    apoyapies: { name: 'Footrests', what: 'Put your feet here, with your knees slightly bent.' },
     altura: {
       name: 'Height',
       what: 'The pulley slides up and down the post: pull the pin, move it and put the pin back.',
@@ -50,6 +55,6 @@ export const machine3d: Dict['machine3d'] = {
     sheetOpen: 'Show it small',
     sheetHint: 'It appears small and still; tap it to enlarge it. If the machine has your photo, you see your photo.',
     sheetTapHint: 'The sheet shows a button to open it.',
-    some: 'For now the 45° leg press, the cable machine and the cable crossover are in 3D.',
+    some: 'For now the 45° leg press, the cable machines, the lat pulldown and the seated row are in 3D.',
   },
 };

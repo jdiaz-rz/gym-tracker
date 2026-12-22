@@ -12,6 +12,8 @@ export const PARTS = [
   'plataforma',
   'discos',
   'seguros',
+  'rodillo',
+  'apoyapies',
   'altura',
   'agarre',
   'placas',
@@ -23,6 +25,7 @@ export type PartId = (typeof PARTS)[number];
 export const PART_SETTING: Partial<Record<PartId, PresetSetting>> = {
   respaldo: 'Respaldo',
   asiento: 'Asiento',
+  rodillo: 'Rodillo / almohadilla',
   altura: 'Altura de polea o soporte',
 };
 

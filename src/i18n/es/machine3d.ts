@@ -4,10 +4,12 @@ import type { PulleyHeight } from '@/domain/machine-3d/types';
 
 const parts: Record<PartId, { name: string; what: string }> = {
   respaldo: { name: 'Respaldo', what: 'Donde apoyas la espalda. En muchas prensas se puede inclinar más o menos.' },
-  asiento: { name: 'Asiento', what: 'Donde apoyas la cadera. En algunas máquinas se acerca o se aleja.' },
+  asiento: { name: 'Asiento', what: 'Donde apoyas la cadera. En algunas máquinas se puede mover.' },
   plataforma: { name: 'Plataforma', what: 'Donde pones los pies y empujas. Baja hacia ti y vuelve a subir.' },
   discos: { name: 'Discos', what: 'Aquí se carga el peso, igual en los dos lados.' },
   seguros: { name: 'Seguros', what: 'Traban la plataforma. Se sueltan al empezar y se vuelven a poner al terminar.' },
+  rodillo: { name: 'Rodillo', what: 'Va justo encima de los muslos, para que el peso no te levante del asiento.' },
+  apoyapies: { name: 'Apoyapiés', what: 'Pon aquí los pies, con las rodillas un poco dobladas.' },
   altura: { name: 'Altura', what: 'La polea sube y baja por el poste: saca el seguro, muévela y vuelve a ponerlo.' },
   agarre: { name: 'Agarre', what: 'De aquí jalas. Se quita del gancho y se cambia por cuerda, barra o manija.' },
   placas: { name: 'Placas', what: 'El peso. Suben solo las que quedan del pasador hacia arriba.' },
@@ -46,6 +48,6 @@ export const machine3d = {
     sheetOpen: 'Mostrar pequeña',
     sheetHint: 'Aparece pequeña y quieta; tócala para agrandarla. Si le pusiste foto a la máquina, se ve tu foto.',
     sheetTapHint: 'La hoja muestra un botón para abrirla.',
-    some: 'Por ahora están en 3D la prensa 45°, la polea y el cruce de poleas.',
+    some: 'Por ahora están en 3D la prensa 45°, las poleas, el jalón al pecho y el remo sentado.',
   },
 };
