@@ -1,12 +1,13 @@
 // Fila para anotar o corregir una serie: carga, repeticiones y (opcional) repeticiones en reserva.
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { useT } from '@/i18n';
 import { parseCount, parseLoad, stepText } from '@/domain/logging';
 import { type DraftText, draftValues } from '@/domain/set-draft';
 import type { WeightUnit } from '@/domain/units';
 import { radius, space, touch, useTheme } from '@/theme';
+import { CenteredInput } from '@/ui/centered-input';
 import { Txt } from '@/ui/primitives';
 
 export type SetValues = { weightKg: number; reps: number; rir: number | null };
@@ -91,7 +92,7 @@ export function SetRow({
           </Txt>
         </View>
         <View style={styles.withArrows}>
-          <TextInput
+          <CenteredInput
             value={load}
             onChangeText={setLoad}
             keyboardType="decimal-pad"
@@ -108,7 +109,7 @@ export function SetRow({
           />
         </View>
         <View style={styles.withArrows}>
-          <TextInput
+          <CenteredInput
             value={reps}
             onChangeText={setReps}
             keyboardType="number-pad"
@@ -126,7 +127,7 @@ export function SetRow({
           />
         </View>
         {showRir ? (
-          <TextInput
+          <CenteredInput
             value={rir}
             onChangeText={setRir}
             keyboardType="number-pad"

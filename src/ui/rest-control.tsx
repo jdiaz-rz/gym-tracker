@@ -1,11 +1,12 @@
 // En la hoja de un ejercicio: elegir su descanso de hoy (−/+ o escribiéndolo) y, en modo manual, arrancarlo con un botón.
 import { useState } from 'react';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { useT } from '@/i18n';
 import { REST_STEP_SEC, clampRest, formatClock, parseRestText } from '@/domain/rest';
 import { type ScheduledExercise, formatRest, formatRestOf } from '@/domain/routine';
 import { radius, space, touch, useTheme } from '@/theme';
+import { CenteredInput } from '@/ui/centered-input';
 import { Button, Card, Txt } from '@/ui/primitives';
 
 import { useRestTimer } from './rest-timer';
@@ -68,7 +69,7 @@ export function RestControl({
           </Txt>
         </View>
         {step('−', r.minus30Rest, -REST_STEP_SEC)}
-        <TextInput
+        <CenteredInput
           value={draft ?? formatClock(sec)}
           onFocus={() => setDraft(formatClock(sec))}
           onChangeText={setDraft}
