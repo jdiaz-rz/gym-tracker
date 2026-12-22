@@ -6,7 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { useT } from '@/i18n';
@@ -18,7 +18,14 @@ import { Button, Field, Txt } from '@/ui/primitives';
 
 const PHOTO_HEIGHT = 180;
 
-export function MachineCard({ variantId }: { variantId: string }) {
+export function MachineCard({
+  variantId,
+  onInfo,
+}: {
+  variantId: string;
+  /** Avisa lo guardado al cargar y con cada cambio (lo usa el 3D). */
+  onInfo?: (info: MachineInfo) => void;
+}) {
   const t = useT();
   const m = t.session.machine;
   const db = useSQLiteContext();
@@ -46,6 +53,10 @@ export function MachineCard({ variantId }: { variantId: string }) {
       };
     }, [db, variantId, version]),
   );
+
+  useEffect(() => {
+    if (info) onInfo?.(info);
+  }, [info, onInfo]);
 
   if (!info) return null;
   const reload = () => setVersion((v) => v + 1);

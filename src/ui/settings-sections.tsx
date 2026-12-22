@@ -9,7 +9,7 @@ import { LANG_NAMES, type Lang, type LangChoice, parseLangChoice, resolveLang, s
 import { space, useTheme } from '@/theme';
 import { useCalendarPrefs } from '@/ui/calendar-prefs';
 import { Button, Card, Chip, Txt } from '@/ui/primitives';
-import { OPEN_3D_KEY } from '@/ui/machine-3d';
+import { OPEN_3D_KEY, SHEET_3D_KEY } from '@/ui/machine-3d';
 import { testRestAlert } from '@/ui/rest-alerts';
 import { useRestTimer } from '@/ui/rest-timer';
 
@@ -101,7 +101,9 @@ export function SuggestSettings() {
 }
 
 export function Machine3DSettings() {
+  const c = useTheme();
   const [open, choose] = useFlag(OPEN_3D_KEY);
+  const [sheet, chooseSheet] = useFlag(SHEET_3D_KEY);
   const s = useT().machine3d.settings;
   return (
     <Card style={{ padding: space.lg, gap: space.md }}>
@@ -111,7 +113,18 @@ export function Machine3DSettings() {
         <Chip label={s.tap} selected={open === false} onPress={() => choose(false)} />
       </View>
       <Txt variant="small" muted>
-        {open === false ? s.tapHint : s.openHint} {s.some}
+        {open === false ? s.tapHint : s.openHint}
+      </Txt>
+      <Txt style={{ fontWeight: '700', marginTop: space.sm }}>{s.sheetTitle}</Txt>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+        <Chip label={s.sheetOpen} selected={sheet === true} onPress={() => chooseSheet(true)} />
+        <Chip label={s.tap} selected={sheet === false} onPress={() => chooseSheet(false)} />
+      </View>
+      <Txt variant="small" muted>
+        {sheet === false ? s.sheetTapHint : s.sheetHint}
+      </Txt>
+      <Txt variant="small" style={{ color: c.textFaint }}>
+        {s.some}
       </Txt>
     </Card>
   );

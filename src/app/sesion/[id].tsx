@@ -18,8 +18,7 @@ import { type RoutineDay, formatRest } from '@/domain/routine';
 import { contentWidth, space, useTheme } from '@/theme';
 import { BodyTotal } from '@/ui/body-total';
 import { DiscomfortCard } from '@/ui/discomfort-card';
-import { MachineView3D } from '@/ui/machine-3d';
-import { MachineCard } from '@/ui/machine-card';
+import { MachineBlock } from '@/ui/machine-3d';
 import { Button, Card, Chip, SectionLabel, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { RestControl } from '@/ui/rest-control';
@@ -259,8 +258,7 @@ export default function LogScreen() {
         ) : null}
 
         <View style={{ marginTop: space.md }}>
-          <MachineCard key={variant.id} variantId={variant.id} />
-          <MachineView3D key={`3d:${variant.id}`} variantId={variant.id} inSheet />
+          <MachineBlock key={variant.id} variantId={variant.id} inSheet />
         </View>
 
         <Card style={{ marginTop: space.md, padding: space.lg, gap: space.xs }}>

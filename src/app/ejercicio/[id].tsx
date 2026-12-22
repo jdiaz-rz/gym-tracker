@@ -20,8 +20,7 @@ import { shortDate, summarizeSets } from '@/domain/logging';
 import { type WeightUnit, otherUnit } from '@/domain/units';
 import { contentWidth, space, touch, useTheme } from '@/theme';
 import { DeleteExercise } from '@/ui/delete-exercise';
-import { MachineView3D } from '@/ui/machine-3d';
-import { MachineCard } from '@/ui/machine-card';
+import { MachineBlock } from '@/ui/machine-3d';
 import { Button, Card, Chip, Field, SectionLabel, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 
@@ -231,8 +230,7 @@ function VariantCard({
         </View>
       ) : null}
 
-      <MachineCard variantId={v.id} />
-      <MachineView3D variantId={v.id} />
+      <MachineBlock variantId={v.id} />
     </Card>
   );
 }

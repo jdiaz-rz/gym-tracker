@@ -62,7 +62,9 @@ export const es = {
       copia: 'Copia de seguridad',
     },
     detail: {
-      machines3dOpen: 'Se muestran al abrir la ficha',
+      machines3dBoth: 'En la ficha y en la hoja de series',
+      machines3dOpen: 'Solo en la ficha',
+      machines3dSheet: 'Solo en la hoja de series',
       machines3dTap: 'Solo al tocar',
       restAuto: 'Empieza solo al guardar una serie',
       restManual: 'Empieza al tocar «Descansar»',

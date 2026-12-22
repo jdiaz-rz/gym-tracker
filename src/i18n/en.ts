@@ -63,7 +63,9 @@ export const en: Dict = {
       copia: 'Backup',
     },
     detail: {
-      machines3dOpen: 'Shown when you open the page',
+      machines3dBoth: 'On the exercise page and the set sheet',
+      machines3dOpen: 'Only on the exercise page',
+      machines3dSheet: 'Only on the set sheet',
       machines3dTap: 'Only when tapped',
       restAuto: 'Starts when you save a set',
       restManual: 'Starts when you tap “Rest”',
