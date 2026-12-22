@@ -115,6 +115,22 @@ export function formatReps(min: number, max: number): string {
   return min === max ? `${min}` : `${min}–${max}`;
 }
 
+export type RepRange = Pick<ScheduledExercise, 'repsMin' | 'repsMax'>;
+
+/** Espacio mínimo que queda entre los dos lados al mover el izquierdo. */
+const REPS_GAP = 2;
+
+/** Cambia el lado izquierdo del rango: el derecho queda 2 más arriba, o con el espacio que ya tenía si era mayor. */
+export function withRepsMin(r: RepRange, min: number): RepRange {
+  if (min < 1 || min === r.repsMin) return { repsMin: r.repsMin, repsMax: r.repsMax };
+  return { repsMin: min, repsMax: min + Math.max(REPS_GAP, r.repsMax - r.repsMin) };
+}
+
+/** Cambia solo el lado derecho. Puede igualar al izquierdo (repeticiones fijas), pero no bajar de él. */
+export function withRepsMax(r: RepRange, max: number): RepRange {
+  return { repsMin: r.repsMin, repsMax: Math.max(r.repsMin, max) };
+}
+
 export function formatSetsReps(ex: Pick<ScheduledExercise, 'sets' | 'repsMin' | 'repsMax'>): string {
   return `${ex.sets} × ${formatReps(ex.repsMin, ex.repsMax)}`;
 }

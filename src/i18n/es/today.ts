@@ -38,7 +38,8 @@ export const today = {
     change: 'Cambiar',
     changedOnly: (routine: string) => `Cambiado solo hoy. Tu rutina: ${routine}.`,
     sets: 'Series',
-    reps: 'Repeticiones',
+    repsFrom: 'Reps desde',
+    repsTo: 'Reps hasta',
     effort: 'Esfuerzo',
   },
   edit: {

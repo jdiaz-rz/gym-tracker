@@ -6,6 +6,7 @@ import { useT } from '@/i18n';
 import {
   EFFORT_CHOICES,
   type Effort,
+  type RepRange,
   type ScheduledExercise,
   formatEffort,
   formatReps,
@@ -17,7 +18,7 @@ import type { TodayItem } from '@/domain/today';
 import type { Dict } from '@/i18n/es';
 import { space, useTheme } from '@/theme';
 import { Card, Chip, Txt } from '@/ui/primitives';
-import { SmallButton, Stepper } from '@/ui/today-editor';
+import { RepsStepper, SmallButton, Stepper } from '@/ui/today-editor';
 
 type Patch = Partial<Omit<TodayItem, 'id'>>;
 
@@ -52,13 +53,7 @@ export function TodayPlanCard({
     const sets = Math.max(1, done, ex.sets + d);
     if (sets !== ex.sets) onChange({ sets }, k.setsToday(name, sets));
   };
-  const shiftReps = (d: number) => {
-    if (ex.repsMin + d < 1) return;
-    onChange(
-      { repsMin: ex.repsMin + d, repsMax: ex.repsMax + d },
-      k.repsToday(name, formatReps(ex.repsMin + d, ex.repsMax + d)),
-    );
-  };
+  const setReps = (range: RepRange) => onChange(range, k.repsToday(name, formatReps(range.repsMin, range.repsMax)));
   const setEffort = (e: Effort) => {
     if (!sameEffort(e, ex.effort)) onChange({ effort: e }, k.effortToday(name, formatEffort(e, t)));
   };
@@ -83,12 +78,7 @@ export function TodayPlanCard({
         <View style={{ gap: space.md, marginTop: space.xs }}>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.md }}>
             <Stepper label={k.sets} value={String(ex.sets)} onMinus={() => setSets(-1)} onPlus={() => setSets(1)} />
-            <Stepper
-              label={k.reps}
-              value={formatReps(ex.repsMin, ex.repsMax)}
-              onMinus={() => shiftReps(-1)}
-              onPlus={() => shiftReps(1)}
-            />
+            <RepsStepper range={ex} onChange={setReps} />
           </View>
           <View style={{ gap: 4 }}>
             <Txt variant="small" muted>

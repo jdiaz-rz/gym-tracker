@@ -9,13 +9,12 @@ import {
   WEEKDAYS,
   type Weekday,
   formatEffort,
-  formatReps,
   formatRestOf,
   sameEffort,
 } from '@/domain/routine';
 import { space } from '@/theme';
 import { Chip, Txt } from '@/ui/primitives';
-import { SmallButton, Stepper } from '@/ui/today-editor';
+import { RepsStepper, SmallButton, Stepper } from '@/ui/today-editor';
 
 type Patch = Partial<Omit<ScheduledExercise, 'id'>>;
 
@@ -43,9 +42,6 @@ export function DraftExerciseEditor({
 }) {
   const t = useT();
   const name = ex.options.map((o) => o.exerciseName).join(t.week.editDay.or);
-  const shiftReps = (d: number) => {
-    if (ex.repsMin + d >= 1) onChange({ repsMin: ex.repsMin + d, repsMax: ex.repsMax + d });
-  };
   const stepRest = (d: number) => onChange({ restSec: clampRest(restFor(ex) + d * REST_STEP_SEC) });
 
   return (
@@ -58,12 +54,7 @@ export function DraftExerciseEditor({
           onMinus={() => ex.sets > 1 && onChange({ sets: ex.sets - 1 })}
           onPlus={() => onChange({ sets: ex.sets + 1 })}
         />
-        <Stepper
-          label={t.today.change.reps}
-          value={formatReps(ex.repsMin, ex.repsMax)}
-          onMinus={() => shiftReps(-1)}
-          onPlus={() => shiftReps(1)}
-        />
+        <RepsStepper range={ex} onChange={onChange} />
         <Stepper
           label={t.week.editDay.rest}
           value={formatRestOf(ex, t)}

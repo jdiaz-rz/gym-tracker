@@ -75,5 +75,5 @@
 - **Problemas conocidos:** el tema claro no se puede elegir; en web no hay avisos con la app cerrada; en web, dos pestañas a la vez no pueden abrir la misma base.
 
 ## Actualizaciones
-- 2026-12-22: series de calentamiento marcadas con C: se anotan y se ven en el historial, pero no cuentan.
+- 2026-12-22: series de calentamiento marcadas con C: se anotan y se ven en el historial, pero no cuentan. El rango de repeticiones se cambia por cada lado: al mover el izquierdo, el derecho queda 2 más arriba o con el espacio que tenía si era mayor.
 - 2026-12-22: el descanso automático es opcional y viene apagado; el botón «Descansar» está siempre junto a las series.

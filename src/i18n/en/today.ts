@@ -40,7 +40,8 @@ export const today: Dict['today'] = {
     change: 'Change',
     changedOnly: (routine) => `Changed for today only. Your routine: ${routine}.`,
     sets: 'Sets',
-    reps: 'Reps',
+    repsFrom: 'Reps from',
+    repsTo: 'Reps to',
     effort: 'Effort',
   },
   edit: {

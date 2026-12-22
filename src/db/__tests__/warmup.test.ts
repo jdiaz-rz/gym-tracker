@@ -53,6 +53,8 @@ it('la próxima vez se proponen las de la última, y solo si ese día se calent�
 it('una serie pasa a calentamiento y vuelve sin perder nada', async () => {
   const { db, day, ex, place, log } = await setup();
   const id = await log(20);
+  // Dos series no se guardan en el mismo instante: así el orden es el de verdad.
+  await new Promise((done) => setTimeout(done, 5));
   await log(40);
   const before = await getSetsForDate(db, HOY);
   await toWarmup(db, id);

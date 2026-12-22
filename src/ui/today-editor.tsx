@@ -5,7 +5,14 @@ import { Pressable, View } from 'react-native';
 import { useT } from '@/i18n';
 import type { DayProgress } from '@/db/session';
 import type { CommitWhat } from '@/db/today';
-import { type Routine, type ScheduledExercise, formatReps } from '@/domain/routine';
+import {
+  type RepRange,
+  type Routine,
+  type ScheduledExercise,
+  formatReps,
+  withRepsMax,
+  withRepsMin,
+} from '@/domain/routine';
 import { type TodayItem, hasChanges, removeItem, updateItem } from '@/domain/today';
 import { radius, space, useTheme } from '@/theme';
 import { Txt } from '@/ui/primitives';
@@ -49,16 +56,12 @@ export function ExerciseEditor({
     const sets = Math.max(1, done, ex.sets + d);
     if (sets !== ex.sets) onChange(updateItem(items, item.id, { sets }), t.today.change.setsToday(name, sets), what);
   };
-  const shiftReps = (d: number) => {
-    if (ex.repsMin + d < 1) return;
-    const repsMin = ex.repsMin + d;
-    const repsMax = ex.repsMax + d;
+  const setReps = (range: RepRange) =>
     onChange(
-      updateItem(items, item.id, { repsMin, repsMax }),
-      t.today.change.repsToday(name, formatReps(repsMin, repsMax)),
+      updateItem(items, item.id, range),
+      t.today.change.repsToday(name, formatReps(range.repsMin, range.repsMax)),
       what,
     );
-  };
 
   return (
     <View style={{ gap: space.sm }}>
@@ -75,12 +78,7 @@ export function ExerciseEditor({
           onMinus={() => setSets(-1)}
           onPlus={() => setSets(1)}
         />
-        <Stepper
-          label={t.today.change.reps}
-          value={formatReps(ex.repsMin, ex.repsMax)}
-          onMinus={() => shiftReps(-1)}
-          onPlus={() => shiftReps(1)}
-        />
+        <RepsStepper range={ex} onChange={setReps} />
       </View>
       <View style={{ flexDirection: 'row', gap: space.sm }}>
         <SmallButton title={k.replaceButton} disabled={done > 0} onPress={() => onReplace(item, name)} />
@@ -103,11 +101,14 @@ export function ExerciseEditor({
 export function Stepper({
   label,
   value,
+  compact,
   onMinus,
   onPlus,
 }: {
   label: string;
   value: string;
+  /** Para números cortos: ocupa menos y caben dos en una línea. */
+  compact?: boolean;
   onMinus: () => void;
   onPlus: () => void;
 }) {
@@ -119,11 +120,33 @@ export function Stepper({
       </Txt>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
         <IconButton icon="remove" label={k.less(label)} onPress={onMinus} boxed />
-        <Txt style={{ fontWeight: '800', minWidth: 52, textAlign: 'center', fontVariant: ['tabular-nums'] }}>
+        <Txt
+          style={{
+            fontWeight: '800',
+            minWidth: compact ? 28 : 52,
+            textAlign: 'center',
+            fontVariant: ['tabular-nums'],
+          }}>
           {value}
         </Txt>
         <IconButton icon="add" label={k.more(label)} onPress={onPlus} boxed />
       </View>
+    </View>
+  );
+}
+
+/** El rango de repeticiones, cada lado por aparte. Al mover el izquierdo, el derecho se acomoda solo. */
+export function RepsStepper({ range, onChange }: { range: RepRange; onChange: (next: RepRange) => void }) {
+  const k = useT().today.change;
+  const change = (next: RepRange) => {
+    if (next.repsMin !== range.repsMin || next.repsMax !== range.repsMax) onChange(next);
+  };
+  const from = (d: number) => change(withRepsMin(range, range.repsMin + d));
+  const to = (d: number) => change(withRepsMax(range, range.repsMax + d));
+  return (
+    <View style={{ flexDirection: 'row', gap: space.md }}>
+      <Stepper compact label={k.repsFrom} value={`${range.repsMin}`} onMinus={() => from(-1)} onPlus={() => from(1)} />
+      <Stepper compact label={k.repsTo} value={`${range.repsMax}`} onMinus={() => to(-1)} onPlus={() => to(1)} />
     </View>
   );
 }
