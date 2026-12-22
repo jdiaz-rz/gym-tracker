@@ -1,4 +1,4 @@
-import { addMonths, daysBetween, goalStatus, isNewRecord, recordIds, sessionsOf } from '../records';
+import { addMonths, daysBetween, goalStatus, isNewRecord, recordIds, sessionsOf, topSet } from '../records';
 
 const set = (id: string, date: string, weightKg: number, reps: number) => ({ id, date, weightKg, reps });
 
@@ -59,5 +59,48 @@ describe('metas', () => {
     const open = { ...goal, deadline: null };
     expect(goalStatus(open, 90, '2030-01-01')).toMatchObject({ state: 'sin_fecha', daysLeft: null, expectedKg: null });
     expect(goalStatus(open, 100, '2030-01-01')).toMatchObject({ state: 'lograda' });
+  });
+});
+
+describe('máquina asistida: menos ayuda es mejor', () => {
+  const sets = [
+    set('a', '2026-12-01', 40, 10),
+    set('b', '2026-12-05', 50, 12), // más ayuda: no es récord
+    set('c', '2026-12-05', 35, 6),
+    set('d', '2026-12-09', 35, 8), // misma ayuda, más repeticiones
+    set('e', '2026-12-12', 0, 1), // sin ayuda
+  ];
+
+  it('récords, mejor serie y gráfica', () => {
+    expect([...recordIds(sets, true)]).toEqual(['c', 'd', 'e']);
+    expect(topSet(sets, true)?.id).toBe('e');
+    expect(topSet(sets.slice(0, 4), true)?.id).toBe('d');
+    expect(topSet(sets)?.id).toBe('b');
+    expect(sessionsOf(sets, true).map((p) => [p.workingKg, p.estimateKg])).toEqual([
+      [40, null],
+      [35, null],
+      [35, null],
+      [0, null],
+    ]);
+    expect(isNewRecord({ weightKg: 50, reps: 15 }, sets.slice(0, 1), true, true)).toBe(false);
+    expect(isNewRecord({ weightKg: 35, reps: 5 }, sets.slice(0, 1), true, true)).toBe(true);
+    expect(isNewRecord({ weightKg: 35, reps: 5 }, sets.slice(0, 1), false, true)).toBe(false);
+  });
+
+  it('la meta avanza al bajar la ayuda', () => {
+    const goal = {
+      id: 'm',
+      variantId: 'dominadas.asistida',
+      targetKg: 0,
+      deadline: '2027-12-20',
+      createdOn: '2026-12-20',
+      startKg: 40,
+    };
+    const mid = '2027-06-20';
+    expect(goalStatus(goal, 10, mid, true)).toMatchObject({ state: 'a_tiempo', progress: 0.75, behindKg: 0 });
+    const late = goalStatus(goal, 30, mid, true);
+    expect(late.state).toBe('atrasado');
+    expect(late.behindKg).toBeCloseTo(9.95, 1);
+    expect(goalStatus(goal, 0, mid, true)).toMatchObject({ state: 'lograda', progress: 1 });
   });
 });

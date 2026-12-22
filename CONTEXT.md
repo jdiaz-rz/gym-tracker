@@ -139,7 +139,7 @@ Registro de una tanda dentro de una sesión: variante, carga, repeticiones y, op
 _Evitar_: set
 
 **Carga**:
-El peso anotado en una serie, en la unidad de la variante. Con barra es el total incluida la barra; con par de mancuernas, el de una mancuerna; en ejercicios con peso corporal, el lastre añadido (0 si no hay).
+El peso anotado en una serie, en la unidad de la variante. Con barra es el total incluida la barra; con par de mancuernas, el de una mancuerna; en ejercicios con peso corporal, el lastre añadido (0 si no hay); en máquina asistida, la ayuda.
 _Evitar_: peso (cuando puede confundirse con el peso corporal)
 
 **La vez anterior**:
@@ -169,15 +169,18 @@ La carga más alta usada en una sesión de una variante; las series con menos ca
 Carga máxima estimada para una repetición, calculada con la fórmula de Epley a partir de una serie. Permite comparar series con cargas y repeticiones distintas.
 _Evitar_: 1RM (en la interfaz)
 
+**Ayuda**:
+Lo que una máquina asistida (dominadas o fondos) le quita al peso del cuerpo. Con más ayuda el ejercicio es más fácil, así que mejorar es usar menos; 0 es hacerlo sin ayuda.
+
 **Carga máxima**:
-La carga más alta levantada en una variante (al menos 1 repetición). Es lo primero que se muestra en los récords.
+La carga más alta levantada en una variante (al menos 1 repetición). Es lo primero que se muestra en los récords. En máquina asistida se muestra la menor ayuda.
 
 **Récord personal**:
-La mejor fuerza estimada lograda en una variante. Una serie que la supera es un nuevo récord (la primera vez con una variante no cuenta como nuevo récord).
+La mejor fuerza estimada lograda en una variante. Una serie que la supera es un nuevo récord (la primera vez con una variante no cuenta como nuevo récord). En máquina asistida es usar menos ayuda, o la misma con más repeticiones.
 _Evitar_: PR (en la interfaz)
 
 **Meta**:
-Carga que se quiere levantar de verdad (al menos 1 repetición) en una variante, con o sin fecha límite (p. ej. 100 kg en press banca con barra en un año). El avance es la carga máxima. Con fecha límite se compara con una línea recta desde el día en que se creó para decir si va a tiempo; sin fecha solo se ve cuánto falta.
+Carga que se quiere levantar de verdad (al menos 1 repetición) en una variante, con o sin fecha límite (p. ej. 100 kg en press banca con barra en un año). El avance es la carga máxima. Con fecha límite se compara con una línea recta desde el día en que se creó para decir si va a tiempo; sin fecha solo se ve cuánto falta. En máquina asistida la meta es llegar a esa ayuda o menos.
 _Evitar_: objetivo (es otra cosa: ver Perfil)
 
 ## Perfil

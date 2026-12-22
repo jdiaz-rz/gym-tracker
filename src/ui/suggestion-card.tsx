@@ -18,6 +18,8 @@ export function SuggestionCard({
   repsMax,
   plannedSets,
   perDumbbell,
+  assisted,
+  bodyweight,
   applied,
   onUse,
 }: {
@@ -29,6 +31,10 @@ export function SuggestionCard({
   plannedSets: number;
   /** La carga es de una mancuerna (par). */
   perDumbbell: boolean;
+  /** Máquina asistida: la carga es ayuda, así que mejorar es bajarla. */
+  assisted: boolean;
+  /** La carga es lastre. */
+  bodyweight: boolean;
   /** El peso sugerido ya está puesto en las series de hoy. */
   applied: boolean;
   onUse: () => void;
@@ -36,28 +42,31 @@ export function SuggestionCard({
   const c = useTheme();
   const t = useT();
   const s = t.session.suggest;
-  const w = (kg: number) => `${loadText(kg, unit, t)} ${unit}${perDumbbell ? s.perDumbbell : ''}`;
-  const work = workingSets(previous);
-  const estimate = work ? bestEstimate(work.sets) : null;
+  const a = t.assisted.suggest;
+  const suffix = perDumbbell ? s.perDumbbell : bodyweight ? s.added : '';
+  const w = (kg: number) => `${loadText(kg, unit, t)} ${unit}${suffix}`;
+  const work = workingSets(previous, assisted);
+  // Ni la ayuda ni el lastre solo dicen cuánta fuerza haces: falta contar tu cuerpo.
+  const estimate = work && !assisted && !bodyweight ? bestEstimate(work.sets) : null;
 
   let title: string;
   let body: string;
   switch (suggestion.kind) {
     case 'subir':
-      title = s.up(w(suggestion.weightKg));
+      title = (assisted ? a.less : s.up)(w(suggestion.weightKg));
       body = s.upWhy(repsMax) + (suggestion.expectedReps ? s.upExpect(suggestion.expectedReps) : '');
       break;
     case 'bajar':
-      title = s.down(w(suggestion.weightKg));
+      title = (assisted ? a.more : s.down)(w(suggestion.weightKg));
       body = s.downWhy(repsMin, w(suggestion.fromKg));
       break;
     case 'descarga':
       title = s.deloadTitle(w(suggestion.weightKg));
-      body = suggestion.lighter ? s.deloadLighter : s.deloadSame;
+      body = suggestion.lighter ? (assisted ? a.deloadLighter : s.deloadLighter) : s.deloadSame;
       break;
     case 'molestia':
-      title = s.down(w(suggestion.weightKg));
-      body = t.discomfort.suggest.why;
+      title = (assisted ? a.more : s.down)(w(suggestion.weightKg));
+      body = assisted ? a.discomfort : t.discomfort.suggest.why;
       break;
     case 'tope':
       title = t.discomfort.suggest.cap(w(suggestion.weightKg));
@@ -67,12 +76,16 @@ export function SuggestionCard({
       title = s.keep(w(suggestion.weightKg));
       body =
         suggestion.why === 'molestia'
-          ? t.discomfort.suggest.keep
-          : suggestion.why === 'bajo_una_vez'
-            ? s.keepOnce(repsMin)
-            : suggestion.why === 'incompleta'
-              ? s.keepIncomplete(plannedSets, repsMax)
-              : s.keepWhen(repsMax);
+          ? assisted
+            ? a.discomfortKeep
+            : t.discomfort.suggest.keep
+          : suggestion.why === 'sin_ayuda'
+            ? a.keepNone
+            : suggestion.why === 'bajo_una_vez'
+              ? (assisted ? a : s).keepOnce(repsMin)
+              : suggestion.why === 'incompleta'
+                ? (assisted ? a : s).keepIncomplete(plannedSets, repsMax)
+                : (assisted ? a : s).keepWhen(repsMax);
   }
 
   return (

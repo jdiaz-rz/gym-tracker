@@ -1,4 +1,4 @@
-import { autoDeloadStart, deloadActive, deloadExercise, deloadLoad } from '../deload';
+import { autoDeloadStart, deloadActive, deloadExercise, deloadLoad, deloadSuggestion } from '../deload';
 import type { ScheduledExercise } from '../routine';
 
 const ex: ScheduledExercise = {
@@ -45,4 +45,10 @@ describe('descarga', () => {
     expect(deloadActive(cycle, '2026-12-30', 2)).toBe(true);
     expect(deloadActive(cycle, '2026-12-30', 3)).toBe(false);
   });
+});
+
+it('la descarga en máquina asistida pone un aumento más de ayuda', () => {
+  const previous = [{ weightKg: 40, reps: 10 }];
+  expect(deloadSuggestion(previous, 'series_peso', 5, 'kg', true)).toMatchObject({ weightKg: 45, lighter: true });
+  expect(deloadSuggestion(previous, 'series', 5, 'kg', true)).toMatchObject({ weightKg: 40, lighter: false });
 });

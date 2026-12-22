@@ -1,6 +1,7 @@
 // Calendario de entrenamientos: color de cada día de un rango y lo que se hizo un día.
 import type { SQLiteDatabase } from 'expo-sqlite';
 
+import { isAssisted } from '@/domain/catalog';
 import { type CalendarMark, type DoneDay, markOf, scheduledDates } from '@/domain/calendar';
 import type { WeightUnit } from '@/domain/units';
 import { type Routine, cleanDayName, isSavedDay } from '@/domain/routine';
@@ -144,7 +145,7 @@ export async function loadDayHistory(db: SQLiteDatabase, date: string): Promise<
     `SELECT d.name FROM session se JOIN routine_day d ON d.id = se.routine_day_id WHERE se.date = ?`,
     date,
   );
-  const groups = new Map<string, HistoryExercise & { variantId: string }>();
+  const groups = new Map<string, HistoryExercise & { variantId: string; assisted: boolean }>();
   for (const r of rows) {
     const key = `${r.exercise_id}|${r.variant_id}`;
     const g = groups.get(key) ?? {
@@ -152,6 +153,7 @@ export async function loadDayHistory(db: SQLiteDatabase, date: string): Promise<
       variantName: variantName(r.variant_id, r.variant_name),
       unit: r.unit,
       variantId: r.variant_id,
+      assisted: isAssisted({ id: r.variant_id, name: r.variant_name }),
       sets: [],
       record: false,
     };
@@ -159,8 +161,8 @@ export async function loadDayHistory(db: SQLiteDatabase, date: string): Promise<
     groups.set(key, g);
   }
   const exercises: HistoryExercise[] = [];
-  for (const { variantId, ...g } of groups.values()) {
-    const records = recordIds(await getVariantSets(db, variantId));
+  for (const { variantId, assisted, ...g } of groups.values()) {
+    const records = recordIds(await getVariantSets(db, variantId), assisted);
     exercises.push({ ...g, record: g.sets.some((s) => records.has(s.id)) });
   }
   return { dayName: day ? routineText(cleanDayName(day.name)) : null, exercises, totalSets: rows.length };

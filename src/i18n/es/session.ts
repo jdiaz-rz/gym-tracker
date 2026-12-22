@@ -39,6 +39,7 @@ export const session = {
   },
   suggest: {
     perDumbbell: ' por mancuerna',
+    added: ' de lastre',
     up: (w: string) => `Sube a ${w}`,
     upWhy: (reps: number) => `La vez anterior llegaste a ${reps} o más en todas las series.`,
     upExpect: (reps: number) => ` Con el peso nuevo deberías lograr unas ${reps}.`,

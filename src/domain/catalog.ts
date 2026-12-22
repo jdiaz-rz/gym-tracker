@@ -42,6 +42,14 @@ export type Variant = {
   dumbbellPair: boolean;
 };
 
+/**
+ * ¿Es una máquina asistida (dominadas o fondos con ayuda)? Ahí más peso es más ayuda: mejorar es usar menos.
+ * Las propias se reconocen por el nombre.
+ */
+export function isAssisted(v: Pick<Variant, 'id' | 'name'>): boolean {
+  return v.id.endsWith('.asistida') || /asistid|assisted/i.test(v.name);
+}
+
 /** Incremento mínimo por defecto según el equipo y la unidad. */
 export function defaultIncrement(equipment: Equipment, unit: WeightUnit): number {
   const kg: Record<Equipment, number> = {

@@ -5,7 +5,7 @@ import { ScrollView, View } from 'react-native';
 
 import { getExercise, getVariant } from '@/db/catalog';
 import { deleteGoal, getGoal, heaviest, saveGoal } from '@/db/progress';
-import type { Exercise, Variant } from '@/domain/catalog';
+import { type Exercise, type Variant, isAssisted } from '@/domain/catalog';
 import { loadText, localDate, parseLoad } from '@/domain/logging';
 import { addMonths } from '@/domain/records';
 import { toKg } from '@/domain/units';
@@ -39,7 +39,8 @@ export default function GoalScreen() {
 
   const [exercise, setExercise] = useState<{ exercise: Exercise; variants: Variant[] } | null>(null);
   const [variant, setVariant] = useState<Variant | null>(null);
-  const [maxKg, setMaxKg] = useState(0);
+  // Lo más pesado que ha levantado (o la menor ayuda); null si no hay series.
+  const [maxKg, setMaxKg] = useState<number | null>(null);
   const [target, setTarget] = useState('');
   // null = sin fecha límite.
   const [deadline, setDeadline] = useState<string | null>(addMonths(today, 12));
@@ -110,7 +111,13 @@ export default function GoalScreen() {
   const unit = variant?.unit ?? 'kg';
   const value = parseLoad(target);
   const targetKg = value === null ? null : toKg(value, unit);
-  const valid = variant !== null && targetKg !== null && targetKg > 0 && (deadline === null || deadline > today);
+  const assisted = variant !== null && isAssisted(variant);
+  const a = t.assisted.goal;
+  const best = maxKg !== null && (assisted || maxKg > 0) ? maxKg : null;
+  // Una meta de ayuda puede ser 0 (sin ayuda), pero hay que saber desde cuánta empieza.
+  const validTarget = targetKg !== null && (assisted ? best !== null : targetKg > 0);
+  const reached = targetKg !== null && best !== null && (assisted ? targetKg >= best : targetKg <= best);
+  const valid = variant !== null && validTarget && (deadline === null || deadline > today);
   // Con − y + se parte de dentro de un año si estaba sin fecha.
   const base = deadline ?? addMonths(today, 12);
 
@@ -138,22 +145,27 @@ export default function GoalScreen() {
         <Button kind="secondary" title={k.change} onPress={() => setPicking(true)} />
       </Card>
 
-      <SectionLabel>{k.target(unit)}</SectionLabel>
+      <SectionLabel>{(assisted ? a : k).target(unit)}</SectionLabel>
       <Field
         value={target}
         onChangeText={setTarget}
         keyboardType="decimal-pad"
-        placeholder={maxKg > 0 ? k.moreThan(loadText(maxKg, unit, t)) : k.example}
-        accessibilityLabel={k.targetIn(unit)}
+        placeholder={best === null ? k.example : (assisted ? a.lessThan : k.moreThan)(loadText(best, unit, t))}
+        accessibilityLabel={assisted ? a.target(unit) : k.targetIn(unit)}
       />
       <Txt variant="small" muted style={{ marginTop: space.sm }}>
-        {k.howReached}
-        {maxKg > 0 ? k.heaviest(`${loadText(maxKg, unit, t)} ${unit}`) : ''}
+        {(assisted ? a : k).howReached}
+        {best === null ? '' : (assisted ? a.least : k.heaviest)(`${loadText(best, unit, t)} ${unit}`)}
         {variant?.dumbbellPair ? k.perDumbbell : ''}
       </Txt>
-      {targetKg !== null && maxKg > 0 && targetKg <= maxKg ? (
+      {assisted && best === null ? (
         <Txt variant="small" style={{ color: c.warning, marginTop: space.xs }}>
-          {k.alreadyDone}
+          {a.needsSet}
+        </Txt>
+      ) : null}
+      {reached ? (
+        <Txt variant="small" style={{ color: c.warning, marginTop: space.xs }}>
+          {(assisted ? a : k).alreadyDone}
         </Txt>
       ) : null}
 

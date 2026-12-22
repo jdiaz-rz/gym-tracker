@@ -17,12 +17,15 @@ const MAX_SWAPS = 8;
 export function DiscomfortCard({
   exercise,
   body,
+  assisted,
   onSwap,
   onSkip,
   onChanged,
 }: {
   exercise: Exercise;
   body: Body;
+  /** Máquina asistida: cuidarse es ponerle más ayuda, no menos peso. */
+  assisted: boolean;
   /** Cambiarlo solo hoy; sin esto (ya hay series), no se ofrece. */
   onSwap?: (e: { id: string; name: string }) => void;
   /** Quitarlo de hoy; sin esto (ya hay series o es el único), no se ofrece. */
@@ -70,7 +73,9 @@ export function DiscomfortCard({
           />
         </View>
       ))}
-      {advice && !stop ? <Txt variant="small">{k.advice[advice]}</Txt> : null}
+      {advice && !stop ? (
+        <Txt variant="small">{assisted && advice !== 'evitar' ? t.assisted.advice[advice] : k.advice[advice]}</Txt>
+      ) : null}
       {pro ? (
         <Txt variant="small" style={{ color: c.warning }}>
           {k.seePro[pro]}

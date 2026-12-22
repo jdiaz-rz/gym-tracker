@@ -40,11 +40,14 @@ export function deloadSuggestion(
   mode: DeloadMode,
   increment: number,
   unit: WeightUnit,
+  assisted = false,
 ): { kind: 'descarga'; weightKg: number; lighter: boolean } | null {
-  const work = workingSets(previous);
+  const work = workingSets(previous, assisted);
   if (!work) return null;
   const lighter = mode === 'series_peso';
-  return { kind: 'descarga', weightKg: lighter ? deloadLoad(work.weightKg, increment, unit) : work.weightKg, lighter };
+  // En máquina asistida, más liviano es un aumento más de ayuda.
+  const light = assisted ? work.weightKg + toKg(increment, unit) : deloadLoad(work.weightKg, increment, unit);
+  return { kind: 'descarga', weightKg: lighter ? light : work.weightKg, lighter };
 }
 
 /**

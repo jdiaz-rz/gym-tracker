@@ -23,20 +23,22 @@ export function repsAt(estimateKg: number, weightKg: number): number {
   return Math.max(1, Math.floor(30 * (estimateKg / weightKg - 1) + 1e-9));
 }
 
-/** Carga más alta de la sesión y las series hechas con ella. */
-export function workingSets(sets: SetLike[]): { weightKg: number; sets: SetLike[] } | null {
+/** Carga más exigente de la sesión (la más alta; en máquina asistida, la menor ayuda) y sus series. */
+export function workingSets(sets: SetLike[], assisted = false): { weightKg: number; sets: SetLike[] } | null {
   if (sets.length === 0) return null;
-  const weightKg = Math.max(...sets.map((s) => s.weightKg));
+  const loads = sets.map((s) => s.weightKg);
+  const weightKg = assisted ? Math.min(...loads) : Math.max(...loads);
   return { weightKg, sets: sets.filter((s) => s.weightKg === weightKg) };
 }
 
+/** 'subir' es hacerlo más difícil y 'bajar' más fácil: en máquina asistida, menos y más ayuda. */
 export type Suggestion =
   | { kind: 'subir'; weightKg: number; fromKg: number; expectedReps: number | null }
-  | { kind: 'mantener'; weightKg: number; why: 'en_rango' | 'incompleta' | 'bajo_una_vez' | 'molestia' }
+  | { kind: 'mantener'; weightKg: number; why: 'en_rango' | 'incompleta' | 'bajo_una_vez' | 'molestia' | 'sin_ayuda' }
   | { kind: 'bajar'; weightKg: number; fromKg: number }
   /** Descarga: el peso de trabajo de la última vez, o un 10 % menos (`lighter`). */
   | { kind: 'descarga'; weightKg: number; lighter: boolean }
-  /** Por una molestia: menos que la última vez. */
+  /** Por una molestia: menos que la última vez (en máquina asistida, más ayuda). */
   | { kind: 'molestia'; weightKg: number }
   /** El máximo que puso un profesional. */
   | { kind: 'tope'; weightKg: number };
@@ -47,6 +49,7 @@ export type Suggestion =
  * - Bajar el aumento mínimo si la vez anterior y la anterior a esa, con el mismo peso, alguna serie quedó
  *   por debajo del mínimo del rango.
  * - Si no, mantener.
+ * En máquina asistida es al revés: progresar es quitar ayuda y bajar es ponerle más.
  * `last` y `beforeLast` son las series de las dos sesiones anteriores (vacías si no hubo).
  */
 export function suggestLoad(input: {
@@ -57,16 +60,21 @@ export function suggestLoad(input: {
   plannedSets: number;
   increment: number;
   unit: WeightUnit;
+  assisted?: boolean;
+  /** La carga es solo el lastre: no sirve para estimar repeticiones, porque no cuenta el cuerpo. */
+  bodyweight?: boolean;
 }): Suggestion | null {
-  const last = workingSets(input.last);
+  const assisted = input.assisted ?? false;
+  const last = workingSets(input.last, assisted);
   if (!last) return null;
   const step = toKg(input.increment, input.unit);
   const below = (s: SetLike) => s.reps < input.repsMin;
 
   const allAtTop = last.sets.length >= input.plannedSets && last.sets.every((s) => s.reps >= input.repsMax);
   if (allAtTop) {
-    const weightKg = last.weightKg + step;
-    const estimate = bestEstimate(last.sets);
+    if (assisted && last.weightKg <= 0) return { kind: 'mantener', weightKg: 0, why: 'sin_ayuda' };
+    const weightKg = assisted ? Math.max(0, last.weightKg - step) : last.weightKg + step;
+    const estimate = assisted || input.bodyweight ? null : bestEstimate(last.sets);
     return {
       kind: 'subir',
       weightKg,
@@ -76,10 +84,11 @@ export function suggestLoad(input: {
   }
 
   if (last.sets.some(below)) {
-    const prev = workingSets(input.beforeLast);
+    const prev = workingSets(input.beforeLast, assisted);
     const twice = prev !== null && prev.weightKg === last.weightKg && prev.sets.some(below);
-    if (twice && last.weightKg - step >= 0) {
-      return { kind: 'bajar', weightKg: last.weightKg - step, fromKg: last.weightKg };
+    const easier = assisted ? last.weightKg + step : last.weightKg - step;
+    if (twice && easier >= 0) {
+      return { kind: 'bajar', weightKg: easier, fromKg: last.weightKg };
     }
     return { kind: 'mantener', weightKg: last.weightKg, why: 'bajo_una_vez' };
   }

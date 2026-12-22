@@ -15,7 +15,7 @@ import {
 } from '@/db/catalog';
 import { type VariantHistory, getVariantHistory } from '@/db/session';
 import { zoneOf } from '@/domain/anatomy';
-import { EQUIPMENT, type Equipment, type Exercise, type Variant } from '@/domain/catalog';
+import { EQUIPMENT, type Equipment, type Exercise, type Variant, isAssisted } from '@/domain/catalog';
 import { shortDate, summarizeSets } from '@/domain/logging';
 import { type WeightUnit, otherUnit } from '@/domain/units';
 import { contentWidth, space, touch, useTheme } from '@/theme';
@@ -193,7 +193,7 @@ function VariantCard({
         </Pressable>
       </View>
 
-      <HistoryLines history={history} unit={v.unit} />
+      <HistoryLines history={history} unit={v.unit} assisted={isAssisted(v)} />
 
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
         <Txt variant="small" muted style={{ width: 92 }}>
@@ -283,7 +283,7 @@ function NewVariantForm({
 }
 
 /** Máximo y última vez de una variante, en su unidad y convertidos a la otra. */
-function HistoryLines({ history, unit }: { history?: VariantHistory; unit: WeightUnit }) {
+function HistoryLines({ history, unit, assisted }: { history?: VariantHistory; unit: WeightUnit; assisted: boolean }) {
   const c = useTheme();
   const t = useT();
   if (!history) return null;
@@ -297,7 +297,7 @@ function HistoryLines({ history, unit }: { history?: VariantHistory; unit: Weigh
   }
   const other = otherUnit(unit);
   const rows = [
-    { label: t.catalog.sheet.max, sets: [heaviest], date: heaviest.date },
+    { label: assisted ? t.assisted.least : t.catalog.sheet.max, sets: [heaviest], date: heaviest.date },
     { label: t.catalog.sheet.last, sets: last, date: last[0].date },
   ];
   return (

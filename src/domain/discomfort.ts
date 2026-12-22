@@ -110,7 +110,7 @@ export function lighterLoad(weightKg: number, increment: number, unit: WeightUni
 /**
  * Ajusta la sugerencia de peso a la molestia y al tope del profesional (que manda sobre todo).
  * - 1 a 3: no subir. - 4 o más: un 10 % menos que la última vez (o lo que ya se sugería, si es menor).
- * En una máquina asistida más peso es más ayuda, así que ahí nunca se baja: se mantiene.
+ * En una máquina asistida más peso es más ayuda: con 4 o más se le pone un aumento más.
  */
 export function adjustSuggestion(
   suggestion: Suggestion | null,
@@ -123,14 +123,15 @@ export function adjustSuggestion(
     assisted: boolean;
   },
 ): Suggestion | null {
-  const work = workingSets(input.previous);
+  const work = workingSets(input.previous, input.assisted);
   if (!suggestion || !work) return suggestion;
   let s = suggestion;
   if (input.level !== null) {
     const hold: Suggestion = { kind: 'mantener', weightKg: work.weightKg, why: 'molestia' };
-    if (input.assisted) return hold;
     if (adviceFor(input.level) === 'mantener') {
       if (s.kind === 'subir') s = hold;
+    } else if (input.assisted) {
+      s = { kind: 'molestia', weightKg: Math.max(work.weightKg + toKg(input.increment, input.unit), s.weightKg) };
     } else {
       const lighter = lighterLoad(work.weightKg, input.increment, input.unit);
       if (lighter !== null) s = { kind: 'molestia', weightKg: Math.min(lighter, s.weightKg) };

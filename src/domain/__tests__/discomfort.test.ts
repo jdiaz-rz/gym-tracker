@@ -123,11 +123,13 @@ describe('peso sugerido con molestias', () => {
     }
   });
 
-  it('en máquina asistida no baja el peso, porque sería menos ayuda', () => {
-    expect(adjustSuggestion(up, { ...base, level: 5, assisted: true })).toMatchObject({
-      kind: 'mantener',
-      weightKg: 60,
-    });
+  it('en máquina asistida: leve no quita ayuda; media o fuerte pone un aumento más', () => {
+    const less: Suggestion = { kind: 'subir', weightKg: 57.5, fromKg: 60, expectedReps: null };
+    const assisted = { ...base, assisted: true };
+    expect(adjustSuggestion(less, assisted)).toEqual(less);
+    expect(adjustSuggestion(less, { ...assisted, level: 2 })).toMatchObject({ kind: 'mantener', weightKg: 60 });
+    expect(adjustSuggestion(less, { ...assisted, level: 5 })).toEqual({ kind: 'molestia', weightKg: 62.5 });
+    expect(adjustSuggestion(less, { ...assisted, capKg: 40 })).toEqual(less);
   });
 
   it('el tope del profesional manda', () => {

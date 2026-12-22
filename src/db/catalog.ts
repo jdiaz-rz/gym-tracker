@@ -3,7 +3,14 @@ import * as Crypto from 'expo-crypto';
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { type Muscle, isMuscle } from '@/domain/anatomy';
-import { type Equipment, type Exercise, type ExerciseKind, type Variant, defaultIncrement } from '@/domain/catalog';
+import {
+  type Equipment,
+  type Exercise,
+  type ExerciseKind,
+  type Variant,
+  defaultIncrement,
+  isAssisted,
+} from '@/domain/catalog';
 import type { WeightUnit } from '@/domain/units';
 
 import { exerciseName, searchNames, variantName } from './factory-names';
@@ -166,6 +173,12 @@ export async function setDefaultVariant(db: SQLiteDatabase, exerciseId: string, 
   await db.withTransactionAsync(async () => {
     await db.runAsync(`UPDATE variant SET is_default = (id = ?) WHERE exercise_id = ?`, variantId, exerciseId);
   });
+}
+
+/** ¿Esa variante es una máquina asistida (más peso es más ayuda)? */
+export async function isAssistedVariant(db: SQLiteDatabase, id: string): Promise<boolean> {
+  const variant = await getVariant(db, id);
+  return variant !== null && isAssisted(variant);
 }
 
 export async function getVariant(db: SQLiteDatabase, id: string): Promise<Variant | null> {

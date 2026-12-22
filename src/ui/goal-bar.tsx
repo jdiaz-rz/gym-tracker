@@ -3,6 +3,7 @@ import { Pressable, View } from 'react-native';
 
 import { useT } from '@/i18n';
 import type { GoalView } from '@/db/progress';
+import { isAssisted } from '@/domain/catalog';
 import { loadText, shortDate } from '@/domain/logging';
 import { goalStatus } from '@/domain/records';
 import { radius, space, useTheme } from '@/theme';
@@ -15,18 +16,23 @@ export function GoalBar({ view, today, onPress }: { view: GoalView; today: strin
   const { goal, exercise, variant, currentKg, reachedOn } = view;
   const unit = variant.unit;
   const w = (kg: number) => `${loadText(kg, unit, t)} ${unit}`;
-  const s = goalStatus(goal, currentKg, today);
+  const assisted = isAssisted(variant);
+  const s = goalStatus(goal, currentKg, today, assisted);
   // La barra va de 0 a la meta (85 de 100 kg se ve al 85 %); la rayita marca dónde debería ir hoy.
   const clamp = (n: number) => Math.min(1, Math.max(0, n));
-  const filled = clamp(currentKg / goal.targetKg);
-  const expected = s.expectedKg === null ? null : clamp(s.expectedKg / goal.targetKg);
+  // En máquina asistida la ayuda va bajando: la barra es cuánto del camino lleva desde donde empezó.
+  const path = Math.max(1e-9, goal.startKg - goal.targetKg);
+  const along = (kg: number) => clamp(assisted ? (goal.startKg - kg) / path : kg / goal.targetKg);
+  const filled = assisted ? s.progress : along(currentKg);
+  const expected = s.expectedKg === null ? null : along(s.expectedKg);
+  const target = assisted ? t.assisted.help(w(goal.targetKg)) : w(goal.targetKg);
 
   const left = s.daysLeft ?? 0;
   const status =
     s.state === 'lograda'
       ? k.reached(reachedOn ? shortDate(reachedOn, t) : null)
       : s.state === 'sin_fecha'
-        ? k.leftNoDate(w(goal.targetKg - currentKg))
+        ? k.leftNoDate(w(Math.abs(goal.targetKg - currentKg)))
         : s.state === 'vencida'
           ? k.expired(shortDate(goal.deadline!, t))
           : s.state === 'atrasado'
@@ -37,7 +43,7 @@ export function GoalBar({ view, today, onPress }: { view: GoalView; today: strin
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={k.a11y(exercise.name, w(currentKg), w(goal.targetKg), status)}
+      accessibilityLabel={k.a11y(exercise.name, w(currentKg), target, status)}
       onPress={onPress}>
       {({ pressed }) => (
         <Card style={{ padding: space.lg, gap: space.sm, opacity: pressed ? 0.75 : 1 }}>
@@ -53,7 +59,7 @@ export function GoalBar({ view, today, onPress }: { view: GoalView; today: strin
               {loadText(currentKg, unit, t)}
               <Txt variant="small" muted>
                 {' '}
-                {k.of(w(goal.targetKg))}
+                {k.of(target)}
               </Txt>
             </Txt>
           </View>

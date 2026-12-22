@@ -1,4 +1,5 @@
 // English texts. Same keys as es.ts (the Dict type checks it).
+import { assisted } from './en/assisted';
 import { catalog } from './en/catalog';
 import { common, errors, labels, names } from './en/common';
 import { discomfort } from './en/discomfort';
@@ -22,6 +23,7 @@ export const en: Dict = {
   progress,
   profile,
   discomfort,
+  assisted,
   catalog,
   dayEdit: {
     swapNoWeekday: (name) => `${name} is left without a weekday.`,

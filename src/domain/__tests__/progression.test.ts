@@ -71,4 +71,36 @@ describe('sugerencia de carga', () => {
     const low = [s(0, 5), s(0, 5), s(0, 5)];
     expect(suggestLoad({ ...base, last: low, beforeLast: low })).toMatchObject({ kind: 'mantener', weightKg: 0 });
   });
+
+  it('con peso corporal sube el lastre, sin estimar repeticiones (el lastre no cuenta el cuerpo)', () => {
+    const body = { ...base, bodyweight: true };
+    expect(suggestLoad({ ...body, last: [s(0, 10), s(0, 10), s(0, 10)] })).toEqual({
+      kind: 'subir',
+      weightKg: 2.5,
+      fromKg: 0,
+      expectedReps: null,
+    });
+    expect(suggestLoad({ ...body, last: [s(10, 10), s(10, 10), s(10, 10)] })).toMatchObject({
+      weightKg: 12.5,
+      expectedReps: null,
+    });
+  });
+
+  it('en máquina asistida progresar es quitar ayuda, y si cuesta dos veces, ponerle más', () => {
+    const help = { ...base, increment: 5, assisted: true };
+    const top = (kg: number) => [s(kg, 10), s(kg, 10), s(kg, 10)];
+    expect(suggestLoad({ ...help, last: top(40) })).toEqual({
+      kind: 'subir',
+      weightKg: 35,
+      fromKg: 40,
+      expectedReps: null,
+    });
+    // No baja de 0, y con 0 ya no hay ayuda que quitar.
+    expect(suggestLoad({ ...help, last: top(3) })).toMatchObject({ kind: 'subir', weightKg: 0 });
+    expect(suggestLoad({ ...help, last: top(0) })).toEqual({ kind: 'mantener', weightKg: 0, why: 'sin_ayuda' });
+    const low = [s(40, 7), s(40, 7), s(40, 6)];
+    expect(suggestLoad({ ...help, last: low, beforeLast: low })).toMatchObject({ kind: 'bajar', weightKg: 45 });
+    // El peso de trabajo es la menor ayuda del día.
+    expect(workingSets([s(50, 12), s(40, 9)], true)).toEqual({ weightKg: 40, sets: [s(40, 9)] });
+  });
 });

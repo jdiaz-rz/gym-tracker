@@ -4,11 +4,11 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 
 import type { Exercise, Variant } from '@/domain/catalog';
 import type { LoggedSet } from '@/domain/logging';
-import { bestOf } from '@/domain/records';
+import type { HistSet } from '@/domain/records';
 import { type RoutineDay, type ScheduledExercise, proposedOption } from '@/domain/routine';
 import { belongsTo } from '@/domain/today';
 
-import { getExercise } from './catalog';
+import { getExercise, isAssistedVariant } from './catalog';
 import { getVariantSets } from './progress';
 
 type SetRow = {
@@ -170,8 +170,8 @@ export type LogState = {
   previous: LoggedSet[];
   /** Series de la sesión anterior a `previous` con esa variante (para saber si quedó corto dos veces seguidas). */
   beforeLast: LoggedSet[];
-  /** Mejor fuerza estimada de esta variante antes de hoy (para avisar un nuevo récord), o null. */
-  earlierBestKg: number | null;
+  /** Series de esta variante antes de hoy (para avisar un nuevo récord). */
+  earlier: HistSet[];
 };
 
 /**
@@ -205,7 +205,6 @@ export async function loadLogState(
   const previous = await getPreviousSets(db, variant.id, date, true);
   const beforeLast = previous.length ? await getPreviousSets(db, variant.id, previous[0].date, true) : [];
   const earlier = (await getVariantSets(db, variant.id)).filter((s) => s.date < date);
-  const earlierBestKg = bestOf(earlier);
   return {
     exercise: catalog.exercise,
     variants: catalog.variants,
@@ -213,7 +212,7 @@ export async function loadLogState(
     today,
     previous,
     beforeLast,
-    earlierBestKg,
+    earlier,
   };
 }
 
@@ -240,15 +239,16 @@ export async function getDayProgress(db: SQLiteDatabase, day: RoutineDay, date: 
 }
 
 export type VariantHistory = {
-  /** La serie con más carga (a igual carga, la de más repeticiones; a igualdad, la primera lograda). */
+  /** La serie con más carga, o con menos ayuda en máquina asistida (a igual carga, la de más repeticiones; a igualdad, la primera lograda). */
   heaviest: LoggedSet | null;
   /** Series de la sesión más reciente con esa variante, incluida la de hoy. */
   last: LoggedSet[];
 };
 
 export async function getVariantHistory(db: SQLiteDatabase, variantId: string): Promise<VariantHistory> {
+  const order = (await isAssistedVariant(db, variantId)) ? 'ASC' : 'DESC';
   const row = await db.getFirstAsync<SetRow>(
-    `${SELECT_SETS} WHERE st.variant_id = ? ORDER BY st.weight_kg DESC, st.reps DESC, se.date ASC LIMIT 1`,
+    `${SELECT_SETS} WHERE st.variant_id = ? ORDER BY st.weight_kg ${order}, st.reps DESC, se.date ASC LIMIT 1`,
     variantId,
   );
   const last = await getPreviousSets(db, variantId, '9999-12-31');

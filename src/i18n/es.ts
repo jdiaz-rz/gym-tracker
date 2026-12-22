@@ -1,4 +1,5 @@
 // Textos en español. Es el idioma de referencia: los demás deben tener las mismas claves (tipo Dict).
+import { assisted } from './es/assisted';
 import { catalog } from './es/catalog';
 import { common, errors, labels, names } from './es/common';
 import { discomfort } from './es/discomfort';
@@ -21,6 +22,7 @@ export const es = {
   progress,
   profile,
   discomfort,
+  assisted,
   catalog,
   dayEdit: {
     swapNoWeekday: (name: string) => `${name} queda sin día de la semana.`,

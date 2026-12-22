@@ -2,10 +2,10 @@
 import * as Crypto from 'expo-crypto';
 import type { SQLiteDatabase } from 'expo-sqlite';
 
-import type { Exercise, Variant } from '@/domain/catalog';
-import { type Goal, type HistSet, bestOf } from '@/domain/records';
+import { type Exercise, type Variant, isAssisted } from '@/domain/catalog';
+import { type Goal, type HistSet, bestOf, topSet } from '@/domain/records';
 
-import { getExercise, getVariant } from './catalog';
+import { getExercise, getVariant, isAssistedVariant } from './catalog';
 import { exerciseName, variantName } from './factory-names';
 
 /** Todas las series de una variante, de la más vieja a la más nueva. */
@@ -22,9 +22,11 @@ export async function getVariantSets(db: SQLiteDatabase, variantId: string): Pro
 export type ExerciseRecord = {
   exercise: Pick<Exercise, 'id' | 'name' | 'primaryMuscle'>;
   variant: Pick<Variant, 'id' | 'name' | 'unit' | 'dumbbellPair'>;
-  /** Carga más alta levantada (lo que se muestra primero en Récords). */
+  /** Máquina asistida: la carga es ayuda y mejorar es usar menos. */
+  assisted: boolean;
+  /** Carga más alta levantada, o la menor ayuda (lo que se muestra primero en Récords). */
   heaviestKg: number;
-  /** Mejor fuerza estimada, o null si nunca tuvo carga (peso corporal sin lastre). */
+  /** Mejor fuerza estimada, o null si nunca tuvo carga (peso corporal sin lastre) o si es ayuda. */
   bestKg: number | null;
   maxReps: number;
   sessions: number;
@@ -69,6 +71,7 @@ export async function listRecords(db: SQLiteDatabase): Promise<ExerciseRecord[]>
   return [...byExercise.values()].map((variants) => {
     const main = [...variants].sort((a, b) => b.sessions - a.sessions || b.lastDate.localeCompare(a.lastDate))[0];
     const r = main.rows[0];
+    const assisted = isAssisted({ id: r.variant_id, name: r.variant_name });
     const sets = main.rows.map((x) => ({ weightKg: x.weight_kg, reps: x.reps }));
     return {
       exercise: {
@@ -82,8 +85,9 @@ export async function listRecords(db: SQLiteDatabase): Promise<ExerciseRecord[]>
         unit: r.unit,
         dumbbellPair: r.dumbbell_pair === 1,
       },
-      heaviestKg: Math.max(...sets.map((s) => s.weightKg)),
-      bestKg: bestOf(sets),
+      assisted,
+      heaviestKg: topSet(sets, assisted)?.weightKg ?? 0,
+      bestKg: assisted ? null : bestOf(sets),
       maxReps: Math.max(...sets.map((s) => s.reps)),
       sessions: main.sessions,
       lastDate: main.lastDate,
@@ -92,27 +96,31 @@ export async function listRecords(db: SQLiteDatabase): Promise<ExerciseRecord[]>
   });
 }
 
-/** Carga más alta levantada (al menos 1 repetición) en una variante, y desde qué día llega a `atLeastKg`. */
+/**
+ * Carga más alta levantada (al menos 1 repetición) en una variante, y desde qué día llega a `targetKg`.
+ * En máquina asistida, la menor ayuda y desde qué día usó esa ayuda o menos. `kg` es null si no hay series.
+ */
 export async function heaviest(
   db: SQLiteDatabase,
   variantId: string,
-  atLeastKg?: number,
-): Promise<{ kg: number; reachedOn: string | null }> {
+  targetKg?: number,
+): Promise<{ kg: number | null; reachedOn: string | null }> {
+  const assisted = await isAssistedVariant(db, variantId);
   const max = await db.getFirstAsync<{ kg: number | null }>(
-    `SELECT MAX(weight_kg) AS kg FROM exercise_set WHERE variant_id = ? AND reps >= 1`,
+    `SELECT ${assisted ? 'MIN' : 'MAX'}(weight_kg) AS kg FROM exercise_set WHERE variant_id = ? AND reps >= 1`,
     variantId,
   );
   let reachedOn: string | null = null;
-  if (atLeastKg !== undefined) {
+  if (targetKg !== undefined) {
     const row = await db.getFirstAsync<{ date: string | null }>(
       `SELECT MIN(se.date) AS date FROM exercise_set st JOIN session se ON se.id = st.session_id
-       WHERE st.variant_id = ? AND st.reps >= 1 AND st.weight_kg >= ?`,
+       WHERE st.variant_id = ? AND st.reps >= 1 AND st.weight_kg ${assisted ? '<=' : '>='} ?`,
       variantId,
-      atLeastKg - 1e-9,
+      assisted ? targetKg + 1e-9 : targetKg - 1e-9,
     );
     reachedOn = row?.date ?? null;
   }
-  return { kg: max?.kg ?? 0, reachedOn };
+  return { kg: max?.kg ?? null, reachedOn };
 }
 
 export type GoalView = {
@@ -157,7 +165,13 @@ export async function listGoals(db: SQLiteDatabase): Promise<GoalView[]> {
     const ex = variant ? await getExercise(db, variant.exerciseId) : null;
     if (!variant || !ex) continue;
     const h = await heaviest(db, variant.id, goal.targetKg);
-    views.push({ goal, exercise: ex.exercise, variant, currentKg: h.kg, reachedOn: h.reachedOn });
+    views.push({
+      goal,
+      exercise: ex.exercise,
+      variant,
+      currentKg: h.kg ?? (isAssisted(variant) ? goal.startKg : 0),
+      reachedOn: h.reachedOn,
+    });
   }
   return views;
 }
@@ -181,7 +195,7 @@ export async function saveGoal(
     );
     return old.id;
   }
-  const { kg } = await heaviest(db, input.variantId);
+  const kg = (await heaviest(db, input.variantId)).kg ?? 0;
   if (old) {
     await db.runAsync(
       `UPDATE goal SET variant_id = ?, target_kg = ?, deadline = ?, created_on = ?, start_kg = ? WHERE id = ?`,

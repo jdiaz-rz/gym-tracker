@@ -41,6 +41,7 @@ export const session: Dict['session'] = {
   },
   suggest: {
     perDumbbell: ' per dumbbell',
+    added: ' of added weight',
     up: (w) => `Go up to ${w}`,
     upWhy: (reps) => `Last time you reached ${reps} or more in every set.`,
     upExpect: (reps) => ` With the new weight you should get about ${reps}.`,

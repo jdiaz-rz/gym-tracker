@@ -7,11 +7,12 @@ import { Platform, ScrollView, Vibration, View } from 'react-native';
 import { useT } from '@/i18n';
 import { type LogState, addSet, loadLogState } from '@/db/session';
 import { getSetting } from '@/db/settings';
+import { isAssisted } from '@/domain/catalog';
 import { loadText, localDate, shortDate, summarizeSets } from '@/domain/logging';
 import { deloadExercise, deloadSuggestion } from '@/domain/deload';
 import { adjustSuggestion, adviceFor } from '@/domain/discomfort';
 import { epley, suggestLoad } from '@/domain/progression';
-import { bestOf, isNewRecord } from '@/domain/records';
+import { type HistSet, bestSet, isNewRecord } from '@/domain/records';
 import { restsAfter } from '@/domain/rest';
 import { type RoutineDay, formatRest } from '@/domain/routine';
 import { contentWidth, space, useTheme } from '@/theme';
@@ -54,8 +55,9 @@ export default function LogScreen() {
   // Ajuste: poner ya el peso sugerido (por defecto) o solo mostrarlo con un botón "Usar".
   const [prefill, setPrefill] = useState(true);
   const [acceptedFor, setAcceptedFor] = useState<string | null>(null);
-  // Nuevo récord de la última serie guardada (fuerza estimada en kg), para el aviso.
-  const [record, setRecord] = useState<{ variantId: string; kg: number; beforeKg: number } | null>(null);
+  // Nuevo récord de la última serie guardada y la mejor serie que tenía antes, para el aviso.
+  type Lift = Pick<HistSet, 'weightKg' | 'reps'>;
+  const [record, setRecord] = useState<{ variantId: string; now: Lift; before: Lift } | null>(null);
   useFocusEffect(
     useCallback(() => {
       getSetting(db, 'suggest_prefill').then((v) => setPrefill(v !== '0'));
@@ -85,13 +87,13 @@ export default function LogScreen() {
   }
 
   const { ex, day, partner } = found;
-  const { exercise, variants, variant, today, previous, beforeLast, earlierBestKg } = state;
+  const { exercise, variants, variant, today, previous, beforeLast, earlier } = state;
   const deload = weekState?.week.deload ?? null;
   const flag = body.flags[exercise.id];
-  // En una máquina asistida más peso es más ayuda: ni la molestia ni el tope lo bajan.
-  const assisted = variant.id.endsWith('.asistida');
+  // En una máquina asistida más peso es más ayuda: progresar es bajarlo.
+  const assisted = isAssisted(variant);
   const normal = deload
-    ? deloadSuggestion(previous, deload.mode, variant.increment, variant.unit)
+    ? deloadSuggestion(previous, deload.mode, variant.increment, variant.unit, assisted)
     : suggestLoad({
         last: previous,
         beforeLast,
@@ -100,6 +102,8 @@ export default function LogScreen() {
         plannedSets: ex.sets,
         increment: variant.increment,
         unit: variant.unit,
+        assisted,
+        bodyweight: variant.equipment === 'peso_corporal',
       });
   const suggestion = adjustSuggestion(normal, {
     previous,
@@ -118,8 +122,9 @@ export default function LogScreen() {
   const routineEx = inRoutine && deload ? deloadExercise(inRoutine) : inRoutine;
   const changeToday = (patch: Parameters<typeof edits.changeExercise>[1], text: string) =>
     edits.changeExercise(ex.id, patch, text);
-  const loadHint =
-    variant.equipment === 'peso_corporal'
+  const loadHint = assisted
+    ? t.assisted.loadHint
+    : variant.equipment === 'peso_corporal'
       ? k.loadBodyweight
       : variant.dumbbellPair
         ? k.loadDumbbell
@@ -127,13 +132,12 @@ export default function LogScreen() {
           ? k.loadBarbell
           : null;
 
+  const strength = (s: Lift) => `${loadText(epley(s.weightKg, s.reps), variant.unit, t)} ${variant.unit}`;
+
   const save = async (v: SetValues) => {
     // Se compara con lo mejor de antes de hoy y con las series de hoy ya anotadas en esta variante.
-    const before = [
-      ...today.filter((s) => s.variantId === variant.id),
-      ...(earlierBestKg === null ? [] : [{ weightKg: earlierBestKg, reps: 1 }]),
-    ];
-    const beat = isNewRecord(v, before, earlierBestKg !== null);
+    const before = [...earlier, ...today.filter((s) => s.variantId === variant.id)];
+    const best = isNewRecord(v, before, earlier.length > 0, assisted) ? bestSet(before, assisted) : null;
     await addSet(db, {
       date,
       routineDayId: day.id,
@@ -143,8 +147,8 @@ export default function LogScreen() {
       ...v,
       deload: deload !== null,
     });
-    setRecord(beat ? { variantId: variant.id, kg: epley(v.weightKg, v.reps), beforeKg: bestOf(before) ?? 0 } : null);
-    if (beat && Platform.OS !== 'web') Vibration.vibrate([0, 80, 60, 80]);
+    setRecord(best ? { variantId: variant.id, now: v, before: best } : null);
+    if (best && Platform.OS !== 'web') Vibration.vibrate([0, 80, 60, 80]);
     reload();
     if (rest.autostart && restsAfter(ex, day.exercises)) rest.start(ex, exercise.name);
   };
@@ -172,6 +176,7 @@ export default function LogScreen() {
           key={exercise.id}
           exercise={exercise}
           body={body}
+          assisted={assisted}
           onSwap={
             today.length
               ? undefined
@@ -267,6 +272,8 @@ export default function LogScreen() {
             repsMax={ex.repsMax}
             plannedSets={ex.sets}
             perDumbbell={variant.dumbbellPair}
+            assisted={assisted}
+            bodyweight={variant.equipment === 'peso_corporal'}
             applied={useSuggested || today.length > 0}
             onUse={() => setAcceptedFor(variant.id)}
           />
@@ -287,10 +294,12 @@ export default function LogScreen() {
             <View style={{ flex: 1 }}>
               <Txt style={{ fontWeight: '800' }}>{k.newRecord}</Txt>
               <Txt variant="small" muted>
-                {k.recordDetail(
-                  `${loadText(record.kg, variant.unit, t)} ${variant.unit}`,
-                  `${loadText(record.beforeKg, variant.unit, t)} ${variant.unit}`,
-                )}
+                {assisted
+                  ? t.assisted.record(
+                      summarizeSets([record.now], variant.unit, t),
+                      summarizeSets([record.before], variant.unit, t),
+                    )
+                  : k.recordDetail(strength(record.now), strength(record.before))}
               </Txt>
             </View>
           </Card>

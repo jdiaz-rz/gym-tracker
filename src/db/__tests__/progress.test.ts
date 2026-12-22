@@ -1,7 +1,9 @@
 /// <reference types="node" />
+import { bestOf } from '@/domain/records';
+
 import { migrate } from '../migrations';
 import { deleteGoal, getVariantSets, listGoals, listRecords, saveGoal } from '../progress';
-import { addSet, loadLogState } from '../session';
+import { addSet, getVariantHistory, loadLogState } from '../session';
 import { getActiveRoutine } from '../routine';
 import { openTestDatabase } from '../testing/node-sqlite';
 
@@ -84,6 +86,37 @@ describe('progreso', () => {
     await log('2026-12-03', barra, 80, 10);
     await log('2026-12-20', barra, 90, 5);
     const state = (await loadLogState(db, ex, '2026-12-20', { exerciseId: 'press-banca', variantId: barra }))!;
-    expect(state.earlierBestKg).toBeCloseTo(106.67, 1);
+    expect(state.earlier.map((s) => s.date)).toEqual(['2026-12-03']);
+    expect(bestOf(state.earlier)).toBeCloseTo(106.67, 1);
+  });
+
+  it('en máquina asistida el récord y la meta son la menor ayuda', async () => {
+    const { db } = await setup();
+    const variantId = 'dominadas.asistida';
+    const log = (date: string, weightKg: number, reps: number) =>
+      addSet(db, {
+        date,
+        routineDayId: null,
+        scheduledExerciseId: null,
+        exerciseId: 'dominadas',
+        variantId,
+        weightKg,
+        reps,
+        rir: null,
+      });
+    await log('2026-12-03', 40, 10);
+    await log('2026-12-10', 30, 8);
+    await log('2026-12-10', 45, 12);
+    const [record] = await listRecords(db);
+    expect(record).toMatchObject({ assisted: true, heaviestKg: 30, bestKg: null });
+    expect((await getVariantHistory(db, variantId)).heaviest).toMatchObject({ weightKg: 30, reps: 8 });
+
+    await saveGoal(db, { variantId, targetKg: 10, deadline: null }, '2026-12-20');
+    let [view] = await listGoals(db);
+    expect(view.goal.startKg).toBe(30);
+    expect([view.currentKg, view.reachedOn]).toEqual([30, null]);
+    await log('2027-01-10', 5, 6);
+    [view] = await listGoals(db);
+    expect([view.currentKg, view.reachedOn]).toEqual([5, '2027-01-10']);
   });
 });

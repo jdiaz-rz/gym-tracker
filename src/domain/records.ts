@@ -1,60 +1,84 @@
 // Historial de una variante: puntos de la gráfica, récords personales y metas. Funciones puras.
-import { epley } from './progression';
+import { epley, workingSets } from './progression';
 
 export type HistSet = { id: string; date: string; weightKg: number; reps: number };
 
 /** Una sesión de una variante: mejor fuerza estimada, peso de trabajo y sus series. */
 export type SessionPoint = { date: string; estimateKg: number | null; workingKg: number; sets: HistSet[] };
 
-const estimateOf = (s: Pick<HistSet, 'weightKg' | 'reps'>) => (s.weightKg > 0 ? epley(s.weightKg, s.reps) : null);
+type Lift = Pick<HistSet, 'weightKg' | 'reps'>;
+
+const estimateOf = (s: Lift) => (s.weightKg > 0 ? epley(s.weightKg, s.reps) : null);
+
+/** ¿Cuenta para los récords? Con carga; en máquina asistida, con al menos 1 repetición (0 es sin ayuda). */
+const counts = (s: Lift, assisted: boolean) => (assisted ? s.reps >= 1 : s.weightKg > 0);
+
+/** ¿`a` supera a `b`? Por fuerza estimada; en máquina asistida, con menos ayuda o con la misma y más repeticiones. */
+function beats(a: Lift, b: Lift, assisted: boolean): boolean {
+  if (!assisted) return epley(a.weightKg, a.reps) > epley(b.weightKg, b.reps) + 1e-9;
+  const diff = a.weightKg - b.weightKg;
+  return diff < -1e-9 || (Math.abs(diff) <= 1e-9 && a.reps > b.reps);
+}
+
+/** La mejor serie (la primera que lo logró), o null si ninguna cuenta. */
+export function bestSet<T extends Lift>(sets: T[], assisted = false): T | null {
+  return sets
+    .filter((s) => counts(s, assisted))
+    .reduce<T | null>((a, b) => (!a || beats(b, a, assisted) ? b : a), null);
+}
+
+/** La serie con más carga (a igual carga, más repeticiones); en máquina asistida, la de menos ayuda. */
+export function topSet<T extends Lift>(sets: T[], assisted = false): T | null {
+  if (assisted) return bestSet(sets, true);
+  return sets.reduce<T | null>(
+    (a, b) => (!a || b.weightKg > a.weightKg || (b.weightKg === a.weightKg && b.reps > a.reps) ? b : a),
+    null,
+  );
+}
 
 /** Agrupa por fecha (de la más vieja a la más nueva), conservando el orden de las series. */
-export function sessionsOf(sets: HistSet[]): SessionPoint[] {
+export function sessionsOf(sets: HistSet[], assisted = false): SessionPoint[] {
   const byDate = new Map<string, HistSet[]>();
   for (const s of sets) byDate.set(s.date, [...(byDate.get(s.date) ?? []), s]);
   return [...byDate.keys()].sort().map((date) => {
     const day = byDate.get(date)!;
-    const estimates = day.map(estimateOf).filter((e): e is number => e !== null);
+    // En máquina asistida la carga es ayuda: no hay fuerza estimada.
+    const estimates = (assisted ? [] : day.map(estimateOf)).filter((e): e is number => e !== null);
     return {
       date,
       estimateKg: estimates.length ? Math.max(...estimates) : null,
-      workingKg: Math.max(...day.map((s) => s.weightKg)),
+      workingKg: workingSets(day, assisted)!.weightKg,
       sets: day,
     };
   });
 }
 
 /** Mejor fuerza estimada de una lista de series, o null si ninguna tiene carga. */
-export function bestOf(sets: Pick<HistSet, 'weightKg' | 'reps'>[]): number | null {
+export function bestOf(sets: Lift[]): number | null {
   const values = sets.map(estimateOf).filter((e): e is number => e !== null);
   return values.length ? Math.max(...values) : null;
 }
 
 /**
- * ¿Esta serie es un nuevo récord? Supera la mejor fuerza estimada de todo lo anterior (incluidas las series
+ * ¿Esta serie es un nuevo récord? Supera la mejor serie (ver `beats`) de todo lo anterior (incluidas las series
  * de hoy ya anotadas). La primera sesión con una variante no cuenta: no hay nada que superar.
  */
-export function isNewRecord(
-  candidate: Pick<HistSet, 'weightKg' | 'reps'>,
-  before: Pick<HistSet, 'weightKg' | 'reps'>[],
-  hadEarlierSession: boolean,
-): boolean {
-  if (!hadEarlierSession) return false;
-  const value = estimateOf(candidate);
-  const best = bestOf(before);
-  return value !== null && best !== null && value > best + 1e-9;
+export function isNewRecord(candidate: Lift, before: Lift[], hadEarlierSession: boolean, assisted = false): boolean {
+  if (!hadEarlierSession || !counts(candidate, assisted)) return false;
+  const best = bestSet(before, assisted);
+  return best !== null && beats(candidate, best, assisted);
 }
 
 /** Ids de las series que fueron récord en su momento (en orden cronológico; `sets` ya viene ordenado). */
-export function recordIds(sets: HistSet[]): Set<string> {
+export function recordIds(sets: HistSet[], assisted = false): Set<string> {
   const ids = new Set<string>();
   const firstDate = sets[0]?.date;
-  let best: number | null = null;
+  let best: HistSet | null = null;
   for (const s of sets) {
-    const v = estimateOf(s);
-    if (v === null) continue;
-    if (s.date !== firstDate && best !== null && v > best + 1e-9) ids.add(s.id);
-    if (best === null || v > best) best = v;
+    if (!counts(s, assisted)) continue;
+    const better = best === null || beats(s, best, assisted);
+    if (best !== null && better && s.date !== firstDate) ids.add(s.id);
+    if (better) best = s;
   }
   return ids;
 }
@@ -95,10 +119,12 @@ export function daysBetween(a: string, b: string): number {
   return Math.round((utc(b) - utc(a)) / 86_400_000);
 }
 
-export function goalStatus(goal: Goal, currentKg: number, today: string): GoalStatus {
-  const span = goal.targetKg - goal.startKg;
-  const progress = span <= 0 ? 1 : Math.min(1, Math.max(0, (currentKg - goal.startKg) / span));
-  const done = currentKg >= goal.targetKg - 1e-9;
+/** Avance de una meta. En máquina asistida la meta es llegar a esa ayuda o menos. */
+export function goalStatus(goal: Goal, currentKg: number, today: string, assisted = false): GoalStatus {
+  const sign = assisted ? -1 : 1;
+  const span = sign * (goal.targetKg - goal.startKg);
+  const progress = span <= 0 ? 1 : Math.min(1, Math.max(0, (sign * (currentKg - goal.startKg)) / span));
+  const done = sign * (currentKg - goal.targetKg) >= -1e-9;
   if (goal.deadline === null) {
     return {
       currentKg,
@@ -111,8 +137,8 @@ export function goalStatus(goal: Goal, currentKg: number, today: string): GoalSt
   }
   const total = Math.max(1, daysBetween(goal.createdOn, goal.deadline));
   const elapsed = Math.min(total, Math.max(0, daysBetween(goal.createdOn, today)));
-  const expectedKg = goal.startKg + (span * elapsed) / total;
-  const behindKg = Math.max(0, expectedKg - currentKg);
+  const expectedKg = goal.startKg + (sign * span * elapsed) / total;
+  const behindKg = Math.max(0, sign * (expectedKg - currentKg));
   const daysLeft = daysBetween(today, goal.deadline);
   const state: GoalState = done ? 'lograda' : daysLeft < 0 ? 'vencida' : behindKg > 1e-9 ? 'atrasado' : 'a_tiempo';
   return { currentKg, progress, daysLeft, expectedKg, behindKg, state };
