@@ -2,7 +2,7 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import type { Effort } from '@/domain/routine';
-import { ADDED_DEFAULTS, NO_CHANGES, type TodayItem, hasChanges } from '@/domain/today';
+import { NO_CHANGES, type TodayItem, hasChanges } from '@/domain/today';
 
 import { exerciseName } from './factory-names';
 import {
@@ -143,11 +143,7 @@ async function commitItem(db: SQLiteDatabase, ctx: CommitContext, items: TodayIt
   let scheduledId = it.scheduledId;
   if (scheduledId === null) {
     // Agregado solo hoy → pasa a ser parte del día; sus series de hoy quedan ligadas a él.
-    scheduledId = await addScheduled(db, ctx.dayId, it.exerciseId!, {
-      ...v,
-      restMinSec: ADDED_DEFAULTS.restMinSec,
-      restMaxSec: ADDED_DEFAULTS.restMaxSec,
-    });
+    scheduledId = await addScheduled(db, ctx.dayId, it.exerciseId!, v);
     await db.runAsync(
       `UPDATE exercise_set SET scheduled_exercise_id = ?
        WHERE scheduled_exercise_id IS NULL AND exercise_id = ?

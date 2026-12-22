@@ -21,12 +21,14 @@ const routine: Routine = {
   id: ARNOLD_SPLIT.id,
   name: ARNOLD_SPLIT.name,
   mode: 'semanal',
+  normalRestSec: 120,
   days: ARNOLD_SPLIT.days.map((d) => ({
     id: d.id,
     name: d.name,
     weekday: d.weekday,
     exercises: d.exercises.map((e, i) => ({
       ...e,
+      normalRestSec: 120,
       restSec: null,
       id: `${d.id}.${i + 1}`,
       options: e.options.map((id) => ({ exerciseId: id, exerciseName: names.get(id) ?? '?' })),
@@ -61,11 +63,9 @@ describe('rutina Arnold Split', () => {
     const banca = day(1).exercises[0];
     expect(formatSetsReps(banca)).toBe('4 × 4–6');
     expect(formatEffort(banca.effort, es)).toBe('1–2 en reserva');
-    expect(formatRest(banca.restMinSec, banca.restMaxSec, es)).toBe('2–3 min');
 
     const sentado = day(1).exercises[1];
     expect(formatEffort(sentado.effort, es)).toBe('Al fallo');
-    expect(formatRest(sentado.restMinSec, sentado.restMaxSec, es)).toBe('1–1,5 min');
 
     const martillo = day(2).exercises.find((e) => e.options[0].exerciseId === 'curl-martillo');
     expect(martillo && formatSetsReps(martillo)).toBe('3 × 10');
@@ -125,9 +125,9 @@ describe('qué toca hoy', () => {
 
 describe('formatos', () => {
   it('descansos en minutos o segundos', () => {
-    expect(formatRest(120, 180, es)).toBe('2–3 min');
-    expect(formatRest(60, 90, es)).toBe('1–1,5 min');
-    expect(formatRest(90, 90, es)).toBe('1,5 min');
-    expect(formatRest(45, 60, es)).toBe('45–60 s');
+    expect(formatRest(120, es)).toBe('2 min');
+    expect(formatRest(90, es)).toBe('1,5 min');
+    expect(formatRest(75, es)).toBe('75 s');
+    expect(formatRest(45, es)).toBe('45 s');
   });
 });

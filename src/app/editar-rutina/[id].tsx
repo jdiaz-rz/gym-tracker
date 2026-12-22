@@ -1,4 +1,4 @@
-import { Stack, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { Stack, router, useFocusEffect, useLocalSearchParams, usePreventRemove } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
@@ -34,7 +34,8 @@ export default function EditRoutineScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { state } = useWeek();
   const [routine, setRoutine] = useState<Routine | null | undefined>(undefined);
-  const [name, setName] = useState('');
+  // Lo que se está escribiendo; recargar la pantalla no lo pisa. null = el nombre guardado.
+  const [typed, setTyped] = useState<string | null>(null);
   const [version, setVersion] = useState(0);
   const [action, setAction] = useState<Action | null>(null);
   const [busy, setBusy] = useState(false);
@@ -51,13 +52,21 @@ export default function EditRoutineScreen() {
         if (!alive) return;
         setRoutine(r);
         setSaved(s.filter((d) => d.exercises.length > 0));
-        if (r) setName(r.name);
       })();
       return () => {
         alive = false;
       };
     }, [db, id, version]),
   );
+
+  // El nombre se guarda solo: al cerrar el campo y también al salir con el campo abierto.
+  const newName = routine && typed?.trim() && typed.trim() !== routine.name ? typed : null;
+  const [leaving, setLeaving] = useState(false);
+  usePreventRemove(newName !== null && !leaving, async ({ repeat }) => {
+    if (newName) await renameRoutine(db, id, newName);
+    setLeaving(true);
+    repeat();
+  });
 
   if (!routine) {
     return (
@@ -185,13 +194,14 @@ export default function EditRoutineScreen() {
       <Stack.Screen options={{ title: routine.name }} />
       <Field
         label={k.name}
-        value={name}
-        onChangeText={setName}
+        value={typed ?? routine.name}
+        onChangeText={setTyped}
         onBlur={async () => {
-          if (name.trim() && name.trim() !== routine.name) {
-            await renameRoutine(db, routine.id, name);
-            setVersion((v) => v + 1);
+          if (newName) {
+            await renameRoutine(db, routine.id, newName);
+            setRoutine({ ...routine, name: newName.trim() });
           }
+          setTyped(null);
         }}
       />
       <View style={{ gap: space.sm }}>

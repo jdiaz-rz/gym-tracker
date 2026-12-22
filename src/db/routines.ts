@@ -2,6 +2,7 @@
 import * as Crypto from 'expo-crypto';
 import type { SQLiteDatabase } from 'expo-sqlite';
 
+import { NORMAL_REST_SEC } from '@/domain/rest';
 import {
   type Routine,
   type RoutineMode,
@@ -54,6 +55,7 @@ export function sourceOfSeed(seed: SeedRoutine): RoutineSource {
         ...e,
         id: String(i),
         options: e.options.map((exerciseId) => ({ exerciseId, exerciseName: '' })),
+        normalRestSec: NORMAL_REST_SEC,
         restSec: null,
       })),
     })),

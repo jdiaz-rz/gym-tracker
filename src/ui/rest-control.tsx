@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { useT } from '@/i18n';
 import { REST_STEP_SEC, clampRest, formatClock, parseRestText } from '@/domain/rest';
-import { type ScheduledExercise, formatRest } from '@/domain/routine';
+import { type ScheduledExercise, formatRest, formatRestOf } from '@/domain/routine';
 import { radius, space, touch, useTheme } from '@/theme';
 import { Button, Card, Txt } from '@/ui/primitives';
 
@@ -12,11 +12,15 @@ import { useRestTimer } from './rest-timer';
 
 export function RestControl({
   ex,
-  exerciseName,
+  routineEx,
+  onStart,
   onChanged,
 }: {
   ex: ScheduledExercise;
-  exerciseName: string;
+  /** El ejercicio como está en la rutina; no hay si se agregó solo hoy. */
+  routineEx: ScheduledExercise | undefined;
+  /** Empezar a descansar a mano. */
+  onStart: () => void;
   /** Tras guardar un descanso nuevo (solo hoy). */
   onChanged?: (sec: number) => void;
 }) {
@@ -60,7 +64,7 @@ export function RestControl({
             {r.title}
           </Txt>
           <Txt variant="small" style={{ color: c.textFaint }}>
-            {r.routine(formatRest(ex.restMinSec, ex.restMaxSec, t))}
+            {routineEx ? r.routine(formatRestOf(routineEx, t)) : r.normal(formatRest(ex.normalRestSec, t))}
           </Txt>
         </View>
         {step('−', r.minus30Rest, -REST_STEP_SEC)}
@@ -92,7 +96,7 @@ export function RestControl({
           {r.auto}
         </Txt>
       ) : (
-        <Button kind="secondary" title={r.start(formatClock(sec))} onPress={() => rest.start(ex, exerciseName)} />
+        <Button kind="secondary" title={r.start(formatClock(sec))} onPress={onStart} />
       )}
     </Card>
   );

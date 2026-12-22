@@ -6,6 +6,7 @@ import { localDate } from '@/domain/logging';
 
 import { fixCatalog } from './catalog-fixes';
 import { storeRoutineTextsInSpanish } from './factory-names';
+import { fixRestRanges } from './rest';
 import { getSetting, setSetting } from './settings';
 
 export async function schemaVersion(db: SQLiteDatabase): Promise<number> {
@@ -63,6 +64,7 @@ export async function importData(db: SQLiteDatabase, backup: Backup, nowIso: str
     await replaceAll(db, backup);
     // Una copia de una versión vieja trae el catálogo y las rutinas de antes.
     await fixCatalog(db);
+    await fixRestRanges(db);
     await storeRoutineTextsInSpanish(db);
     await db.runAsync(
       `INSERT OR REPLACE INTO backup_snapshot (id, created_at, data) VALUES (1, ?, ?)`,

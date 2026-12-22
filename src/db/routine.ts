@@ -14,6 +14,7 @@ import {
 } from '@/domain/routine';
 
 import { exerciseName, routineText } from './factory-names';
+import { NO_OWN_REST, getNormalRest } from './rest';
 
 type RoutineRow = { id: string; name: string; mode: RoutineMode };
 type DayRow = { id: string; name: string; weekday: number | null; rest_after: number };
@@ -27,8 +28,6 @@ type ScheduledRow = {
   effort: 'fallo' | 'reserva';
   rir_min: number | null;
   rir_max: number | null;
-  rest_min_sec: number;
-  rest_max_sec: number;
   rest_sec: number | null;
   superset_group: number | null;
   note: string;
@@ -50,6 +49,7 @@ export async function getActiveRoutine(db: SQLiteDatabase): Promise<Routine | nu
 export async function getRoutine(db: SQLiteDatabase, routineId: string): Promise<Routine | null> {
   const r = await db.getFirstAsync<RoutineRow>(`SELECT id, name, mode FROM routine WHERE id = ?`, routineId);
   if (!r) return null;
+  const normalRestSec = await getNormalRest(db);
 
   const days = await db.getAllAsync<DayRow>(
     `SELECT id, name, weekday, rest_after FROM routine_day WHERE routine_id = ? ORDER BY position`,
@@ -83,8 +83,7 @@ export async function getRoutine(db: SQLiteDatabase, routineId: string): Promise
       repsMin: s.reps_min,
       repsMax: s.reps_max,
       effort,
-      restMinSec: s.rest_min_sec,
-      restMaxSec: s.rest_max_sec,
+      normalRestSec,
       restSec: s.rest_sec,
       supersetGroup: s.superset_group,
       note: routineText(s.note),
@@ -100,7 +99,7 @@ export async function getRoutine(db: SQLiteDatabase, routineId: string): Promise
     restAfter: d.rest_after,
   });
 
-  return { id: r.id, name: routineText(r.name), mode: r.mode, days: days.map(toDay) };
+  return { id: r.id, name: routineText(r.name), mode: r.mode, normalRestSec, days: days.map(toDay) };
 }
 
 // ——— Cambios a la rutina (desde "También en mi rutina") ———
@@ -154,7 +153,7 @@ export async function addScheduled(
   db: SQLiteDatabase,
   dayId: string,
   exerciseId: string,
-  v: { sets: number; repsMin: number; repsMax: number; restMinSec: number; restMaxSec: number },
+  v: { sets: number; repsMin: number; repsMax: number },
 ): Promise<string> {
   const id = `${dayId}.${Crypto.randomUUID().slice(0, 8)}`;
   const last = await db.getFirstAsync<{ n: number | null }>(
@@ -172,8 +171,7 @@ export async function addScheduled(
     v.sets,
     v.repsMin,
     v.repsMax,
-    v.restMinSec,
-    v.restMaxSec,
+    ...NO_OWN_REST,
   );
   await db.runAsync(
     `INSERT INTO scheduled_option (scheduled_exercise_id, position, exercise_id) VALUES (?, 0, ?)`,

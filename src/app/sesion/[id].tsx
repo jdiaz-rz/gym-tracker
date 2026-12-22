@@ -5,7 +5,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { Platform, ScrollView, Vibration, View } from 'react-native';
 
 import { useT } from '@/i18n';
-import { type LogState, addSet, loadLogState } from '@/db/session';
+import { type LogState, addSet, getDayProgress, loadLogState } from '@/db/session';
 import { getSetting } from '@/db/settings';
 import { isAssisted } from '@/domain/catalog';
 import { localDate, shortDate, summarizeSets } from '@/domain/logging';
@@ -13,7 +13,7 @@ import { deloadExercise, deloadSuggestion } from '@/domain/deload';
 import { adjustSuggestion, adviceFor } from '@/domain/discomfort';
 import { suggestLoad } from '@/domain/progression';
 import { type HistSet, bestSet, bodyFor, isNewRecord, strengthOf } from '@/domain/records';
-import { restsAfter } from '@/domain/rest';
+import { nextSet, restsAfter } from '@/domain/rest';
 import { type RoutineDay, formatRest } from '@/domain/routine';
 import { contentWidth, space, useTheme } from '@/theme';
 import { BodyTotal } from '@/ui/body-total';
@@ -147,6 +147,9 @@ export default function LogScreen() {
     return (assisted ? t.assisted : t.added).record(sets(now), sets(before));
   };
 
+  /** Descansa y deja dicho qué serie sigue: otra de este ejercicio o la del siguiente. */
+  const beginRest = async () => rest.start(ex, nextSet(day.exercises, await getDayProgress(db, day, date), ex.id));
+
   const save = async (v: SetValues) => {
     // Se compara con lo mejor de antes de hoy y con las series de hoy ya anotadas en esta variante.
     const before = [...earlier, ...today.filter((s) => s.variantId === variant.id)];
@@ -163,7 +166,7 @@ export default function LogScreen() {
     setRecord(best ? { variantId: variant.id, now: v, before: best } : null);
     if (best && Platform.OS !== 'web') Vibration.vibrate([0, 80, 60, 80]);
     reload();
-    if (rest.autostart && restsAfter(ex, day.exercises)) rest.start(ex, exercise.name);
+    if (rest.autostart && restsAfter(ex, day.exercises)) await beginRest();
   };
 
   return (
@@ -216,8 +219,9 @@ export default function LogScreen() {
         {restsAfter(ex, day.exercises) ? (
           <RestControl
             ex={ex}
-            exerciseName={exercise.name}
-            onChanged={(sec) => edits.offer(ex.id, k.restToday(exercise.name, formatRest(sec, sec, t)))}
+            routineEx={inRoutine}
+            onStart={beginRest}
+            onChanged={(sec) => edits.offer(ex.id, k.restToday(exercise.name, formatRest(sec, t)))}
           />
         ) : partner ? (
           <Txt variant="small" style={{ color: c.textFaint, marginTop: space.sm }}>

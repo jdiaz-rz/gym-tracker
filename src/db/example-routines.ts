@@ -3,7 +3,7 @@
 // del fallo con 1–1,5 min. Solo se copian a "Mis rutinas", nunca se guardan en la base tal cual.
 import type { Weekday } from '@/domain/routine';
 
-import { ARNOLD_SPLIT, FALLO, LARGO, RESERVA, type SeedDay, type SeedRoutine, s } from './routine-seed';
+import { ARNOLD_SPLIT, FALLO, RESERVA, type SeedDay, type SeedRoutine, s } from './routine-seed';
 
 const day = (routineId: string, weekday: Weekday, name: string, exercises: SeedDay['exercises']): SeedDay => ({
   id: `${routineId}.d${weekday}`,
@@ -13,8 +13,8 @@ const day = (routineId: string, weekday: Weekday, name: string, exercises: SeedD
 });
 
 const PIERNA_A = [
-  s('sentadilla', 4, [6, 8], RESERVA, LARGO),
-  s('peso-muerto-rumano', 3, [8, 10], RESERVA, LARGO),
+  s('sentadilla', 4, [6, 8], RESERVA),
+  s('peso-muerto-rumano', 3, [8, 10], RESERVA),
   s('prensa', 3, [10, 12], RESERVA),
   s('curl-femoral-sentado', 3, [10, 12], FALLO),
   s('pantorrilla-pie', 4, [10, 15], FALLO),
@@ -22,8 +22,8 @@ const PIERNA_A = [
 ];
 
 const PIERNA_B = [
-  s('sentadilla-hack', 4, [8, 10], RESERVA, LARGO),
-  s('hip-thrust', 3, [8, 10], RESERVA, LARGO),
+  s('sentadilla-hack', 4, [8, 10], RESERVA),
+  s('hip-thrust', 3, [8, 10], RESERVA),
   s('sentadilla-bulgara', 3, [8, 12], RESERVA),
   s('curl-femoral-tumbado', 3, [10, 12], FALLO),
   s('extension-cuadriceps', 3, [12, 15], FALLO),
@@ -32,8 +32,8 @@ const PIERNA_B = [
 ];
 
 const TORSO_A = [
-  s('press-banca', 4, [6, 8], RESERVA, LARGO),
-  s('remo-barra', 4, [6, 8], RESERVA, LARGO),
+  s('press-banca', 4, [6, 8], RESERVA),
+  s('remo-barra', 4, [6, 8], RESERVA),
   s('press-militar', 3, [8, 10], RESERVA),
   s('jalon-pecho', 3, [8, 12], RESERVA),
   s('elevaciones-laterales', 3, [12, 15], FALLO),
@@ -44,15 +44,15 @@ const TORSO_A = [
 const TORSO_B = [
   s('press-inclinado', 4, [8, 10], RESERVA),
   s('remo-sentado-polea', 4, [8, 10], RESERVA),
-  s('dominadas', 3, [6, 10], RESERVA, LARGO),
-  s('fondos', 3, [8, 10], RESERVA, LARGO),
+  s('dominadas', 3, [6, 10], RESERVA),
+  s('fondos', 3, [8, 10], RESERVA),
   s('elevaciones-laterales', 3, [12, 15], FALLO),
   s('curl-martillo', 3, [10, 12], FALLO),
   s('extension-sobre-cabeza', 3, [10, 12], FALLO),
 ];
 
 const PUSH_A = [
-  s('press-banca', 4, [6, 8], RESERVA, LARGO),
+  s('press-banca', 4, [6, 8], RESERVA),
   s('press-militar', 3, [8, 10], RESERVA),
   s('press-inclinado', 3, [8, 10], RESERVA),
   s('elevaciones-laterales', 4, [12, 15], FALLO),
@@ -61,8 +61,8 @@ const PUSH_A = [
 ];
 
 const PULL_A = [
-  s('dominadas', 4, [6, 10], RESERVA, LARGO),
-  s('remo-barra', 3, [6, 8], RESERVA, LARGO),
+  s('dominadas', 4, [6, 10], RESERVA),
+  s('remo-barra', 3, [6, 8], RESERVA),
   s('remo-sentado-polea', 3, [8, 12], RESERVA),
   s('face-pull', 3, [12, 15], FALLO),
   s('curl-barra', 3, [8, 12], FALLO),
@@ -70,9 +70,9 @@ const PULL_A = [
 ];
 
 const PUSH_B = [
-  s('press-inclinado', 4, [6, 10], RESERVA, LARGO),
+  s('press-inclinado', 4, [6, 10], RESERVA),
   s('press-pecho-sentado', 3, [8, 10], RESERVA),
-  s('fondos', 3, [8, 10], RESERVA, LARGO),
+  s('fondos', 3, [8, 10], RESERVA),
   s('peck-deck', 3, [12, 15], FALLO),
   s('elevaciones-laterales', 4, [12, 15], FALLO),
   s('press-frances', 3, [10, 12], FALLO),
@@ -80,7 +80,7 @@ const PUSH_B = [
 
 const PULL_B = [
   s('jalon-pecho', 4, [8, 10], RESERVA),
-  s('remo-t', 3, [8, 10], RESERVA, LARGO),
+  s('remo-t', 3, [8, 10], RESERVA),
   s('remo-mancuerna', 3, [8, 12], RESERVA),
   s('aperturas-invertidas-maquina', 3, [12, 15], FALLO),
   s('curl-inclinado', 3, [10, 12], FALLO),
@@ -92,23 +92,23 @@ const CUERPO_COMPLETO: SeedRoutine = {
   name: 'Cuerpo completo – 3 días',
   days: [
     day('cuerpo-completo-3', 1, 'Cuerpo completo A', [
-      s('sentadilla', 3, [6, 10], RESERVA, LARGO),
-      s('press-banca', 3, [6, 10], RESERVA, LARGO),
-      s('remo-barra', 3, [8, 10], RESERVA, LARGO),
+      s('sentadilla', 3, [6, 10], RESERVA),
+      s('press-banca', 3, [6, 10], RESERVA),
+      s('remo-barra', 3, [8, 10], RESERVA),
       s('elevaciones-laterales', 3, [12, 15], FALLO),
       s('curl-barra', 3, [10, 12], FALLO),
       s('curl-abdomen', 3, [12, 15], FALLO),
     ]),
     day('cuerpo-completo-3', 3, 'Cuerpo completo B', [
-      s('peso-muerto-rumano', 3, [8, 10], RESERVA, LARGO),
-      s('press-militar', 3, [6, 10], RESERVA, LARGO),
+      s('peso-muerto-rumano', 3, [8, 10], RESERVA),
+      s('press-militar', 3, [6, 10], RESERVA),
       s('jalon-pecho', 3, [8, 12], RESERVA),
       s('prensa', 3, [10, 12], RESERVA),
       s('extension-triceps-polea', 3, [10, 15], FALLO),
       s('pantorrilla-pie', 3, [10, 15], FALLO),
     ]),
     day('cuerpo-completo-3', 5, 'Cuerpo completo C', [
-      s('hip-thrust', 3, [8, 12], RESERVA, LARGO),
+      s('hip-thrust', 3, [8, 12], RESERVA),
       s('press-inclinado', 3, [8, 10], RESERVA),
       s('remo-sentado-polea', 3, [8, 12], RESERVA),
       s('zancadas', 3, [10, 12], RESERVA),

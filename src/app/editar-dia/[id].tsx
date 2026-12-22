@@ -25,8 +25,10 @@ import { type RoutineDay, SAVED_ROUTINE_ID, toBlocks } from '@/domain/routine';
 import { contentWidth, space, useTheme } from '@/theme';
 import { DraftExerciseEditor, WeekdayPicker } from '@/ui/day-editor';
 import { ExercisePicker } from '@/ui/exercise-picker';
+import { LeaveDialog, useLeaveGuard } from '@/ui/leave-guard';
 import { Button, Card, Field, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
+import { useRestTimer } from '@/ui/rest-timer';
 import { IconButton } from '@/ui/today-editor';
 import { useWeek } from '@/ui/use-week';
 
@@ -46,6 +48,9 @@ export default function EditDayScreen() {
   const [picker, setPicker] = useState<Picker | null>(null);
   const [asking, setAsking] = useState(false);
   const [saving, setSaving] = useState(false);
+  const rest = useRestTimer();
+  const changed = loaded && draft ? draftChanged(loaded.day, draft) : false;
+  const guard = useLeaveGuard(changed, picker ? () => setPicker(null) : null);
 
   useEffect(() => {
     let alive = true;
@@ -79,7 +84,6 @@ export default function EditDayScreen() {
   const savedDay = loaded.routineId === SAVED_ROUTINE_ID;
   const swapWith = draft.weekday !== day.weekday ? occupant(siblings, day.id, draft.weekday) : null;
   const problem = draftProblem(draft, t);
-  const changed = draftChanged(day, draft);
 
   const save = async (from: WeekdayFrom | null) => {
     setSaving(true);
@@ -88,7 +92,8 @@ export default function EditDayScreen() {
         ? { weekStart: state.week.weekStart, today: state.week.today, plan: state.week.plan }
         : null;
     await saveDay(db, day.id, draft, { week, from });
-    router.back();
+    rest.refresh();
+    guard.leave(() => router.back());
   };
   const onSave = () => (active && draft.weekday !== day.weekday ? setAsking(true) : save(null));
 
@@ -105,7 +110,7 @@ export default function EditDayScreen() {
             setPicker(null);
             setList(
               picker.mode === 'add'
-                ? addDraftExercise(list, Crypto.randomUUID(), e.id, e.name)
+                ? addDraftExercise(list, Crypto.randomUUID(), e.id, e.name, state?.routine.normalRestSec ?? rest.normal)
                 : replaceDraftExercise(list, picker.exId, e.id, e.name),
             );
           }}
@@ -113,6 +118,26 @@ export default function EditDayScreen() {
       </ScrollView>
     );
   }
+
+  const whenCard = (
+    <Card style={{ padding: space.md, gap: space.sm }}>
+      <Txt style={{ fontWeight: '700' }}>{k.when}</Txt>
+      <Txt variant="small" muted>
+        {k.whenNote}
+      </Txt>
+      <Button title={k.nextMonday} disabled={saving} onPress={() => save('proximo_lunes')} />
+      <Button title={k.thisWeek} kind="secondary" disabled={saving} onPress={() => save('esta_semana')} />
+      <Button
+        title={k.keepEditing}
+        kind="secondary"
+        disabled={saving}
+        onPress={() => {
+          setAsking(false);
+          guard.stay();
+        }}
+      />
+    </Card>
+  );
 
   const blocks = toBlocks(list);
   const starts = blocks.map((_, i) => blocks.slice(0, i).reduce((n, b) => n + b.items.length, 0));
@@ -175,16 +200,21 @@ export default function EditDayScreen() {
       ))}
       <Button title={t.today.edit.add} kind="secondary" onPress={() => setPicker({ mode: 'add' })} />
 
-      {asking ? (
-        <Card style={{ padding: space.md, gap: space.sm }}>
-          <Txt style={{ fontWeight: '700' }}>{k.when}</Txt>
-          <Txt variant="small" muted>
-            {k.whenNote}
-          </Txt>
-          <Button title={k.nextMonday} disabled={saving} onPress={() => save('proximo_lunes')} />
-          <Button title={k.thisWeek} kind="secondary" disabled={saving} onPress={() => save('esta_semana')} />
-          <Button title={k.keepEditing} kind="secondary" disabled={saving} onPress={() => setAsking(false)} />
-        </Card>
+      <LeaveDialog
+        visible={guard.asking}
+        problem={problem}
+        busy={saving}
+        onSave={onSave}
+        onDiscard={() => guard.leave(() => router.back())}
+        onStay={() => {
+          setAsking(false);
+          guard.stay();
+        }}>
+        {asking ? whenCard : undefined}
+      </LeaveDialog>
+
+      {asking && !guard.asking ? (
+        whenCard
       ) : (
         <View style={{ gap: space.xs }}>
           <Button title={t.common.save} disabled={!changed || problem !== null || saving} onPress={onSave} />

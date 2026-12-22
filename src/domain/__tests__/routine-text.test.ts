@@ -23,13 +23,12 @@ describe('leer una rutina escrita', () => {
       sets: 4,
       repsMin: 6,
       repsMax: 8,
-      restMinSec: 120,
-      restMaxSec: 180,
+      restSec: 120,
     });
     expect(banca.effort).toEqual({ kind: 'reserva', min: 1, max: 2 });
-    expect(aperturas).toMatchObject({ effort: { kind: 'fallo' }, restMinSec: 60, restMaxSec: 90, withPrevious: false });
+    expect(aperturas).toMatchObject({ effort: { kind: 'fallo' }, restSec: 60, withPrevious: false });
     expect(remo).toMatchObject({ name: 'Remo en máquina', withPrevious: true, note: 'agarre neutro', filled: [] });
-    expect(r.days[1].exercises[0]).toMatchObject({ effort: { kind: 'reserva', min: 2, max: 2 }, restMinSec: 180 });
+    expect(r.days[1].exercises[0]).toMatchObject({ effort: { kind: 'reserva', min: 2, max: 2 }, restSec: 180 });
   });
 
   it('tolera viñetas, negritas, tablas, inglés y texto de más', () => {
@@ -46,7 +45,7 @@ Espero que te sirva.`);
     expect(r.name).toBe('Push Pull');
     expect(r.days).toHaveLength(1);
     expect(r.days[0]).toMatchObject({ weekday: 2, name: 'Push' });
-    expect(r.days[0].exercises.map((e) => [e.name, e.sets, e.repsMin, e.repsMax, e.restMinSec])).toEqual([
+    expect(r.days[0].exercises.map((e) => [e.name, e.sets, e.repsMin, e.repsMax, e.restSec])).toEqual([
       ['Bench press', 4, 6, 8, 90],
       ['Lateral raise', 3, 12, 15, 90],
     ]);
@@ -57,7 +56,7 @@ Espero que te sirva.`);
   it('rellena lo que falta y lo marca', () => {
     const r = parseRoutineText('DÍA: Viernes | Brazo\nCurl martillo | | |');
     const e = r.days[0].exercises[0];
-    expect(e).toMatchObject({ sets: DEFAULTS.sets, repsMin: 8, repsMax: 12, restMinSec: 60, restMaxSec: 90 });
+    expect(e).toMatchObject({ sets: DEFAULTS.sets, repsMin: 8, repsMax: 12, restSec: null });
     expect(e.filled).toEqual(['sets', 'reps', 'effort', 'rest']);
   });
 

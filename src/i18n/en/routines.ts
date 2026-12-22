@@ -120,7 +120,7 @@ export const routines: Dict['routines'] = {
     showPrompt: 'Show the instructions',
     hidePrompt: 'Hide the instructions',
     step2: '2. Paste the AI’s answer here.',
-    placeholder: 'ROUTINE: …\nDAY: Monday | …\nBench press | 4 | 6-8 | 1-2 in reserve | 2-3 min',
+    placeholder: 'ROUTINE: …\nDAY: Monday | …\nBench press | 4 | 6-8 | 1-2 in reserve | 2 min',
     review: 'Review',
     nothing: 'I couldn’t find any day with exercises. Check that the text has "DAY:" lines and one line per exercise.',
     reviewTitle: 'Here’s what I understood',
@@ -159,7 +159,7 @@ Rules:
 - Under each DAY, one line per exercise, in the order they're done.
 - Reps as a range, for example 8-12.
 - Effort: "to failure" or "1-2 in reserve" (reps left undone when finishing the set).
-- Rest in minutes or seconds, for example 2-3 min or 90 s.
+- Rest as a single time, not a range, for example 2 min or 90 s.
 - The note is optional (for example: weighted).
 - If two exercises are a superset (back to back with no rest), start the second one's line with +.
 - Only use names from this list, written exactly the same. If an exercise isn't there, write its most common name (separated by semicolons): ${names.join('; ')}.
@@ -167,10 +167,10 @@ Rules:
 Example:
 ROUTINE: Upper/Lower
 DAY: Monday | Upper
-Bench press | 4 | 6-8 | 1-2 in reserve | 2-3 min
-Barbell row | 4 | 6-8 | 1-2 in reserve | 2-3 min
-Machine chest fly | 3 | 12-15 | to failure | 1-1.5 min
-+ Lateral raises | 3 | 12-15 | to failure | 1-1.5 min
+Bench press | 4 | 6-8 | 1-2 in reserve | 2 min
+Barbell row | 4 | 6-8 | 1-2 in reserve | 2 min
+Machine chest fly | 3 | 12-15 | to failure | 90 s
++ Lateral raises | 3 | 12-15 | to failure | 90 s
 DAY: Tuesday | Lower
 Squat | 4 | 6-8 | 1-2 in reserve | 3 min
 

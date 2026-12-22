@@ -7,18 +7,24 @@ export const WARN_BEFORE_SEC = 10;
 export const MIN_REST_SEC = 15;
 /** Paso de los botones −/+. */
 export const REST_STEP_SEC = 30;
+/** Descanso normal de fábrica: 2 min para todo; se cambia en Ajustes. */
+export const NORMAL_REST_SEC = 120;
+
+/** La serie que sigue después del descanso. */
+export type NextSet = { exerciseName: string; set: number; of: number };
 
 export type RestTimer = {
   /** Momento del final, en milisegundos (Date.now()). Guardar el final y no un contador hace que no se desfase. */
   endsAt: number;
   durationSec: number;
   scheduledExerciseId: string;
-  exerciseName: string;
+  /** null = ya no queda nada por hacer hoy. */
+  next: NextSet | null;
 };
 
-/** Descanso que usa un ejercicio: el que eligió la persona o, si no, el mínimo del rango de la rutina. */
-export function restFor(ex: Pick<ScheduledExercise, 'restSec' | 'restMinSec'>): number {
-  return ex.restSec ?? ex.restMinSec;
+/** Descanso que usa un ejercicio: el propio o, si no tiene, el normal. */
+export function restFor(ex: Pick<ScheduledExercise, 'restSec' | 'normalRestSec'>): number {
+  return ex.restSec ?? ex.normalRestSec;
 }
 
 /** En una biserie solo se descansa después del último ejercicio del grupo. */
@@ -28,13 +34,39 @@ export function restsAfter(ex: ScheduledExercise, dayExercises: ScheduledExercis
   return group.at(-1)?.id === ex.id;
 }
 
+/**
+ * Qué serie sigue después de una de `currentId`: otra del mismo ejercicio (en biserie, del compañero con menos
+ * series), el siguiente de la lista o, si no quedan más abajo, uno que se haya dejado atrás. `done` ya cuenta
+ * la serie recién guardada. null = no queda nada.
+ */
+export function nextSet(
+  exercises: ScheduledExercise[],
+  done: Record<string, { done: number; exerciseId: string }>,
+  currentId: string,
+): NextSet | null {
+  const count = (e: ScheduledExercise) => done[e.id]?.done ?? 0;
+  const pending = (e: ScheduledExercise) => count(e) < e.sets;
+  const current = exercises.find((e) => e.id === currentId);
+  const group = exercises.filter(
+    (e) => e.id === currentId || (current?.supersetGroup != null && e.supersetGroup === current.supersetGroup),
+  );
+  const last = exercises.indexOf(group.at(-1)!);
+  const next =
+    group.filter(pending).sort((a, b) => count(a) - count(b))[0] ??
+    exercises.slice(last + 1).find(pending) ??
+    exercises.find(pending);
+  if (!next) return null;
+  const option = next.options.find((o) => o.exerciseId === done[next.id]?.exerciseId) ?? next.options[0];
+  return { exerciseName: option.exerciseName, set: count(next) + 1, of: next.sets };
+}
+
 export function startTimer(
   durationSec: number,
   scheduledExerciseId: string,
-  exerciseName: string,
+  next: NextSet | null,
   now: number,
 ): RestTimer {
-  return { endsAt: now + durationSec * 1000, durationSec, scheduledExerciseId, exerciseName };
+  return { endsAt: now + durationSec * 1000, durationSec, scheduledExerciseId, next };
 }
 
 export function remainingSec(timer: RestTimer, now: number): number {

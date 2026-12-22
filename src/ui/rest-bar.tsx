@@ -9,6 +9,7 @@ import { REST_STEP_SEC, WARN_BEFORE_SEC, formatClock } from '@/domain/rest';
 import { contentWidth, radius, space, touch, useTheme } from '@/theme';
 import { Txt } from '@/ui/primitives';
 
+import { nextText } from './rest-alerts';
 import { useRestTimer } from './rest-timer';
 
 /** Alto de la pestaña inferior, para que la barra quede encima y no la tape. */
@@ -18,7 +19,8 @@ export const REST_BAR_SPACE = 120;
 
 export function RestBar() {
   const c = useTheme();
-  const r = useT().session.rest;
+  const t = useT();
+  const r = t.session.rest;
   const insets = useSafeAreaInsets();
   const segments = useSegments();
   const { timer, remaining, adjust, stop } = useRestTimer();
@@ -58,7 +60,7 @@ export function RestBar() {
               {done ? r.done : r.title}
             </Txt>
             <Txt variant="small" numberOfLines={1} style={{ color: fgMuted, opacity: alert ? 0.85 : 1 }}>
-              {done ? r.next(timer.exerciseName) : timer.exerciseName}
+              {nextText(timer.next, t)}
             </Txt>
           </View>
           <Txt

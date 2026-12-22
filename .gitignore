@@ -50,3 +50,6 @@ example
 
 # Ayudas temporales de desarrollo
 scripts/.tmp/
+
+# Módulos propios: lo que genera el armado
+modules/*/android/build/

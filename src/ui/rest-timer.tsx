@@ -1,12 +1,15 @@
 // Estado del temporizador de descanso, compartido por toda la app (la barra se ve en cualquier pantalla).
 import { useSQLiteContext } from 'expo-sqlite';
-import { type ReactNode, createContext, useContext, useEffect, useRef, useState } from 'react';
+import { type ReactNode, createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 
+import { getNormalRest, setNormalRest } from '@/db/rest';
 import { getSetting, setSetting } from '@/db/settings';
 import { setTodayRest } from '@/db/week';
 import { localDate } from '@/domain/logging';
 import {
+  NORMAL_REST_SEC,
+  type NextSet,
   type RestTimer,
   WARN_BEFORE_SEC,
   adjustTimer,
@@ -26,13 +29,19 @@ type RestTimerContext = {
   /** El descanso arranca solo al guardar una serie (si no, con el botón "Descansar"). */
   autostart: boolean;
   setAutostart: (on: boolean) => void;
-  start: (ex: ScheduledExercise, exerciseName: string) => void;
+  /** Descanso normal: el de los ejercicios que no tienen uno propio. */
+  normal: number;
+  setNormal: (sec: number) => Promise<void>;
+  /** `next` es la serie que sigue, para el aviso (null = no queda nada). */
+  start: (ex: ScheduledExercise, next: NextSet | null) => void;
   /** Suma o resta segundos al descanso en curso; el cambio vale solo hoy para ese ejercicio. */
   adjust: (deltaSec: number) => void;
   stop: () => void;
   /** Descanso de un ejercicio programado, con lo elegido en esta sesión de la app. */
   restOf: (ex: ScheduledExercise) => number;
   setRest: (scheduledExerciseId: string, sec: number) => Promise<void>;
+  /** Vuelve a leer lo guardado: tras cambiar la rutina o importar una copia. */
+  refresh: () => void;
 };
 
 const Ctx = createContext<RestTimerContext | null>(null);
@@ -48,13 +57,16 @@ export function RestTimerProvider({ children }: { children: ReactNode }) {
   const [timer, setTimer] = useState<RestTimer | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const [autostart, setAutostartState] = useState(true);
+  const [normal, setNormalState] = useState(NORMAL_REST_SEC);
   const [overrides, setOverrides] = useState<Record<string, number>>({});
   const alertIds = useRef<string[]>([]);
   const phase = useRef<'running' | 'warned' | 'ended'>('running');
 
-  useEffect(() => {
+  const readSettings = useCallback(() => {
     getSetting(db, 'rest_autostart').then((v) => setAutostartState(v !== '0'));
+    getNormalRest(db).then(setNormalState);
   }, [db]);
+  useEffect(readSettings, [readSettings]);
 
   // Reloj: avanza mientras haya un descanso y vibra al pasar por "quedan 10 s" y por el final.
   // Solo vibra si la app está abierta y el momento acaba de ocurrir; con la app en segundo plano avisan las notificaciones.
@@ -86,9 +98,9 @@ export function RestTimerProvider({ children }: { children: ReactNode }) {
     alertIds.current = [];
     cancelRestAlerts(old);
     if (!next) return;
-    scheduleRestAlerts(next, Date.now()).then((ids) => {
+    scheduleRestAlerts(next, Date.now(), () => gen === generation.current).then((ids) => {
       if (gen === generation.current) alertIds.current = ids;
-      else cancelRestAlerts(ids);
+      else if (ids.length) cancelRestAlerts(ids);
     });
   };
 
@@ -118,7 +130,12 @@ export function RestTimerProvider({ children }: { children: ReactNode }) {
       setAutostartState(on);
       setSetting(db, 'rest_autostart', on ? '1' : '0');
     },
-    start: (ex, exerciseName) => begin(startTimer(restOf(ex), ex.id, exerciseName, Date.now())),
+    normal,
+    setNormal: (sec) => {
+      setNormalState(clampRest(sec));
+      return setNormalRest(db, sec);
+    },
+    start: (ex, next) => begin(startTimer(restOf(ex), ex.id, next, Date.now())),
     adjust: (deltaSec) => {
       if (!timer) return;
       const next = adjustTimer(timer, deltaSec);
@@ -131,6 +148,10 @@ export function RestTimerProvider({ children }: { children: ReactNode }) {
     },
     restOf,
     setRest,
+    refresh: () => {
+      setOverrides({});
+      readSettings();
+    },
   };
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

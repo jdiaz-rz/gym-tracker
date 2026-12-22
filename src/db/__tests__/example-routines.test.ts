@@ -23,7 +23,6 @@ describe('rutinas de ejemplo', () => {
         for (const e of d.exercises) {
           for (const id of e.options) expect(CATALOG.has(id)).toBe(true);
           expect(e.repsMin).toBeLessThanOrEqual(e.repsMax);
-          expect(e.restMinSec).toBeLessThanOrEqual(e.restMaxSec);
         }
       }
     },

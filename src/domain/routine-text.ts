@@ -14,8 +14,8 @@ export type TextExercise = {
   repsMin: number;
   repsMax: number;
   effort: Effort;
-  restMinSec: number;
-  restMaxSec: number;
+  /** Tiempo fijo en segundos; null = el descanso normal de la persona. */
+  restSec: number | null;
   note: string;
   /** Va en biserie con el ejercicio anterior (la línea empezaba con +). */
   withPrevious: boolean;
@@ -37,7 +37,6 @@ export const DEFAULTS = {
   sets: 3,
   reps: [8, 12] as const,
   effort: { kind: 'reserva', min: 1, max: 2 } as Effort,
-  rest: [60, 90] as const,
 };
 
 const WEEKDAY_WORDS: Record<string, Weekday> = {
@@ -119,14 +118,14 @@ function parseEffort(s: string | undefined): Effort | null {
   return { kind: 'reserva', min: Math.min(a, b), max: Math.max(a, b) };
 }
 
-/** "2-3 min", "90 s", "1:30", "1,5 min", "60-90 seg" → segundos. */
-function parseRest(s: string | undefined): [number, number] | null {
+/** "2 min", "90 s", "1:30", "1,5 min" → segundos. De un rango ("2-3 min") se toma el menor. */
+function parseRest(s: string | undefined): number | null {
   if (!s) return null;
   const t = normalize(s);
   const clock = /(\d+):(\d{2})/.exec(t);
   if (clock) {
     const sec = Number(clock[1]) * 60 + Number(clock[2]);
-    return sec > 0 ? [sec, sec] : null;
+    return sec > 0 ? sec : null;
   }
   const r = RANGE.exec(t);
   const single = /(\d+(?:[.,]\d+)?)/.exec(t)?.[1];
@@ -135,7 +134,7 @@ function parseRest(s: string | undefined): [number, number] | null {
   const seconds = /\bs\b|seg|sec|"/.test(t) && !/min|'/.test(t);
   const k = seconds ? 1 : 60;
   const [lo, hi] = [Math.round(Math.min(a, b) * k), Math.round(Math.max(a, b) * k)];
-  return lo >= 10 && hi <= 600 ? [lo, hi] : null;
+  return lo >= 10 && hi <= 600 ? lo : null;
 }
 
 const isTableRule = (s: string) => /^[\s|:-]+$/.test(s) && s.includes('-');
@@ -195,7 +194,7 @@ export function parseRoutineText(text: string): TextRoutine {
     if (sets === null) filled.push('sets');
     if (!reps) filled.push('reps');
     if (!effort) filled.push('effort');
-    if (!rest) filled.push('rest');
+    if (rest === null) filled.push('rest');
     day.exercises.push({
       line,
       name,
@@ -203,8 +202,7 @@ export function parseRoutineText(text: string): TextRoutine {
       repsMin: reps?.[0] ?? DEFAULTS.reps[0],
       repsMax: reps?.[1] ?? DEFAULTS.reps[1],
       effort: effort ?? DEFAULTS.effort,
-      restMinSec: rest?.[0] ?? DEFAULTS.rest[0],
-      restMaxSec: rest?.[1] ?? DEFAULTS.rest[1],
+      restSec: rest,
       note: cells.slice(5).filter(Boolean).join(' · '),
       withPrevious: withPrevious && day.exercises.length > 0,
       filled,

@@ -5,6 +5,8 @@ import { useCallback, useState } from 'react';
 import { Platform, View } from 'react-native';
 
 import { getSetting, setSetting } from '@/db/settings';
+import { REST_STEP_SEC } from '@/domain/rest';
+import { formatRest } from '@/domain/routine';
 import { LANG_NAMES, type Lang, type LangChoice, parseLangChoice, resolveLang, setLang, useT } from '@/i18n';
 import { space, useTheme } from '@/theme';
 import { useCalendarPrefs } from '@/ui/calendar-prefs';
@@ -12,6 +14,7 @@ import { Button, Card, Chip, Txt } from '@/ui/primitives';
 import { OPEN_3D_KEY, SHEET_3D_KEY } from '@/db/machine-3d';
 import { testRestAlert } from '@/ui/rest-alerts';
 import { useRestTimer } from '@/ui/rest-timer';
+import { Stepper } from '@/ui/today-editor';
 
 /** Un ajuste de sí/no guardado en la tabla de ajustes ('0' = no; cualquier otro valor o nada = sí). */
 function useFlag(key: string): [boolean | null, (value: boolean) => void] {
@@ -65,9 +68,19 @@ export function LanguageSettings() {
 
 export function RestSettings() {
   const rest = useRestTimer();
-  const r = useT().settings.rest;
+  const t = useT();
+  const r = t.settings.rest;
   return (
     <Card style={{ padding: space.lg, gap: space.md }}>
+      <Stepper
+        label={r.normal}
+        value={formatRest(rest.normal, t)}
+        onMinus={() => rest.setNormal(rest.normal - REST_STEP_SEC)}
+        onPlus={() => rest.setNormal(rest.normal + REST_STEP_SEC)}
+      />
+      <Txt variant="small" muted>
+        {r.normalHint}
+      </Txt>
       <Txt style={{ fontWeight: '700' }}>{r.when}</Txt>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
         <Chip label={r.auto} selected={rest.autostart} onPress={() => rest.setAutostart(true)} />

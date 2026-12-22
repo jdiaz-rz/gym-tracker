@@ -39,9 +39,9 @@ export type ScheduledExercise = {
   repsMin: number;
   repsMax: number;
   effort: Effort;
-  restMinSec: number;
-  restMaxSec: number;
-  /** Descanso elegido por la persona para este ejercicio (segundos); null = el mínimo del rango. */
+  /** Descanso normal de la persona (Ajustes > Descanso), en segundos: el que vale si el ejercicio no tiene uno propio. */
+  normalRestSec: number;
+  /** Descanso propio de este ejercicio (segundos); null = el normal. */
   restSec: number | null;
   /** Ejercicios consecutivos con el mismo número forman una biserie. */
   supersetGroup: number | null;
@@ -59,7 +59,7 @@ export type RoutineDay = {
   restAfter?: number;
 };
 
-export type Routine = { id: string; name: string; mode: RoutineMode; days: RoutineDay[] };
+export type Routine = { id: string; name: string; mode: RoutineMode; normalRestSec: number; days: RoutineDay[] };
 
 /** Bloque que se muestra junto: un ejercicio suelto o los dos de una biserie. */
 export type Block = { kind: 'simple' | 'biserie'; items: ScheduledExercise[] };
@@ -119,12 +119,10 @@ export function formatSetsReps(ex: Pick<ScheduledExercise, 'sets' | 'repsMin' | 
   return `${ex.sets} × ${formatReps(ex.repsMin, ex.repsMax)}`;
 }
 
-/** "2–3 min", "1–1,5 min", "90 s". */
-export function formatRest(minSec: number, maxSec: number, t: Dict): string {
-  const allMinutes = minSec % 30 === 0 && maxSec % 30 === 0 && minSec >= 60;
-  if (!allMinutes) return minSec === maxSec ? `${minSec} s` : `${minSec}–${maxSec} s`;
-  const m = (s: number) => String(s / 60).replace('.', t.common.decimal);
-  return minSec === maxSec ? `${m(minSec)} min` : `${m(minSec)}–${m(maxSec)} min`;
+/** "2 min", "1,5 min", "75 s". */
+export function formatRest(sec: number, t: Dict): string {
+  if (sec < 60 || sec % 30 !== 0) return `${sec} s`;
+  return `${String(sec / 60).replace('.', t.common.decimal)} min`;
 }
 
 /** Esfuerzos que se pueden elegir para un ejercicio. */
@@ -140,9 +138,9 @@ export function sameEffort(a: Effort, b: Effort): boolean {
   return a.min === b.min && a.max === b.max;
 }
 
-/** Descanso para mostrar: el elegido ("3 min", "90 s") o el rango de la rutina. */
-export function formatRestOf(ex: Pick<ScheduledExercise, 'restSec' | 'restMinSec' | 'restMaxSec'>, t: Dict): string {
-  return ex.restSec !== null ? formatRest(ex.restSec, ex.restSec, t) : formatRest(ex.restMinSec, ex.restMaxSec, t);
+/** Descanso para mostrar: el propio del ejercicio o el normal. */
+export function formatRestOf(ex: Pick<ScheduledExercise, 'restSec' | 'normalRestSec'>, t: Dict): string {
+  return formatRest(ex.restSec ?? ex.normalRestSec, t);
 }
 
 export function formatEffort(effort: Effort, t: Dict): string {

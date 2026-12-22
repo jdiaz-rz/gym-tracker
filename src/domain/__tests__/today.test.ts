@@ -18,8 +18,7 @@ const ex = (id: string, name: string, supersetGroup: number | null = null): Sche
   repsMin: 8,
   repsMax: 10,
   effort: { kind: 'fallo' },
-  restMinSec: 60,
-  restMaxSec: 90,
+  normalRestSec: 120,
   restSec: null,
   supersetGroup,
   note: '',
@@ -30,6 +29,7 @@ const routine: Routine = {
   id: 'r',
   name: 'R',
   mode: 'semanal',
+  normalRestSec: 120,
   days: [
     { id: 'd1', name: 'Día 1', weekday: 1, exercises: [ex('a', 'A'), ex('b', 'B', 1), ex('c', 'C', 1), ex('d', 'D')] },
     { id: 'd2', name: 'Día 2', weekday: 2, exercises: [ex('e', 'E', 1), ex('f', 'F', 1)] },

@@ -45,7 +45,7 @@ export function hasChanges(it: TodayItem): boolean {
 }
 
 /** Valores con que se agrega un ejercicio que no estaba. */
-export const ADDED_DEFAULTS = { sets: 3, repsMin: 8, repsMax: 12, restMinSec: 60, restMaxSec: 90 } as const;
+export const ADDED_DEFAULTS = { sets: 3, repsMin: 8, repsMax: 12 } as const;
 
 /** Prefijo de los ejercicios agregados solo hoy (no existen en la rutina). */
 export const ADHOC_PREFIX = 'hoy:';
@@ -93,8 +93,7 @@ export function buildList(items: TodayItem[], routine: Routine, dayId: string): 
         repsMin: item.repsMin ?? ADDED_DEFAULTS.repsMin,
         repsMax: item.repsMax ?? ADDED_DEFAULTS.repsMax,
         effort: item.effort ?? { kind: 'fallo' },
-        restMinSec: ADDED_DEFAULTS.restMinSec,
-        restMaxSec: ADDED_DEFAULTS.restMaxSec,
+        normalRestSec: routine.normalRestSec,
         restSec: item.restSec,
         supersetGroup: null,
         note: '',

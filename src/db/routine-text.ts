@@ -1,6 +1,7 @@
 // De una rutina escrita (la que devuelve una IA) a una rutina de "Mis rutinas".
 import type { SQLiteDatabase } from 'expo-sqlite';
 
+import { NORMAL_REST_SEC } from '@/domain/rest';
 import type { ScheduledExercise } from '@/domain/routine';
 import { type TextRoutine, findExercise } from '@/domain/routine-text';
 
@@ -45,9 +46,8 @@ export function sourceOfText(parsed: TextRoutine, chosen: Chosen, fallbackName: 
           repsMin: e.repsMin,
           repsMax: e.repsMax,
           effort: e.effort,
-          restMinSec: e.restMinSec,
-          restMaxSec: e.restMaxSec,
-          restSec: null,
+          normalRestSec: NORMAL_REST_SEC,
+          restSec: e.restSec,
           supersetGroup,
           note: e.note,
         });

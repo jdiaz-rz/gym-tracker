@@ -12,7 +12,7 @@ jest.mock('expo-crypto', () => ({
 }));
 
 const TODAY = '2026-12-21';
-const V = { sets: 3, repsMin: 10, repsMax: 12, restMinSec: 60, restMaxSec: 90 };
+const V = { sets: 3, repsMin: 10, repsMax: 12 };
 
 async function setup() {
   const db = openTestDatabase();

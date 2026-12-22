@@ -57,6 +57,7 @@ export function addDraftExercise(
   key: string,
   exerciseId: string,
   exerciseName: string,
+  normalRestSec: number,
 ): ScheduledExercise[] {
   return [
     ...list,
@@ -68,8 +69,7 @@ export function addDraftExercise(
       repsMin: ADDED_DEFAULTS.repsMin,
       repsMax: ADDED_DEFAULTS.repsMax,
       effort: { kind: 'fallo' },
-      restMinSec: ADDED_DEFAULTS.restMinSec,
-      restMaxSec: ADDED_DEFAULTS.restMaxSec,
+      normalRestSec,
       restSec: null,
       supersetGroup: null,
       note: '',

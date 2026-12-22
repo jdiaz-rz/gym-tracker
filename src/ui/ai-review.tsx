@@ -10,6 +10,7 @@ import { formatEffort, formatReps, formatRest } from '@/domain/routine';
 import { space, useTheme } from '@/theme';
 import { ExercisePicker } from '@/ui/exercise-picker';
 import { Button, Card, SectionLabel, Txt } from '@/ui/primitives';
+import { useRestTimer } from '@/ui/rest-timer';
 import { SmallButton } from '@/ui/today-editor';
 
 export function AiReview({
@@ -34,6 +35,7 @@ export function AiReview({
   const c = useTheme();
   const t = useT();
   const k = t.routines.ai;
+  const { normal } = useRestTimer();
   const [picking, setPicking] = useState<{ line: number; name: string } | null>(null);
 
   if (picking) {
@@ -80,7 +82,7 @@ export function AiReview({
                     {[
                       `${e.sets} × ${formatReps(e.repsMin, e.repsMax)}`,
                       formatEffort(e.effort, t),
-                      formatRest(e.restMinSec, e.restMaxSec, t),
+                      formatRest(e.restSec ?? normal, t),
                       e.note,
                     ]
                       .filter(Boolean)

@@ -15,6 +15,12 @@ export const common = {
   decimal: ',',
   cancel: 'Cancelar',
   save: 'Guardar',
+  leave: {
+    title: 'Tienes cambios sin guardar',
+    text: 'Si sales ahora, se pierden.',
+    discard: 'Salir sin guardar',
+    stay: 'Seguir editando',
+  },
   delete: 'Borrar',
   back: 'Volver',
   done: 'Listo',

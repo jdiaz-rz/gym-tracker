@@ -83,12 +83,15 @@ export const es = {
       hint: 'Automático usa el idioma del celular. Los nombres que escribiste tú no se traducen.',
     },
     rest: {
+      normal: 'Descanso normal',
+      normalHint: 'Vale para todos los ejercicios que no tengan un tiempo propio.',
       when: '¿Cuándo empieza?',
       auto: 'Automático',
       manual: 'Manual',
       autoHint: 'Empieza al guardar una serie.',
       manualHint: 'Empieza al tocar «Descansar» en la hoja del ejercicio.',
-      perExercise: 'El tiempo de cada ejercicio se cambia en su hoja con − y +.',
+      perExercise:
+        'Para darle un tiempo propio a un ejercicio, edita su día en Mis rutinas. En la hoja de series, − y + lo cambian solo hoy.',
     },
     suggest: {
       title: 'Cuando toca subir o bajar',

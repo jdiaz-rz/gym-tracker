@@ -1,11 +1,15 @@
-// Avisos del descanso: notificaciones locales programadas (llegan aunque el celular esté bloqueado)
-// y vibración cuando la app está abierta. En web no hay notificaciones programadas: solo se vibra si se puede.
+// Avisos del descanso fuera de la app y vibración con la app abierta. En Android los da nuestra alarma (`modules/rest-alarm`):
+// llega a la hora exacta y vibra aunque el celular esté en silencio. En iOS y Expo Go, notificaciones programadas; en web
+// no hay avisos con la app cerrada.
 import * as Notifications from 'expo-notifications';
 import { AndroidImportance, AndroidNotificationVisibility } from 'expo-notifications';
 import { Platform, Vibration } from 'react-native';
 
-import { type RestTimer, WARN_BEFORE_SEC } from '@/domain/rest';
+import { type NextSet, type RestTimer, WARN_BEFORE_SEC } from '@/domain/rest';
 import { texts } from '@/i18n';
+import type { Dict } from '@/i18n/es';
+
+import { RestAlarm } from '../../modules/rest-alarm';
 
 const NATIVE = Platform.OS !== 'web';
 const CHANNEL_WARN = 'descanso-aviso';
@@ -31,7 +35,9 @@ export function prepareRestAlerts(): Promise<boolean> {
         shouldSetBadge: false,
       }),
     });
-    if (Platform.OS === 'android') {
+    if (RestAlarm) {
+      RestAlarm.prepare(texts().session.rest.channel);
+    } else if (Platform.OS === 'android') {
       const common = {
         importance: AndroidImportance.HIGH,
         lockscreenVisibility: AndroidNotificationVisibility.PUBLIC,
@@ -67,30 +73,56 @@ async function schedule(channelId: string, title: string, body: string, inSec: n
   });
 }
 
-/** Programa el aviso de "quedan 10 s" y el de fin. Devuelve sus ids para poder cancelarlos. */
-export async function scheduleRestAlerts(timer: RestTimer, now: number): Promise<string[]> {
-  if (!(await prepareRestAlerts())) return [];
+/** "Press de banca · serie 2 de 4", o que ya no queda nada. */
+export function nextText(next: NextSet | null, t: Dict): string {
+  const r = t.session.rest;
+  return next ? r.next(next.exerciseName, next.set, next.of) : r.allDone;
+}
+
+/**
+ * Programa el aviso de "quedan 10 s" y el de fin. Devuelve los ids de las notificaciones para poder cancelarlas.
+ * `isCurrent`: si el descanso ya cambió mientras se pedía el permiso, no se programa nada.
+ */
+export async function scheduleRestAlerts(timer: RestTimer, now: number, isCurrent: () => boolean): Promise<string[]> {
+  const allowed = await prepareRestAlerts();
+  if (!isCurrent()) return [];
+  const body = nextText(timer.next, texts());
+  if (RestAlarm) {
+    // Sin permiso de notificaciones igual vibra.
+    const r = texts().session.rest;
+    const warnAt = timer.endsAt - WARN_BEFORE_SEC * 1000;
+    RestAlarm.schedule(warnAt > now + 1000 ? { at: warnAt, title: r.warn, body, pattern: WARN_PATTERN } : null, {
+      at: timer.endsAt,
+      title: r.done,
+      body,
+      pattern: END_PATTERN,
+    });
+    return [];
+  }
+  if (!allowed) return [];
   const left = (timer.endsAt - now) / 1000;
   const ids: string[] = [];
   if (left > WARN_BEFORE_SEC + 1) {
-    ids.push(await schedule(CHANNEL_WARN, texts().session.rest.warn, timer.exerciseName, left - WARN_BEFORE_SEC));
+    ids.push(await schedule(CHANNEL_WARN, texts().session.rest.warn, body, left - WARN_BEFORE_SEC));
   }
   if (left >= 1) {
-    const r = texts().session.rest;
-    ids.push(await schedule(CHANNEL_END, r.done, r.next(timer.exerciseName), left));
+    ids.push(await schedule(CHANNEL_END, texts().session.rest.done, body, left));
   }
   return ids;
 }
 
 export async function cancelRestAlerts(ids: string[]): Promise<void> {
   if (!NATIVE) return;
+  RestAlarm?.cancel();
   await Promise.all(ids.map((id) => Notifications.cancelScheduledNotificationAsync(id).catch(() => undefined)));
 }
 
 /** Prueba desde Ajustes: un aviso de fin en 10 segundos, para bloquear el celular y comprobar que llega. */
 export async function testRestAlert(): Promise<boolean> {
   if (!(await prepareRestAlerts())) return false;
-  await schedule(CHANNEL_END, texts().session.rest.testTitle, texts().session.rest.testBody, 10);
+  const { testTitle: title, testBody: body } = texts().session.rest;
+  if (RestAlarm) RestAlarm.schedule(null, { at: Date.now() + 10_000, title, body, pattern: END_PATTERN });
+  else await schedule(CHANNEL_END, title, body, 10);
   return true;
 }
 

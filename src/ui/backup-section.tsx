@@ -5,7 +5,6 @@ import { useCallback, useState } from 'react';
 import { Platform, View } from 'react-native';
 
 import { getBackupStatus, getSnapshotDate, importData, schemaVersion, undoImport } from '@/db/backup';
-import { getSetting } from '@/db/settings';
 import { type Backup, backupSummary, parseBackup } from '@/domain/backup';
 import { localDate, shortDate } from '@/domain/logging';
 import { daysBetween } from '@/domain/records';
@@ -66,8 +65,7 @@ export function BackupSection() {
 
   /** Tras importar o deshacer: el descanso y las pantallas vuelven a leer los datos. */
   const afterReplace = async (text: string) => {
-    const auto = await getSetting(db, 'rest_autostart');
-    rest.setAutostart(auto !== '0');
+    rest.refresh();
     setMessage({ text });
     reload();
     if (Platform.OS === 'web') setTimeout(() => window.location.reload(), 1500);

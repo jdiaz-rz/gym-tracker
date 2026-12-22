@@ -64,8 +64,7 @@ describe('crear una rutina desde el texto de una IA', () => {
       sets: 4,
       repsMin: 6,
       repsMax: 8,
-      restMinSec: 120,
-      restMaxSec: 180,
+      restSec: 120,
       supersetGroup: null,
     });
     expect(aperturas.supersetGroup).not.toBeNull();

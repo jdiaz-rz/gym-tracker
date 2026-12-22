@@ -52,7 +52,7 @@ describe('editar un día para siempre', () => {
 
     let ex = updateDraftExercise(day.exercises, first.id, { sets: 5, effort: { kind: 'fallo' }, restSec: 150 });
     ex = removeDraftExercise(ex, second.id);
-    ex = addDraftExercise(ex, 'a', 'curl-polea', 'Curl en polea');
+    ex = addDraftExercise(ex, 'a', 'curl-polea', 'Curl en polea', 120);
     ex = moveDraftBlock(ex, 0, 1);
     await saveDay(db, day.id, { ...draftOf(day), name: ' Pecho A ', exercises: ex }, { week: ctx, from: null });
 
@@ -100,7 +100,7 @@ describe('editar un día para siempre', () => {
     await saveItems(db, WED, day.id, updateItem(week.todayItems, week.todayItems[0].id, { sets: 6 }));
     const gone = day.exercises[1].id;
     let ex = removeDraftExercise(day.exercises, gone);
-    ex = addDraftExercise(ex, 'b', 'curl-polea', 'Curl en polea');
+    ex = addDraftExercise(ex, 'b', 'curl-polea', 'Curl en polea', 120);
     await saveDay(db, day.id, { ...draftOf(day), exercises: ex }, { week: ctx, from: null });
 
     const items = (await loadItems(db, WED, day.id))!;

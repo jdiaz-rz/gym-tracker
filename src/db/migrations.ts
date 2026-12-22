@@ -3,6 +3,7 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { fixCatalog, insertCatalogSeed, splitMixedSlots } from './catalog-fixes';
+import { NO_OWN_REST, fixRestRanges } from './rest';
 import { storeRoutineTextsInSpanish } from './factory-names';
 import { ARNOLD_SPLIT, type SeedRoutine } from './routine-seed';
 
@@ -327,6 +328,8 @@ const MIGRATIONS: Migration[] = [
       );
     `);
   },
+  // 21: el descanso es un tiempo fijo y no un rango
+  fixRestRanges,
 ];
 
 async function insertRoutineSeed(db: SQLiteDatabase, r: SeedRoutine) {
@@ -363,8 +366,7 @@ async function insertRoutineSeed(db: SQLiteDatabase, r: SeedRoutine) {
         e.effort.kind,
         rir[0],
         rir[1],
-        e.restMinSec,
-        e.restMaxSec,
+        ...NO_OWN_REST,
         e.supersetGroup,
         e.note,
       );

@@ -120,7 +120,7 @@ export const routines = {
     showPrompt: 'Ver las instrucciones',
     hidePrompt: 'Ocultar las instrucciones',
     step2: '2. Pega aquí lo que te respondió la IA.',
-    placeholder: 'RUTINA: …\nDÍA: Lunes | …\nPress de banca | 4 | 6-8 | 1-2 en reserva | 2-3 min',
+    placeholder: 'RUTINA: …\nDÍA: Lunes | …\nPress de banca | 4 | 6-8 | 1-2 en reserva | 2 min',
     review: 'Revisar',
     nothing:
       'No encontré ningún día con ejercicios. Revisa que el texto tenga líneas "DÍA:" y una línea por ejercicio.',
@@ -160,7 +160,7 @@ Reglas:
 - Debajo de cada DÍA, una línea por ejercicio, en el orden en que se hacen.
 - Repeticiones como rango, por ejemplo 8-12.
 - Esfuerzo: "al fallo" o "1-2 en reserva" (repeticiones que quedan sin hacer al terminar la serie).
-- Descanso en minutos o segundos, por ejemplo 2-3 min o 90 s.
+- Descanso como un solo tiempo, no un rango, por ejemplo 2 min o 90 s.
 - La nota es opcional (por ejemplo: con lastre).
 - Si dos ejercicios van en biserie (seguidos sin descanso), empieza la línea del segundo con +.
 - Usa solo nombres de esta lista, escritos igual. Si un ejercicio no está, escribe su nombre más común (van separados por punto y coma): ${names.join('; ')}.
@@ -168,10 +168,10 @@ Reglas:
 Ejemplo:
 RUTINA: Torso/Pierna
 DÍA: Lunes | Torso
-Press de banca | 4 | 6-8 | 1-2 en reserva | 2-3 min
-Remo con barra | 4 | 6-8 | 1-2 en reserva | 2-3 min
-Aperturas en máquina | 3 | 12-15 | al fallo | 1-1.5 min
-+ Elevaciones laterales | 3 | 12-15 | al fallo | 1-1.5 min
+Press de banca | 4 | 6-8 | 1-2 en reserva | 2 min
+Remo con barra | 4 | 6-8 | 1-2 en reserva | 2 min
+Aperturas en máquina | 3 | 12-15 | al fallo | 90 s
++ Elevaciones laterales | 3 | 12-15 | al fallo | 90 s
 DÍA: Martes | Pierna
 Sentadilla | 4 | 6-8 | 1-2 en reserva | 3 min
 

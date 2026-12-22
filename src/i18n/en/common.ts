@@ -8,6 +8,12 @@ export const common: Dict['common'] = {
   decimal: '.',
   cancel: 'Cancel',
   save: 'Save',
+  leave: {
+    title: 'You have unsaved changes',
+    text: "If you leave now, they'll be lost.",
+    discard: 'Leave without saving',
+    stay: 'Keep editing',
+  },
   delete: 'Delete',
   back: 'Back',
   done: 'Done',

@@ -9,8 +9,6 @@ export type SeedScheduled = {
   repsMin: number;
   repsMax: number;
   effort: Effort;
-  restMinSec: number;
-  restMaxSec: number;
   supersetGroup: number | null;
   note: string;
 };
@@ -20,15 +18,12 @@ export type SeedRoutine = { id: string; name: string; days: SeedDay[] };
 
 export const FALLO: Effort = { kind: 'fallo' };
 export const RESERVA: Effort = { kind: 'reserva', min: 1, max: 2 };
-export const LARGO = [120, 180] as const; // 2–3 min: banca, remo T, fondos, hack
-export const CORTO = [60, 90] as const; // 1–1,5 min: el resto
 
 export function s(
   options: string | string[],
   sets: number,
   reps: number | [number, number],
   effort: Effort,
-  rest: readonly [number, number] = CORTO,
   extra: { optionMode?: OptionMode; supersetGroup?: number; note?: string } = {},
 ): SeedScheduled {
   const [repsMin, repsMax] = typeof reps === 'number' ? [reps, reps] : reps;
@@ -39,8 +34,6 @@ export function s(
     repsMin,
     repsMax,
     effort,
-    restMinSec: rest[0],
-    restMaxSec: rest[1],
     supersetGroup: extra.supersetGroup ?? null,
     note: extra.note ?? '',
   };
@@ -51,22 +44,19 @@ const pechoEspalda = (espalda: string): SeedScheduled[] => [
   s('press-pecho-sentado', 3, [8, 10], FALLO),
   s('press-inclinado', 3, [8, 10], RESERVA),
   s('peck-deck', 3, [12, 15], FALLO),
-  s('remo-t', 4, [6, 8], RESERVA, LARGO),
+  s('remo-t', 4, [6, 8], RESERVA),
   s('jalon-pecho', 3, [8, 10], RESERVA),
   s(espalda, 3, [10, 12], FALLO),
   s('extension-lumbar', 3, [10, 12], FALLO),
 ];
 
-const PECHO_ESPALDA: SeedScheduled[] = [
-  s('press-banca', 4, [4, 6], RESERVA, LARGO),
-  ...pechoEspalda('remo-sentado-polea'),
-];
+const PECHO_ESPALDA: SeedScheduled[] = [s('press-banca', 4, [4, 6], RESERVA), ...pechoEspalda('remo-sentado-polea')];
 const PECHO_ESPALDA_SIN_BANCA = pechoEspalda('pull-over');
 
 const BRAZO_HOMBRO: SeedScheduled[] = [
-  s('fondos', 3, [6, 10], RESERVA, LARGO, { note: 'Con lastre' }),
-  s('patada-burro-sobre-cabeza', 3, [10, 12], FALLO, CORTO, { supersetGroup: 1, note: 'En polea' }),
-  s('extension-triceps-polea', 3, [10, 12], FALLO, CORTO, { supersetGroup: 1, note: 'No unilateral' }),
+  s('fondos', 3, [6, 10], RESERVA, { note: 'Con lastre' }),
+  s('patada-burro-sobre-cabeza', 3, [10, 12], FALLO, { supersetGroup: 1, note: 'En polea' }),
+  s('extension-triceps-polea', 3, [10, 12], FALLO, { supersetGroup: 1, note: 'No unilateral' }),
   s('extension-sobre-cabeza', 3, [10, 12], FALLO),
   s('press-militar', 3, [6, 8], RESERVA),
   s('elevaciones-laterales', 4, [12, 15], FALLO),
@@ -78,7 +68,7 @@ const BRAZO_HOMBRO: SeedScheduled[] = [
 function pierna(cadera: string): SeedScheduled[] {
   return [
     s('curl-femoral-sentado', 3, [10, 12], FALLO),
-    s('sentadilla-hack', 4, [6, 10], RESERVA, LARGO),
+    s('sentadilla-hack', 4, [6, 10], RESERVA),
     s(cadera, 3, [8, 10], RESERVA),
     s('extension-cuadriceps', 3, [12, 15], FALLO),
     s('abductor', 3, 15, FALLO),

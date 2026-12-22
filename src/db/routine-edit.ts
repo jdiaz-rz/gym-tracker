@@ -10,6 +10,7 @@ import type { PlannedDay } from '@/domain/week';
 
 import { routineText, storedText } from './factory-names';
 import { getRoutine, removeScheduled } from './routine';
+import { NO_OWN_REST } from './rest';
 import { loadItems, writeItems } from './today';
 
 /** Un día de rutina con los demás días de su rutina y si es la rutina activa. */
@@ -140,8 +141,7 @@ export async function writeScheduled(
     ex.effort.kind,
     rir[0],
     rir[1],
-    ex.restMinSec,
-    ex.restMaxSec,
+    ...NO_OWN_REST,
     ex.restSec,
     ex.supersetGroup,
     storedText(ex.note),

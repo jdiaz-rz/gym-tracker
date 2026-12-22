@@ -1,4 +1,13 @@
-import { adjustTimer, formatClock, parseRestText, remainingSec, restFor, restsAfter, startTimer } from '../rest';
+import {
+  adjustTimer,
+  formatClock,
+  nextSet,
+  parseRestText,
+  remainingSec,
+  restFor,
+  restsAfter,
+  startTimer,
+} from '../rest';
 import type { ScheduledExercise } from '../routine';
 
 const ex = (id: string, supersetGroup: number | null, restSec: number | null = null): ScheduledExercise => ({
@@ -9,16 +18,15 @@ const ex = (id: string, supersetGroup: number | null, restSec: number | null = n
   repsMin: 10,
   repsMax: 12,
   effort: { kind: 'fallo' },
-  restMinSec: 60,
-  restMaxSec: 90,
+  normalRestSec: 120,
   restSec,
   supersetGroup,
   note: '',
 });
 
 describe('temporizador de descanso', () => {
-  it('usa el tiempo elegido por la persona o, si no hay, el mínimo de la rutina', () => {
-    expect(restFor(ex('a', null))).toBe(60);
+  it('usa el tiempo elegido por la persona o, si no hay, el normal', () => {
+    expect(restFor(ex('a', null))).toBe(120);
     expect(restFor(ex('a', null, 150))).toBe(150);
   });
 
@@ -30,14 +38,14 @@ describe('temporizador de descanso', () => {
   });
 
   it('cuenta hacia atrás a partir de la hora de fin, sin desfasarse', () => {
-    const t = startTimer(120, 'x', 'Press banca', 1_000_000);
+    const t = startTimer(120, 'x', null, 1_000_000);
     expect(remainingSec(t, 1_000_000)).toBe(120);
     expect(remainingSec(t, 1_000_000 + 30_500)).toBe(90);
     expect(remainingSec(t, 1_000_000 + 200_000)).toBe(0);
   });
 
   it('+30 s y −30 s mueven el final, sin bajar de 15 s de duración', () => {
-    const t = startTimer(60, 'x', 'Peck deck', 0);
+    const t = startTimer(60, 'x', null, 0);
     expect(adjustTimer(t, 30)).toMatchObject({ durationSec: 90, endsAt: 90_000 });
     expect(adjustTimer(t, -30)).toMatchObject({ durationSec: 30, endsAt: 30_000 });
     expect(adjustTimer(adjustTimer(t, -30), -30)).toMatchObject({ durationSec: 15, endsAt: 15_000 });
@@ -67,5 +75,38 @@ describe('temporizador de descanso', () => {
     expect(parseRestText('1:75')).toBeNull();
     expect(parseRestText('0')).toBeNull();
     expect(parseRestText('abc')).toBeNull();
+  });
+});
+
+describe('qué serie sigue después del descanso', () => {
+  // Cada ejercicio tiene 3 series.
+  const day = [ex('banca', null), ex('patada', 1), ex('extension', 1), ex('curl', null)];
+  const done = (n: Record<string, number>) =>
+    Object.fromEntries(Object.entries(n).map(([id, d]) => [id, { done: d, exerciseId: id }]));
+
+  it('otra del mismo mientras falten series', () => {
+    expect(nextSet(day, done({ banca: 1 }), 'banca')).toEqual({ exerciseName: 'banca', set: 2, of: 3 });
+  });
+
+  it('el siguiente ejercicio al terminar todas sus series', () => {
+    expect(nextSet(day, done({ banca: 3 }), 'banca')).toEqual({ exerciseName: 'patada', set: 1, of: 3 });
+  });
+
+  it('en biserie vuelve al primero y, al terminarla, pasa al siguiente', () => {
+    expect(nextSet(day, done({ banca: 3, patada: 1, extension: 1 }), 'extension')?.exerciseName).toBe('patada');
+    expect(nextSet(day, done({ banca: 3, patada: 3, extension: 3 }), 'extension')?.exerciseName).toBe('curl');
+  });
+
+  it('salta los que ya están hechos y vuelve a los que se dejaron atrás', () => {
+    expect(nextSet(day, done({ patada: 3, extension: 3, banca: 3 }), 'banca')?.exerciseName).toBe('curl');
+    expect(nextSet(day, done({ patada: 3, extension: 3, curl: 3, banca: 1 }), 'curl')).toEqual({
+      exerciseName: 'banca',
+      set: 2,
+      of: 3,
+    });
+  });
+
+  it('null cuando ya no queda nada', () => {
+    expect(nextSet(day, done({ banca: 3, patada: 3, extension: 3, curl: 3 }), 'curl')).toBeNull();
   });
 });

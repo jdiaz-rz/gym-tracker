@@ -21,7 +21,7 @@ import { es } from '@/i18n/es';
 
 // Arnold Split: d1…d6 de lunes a sábado, domingo libre. Semana del lunes 14 de diciembre de 2026.
 const day = (n: number): RoutineDay => ({ id: `d${n}`, name: `Día ${n}`, weekday: n as Weekday, exercises: [] });
-const routine: Routine = { id: 'r', name: 'R', mode: 'semanal', days: [1, 2, 3, 4, 5, 6].map(day) };
+const routine: Routine = { id: 'r', name: 'R', mode: 'semanal', normalRestSec: 120, days: [1, 2, 3, 4, 5, 6].map(day) };
 const MON = '2026-12-14';
 const base = basePlan(routine, MON);
 const none = new Set<string>();

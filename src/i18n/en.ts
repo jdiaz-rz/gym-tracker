@@ -84,12 +84,15 @@ export const en: Dict = {
       hint: "Automatic uses your phone's language. Names you wrote yourself aren't translated.",
     },
     rest: {
+      normal: 'Normal rest',
+      normalHint: "Used for every exercise that doesn't have its own time.",
       when: 'When does it start?',
       auto: 'Automatic',
       manual: 'Manual',
       autoHint: 'Starts when you save a set.',
       manualHint: 'Starts when you tap “Rest” on the exercise sheet.',
-      perExercise: "Each exercise's time is changed on its sheet with − and +.",
+      perExercise:
+        'To give an exercise its own time, edit its day in My routines. On the sets sheet, − and + change it for today only.',
     },
     suggest: {
       title: 'When it’s time to go up or down',
