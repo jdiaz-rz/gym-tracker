@@ -24,6 +24,10 @@ export const PARTS = [
   'topes',
   'banco',
   'escalon',
+  'eje',
+  'muslera',
+  'camilla',
+  'agarraderas',
 ] as const;
 export type PartId = (typeof PARTS)[number];
 
@@ -74,6 +78,10 @@ export type PartTip =
   | 'asiento-pecho-alto'
   | 'asiento-pecho-bajo'
   | 'asiento-hombros'
+  | 'respaldo-rodilla'
+  | 'rodillo-muslos'
+  | 'rodillo-empeine'
+  | 'rodillo-talon'
   | 'barra-pecho'
   | 'barra-pecho-alto'
   | 'barra-cerrado'

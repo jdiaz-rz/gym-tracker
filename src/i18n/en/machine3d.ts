@@ -24,8 +24,8 @@ export const machine3d: Dict['machine3d'] = {
       what: 'They lock the platform. Release them to start and put them back when you finish.',
     },
     rodillo: {
-      name: 'Thigh pad',
-      what: 'It sits right above your thighs, so the weight doesn’t lift you off the seat.',
+      name: 'Roller pad',
+      what: 'The round pad that adjusts to your body.',
     },
     apoyapies: { name: 'Footrests', what: 'Put your feet here, with your knees slightly bent.' },
     manijas: {
@@ -50,6 +50,10 @@ export const machine3d: Dict['machine3d'] = {
     },
     banco: { name: 'Bench', what: 'It isn’t part of the machine: bring one and center it between the rails.' },
     escalon: { name: 'Step', what: 'Put the balls of your feet on it and let your heels hang.' },
+    eje: { name: 'Pivot', what: 'The lever turns here. Your knee goes right in line with this point.' },
+    muslera: { name: 'Thigh pad', what: 'Lower it until it presses your thighs a little, so they don’t lift.' },
+    camilla: { name: 'Lying pad', what: 'Lie face down, with your knees just past the edge.' },
+    agarraderas: { name: 'Side handles', what: 'Hold on here so your hips don’t lift.' },
   },
   tips: {
     'polea-alta': 'For this exercise it usually goes at the top.',
@@ -59,6 +63,10 @@ export const machine3d: Dict['machine3d'] = {
     'asiento-pecho-alto': 'Here, set it so the handles line up with your upper chest.',
     'asiento-pecho-bajo': 'Here, set it so the handles line up with your lower chest.',
     'asiento-hombros': 'Here, set it so the handles are at shoulder height.',
+    'respaldo-rodilla': 'Here, move it until your knee lines up with the pivot.',
+    'rodillo-muslos': 'Here it sits right above your thighs, so the weight doesn’t lift you off the seat.',
+    'rodillo-empeine': 'Here it goes in front, right above the top of your foot.',
+    'rodillo-talon': 'Here it goes behind, right above your heel.',
     'barra-pecho': 'Here it comes down to the middle of your chest; grip it slightly wider than your shoulders.',
     'barra-pecho-alto': 'Here it comes down to your upper chest; grip it slightly wider than your shoulders.',
     'barra-cerrado': 'Here it comes down to your lower chest; grip it at shoulder width.',
@@ -85,6 +93,6 @@ export const machine3d: Dict['machine3d'] = {
     sheetOpen: 'Show it small',
     sheetHint: 'It appears small and still; tap it to enlarge it. If the machine has your photo, you see your photo.',
     sheetTapHint: 'The sheet shows a button to open it.',
-    some: 'For now the 45° leg press, the cable machines, the lat pulldown, the seated row, the press machines and the Smith machine are in 3D.',
+    some: 'For now the 45° leg press, the cable machines, the lat pulldown, the seated row, the press machines, the Smith machine, the leg extension and the leg curl are in 3D.',
   },
 };

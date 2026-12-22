@@ -38,6 +38,7 @@ function pulldown(grip: Grip): Machine3D {
     moving,
     cables: [...cables, { from: { at: at(STACK, 2.15) }, to: { at: at(front, 2.13) } }],
     parts: ['agarre', 'rodillo', 'asiento', 'placas', 'pasador'],
+    tips: { rodillo: 'rodillo-muslos' },
     center: [0.1, 1.1, 0],
     radius: 1.47,
   };

@@ -71,6 +71,26 @@ describe('máquinas en 3D', () => {
     near(hands('press-militar.maquina'), [0, 0.45]);
   });
 
+  it('extensión y curl: el rodillo gira alrededor de la rodilla hacia donde va el pie', () => {
+    // La máquina mira hacia -x. Devuelve el rodillo respecto al eje al terminar: [al frente, arriba].
+    const roller = (id: string) => {
+      const arm = machine3D(id)!.moving[0];
+      const pad = arm.pieces.find((p) => p.part === 'rodillo' && p.finish === 'pad')!;
+      const [px, py] = arm.turn!.pivot;
+      const [x, y] = moved(arm, pad.kind === 'tube' ? pad.from : pad.at, 1);
+      return [px - x, y - py];
+    };
+    const [extF, extY] = roller('extension-cuadriceps.maquina');
+    expect(extF).toBeGreaterThan(0.35);
+    expect(Math.abs(extY)).toBeLessThan(0.15);
+    const [sitF, sitY] = roller('curl-femoral-sentado.maquina');
+    expect(sitF).toBeLessThan(0);
+    expect(sitY).toBeLessThan(-0.3);
+    const [lieF, lieY] = roller('curl-femoral-tumbado.maquina');
+    expect(lieF).toBeLessThan(0);
+    expect(lieY).toBeGreaterThan(0.25);
+  });
+
   const SMITH = CATALOG_SEED.flatMap((e) => e.variants).filter((v) => v.equipment === 'smith');
 
   it.each(SMITH.map((v) => v.id))(
