@@ -23,6 +23,18 @@ export const machine3d: Dict['machine3d'] = {
       name: 'Safety locks',
       what: 'They lock the platform. Release them to start and put them back when you finish.',
     },
+    altura: {
+      name: 'Height',
+      what: 'The pulley slides up and down the post: pull the pin, move it and put the pin back.',
+    },
+    agarre: { name: 'Handle', what: 'You pull from here. Unhook it to switch between rope, bar or single handle.' },
+    placas: { name: 'Weight stack', what: 'The weight. Only the plates from the pin up are lifted.' },
+    pasador: { name: 'Pin', what: 'It picks the weight: push it all the way into the hole of the plate you want.' },
+  },
+  pulley: {
+    alta: 'For this exercise it usually goes at the top.',
+    media: 'For this exercise it usually goes at mid height, between chest and face.',
+    baja: 'For this exercise it usually goes at the bottom.',
   },
   withLevel: (name, level) => `${name} · ${level}`,
   note: 'Turn it with one finger and zoom with two. It’s a simple drawing: the one in your gym may look different.',
@@ -38,6 +50,6 @@ export const machine3d: Dict['machine3d'] = {
     sheetOpen: 'Show it small',
     sheetHint: 'It appears small and still; tap it to enlarge it. If the machine has your photo, you see your photo.',
     sheetTapHint: 'The sheet shows a button to open it.',
-    some: 'For now only the 45° leg press is in 3D.',
+    some: 'For now the 45° leg press, the cable machine and the cable crossover are in 3D.',
   },
 };

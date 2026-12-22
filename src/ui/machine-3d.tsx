@@ -194,6 +194,9 @@ function Viewer({
     return level === null ? k.parts[part].name : k.withLevel(k.parts[part].name, level);
   };
 
+  const whatOf = (part: PartId) =>
+    part === 'altura' && machine.pulley ? `${k.parts.altura.what} ${k.pulley[machine.pulley]}` : k.parts[part].what;
+
   const controls = (
     <>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
@@ -216,7 +219,7 @@ function Viewer({
         ))}
       </View>
       <Txt variant="small" style={{ color: selected ? c.text : c.textFaint }}>
-        {selected ? k.parts[selected].what : k.note}
+        {selected ? whatOf(selected) : k.note}
       </Txt>
     </>
   );

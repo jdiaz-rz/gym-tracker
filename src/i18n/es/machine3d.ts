@@ -1,5 +1,6 @@
 // Textos de las máquinas en 3D.
 import type { PartId } from '@/domain/machine-3d';
+import type { PulleyHeight } from '@/domain/machine-3d/types';
 
 const parts: Record<PartId, { name: string; what: string }> = {
   respaldo: { name: 'Respaldo', what: 'Donde apoyas la espalda. En muchas prensas se puede inclinar más o menos.' },
@@ -7,6 +8,16 @@ const parts: Record<PartId, { name: string; what: string }> = {
   plataforma: { name: 'Plataforma', what: 'Donde pones los pies y empujas. Baja hacia ti y vuelve a subir.' },
   discos: { name: 'Discos', what: 'Aquí se carga el peso, igual en los dos lados.' },
   seguros: { name: 'Seguros', what: 'Traban la plataforma. Se sueltan al empezar y se vuelven a poner al terminar.' },
+  altura: { name: 'Altura', what: 'La polea sube y baja por el poste: saca el seguro, muévela y vuelve a ponerlo.' },
+  agarre: { name: 'Agarre', what: 'De aquí jalas. Se quita del gancho y se cambia por cuerda, barra o manija.' },
+  placas: { name: 'Placas', what: 'El peso. Suben solo las que quedan del pasador hacia arriba.' },
+  pasador: { name: 'Pasador', what: 'Elige el peso: mételo en el agujero de la placa que quieras, hasta el fondo.' },
+};
+
+const pulley: Record<PulleyHeight, string> = {
+  alta: 'En este ejercicio suele ir arriba.',
+  media: 'En este ejercicio suele ir a media altura, entre el pecho y la cara.',
+  baja: 'En este ejercicio suele ir abajo.',
 };
 
 export const machine3d = {
@@ -20,6 +31,7 @@ export const machine3d = {
   reset: 'Volver a la vista inicial',
   partsTitle: 'Toca una parte para ubicarla:',
   parts,
+  pulley,
   withLevel: (name: string, level: number) => `${name} · ${level}`,
   note: 'Gírala con un dedo y acércala con dos. Es un dibujo sencillo: la de tu gimnasio puede ser distinta.',
   failed: 'Este celular no pudo mostrar el 3D.',
@@ -34,6 +46,6 @@ export const machine3d = {
     sheetOpen: 'Mostrar pequeña',
     sheetHint: 'Aparece pequeña y quieta; tócala para agrandarla. Si le pusiste foto a la máquina, se ve tu foto.',
     sheetTapHint: 'La hoja muestra un botón para abrirla.',
-    some: 'Por ahora solo la prensa 45° está en 3D.',
+    some: 'Por ahora están en 3D la prensa 45°, la polea y el cruce de poleas.',
   },
 };

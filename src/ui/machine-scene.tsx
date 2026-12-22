@@ -2,10 +2,19 @@
 // Dibuja en 3D una máquina de `domain/machine-3d`: luces, cámara y movimiento. Se carga solo cuando se muestra.
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { type RefObject, useEffect, useMemo, useRef } from 'react';
-import { type BufferGeometry, CylinderGeometry, type Group, LatheGeometry, Quaternion, Vector2, Vector3 } from 'three';
+import {
+  type BufferGeometry,
+  CylinderGeometry,
+  type Group,
+  LatheGeometry,
+  type Mesh,
+  Quaternion,
+  Vector2,
+  Vector3,
+} from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
-import type { Finish, Machine3D, PartId, Piece } from '@/domain/machine-3d';
+import type { Cable, CableEnd, Finish, Machine3D, Motion, PartId, Piece } from '@/domain/machine-3d';
 
 /** Desde dónde se mira: giro y altura en radianes, y acercamiento. Lo cambian los dedos. */
 export type Look = { yaw: number; pitch: number; zoom: number };
@@ -24,6 +33,7 @@ const FINISHES: Record<Finish, { color: string; metalness: number; roughness: nu
   accent: { color: '#B32321', metalness: 0.05, roughness: 0.5 },
 };
 const HIGHLIGHT = '#F0503F';
+const CABLE_COLOR = '#C9CDD3';
 
 const UP = new Vector3(0, 1, 0);
 
@@ -107,6 +117,22 @@ function Rig({ machine, lookRef }: { machine: Machine3D; lookRef: RefObject<Look
   return null;
 }
 
+const CABLE_WIDTH = 0.012;
+
+/** Pone un cable entre sus dos puntas cuando el movimiento va en `k` (0 al empezar, 1 al final). */
+function stretch(mesh: Mesh, cable: Cable, moving: Motion[], k: number) {
+  const point = (end: CableEnd) => {
+    const p = new Vector3(...end.at);
+    return end.moves === undefined ? p : p.addScaledVector(new Vector3(...moving[end.moves].travel), k);
+  };
+  const from = point(cable.from);
+  const along = point(cable.to).sub(from);
+  const length = Math.max(along.length(), 0.001);
+  mesh.position.copy(from).addScaledVector(along, 0.5);
+  mesh.scale.set(CABLE_WIDTH, length, CABLE_WIDTH);
+  mesh.quaternion.setFromUnitVectors(UP, along.divideScalar(length));
+}
+
 function Moving({
   machine,
   selected,
@@ -118,25 +144,47 @@ function Moving({
   playing: boolean;
   onDone: () => void;
 }) {
-  const group = useRef<Group>(null);
+  const { moving, cables = [] } = machine;
+  const groups = useRef<(Group | null)[]>([]);
+  const lines = useRef<(Mesh | null)[]>([]);
   const time = useRef(0);
   useFrame((_, delta) => {
-    if (!playing || !group.current) return;
     // En un celular lento va a su ritmo real; solo se recorta un tirón largo.
-    time.current += Math.min(delta, 0.4);
+    if (playing) time.current += Math.min(delta, 0.4);
     const ended = time.current >= REP_SECONDS * REPS;
     if (ended) time.current = 0;
     const k = (1 - Math.cos((time.current / REP_SECONDS) * 2 * Math.PI)) / 2;
-    const [x, y, z] = machine.moving.travel;
-    group.current.position.set(x * k, y * k, z * k);
+    moving.forEach(({ travel: [x, y, z] }, i) => groups.current[i]?.position.set(x * k, y * k, z * k));
+    cables.forEach((cable, i) => {
+      const mesh = lines.current[i];
+      if (mesh) stretch(mesh, cable, moving, k);
+    });
     if (ended) onDone();
   });
   return (
-    <group ref={group}>
-      {machine.moving.pieces.map((p, i) => (
-        <PieceMesh key={i} piece={p} selected={selected} />
+    <>
+      {moving.map(({ pieces }, i) => (
+        <group
+          key={i}
+          ref={(g) => {
+            groups.current[i] = g;
+          }}>
+          {pieces.map((p, j) => (
+            <PieceMesh key={j} piece={p} selected={selected} />
+          ))}
+        </group>
       ))}
-    </group>
+      {cables.map((_, i) => (
+        <mesh
+          key={i}
+          ref={(m) => {
+            lines.current[i] = m;
+          }}>
+          <cylinderGeometry args={[0.5, 0.5, 1, 8]} />
+          <meshStandardMaterial color={CABLE_COLOR} roughness={0.5} />
+        </mesh>
+      ))}
+    </>
   );
 }
 
