@@ -7,10 +7,10 @@ import { Pressable, View } from 'react-native';
 import { useT } from '@/i18n';
 import { type CalendarData, loadCalendar } from '@/db/calendar';
 import { type CalendarMark, markLabel, monthGrid, monthRange, shiftMonth, shownMarks } from '@/domain/calendar';
-import { localDate } from '@/domain/logging';
 import { space, touch, useTheme } from '@/theme';
 import { useCalendarPrefs } from '@/ui/calendar-prefs';
 import { Card, Chip, Txt } from '@/ui/primitives';
+import { useToday } from '@/ui/use-today';
 
 /** Tamaño de los cuadritos pequeños del mes. */
 const DOT = 20;
@@ -227,7 +227,7 @@ export function MonthCalendar({ initial }: { initial?: { year: number; month: nu
   const t = useT();
   const db = useSQLiteContext();
   const prefs = useCalendarPrefs();
-  const today = localDate(new Date());
+  const today = useToday();
   const [at, setAt] = useState(() => initial ?? { year: Number(today.slice(0, 4)), month: Number(today.slice(5, 7)) });
   const [data, setData] = useState<CalendarData | null>(null);
 

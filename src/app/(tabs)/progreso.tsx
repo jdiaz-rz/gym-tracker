@@ -8,7 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useT } from '@/i18n';
 import { type ExerciseRecord, type GoalView, listGoals, listRecords } from '@/db/progress';
 import { groupByZone } from '@/domain/catalog';
-import { loadText, localDate } from '@/domain/logging';
+import { loadText } from '@/domain/logging';
 import { contentWidth, space, touch, useTheme } from '@/theme';
 import { BodyWeightChart } from '@/ui/body-weight-chart';
 import { MonthCalendar } from '@/ui/calendar';
@@ -16,6 +16,7 @@ import { GoalBar } from '@/ui/goal-bar';
 import { AccentBar, Button, Card, SectionLabel, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { TopBar } from '@/ui/top-bar';
+import { useToday } from '@/ui/use-today';
 
 // Pantalla "Progreso": calendario de entrenamientos arriba, metas y récords por zona; cada ejercicio abre su gráfica e historial.
 export default function ProgressScreen() {
@@ -25,7 +26,7 @@ export default function ProgressScreen() {
   const t = useT();
   const k = t.progress.screen;
   const [data, setData] = useState<{ goals: GoalView[]; records: ExerciseRecord[] } | null>(null);
-  const today = localDate(new Date());
+  const today = useToday();
   // Al tocar un mes en la vista del año, el calendario abre ese mes (AAAA-MM).
   const { mes } = useLocalSearchParams<{ mes?: string }>();
   const initial =

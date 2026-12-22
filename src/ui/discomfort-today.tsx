@@ -6,19 +6,19 @@ import { View } from 'react-native';
 import { useT } from '@/i18n';
 import { type Body, checkDiscomfort, endDiscomfort } from '@/db/discomfort';
 import { type Discomfort, needsCheck } from '@/domain/discomfort';
-import { localDate } from '@/domain/logging';
 import { space } from '@/theme';
 import { LevelPicker } from '@/ui/discomfort-ui';
 import { Card, Txt } from '@/ui/primitives';
 import { SmallButton } from '@/ui/today-editor';
+import { useToday } from '@/ui/use-today';
 
 const range = (from: number, to: number) => Array.from({ length: Math.max(0, to - from + 1) }, (_, i) => from + i);
 
 export function DiscomfortToday({ body, onChanged }: { body: Body | null; onChanged: () => void }) {
   const t = useT();
   const k = t.discomfort.indication;
+  const today = useToday();
   if (!body) return null;
-  const today = localDate(new Date());
   // De a una: con varias pendientes, la siguiente sale al responder.
   const due = body.discomforts.find((d) => needsCheck(d, today));
   const notes = body.indications.filter((i) => i.kind === 'nota');

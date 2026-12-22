@@ -8,12 +8,12 @@ import { Pressable, ScrollView, View } from 'react-native';
 import { useT } from '@/i18n';
 import { type CalendarData, firstTrainingDate, loadCalendar } from '@/db/calendar';
 import { shownMarks } from '@/domain/calendar';
-import { localDate } from '@/domain/logging';
 import { contentWidth, space, touch, useTheme } from '@/theme';
 import { Legend, MonthGrid, SimpleChip } from '@/ui/calendar';
 import { useCalendarPrefs } from '@/ui/calendar-prefs';
 import { Card, Chip, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
+import { useToday } from '@/ui/use-today';
 import { YearStrip } from '@/ui/year-strip';
 
 const CELL = 14;
@@ -25,7 +25,7 @@ export default function YearScreen() {
   const t = useT();
   const k = t.progress.calendar;
   const db = useSQLiteContext();
-  const today = localDate(new Date());
+  const today = useToday();
   const thisYear = Number(today.slice(0, 4));
   const { anio } = useLocalSearchParams<{ anio: string }>();
   const [year, setYear] = useState(() => Number(anio) || thisYear);

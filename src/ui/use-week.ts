@@ -10,8 +10,12 @@ import type { Routine } from '@/domain/routine';
 
 export type WeekState = { routine: Routine; week: Week } | null | undefined;
 
-/** `undefined` mientras carga, `null` si no hay rutina activa. `reload` vuelve a leer tras un cambio. */
-export function useWeek(): { state: WeekState; reload: () => void } {
+/**
+ * `undefined` mientras carga, `null` si no hay rutina activa. `reload` vuelve a leer tras un cambio.
+ * Con `today` (de `useToday`) también recarga al cambiar el día. La hoja de series no lo pasa: si se entrena pasada la
+ * medianoche, el ejercicio abierto no debe desaparecer.
+ */
+export function useWeek(today?: string): { state: WeekState; reload: () => void } {
   const db = useSQLiteContext();
   const [state, setState] = useState<WeekState>(undefined);
   const [version, setVersion] = useState(0);
@@ -22,16 +26,16 @@ export function useWeek(): { state: WeekState; reload: () => void } {
       if (version < 0) return;
       let alive = true;
       (async () => {
-        const today = localDate(new Date());
+        const date = today ?? localDate(new Date());
         // Un cambio de rutina programado para el lunes se aplica al llegar ese día.
-        await applyPendingRoutine(db, today);
-        const next = await loadWeekState(db, today);
+        await applyPendingRoutine(db, date);
+        const next = await loadWeekState(db, date);
         if (alive) setState(next);
       })();
       return () => {
         alive = false;
       };
-    }, [db, version]),
+    }, [db, version, today]),
   );
 
   return { state, reload: () => setVersion((v) => v + 1) };

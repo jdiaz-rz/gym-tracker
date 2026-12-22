@@ -8,7 +8,7 @@ import { getExercise } from '@/db/catalog';
 import { listBodyWeights } from '@/db/profile';
 import { type GoalView, getVariantSets, listGoals } from '@/db/progress';
 import { type Exercise, type Variant, isAssisted } from '@/domain/catalog';
-import { loadText, localDate, shortDate, summarizeSets } from '@/domain/logging';
+import { loadText, shortDate, summarizeSets } from '@/domain/logging';
 import { type BodyWeight, movesWholeBody } from '@/domain/profile';
 import { type HistSet, type SessionPoint, recordIds, ruleFor, sessionsOf, topSet } from '@/domain/records';
 import { useT } from '@/i18n';
@@ -18,6 +18,7 @@ import { type ChartPoint, LineChart } from '@/ui/line-chart';
 import { Button, Card, Chip, SectionLabel, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { useBodyScope } from '@/ui/use-body-scope';
+import { useToday } from '@/ui/use-today';
 
 type Mode = 'fuerza' | 'peso';
 
@@ -28,7 +29,7 @@ export default function ExerciseProgressScreen() {
   const c = useTheme();
   const t = useT();
   const k = t.progress.exercise;
-  const today = localDate(new Date());
+  const today = useToday();
   const [data, setData] = useState<{
     exercise: Exercise;
     variants: { variant: Variant; sets: HistSet[] }[];

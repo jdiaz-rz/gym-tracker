@@ -35,6 +35,7 @@ import { RotationSection } from '@/ui/rotation-section';
 import { SavedDaysSection } from '@/ui/saved-days-section';
 import { SmallButton } from '@/ui/today-editor';
 import { TopBar } from '@/ui/top-bar';
+import { useToday } from '@/ui/use-today';
 
 type Open = { id: string; kind: 'usar' | 'borrar' } | null;
 type Creating = null | 'menu' | 'copia' | 'ejemplo';
@@ -77,7 +78,7 @@ export default function MyRoutinesScreen() {
     }, [db, version]),
   );
 
-  const today = localDate(new Date());
+  const today = useToday();
   const week = { weekStart: weekStartOf(today), today };
   const act = async (fn: () => Promise<void>, text: string | null = null) => {
     setBusy(true);

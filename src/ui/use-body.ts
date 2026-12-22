@@ -6,7 +6,8 @@ import { useCallback, useState } from 'react';
 import { type Body, loadBody } from '@/db/discomfort';
 import { localDate } from '@/domain/logging';
 
-export function useBody(): { body: Body | null; reload: () => void } {
+/** Con `today` (de `useToday`) también recarga al cambiar el día. */
+export function useBody(today?: string): { body: Body | null; reload: () => void } {
   const db = useSQLiteContext();
   const [body, setBody] = useState<Body | null>(null);
   const [version, setVersion] = useState(0);
@@ -15,11 +16,11 @@ export function useBody(): { body: Body | null; reload: () => void } {
       // `version` cambia al pedir una recarga y vuelve a correr este efecto.
       if (version < 0) return;
       let alive = true;
-      loadBody(db, localDate(new Date())).then((b) => alive && setBody(b));
+      loadBody(db, today ?? localDate(new Date())).then((b) => alive && setBody(b));
       return () => {
         alive = false;
       };
-    }, [db, version]),
+    }, [db, version, today]),
   );
   return { body, reload: () => setVersion((v) => v + 1) };
 }

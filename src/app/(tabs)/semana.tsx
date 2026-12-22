@@ -16,13 +16,14 @@ import { RotationStatus, useRotation } from '@/ui/rotation-status';
 import { CycleWeek } from '@/ui/cycle-week';
 import { DeloadBanner, StartDeload } from '@/ui/deload-ui';
 import { TopBar } from '@/ui/top-bar';
+import { useToday } from '@/ui/use-today';
 import { useWeek } from '@/ui/use-week';
 
 // Pantalla "Semana": qué día de rutina cae en cada fecha de la semana en curso y cómo va cada uno.
 export default function WeekScreen() {
   const c = useTheme();
   const insets = useSafeAreaInsets();
-  const { state, reload } = useWeek();
+  const { state, reload } = useWeek(useToday());
   const turn = useRotation();
   const t = useT();
 

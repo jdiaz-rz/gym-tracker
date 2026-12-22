@@ -7,19 +7,19 @@ import { View } from 'react-native';
 
 import { getBackupStatus, snoozeReminder } from '@/db/backup';
 import { SNOOZE_DAYS } from '@/domain/backup';
-import { localDate } from '@/domain/logging';
 import { addDays } from '@/domain/week';
 import { space, useTheme } from '@/theme';
 import { exportBackup } from '@/ui/backup-files';
 import { useT } from '@/i18n';
 import { daysAgo } from '@/ui/backup-section';
 import { Button, Card, Txt } from '@/ui/primitives';
+import { useToday } from '@/ui/use-today';
 
 export function BackupReminder() {
   const db = useSQLiteContext();
   const c = useTheme();
   const t = useT();
-  const today = localDate(new Date());
+  const today = useToday();
   const [status, setStatus] = useState<{ remind: boolean; lastBackup: string | null } | null>(null);
   const [done, setDone] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);

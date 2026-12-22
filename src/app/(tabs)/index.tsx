@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useT } from '@/i18n';
 import { type Week, saveWeek } from '@/db/week';
-import { localDate, longDate } from '@/domain/logging';
+import { longDate } from '@/domain/logging';
 import { type Mark, missedDays, relativeDay, setMark } from '@/domain/week';
 import { contentWidth, space, useTheme } from '@/theme';
 import { BackupReminder } from '@/ui/backup-reminder';
@@ -18,6 +18,7 @@ import { AccentBar, Button, Card, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { TopBar } from '@/ui/top-bar';
 import { useBody } from '@/ui/use-body';
+import { useToday } from '@/ui/use-today';
 import { useWeek } from '@/ui/use-week';
 
 // Pantalla "Hoy": el día que toca hoy en la semana en curso (con sus cambios), o el descanso y lo que sigue.
@@ -25,14 +26,15 @@ export default function TodayScreen() {
   const db = useSQLiteContext();
   const c = useTheme();
   const insets = useSafeAreaInsets();
-  const { state, reload } = useWeek();
+  const today = useToday();
+  const { state, reload } = useWeek(today);
   const t = useT();
   const s = t.today.screen;
-  const dateLabel = longDate(localDate(new Date()), t);
+  const dateLabel = longDate(today, t);
   const week = state?.week;
   const day = week?.todayDay ?? null;
   const progress = useDayProgress(day);
-  const { body, reload: reloadBody } = useBody();
+  const { body, reload: reloadBody } = useBody(today);
   const [changing, setChanging] = useState(false);
   const cycle = week?.cycle ?? null;
 
