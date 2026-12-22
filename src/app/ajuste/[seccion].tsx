@@ -14,6 +14,7 @@ import {
   AlertSettings,
   CalendarSettings,
   LanguageSettings,
+  Machine3DSettings,
   RestSettings,
   SuggestSettings,
   TodaySettings,
@@ -29,6 +30,7 @@ const SECTIONS = {
   calendario: CalendarSettings,
   avisos: AlertSettings,
   descarga: DeloadSettings,
+  'maquinas-3d': Machine3DSettings,
   copia: BackupSection,
 } as const;
 

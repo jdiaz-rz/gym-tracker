@@ -17,6 +17,7 @@ import { daysAgo } from '@/ui/backup-section';
 import { deloadDetail } from '@/ui/deload-ui';
 import { discomfortDetail } from '@/ui/discomfort-ui';
 import { Card, Txt } from '@/ui/primitives';
+import { OPEN_3D_KEY } from '@/ui/machine-3d';
 import { profileDetail } from '@/ui/profile-section';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { useRestTimer } from '@/ui/rest-timer';
@@ -30,6 +31,7 @@ type Status = {
   deload: DeloadSettings;
   profile: Profile;
   body: Body;
+  open3d: boolean;
 };
 
 export default function SettingsScreen() {
@@ -52,7 +54,8 @@ export default function SettingsScreen() {
         getDeloadSettings(db),
         getProfile(db),
         loadBody(db, today),
-      ]).then(([prefill, ask, simple, backup, language, deload, profile, body]) => {
+        getSetting(db, OPEN_3D_KEY),
+      ]).then(([prefill, ask, simple, backup, language, deload, profile, body, open3d]) => {
         if (!alive) return;
         setS({
           prefill: prefill !== '0',
@@ -63,6 +66,7 @@ export default function SettingsScreen() {
           deload,
           profile,
           body,
+          open3d: open3d !== '0',
         });
       });
       return () => {
@@ -113,6 +117,11 @@ export default function SettingsScreen() {
       title: t.settings.sections.descarga,
       detail: deloadDetail(s?.deload ?? null, t),
       href: { pathname: '/ajuste/[seccion]', params: { seccion: 'descarga' } },
+    },
+    {
+      title: t.settings.sections['maquinas-3d'],
+      detail: s?.open3d === false ? d.machines3dTap : d.machines3dOpen,
+      href: { pathname: '/ajuste/[seccion]', params: { seccion: 'maquinas-3d' } },
     },
     {
       title: t.settings.sections.avisos,

@@ -4,6 +4,7 @@ import { assisted } from './en/assisted';
 import { catalog } from './en/catalog';
 import { common, errors, labels, names } from './en/common';
 import { discomfort } from './en/discomfort';
+import { machine3d } from './en/machine3d';
 import { profile } from './en/profile';
 import { progress } from './en/progress';
 import { routines } from './en/routines';
@@ -26,6 +27,7 @@ export const en: Dict = {
   discomfort,
   assisted,
   added,
+  machine3d,
   catalog,
   dayEdit: {
     swapNoWeekday: (name) => `${name} is left without a weekday.`,
@@ -57,9 +59,12 @@ export const en: Dict = {
       calendario: 'Calendar',
       avisos: 'Alerts',
       descarga: 'Deload',
+      'maquinas-3d': '3D machines',
       copia: 'Backup',
     },
     detail: {
+      machines3dOpen: 'Shown when you open the page',
+      machines3dTap: 'Only when tapped',
       restAuto: 'Starts when you save a set',
       restManual: 'Starts when you tap “Rest”',
       suggestPrefill: 'Fills in the suggested weight',

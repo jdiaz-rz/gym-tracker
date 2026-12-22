@@ -9,6 +9,7 @@ import { LANG_NAMES, type Lang, type LangChoice, parseLangChoice, resolveLang, s
 import { space, useTheme } from '@/theme';
 import { useCalendarPrefs } from '@/ui/calendar-prefs';
 import { Button, Card, Chip, Txt } from '@/ui/primitives';
+import { OPEN_3D_KEY } from '@/ui/machine-3d';
 import { testRestAlert } from '@/ui/rest-alerts';
 import { useRestTimer } from '@/ui/rest-timer';
 
@@ -94,6 +95,23 @@ export function SuggestSettings() {
       </View>
       <Txt variant="small" muted>
         {prefill === false ? s.tipHint : s.prefillHint}
+      </Txt>
+    </Card>
+  );
+}
+
+export function Machine3DSettings() {
+  const [open, choose] = useFlag(OPEN_3D_KEY);
+  const s = useT().machine3d.settings;
+  return (
+    <Card style={{ padding: space.lg, gap: space.md }}>
+      <Txt style={{ fontWeight: '700' }}>{s.title}</Txt>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+        <Chip label={s.open} selected={open === true} onPress={() => choose(true)} />
+        <Chip label={s.tap} selected={open === false} onPress={() => choose(false)} />
+      </View>
+      <Txt variant="small" muted>
+        {open === false ? s.tapHint : s.openHint} {s.some}
       </Txt>
     </Card>
   );

@@ -4,6 +4,7 @@ import { assisted } from './es/assisted';
 import { catalog } from './es/catalog';
 import { common, errors, labels, names } from './es/common';
 import { discomfort } from './es/discomfort';
+import { machine3d } from './es/machine3d';
 import { profile } from './es/profile';
 import { progress } from './es/progress';
 import { routines } from './es/routines';
@@ -25,6 +26,7 @@ export const es = {
   discomfort,
   assisted,
   added,
+  machine3d,
   catalog,
   dayEdit: {
     swapNoWeekday: (name: string) => `${name} queda sin día de la semana.`,
@@ -56,9 +58,12 @@ export const es = {
       calendario: 'Calendario',
       avisos: 'Avisos',
       descarga: 'Descarga',
+      'maquinas-3d': 'Máquinas en 3D',
       copia: 'Copia de seguridad',
     },
     detail: {
+      machines3dOpen: 'Se muestran al abrir la ficha',
+      machines3dTap: 'Solo al tocar',
       restAuto: 'Empieza solo al guardar una serie',
       restManual: 'Empieza al tocar «Descansar»',
       suggestPrefill: 'Pone el peso sugerido',

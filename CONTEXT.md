@@ -15,6 +15,13 @@ _Evitar_: versión, máquina (cuando se habla del ejercicio)
 **Foto de la máquina**:
 Foto propia de la máquina o equipo de una variante, para reconocerla en el gimnasio. Una por variante; se ve en grande con zoom.
 
+**Máquina en 3D**:
+Dibujo sencillo de la máquina de una variante, para reconocerla, ver cómo se mueve y ubicar sus partes. No es copia de una marca ni reemplaza la foto de la máquina.
+_Evitar_: modelo (se confunde con la marca y modelo del equipo)
+
+**Parte de la máquina**:
+Zona que se puede señalar en la máquina en 3D (respaldo, asiento, plataforma, discos, seguros). Algunas corresponden a un ajuste de la máquina.
+
 **Ajustes de la máquina**:
 Niveles con número de cómo se deja la máquina en una variante: asiento, respaldo, rodillo/almohadilla, altura de polea o soporte, y los que agregue la persona. Cada uno puede quedar vacío. Va con una nota libre para lo demás.
 _Evitar_: configuración (se confunde con los Ajustes de la app)
