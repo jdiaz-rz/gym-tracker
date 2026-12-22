@@ -12,7 +12,7 @@ const parts: Record<PartId, { name: string; what: string }> = {
   apoyapies: { name: 'Apoyapiés', what: 'Pon aquí los pies, con las rodillas un poco dobladas.' },
   manijas: {
     name: 'Manijas',
-    what: 'De aquí empujas. Si hay dos agarres, la barra acostada abre más los codos y la otra los deja más cerca del cuerpo.',
+    what: 'Donde te agarras.',
   },
   altura: { name: 'Altura', what: 'La polea sube y baja por el poste: saca el seguro, muévela y vuelve a ponerlo.' },
   agarre: { name: 'Agarre', what: 'De aquí jalas. Se quita del gancho y se cambia por cuerda, barra o manija.' },
@@ -34,6 +34,10 @@ const parts: Record<PartId, { name: string; what: string }> = {
   camilla: { name: 'Camilla', what: 'Acuéstate boca abajo, con las rodillas apenas por fuera del borde.' },
   agarraderas: { name: 'Agarraderas', what: 'Sujétate de aquí para que la cadera no se despegue.' },
   hombreras: { name: 'Hombreras', what: 'Van sobre los hombros: con ellas empujas el peso hacia arriba.' },
+  pechera: {
+    name: 'Apoyo del pecho',
+    what: 'Apoya aquí el pecho y no lo despegues, para no ayudarte con la espalda baja.',
+  },
 };
 
 const tips: Record<PartTip, string> = {
@@ -44,6 +48,12 @@ const tips: Record<PartTip, string> = {
   'asiento-pecho-alto': 'Aquí, déjalo de modo que las manijas queden en la parte alta del pecho.',
   'asiento-pecho-bajo': 'Aquí, déjalo de modo que las manijas queden en la parte baja del pecho.',
   'asiento-hombros': 'Aquí, déjalo de modo que las manijas queden a la altura de los hombros.',
+  'manijas-empujar':
+    'Aquí empujas. Si hay dos agarres, la barra acostada abre más los codos y la otra los deja más cerca del cuerpo.',
+  'manijas-juntar': 'Aquí júntalas al frente, con los codos un poco doblados.',
+  'manijas-abrir': 'Aquí ábrelas hacia los lados, con los codos un poco doblados.',
+  'manijas-jalar': 'Aquí jálalas hacia el pecho, llevando los codos atrás.',
+  'pechera-remo': 'Ajústalo de modo que puedas estirar los brazos del todo.',
   'respaldo-rodilla': 'Aquí, muévelo hasta que la rodilla quede en línea con el eje.',
   'respaldo-contigo': 'Aquí baja contigo: deja la espalda y la cadera siempre pegadas.',
   'plataforma-baja': 'Aquí baja hacia ti y vuelve a subir.',
@@ -90,6 +100,6 @@ export const machine3d = {
     sheetOpen: 'Mostrar pequeña',
     sheetHint: 'Aparece pequeña y quieta; tócala para agrandarla. Si le pusiste foto a la máquina, se ve tu foto.',
     sheetTapHint: 'La hoja muestra un botón para abrirla.',
-    some: 'Por ahora están en 3D la prensa 45°, las poleas, el jalón al pecho, el remo sentado, los press en máquina, la Smith, la extensión de cuádriceps, el curl femoral y la sentadilla hack.',
+    some: 'Por ahora están en 3D la prensa 45°, las poleas, el jalón al pecho, el remo sentado, los press en máquina, la Smith, la extensión de cuádriceps, el curl femoral, la sentadilla hack, las aperturas en máquina y el remo en T.',
   },
 };

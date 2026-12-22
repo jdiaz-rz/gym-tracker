@@ -37,9 +37,12 @@ describe('máquinas en 3D', () => {
 
   it.each(WITH_CABLES)('%s: las placas suben lo que sale de cable, sin pasarse', (id) => {
     const { cables = [], moving } = machine3D(id)!;
-    // Por columna: grupo par = agarre (o brazos, sin cable a la vista), grupo siguiente = sus placas.
-    for (let i = 0; i < moving.length; i += 2) {
-      const rise = moving[i + 1].travel[1];
+    // Por columna: las placas van justo después de su agarre (o de sus brazos, sin cable a la vista).
+    const stacks = moving.flatMap((g, i) => (g.pieces.some((p) => p.part === 'placas') ? [i] : []));
+    expect(stacks.length).toBeGreaterThan(0);
+    for (const n of stacks) {
+      const i = n - 1;
+      const rise = moving[n].travel[1];
       const pulled = cables.find((c) => c.to.moves === i);
       if (pulled) {
         const lengthAt = (k: number) =>
@@ -47,7 +50,7 @@ describe('máquinas en 3D', () => {
         expect(rise).toBeCloseTo(lengthAt(1) - lengthAt(0));
       }
       expect(rise).toBeGreaterThan(0.25);
-      const stack = cables.find((c) => c.to.moves === i + 1)!;
+      const stack = cables.find((c) => c.to.moves === n)!;
       expect(stack.to.at[1] + rise).toBeLessThan(stack.from.at[1]);
     }
   });
@@ -102,6 +105,33 @@ describe('máquinas en 3D', () => {
     expect(moving[0].pieces.some((p) => p.part === 'plataforma')).toBe(false);
     // Medio respaldo (0,42) y todavía queda espacio para las piernas dobladas.
     expect(Math.hypot(back[0] + dx - feet[0], back[1] + dy - feet[1])).toBeGreaterThan(0.62);
+  });
+
+  it('aperturas: las manos se juntan al frente; en las invertidas se abren a los lados', () => {
+    const hands = (id: string, k: number) =>
+      machine3D(id)!
+        .moving.slice(0, 2)
+        .map((arm) => {
+          const grip = arm.pieces.find((p) => p.part === 'manijas')!;
+          return moved(arm, grip.kind === 'tube' ? grip.from : grip.at, k);
+        });
+    const gap = (id: string, k: number) => Math.abs(hands(id, k)[0][2] - hands(id, k)[1][2]);
+    expect(gap('peck-deck.maquina', 0)).toBeGreaterThan(1.3);
+    expect(gap('peck-deck.maquina', 1)).toBeLessThan(0.25);
+    expect(gap('pajaros.maquina', 0)).toBeLessThan(0.4);
+    expect(gap('pajaros.maquina', 1)).toBeGreaterThan(1.3);
+    // Los dos lados van parejos, y se juntan delante de quien se sienta (hacia -x).
+    const [a, b] = hands('peck-deck.maquina', 1);
+    expect(a[0]).toBeCloseTo(b[0]);
+    expect(a[2]).toBeCloseTo(-b[2]);
+    expect(a[0]).toBeLessThan(hands('peck-deck.maquina', 0)[0][0]);
+  });
+
+  it('remo en T: al jalar, las manijas suben hacia el pecho', () => {
+    const [arms] = machine3D('remo-t.maquina')!.moving;
+    const grip = arms.pieces.find((p) => p.part === 'manijas')!;
+    const from = grip.kind === 'tube' ? grip.from : grip.at;
+    expect(moved(arms, from, 1)[1] - from[1]).toBeGreaterThan(0.3);
   });
 
   const SMITH = CATALOG_SEED.flatMap((e) => e.variants).filter((v) => v.equipment === 'smith');

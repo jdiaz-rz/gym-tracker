@@ -29,6 +29,7 @@ export const PARTS = [
   'camilla',
   'agarraderas',
   'hombreras',
+  'pechera',
 ] as const;
 export type PartId = (typeof PARTS)[number];
 
@@ -40,6 +41,7 @@ export const PART_SETTING: Partial<Record<PartId, PresetSetting>> = {
   altura: 'Altura de polea o soporte',
   ganchos: 'Altura de polea o soporte',
   banco: 'Respaldo',
+  pechera: 'Respaldo',
 };
 
 type Shape =
@@ -52,13 +54,22 @@ type Shape =
 
 export type Piece = Shape & { finish: Finish; part?: PartId };
 
-/** Piezas que se mueven juntas: hasta dónde van, y cuánto giran (radianes, en el plano x-y) sobre un eje. */
-export type Motion = { pieces: Piece[]; travel: Vec3; turn?: { pivot: Vec3; angle: number } };
+/** Giro en radianes sobre un eje que pasa por `pivot`: hacia los lados (z, si no se dice) o vertical (y). */
+export type Turn = { pivot: Vec3; angle: number; axis?: 'y' | 'z' };
+
+/** Piezas que se mueven juntas: hasta dónde van y cuánto giran. */
+export type Motion = { pieces: Piece[]; travel: Vec3; turn?: Turn };
 
 /** Dónde queda un punto del grupo cuando el movimiento va en `k` (0 al empezar, 1 al final). */
 export function moved({ travel, turn }: Motion, [x, y, z]: Vec3, k: number): Vec3 {
-  const [px, py] = turn?.pivot ?? [0, 0];
+  const [px, py, pz] = turn?.pivot ?? [0, 0, 0];
   const [cos, sin] = [Math.cos((turn?.angle ?? 0) * k), Math.sin((turn?.angle ?? 0) * k)];
+  if (turn?.axis === 'y')
+    return [
+      px + (x - px) * cos + (z - pz) * sin + travel[0] * k,
+      y + travel[1] * k,
+      pz - (x - px) * sin + (z - pz) * cos + travel[2] * k,
+    ];
   return [
     px + (x - px) * cos - (y - py) * sin + travel[0] * k,
     py + (x - px) * sin + (y - py) * cos + travel[1] * k,
@@ -80,6 +91,11 @@ export type PartTip =
   | 'asiento-pecho-bajo'
   | 'asiento-hombros'
   | 'respaldo-rodilla'
+  | 'manijas-empujar'
+  | 'manijas-juntar'
+  | 'manijas-abrir'
+  | 'manijas-jalar'
+  | 'pechera-remo'
   | 'respaldo-contigo'
   | 'plataforma-baja'
   | 'plataforma-quieta'

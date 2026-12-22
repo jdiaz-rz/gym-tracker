@@ -60,6 +60,23 @@ const plate = (at: At, i: number): Piece => ({
 export const wheel = (at: At, f: number, y: number, width = 0.1, part?: PartId) =>
   tube(at(f, y, -width * 0.15), at(f, y, width * 0.15), width, 'rubber', part);
 
+/** Asiento con su seguro para subirlo o bajarlo; `seat` es dónde va su poste. */
+export const adjustableSeat = (at: At, seat: number, tilt = 0): Piece[] => [
+  beam(at(seat, 0.05), at(seat, 0.3), 0.08),
+  beam(at(seat, 0.28), at(seat, 0.47), 0.055, 'steel', 'asiento'),
+  tube(at(seat, 0.25, 0.04), at(seat, 0.25, 0.1), 0.028, 'steel', 'asiento'),
+  tube(at(seat, 0.25, 0.09), at(seat, 0.25, 0.13), 0.05, 'accent', 'asiento'),
+  {
+    kind: 'block',
+    at: at(seat + 0.02, 0.5),
+    size: [0.38, 0.08, 0.36],
+    tilt,
+    round: 0.035,
+    finish: 'pad',
+    part: 'asiento',
+  },
+];
+
 export type Grip = 'cuerda' | 'barra' | 'barra-v' | 'barra-ancha' | 'triangulo' | 'manija';
 
 export type Pull = {

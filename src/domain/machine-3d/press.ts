@@ -1,6 +1,6 @@
 // Press en máquina con placas: sentado, dos brazos giran sobre un eje. Pecho, inclinado, declinado y militar
 // son la misma máquina; cambian el respaldo, dónde empiezan las manos y hacia dónde empujan.
-import { STACK, beam, facing, stackLift, tower, tube } from './gear';
+import { STACK, adjustableSeat, beam, facing, stackLift, tower, tube } from './gear';
 import { type Machine3D, type PartTip, type Piece, both } from './types';
 
 type Point = readonly [front: number, height: number];
@@ -63,20 +63,7 @@ function press({ recline, hip, start, end, arm, pivot, seatTip }: Press): Machin
       finish: 'pad',
       part: 'respaldo',
     },
-    // Asiento con su seguro para subirlo o bajarlo.
-    beam(at(seat, 0.05), at(seat, 0.3), 0.08),
-    beam(at(seat, 0.28), at(seat, 0.47), 0.055, 'steel', 'asiento'),
-    tube(at(seat, 0.25, 0.04), at(seat, 0.25, 0.1), 0.028, 'steel', 'asiento'),
-    tube(at(seat, 0.25, 0.09), at(seat, 0.25, 0.13), 0.05, 'accent', 'asiento'),
-    {
-      kind: 'block',
-      at: at(seat + 0.02, 0.5),
-      size: [0.38, 0.08, 0.36],
-      tilt: -recline * 0.25,
-      round: 0.035,
-      finish: 'pad',
-      part: 'asiento',
-    },
+    ...adjustableSeat(at, seat, -recline * 0.25),
   ];
   const arms: Piece[] = [
     ...both((k) => beam(at(pf, py, SIDE * k), at(...start, SIDE * k), 0.055)),
@@ -93,7 +80,7 @@ function press({ recline, hip, start, end, arm, pivot, seatTip }: Press): Machin
       { from: { at: at(0.04, TOP - 0.05) }, to: { at: at(0.04, Math.max(py, 0.15)) } },
     ],
     parts: ['manijas', 'asiento', 'respaldo', 'placas', 'pasador'],
-    tips: { asiento: seatTip },
+    tips: { asiento: seatTip, manijas: 'manijas-empujar' },
     center: [0, 1.02, 0],
     radius: 1.4,
   };

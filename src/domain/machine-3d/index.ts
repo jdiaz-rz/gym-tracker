@@ -1,11 +1,13 @@
 // Máquinas en 3D: qué variante de fábrica tiene dibujo. Una máquina nueva es otra lista de piezas aquí.
 import { CABLE_MODELS } from './cable';
+import { FLY_MODELS } from './fly';
 import { hackSquat } from './hack';
 import { LEG_CURL_MODELS } from './leg-curl';
 import { legPress45 } from './leg-press';
 import { PRESS_MODELS } from './press';
 import { SEATED_MODELS } from './seated';
 import { SMITH_MODELS } from './smith';
+import { tRow } from './t-row';
 import type { Machine3D } from './types';
 
 export { PART_SETTING, moved } from './types';
@@ -19,6 +21,8 @@ const MODELS: Record<string, Machine3D> = {
   ...PRESS_MODELS,
   ...SMITH_MODELS,
   ...LEG_CURL_MODELS,
+  ...FLY_MODELS,
+  'remo-t.maquina': tRow,
 };
 
 /** Modelo de una variante de fábrica, o null si todavía no tiene. */

@@ -157,7 +157,7 @@ function Moving({
       const group = groups.current[i];
       if (!group) return;
       group.position.set(...moved(motion, [0, 0, 0], k));
-      group.rotation.z = (motion.turn?.angle ?? 0) * k;
+      if (motion.turn) group.rotation[motion.turn.axis ?? 'z'] = motion.turn.angle * k;
     });
     cables.forEach((cable, i) => {
       const mesh = lines.current[i];

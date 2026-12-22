@@ -30,7 +30,7 @@ export const machine3d: Dict['machine3d'] = {
     apoyapies: { name: 'Footrests', what: 'Put your feet here, with your knees slightly bent.' },
     manijas: {
       name: 'Handles',
-      what: 'You push from here. If there are two grips, the horizontal one opens your elbows more and the other keeps them closer.',
+      what: 'Where you hold on.',
     },
     altura: {
       name: 'Height',
@@ -55,6 +55,7 @@ export const machine3d: Dict['machine3d'] = {
     camilla: { name: 'Lying pad', what: 'Lie face down, with your knees just past the edge.' },
     agarraderas: { name: 'Side handles', what: 'Hold on here so your hips don’t lift.' },
     hombreras: { name: 'Shoulder pads', what: 'They sit on your shoulders: you push the weight up with them.' },
+    pechera: { name: 'Chest pad', what: 'Rest your chest here and keep it there, so your lower back doesn’t help.' },
   },
   tips: {
     'polea-alta': 'For this exercise it usually goes at the top.',
@@ -64,6 +65,12 @@ export const machine3d: Dict['machine3d'] = {
     'asiento-pecho-alto': 'Here, set it so the handles line up with your upper chest.',
     'asiento-pecho-bajo': 'Here, set it so the handles line up with your lower chest.',
     'asiento-hombros': 'Here, set it so the handles are at shoulder height.',
+    'manijas-empujar':
+      'Here you push. If there are two grips, the horizontal one opens your elbows more and the other keeps them closer.',
+    'manijas-juntar': 'Here, bring them together in front, with your elbows slightly bent.',
+    'manijas-abrir': 'Here, open them to the sides, with your elbows slightly bent.',
+    'manijas-jalar': 'Here, pull them to your chest, driving your elbows back.',
+    'pechera-remo': 'Set it so you can stretch your arms all the way.',
     'respaldo-rodilla': 'Here, move it until your knee lines up with the pivot.',
     'respaldo-contigo': 'Here it moves with you: keep your back and hips against it.',
     'plataforma-baja': 'Here it comes down toward you and goes back up.',
@@ -97,6 +104,6 @@ export const machine3d: Dict['machine3d'] = {
     sheetOpen: 'Show it small',
     sheetHint: 'It appears small and still; tap it to enlarge it. If the machine has your photo, you see your photo.',
     sheetTapHint: 'The sheet shows a button to open it.',
-    some: 'For now the 45° leg press, the cable machines, the lat pulldown, the seated row, the press machines, the Smith machine, the leg extension, the leg curl and the hack squat are in 3D.',
+    some: 'For now the 45° leg press, the cable machines, the lat pulldown, the seated row, the press machines, the Smith machine, the leg extension, the leg curl, the hack squat, the fly machine and the T-bar row are in 3D.',
   },
 };
