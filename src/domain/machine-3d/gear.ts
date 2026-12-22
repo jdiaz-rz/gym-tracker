@@ -203,3 +203,29 @@ function gripPieces(at: At, pull: Pull, exit: Vec3): Piece[] {
       ];
   }
 }
+
+/** Base de la máquina con su travesaño de adelante. */
+export const base = (at: At, front: number): Piece[] => [
+  beam(at(-0.45, 0.04), at(front, 0.04), 0.08),
+  beam(at(front - 0.02, 0.04, -0.32), at(front - 0.02, 0.04, 0.32), 0.08),
+];
+
+/** Respaldo angosto: deja pasar los brazos por los lados. */
+export const backrest = (at: At, f: number, y: number, length: number, tilt: number): Piece => ({
+  kind: 'block',
+  at: at(f, y),
+  size: [0.09, length, 0.34],
+  tilt,
+  round: 0.035,
+  finish: 'pad',
+  part: 'respaldo',
+});
+
+/** El cable pasa por arriba y baja por delante de las placas hasta la altura `y`. */
+export const overCable = (at: At, top: number, f: number, y: number): { pieces: Piece[]; cables: Cable[] } => ({
+  pieces: [beam(at(-0.45, top), at(f + 0.04, top), 0.07), wheel(at, f - 0.05, top - 0.1)],
+  cables: [
+    { from: { at: at(STACK, top - 0.05) }, to: { at: at(f - 0.05, top - 0.05) } },
+    { from: { at: at(f, top - 0.1) }, to: { at: at(f, y) } },
+  ],
+});

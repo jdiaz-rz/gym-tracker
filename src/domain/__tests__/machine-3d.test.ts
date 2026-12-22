@@ -6,9 +6,12 @@ import { PRESET_SETTINGS } from '../machine';
 import { MODELED_VARIANTS, PART_SETTING, type Piece, machine3D, moved } from '../machine-3d';
 
 describe('máquinas en 3D', () => {
-  it('la prensa 45° tiene modelo y la horizontal todavía no', () => {
-    expect(machine3D('prensa.45')).not.toBeNull();
-    expect(machine3D('prensa.horizontal')).toBeNull();
+  it('todas las máquinas, poleas y Smith de fábrica tienen modelo; lo demás no', () => {
+    const missing = CATALOG_SEED.flatMap((e) => e.variants)
+      .filter((v) => ['maquina', 'polea', 'smith'].includes(v.equipment) && !machine3D(v.id))
+      .map((v) => v.id);
+    expect(missing).toEqual([]);
+    expect(machine3D('press-banca.barra')).toBeNull();
     expect(machine3D('constructor')).toBeNull();
   });
 
@@ -49,7 +52,8 @@ describe('máquinas en 3D', () => {
           Math.hypot(...moved(moving[i], pulled.to.at, k).map((v, n) => v - pulled.from.at[n]));
         expect(rise).toBeCloseTo(lengthAt(1) - lengthAt(0));
       }
-      expect(rise).toBeGreaterThan(0.25);
+      // La pantorrilla se mueve muy poco; en las demás se tiene que notar.
+      expect(rise).toBeGreaterThan(id.startsWith('pantorrilla') ? 0.12 : 0.25);
       const stack = cables.find((c) => c.to.moves === n)!;
       expect(stack.to.at[1] + rise).toBeLessThan(stack.from.at[1]);
     }
@@ -172,6 +176,42 @@ describe('máquinas en 3D', () => {
     expect(moved(arms, from, 1)[1] - from[1]).toBeGreaterThan(0.3);
   });
 
+  it.each([
+    // Parte, y cuánto debe avanzar en x (el fondo es +x) y subir desde que empieza hasta que termina.
+    ['jalon-pecho.maquina', 'manijas', [-0.02, -0.68]],
+    ['remo-maquina.maquina', 'manijas', [-0.44, -0.02]],
+    ['fondos.maquina', 'manijas', [0, -0.37]],
+    ['dominadas.asistida', 'rodillera', [0, -0.44]],
+    ['fondos.asistida', 'rodillera', [0, -0.44]],
+    ['prensa.horizontal', 'respaldo', [0.42, 0]],
+    ['pantorrilla-pie.maquina', 'hombreras', [0, 0.16]],
+    ['pantorrilla-sentado.maquina', 'rodillo', [-0.01, 0.14]],
+    ['encogimientos.maquina', 'manijas', [-0.03, 0.15]],
+    ['hip-thrust.maquina', 'rodillo', [0.06, 0.38]],
+    ['extension-sobre-cabeza.maquina', 'manijas', [-0.33, 0.5]],
+    ['extension-lumbar.discos', 'disco', [-0.2, 0.54]],
+  ] as const)('%s: se mueve hacia donde va el cuerpo', (id, part, [dx, dy]) => {
+    const group = machine3D(id)!.moving[0];
+    const pieces = group.pieces.filter((p) => p.part === part);
+    const piece = pieces.find((p) => p.finish === 'pad') ?? pieces[0];
+    const from = piece.kind === 'tube' ? piece.from : piece.at;
+    const to = moved(group, from, 1);
+    expect(Math.abs(to[0] - from[0] - dx)).toBeLessThan(0.06);
+    expect(Math.abs(to[1] - from[1] - dy)).toBeLessThan(0.06);
+  });
+
+  it('elevaciones laterales: los brazos suben hacia su lado hasta la altura del hombro, parejo', () => {
+    const { moving } = machine3D('elevaciones-laterales.maquina')!;
+    const [a, b] = moving.slice(0, 2).map((arm) => {
+      const pad = arm.pieces.find((p) => p.finish === 'pad')!;
+      const end = moved(arm, pad.kind === 'tube' ? pad.from : pad.at, 1);
+      return [end[2], end[1] - arm.turn!.pivot[1]];
+    });
+    expect(a[0]).toBeGreaterThan(0.45);
+    expect(b[0]).toBeCloseTo(-a[0]);
+    expect(Math.abs(a[1])).toBeLessThan(0.1);
+  });
+
   const SMITH = CATALOG_SEED.flatMap((e) => e.variants).filter((v) => v.equipment === 'smith');
 
   it.each(SMITH.map((v) => v.id))(
@@ -188,13 +228,6 @@ describe('máquinas en 3D', () => {
       expect(low).toBeGreaterThan(0.225); // radio de los discos
     },
   );
-
-  it('todas las variantes de polea tienen modelo, menos las que usan otra máquina', () => {
-    const missing = CATALOG_SEED.flatMap((e) => e.variants)
-      .filter((v) => v.equipment === 'polea' && !machine3D(v.id))
-      .map((v) => v.id);
-    expect(missing.sort()).toEqual(['curl-predicador.polea']);
-  });
 
   it('las partes con ajuste usan los nombres de los ajustes de la máquina', () => {
     for (const name of Object.values(PART_SETTING)) expect(PRESET_SETTINGS).toContain(name);

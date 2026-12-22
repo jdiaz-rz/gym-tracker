@@ -1,9 +1,8 @@
 // Press en máquina con placas: sentado, dos brazos giran sobre un eje. Pecho, inclinado, declinado y militar
 // son la misma máquina; cambian el respaldo, dónde empiezan las manos y hacia dónde empujan.
 import { STACK, adjustableSeat, beam, facing, stackLift, tower, tube } from './gear';
+import { type Point, arc } from './lever';
 import { type Machine3D, type PartTip, type Piece, both } from './types';
-
-type Point = readonly [front: number, height: number];
 
 type Press = {
   /** Cuánto se inclina el respaldo hacia atrás, en radianes, y dónde queda la cadera. */
@@ -26,13 +25,10 @@ const SIDE = 0.4;
 function press({ recline, hip, start, end, arm, pivot, seatTip }: Press): Machine3D {
   const at = facing(0.35, -1);
   // El eje queda a la misma distancia del comienzo y del final.
-  const [df, dy] = [end[0] - start[0], end[1] - start[1]];
-  const stroke = Math.hypot(df, dy);
-  const up = pivot === 'arriba' ? 1 : -1;
-  const reach = Math.sqrt(arm ** 2 - (stroke / 2) ** 2);
-  const pf = (start[0] + end[0]) / 2 - (dy / stroke) * reach * up;
-  const py = (start[1] + end[1]) / 2 + (df / stroke) * reach * up;
-  const angle = 2 * Math.asin(stroke / 2 / arm) * up;
+  const {
+    pivot: [pf, py],
+    sweep: angle,
+  } = arc(start, end, arm, pivot === 'arriba' ? 1 : -1);
 
   /** Punto del respaldo a `d` metros de la cadera y `off` por detrás de él. */
   const back = (d: number, off = 0): Point => [

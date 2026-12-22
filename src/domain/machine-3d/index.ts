@@ -1,13 +1,19 @@
 // Máquinas en 3D: qué variante de fábrica tiene dibujo. Una máquina nueva es otra lista de piezas aquí.
+import { ARM_MODELS } from './arms';
+import { ASSISTED_MODELS } from './assisted';
 import { CABLE_MODELS } from './cable';
+import { CALF_MODELS } from './calf';
 import { FLY_MODELS } from './fly';
+import { GLUTE_MODELS } from './glute';
 import { hackSquat } from './hack';
 import { HIP_MODELS } from './hip';
 import { LEG_CURL_MODELS } from './leg-curl';
 import { legPress45 } from './leg-press';
-import { preacherCurl } from './preacher';
+import { legPressFlat } from './leg-press-flat';
+import { PREACHER_MODELS } from './preacher';
 import { PRESS_MODELS } from './press';
 import { SEATED_MODELS } from './seated';
+import { shrug } from './shrug';
 import { SMITH_MODELS } from './smith';
 import { tRow } from './t-row';
 import { TORSO_MODELS } from './torso';
@@ -18,6 +24,7 @@ export type { Cable, CableEnd, Finish, Machine3D, Motion, PartId, Piece, Vec3 } 
 
 const MODELS: Record<string, Machine3D> = {
   'prensa.45': legPress45,
+  'prensa.horizontal': legPressFlat,
   'sentadilla-hack.maquina': hackSquat,
   ...CABLE_MODELS,
   ...SEATED_MODELS,
@@ -27,11 +34,16 @@ const MODELS: Record<string, Machine3D> = {
   ...FLY_MODELS,
   ...HIP_MODELS,
   ...TORSO_MODELS,
-  'curl-predicador.maquina': preacherCurl,
+  ...PREACHER_MODELS,
+  ...ARM_MODELS,
+  ...ASSISTED_MODELS,
+  ...CALF_MODELS,
+  ...GLUTE_MODELS,
+  'encogimientos.maquina': shrug,
   'remo-t.maquina': tRow,
 };
 
-/** Modelo de una variante de fábrica, o null si todavía no tiene. */
+/** Modelo de una variante de fábrica, o null si no tiene (las que agrega cada persona). */
 export function machine3D(variantId: string): Machine3D | null {
   return Object.hasOwn(MODELS, variantId) ? MODELS[variantId] : null;
 }

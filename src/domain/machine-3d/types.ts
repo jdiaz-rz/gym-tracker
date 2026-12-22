@@ -33,6 +33,9 @@ export const PARTS = [
   'almohadillas',
   'apertura',
   'soporte',
+  'rodillera',
+  'cadera',
+  'disco',
 ] as const;
 export type PartId = (typeof PARTS)[number];
 
@@ -45,6 +48,7 @@ export const PART_SETTING: Partial<Record<PartId, PresetSetting>> = {
   altura: 'Altura de polea o soporte',
   ganchos: 'Altura de polea o soporte',
   soporte: 'Altura de polea o soporte',
+  cadera: 'Altura de polea o soporte',
   banco: 'Respaldo',
   pechera: 'Respaldo',
 };
@@ -59,8 +63,9 @@ type Shape =
 
 export type Piece = Shape & { finish: Finish; part?: PartId };
 
-/** Giro en radianes sobre un eje que pasa por `pivot`: hacia los lados (z, si no se dice) o vertical (y). */
-export type Turn = { pivot: Vec3; angle: number; axis?: 'y' | 'z' };
+/** Giro en radianes sobre un eje que pasa por `pivot`: hacia los lados (z, si no se dice), vertical (y) o hacia el
+ * frente (x). */
+export type Turn = { pivot: Vec3; angle: number; axis?: 'x' | 'y' | 'z' };
 
 /** Piezas que se mueven juntas: hasta dónde van y cuánto giran. */
 export type Motion = { pieces: Piece[]; travel: Vec3; turn?: Turn };
@@ -69,6 +74,12 @@ export type Motion = { pieces: Piece[]; travel: Vec3; turn?: Turn };
 export function moved({ travel, turn }: Motion, [x, y, z]: Vec3, k: number): Vec3 {
   const [px, py, pz] = turn?.pivot ?? [0, 0, 0];
   const [cos, sin] = [Math.cos((turn?.angle ?? 0) * k), Math.sin((turn?.angle ?? 0) * k)];
+  if (turn?.axis === 'x')
+    return [
+      x + travel[0] * k,
+      py + (y - py) * cos - (z - pz) * sin + travel[1] * k,
+      pz + (y - py) * sin + (z - pz) * cos + travel[2] * k,
+    ];
   if (turn?.axis === 'y')
     return [
       px + (x - px) * cos + (z - pz) * sin + travel[0] * k,
@@ -112,6 +123,21 @@ export type PartTip =
   | 'eje-cintura'
   | 'eje-hombro'
   | 'eje-codo'
+  | 'manijas-pecho'
+  | 'manijas-hundir'
+  | 'manijas-estirar'
+  | 'manijas-encoger'
+  | 'manijas-dominada'
+  | 'manijas-fondos'
+  | 'asiento-codos'
+  | 'almohadillas-brazos'
+  | 'rodillo-cadera'
+  | 'rodillo-tobillos'
+  | 'rodillo-rodillas'
+  | 'respaldo-borde'
+  | 'respaldo-atras'
+  | 'plataforma-fija'
+  | 'placas-ayuda'
   | 'almohadillas-fuera'
   | 'almohadillas-dentro'
   | 'respaldo-contigo'

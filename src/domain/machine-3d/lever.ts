@@ -83,3 +83,20 @@ export function lever({
     cables: [stack.cable, ...rope.cables],
   };
 }
+
+/**
+ * Brazo de largo `arm` que lleva las manos de `start` a `end` en curva: dónde va su eje y cuánto gira, en
+ * radianes. `side` es de qué lado del recorrido queda el eje: 1 a la izquierda de hacia donde van las manos.
+ */
+export function arc(start: Point, end: Point, arm: number, side: 1 | -1): { pivot: Point; sweep: number } {
+  const [df, dy] = [end[0] - start[0], end[1] - start[1]];
+  const stroke = Math.hypot(df, dy);
+  const reach = Math.sqrt(arm ** 2 - (stroke / 2) ** 2);
+  return {
+    pivot: [
+      (start[0] + end[0]) / 2 - (dy / stroke) * reach * side,
+      (start[1] + end[1]) / 2 + (df / stroke) * reach * side,
+    ],
+    sweep: 2 * Math.asin(stroke / 2 / arm) * side,
+  };
+}

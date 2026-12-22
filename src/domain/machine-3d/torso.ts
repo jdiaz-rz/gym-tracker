@@ -1,15 +1,9 @@
 // Máquinas de placas en las que se trabaja el torso sentado: extensión lumbar, crunch abdominal y pullover.
-import { adjustableSeat, beam, facing } from './gear';
+import { adjustableSeat, backrest, base, beam, facing } from './gear';
 import { lever } from './lever';
 import { type Machine3D, type Piece, both } from './types';
 
 const at = facing(0.42, -1);
-
-/** Base con su travesaño de adelante. */
-const base = (front: number): Piece[] => [
-  beam(at(-0.45, 0.04), at(front, 0.04), 0.08),
-  beam(at(front - 0.02, 0.04, -0.32), at(front - 0.02, 0.04, 0.32), 0.08),
-];
 
 const seat = (f: number): Piece[] => [
   beam(at(f, 0.05), at(f, 0.46), 0.08),
@@ -30,16 +24,6 @@ const footrest = (f: number): Piece[] => [
   },
 ];
 
-const backrest = (f: number, y: number, length: number, tilt: number): Piece => ({
-  kind: 'block',
-  at: at(f, y),
-  size: [0.09, length, 0.34],
-  tilt,
-  round: 0.035,
-  finish: 'pad',
-  part: 'respaldo',
-});
-
 /** Extensión lumbar: el rodillo va detrás de la espalda y se empuja hacia atrás. */
 function backExtension(): Machine3D {
   const work = lever({
@@ -54,7 +38,13 @@ function backExtension(): Machine3D {
   });
   return {
     ...work,
-    fixed: [...work.fixed, ...base(1.2), beam(at(0.32, 0.05), at(0.32, 0.48), 0.07), ...seat(0.64), ...footrest(1.08)],
+    fixed: [
+      ...work.fixed,
+      ...base(at, 1.2),
+      beam(at(0.32, 0.05), at(0.32, 0.48), 0.07),
+      ...seat(0.64),
+      ...footrest(1.08),
+    ],
     parts: ['rodillo', 'eje', 'asiento', 'apoyapies', 'placas', 'pasador'],
     tips: { rodillo: 'rodillo-espalda', eje: 'eje-cadera' },
     center: [-0.06, 0.74, 0],
@@ -78,9 +68,9 @@ function crunch(): Machine3D {
     ...work,
     fixed: [
       ...work.fixed,
-      ...base(1.2),
+      ...base(at, 1.2),
       beam(at(0.28, 0.05), at(0.28, 0.98), 0.07),
-      backrest(0.355, 0.8, 0.48, -0.08),
+      backrest(at, 0.355, 0.8, 0.48, -0.08),
       ...seat(0.62),
       ...footrest(1.08),
     ],
@@ -109,11 +99,11 @@ function pullover(): Machine3D {
     ...work,
     fixed: [
       ...work.fixed,
-      ...base(1),
+      ...base(at, 1),
       beam(at(0.44, 0.04, -0.36), at(0.44, 0.04, 0.36), 0.06),
       ...both((k) => beam(at(0.44, 0.05, 0.32 * k), at(0.44, 0.3, 0.32 * k), 0.05)),
       beam(at(0.24, 0.05), at(0.24, 1.15), 0.07),
-      backrest(0.33, 0.92, 0.7, -0.08),
+      backrest(at, 0.33, 0.92, 0.7, -0.08),
       ...adjustableSeat(at, 0.62),
     ],
     parts: ['manijas', 'eje', 'asiento', 'respaldo', 'placas', 'pasador'],
