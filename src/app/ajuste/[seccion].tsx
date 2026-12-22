@@ -7,6 +7,7 @@ import { contentWidth, space, useTheme } from '@/theme';
 import { BackupSection } from '@/ui/backup-section';
 import { DeloadSettings } from '@/ui/deload-ui';
 import { DiscomfortSection } from '@/ui/discomfort-section';
+import { PlateSettings } from '@/ui/plates';
 import { Txt } from '@/ui/primitives';
 import { ProfileSection } from '@/ui/profile-section';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
@@ -31,6 +32,7 @@ const SECTIONS = {
   avisos: AlertSettings,
   descarga: DeloadSettings,
   'maquinas-3d': Machine3DSettings,
+  discos: PlateSettings,
   copia: BackupSection,
 } as const;
 

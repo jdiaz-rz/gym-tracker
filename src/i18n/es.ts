@@ -5,6 +5,7 @@ import { catalog } from './es/catalog';
 import { common, errors, labels, names } from './es/common';
 import { discomfort } from './es/discomfort';
 import { machine3d } from './es/machine3d';
+import { plates } from './es/plates';
 import { profile } from './es/profile';
 import { progress } from './es/progress';
 import { routines } from './es/routines';
@@ -27,6 +28,7 @@ export const es = {
   assisted,
   added,
   machine3d,
+  plates,
   catalog,
   dayEdit: {
     swapNoWeekday: (name: string) => `${name} queda sin día de la semana.`,
@@ -59,6 +61,7 @@ export const es = {
       avisos: 'Avisos',
       descarga: 'Descarga',
       'maquinas-3d': 'Máquinas en 3D',
+      discos: 'Barras y discos',
       copia: 'Copia de seguridad',
     },
     detail: {

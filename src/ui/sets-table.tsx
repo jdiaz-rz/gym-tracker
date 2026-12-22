@@ -6,10 +6,12 @@ import { useT } from '@/i18n';
 import { deleteSet, updateSet } from '@/db/session';
 import { deleteDraft, saveDraft } from '@/db/set-draft';
 import type { Variant } from '@/domain/catalog';
-import { FIRST_REPS_HINT, type LoggedSet, loadText, proposedLoadKg } from '@/domain/logging';
+import { FIRST_REPS_HINT, type LoggedSet, loadText, parseLoad, proposedLoadKg } from '@/domain/logging';
+import { barOf, loadingText, platesFor } from '@/domain/plates';
 import type { Suggestion } from '@/domain/progression';
 import { type DraftText, type SetDraft, followLoad, inUnit, newKey } from '@/domain/set-draft';
 import { space } from '@/theme';
+import { BarLine, usePlates } from '@/ui/plates';
 import { SectionLabel, Txt } from '@/ui/primitives';
 import { ARROWS, COL, GAP, SetRow, type SetValues } from '@/ui/set-row';
 
@@ -70,6 +72,16 @@ export function SetsTable({
   const proposed = (n: number) => {
     const kg = suggested ? suggested.weightKg : proposedLoadKg(previous, today, n);
     return kg !== null ? capped(kg) : variant.equipment === 'peso_corporal' ? '0' : '';
+  };
+  const [setup, saveSetup] = usePlates();
+  const loadIn = (n: number) => parseLoad(typedIn(newKey(n), variant)?.load ?? proposed(n));
+  /** Los discos de la serie n, o null si no aplica o son los mismos de la que está justo arriba. */
+  const platesIn = (n: number) => {
+    const bar = setup ? barOf(setup, variant) : null;
+    const load = loadIn(n);
+    if (!setup || typeof bar !== 'number' || !load) return null;
+    if (n > today.length && load === loadIn(n - 1)) return null;
+    return loadingText(platesFor(load, bar, setup.plates[variant.unit]), bar, variant.unit, t);
   };
   const saveNew = async (v: SetValues, key: string) => {
     const saved = { key, variantId: variant.id, load: capped(v.weightKg) };
@@ -151,12 +163,14 @@ export function SetsTable({
               typed={typedIn(newKey(n), variant)}
               onType={(text) => type(newKey(n), variant, text)}
               saved={false}
+              plates={platesIn(n)}
               repsHint={String(hint)}
               onSave={(v) => saveNew(v, newKey(n))}
             />
           );
         })}
       </View>
+      {setup && pending > 0 ? <BarLine setup={setup} variant={variant} onChange={saveSetup} /> : null}
     </>
   );
 }

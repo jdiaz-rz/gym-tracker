@@ -152,6 +152,9 @@ Lo que se escribió en una serie sin tocar ✓. Se conserva hasta el final del d
 El peso anotado en una serie, en la unidad de la variante. Con barra es el total incluida la barra; con par de mancuernas, el de una mancuerna; en ejercicios con peso corporal, el lastre añadido (0 si no hay); en máquina asistida, la ayuda.
 _Evitar_: peso (cuando puede confundirse con el peso corporal)
 
+**Discos por lado**:
+Los discos que van en cada extremo de la barra para llegar a una carga: la mitad de lo que queda al restar el peso de la barra, con los discos que hay en el gimnasio.
+
 **La vez anterior**:
 Las series de la sesión más reciente, antes de la actual, en que se hizo la misma variante. Sirve de referencia y de propuesta para la sesión actual.
 _Evitar_: último entreno

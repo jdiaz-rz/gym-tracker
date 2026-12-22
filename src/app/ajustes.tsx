@@ -10,12 +10,14 @@ import { type Body, loadBody } from '@/db/discomfort';
 import { getProfile } from '@/db/profile';
 import { getSetting } from '@/db/settings';
 import { localDate } from '@/domain/logging';
+import { type PlateSetup, parseSetup, plateText } from '@/domain/plates';
 import type { Profile } from '@/domain/profile';
 import { contentWidth, space, touch, useTheme } from '@/theme';
 import { LANG_NAMES, type LangChoice, parseLangChoice, resolveLang, useT } from '@/i18n';
 import { daysAgo } from '@/ui/backup-section';
 import { deloadDetail } from '@/ui/deload-ui';
 import { discomfortDetail } from '@/ui/discomfort-ui';
+import { PLATES_KEY } from '@/ui/plates';
 import { Card, Txt } from '@/ui/primitives';
 import { OPEN_3D_KEY, SHEET_3D_KEY } from '@/db/machine-3d';
 import { profileDetail } from '@/ui/profile-section';
@@ -33,6 +35,7 @@ type Status = {
   body: Body;
   open3d: boolean;
   sheet3d: boolean;
+  plates: PlateSetup;
 };
 
 export default function SettingsScreen() {
@@ -57,7 +60,8 @@ export default function SettingsScreen() {
         loadBody(db, today),
         getSetting(db, OPEN_3D_KEY),
         getSetting(db, SHEET_3D_KEY),
-      ]).then(([prefill, ask, simple, backup, language, deload, profile, body, open3d, sheet3d]) => {
+        getSetting(db, PLATES_KEY),
+      ]).then(([prefill, ask, simple, backup, language, deload, profile, body, open3d, sheet3d, plates]) => {
         if (!alive) return;
         setS({
           prefill: prefill !== '0',
@@ -70,6 +74,7 @@ export default function SettingsScreen() {
           body,
           open3d: open3d !== '0',
           sheet3d: sheet3d !== '0',
+          plates: parseSetup(plates),
         });
       });
       return () => {
@@ -80,6 +85,8 @@ export default function SettingsScreen() {
 
   const d = t.settings.detail;
   const lang = s?.language ?? 'auto';
+  const setup = s?.plates ?? parseSetup(null);
+  const bar = setup.bars.kg.barra;
   const rows: { title: string; detail: string; warn?: boolean; href: Href }[] = [
     {
       title: t.settings.sections.perfil,
@@ -132,6 +139,11 @@ export default function SettingsScreen() {
             ? d.machines3dOpen
             : d.machines3dBoth,
       href: { pathname: '/ajuste/[seccion]', params: { seccion: 'maquinas-3d' } },
+    },
+    {
+      title: t.settings.sections.discos,
+      detail: t.plates.settings.detail(bar === null ? null : `${plateText(bar, t)} kg`, setup.plates.kg.length),
+      href: { pathname: '/ajuste/[seccion]', params: { seccion: 'discos' } },
     },
     {
       title: t.settings.sections.avisos,

@@ -28,6 +28,7 @@ export function SetRow({
   saved,
   repsHint,
   tag,
+  plates,
   onSave,
   onDelete,
 }: {
@@ -47,6 +48,8 @@ export function SetRow({
   repsHint: string;
   /** Nota corta bajo la fila (p. ej. otra variante). */
   tag?: string;
+  /** Qué discos poner a cada lado de la barra. */
+  plates?: string | null;
   onSave: (v: SetValues) => void;
   onDelete?: () => void;
 }) {
@@ -166,6 +169,11 @@ export function SetRow({
           ]
             .filter(Boolean)
             .join(' · ')}
+        </Txt>
+      ) : null}
+      {plates ? (
+        <Txt variant="small" muted style={{ marginLeft: COL.number + GAP }}>
+          {plates}
         </Txt>
       ) : null}
     </View>
