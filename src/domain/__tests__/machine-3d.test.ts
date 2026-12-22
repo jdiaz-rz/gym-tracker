@@ -144,6 +144,27 @@ describe('máquinas en 3D', () => {
     expect(gap('aductor.maquina', 1)).toBeGreaterThan(0.12);
   });
 
+  it('lumbar, crunch, pullover y predicador se mueven hacia donde va el cuerpo', () => {
+    // La máquina mira hacia -x. Cuánto avanza al frente y cuánto sube la punta de la palanca.
+    const shift = (id: string, part: string) => {
+      const arm = machine3D(id)!.moving[0];
+      const tip = arm.pieces.find(
+        (p) => p.part === part && (p.finish === 'pad' || p.finish === 'accent') && p.kind === 'tube' && p.width > 0.04,
+      )!;
+      const from = tip.kind === 'tube' ? tip.from : tip.at;
+      const to = moved(arm, from, 1);
+      return [from[0] - to[0], to[1] - from[1]];
+    };
+    expect(shift('extension-lumbar.maquina', 'rodillo')[0]).toBeLessThan(-0.35); // hacia atrás
+    const crunch = shift('curl-abdomen.maquina', 'rodillo');
+    expect(crunch[0]).toBeGreaterThan(0.15); // adelante y abajo
+    expect(crunch[1]).toBeLessThan(-0.15);
+    const pullover = shift('pull-over.maquina', 'manijas');
+    expect(pullover[0]).toBeGreaterThan(0.5); // de arriba de la cabeza al abdomen
+    expect(pullover[1]).toBeLessThan(-0.8);
+    expect(shift('curl-predicador.maquina', 'manijas')[1]).toBeGreaterThan(0.45); // hacia arriba
+  });
+
   it('remo en T: al jalar, las manijas suben hacia el pecho', () => {
     const [arms] = machine3D('remo-t.maquina')!.moving;
     const grip = arms.pieces.find((p) => p.part === 'manijas')!;

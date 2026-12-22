@@ -5,10 +5,12 @@ import { hackSquat } from './hack';
 import { HIP_MODELS } from './hip';
 import { LEG_CURL_MODELS } from './leg-curl';
 import { legPress45 } from './leg-press';
+import { preacherCurl } from './preacher';
 import { PRESS_MODELS } from './press';
 import { SEATED_MODELS } from './seated';
 import { SMITH_MODELS } from './smith';
 import { tRow } from './t-row';
+import { TORSO_MODELS } from './torso';
 import type { Machine3D } from './types';
 
 export { PART_SETTING, moved } from './types';
@@ -24,6 +26,8 @@ const MODELS: Record<string, Machine3D> = {
   ...LEG_CURL_MODELS,
   ...FLY_MODELS,
   ...HIP_MODELS,
+  ...TORSO_MODELS,
+  'curl-predicador.maquina': preacherCurl,
   'remo-t.maquina': tRow,
 };
 
