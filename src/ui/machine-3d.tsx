@@ -194,8 +194,10 @@ function Viewer({
     return level === null ? k.parts[part].name : k.withLevel(k.parts[part].name, level);
   };
 
-  const whatOf = (part: PartId) =>
-    part === 'altura' && machine.pulley ? `${k.parts.altura.what} ${k.pulley[machine.pulley]}` : k.parts[part].what;
+  const whatOf = (part: PartId) => {
+    const tip = machine.tips?.[part];
+    return tip ? `${k.parts[part].what} ${k.tips[tip]}` : k.parts[part].what;
+  };
 
   const controls = (
     <>

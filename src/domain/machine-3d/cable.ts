@@ -1,10 +1,10 @@
 // Polea de una columna y cruce de poleas. Es la misma columna siempre: cambian la altura de la polea,
 // el agarre y hacia dónde se jala, según el ejercicio.
 import { type Grip, type Pull, STACK, beam, facing, hitch, tower, tube, wheel } from './gear';
-import { type Machine3D, type Piece, type PulleyHeight, both } from './types';
+import { type Machine3D, type PartTip, type Piece, both } from './types';
 
 type CablePull = Pull & {
-  pulley: PulleyHeight;
+  tip: PartTip;
   /** Altura exacta de la polea en metros. */
   height: number;
 };
@@ -54,7 +54,7 @@ function single(pull: CablePull): Machine3D {
   return {
     ...column(pull, 0.3, -1, 0),
     parts: PARTS_OF_CABLE,
-    pulley: pull.pulley,
+    tips: { altura: pull.tip },
     center: [0.05, 1.1, 0],
     radius: 1.47,
   };
@@ -69,14 +69,14 @@ function crossover(pull: CablePull): Machine3D {
     moving: [...left.moving, ...right.moving],
     cables: [...left.cables, ...right.cables],
     parts: PARTS_OF_CABLE,
-    pulley: pull.pulley,
+    tips: { altura: pull.tip },
     center: [0, 1.05, 0],
     radius: 1.95,
   };
 }
 
-const HIGH = { pulley: 'alta', height: 1.95 } as const;
-const LOW = { pulley: 'baja', height: 0.3 } as const;
+const HIGH = { tip: 'polea-alta', height: 1.95 } as const;
+const LOW = { tip: 'polea-baja', height: 0.3 } as const;
 const pushdown = (grip: Grip) => single({ ...HIGH, grip, start: [0.5, 1.42, 0], end: [0.52, 0.95, 0] });
 
 export const CABLE_MODELS: Record<string, Machine3D> = {
@@ -91,9 +91,15 @@ export const CABLE_MODELS: Record<string, Machine3D> = {
   'pull-over.polea': single({ ...HIGH, grip: 'barra', start: [0.75, 1.72, 0], end: [0.8, 0.95, 0] }),
   'elevaciones-laterales.polea': single({ ...LOW, grip: 'manija', start: [0.6, 0.72, 0], end: [1.05, 1.3, 0] }),
   'elevaciones-frontales.polea': single({ ...LOW, grip: 'manija', start: [0.6, 0.72, 0], end: [1.05, 1.3, 0] }),
-  'face-pull.polea': single({ pulley: 'media', height: 1.5, grip: 'cuerda', start: [0.6, 1.5, 0], end: [1, 1.55, 0] }),
+  'face-pull.polea': single({
+    tip: 'polea-media',
+    height: 1.5,
+    grip: 'cuerda',
+    start: [0.6, 1.5, 0],
+    end: [1, 1.55, 0],
+  }),
   'pajaros.polea': single({
-    pulley: 'media',
+    tip: 'polea-media',
     height: 1.35,
     grip: 'manija',
     start: [0.55, 1.32, -0.15],
@@ -104,7 +110,7 @@ export const CABLE_MODELS: Record<string, Machine3D> = {
   'cruce-polea.alta': crossover({ ...HIGH, grip: 'manija', start: [0.75, 1.55, 0.15], end: [1.2, 1.05, 0.4] }),
   'cruce-polea.baja': crossover({ ...LOW, grip: 'manija', start: [0.75, 0.75, 0.1], end: [1.2, 1.25, 0.4] }),
   'aperturas.polea': crossover({
-    pulley: 'media',
+    tip: 'polea-media',
     height: 1.2,
     grip: 'manija',
     start: [0.75, 1.2, 0.05],

@@ -15,6 +15,7 @@ import {
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
 import type { Cable, CableEnd, Finish, Machine3D, Motion, PartId, Piece } from '@/domain/machine-3d';
+import { moved } from '@/domain/machine-3d';
 
 /** Desde dónde se mira: giro y altura en radianes, y acercamiento. Lo cambian los dedos. */
 export type Look = { yaw: number; pitch: number; zoom: number };
@@ -121,10 +122,8 @@ const CABLE_WIDTH = 0.012;
 
 /** Pone un cable entre sus dos puntas cuando el movimiento va en `k` (0 al empezar, 1 al final). */
 function stretch(mesh: Mesh, cable: Cable, moving: Motion[], k: number) {
-  const point = (end: CableEnd) => {
-    const p = new Vector3(...end.at);
-    return end.moves === undefined ? p : p.addScaledVector(new Vector3(...moving[end.moves].travel), k);
-  };
+  const point = (end: CableEnd) =>
+    new Vector3(...(end.moves === undefined ? end.at : moved(moving[end.moves], end.at, k)));
   const from = point(cable.from);
   const along = point(cable.to).sub(from);
   const length = Math.max(along.length(), 0.001);
@@ -154,7 +153,12 @@ function Moving({
     const ended = time.current >= REP_SECONDS * REPS;
     if (ended) time.current = 0;
     const k = (1 - Math.cos((time.current / REP_SECONDS) * 2 * Math.PI)) / 2;
-    moving.forEach(({ travel: [x, y, z] }, i) => groups.current[i]?.position.set(x * k, y * k, z * k));
+    moving.forEach((motion, i) => {
+      const group = groups.current[i];
+      if (!group) return;
+      group.position.set(...moved(motion, [0, 0, 0], k));
+      group.rotation.z = (motion.turn?.angle ?? 0) * k;
+    });
     cables.forEach((cable, i) => {
       const mesh = lines.current[i];
       if (mesh) stretch(mesh, cable, moving, k);

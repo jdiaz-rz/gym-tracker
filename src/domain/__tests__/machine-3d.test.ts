@@ -3,7 +3,7 @@ import { en } from '@/i18n/en';
 import { es } from '@/i18n/es';
 
 import { PRESET_SETTINGS } from '../machine';
-import { MODELED_VARIANTS, PART_SETTING, machine3D } from '../machine-3d';
+import { MODELED_VARIANTS, PART_SETTING, type Piece, machine3D, moved } from '../machine-3d';
 
 describe('máquinas en 3D', () => {
   it('la prensa 45° tiene modelo y la horizontal todavía no', () => {
@@ -25,27 +25,50 @@ describe('máquinas en 3D', () => {
 
   it.each(MODELED_VARIANTS)('%s: nada queda bajo el piso, ni al final del movimiento', (id) => {
     const m = machine3D(id)!;
-    const heights = (pieces: typeof m.fixed, drop: number) =>
-      pieces.flatMap((p) => (p.kind === 'tube' ? [p.from[1] + drop, p.to[1] + drop] : [p.at[1] + drop]));
-    const all = [...heights(m.fixed, 0), ...m.moving.flatMap((g) => heights(g.pieces, g.travel[1]))];
-    expect(Math.min(...all)).toBeGreaterThanOrEqual(0);
+    const points = (p: Piece) => (p.kind === 'tube' ? [p.from, p.to] : [p.at]);
+    const all = [
+      ...m.fixed.flatMap(points),
+      ...m.moving.flatMap((g) => g.pieces.flatMap(points).flatMap((p) => [p, moved(g, p, 1)])),
+    ];
+    expect(Math.min(...all.map((p) => p[1]))).toBeGreaterThanOrEqual(0);
   });
 
   const WITH_CABLES = MODELED_VARIANTS.filter((id) => machine3D(id)!.cables);
 
-  it.each(WITH_CABLES)('%s: al jalar, el cable se alarga y las placas suben lo mismo sin pasarse', (id) => {
+  it.each(WITH_CABLES)('%s: las placas suben lo que sale de cable, sin pasarse', (id) => {
     const { cables = [], moving } = machine3D(id)!;
-    // Por columna: grupo par = agarre, grupo siguiente = sus placas.
+    // Por columna: grupo par = agarre (o brazos, sin cable a la vista), grupo siguiente = sus placas.
     for (let i = 0; i < moving.length; i += 2) {
-      const pulled = cables.find((c) => c.to.moves === i)!;
-      const lengthAt = (k: number) =>
-        Math.hypot(...pulled.to.at.map((v, n) => v + moving[i].travel[n] * k - pulled.from.at[n]));
       const rise = moving[i + 1].travel[1];
-      expect(rise).toBeCloseTo(lengthAt(1) - lengthAt(0));
+      const pulled = cables.find((c) => c.to.moves === i);
+      if (pulled) {
+        const lengthAt = (k: number) =>
+          Math.hypot(...moved(moving[i], pulled.to.at, k).map((v, n) => v - pulled.from.at[n]));
+        expect(rise).toBeCloseTo(lengthAt(1) - lengthAt(0));
+      }
       expect(rise).toBeGreaterThan(0.25);
       const stack = cables.find((c) => c.to.moves === i + 1)!;
       expect(stack.to.at[1] + rise).toBeLessThan(stack.from.at[1]);
     }
+  });
+
+  it('los brazos del press terminan donde quedan las manos con los brazos estirados', () => {
+    // La máquina mira hacia -x: empujar es avanzar en -x (pecho) o subir (militar).
+    const hands = (id: string) => {
+      const arms = machine3D(id)!.moving[0];
+      const grip = arms.pieces.find((p) => p.part === 'manijas' && p.kind === 'tube')!;
+      const from = grip.kind === 'tube' ? grip.from : grip.at;
+      const to = moved(arms, from, 1);
+      return [from[0] - to[0], to[1] - from[1]];
+    };
+    const near = ([a, b]: number[], [x, y]: number[]) => {
+      expect(a).toBeCloseTo(x);
+      expect(b).toBeCloseTo(y);
+    };
+    near(hands('press-pecho-sentado.maquina'), [0.4, 0.05]);
+    near(hands('press-inclinado.maquina'), [0.34, 0.24]);
+    near(hands('press-declinado.maquina'), [0.38, -0.15]);
+    near(hands('press-militar.maquina'), [0, 0.45]);
   });
 
   it('todas las variantes de polea tienen modelo, menos las que usan otra máquina', () => {

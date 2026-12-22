@@ -69,6 +69,22 @@ export type Pull = {
   end: Vec3;
 };
 
+/** Las placas del pasador hacia arriba, que suben `rise` metros colgadas de su cable. `index` es su grupo. */
+export function stackLift(at: At, rise: number, top: number, index: number): { motion: Motion; cable: Cable } {
+  return {
+    motion: {
+      pieces: [
+        ...Array.from({ length: LIFTED }, (_, i) => plate(at, REST + i)),
+        tube(at(STACK, plateY(PLATES - 1)), at(STACK, HEAD), 0.05, 'steel', 'placas'),
+        tube(at(STACK + 0.05, plateY(REST)), at(STACK + 0.12, plateY(REST)), 0.018, 'steel', 'pasador'),
+        tube(at(STACK + 0.11, plateY(REST)), at(STACK + 0.15, plateY(REST)), 0.042, 'accent', 'pasador'),
+      ],
+      travel: [0, rise, 0],
+    },
+    cable: { from: { at: at(STACK, top - 0.1) }, to: { at: at(STACK, HEAD), moves: index } },
+  };
+}
+
 /** Une el agarre con las placas: suben lo mismo que sale de cable. `first` es el número de su primer grupo. */
 export function hitch(
   at: At,
@@ -80,23 +96,13 @@ export function hitch(
   const length = (p: Vec3) => Math.hypot(p[0] - exit[0], p[1] - exit[1], p[2] - exit[2]);
   const from = at(...pull.start);
   const to = at(...pull.end);
+  const stack = stackLift(at, length(pull.end) - length(pull.start), top, first + 1);
   return {
     moving: [
       { pieces: gripPieces(at, pull, exit), travel: [to[0] - from[0], to[1] - from[1], to[2] - from[2]] },
-      {
-        pieces: [
-          ...Array.from({ length: LIFTED }, (_, i) => plate(at, REST + i)),
-          tube(at(STACK, plateY(PLATES - 1)), at(STACK, HEAD), 0.05, 'steel', 'placas'),
-          tube(at(STACK + 0.05, plateY(REST)), at(STACK + 0.12, plateY(REST)), 0.018, 'steel', 'pasador'),
-          tube(at(STACK + 0.11, plateY(REST)), at(STACK + 0.15, plateY(REST)), 0.042, 'accent', 'pasador'),
-        ],
-        travel: [0, length(pull.end) - length(pull.start), 0],
-      },
+      stack.motion,
     ],
-    cables: [
-      { from: { at: at(...exit) }, to: { at: from, moves: first } },
-      { from: { at: at(STACK, top - 0.1) }, to: { at: at(STACK, HEAD), moves: first + 1 } },
-    ],
+    cables: [{ from: { at: at(...exit) }, to: { at: from, moves: first } }, stack.cable],
   };
 }
 

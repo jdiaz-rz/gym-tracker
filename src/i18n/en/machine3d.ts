@@ -12,7 +12,7 @@ export const machine3d: Dict['machine3d'] = {
   reset: 'Back to the first view',
   partsTitle: 'Tap a part to find it:',
   parts: {
-    respaldo: { name: 'Backrest', what: 'Where your back rests. On many leg presses it can recline more or less.' },
+    respaldo: { name: 'Backrest', what: 'Where your back rests. On some machines it reclines or moves.' },
     asiento: { name: 'Seat', what: 'Where your hips rest. On some machines you can move it.' },
     plataforma: {
       name: 'Platform',
@@ -28,6 +28,10 @@ export const machine3d: Dict['machine3d'] = {
       what: 'It sits right above your thighs, so the weight doesn’t lift you off the seat.',
     },
     apoyapies: { name: 'Footrests', what: 'Put your feet here, with your knees slightly bent.' },
+    manijas: {
+      name: 'Handles',
+      what: 'You push from here. If there are two grips, the horizontal one opens your elbows more and the other keeps them closer.',
+    },
     altura: {
       name: 'Height',
       what: 'The pulley slides up and down the post: pull the pin, move it and put the pin back.',
@@ -36,10 +40,14 @@ export const machine3d: Dict['machine3d'] = {
     placas: { name: 'Weight stack', what: 'The weight. Only the plates from the pin up are lifted.' },
     pasador: { name: 'Pin', what: 'It picks the weight: push it all the way into the hole of the plate you want.' },
   },
-  pulley: {
-    alta: 'For this exercise it usually goes at the top.',
-    media: 'For this exercise it usually goes at mid height, between chest and face.',
-    baja: 'For this exercise it usually goes at the bottom.',
+  tips: {
+    'polea-alta': 'For this exercise it usually goes at the top.',
+    'polea-media': 'For this exercise it usually goes at mid height, between chest and face.',
+    'polea-baja': 'For this exercise it usually goes at the bottom.',
+    'asiento-pecho': 'Here, set it so the handles line up with the middle of your chest.',
+    'asiento-pecho-alto': 'Here, set it so the handles line up with your upper chest.',
+    'asiento-pecho-bajo': 'Here, set it so the handles line up with your lower chest.',
+    'asiento-hombros': 'Here, set it so the handles are at shoulder height.',
   },
   withLevel: (name, level) => `${name} · ${level}`,
   note: 'Turn it with one finger and zoom with two. It’s a simple drawing: the one in your gym may look different.',
@@ -55,6 +63,6 @@ export const machine3d: Dict['machine3d'] = {
     sheetOpen: 'Show it small',
     sheetHint: 'It appears small and still; tap it to enlarge it. If the machine has your photo, you see your photo.',
     sheetTapHint: 'The sheet shows a button to open it.',
-    some: 'For now the 45° leg press, the cable machines, the lat pulldown and the seated row are in 3D.',
+    some: 'For now the 45° leg press, the cable machines, the lat pulldown, the seated row and the press machines are in 3D.',
   },
 };

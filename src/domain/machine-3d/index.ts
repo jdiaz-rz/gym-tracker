@@ -1,13 +1,19 @@
 // Máquinas en 3D: qué variante de fábrica tiene dibujo. Una máquina nueva es otra lista de piezas aquí.
 import { CABLE_MODELS } from './cable';
 import { legPress45 } from './leg-press';
+import { PRESS_MODELS } from './press';
 import { SEATED_MODELS } from './seated';
 import type { Machine3D } from './types';
 
-export { PART_SETTING } from './types';
+export { PART_SETTING, moved } from './types';
 export type { Cable, CableEnd, Finish, Machine3D, Motion, PartId, Piece, Vec3 } from './types';
 
-const MODELS: Record<string, Machine3D> = { 'prensa.45': legPress45, ...CABLE_MODELS, ...SEATED_MODELS };
+const MODELS: Record<string, Machine3D> = {
+  'prensa.45': legPress45,
+  ...CABLE_MODELS,
+  ...SEATED_MODELS,
+  ...PRESS_MODELS,
+};
 
 /** Modelo de una variante de fábrica, o null si todavía no tiene. */
 export function machine3D(variantId: string): Machine3D | null {

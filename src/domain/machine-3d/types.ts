@@ -14,6 +14,7 @@ export const PARTS = [
   'seguros',
   'rodillo',
   'apoyapies',
+  'manijas',
   'altura',
   'agarre',
   'placas',
@@ -39,14 +40,33 @@ type Shape =
 
 export type Piece = Shape & { finish: Finish; part?: PartId };
 
-/** Piezas que se mueven juntas y hasta dónde van desde su posición inicial. */
-export type Motion = { pieces: Piece[]; travel: Vec3 };
+/** Piezas que se mueven juntas: hasta dónde van, y cuánto giran (radianes, en el plano x-y) sobre un eje. */
+export type Motion = { pieces: Piece[]; travel: Vec3; turn?: { pivot: Vec3; angle: number } };
+
+/** Dónde queda un punto del grupo cuando el movimiento va en `k` (0 al empezar, 1 al final). */
+export function moved({ travel, turn }: Motion, [x, y, z]: Vec3, k: number): Vec3 {
+  const [px, py] = turn?.pivot ?? [0, 0];
+  const [cos, sin] = [Math.cos((turn?.angle ?? 0) * k), Math.sin((turn?.angle ?? 0) * k)];
+  return [
+    px + (x - px) * cos - (y - py) * sin + travel[0] * k,
+    py + (x - px) * sin + (y - py) * cos + travel[1] * k,
+    z + travel[2] * k,
+  ];
+}
 
 /** Punta de un cable: quieta, o amarrada al grupo `moves` de `moving` (se mueve con él). */
 export type CableEnd = { at: Vec3; moves?: number };
 export type Cable = { from: CableEnd; to: CableEnd };
 
-export type PulleyHeight = 'alta' | 'media' | 'baja';
+/** Consejo de una parte que depende del ejercicio. */
+export type PartTip =
+  | 'polea-alta'
+  | 'polea-media'
+  | 'polea-baja'
+  | 'asiento-pecho'
+  | 'asiento-pecho-alto'
+  | 'asiento-pecho-bajo'
+  | 'asiento-hombros';
 
 export type Machine3D = {
   /** Lo que no se mueve. */
@@ -56,8 +76,8 @@ export type Machine3D = {
   /** Se estiran solos entre sus dos puntas. */
   cables?: Cable[];
   parts: PartId[];
-  /** Dónde suele ir la polea en este ejercicio. */
-  pulley?: PulleyHeight;
+  /** Cómo suele ir una parte en este ejercicio; se suma a su explicación. */
+  tips?: Partial<Record<PartId, PartTip>>;
   /** Punto al que mira la cámara y radio de lo que debe caber. */
   center: Vec3;
   radius: number;
