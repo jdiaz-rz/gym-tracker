@@ -77,6 +77,30 @@ export function addDraftExercise(
   ];
 }
 
+const nextGroup = (list: ScheduledExercise[]) => Math.max(0, ...list.map((e) => e.supersetGroup ?? 0)) + 1;
+
+/** Une en biserie dos ejercicios de la lista. El segundo queda pegado al primero. */
+export function pairDraft(list: ScheduledExercise[], firstId: string, secondId: string): ScheduledExercise[] {
+  const supersetGroup = nextGroup(list);
+  const second = list.find((e) => e.id === secondId);
+  if (!second || firstId === secondId) return list;
+  return list
+    .filter((e) => e.id !== secondId)
+    .flatMap((e) =>
+      e.id === firstId
+        ? [
+            { ...e, supersetGroup },
+            { ...second, supersetGroup },
+          ]
+        : [e],
+    );
+}
+
+/** Separa una biserie: los dos quedan como ejercicios normales, en el mismo orden. */
+export function unpairDraft(list: ScheduledExercise[], group: number): ScheduledExercise[] {
+  return list.map((e) => (e.supersetGroup === group ? { ...e, supersetGroup: null } : e));
+}
+
 /** ¿El borrador es distinto del día guardado? */
 export function draftChanged(day: RoutineDay, draft: DayDraft): boolean {
   return JSON.stringify(draftOf(day)) !== JSON.stringify({ ...draft, name: draft.name.trim() });

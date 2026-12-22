@@ -67,6 +67,12 @@ export const week: Dict['week'] = {
     noChanges: 'No changes.',
     rest: 'Rest',
     or: ' or ',
+    addPair: 'Add superset',
+    pairFirst: 'Superset: pick the first exercise',
+    pairSecond: (first) => `Superset: which one goes with ${first}?`,
+    pairWith: 'Pair with the next one as a superset',
+    unpair: 'Split superset',
+    pairRest: 'Rest after both',
   },
   picker: {
     search: 'Search (e.g. press, curl)',

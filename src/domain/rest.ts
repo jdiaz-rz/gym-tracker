@@ -9,6 +9,11 @@ export const MIN_REST_SEC = 15;
 export const REST_STEP_SEC = 30;
 /** Descanso normal de fábrica: 2 min para todo; se cambia en Ajustes. */
 export const NORMAL_REST_SEC = 120;
+/**
+ * Pausa a mano entre los dos ejercicios de una biserie. No hace falta descansar ahí; hasta 1 min tampoco perjudica
+ * (Maia y otros, 2014).
+ */
+export const PAIR_REST_SEC = 30;
 
 /** La serie que sigue después del descanso. */
 export type NextSet = { exerciseName: string; set: number; of: number };
@@ -20,6 +25,8 @@ export type RestTimer = {
   scheduledExerciseId: string;
   /** null = ya no queda nada por hacer hoy. */
   next: NextSet | null;
+  /** Pausa corta dentro de una biserie: alargarla no cambia el descanso del ejercicio. */
+  brief?: boolean;
 };
 
 /** Descanso que usa un ejercicio: el propio o, si no tiene, el normal. */
@@ -32,6 +39,35 @@ export function restsAfter(ex: ScheduledExercise, dayExercises: ScheduledExercis
   if (ex.supersetGroup === null) return true;
   const group = dayExercises.filter((e) => e.supersetGroup === ex.supersetGroup);
   return group.at(-1)?.id === ex.id;
+}
+
+export type PairTurn = {
+  /** Ejercicio de la biserie al que le toca la próxima serie, o null si ya se terminó. */
+  turn: string | null;
+  /** Falta el otro ejercicio de esta vuelta: todavía no toca el descanso. */
+  between: boolean;
+  /** El último de la biserie, que lleva el descanso de los dos. */
+  last: ScheduledExercise;
+};
+
+/** A quién le toca en la biserie de `currentId` según las series hechas; null si no va en biserie. */
+export function pairTurn(
+  exercises: ScheduledExercise[],
+  done: Record<string, { done: number }>,
+  currentId: string,
+): PairTurn | null {
+  const current = exercises.find((e) => e.id === currentId);
+  if (current?.supersetGroup == null) return null;
+  const group = exercises.filter((e) => e.supersetGroup === current.supersetGroup);
+  if (group.length < 2) return null;
+  const count = (e: ScheduledExercise) => done[e.id]?.done ?? 0;
+  const pending = group.filter((e) => count(e) < e.sets).sort((a, b) => count(a) - count(b));
+  const most = Math.max(...group.map(count));
+  return {
+    turn: pending[0]?.id ?? null,
+    between: pending.length > 0 && count(pending[0]) < most,
+    last: group.at(-1)!,
+  };
 }
 
 /**

@@ -31,11 +31,14 @@ export function WeekdayPicker({ value, onChange }: { value: Weekday | null; onCh
 
 export function DraftExerciseEditor({
   ex,
+  inPair,
   onChange,
   onReplace,
   onRemove,
 }: {
   ex: ScheduledExercise;
+  /** Lugar en la biserie, si va en una: el descanso es uno solo y se pone en el segundo. */
+  inPair?: 'primero' | 'segundo';
   onChange: (patch: Patch) => void;
   onReplace: () => void;
   onRemove: () => void;
@@ -55,12 +58,14 @@ export function DraftExerciseEditor({
           onPlus={() => onChange({ sets: ex.sets + 1 })}
         />
         <RepsStepper range={ex} onChange={onChange} />
-        <Stepper
-          label={t.week.editDay.rest}
-          value={formatRestOf(ex, t)}
-          onMinus={() => stepRest(-1)}
-          onPlus={() => stepRest(1)}
-        />
+        {inPair === 'primero' ? null : (
+          <Stepper
+            label={inPair ? t.week.editDay.pairRest : t.week.editDay.rest}
+            value={formatRestOf(ex, t)}
+            onMinus={() => stepRest(-1)}
+            onPlus={() => stepRest(1)}
+          />
+        )}
       </View>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
         {EFFORT_CHOICES.map((e) => (

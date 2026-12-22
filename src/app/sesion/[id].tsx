@@ -1,11 +1,10 @@
 import { Stack, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { Platform, ScrollView, Vibration, View } from 'react-native';
 
 import { useT } from '@/i18n';
-import { type LogState, addSet, getDayProgress, loadLogState } from '@/db/session';
+import { type DayProgress, type LogState, addSet, getDayProgress, loadLogState } from '@/db/session';
 import { settleDraft } from '@/db/set-draft';
 import { getSetting } from '@/db/settings';
 import { isAssisted } from '@/domain/catalog';
@@ -14,13 +13,15 @@ import { deloadExercise, deloadSuggestion } from '@/domain/deload';
 import { adjustSuggestion, adviceFor } from '@/domain/discomfort';
 import { suggestLoad } from '@/domain/progression';
 import { type HistSet, bestSet, bodyFor, isNewRecord, strengthOf } from '@/domain/records';
-import { nextSet, restsAfter } from '@/domain/rest';
-import { type RoutineDay, formatRest } from '@/domain/routine';
+import { PAIR_REST_SEC, nextSet, pairTurn, restsAfter } from '@/domain/rest';
+import { formatRest } from '@/domain/routine';
+import { findScheduled } from '@/domain/today';
 import { contentWidth, space, useTheme } from '@/theme';
 import { BodyTotal } from '@/ui/body-total';
 import { DiscomfortCard } from '@/ui/discomfort-card';
 import { MachineBlock } from '@/ui/machine-3d';
 import { Button, Card, Chip, SectionLabel, Txt } from '@/ui/primitives';
+import { RecordCard } from '@/ui/record-card';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { RestButton, RestControl } from '@/ui/rest-control';
 import { useRestTimer } from '@/ui/rest-timer';
@@ -31,11 +32,14 @@ import { TodayNoticeBanner, useTodayNotice } from '@/ui/today-notice';
 import { TodayPlanCard } from '@/ui/today-plan';
 import { useBody } from '@/ui/use-body';
 import { scopedText, useBodyScope } from '@/ui/use-body-scope';
+import { useJumpScroll } from '@/ui/use-jump-scroll';
 import { useWeek } from '@/ui/use-week';
 
-// Hoja para anotar las series de un ejercicio programado de hoy. `id` es el del ejercicio programado.
+// Hoja para anotar las series de un ejercicio programado de hoy. `id` es el del ejercicio programado. `desde` llega al
+// pasar solo desde el otro de la biserie, con su récord si acaba de hacer uno.
 export default function LogScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, desde, logro } = useLocalSearchParams<{ id: string; desde?: string; logro?: string }>();
+  const { scrollRef, onTouchStart, onSetsLayout } = useJumpScroll(desde !== undefined);
   const db = useSQLiteContext();
   const c = useTheme();
   const rest = useRestTimer();
@@ -54,6 +58,7 @@ export default function LogScreen() {
 
   const [pick, setPick] = useState<{ exerciseId?: string; variantId?: string }>({});
   const [state, setState] = useState<LogState | null>(null);
+  const [progress, setProgress] = useState<DayProgress>({});
   const [version, setVersion] = useState(0);
   // Ajuste: poner ya el peso sugerido (por defecto) o solo mostrarlo con un botón "Usar".
   const [prefill, setPrefill] = useState(true);
@@ -72,9 +77,13 @@ export default function LogScreen() {
     useCallback(() => {
       const scheduled = findScheduled(todayDay, id)?.ex;
       // `version` cambia al guardar o borrar una serie y fuerza esta recarga.
-      if (!scheduled || version < 0) return;
+      if (!todayDay || !scheduled || version < 0) return;
       let alive = true;
-      loadLogState(db, scheduled, date, pick).then((s) => alive && setState(s));
+      Promise.all([loadLogState(db, scheduled, date, pick), getDayProgress(db, todayDay, date)]).then(([s, p]) => {
+        if (!alive) return;
+        setState(s);
+        setProgress(p);
+      });
       return () => {
         alive = false;
       };
@@ -154,8 +163,16 @@ export default function LogScreen() {
     return (assisted ? t.assisted : t.added).record(sets(now), sets(before));
   };
 
-  /** Descansa y deja dicho qué serie sigue: otra de este ejercicio o la del siguiente. */
-  const beginRest = async () => rest.start(ex, nextSet(day.exercises, await getDayProgress(db, day, date), ex.id));
+  // En biserie el descanso es del último de los dos; entre uno y otro, el botón da solo una pausa corta.
+  const pair = pairTurn(day.exercises, progress, ex.id);
+  const restSec = pair?.between ? PAIR_REST_SEC : rest.restOf(pair?.last ?? ex);
+  /** Descansa y deja dicho qué serie sigue: otra de este ejercicio, la de su pareja o la del siguiente. */
+  const beginRest = (done: DayProgress) => {
+    const now = pairTurn(day.exercises, done, ex.id);
+    rest.start(now?.last ?? ex, nextSet(day.exercises, done, ex.id), now?.between ? PAIR_REST_SEC : undefined);
+  };
+  const goTo = (to: string, params: { desde?: string; logro?: string } = {}) =>
+    router.replace({ pathname: '/sesion/[id]', params: { id: to, ...params } });
 
   const save = async (v: SetValues, key: string) => {
     // Se compara con lo mejor de antes de hoy y con las series de hoy ya anotadas en esta variante.
@@ -165,13 +182,19 @@ export default function LogScreen() {
     await settleDraft(db, date, { key, slotId: ex.id, exerciseId: exercise.id }, today.length);
     setRecord(best ? { variantId: variant.id, now: v, before: best } : null);
     if (best && Platform.OS !== 'web') Vibration.vibrate([0, 80, 60, 80]);
-    reload();
-    if (rest.autostart && restsAfter(ex, day.exercises)) await beginRest();
+    const done = await getDayProgress(db, day, date);
+    const now = pairTurn(day.exercises, done, ex.id);
+    if (rest.autostart && !now?.between) beginRest(done);
+    // En biserie se pasa solo al que le toca; al terminarla, se queda aquí.
+    if (!now?.turn || now.turn === ex.id) return reload();
+    goTo(now.turn, { desde: ex.id, logro: best ? `${exercise.name}: ${recordText(v, best)}` : undefined });
   };
 
   return (
     <View style={{ flex: 1, backgroundColor: c.background }}>
       <ScrollView
+        ref={scrollRef}
+        onTouchStart={onTouchStart}
         style={{ flex: 1 }}
         contentContainerStyle={[
           contentWidth,
@@ -222,10 +245,6 @@ export default function LogScreen() {
             routineEx={inRoutine}
             onChanged={(sec) => edits.offer(ex.id, k.restToday(exercise.name, formatRest(sec, t)))}
           />
-        ) : partner ? (
-          <Txt variant="small" style={{ color: c.textFaint, marginTop: space.sm }}>
-            {k.biserieNoRest(partner.options[0].exerciseName)}
-          </Txt>
         ) : null}
 
         {ex.options.length > 1 ? (
@@ -297,45 +316,36 @@ export default function LogScreen() {
         ) : null}
 
         {record && record.variantId === variant.id ? (
-          <Card
-            accessibilityLiveRegion="polite"
-            style={{
-              marginTop: space.lg,
-              padding: space.lg,
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: space.md,
-              borderColor: c.accent,
-            }}>
-            <Ionicons name="trophy" size={28} color={c.warning} />
-            <View style={{ flex: 1 }}>
-              <Txt style={{ fontWeight: '800' }}>{k.newRecord}</Txt>
-              <Txt variant="small" muted>
-                {recordText(record.now, record.before)}
-              </Txt>
-            </View>
-          </Card>
+          <RecordCard detail={recordText(record.now, record.before)} />
         ) : null}
 
-        <SetsTable
-          variants={variants}
-          variant={variant}
-          today={today}
-          previous={previous}
-          warmups={state.warmups}
-          lastWarmups={state.lastWarmups}
-          planned={ex.sets}
-          showRir={ex.effort.kind === 'reserva'}
-          suggested={useSuggested ? suggestion : null}
-          capKg={assisted ? null : (flag?.cap?.maxKg ?? null)}
-          action={<RestButton ex={ex} onStart={beginRest} />}
-          place={place}
-          slotId={ex.id}
-          drafts={state.drafts}
-          onDrafts={(drafts) => setState((s) => s && { ...s, drafts })}
-          onSave={save}
-          onChanged={reload}
-        />
+        <View onLayout={onSetsLayout}>
+          {logro && !record ? <RecordCard detail={logro} /> : null}
+          {partner && pair?.turn ? (
+            <Txt variant="small" style={{ color: c.textFaint, marginTop: space.md }}>
+              {k.inPair(partner.options[0].exerciseName)}
+            </Txt>
+          ) : null}
+          <SetsTable
+            variants={variants}
+            variant={variant}
+            today={today}
+            previous={previous}
+            warmups={state.warmups}
+            lastWarmups={state.lastWarmups}
+            planned={ex.sets}
+            showRir={ex.effort.kind === 'reserva'}
+            suggested={useSuggested ? suggestion : null}
+            capKg={assisted ? null : (flag?.cap?.maxKg ?? null)}
+            action={<RestButton sec={restSec} onStart={() => beginRest(progress)} />}
+            place={place}
+            slotId={ex.id}
+            drafts={state.drafts}
+            onDrafts={(drafts) => setState((s) => s && { ...s, drafts })}
+            onSave={save}
+            onChanged={reload}
+          />
+        </View>
 
         {loadHint ? (
           <Txt variant="small" style={{ color: c.textFaint, marginTop: space.md }}>
@@ -369,7 +379,7 @@ export default function LogScreen() {
             <Button
               kind="secondary"
               title={k.goToPartner(partner.options[0].exerciseName)}
-              onPress={() => router.replace({ pathname: '/sesion/[id]', params: { id: partner.id } })}
+              onPress={() => goTo(partner.id)}
             />
           ) : null}
           <Button
@@ -387,15 +397,4 @@ export default function LogScreen() {
       <TodayNoticeBanner notice={edits.notice} onRoutine={edits.toRoutine} onClose={() => edits.setNotice(null)} />
     </View>
   );
-}
-
-/** Busca el ejercicio en la lista de hoy y, si va en biserie, su pareja. */
-function findScheduled(day: RoutineDay | null, id: string) {
-  const ex = day?.exercises.find((e) => e.id === id);
-  if (!day || !ex) return null;
-  const partner =
-    ex.supersetGroup === null
-      ? undefined
-      : day.exercises.find((o) => o.id !== ex.id && o.supersetGroup === ex.supersetGroup);
-  return { day, ex, partner };
 }

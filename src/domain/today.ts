@@ -1,7 +1,7 @@
 // Cambios de hoy: la lista de ejercicios de hoy como una lista de "partidas" que se pueden reordenar,
 // cambiar, agregar o quitar sin tocar la rutina. Funciones puras, sin base de datos.
 import type { LoggedSet } from './logging';
-import { type Effort, type Routine, type ScheduledExercise, toBlocks } from './routine';
+import { type Effort, type Routine, type RoutineDay, type ScheduledExercise, toBlocks } from './routine';
 
 /**
  * Una partida de la lista de hoy. Con `scheduledId` sale de la rutina (de hoy o sumada de otro día) y puede
@@ -153,4 +153,15 @@ export function differsFromRoutine(items: TodayItem[], dayExerciseIds: string[])
 /** Partida de la lista de hoy que corresponde a un ejercicio de la lista construida (por su id). */
 export function itemOf(items: TodayItem[], exId: string): TodayItem | undefined {
   return items.find((it) => it.scheduledId === exId || `${ADHOC_PREFIX}${it.id}` === exId);
+}
+
+/** Busca el ejercicio en la lista de hoy y, si va en biserie, su pareja. */
+export function findScheduled(day: RoutineDay | null, id: string) {
+  const ex = day?.exercises.find((e) => e.id === id);
+  if (!day || !ex) return null;
+  const partner =
+    ex.supersetGroup === null
+      ? undefined
+      : day.exercises.find((o) => o.id !== ex.id && o.supersetGroup === ex.supersetGroup);
+  return { day, ex, partner };
 }

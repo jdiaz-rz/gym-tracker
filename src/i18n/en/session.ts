@@ -8,7 +8,7 @@ export const session: Dict['session'] = {
     loadDumbbell: 'Load of one dumbbell',
     loadBarbell: 'Total load, including the bar',
     restToday: (name, rest) => `${name}: rest ${rest} today.`,
-    biserieNoRest: (partner) => `Superset: no rest; the rest starts after ${partner}.`,
+    inPair: (partner) => `Superset with ${partner}: saving a set takes you to the other one. Rest after both.`,
     alternate: 'They alternate',
     pickOne: 'Pick one',
     variant: 'Variant',

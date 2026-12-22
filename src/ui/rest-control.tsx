@@ -100,11 +100,10 @@ export function RestControl({
   );
 }
 
-/** Empieza el descanso de ese ejercicio. Va junto a las series y está siempre, con o sin el automático. */
-export function RestButton({ ex, onStart }: { ex: ScheduledExercise; onStart: () => void }) {
+/** Empieza a descansar ese tiempo. Va junto a las series y está siempre, con o sin el automático. */
+export function RestButton({ sec, onStart }: { sec: number; onStart: () => void }) {
   const t = useT();
-  const rest = useRestTimer();
-  return <SmallButton title={t.session.rest.start(formatClock(rest.restOf(ex)))} onPress={onStart} />;
+  return <SmallButton title={t.session.rest.start(formatClock(sec))} onPress={onStart} />;
 }
 
 const styles = StyleSheet.create({

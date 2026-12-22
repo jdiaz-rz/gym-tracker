@@ -9,6 +9,7 @@ import { getRoutine } from '@/db/routine';
 import { type WeekdayFrom, routineOfDay, saveDay, siblingsOf } from '@/db/routine-edit';
 import {
   type DayDraft,
+  NEW_PREFIX,
   type Sibling,
   addDraftExercise,
   draftChanged,
@@ -16,9 +17,11 @@ import {
   draftProblem,
   moveDraftBlock,
   occupant,
+  pairDraft,
   removeDraftExercise,
   replaceDraftExercise,
   swapText,
+  unpairDraft,
   updateDraftExercise,
 } from '@/domain/day-draft';
 import { type RoutineDay, SAVED_ROUTINE_ID, toBlocks } from '@/domain/routine';
@@ -29,11 +32,13 @@ import { LeaveDialog, useLeaveGuard } from '@/ui/leave-guard';
 import { Button, Card, Field, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { useRestTimer } from '@/ui/rest-timer';
-import { IconButton } from '@/ui/today-editor';
+import { IconButton, SmallButton } from '@/ui/today-editor';
 import { useWeek } from '@/ui/use-week';
 
 type Loaded = { day: RoutineDay; siblings: Sibling[]; routineId: string; cycle: boolean };
-type Picker = { mode: 'add' } | { mode: 'replace'; exId: string; name: string };
+type Picked = { id: string; name: string };
+// `pair`: se eligen los dos de una biserie nueva, uno tras otro.
+type Picker = { mode: 'add' } | { mode: 'pair'; first?: Picked } | { mode: 'replace'; exId: string; name: string };
 
 // Editar un día de rutina para siempre: nombre, día de la semana y ejercicios. Nada se guarda hasta tocar Guardar.
 export default function EditDayScreen() {
@@ -97,6 +102,25 @@ export default function EditDayScreen() {
   };
   const onSave = () => (active && draft.weekday !== day.weekday ? setAsking(true) : save(null));
 
+  const add = (to: typeof list, key: string, e: Picked) =>
+    addDraftExercise(to, key, e.id, e.name, state?.routine.normalRestSec ?? rest.normal);
+  const onPick = (p: Picker, e: Picked) => {
+    if (p.mode === 'pair' && !p.first) return setPicker({ mode: 'pair', first: e });
+    setPicker(null);
+    if (p.mode === 'replace') return setList(replaceDraftExercise(list, p.exId, e.id, e.name));
+    if (p.mode === 'add' || !p.first) return setList(add(list, Crypto.randomUUID(), e));
+    const [a, b] = [Crypto.randomUUID(), Crypto.randomUUID()];
+    setList(pairDraft(add(add(list, a, p.first), b, e), `${NEW_PREFIX}${a}`, `${NEW_PREFIX}${b}`));
+  };
+  const pickerTitle = (p: Picker) =>
+    p.mode === 'add'
+      ? t.today.edit.add
+      : p.mode === 'replace'
+        ? t.today.edit.replace(p.name)
+        : p.first
+          ? k.pairSecond(p.first.name)
+          : k.pairFirst;
+
   if (picker) {
     return (
       <ScrollView
@@ -104,16 +128,10 @@ export default function EditDayScreen() {
         contentContainerStyle={[contentWidth, { padding: space.lg, paddingBottom: space.xxl + REST_BAR_SPACE }]}
         keyboardShouldPersistTaps="handled">
         <ExercisePicker
-          title={picker.mode === 'add' ? t.today.edit.add : t.today.edit.replace(picker.name)}
+          key={picker.mode === 'pair' && picker.first ? 'segundo' : 'primero'}
+          title={pickerTitle(picker)}
           onCancel={() => setPicker(null)}
-          onPick={(e) => {
-            setPicker(null);
-            setList(
-              picker.mode === 'add'
-                ? addDraftExercise(list, Crypto.randomUUID(), e.id, e.name, state?.routine.normalRestSec ?? rest.normal)
-                : replaceDraftExercise(list, picker.exId, e.id, e.name),
-            );
-          }}
+          onPick={(e) => onPick(picker, e)}
         />
       </ScrollView>
     );
@@ -185,10 +203,11 @@ export default function EditDayScreen() {
               onPress={() => setList(moveDraftBlock(list, starts[bi], 1))}
             />
           </View>
-          {b.items.map((ex) => (
+          {b.items.map((ex, i) => (
             <DraftExerciseEditor
               key={ex.id}
               ex={ex}
+              inPair={b.kind === 'simple' ? undefined : i === b.items.length - 1 ? 'segundo' : 'primero'}
               onChange={(patch) => setList(updateDraftExercise(list, ex.id, patch))}
               onReplace={() =>
                 setPicker({ mode: 'replace', exId: ex.id, name: ex.options.map((o) => o.exerciseName).join(k.or) })
@@ -196,9 +215,22 @@ export default function EditDayScreen() {
               onRemove={() => setList(removeDraftExercise(list, ex.id))}
             />
           ))}
+          {b.kind === 'biserie' ? (
+            <View style={{ flexDirection: 'row' }}>
+              <SmallButton title={k.unpair} onPress={() => setList(unpairDraft(list, b.items[0].supersetGroup!))} />
+            </View>
+          ) : blocks[bi + 1]?.kind === 'simple' ? (
+            <View style={{ flexDirection: 'row' }}>
+              <SmallButton
+                title={k.pairWith}
+                onPress={() => setList(pairDraft(list, b.items[0].id, blocks[bi + 1].items[0].id))}
+              />
+            </View>
+          ) : null}
         </Card>
       ))}
       <Button title={t.today.edit.add} kind="secondary" onPress={() => setPicker({ mode: 'add' })} />
+      <Button title={k.addPair} kind="secondary" onPress={() => setPicker({ mode: 'pair' })} />
 
       <LeaveDialog
         visible={guard.asking}

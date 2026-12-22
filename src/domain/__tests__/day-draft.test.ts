@@ -1,4 +1,12 @@
-import { draftChanged, draftOf, draftProblem, occupant, removeDraftExercise } from '../day-draft';
+import {
+  draftChanged,
+  draftOf,
+  draftProblem,
+  occupant,
+  pairDraft,
+  removeDraftExercise,
+  unpairDraft,
+} from '../day-draft';
 import type { RoutineDay, ScheduledExercise } from '../routine';
 import { es } from '@/i18n/es';
 
@@ -22,6 +30,25 @@ describe('borrador de un día', () => {
     const list = removeDraftExercise(day.exercises, 'b');
     expect(list.map((e) => [e.id, e.supersetGroup])).toEqual([
       ['a', null],
+      ['c', null],
+    ]);
+  });
+
+  it('une dos ejercicios en una biserie nueva sin tocar las que hay', () => {
+    const list = pairDraft([...day.exercises, ex('d'), ex('e')], 'a', 'e');
+    expect(list.map((e) => [e.id, e.supersetGroup])).toEqual([
+      ['a', 2],
+      ['e', 2],
+      ['b', 1],
+      ['c', 1],
+      ['d', null],
+    ]);
+  });
+
+  it('separar una biserie deja los dos como estaban, en su orden', () => {
+    expect(unpairDraft(day.exercises, 1).map((e) => [e.id, e.supersetGroup])).toEqual([
+      ['a', null],
+      ['b', null],
       ['c', null],
     ]);
   });

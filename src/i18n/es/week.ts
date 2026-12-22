@@ -65,6 +65,12 @@ export const week = {
     noChanges: 'Sin cambios.',
     rest: 'Descanso',
     or: ' o ',
+    addPair: 'Agregar biserie',
+    pairFirst: 'Biserie: elige el primer ejercicio',
+    pairSecond: (first: string) => `Biserie: ¿con cuál va ${first}?`,
+    pairWith: 'Unir en biserie con el siguiente',
+    unpair: 'Separar biserie',
+    pairRest: 'Descanso tras los dos',
   },
   picker: {
     search: 'Buscar (ej. prensa, curl)',

@@ -2,6 +2,7 @@ import {
   adjustTimer,
   formatClock,
   nextSet,
+  pairTurn,
   parseRestText,
   remainingSec,
   restFor,
@@ -108,5 +109,40 @@ describe('qué serie sigue después del descanso', () => {
 
   it('null cuando ya no queda nada', () => {
     expect(nextSet(day, done({ banca: 3, patada: 3, extension: 3, curl: 3 }), 'curl')).toBeNull();
+  });
+});
+
+describe('turnos de una biserie', () => {
+  const a = { ...ex('a', 1), sets: 3 };
+  const b = { ...ex('b', 1), sets: 3 };
+  const list = [ex('solo', null), a, b];
+  const turn = (na: number, nb: number, exercises = list) => {
+    const p = pairTurn(exercises, { a: { done: na }, b: { done: nb } }, 'a')!;
+    return [p.turn, p.between];
+  };
+
+  it('va y vuelve, y solo se descansa al completar la vuelta', () => {
+    expect(turn(0, 0)).toEqual(['a', false]);
+    expect(turn(1, 0)).toEqual(['b', true]);
+    expect(turn(1, 1)).toEqual(['a', false]);
+    expect(turn(3, 2)).toEqual(['b', true]);
+    expect(turn(3, 3)).toEqual([null, false]);
+  });
+
+  it('si se empieza por el segundo, sigue el primero', () => {
+    expect(turn(0, 1)).toEqual(['a', true]);
+  });
+
+  it('con distinto número de series, el que sobra se hace con su descanso', () => {
+    const uneven = [a, { ...b, sets: 2 }];
+    expect(turn(2, 2, uneven)).toEqual(['a', false]);
+    expect(turn(3, 2, uneven)).toEqual([null, false]);
+    expect(turn(1, 2, uneven)).toEqual(['a', true]);
+  });
+
+  it('el descanso es el del último y fuera de una biserie no aplica', () => {
+    expect(pairTurn(list, {}, 'a')?.last.id).toBe('b');
+    expect(pairTurn(list, {}, 'solo')).toBeNull();
+    expect(pairTurn([a], {}, 'a')).toBeNull();
   });
 });

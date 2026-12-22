@@ -107,7 +107,7 @@ Pausa entre series de un ejercicio programado. Es un tiempo fijo: el descanso no
 Cuenta regresiva del descanso. Arranca con el botón «Descansar» y, si la persona enciende el automático, también al guardar una serie; avisa 10 s antes del final y al terminar, y dice qué serie sigue.
 
 **Biserie**:
-Dos ejercicios programados que se hacen seguidos, sin descanso entre ellos.
+Dos ejercicios programados que se hacen seguidos, sin descanso entre ellos: una serie de cada uno y después el descanso, que es uno solo y va en el segundo. Una vuelta es una serie de los dos.
 _Evitar_: superserie
 
 **Semana en curso**:

@@ -6,7 +6,8 @@ export const session = {
     loadDumbbell: 'Carga de una mancuerna',
     loadBarbell: 'Carga total, con la barra',
     restToday: (name: string, rest: string) => `${name}: descanso ${rest} hoy.`,
-    biserieNoRest: (partner: string) => `Biserie: sin descanso; el descanso empieza después de ${partner}.`,
+    inPair: (partner: string) =>
+      `Biserie con ${partner}: al guardar una serie pasas al otro. Se descansa después de los dos.`,
     alternate: 'Se alternan',
     pickOne: 'Elige uno',
     variant: 'Variante',
