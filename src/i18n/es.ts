@@ -91,8 +91,8 @@ export const es = {
       when: '¿Cuándo empieza?',
       auto: 'Automático',
       manual: 'Manual',
-      autoHint: 'Empieza al guardar una serie.',
-      manualHint: 'Empieza al tocar «Descansar» en la hoja del ejercicio.',
+      autoHint: 'Empieza solo al guardar una serie. El botón «Descansar» sigue junto a tus series.',
+      manualHint: 'Empieza cuando tocas «Descansar», junto a tus series.',
       perExercise:
         'Para darle un tiempo propio a un ejercicio, edita su día en Mis rutinas. En la hoja de series, − y + lo cambian solo hoy.',
     },

@@ -4,6 +4,7 @@ import { restFor } from '@/domain/rest';
 import { migrate } from '../migrations';
 import { fixRestRanges, getNormalRest, setNormalRest } from '../rest';
 import { getActiveRoutine, setScheduledRest } from '../routine';
+import { getSetting } from '../settings';
 import { openTestDatabase } from '../testing/node-sqlite';
 
 async function setup() {
@@ -40,4 +41,12 @@ it('un rango que trajo la persona queda en su menor tiempo; los de fábrica, en 
   await setScheduledRest(db, c.id, 90);
   await fixRestRanges(db);
   expect((await rests()).slice(0, 3)).toEqual([180, 120, 90]);
+});
+
+describe('descanso automático', () => {
+  it('viene apagado: lo enciende la persona', async () => {
+    const db = openTestDatabase();
+    await migrate(db);
+    expect(await getSetting(db, 'rest_autostart')).toBe('0');
+  });
 });

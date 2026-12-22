@@ -1,5 +1,6 @@
 // Tabla "Series de hoy" en la hoja de un ejercicio: las guardadas y las que faltan, con la carga propuesta.
 import { useSQLiteContext } from 'expo-sqlite';
+import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
 import { useT } from '@/i18n';
@@ -24,6 +25,7 @@ export function SetsTable({
   showRir,
   suggested,
   capKg,
+  action,
   date,
   slotId,
   drafts,
@@ -42,6 +44,8 @@ export function SetsTable({
   suggested: Suggestion | null;
   /** Máximo que puso un profesional: nunca se propone más. */
   capKg: number | null;
+  /** Botón a la derecha del título. */
+  action: ReactNode;
   date: string;
   /** El ejercicio de la lista de hoy. */
   slotId: string;
@@ -90,7 +94,12 @@ export function SetsTable({
   };
   return (
     <>
-      <SectionLabel>{k.todaySets}</SectionLabel>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, marginTop: space.sm }}>
+        <View style={{ flex: 1 }}>
+          <SectionLabel>{k.todaySets}</SectionLabel>
+        </View>
+        {action}
+      </View>
       <View style={{ flexDirection: 'row', gap: GAP, marginBottom: space.sm }}>
         <View style={{ width: COL.number }} />
         <Txt variant="small" muted style={{ width: COL.load, paddingRight: ARROWS, textAlign: 'center' }}>

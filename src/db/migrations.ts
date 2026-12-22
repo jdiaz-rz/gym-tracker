@@ -333,6 +333,8 @@ const MIGRATIONS: Migration[] = [
   fixRestRanges,
   // 22: series escritas y todavía sin guardar
   createSetDrafts,
+  // 23: el descanso automático lo enciende la persona; antes venía encendido
+  async (db) => void (await db.runAsync(`UPDATE setting SET value = '0' WHERE key = 'rest_autostart'`)),
 ];
 
 async function insertRoutineSeed(db: SQLiteDatabase, r: SeedRoutine) {

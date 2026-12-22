@@ -26,7 +26,7 @@ type RestTimerContext = {
   timer: RestTimer | null;
   /** Segundos que faltan (0 = terminado). */
   remaining: number;
-  /** El descanso arranca solo al guardar una serie (si no, con el botón "Descansar"). */
+  /** El descanso arranca también solo, al guardar una serie. El botón «Descansar» está siempre. */
   autostart: boolean;
   setAutostart: (on: boolean) => void;
   /** Descanso normal: el de los ejercicios que no tienen uno propio. */
@@ -56,14 +56,14 @@ export function RestTimerProvider({ children }: { children: ReactNode }) {
   const db = useSQLiteContext();
   const [timer, setTimer] = useState<RestTimer | null>(null);
   const [now, setNow] = useState(() => Date.now());
-  const [autostart, setAutostartState] = useState(true);
+  const [autostart, setAutostartState] = useState(false);
   const [normal, setNormalState] = useState(NORMAL_REST_SEC);
   const [overrides, setOverrides] = useState<Record<string, number>>({});
   const alertIds = useRef<string[]>([]);
   const phase = useRef<'running' | 'warned' | 'ended'>('running');
 
   const readSettings = useCallback(() => {
-    getSetting(db, 'rest_autostart').then((v) => setAutostartState(v !== '0'));
+    getSetting(db, 'rest_autostart').then((v) => setAutostartState(v === '1'));
     getNormalRest(db).then(setNormalState);
   }, [db]);
   useEffect(readSettings, [readSettings]);

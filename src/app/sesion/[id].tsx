@@ -22,7 +22,7 @@ import { DiscomfortCard } from '@/ui/discomfort-card';
 import { MachineBlock } from '@/ui/machine-3d';
 import { Button, Card, Chip, SectionLabel, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
-import { RestControl } from '@/ui/rest-control';
+import { RestButton, RestControl } from '@/ui/rest-control';
 import { useRestTimer } from '@/ui/rest-timer';
 import { SuggestionCard } from '@/ui/suggestion-card';
 import type { SetValues } from '@/ui/set-row';
@@ -222,7 +222,6 @@ export default function LogScreen() {
           <RestControl
             ex={ex}
             routineEx={inRoutine}
-            onStart={beginRest}
             onChanged={(sec) => edits.offer(ex.id, k.restToday(exercise.name, formatRest(sec, t)))}
           />
         ) : partner ? (
@@ -329,6 +328,7 @@ export default function LogScreen() {
           showRir={ex.effort.kind === 'reserva'}
           suggested={useSuggested ? suggestion : null}
           capKg={assisted ? null : (flag?.cap?.maxKg ?? null)}
+          action={<RestButton ex={ex} onStart={beginRest} />}
           date={date}
           slotId={ex.id}
           drafts={state.drafts}

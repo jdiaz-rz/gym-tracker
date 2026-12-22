@@ -1,4 +1,4 @@
-// En la hoja de un ejercicio: elegir su descanso de hoy (−/+ o escribiéndolo) y, en modo manual, arrancarlo con un botón.
+// En la hoja de un ejercicio: elegir su descanso de hoy (−/+ o escribiéndolo), encender el automático y el botón de descansar.
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -7,21 +7,19 @@ import { REST_STEP_SEC, clampRest, formatClock, parseRestText } from '@/domain/r
 import { type ScheduledExercise, formatRest, formatRestOf } from '@/domain/routine';
 import { radius, space, touch, useTheme } from '@/theme';
 import { CenteredInput } from '@/ui/centered-input';
-import { Button, Card, Txt } from '@/ui/primitives';
+import { Card, Chip, Txt } from '@/ui/primitives';
+import { SmallButton } from '@/ui/today-editor';
 
 import { useRestTimer } from './rest-timer';
 
 export function RestControl({
   ex,
   routineEx,
-  onStart,
   onChanged,
 }: {
   ex: ScheduledExercise;
   /** El ejercicio como está en la rutina; no hay si se agregó solo hoy. */
   routineEx: ScheduledExercise | undefined;
-  /** Empezar a descansar a mano. */
-  onStart: () => void;
   /** Tras guardar un descanso nuevo (solo hoy). */
   onChanged?: (sec: number) => void;
 }) {
@@ -92,15 +90,21 @@ export function RestControl({
           {r.fieldHint}
         </Txt>
       ) : null}
-      {rest.autostart ? (
-        <Txt variant="small" style={{ color: c.textFaint }}>
-          {r.auto}
+      <View style={styles.row}>
+        <Chip label={r.auto} selected={rest.autostart} onPress={() => rest.setAutostart(!rest.autostart)} />
+        <Txt variant="small" style={{ flex: 1, color: c.textFaint }}>
+          {rest.autostart ? r.autoOn : r.autoOff}
         </Txt>
-      ) : (
-        <Button kind="secondary" title={r.start(formatClock(sec))} onPress={onStart} />
-      )}
+      </View>
     </Card>
   );
+}
+
+/** Empieza el descanso de ese ejercicio. Va junto a las series y está siempre, con o sin el automático. */
+export function RestButton({ ex, onStart }: { ex: ScheduledExercise; onStart: () => void }) {
+  const t = useT();
+  const rest = useRestTimer();
+  return <SmallButton title={t.session.rest.start(formatClock(rest.restOf(ex)))} onPress={onStart} />;
 }
 
 const styles = StyleSheet.create({

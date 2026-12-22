@@ -104,7 +104,7 @@ _Evitar_: intensidad
 Pausa entre series de un ejercicio programado. Es un tiempo fijo: el descanso normal de la persona (2 min si no lo cambia en Ajustes) o el propio del ejercicio, que se pone en la rutina. Cambiarlo en la hoja de series es un cambio de hoy. En una biserie se descansa después del segundo ejercicio.
 
 **Temporizador de descanso**:
-Cuenta regresiva del descanso. Arranca al guardar una serie (o con un botón, si así se ajusta), avisa 10 s antes del final y al terminar, y dice qué serie sigue.
+Cuenta regresiva del descanso. Arranca con el botón «Descansar» y, si la persona enciende el automático, también al guardar una serie; avisa 10 s antes del final y al terminar, y dice qué serie sigue.
 
 **Biserie**:
 Dos ejercicios programados que se hacen seguidos, sin descanso entre ellos.

@@ -92,8 +92,8 @@ export const en: Dict = {
       when: 'When does it start?',
       auto: 'Automatic',
       manual: 'Manual',
-      autoHint: 'Starts when you save a set.',
-      manualHint: 'Starts when you tap “Rest” on the exercise sheet.',
+      autoHint: 'Starts by itself when you save a set. The “Rest” button is still next to your sets.',
+      manualHint: 'Starts when you tap “Rest”, next to your sets.',
       perExercise:
         'To give an exercise its own time, edit its day in My routines. On the sets sheet, − and + change it for today only.',
     },
