@@ -5,16 +5,19 @@ import { useCallback, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
 import { getExercise } from '@/db/catalog';
+import { listBodyWeights } from '@/db/profile';
 import { type GoalView, getVariantSets, listGoals } from '@/db/progress';
 import { type Exercise, type Variant, isAssisted } from '@/domain/catalog';
 import { loadText, localDate, shortDate, summarizeSets } from '@/domain/logging';
-import { type HistSet, recordIds, sessionsOf, topSet } from '@/domain/records';
+import { type BodyWeight, movesWholeBody } from '@/domain/profile';
+import { type HistSet, type SessionPoint, recordIds, ruleFor, sessionsOf, topSet } from '@/domain/records';
 import { useT } from '@/i18n';
 import { contentWidth, space, useTheme } from '@/theme';
 import { GoalBar } from '@/ui/goal-bar';
 import { type ChartPoint, LineChart } from '@/ui/line-chart';
 import { Button, Card, Chip, SectionLabel, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
+import { useBodyScope } from '@/ui/use-body-scope';
 
 type Mode = 'fuerza' | 'peso';
 
@@ -30,9 +33,11 @@ export default function ExerciseProgressScreen() {
     exercise: Exercise;
     variants: { variant: Variant; sets: HistSet[] }[];
     goals: GoalView[];
+    weights: BodyWeight[];
   } | null>(null);
   const [variantId, setVariantId] = useState<string | undefined>(variante);
   const [mode, setMode] = useState<Mode>('peso');
+  const [scope, setScope] = useBodyScope();
   const [selected, setSelected] = useState<number | null>(null);
 
   useFocusEffect(
@@ -45,7 +50,8 @@ export default function ExerciseProgressScreen() {
           found.variants.map(async (v) => ({ variant: v, sets: await getVariantSets(db, v.id) })),
         );
         const goals = (await listGoals(db)).filter((g) => g.exercise.id === id);
-        if (alive) setData({ exercise: found.exercise, variants, goals });
+        const weights = await listBodyWeights(db);
+        if (alive) setData({ exercise: found.exercise, variants, goals, weights });
       })();
       return () => {
         alive = false;
@@ -73,24 +79,33 @@ export default function ExerciseProgressScreen() {
   // Máquina asistida: la carga es ayuda; se grafica y se compara la menor.
   const assisted = isAssisted(variant);
   const a = t.assisted;
-  const sessions = sessionsOf(sets, assisted);
-  const records = recordIds(sets, assisted);
+  const rule = ruleFor(variant, data.exercise.id, data.weights);
+  const sessions = sessionsOf(sets, rule);
+  const records = recordIds(sets, rule);
   const weighted = sessions.some((s) => s.estimateKg !== null);
+  // Dominadas y fondos con el propio peso: se puede ver todo contando el cuerpo o solo el lastre.
+  const wholeBody = movesWholeBody(data.exercise.id, variant.equipment);
+  const withBody = wholeBody && data.weights.length > 0;
+  const total = withBody && scope === 'total';
+  const estimateOf = (s: SessionPoint) => s.estimateKg! - (withBody && !total ? s.bodyKg! : 0);
+  const workingOf = (s: SessionPoint) => s.workingKg + (total ? s.bodyKg! : 0);
   const effectiveMode: Mode = weighted ? mode : 'peso';
   const chartSessions = sessions.filter((s) => effectiveMode === 'peso' || s.estimateKg !== null);
-  const valueOf = (s: (typeof sessions)[number]) =>
-    !weighted && !assisted
-      ? Math.max(...s.sets.map((x) => x.reps))
-      : effectiveMode === 'fuerza'
-        ? s.estimateKg!
-        : s.workingKg;
+  // Sin carga ni ayuda en ninguna serie, lo que mejora son las repeticiones.
+  const hasLoad = assisted || sets.some((s) => s.weightKg > 0);
+  const inReps = effectiveMode === 'peso' && !hasLoad;
+  const valueOf = (s: SessionPoint) =>
+    inReps ? Math.max(...s.sets.map((x) => x.reps)) : effectiveMode === 'fuerza' ? estimateOf(s) : workingOf(s);
   const points: ChartPoint[] = chartSessions.map((s) => ({ value: valueOf(s), label: shortDate(s.date, t) }));
   const pick = selected !== null && selected < chartSessions.length ? selected : chartSessions.length - 1;
   const picked = chartSessions[pick];
 
-  const bestSession = weighted ? sessions.reduce((a, b) => ((b.estimateKg ?? 0) > (a.estimateKg ?? 0) ? b : a)) : null;
+  const bestSession = sessions
+    .filter((s) => s.estimateKg !== null)
+    .reduce<SessionPoint | null>((a, b) => (!a || estimateOf(b) > estimateOf(a) ? b : a), null);
   // La serie más pesada o con menos ayuda (con más repeticiones si hay empate), la primera vez que se logró.
   const heaviestSet = topSet(sets, assisted);
+  const heaviestBody = total ? sessions.find((s) => s.date === heaviestSet?.date)!.bodyKg! : 0;
   const goal = data.goals.find((g) => g.variant.id === variant.id);
 
   return (
@@ -129,13 +144,37 @@ export default function ExerciseProgressScreen() {
         </Txt>
       ) : (
         <>
+          {withBody ? (
+            <>
+              <SectionLabel>{t.added.measure}</SectionLabel>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+                {(['total', 'lastre'] as const).map((s) => (
+                  <Chip key={s} label={t.added.scopes[s]} selected={scope === s} onPress={() => setScope(s)} />
+                ))}
+              </View>
+              <Txt variant="small" style={{ color: c.textFaint, marginTop: space.sm }}>
+                {total ? t.added.totalNote : t.added.addedNote}
+              </Txt>
+            </>
+          ) : wholeBody ? (
+            <Card style={{ marginTop: space.lg, padding: space.lg, gap: space.md }}>
+              <Txt variant="small" muted>
+                {t.added.needsWeight}
+              </Txt>
+              <Button
+                kind="secondary"
+                title={t.added.addWeight}
+                onPress={() => router.push({ pathname: '/ajuste/[seccion]', params: { seccion: 'perfil' } })}
+              />
+            </Card>
+          ) : null}
           <View style={{ flexDirection: 'row', gap: space.md, marginTop: space.lg }}>
             <Card style={{ flex: 1, padding: space.lg, gap: space.xs }}>
               <Txt variant="label" muted>
                 {assisted ? a.least : k.maxLoad}
               </Txt>
               <Txt style={{ fontWeight: '700' }}>
-                {heaviestSet ? `${w(heaviestSet.weightKg)} × ${heaviestSet.reps}` : '—'}
+                {heaviestSet ? `${w(heaviestSet.weightKg + heaviestBody)} × ${heaviestSet.reps}` : '—'}
               </Txt>
               <Txt variant="small" style={{ color: c.textFaint }}>
                 {heaviestSet ? (assisted ? a.leastOn : k.heaviestOn)(shortDate(heaviestSet.date, t)) : ''}
@@ -147,7 +186,7 @@ export default function ExerciseProgressScreen() {
               </Txt>
               <Txt style={{ fontWeight: '700' }}>
                 {bestSession
-                  ? w(bestSession.estimateKg!)
+                  ? w(estimateOf(bestSession))
                   : t.progress.screen.reps(Math.max(...sets.map((s) => s.reps)))}
               </Txt>
               <Txt variant="small" style={{ color: c.textFaint }}>
@@ -159,12 +198,16 @@ export default function ExerciseProgressScreen() {
           <Card style={{ marginTop: space.lg, padding: space.lg, gap: space.md }}>
             {weighted ? (
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-                <Chip label={k.working} selected={mode === 'peso'} onPress={() => setMode('peso')} />
+                <Chip
+                  label={hasLoad ? k.working : k.maxReps}
+                  selected={mode === 'peso'}
+                  onPress={() => setMode('peso')}
+                />
                 <Chip label={k.estimate} selected={mode === 'fuerza'} onPress={() => setMode('fuerza')} />
               </View>
             ) : (
               <Txt variant="label" muted>
-                {assisted ? a.chart : k.maxReps}
+                {assisted ? a.chart : hasLoad ? k.working : k.maxReps}
               </Txt>
             )}
             {points.length > 0 ? (
@@ -172,11 +215,17 @@ export default function ExerciseProgressScreen() {
                 points={points}
                 selected={pick}
                 onSelect={setSelected}
-                format={(v) => (weighted || assisted ? w(v) : t.progress.screen.reps(Math.round(v)))}
+                format={(v) => (inReps ? t.progress.screen.reps(Math.round(v)) : w(v))}
               />
             ) : null}
             <Txt variant="small" style={{ color: c.textFaint }}>
-              {assisted ? a.chartNote : !weighted ? k.noLoadNote : mode === 'fuerza' ? k.estimateNote : k.workingNote}
+              {assisted
+                ? a.chartNote
+                : inReps
+                  ? k.noLoadNote
+                  : effectiveMode === 'fuerza'
+                    ? k.estimateNote
+                    : k.workingNote}
             </Txt>
             {picked ? (
               <View style={{ borderTopWidth: 1, borderTopColor: c.border, paddingTop: space.md, gap: space.xs }}>
@@ -184,13 +233,11 @@ export default function ExerciseProgressScreen() {
                   {shortDate(picked.date, t)}
                 </Txt>
                 <Txt style={{ fontWeight: '700' }}>{summarizeSets(picked.sets, unit, t)}</Txt>
-                {weighted || assisted ? (
+                {!inReps ? (
                   <Txt variant="small" muted>
                     {assisted
                       ? a.chartValue(w(picked.workingKg))
-                      : mode === 'fuerza'
-                        ? k.estimateValue(w(valueOf(picked)))
-                        : k.workingValue(w(picked.workingKg))}
+                      : (effectiveMode === 'fuerza' ? k.estimateValue : k.workingValue)(w(valueOf(picked)))}
                   </Txt>
                 ) : null}
               </View>

@@ -3,7 +3,7 @@ import * as Crypto from 'expo-crypto';
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { type Exercise, type Variant, isAssisted } from '@/domain/catalog';
-import { type Goal, type HistSet, bestOf, topSet } from '@/domain/records';
+import { type Goal, type HistSet, topSet } from '@/domain/records';
 
 import { getExercise, getVariant, isAssistedVariant } from './catalog';
 import { exerciseName, variantName } from './factory-names';
@@ -24,10 +24,10 @@ export type ExerciseRecord = {
   variant: Pick<Variant, 'id' | 'name' | 'unit' | 'dumbbellPair'>;
   /** Máquina asistida: la carga es ayuda y mejorar es usar menos. */
   assisted: boolean;
+  /** La carga es lastre: no cuenta el cuerpo. */
+  added: boolean;
   /** Carga más alta levantada, o la menor ayuda (lo que se muestra primero en Récords). */
   heaviestKg: number;
-  /** Mejor fuerza estimada, o null si nunca tuvo carga (peso corporal sin lastre) o si es ayuda. */
-  bestKg: number | null;
   maxReps: number;
   sessions: number;
   lastDate: string;
@@ -41,6 +41,7 @@ type Row = {
   primary_muscle: Exercise['primaryMuscle'];
   variant_id: string;
   variant_name: string;
+  equipment: Variant['equipment'];
   unit: Variant['unit'];
   dumbbell_pair: number;
   date: string;
@@ -51,7 +52,7 @@ type Row = {
 export async function listRecords(db: SQLiteDatabase): Promise<ExerciseRecord[]> {
   const rows = await db.getAllAsync<Row>(
     `SELECT e.id AS exercise_id, e.name AS exercise_name, e.primary_muscle, v.id AS variant_id,
-            v.name AS variant_name, v.unit, v.dumbbell_pair, se.date, st.weight_kg, st.reps
+            v.name AS variant_name, v.equipment, v.unit, v.dumbbell_pair, se.date, st.weight_kg, st.reps
      FROM exercise_set st
      JOIN session se ON se.id = st.session_id
      JOIN variant v ON v.id = st.variant_id
@@ -86,8 +87,8 @@ export async function listRecords(db: SQLiteDatabase): Promise<ExerciseRecord[]>
         dumbbellPair: r.dumbbell_pair === 1,
       },
       assisted,
+      added: r.equipment === 'peso_corporal',
       heaviestKg: topSet(sets, assisted)?.weightKg ?? 0,
-      bestKg: assisted ? null : bestOf(sets),
       maxReps: Math.max(...sets.map((s) => s.reps)),
       sessions: main.sessions,
       lastDate: main.lastDate,

@@ -129,7 +129,13 @@ function RecordRow({ record: r, first }: { record: ExerciseRecord; first: boolea
   const unit = r.variant.unit;
   // Primero la carga más alta que ha levantado; la fuerza estimada se ve al abrir el ejercicio.
   const load = `${loadText(r.heaviestKg, unit, t)} ${unit}`;
-  const best = r.assisted ? t.assisted.help(load) : r.heaviestKg > 0 ? load : k.reps(r.maxReps);
+  const best = r.assisted
+    ? t.assisted.help(load)
+    : r.heaviestKg > 0
+      ? r.added
+        ? t.added.onlyAdded(load)
+        : load
+      : k.reps(r.maxReps);
   const sessions = k.sessions(r.sessions);
   const others = r.otherVariants > 0 ? k.otherVariants(r.otherVariants) : '';
   return (

@@ -1,85 +1,138 @@
 // Historial de una variante: puntos de la gráfica, récords personales y metas. Funciones puras.
+import { type Variant, isAssisted } from './catalog';
+import { type BodyWeight, bodyOn, movesWholeBody } from './profile';
 import { epley, workingSets } from './progression';
 
 export type HistSet = { id: string; date: string; weightKg: number; reps: number };
 
-/** Una sesión de una variante: mejor fuerza estimada, peso de trabajo y sus series. */
-export type SessionPoint = { date: string; estimateKg: number | null; workingKg: number; sets: HistSet[] };
+/**
+ * Cómo se comparan las series de una variante:
+ * - carga: por fuerza estimada.
+ * - ayuda (máquina asistida): menos es mejor.
+ * - lastre (peso corporal): por fuerza estimada contando el cuerpo; sin saber el peso (`weights` vacío),
+ *   más lastre o el mismo con más repeticiones.
+ */
+export type Rule = { kind: 'carga' } | { kind: 'ayuda' } | { kind: 'lastre'; weights: BodyWeight[] };
+
+const LOAD: Rule = { kind: 'carga' };
+
+/** Ver las cifras contando el cuerpo o solo el lastre. */
+export type BodyScope = 'total' | 'lastre';
+
+export function ruleFor(
+  variant: Pick<Variant, 'id' | 'name' | 'equipment'>,
+  exerciseId: string,
+  weights: BodyWeight[],
+): Rule {
+  if (isAssisted(variant)) return { kind: 'ayuda' };
+  if (variant.equipment !== 'peso_corporal') return LOAD;
+  return { kind: 'lastre', weights: movesWholeBody(exerciseId, variant.equipment) ? weights : [] };
+}
+
+/** Peso del cuerpo que se suma a la carga en una fecha: null si no se suma. */
+export function bodyFor(rule: Rule, date: string): number | null {
+  return rule.kind === 'lastre' ? bodyOn(rule.weights, date) : null;
+}
 
 type Lift = Pick<HistSet, 'weightKg' | 'reps'>;
 
-const estimateOf = (s: Lift) => (s.weightKg > 0 ? epley(s.weightKg, s.reps) : null);
-
-/** ¿Cuenta para los récords? Con carga; en máquina asistida, con al menos 1 repetición (0 es sin ayuda). */
-const counts = (s: Lift, assisted: boolean) => (assisted ? s.reps >= 1 : s.weightKg > 0);
-
-/** ¿`a` supera a `b`? Por fuerza estimada; en máquina asistida, con menos ayuda o con la misma y más repeticiones. */
-function beats(a: Lift, b: Lift, assisted: boolean): boolean {
-  if (!assisted) return epley(a.weightKg, a.reps) > epley(b.weightKg, b.reps) + 1e-9;
-  const diff = a.weightKg - b.weightKg;
-  return diff < -1e-9 || (Math.abs(diff) <= 1e-9 && a.reps > b.reps);
+/** Fuerza estimada de una serie (con el cuerpo, si se mueve), o null si no se puede saber. */
+export function strengthOf(s: Lift, rule: Rule, date: string): number | null {
+  if (rule.kind === 'ayuda') return null;
+  if (rule.kind === 'carga') return s.weightKg > 0 ? epley(s.weightKg, s.reps) : null;
+  const body = bodyFor(rule, date);
+  return body === null ? null : epley(body + s.weightKg, s.reps);
 }
 
-/** La mejor serie (la primera que lo logró), o null si ninguna cuenta. */
-export function bestSet<T extends Lift>(sets: T[], assisted = false): T | null {
-  return sets
-    .filter((s) => counts(s, assisted))
-    .reduce<T | null>((a, b) => (!a || beats(b, a, assisted) ? b : a), null);
+/** ¿Cuenta para los récords? Con carga; sin barra (lastre o ayuda), basta 1 repetición aunque la carga sea 0. */
+const counts = (s: Lift, rule: Rule) => (rule.kind === 'carga' ? s.weightKg > 0 : s.reps >= 1);
+
+/** ¿`a` es más exigente que `b`? Más carga (o menos ayuda) o, con la misma, más repeticiones. */
+function harder(a: Lift, b: Lift, assisted: boolean): boolean {
+  const diff = assisted ? b.weightKg - a.weightKg : a.weightKg - b.weightKg;
+  return diff > 1e-9 || (Math.abs(diff) <= 1e-9 && a.reps > b.reps);
+}
+
+/**
+ * ¿`a` supera a `b`? Las dos se miden con el mismo peso del cuerpo (el de `date`): engordar no es un récord
+ * ni adelgazar lo impide.
+ */
+function beats(a: Lift, b: Lift, rule: Rule, date: string): boolean {
+  const [x, y] = [strengthOf(a, rule, date), strengthOf(b, rule, date)];
+  return x !== null && y !== null ? x > y + 1e-9 : harder(a, b, rule.kind === 'ayuda');
+}
+
+/** La mejor serie (la primera que lo logró), o null si ninguna cuenta. `date`: día del peso corporal que se usa. */
+export function bestSet<T extends Lift>(sets: T[], rule: Rule, date: string): T | null {
+  return sets.filter((s) => counts(s, rule)).reduce<T | null>((a, b) => (!a || beats(b, a, rule, date) ? b : a), null);
 }
 
 /** La serie con más carga (a igual carga, más repeticiones); en máquina asistida, la de menos ayuda. */
 export function topSet<T extends Lift>(sets: T[], assisted = false): T | null {
-  if (assisted) return bestSet(sets, true);
-  return sets.reduce<T | null>(
-    (a, b) => (!a || b.weightKg > a.weightKg || (b.weightKg === a.weightKg && b.reps > a.reps) ? b : a),
-    null,
-  );
+  return sets.reduce<T | null>((a, b) => (!a || harder(b, a, assisted) ? b : a), null);
 }
 
+/** Una sesión de una variante: mejor fuerza estimada, peso de trabajo y sus series. */
+export type SessionPoint = {
+  date: string;
+  /** Con el cuerpo incluido, si se mueve. */
+  estimateKg: number | null;
+  /** Solo la carga anotada. */
+  workingKg: number;
+  /** Peso corporal de ese día, si se suma. */
+  bodyKg: number | null;
+  sets: HistSet[];
+};
+
 /** Agrupa por fecha (de la más vieja a la más nueva), conservando el orden de las series. */
-export function sessionsOf(sets: HistSet[], assisted = false): SessionPoint[] {
+export function sessionsOf(sets: HistSet[], rule: Rule = LOAD): SessionPoint[] {
   const byDate = new Map<string, HistSet[]>();
   for (const s of sets) byDate.set(s.date, [...(byDate.get(s.date) ?? []), s]);
   return [...byDate.keys()].sort().map((date) => {
     const day = byDate.get(date)!;
-    // En máquina asistida la carga es ayuda: no hay fuerza estimada.
-    const estimates = (assisted ? [] : day.map(estimateOf)).filter((e): e is number => e !== null);
+    const estimates = day.map((s) => strengthOf(s, rule, date)).filter((e): e is number => e !== null);
     return {
       date,
       estimateKg: estimates.length ? Math.max(...estimates) : null,
-      workingKg: workingSets(day, assisted)!.weightKg,
+      workingKg: workingSets(day, rule.kind === 'ayuda')!.weightKg,
+      bodyKg: bodyFor(rule, date),
       sets: day,
     };
   });
-}
-
-/** Mejor fuerza estimada de una lista de series, o null si ninguna tiene carga. */
-export function bestOf(sets: Lift[]): number | null {
-  const values = sets.map(estimateOf).filter((e): e is number => e !== null);
-  return values.length ? Math.max(...values) : null;
 }
 
 /**
  * ¿Esta serie es un nuevo récord? Supera la mejor serie (ver `beats`) de todo lo anterior (incluidas las series
  * de hoy ya anotadas). La primera sesión con una variante no cuenta: no hay nada que superar.
  */
-export function isNewRecord(candidate: Lift, before: Lift[], hadEarlierSession: boolean, assisted = false): boolean {
-  if (!hadEarlierSession || !counts(candidate, assisted)) return false;
-  const best = bestSet(before, assisted);
-  return best !== null && beats(candidate, best, assisted);
+export function isNewRecord(
+  candidate: Lift,
+  before: Lift[],
+  hadEarlierSession: boolean,
+  rule: Rule,
+  date: string,
+): boolean {
+  if (!hadEarlierSession || !counts(candidate, rule)) return false;
+  const best = bestSet(before, rule, date);
+  return best !== null && beats(candidate, best, rule, date);
 }
 
 /** Ids de las series que fueron récord en su momento (en orden cronológico; `sets` ya viene ordenado). */
-export function recordIds(sets: HistSet[], assisted = false): Set<string> {
+export function recordIds(sets: HistSet[], rule: Rule = LOAD): Set<string> {
   const ids = new Set<string>();
   const firstDate = sets[0]?.date;
   let best: HistSet | null = null;
-  for (const s of sets) {
-    if (!counts(s, assisted)) continue;
-    const better = best === null || beats(s, best, assisted);
+  let body: number | null = null;
+  sets.forEach((s, i) => {
+    // Si cambió el peso corporal, la mejor de antes puede ser otra.
+    const now = bodyFor(rule, s.date);
+    if (now !== body) best = bestSet(sets.slice(0, i), rule, s.date);
+    body = now;
+    if (!counts(s, rule)) return;
+    const better = best === null || beats(s, best, rule, s.date);
     if (best !== null && better && s.date !== firstDate) ids.add(s.id);
     if (better) best = s;
-  }
+  });
   return ids;
 }
 

@@ -1,4 +1,20 @@
-import { addMonths, daysBetween, goalStatus, isNewRecord, recordIds, sessionsOf, topSet } from '../records';
+import {
+  type Rule,
+  bestSet,
+  ruleFor,
+  strengthOf,
+  addMonths,
+  daysBetween,
+  goalStatus,
+  isNewRecord,
+  recordIds,
+  sessionsOf,
+  topSet,
+} from '../records';
+
+const LOAD: Rule = { kind: 'carga' };
+const HELP: Rule = { kind: 'ayuda' };
+const TODAY = '2026-12-20';
 
 const set = (id: string, date: string, weightKg: number, reps: number) => ({ id, date, weightKg, reps });
 
@@ -26,11 +42,11 @@ describe('historial de una variante', () => {
   });
 
   it('nuevo récord al anotar', () => {
-    expect(isNewRecord({ weightKg: 90, reps: 5 }, [{ weightKg: 80, reps: 10 }], true)).toBe(false); // 105 < 106,7
-    expect(isNewRecord({ weightKg: 90, reps: 5 }, [{ weightKg: 80, reps: 8 }], true)).toBe(true);
-    expect(isNewRecord({ weightKg: 90, reps: 5 }, [{ weightKg: 80, reps: 8 }], false)).toBe(false);
-    expect(isNewRecord({ weightKg: 80, reps: 10 }, [{ weightKg: 80, reps: 10 }], true)).toBe(false);
-    expect(isNewRecord({ weightKg: 0, reps: 20 }, [{ weightKg: 0, reps: 10 }], true)).toBe(false);
+    expect(isNewRecord({ weightKg: 90, reps: 5 }, [{ weightKg: 80, reps: 10 }], true, LOAD, TODAY)).toBe(false); // 105 < 106,7
+    expect(isNewRecord({ weightKg: 90, reps: 5 }, [{ weightKg: 80, reps: 8 }], true, LOAD, TODAY)).toBe(true);
+    expect(isNewRecord({ weightKg: 90, reps: 5 }, [{ weightKg: 80, reps: 8 }], false, LOAD, TODAY)).toBe(false);
+    expect(isNewRecord({ weightKg: 80, reps: 10 }, [{ weightKg: 80, reps: 10 }], true, LOAD, TODAY)).toBe(false);
+    expect(isNewRecord({ weightKg: 0, reps: 20 }, [{ weightKg: 0, reps: 10 }], true, LOAD, TODAY)).toBe(false);
   });
 });
 
@@ -72,19 +88,19 @@ describe('máquina asistida: menos ayuda es mejor', () => {
   ];
 
   it('récords, mejor serie y gráfica', () => {
-    expect([...recordIds(sets, true)]).toEqual(['c', 'd', 'e']);
+    expect([...recordIds(sets, HELP)]).toEqual(['c', 'd', 'e']);
     expect(topSet(sets, true)?.id).toBe('e');
     expect(topSet(sets.slice(0, 4), true)?.id).toBe('d');
     expect(topSet(sets)?.id).toBe('b');
-    expect(sessionsOf(sets, true).map((p) => [p.workingKg, p.estimateKg])).toEqual([
+    expect(sessionsOf(sets, HELP).map((p) => [p.workingKg, p.estimateKg])).toEqual([
       [40, null],
       [35, null],
       [35, null],
       [0, null],
     ]);
-    expect(isNewRecord({ weightKg: 50, reps: 15 }, sets.slice(0, 1), true, true)).toBe(false);
-    expect(isNewRecord({ weightKg: 35, reps: 5 }, sets.slice(0, 1), true, true)).toBe(true);
-    expect(isNewRecord({ weightKg: 35, reps: 5 }, sets.slice(0, 1), false, true)).toBe(false);
+    expect(isNewRecord({ weightKg: 50, reps: 15 }, sets.slice(0, 1), true, HELP, TODAY)).toBe(false);
+    expect(isNewRecord({ weightKg: 35, reps: 5 }, sets.slice(0, 1), true, HELP, TODAY)).toBe(true);
+    expect(isNewRecord({ weightKg: 35, reps: 5 }, sets.slice(0, 1), false, HELP, TODAY)).toBe(false);
   });
 
   it('la meta avanza al bajar la ayuda', () => {
@@ -102,5 +118,63 @@ describe('máquina asistida: menos ayuda es mejor', () => {
     expect(late.state).toBe('atrasado');
     expect(late.behindKg).toBeCloseTo(9.95, 1);
     expect(goalStatus(goal, 0, mid, true)).toMatchObject({ state: 'lograda', progress: 1 });
+  });
+});
+
+describe('dominadas y fondos con el propio peso', () => {
+  const body = { kind: 'lastre', weights: [{ date: '2026-12-01', kg: 70 }] } satisfies Rule;
+  const unknown: Rule = { kind: 'lastre', weights: [] };
+
+  it('la fuerza estimada cuenta el cuerpo, y sin saberlo no se inventa', () => {
+    expect(strengthOf({ weightKg: 10, reps: 6 }, body, TODAY)).toBeCloseTo(96, 5);
+    expect(strengthOf({ weightKg: 0, reps: 1 }, body, TODAY)).toBe(70);
+    expect(strengthOf({ weightKg: 10, reps: 6 }, unknown, TODAY)).toBeNull();
+    const [point] = sessionsOf([set('a', '2026-12-05', 10, 6)], body);
+    expect(point).toMatchObject({ workingKg: 10, bodyKg: 70 });
+  });
+
+  it('un poco más de lastre con muchas menos repeticiones no es récord', () => {
+    const before = [{ weightKg: 10, reps: 10 }];
+    const candidate = { weightKg: 12.5, reps: 3 };
+    // Con el lastre solo daba 13,8 contra 13,3: un récord falso.
+    expect(isNewRecord(candidate, before, true, body, TODAY)).toBe(false);
+    expect(isNewRecord({ weightKg: 12.5, reps: 9 }, before, true, body, TODAY)).toBe(true);
+    // Sin lastre también hay récords: más repeticiones.
+    expect(isNewRecord({ weightKg: 0, reps: 12 }, [{ weightKg: 0, reps: 10 }], true, body, TODAY)).toBe(true);
+  });
+
+  it('sin el peso corporal, es récord más lastre o más repeticiones con el mismo', () => {
+    const before = [{ weightKg: 10, reps: 8 }];
+    expect(isNewRecord({ weightKg: 10, reps: 9 }, before, true, unknown, TODAY)).toBe(true);
+    expect(isNewRecord({ weightKg: 12.5, reps: 4 }, before, true, unknown, TODAY)).toBe(true);
+    expect(isNewRecord({ weightKg: 5, reps: 20 }, before, true, unknown, TODAY)).toBe(false);
+  });
+
+  it('subir de peso corporal no da un récord, ni bajar lo impide', () => {
+    const sets = [set('a', '2026-12-01', 10, 8), set('b', '2026-12-10', 10, 8), set('c', '2026-12-15', 10, 9)];
+    const gained: Rule = { kind: 'lastre', weights: [...body.weights, { date: '2026-12-09', kg: 80 }] };
+    const lost: Rule = { kind: 'lastre', weights: [...body.weights, { date: '2026-12-09', kg: 60 }] };
+    expect([...recordIds(sets, gained)]).toEqual(['c']);
+    expect([...recordIds(sets, lost)]).toEqual(['c']);
+  });
+
+  it('la mejor serie de antes se vuelve a elegir con el peso corporal de hoy', () => {
+    const sets = [
+      { weightKg: 40, reps: 2 },
+      { weightKg: 0, reps: 14 },
+    ];
+    // Con 60 kg pesa más el lastre; con 120 kg, las repeticiones.
+    const at = (kg: number): Rule => ({ kind: 'lastre', weights: [{ date: '2026-12-01', kg }] });
+    expect(bestSet(sets, at(60), TODAY)).toBe(sets[0]);
+    expect(bestSet(sets, at(120), TODAY)).toBe(sets[1]);
+  });
+
+  it('elige la regla según la variante y el ejercicio', () => {
+    const own = { id: 'x', name: 'Peso corporal', equipment: 'peso_corporal' as const };
+    expect(ruleFor(own, 'dominadas', body.weights)).toEqual(body);
+    // En el crunch solo se mueve una parte del cuerpo: no se suma.
+    expect(ruleFor(own, 'crunch', body.weights)).toEqual(unknown);
+    expect(ruleFor({ ...own, id: 'dominadas.asistida', equipment: 'maquina' }, 'dominadas', [])).toEqual(HELP);
+    expect(ruleFor({ ...own, equipment: 'barra' }, 'press-banca', body.weights)).toEqual(LOAD);
   });
 });

@@ -61,8 +61,11 @@ export function suggestLoad(input: {
   increment: number;
   unit: WeightUnit;
   assisted?: boolean;
-  /** La carga es solo el lastre: no sirve para estimar repeticiones, porque no cuenta el cuerpo. */
-  bodyweight?: boolean;
+  /**
+   * La carga es solo el lastre: para estimar repeticiones se suma el cuerpo. Con null (no se sabe cuánto
+   * pesa o el ejercicio no lo mueve entero) no se estiman.
+   */
+  bodyweight?: { kg: number | null };
 }): Suggestion | null {
   const assisted = input.assisted ?? false;
   const last = workingSets(input.last, assisted);
@@ -74,12 +77,16 @@ export function suggestLoad(input: {
   if (allAtTop) {
     if (assisted && last.weightKg <= 0) return { kind: 'mantener', weightKg: 0, why: 'sin_ayuda' };
     const weightKg = assisted ? Math.max(0, last.weightKg - step) : last.weightKg + step;
-    const estimate = assisted || input.bodyweight ? null : bestEstimate(last.sets);
+    const body = input.bodyweight ? input.bodyweight.kg : 0;
+    const estimate =
+      assisted || body === null
+        ? null
+        : bestEstimate(last.sets.map((s) => ({ weightKg: s.weightKg + body, reps: s.reps })));
     return {
       kind: 'subir',
       weightKg,
       fromKg: last.weightKg,
-      expectedReps: estimate === null ? null : repsAt(estimate, weightKg),
+      expectedReps: estimate === null ? null : repsAt(estimate, weightKg + (body ?? 0)),
     };
   }
 

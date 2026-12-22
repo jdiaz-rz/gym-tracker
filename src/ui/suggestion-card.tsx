@@ -4,9 +4,11 @@ import { View } from 'react-native';
 import { useT } from '@/i18n';
 import { loadText } from '@/domain/logging';
 import { type Suggestion, bestEstimate, workingSets } from '@/domain/progression';
+import type { BodyScope } from '@/domain/records';
 import type { WeightUnit } from '@/domain/units';
 import { space, useTheme } from '@/theme';
 import { Button, Card, Txt } from '@/ui/primitives';
+import { scopedText } from '@/ui/use-body-scope';
 
 type SetLike = { weightKg: number; reps: number };
 
@@ -20,6 +22,7 @@ export function SuggestionCard({
   perDumbbell,
   assisted,
   bodyweight,
+  scope,
   applied,
   onUse,
 }: {
@@ -33,8 +36,9 @@ export function SuggestionCard({
   perDumbbell: boolean;
   /** Máquina asistida: la carga es ayuda, así que mejorar es bajarla. */
   assisted: boolean;
-  /** La carga es lastre. */
-  bodyweight: boolean;
+  /** La carga es lastre; `kg` es el peso del cuerpo que se le suma, o null si no se sabe. */
+  bodyweight?: { kg: number | null };
+  scope: BodyScope;
   /** El peso sugerido ya está puesto en las series de hoy. */
   applied: boolean;
   onUse: () => void;
@@ -47,7 +51,11 @@ export function SuggestionCard({
   const w = (kg: number) => `${loadText(kg, unit, t)} ${unit}${suffix}`;
   const work = workingSets(previous, assisted);
   // Ni la ayuda ni el lastre solo dicen cuánta fuerza haces: falta contar tu cuerpo.
-  const estimate = work && !assisted && !bodyweight ? bestEstimate(work.sets) : null;
+  const bodyKg = bodyweight ? bodyweight.kg : 0;
+  const estimate =
+    work && !assisted && bodyKg !== null
+      ? bestEstimate(work.sets.map((x) => ({ weightKg: x.weightKg + bodyKg, reps: x.reps })))
+      : null;
 
   let title: string;
   let body: string;
@@ -99,7 +107,7 @@ export function SuggestionCard({
       </Txt>
       {estimate !== null ? (
         <Txt variant="small" style={{ color: c.textFaint }}>
-          {s.estimate(w(estimate))}
+          {s.estimate(bodyweight ? scopedText(estimate, bodyKg, scope, unit, t) : w(estimate))}
         </Txt>
       ) : null}
       {!applied && suggestion.kind !== 'mantener' ? (

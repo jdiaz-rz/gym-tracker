@@ -72,18 +72,18 @@ describe('sugerencia de carga', () => {
     expect(suggestLoad({ ...base, last: low, beforeLast: low })).toMatchObject({ kind: 'mantener', weightKg: 0 });
   });
 
-  it('con peso corporal sube el lastre, sin estimar repeticiones (el lastre no cuenta el cuerpo)', () => {
-    const body = { ...base, bodyweight: true };
+  it('con peso corporal sube el lastre y estima las repeticiones solo si sabe cuánto pesa el cuerpo', () => {
+    const body = { ...base, bodyweight: { kg: null } };
     expect(suggestLoad({ ...body, last: [s(0, 10), s(0, 10), s(0, 10)] })).toEqual({
       kind: 'subir',
       weightKg: 2.5,
       fromKg: 0,
       expectedReps: null,
     });
-    expect(suggestLoad({ ...body, last: [s(10, 10), s(10, 10), s(10, 10)] })).toMatchObject({
-      weightKg: 12.5,
-      expectedReps: null,
-    });
+    // 70 kg + 10 de lastre × 10; con 2,5 más salen unas 8, no 1 como daría el lastre solo.
+    const last = [s(10, 10), s(10, 10), s(10, 10)];
+    expect(suggestLoad({ ...body, last })).toMatchObject({ weightKg: 12.5, expectedReps: null });
+    expect(suggestLoad({ ...body, bodyweight: { kg: 70 }, last })).toMatchObject({ weightKg: 12.5, expectedReps: 8 });
   });
 
   it('en máquina asistida progresar es quitar ayuda, y si cuesta dos veces, ponerle más', () => {

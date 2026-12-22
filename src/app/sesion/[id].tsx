@@ -8,11 +8,11 @@ import { useT } from '@/i18n';
 import { type LogState, addSet, loadLogState } from '@/db/session';
 import { getSetting } from '@/db/settings';
 import { isAssisted } from '@/domain/catalog';
-import { loadText, localDate, shortDate, summarizeSets } from '@/domain/logging';
+import { localDate, shortDate, summarizeSets } from '@/domain/logging';
 import { deloadExercise, deloadSuggestion } from '@/domain/deload';
 import { adjustSuggestion, adviceFor } from '@/domain/discomfort';
-import { epley, suggestLoad } from '@/domain/progression';
-import { type HistSet, bestSet, isNewRecord } from '@/domain/records';
+import { suggestLoad } from '@/domain/progression';
+import { type HistSet, bestSet, bodyFor, isNewRecord, strengthOf } from '@/domain/records';
 import { restsAfter } from '@/domain/rest';
 import { type RoutineDay, formatRest } from '@/domain/routine';
 import { contentWidth, space, useTheme } from '@/theme';
@@ -29,6 +29,7 @@ import { SetsTable } from '@/ui/sets-table';
 import { TodayNoticeBanner, useTodayNotice } from '@/ui/today-notice';
 import { TodayPlanCard } from '@/ui/today-plan';
 import { useBody } from '@/ui/use-body';
+import { scopedText, useBodyScope } from '@/ui/use-body-scope';
 import { useWeek } from '@/ui/use-week';
 
 // Hoja para anotar las series de un ejercicio programado de hoy. `id` es el del ejercicio programado.
@@ -45,6 +46,7 @@ export default function LogScreen() {
   const edits = useTodayNotice(weekState, reloadWeek);
   const todayDay = weekState?.week.todayDay ?? null;
   const { body, reload: reloadBody } = useBody();
+  const [scope] = useBodyScope();
   const date = localDate(new Date());
 
   const found = findScheduled(todayDay, id);
@@ -87,11 +89,14 @@ export default function LogScreen() {
   }
 
   const { ex, day, partner } = found;
-  const { exercise, variants, variant, today, previous, beforeLast, earlier } = state;
+  const { exercise, variants, variant, today, previous, beforeLast, earlier, rule } = state;
   const deload = weekState?.week.deload ?? null;
   const flag = body.flags[exercise.id];
   // En una máquina asistida más peso es más ayuda: progresar es bajarlo.
   const assisted = isAssisted(variant);
+  // En dominadas y fondos se cuenta el cuerpo si se sabe cuánto pesa.
+  const bodyKg = bodyFor(rule, date);
+  const bodyweight = variant.equipment === 'peso_corporal' ? { kg: bodyKg } : undefined;
   const normal = deload
     ? deloadSuggestion(previous, deload.mode, variant.increment, variant.unit, assisted)
     : suggestLoad({
@@ -103,7 +108,7 @@ export default function LogScreen() {
         increment: variant.increment,
         unit: variant.unit,
         assisted,
-        bodyweight: variant.equipment === 'peso_corporal',
+        bodyweight,
       });
   const suggestion = adjustSuggestion(normal, {
     previous,
@@ -132,12 +137,20 @@ export default function LogScreen() {
           ? k.loadBarbell
           : null;
 
-  const strength = (s: Lift) => `${loadText(epley(s.weightKg, s.reps), variant.unit, t)} ${variant.unit}`;
+  const recordText = (now: Lift, before: Lift) => {
+    const [a, b] = [now, before].map((s) => strengthOf(s, rule, date));
+    if (a !== null && b !== null) {
+      const text = (kg: number) => scopedText(kg, bodyKg, scope, variant.unit, t);
+      return k.recordDetail(text(a), text(b));
+    }
+    const sets = (s: Lift) => summarizeSets([s], variant.unit, t);
+    return (assisted ? t.assisted : t.added).record(sets(now), sets(before));
+  };
 
   const save = async (v: SetValues) => {
     // Se compara con lo mejor de antes de hoy y con las series de hoy ya anotadas en esta variante.
     const before = [...earlier, ...today.filter((s) => s.variantId === variant.id)];
-    const best = isNewRecord(v, before, earlier.length > 0, assisted) ? bestSet(before, assisted) : null;
+    const best = isNewRecord(v, before, earlier.length > 0, rule, date) ? bestSet(before, rule, date) : null;
     await addSet(db, {
       date,
       routineDayId: day.id,
@@ -273,7 +286,8 @@ export default function LogScreen() {
             plannedSets={ex.sets}
             perDumbbell={variant.dumbbellPair}
             assisted={assisted}
-            bodyweight={variant.equipment === 'peso_corporal'}
+            bodyweight={bodyweight}
+            scope={scope}
             applied={useSuggested || today.length > 0}
             onUse={() => setAcceptedFor(variant.id)}
           />
@@ -294,12 +308,7 @@ export default function LogScreen() {
             <View style={{ flex: 1 }}>
               <Txt style={{ fontWeight: '800' }}>{k.newRecord}</Txt>
               <Txt variant="small" muted>
-                {assisted
-                  ? t.assisted.record(
-                      summarizeSets([record.now], variant.unit, t),
-                      summarizeSets([record.before], variant.unit, t),
-                    )
-                  : k.recordDetail(strength(record.now), strength(record.before))}
+                {recordText(record.now, record.before)}
               </Txt>
             </View>
           </Card>

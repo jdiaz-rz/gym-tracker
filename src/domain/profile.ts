@@ -46,6 +46,16 @@ export function parseLevel(value: string | null): Level | null {
  */
 const WHOLE_BODY = ['dominadas', 'fondos'];
 
+/** ¿En ese ejercicio, con el propio peso, se mueve el cuerpo entero? */
+export function movesWholeBody(exerciseId: string, equipment: Equipment): boolean {
+  return equipment === 'peso_corporal' && WHOLE_BODY.includes(exerciseId);
+}
+
+/** Peso corporal de una fecha: el último anotado hasta ese día o, si aún no había, el primero. `weights` va por fecha. */
+export function bodyOn(weights: BodyWeight[], date: string): number | null {
+  return (weights.findLast((w) => w.date <= date) ?? weights[0])?.kg ?? null;
+}
+
 /** Lo que se movió en total (cuerpo + lastre), en kg, o null si en ese ejercicio no se puede saber. */
 export function totalMovedKg(
   exerciseId: string,
@@ -53,6 +63,6 @@ export function totalMovedKg(
   addedKg: number,
   bodyKg: number | null,
 ): number | null {
-  if (bodyKg === null || equipment !== 'peso_corporal' || !WHOLE_BODY.includes(exerciseId)) return null;
+  if (bodyKg === null || !movesWholeBody(exerciseId, equipment)) return null;
   return bodyKg + addedKg;
 }

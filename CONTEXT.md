@@ -166,7 +166,7 @@ Lo que la app propone para la próxima sesión de una variante según la vez ant
 La carga más alta usada en una sesión de una variante; las series con menos carga (calentamiento, bajadas) no cuentan para la sugerencia.
 
 **Fuerza estimada**:
-Carga máxima estimada para una repetición, calculada con la fórmula de Epley a partir de una serie. Permite comparar series con cargas y repeticiones distintas.
+Carga máxima estimada para una repetición, calculada con la fórmula de Epley a partir de una serie. Permite comparar series con cargas y repeticiones distintas. En dominadas y fondos con el propio peso cuenta el cuerpo más el lastre; se puede mostrar el total o solo el lastre.
 _Evitar_: 1RM (en la interfaz)
 
 **Ayuda**:
@@ -176,7 +176,7 @@ Lo que una máquina asistida (dominadas o fondos) le quita al peso del cuerpo. C
 La carga más alta levantada en una variante (al menos 1 repetición). Es lo primero que se muestra en los récords. En máquina asistida se muestra la menor ayuda.
 
 **Récord personal**:
-La mejor fuerza estimada lograda en una variante. Una serie que la supera es un nuevo récord (la primera vez con una variante no cuenta como nuevo récord). En máquina asistida es usar menos ayuda, o la misma con más repeticiones.
+La mejor fuerza estimada lograda en una variante. Una serie que la supera es un nuevo récord (la primera vez con una variante no cuenta como nuevo récord). Con el propio peso, las dos series se comparan con el mismo peso corporal, así que cambiar de peso no cuenta; si no se sabe el peso corporal, es más lastre o más repeticiones. En máquina asistida es usar menos ayuda, o la misma con más repeticiones.
 _Evitar_: PR (en la interfaz)
 
 **Meta**:

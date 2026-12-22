@@ -1,6 +1,4 @@
 /// <reference types="node" />
-import { bestOf } from '@/domain/records';
-
 import { migrate } from '../migrations';
 import { deleteGoal, getVariantSets, listGoals, listRecords, saveGoal } from '../progress';
 import { addSet, getVariantHistory, loadLogState } from '../session';
@@ -44,7 +42,6 @@ describe('progreso', () => {
     expect(records).toHaveLength(1);
     expect(records[0].variant.id).toBe(barra);
     expect(records[0].heaviestKg).toBe(80);
-    expect(records[0].bestKg).toBeCloseTo(101.33, 1);
     expect(records[0].otherVariants).toBe(1);
     expect(records[0].sessions).toBe(2);
   });
@@ -77,7 +74,7 @@ describe('progreso', () => {
     expect(await listGoals(db)).toEqual([]);
   });
 
-  it('la hoja sabe la mejor fuerza estimada de antes de hoy', async () => {
+  it('la hoja sabe las series de antes de hoy, para avisar un récord', async () => {
     const { db, barra, log } = await setup();
     const routine = (await getActiveRoutine(db))!;
     const ex = routine.days
@@ -87,7 +84,7 @@ describe('progreso', () => {
     await log('2026-12-20', barra, 90, 5);
     const state = (await loadLogState(db, ex, '2026-12-20', { exerciseId: 'press-banca', variantId: barra }))!;
     expect(state.earlier.map((s) => s.date)).toEqual(['2026-12-03']);
-    expect(bestOf(state.earlier)).toBeCloseTo(106.67, 1);
+    expect(state.rule).toEqual({ kind: 'carga' });
   });
 
   it('en máquina asistida el récord y la meta son la menor ayuda', async () => {
@@ -108,7 +105,7 @@ describe('progreso', () => {
     await log('2026-12-10', 30, 8);
     await log('2026-12-10', 45, 12);
     const [record] = await listRecords(db);
-    expect(record).toMatchObject({ assisted: true, heaviestKg: 30, bestKg: null });
+    expect(record).toMatchObject({ assisted: true, added: false, heaviestKg: 30 });
     expect((await getVariantHistory(db, variantId)).heaviest).toMatchObject({ weightKg: 30, reps: 8 });
 
     await saveGoal(db, { variantId, targetKg: 10, deadline: null }, '2026-12-20');

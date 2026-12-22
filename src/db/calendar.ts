@@ -1,15 +1,16 @@
 // Calendario de entrenamientos: color de cada día de un rango y lo que se hizo un día.
 import type { SQLiteDatabase } from 'expo-sqlite';
 
-import { isAssisted } from '@/domain/catalog';
+import type { Equipment } from '@/domain/catalog';
 import { type CalendarMark, type DoneDay, markOf, scheduledDates } from '@/domain/calendar';
 import type { WeightUnit } from '@/domain/units';
 import { type Routine, cleanDayName, isSavedDay } from '@/domain/routine';
-import { recordIds } from '@/domain/records';
+import { type Rule, recordIds, ruleFor } from '@/domain/records';
 import { ADDED_DEFAULTS } from '@/domain/today';
 import { type Mark, addDays, basePlan, weekStartOf, withStored } from '@/domain/week';
 
 import { exerciseName, routineText, variantName } from './factory-names';
+import { listBodyWeights } from './profile';
 import { getVariantSets } from './progress';
 import { getActiveRoutine, getRoutine } from './routine';
 
@@ -129,13 +130,14 @@ export async function loadDayHistory(db: SQLiteDatabase, date: string): Promise<
     exercise_name: string;
     variant_id: string;
     variant_name: string;
+    equipment: Equipment;
     unit: WeightUnit;
     weight_kg: number;
     reps: number;
     rir: number | null;
   }>(
-    `SELECT st.id, st.exercise_id, e.name AS exercise_name, st.variant_id, v.name AS variant_name, v.unit,
-            st.weight_kg, st.reps, st.rir
+    `SELECT st.id, st.exercise_id, e.name AS exercise_name, st.variant_id, v.name AS variant_name, v.equipment,
+            v.unit, st.weight_kg, st.reps, st.rir
      FROM exercise_set st JOIN session se ON se.id = st.session_id
        JOIN exercise e ON e.id = st.exercise_id JOIN variant v ON v.id = st.variant_id
      WHERE se.date = ? ORDER BY st.created_at`,
@@ -145,7 +147,8 @@ export async function loadDayHistory(db: SQLiteDatabase, date: string): Promise<
     `SELECT d.name FROM session se JOIN routine_day d ON d.id = se.routine_day_id WHERE se.date = ?`,
     date,
   );
-  const groups = new Map<string, HistoryExercise & { variantId: string; assisted: boolean }>();
+  const weights = await listBodyWeights(db);
+  const groups = new Map<string, HistoryExercise & { variantId: string; rule: Rule }>();
   for (const r of rows) {
     const key = `${r.exercise_id}|${r.variant_id}`;
     const g = groups.get(key) ?? {
@@ -153,7 +156,7 @@ export async function loadDayHistory(db: SQLiteDatabase, date: string): Promise<
       variantName: variantName(r.variant_id, r.variant_name),
       unit: r.unit,
       variantId: r.variant_id,
-      assisted: isAssisted({ id: r.variant_id, name: r.variant_name }),
+      rule: ruleFor({ id: r.variant_id, name: r.variant_name, equipment: r.equipment }, r.exercise_id, weights),
       sets: [],
       record: false,
     };
@@ -161,8 +164,8 @@ export async function loadDayHistory(db: SQLiteDatabase, date: string): Promise<
     groups.set(key, g);
   }
   const exercises: HistoryExercise[] = [];
-  for (const { variantId, assisted, ...g } of groups.values()) {
-    const records = recordIds(await getVariantSets(db, variantId), assisted);
+  for (const { variantId, rule, ...g } of groups.values()) {
+    const records = recordIds(await getVariantSets(db, variantId), rule);
     exercises.push({ ...g, record: g.sets.some((s) => records.has(s.id)) });
   }
   return { dayName: day ? routineText(cleanDayName(day.name)) : null, exercises, totalSets: rows.length };

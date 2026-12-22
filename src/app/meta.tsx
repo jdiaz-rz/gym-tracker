@@ -157,6 +157,7 @@ export default function GoalScreen() {
         {(assisted ? a : k).howReached}
         {best === null ? '' : (assisted ? a.least : k.heaviest)(`${loadText(best, unit, t)} ${unit}`)}
         {variant?.dumbbellPair ? k.perDumbbell : ''}
+        {variant?.equipment === 'peso_corporal' ? t.added.goal : ''}
       </Txt>
       {assisted && best === null ? (
         <Txt variant="small" style={{ color: c.warning, marginTop: space.xs }}>

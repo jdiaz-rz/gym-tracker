@@ -4,11 +4,12 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 
 import type { Exercise, Variant } from '@/domain/catalog';
 import type { LoggedSet } from '@/domain/logging';
-import type { HistSet } from '@/domain/records';
+import { type HistSet, type Rule, ruleFor } from '@/domain/records';
 import { type RoutineDay, type ScheduledExercise, proposedOption } from '@/domain/routine';
 import { belongsTo } from '@/domain/today';
 
 import { getExercise, isAssistedVariant } from './catalog';
+import { listBodyWeights } from './profile';
 import { getVariantSets } from './progress';
 
 type SetRow = {
@@ -172,6 +173,8 @@ export type LogState = {
   beforeLast: LoggedSet[];
   /** Series de esta variante antes de hoy (para avisar un nuevo récord). */
   earlier: HistSet[];
+  /** Cómo se comparan las series de esta variante. */
+  rule: Rule;
 };
 
 /**
@@ -213,6 +216,7 @@ export async function loadLogState(
     previous,
     beforeLast,
     earlier,
+    rule: ruleFor(variant, exerciseId, await listBodyWeights(db)),
   };
 }
 
