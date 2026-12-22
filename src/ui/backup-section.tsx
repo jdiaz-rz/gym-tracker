@@ -16,6 +16,7 @@ import {
   exportBackup,
   folderLabel,
   pickBackupText,
+  SAVES_TO_DOWNLOADS,
   savedFolder,
 } from '@/ui/backup-files';
 import { Button, Card, Txt } from '@/ui/primitives';
@@ -88,7 +89,7 @@ export function BackupSection() {
       if (done === null) return; // canceló al elegir la carpeta
       setChoosing(false);
       setMessage({
-        text: web ? b.downloaded(done.name) : done.folder ? b.savedIn(done.folder) : b.ready,
+        text: web ? b.downloaded(done.name) : done.folder ? b.savedIn(done.folder, done.name) : b.ready,
       });
       reload();
     });
@@ -150,13 +151,19 @@ export function BackupSection() {
           }}>
           <Txt style={{ fontWeight: '700' }}>{b.where}</Txt>
           <Button
-            title={folder ? b.onDeviceIn(folderLabel(folder, t)) : b.onDevice}
+            title={
+              SAVES_TO_DOWNLOADS
+                ? b.onDeviceIn(b.folders.Download)
+                : folder
+                  ? b.onDeviceIn(folderLabel(folder, t))
+                  : b.onDevice
+            }
             disabled={busy}
             onPress={() => onExport('device')}
           />
           <Button kind="secondary" title={b.share} disabled={busy} onPress={() => onExport('share')} />
           <Txt variant="small" muted>
-            {folder ? b.folderHint : b.firstTime}
+            {folder || SAVES_TO_DOWNLOADS ? b.folderHint : b.firstTime}
           </Txt>
           {folder ? (
             <Button kind="secondary" title={b.changeFolder} disabled={busy} onPress={() => onExport('device', true)} />

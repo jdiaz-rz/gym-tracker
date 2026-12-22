@@ -142,7 +142,7 @@ export const es = {
     changeFolder: 'Cambiar carpeta',
     import: 'Importar una copia',
     downloaded: (name: string) => `Se descargó ${name}. Súbela a Drive o a tu correo.`,
-    savedIn: (folder: string) => `Guardada en ${folder}.`,
+    savedIn: (folder: string, file: string) => `Guardada en ${folder}: ${file}.`,
     ready: 'Copia lista. Guárdala en Drive o en tu correo.',
     imported: 'Listo: ahora tienes los datos de la copia. Puedes deshacerlo abajo.',
     undone: 'Listo: volviste a tus datos de antes.',

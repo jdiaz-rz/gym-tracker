@@ -1,7 +1,8 @@
 // Guardar y abrir el archivo de la copia.
-// - Android: guardar en el celular (la primera vez se da permiso sobre Documentos y la app crea ahí la carpeta Gym;
-//   después guarda ahí directo) o compartir (Drive, WhatsApp…). Android no deja usar la raíz de Descargas.
-//   Importar abre el selector del sistema en Documentos/Gym, con Drive y demás ubicaciones en su menú (☰).
+// - Android: guardar directo en Descargas (`modules/downloads`) o compartir (Drive, WhatsApp…). Importar abre el
+//   selector del sistema en Descargas, con Drive y demás ubicaciones en su menú (☰).
+// - Expo Go y Android 9 o anterior no pueden escribir en Descargas: la primera vez se da permiso sobre Documentos y
+//   la app crea ahí la carpeta Gym; después guarda ahí directo.
 // - iPhone: compartir (incluye "Guardar en Archivos"). Navegador: se descarga.
 import * as DocumentPicker from 'expo-document-picker';
 import { Directory, File, Paths } from 'expo-file-system';
@@ -16,13 +17,20 @@ import { localDate } from '@/domain/logging';
 import { texts } from '@/i18n';
 import type { Dict } from '@/i18n/es';
 
+import { Downloads } from '../../modules/downloads';
+
 /** 'device': carpeta del celular (solo Android). 'share': menú de compartir, o descarga en el navegador. */
 export type ExportMode = 'share' | 'device';
 
 export const CAN_SAVE_TO_DEVICE = Platform.OS === 'android';
+/** Guarda en Descargas sin elegir carpeta; si no se puede, se usa la carpeta elegida. */
+export const SAVES_TO_DOWNLOADS = Downloads !== null;
 
-/** Carpeta Documentos del almacenamiento interno, donde se abren los selectores. */
-const DOCUMENTS_URI = 'content://com.android.externalstorage.documents/document/primary%3ADocuments';
+/** Carpetas del almacenamiento interno donde se abren los selectores. */
+const STORAGE_URI = 'content://com.android.externalstorage.documents/document/primary%3A';
+const DOCUMENTS_URI = `${STORAGE_URI}Documents`;
+const DOWNLOADS_URI = `${STORAGE_URI}Download`;
+const JSON_MIME = 'application/json';
 const APP_FOLDER = 'Gym';
 const FOLDER_KEY = 'backup_folder';
 
@@ -38,7 +46,7 @@ export function folderLabel(uri: string, t: Dict): string {
 
 /** La carpeta guardada, si todavía se puede usar. */
 export async function savedFolder(db: SQLiteDatabase): Promise<string | null> {
-  if (!CAN_SAVE_TO_DEVICE) return null;
+  if (!CAN_SAVE_TO_DEVICE || SAVES_TO_DOWNLOADS) return null;
   const uri = await getSetting(db, FOLDER_KEY);
   if (!uri) return null;
   try {
@@ -80,12 +88,12 @@ export async function exportBackup(
 ): Promise<{ name: string; folder?: string } | null> {
   const now = new Date();
   const data = await exportData(db, now.toISOString());
-  const name = backupFileName(localDate(now));
+  let name = backupFileName(localDate(now));
   const json = JSON.stringify(data);
   let folder: string | undefined;
 
   if (Platform.OS === 'web') {
-    const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+    const url = URL.createObjectURL(new Blob([json], { type: JSON_MIME }));
     const a = document.createElement('a');
     a.href = url;
     a.download = name;
@@ -93,10 +101,13 @@ export async function exportBackup(
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
+  } else if (mode === 'device' && Downloads) {
+    name = await Downloads.save(name, JSON_MIME, json);
+    folder = texts().backup.folders.Download;
   } else if (mode === 'device' && CAN_SAVE_TO_DEVICE) {
     const saved = newFolder ? null : await savedFolder(db);
     const write = async (dir: Directory) => {
-      const file = dir.createFile(name, 'application/json');
+      const file = dir.createFile(name, JSON_MIME);
       await file.write(json);
       folder = folderLabel(dir.uri, texts());
     };
@@ -114,7 +125,7 @@ export async function exportBackup(
     file.create({ overwrite: true });
     await file.write(json);
     if (!(await Sharing.isAvailableAsync())) throw new Error(texts().backup.noShare);
-    await Sharing.shareAsync(file.uri, { mimeType: 'application/json', dialogTitle: texts().backup.shareTitle });
+    await Sharing.shareAsync(file.uri, { mimeType: JSON_MIME, dialogTitle: texts().backup.shareTitle });
   }
   await markExported(db, now.toISOString());
   return { name, folder };
@@ -122,19 +133,18 @@ export async function exportBackup(
 
 /** Abre el selector para elegir un archivo de copia y devuelve su texto, o null si se canceló. */
 export async function pickBackupText(db: SQLiteDatabase): Promise<string | null> {
-  const savedFolderUri = () => savedFolder(db);
   if (Platform.OS === 'android') {
     // Selector del sistema: abre donde se guardan las copias y desde su menú (☰) se va a Drive u otras ubicaciones.
     // Se lee directo del archivo elegido (copiarlo a la caché lo deja sin permiso en Expo Go).
     const picked = await File.pickFileAsync({
-      initialUri: (await savedFolderUri()) ?? DOCUMENTS_URI,
+      initialUri: SAVES_TO_DOWNLOADS ? DOWNLOADS_URI : ((await savedFolder(db)) ?? DOCUMENTS_URI),
       mimeTypes: '*/*',
     });
     if (picked.canceled) return null;
     return readOrExplain(picked.result);
   }
   const result = await DocumentPicker.getDocumentAsync({
-    type: Platform.OS === 'web' ? ['application/json', '.json'] : '*/*',
+    type: Platform.OS === 'web' ? [JSON_MIME, '.json'] : '*/*',
     copyToCacheDirectory: false,
     multiple: false,
   });

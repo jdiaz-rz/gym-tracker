@@ -143,7 +143,7 @@ export const en: Dict = {
     changeFolder: 'Change folder',
     import: 'Import a backup',
     downloaded: (name) => `${name} was downloaded. Upload it to Drive or your email.`,
-    savedIn: (folder) => `Saved in ${folder}.`,
+    savedIn: (folder, file) => `Saved in ${folder}: ${file}.`,
     ready: 'Backup ready. Save it to Drive or your email.',
     imported: 'Done: you now have the backup’s data. You can undo it below.',
     undone: 'Done: you’re back to your previous data.',
