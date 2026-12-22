@@ -41,8 +41,15 @@ run(
   },
 );
 
+// Sin la vista del 3D con su nombre y su código, la app se cierra al abrir una máquina (ver plugins/keep-expo-gl.js).
+const outputs = path.join(root, 'android/app/build/outputs');
+const mapping = fs.readFileSync(path.join(outputs, 'mapping/release/mapping.txt'), 'utf8');
+for (const name of ['GLView', 'GLContext'])
+  if (!mapping.includes(`\nexpo.modules.gl.${name} -> expo.modules.gl.${name}:`))
+    throw new Error(`El APK quedó sin la pieza ${name} del 3D: revisa plugins/keep-expo-gl.js`);
+
 const { version } = require('../app.json').expo;
 const out = path.join(root, 'apk', `gym-${version}.apk`);
 fs.mkdirSync(path.dirname(out), { recursive: true });
-fs.copyFileSync(path.join(root, 'android/app/build/outputs/apk/release/app-release.apk'), out);
+fs.copyFileSync(path.join(outputs, 'apk/release/app-release.apk'), out);
 console.log(`\nListo: ${out} (${(fs.statSync(out).size / 1048576).toFixed(0)} MB)`);
