@@ -259,7 +259,11 @@ export function MachineCard({
       <Field
         label={m.notes}
         value={note}
-        onChangeText={setNote}
+        // Se guarda mientras se escribe: al salir con el teclado abierto no siempre avisa que terminó.
+        onChangeText={(v) => {
+          setNote(v);
+          setMachineNote(db, variantId, v);
+        }}
         onEndEditing={saveNote}
         onBlur={saveNote}
         placeholder={m.notesExample}

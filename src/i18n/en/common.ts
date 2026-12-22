@@ -13,6 +13,7 @@ export const common: Dict['common'] = {
     text: "If you leave now, they'll be lost.",
     discard: 'Leave without saving',
     stay: 'Keep editing',
+    incomplete: "Something is still missing before you can save. If you leave now, it'll be lost.",
   },
   delete: 'Delete',
   back: 'Back',

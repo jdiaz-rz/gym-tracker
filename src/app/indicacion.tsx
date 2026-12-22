@@ -15,6 +15,7 @@ import { addDays } from '@/domain/week';
 import { contentWidth, space, useTheme } from '@/theme';
 import { DayPicker } from '@/ui/discomfort-ui';
 import { ExercisePicker } from '@/ui/exercise-picker';
+import { LeaveDialog, useLeaveGuard } from '@/ui/leave-guard';
 import { Button, Chip, Field, SectionLabel, Txt } from '@/ui/primitives';
 
 const KINDS: Indication['kind'][] = ['no_musculo', 'no_ejercicio', 'tope', 'nota'];
@@ -39,6 +40,8 @@ export default function IndicationScreen() {
   const [until, setUntil] = useState<string | null>(null);
   const [picking, setPicking] = useState(false);
   const [busy, setBusy] = useState(false);
+  const changed = muscle !== null || exercise !== null || until !== null || weight.trim() !== '' || text.trim() !== '';
+  const guard = useLeaveGuard(changed, picking ? () => setPicking(false) : null);
 
   if (picking) {
     return (
@@ -80,7 +83,7 @@ export default function IndicationScreen() {
     if (!input) return;
     setBusy(true);
     await addIndication(db, input);
-    finish();
+    guard.leave(finish);
   };
 
   return (
@@ -165,6 +168,15 @@ export default function IndicationScreen() {
       <View style={{ marginTop: space.xl }}>
         <Button title={k.save} disabled={!input || busy} onPress={save} />
       </View>
+
+      <LeaveDialog
+        visible={guard.asking}
+        problem={input ? null : t.common.leave.incomplete}
+        busy={busy}
+        onSave={save}
+        onDiscard={() => guard.leave(finish)}
+        onStay={guard.stay}
+      />
     </ScrollView>
   );
 }

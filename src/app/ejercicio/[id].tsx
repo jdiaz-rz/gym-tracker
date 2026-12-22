@@ -23,6 +23,7 @@ import { type WeightUnit, otherUnit } from '@/domain/units';
 import { contentWidth, space, touch, useTheme } from '@/theme';
 import { DeleteExercise } from '@/ui/delete-exercise';
 import { DeleteVariant } from '@/ui/delete-variant';
+import { LeaveDialog, useLeaveGuard } from '@/ui/leave-guard';
 import { MachineBlock } from '@/ui/machine-3d';
 import { Button, Card, Chip, Field, SectionLabel, Txt } from '@/ui/primitives';
 import { RenameDialog } from '@/ui/rename-dialog';
@@ -285,7 +286,7 @@ function NewVariantForm({
   onSave,
   onCancel,
 }: {
-  onSave: (v: { name: string; equipment: Equipment; unit: WeightUnit }) => void;
+  onSave: (v: { name: string; equipment: Equipment; unit: WeightUnit }) => Promise<void>;
   onCancel: () => void;
 }) {
   const t = useT();
@@ -293,6 +294,13 @@ function NewVariantForm({
   const [name, setName] = useState('');
   const [equipment, setEquipment] = useState<Equipment>('maquina');
   const [unit, setUnit] = useState<WeightUnit>('kg');
+  const [busy, setBusy] = useState(false);
+  const guard = useLeaveGuard(name.trim() !== '');
+  const save = async () => {
+    setBusy(true);
+    await onSave({ name, equipment, unit });
+    if (guard.asking) guard.leave(() => {});
+  };
 
   return (
     <Card style={{ padding: space.lg, gap: space.md }}>
@@ -317,13 +325,17 @@ function NewVariantForm({
           <Button kind="secondary" title={t.common.cancel} onPress={onCancel} />
         </View>
         <View style={{ flex: 1 }}>
-          <Button
-            title={t.common.save}
-            disabled={name.trim().length === 0}
-            onPress={() => onSave({ name, equipment, unit })}
-          />
+          <Button title={t.common.save} disabled={busy || name.trim().length === 0} onPress={save} />
         </View>
       </View>
+
+      <LeaveDialog
+        visible={guard.asking}
+        busy={busy}
+        onSave={save}
+        onDiscard={() => guard.leave(() => {})}
+        onStay={guard.stay}
+      />
     </Card>
   );
 }

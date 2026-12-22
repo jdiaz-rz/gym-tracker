@@ -20,6 +20,7 @@ import { loadText, localDate, shortDate } from '@/domain/logging';
 import { type BodyWeight, GOALS, LEVELS, type Profile, parseBodyWeight } from '@/domain/profile';
 import { space, useTheme } from '@/theme';
 import { Confirm } from '@/ui/confirm';
+import { LeaveDialog, useLeaveGuard } from '@/ui/leave-guard';
 import { Button, Card, Chip, Field, Txt } from '@/ui/primitives';
 import { SmallButton } from '@/ui/today-editor';
 
@@ -49,6 +50,7 @@ export function ProfileSection() {
   const [removing, setRemoving] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
   const today = localDate(new Date());
+  const guard = useLeaveGuard(text.trim() !== '');
 
   const load = useCallback(
     () => Promise.all([getProfile(db), listBodyWeights(db)]).then(([profile, weights]) => ({ profile, weights })),
@@ -82,6 +84,16 @@ export function ProfileSection() {
 
   return (
     <View style={{ gap: space.lg }}>
+      <LeaveDialog
+        visible={guard.asking}
+        problem={parseBodyWeight(text, profile.unit) === null ? k.invalid : null}
+        onSave={async () => {
+          await save();
+          guard.leave(() => {});
+        }}
+        onDiscard={() => guard.leave(() => {})}
+        onStay={guard.stay}
+      />
       <Txt variant="small" muted>
         {k.privacy}
       </Txt>

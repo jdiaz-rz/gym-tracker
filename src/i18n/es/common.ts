@@ -20,6 +20,7 @@ export const common = {
     text: 'Si sales ahora, se pierden.',
     discard: 'Salir sin guardar',
     stay: 'Seguir editando',
+    incomplete: 'Falta algo por llenar para poder guardar. Si sales ahora, se pierde.',
   },
   delete: 'Borrar',
   back: 'Volver',

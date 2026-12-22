@@ -9,6 +9,7 @@ import { type Muscle, MUSCLES, ZONES, zoneOf } from '@/domain/anatomy';
 import { EQUIPMENT, type Equipment, type ExerciseKind } from '@/domain/catalog';
 import type { WeightUnit } from '@/domain/units';
 import { contentWidth, space, useTheme } from '@/theme';
+import { LeaveDialog, useLeaveGuard } from '@/ui/leave-guard';
 import { Button, Chip, Field, SectionLabel, Txt } from '@/ui/primitives';
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -28,6 +29,14 @@ export default function NewExerciseScreen() {
   const [unit, setUnit] = useState<WeightUnit>('kg');
   const [saving, setSaving] = useState(false);
 
+  const changed =
+    name.trim() !== (params.nombre ?? '').trim() ||
+    muscle !== null ||
+    variantName.trim() !== '' ||
+    kind !== 'aislamiento' ||
+    equipment !== 'maquina' ||
+    unit !== 'kg';
+  const guard = useLeaveGuard(changed);
   const canSave = name.trim().length > 0 && muscle !== null && !saving;
 
   const save = async () => {
@@ -39,8 +48,9 @@ export default function NewExerciseScreen() {
       kind,
       firstVariant: { name: variantName.trim() || t.labels.equipment[equipment], equipment, unit },
     });
-    if (params.volver) router.back();
-    else router.replace({ pathname: '/ejercicio/[id]', params: { id } });
+    guard.leave(() =>
+      params.volver ? router.back() : router.replace({ pathname: '/ejercicio/[id]', params: { id } }),
+    );
   };
 
   return (
@@ -106,6 +116,15 @@ export default function NewExerciseScreen() {
       <View style={{ marginTop: space.xl }}>
         <Button title={k.save} disabled={!canSave} onPress={save} />
       </View>
+
+      <LeaveDialog
+        visible={guard.asking}
+        problem={name.trim() && muscle ? null : t.common.leave.incomplete}
+        busy={saving}
+        onSave={save}
+        onDiscard={() => guard.leave(() => router.back())}
+        onStay={guard.stay}
+      />
     </ScrollView>
   );
 }

@@ -15,6 +15,7 @@ import { type TextRoutine, parseRoutineText } from '@/domain/routine-text';
 import { contentWidth, radius, space, touch, useTheme } from '@/theme';
 import { AiReview } from '@/ui/ai-review';
 import { bodyForAi } from '@/ui/discomfort-ui';
+import { LeaveDialog, useLeaveGuard } from '@/ui/leave-guard';
 import { Button, Txt } from '@/ui/primitives';
 import { SmallButton } from '@/ui/today-editor';
 import { useBody } from '@/ui/use-body';
@@ -50,6 +51,7 @@ export default function AiRoutineScreen() {
   const [chosen, setChosen] = useState<Chosen>({});
   const [removed, setRemoved] = useState<number[]>([]);
   const [busy, setBusy] = useState(false);
+  const guard = useLeaveGuard(text.trim() !== '');
 
   useEffect(() => {
     let alive = true;
@@ -97,7 +99,7 @@ export default function AiRoutineScreen() {
     const kept = Object.fromEntries(Object.entries(chosen).filter(([line]) => !removed.includes(Number(line))));
     const id = await createFromText(db, parsed, kept, t.routines.list.defaultName);
     setBusy(false);
-    router.replace({ pathname: '/editar-rutina/[id]', params: { id } });
+    guard.leave(() => router.replace({ pathname: '/editar-rutina/[id]', params: { id } }));
   };
 
   return (
@@ -105,6 +107,7 @@ export default function AiRoutineScreen() {
       style={{ flex: 1, backgroundColor: c.background }}
       contentContainerStyle={[contentWidth, { padding: space.lg, gap: space.md, paddingBottom: space.xxl }]}
       keyboardShouldPersistTaps="handled">
+      <LeaveDialog visible={guard.asking} onDiscard={() => guard.leave(() => router.back())} onStay={guard.stay} />
       {parsed ? (
         <AiReview
           parsed={parsed}

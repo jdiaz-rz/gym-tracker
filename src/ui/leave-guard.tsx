@@ -37,8 +37,8 @@ export function useLeaveGuard(changed: boolean, closeInner: (() => void) | null 
 
 export function LeaveDialog({
   visible,
-  problem,
-  busy,
+  problem = null,
+  busy = false,
   onSave,
   onDiscard,
   onStay,
@@ -46,9 +46,10 @@ export function LeaveDialog({
 }: {
   visible: boolean;
   /** Por qué no se puede guardar todavía, o null. */
-  problem: string | null;
-  busy: boolean;
-  onSave: () => void;
+  problem?: string | null;
+  busy?: boolean;
+  /** Sin esto no se ofrece guardar (lo escrito todavía no es algo que se guarde). */
+  onSave?: () => void;
   onDiscard: () => void;
   onStay: () => void;
   /** Reemplaza las opciones: otra pregunta que hace falta antes de guardar. */
@@ -69,7 +70,7 @@ export function LeaveDialog({
               <Txt variant="small" style={{ color: problem ? c.warning : c.textMuted }}>
                 {problem ?? k.text}
               </Txt>
-              <Button title={t.common.save} disabled={busy || problem !== null} onPress={onSave} />
+              {onSave ? <Button title={t.common.save} disabled={busy || problem !== null} onPress={onSave} /> : null}
               <Button title={k.discard} kind="secondary" disabled={busy} onPress={onDiscard} />
               <Button title={k.stay} kind="secondary" disabled={busy} onPress={onStay} />
             </Card>

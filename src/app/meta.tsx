@@ -12,6 +12,7 @@ import { toKg } from '@/domain/units';
 import { texts, useT } from '@/i18n';
 import { contentWidth, space, useTheme } from '@/theme';
 import { ExercisePicker } from '@/ui/exercise-picker';
+import { LeaveDialog, useLeaveGuard } from '@/ui/leave-guard';
 import { Button, Card, Chip, Field, SectionLabel, Txt } from '@/ui/primitives';
 
 const QUICK = [
@@ -47,6 +48,13 @@ export default function GoalScreen() {
   const [picking, setPicking] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [loaded, setLoaded] = useState(!id && !variante);
+  // Como estaba al abrir, para saber si hay cambios sin guardar. Al crear, la variante no cuenta.
+  const [before, setBefore] = useState({ target: '', deadline, variantId: null as string | null });
+  const changed =
+    target.trim() !== before.target ||
+    deadline !== before.deadline ||
+    (before.variantId !== null && variant?.id !== before.variantId);
+  const guard = useLeaveGuard(changed, picking && exercise ? () => setPicking(false) : null);
 
   // Al abrir: la meta a editar, o la variante que viene de la ficha.
   useEffect(() => {
@@ -60,8 +68,10 @@ export default function GoalScreen() {
         setVariant(v);
       }
       if (goal && v) {
-        setTarget(loadText(goal.targetKg, v.unit, texts()));
+        const text = loadText(goal.targetKg, v.unit, texts());
+        setTarget(text);
         setDeadline(goal.deadline);
+        setBefore({ target: text, deadline: goal.deadline, variantId: v.id });
       }
       setLoaded(true);
     })();
@@ -124,7 +134,7 @@ export default function GoalScreen() {
   const save = async () => {
     if (!valid || !variant || targetKg === null) return;
     await saveGoal(db, { id, variantId: variant.id, targetKg, deadline }, today);
-    finish();
+    guard.leave(finish);
   };
 
   return (
@@ -217,11 +227,19 @@ export default function GoalScreen() {
             onPress={async () => {
               if (!confirmDelete) return setConfirmDelete(true);
               await deleteGoal(db, id);
-              finish();
+              guard.leave(finish);
             }}
           />
         ) : null}
       </View>
+
+      <LeaveDialog
+        visible={guard.asking}
+        problem={valid ? null : t.common.leave.incomplete}
+        onSave={save}
+        onDiscard={() => guard.leave(finish)}
+        onStay={guard.stay}
+      />
     </ScrollView>
   );
 }

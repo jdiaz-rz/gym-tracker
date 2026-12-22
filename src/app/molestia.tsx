@@ -14,6 +14,7 @@ import { addDays } from '@/domain/week';
 import { contentWidth, space, useTheme } from '@/theme';
 import { DayPicker, LevelPicker } from '@/ui/discomfort-ui';
 import { ExercisePicker } from '@/ui/exercise-picker';
+import { LeaveDialog, useLeaveGuard } from '@/ui/leave-guard';
 import { Button, Chip, Field, SectionLabel, Txt } from '@/ui/primitives';
 import { SmallButton } from '@/ui/today-editor';
 
@@ -40,6 +41,16 @@ export default function DiscomfortScreen() {
   const [picking, setPicking] = useState(false);
   const [showAll, setShowAll] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [openedOn] = useState(today);
+  const before = data?.saved ?? { part: null, side: null, level: null, since: openedOn, note: '' };
+  const changed =
+    data !== null &&
+    (part !== before.part ||
+      side !== before.side ||
+      level !== before.level ||
+      since !== before.since ||
+      note.trim() !== before.note.trim());
+  const guard = useLeaveGuard(changed, picking ? () => setPicking(false) : null);
 
   useEffect(() => {
     let alive = true;
@@ -127,7 +138,7 @@ export default function DiscomfortScreen() {
     const key = await saveDiscomfort(db, { part, side, level, since, note }, today, id);
     // Si se anotó desde un ejercicio que la app no relaciona con esa parte, también avisa en ese.
     if (!id && from && !partsOf(from).includes(part)) await setOverride(db, key, from.id, true);
-    finish();
+    guard.leave(finish);
   };
 
   return (
@@ -191,6 +202,15 @@ export default function DiscomfortScreen() {
       <View style={{ marginTop: space.xl }}>
         <Button title={k.save} disabled={!part || level === null || busy} onPress={save} />
       </View>
+
+      <LeaveDialog
+        visible={guard.asking}
+        problem={part && level !== null ? null : t.common.leave.incomplete}
+        busy={busy}
+        onSave={save}
+        onDiscard={() => guard.leave(finish)}
+        onStay={guard.stay}
+      />
 
       {draft ? (
         <>
