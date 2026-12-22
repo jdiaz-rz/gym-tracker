@@ -133,11 +133,11 @@ export async function getPreviousSets(
   return rows.map(toSet);
 }
 
-/** Variante usada la última vez en ese ejercicio, si alguna vez se hizo. */
+/** Variante usada la última vez en ese ejercicio (sin contar las borradas), si alguna vez se hizo. */
 export async function getLastVariantId(db: SQLiteDatabase, exerciseId: string): Promise<string | null> {
   const row = await db.getFirstAsync<{ variant_id: string }>(
-    `SELECT st.variant_id FROM exercise_set st JOIN session se ON se.id = st.session_id
-     WHERE st.exercise_id = ? ORDER BY se.date DESC, st.created_at DESC LIMIT 1`,
+    `SELECT st.variant_id FROM exercise_set st JOIN session se ON se.id = st.session_id JOIN variant v ON v.id = st.variant_id
+     WHERE st.exercise_id = ? AND v.archived = 0 ORDER BY se.date DESC, st.created_at DESC LIMIT 1`,
     exerciseId,
   );
   return row?.variant_id ?? null;
@@ -197,20 +197,22 @@ export async function loadLogState(
     );
     exerciseId = proposedOption(scheduled, last).exerciseId;
   }
-  const catalog = await getExercise(db, exerciseId);
-  if (!catalog || catalog.variants.length === 0) return null;
+  const catalog = await getExercise(db, exerciseId, true);
+  if (!catalog) return null;
 
   const today = mine.filter((s) => s.exerciseId === exerciseId);
+  // Una variante borrada sigue aquí solo si hoy ya tiene series.
+  const variants = catalog.variants.filter((v) => !v.archived || today.some((s) => s.variantId === v.id));
+  if (variants.length === 0) return null;
   const wanted = pick.variantId ?? today.at(-1)?.variantId ?? (await getLastVariantId(db, exerciseId));
-  const variant =
-    catalog.variants.find((v) => v.id === wanted) ?? catalog.variants.find((v) => v.isDefault) ?? catalog.variants[0];
+  const variant = variants.find((v) => v.id === wanted) ?? variants.find((v) => v.isDefault) ?? variants[0];
   // Las descargas no cuentan: la vez anterior y la sugerencia miran las sesiones normales.
   const previous = await getPreviousSets(db, variant.id, date, true);
   const beforeLast = previous.length ? await getPreviousSets(db, variant.id, previous[0].date, true) : [];
   const earlier = (await getVariantSets(db, variant.id)).filter((s) => s.date < date);
   return {
     exercise: catalog.exercise,
-    variants: catalog.variants,
+    variants,
     variant,
     today,
     previous,

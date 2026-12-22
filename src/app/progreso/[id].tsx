@@ -45,7 +45,7 @@ export default function ExerciseProgressScreen() {
     useCallback(() => {
       let alive = true;
       (async () => {
-        const found = await getExercise(db, id);
+        const found = await getExercise(db, id, true);
         if (!found) return;
         const variants = await Promise.all(
           found.variants.map(async (v) => ({ variant: v, sets: await getVariantSets(db, v.id) })),

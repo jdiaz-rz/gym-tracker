@@ -35,6 +35,7 @@ type VariantRow = {
   is_default: number;
   photo_uri: string | null;
   is_custom: number;
+  archived: number;
   dumbbell_pair: number;
 };
 
@@ -63,6 +64,7 @@ function toVariant(r: VariantRow): Variant {
     isDefault: r.is_default === 1,
     photoUri: r.photo_uri,
     isCustom: r.is_custom === 1,
+    archived: r.archived === 1,
     dumbbellPair: r.dumbbell_pair === 1,
   };
 }
@@ -77,15 +79,18 @@ export async function listExercises(db: SQLiteDatabase): Promise<ExerciseSummary
   return rows.map((r) => ({ ...toExercise(r), variantCount: r.variant_count }));
 }
 
+/** `withArchived` trae también las variantes borradas que tienen series, al final de la lista. */
 export async function getExercise(
   db: SQLiteDatabase,
   id: string,
+  withArchived = false,
 ): Promise<{ exercise: Exercise; variants: Variant[] } | null> {
   const row = await db.getFirstAsync<ExerciseRow>(`SELECT * FROM exercise WHERE id = ?`, id);
   if (!row) return null;
   const variants = await db.getAllAsync<VariantRow>(
-    `SELECT * FROM variant WHERE exercise_id = ? AND archived = 0 ORDER BY sort_order, created_at`,
+    `SELECT * FROM variant WHERE exercise_id = ? AND archived <= ? ORDER BY archived, sort_order, created_at`,
     id,
+    withArchived ? 1 : 0,
   );
   return { exercise: toExercise(row), variants: variants.map(toVariant) };
 }

@@ -23,10 +23,31 @@ export function variantName(id: string, stored: string, lang: Lang = currentLang
   return FACTORY[lang]?.variants[stored] ?? stored;
 }
 
-/** Con qué más se encuentra un ejercicio al buscar: su nombre guardado y los de los demás idiomas. */
+/** Cómo se llama en la app, en el idioma actual, aunque la persona lo haya renombrado. null si es propio. */
+export function originalExerciseName(id: string, lang: Lang = currentLang()): string | null {
+  const name = EXERCISES.get(id);
+  return name === undefined ? null : exerciseName(id, name, lang);
+}
+
+export function originalVariantName(id: string, lang: Lang = currentLang()): string | null {
+  const name = VARIANTS.get(id);
+  return name === undefined ? null : variantName(id, name, lang);
+}
+
+/** Cómo se guarda un nombre escrito por la persona: el de la app vuelve al de español, para que siga al idioma. */
+export function storedExerciseName(id: string, shown: string): string {
+  return shown === originalExerciseName(id) ? EXERCISES.get(id)! : shown;
+}
+
+export function storedVariantName(id: string, shown: string): string {
+  return shown === originalVariantName(id) ? VARIANTS.get(id)! : shown;
+}
+
+/** Con qué más se encuentra un ejercicio al buscar: su nombre guardado, el original y los de los demás idiomas. */
 export function searchNames(id: string, stored: string): string[] {
-  if (!EXERCISES.has(id)) return [];
-  return [stored, ...Object.values(FACTORY).flatMap((f) => f.exercises[id] ?? [])];
+  const original = EXERCISES.get(id);
+  if (original === undefined) return [];
+  return [...new Set([stored, original]), ...Object.values(FACTORY).flatMap((f) => f.exercises[id] ?? [])];
 }
 
 const COPY_OF = 'Copia de ';

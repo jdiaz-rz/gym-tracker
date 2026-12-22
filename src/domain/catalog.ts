@@ -28,6 +28,8 @@ export type Exercise = {
 };
 
 export type Variant = {
+  /** Borrada pero con series: solo se ve en el historial. */
+  archived: boolean;
   id: string;
   exerciseId: string;
   name: string;

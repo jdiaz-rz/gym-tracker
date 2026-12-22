@@ -13,6 +13,8 @@ import {
   setVariantIncrement,
   setVariantUnit,
 } from '@/db/catalog';
+import { originalExerciseName, originalVariantName } from '@/db/factory-names';
+import { renameExercise, renameVariant } from '@/db/rename';
 import { type VariantHistory, getVariantHistory } from '@/db/session';
 import { zoneOf } from '@/domain/anatomy';
 import { EQUIPMENT, type Equipment, type Exercise, type Variant, isAssisted } from '@/domain/catalog';
@@ -20,9 +22,12 @@ import { shortDate, summarizeSets } from '@/domain/logging';
 import { type WeightUnit, otherUnit } from '@/domain/units';
 import { contentWidth, space, touch, useTheme } from '@/theme';
 import { DeleteExercise } from '@/ui/delete-exercise';
+import { DeleteVariant } from '@/ui/delete-variant';
 import { MachineBlock } from '@/ui/machine-3d';
 import { Button, Card, Chip, Field, SectionLabel, Txt } from '@/ui/primitives';
+import { RenameDialog } from '@/ui/rename-dialog';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
+import { IconButton } from '@/ui/today-editor';
 
 export default function ExerciseScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -36,6 +41,7 @@ export default function ExerciseScreen() {
     history: Record<string, VariantHistory>;
   } | null>(null);
   const [adding, setAdding] = useState(false);
+  const [renaming, setRenaming] = useState<'exercise' | 'variant' | null>(null);
   // Variante que se está viendo; sin elegir, la por defecto.
   const [chosen, setChosen] = useState<string | null>(null);
 
@@ -62,6 +68,10 @@ export default function ExerciseScreen() {
   }
 
   const { exercise, variants, history } = data;
+  const closeRename = () => {
+    setRenaming(null);
+    load();
+  };
   const shown = variants.find((v) => v.id === chosen) ?? variants.find((v) => v.isDefault) ?? variants[0];
 
   return (
@@ -74,9 +84,12 @@ export default function ExerciseScreen() {
       <Txt variant="label" muted>
         {t.labels.zones[zoneOf(exercise.primaryMuscle)]} · {t.labels.kind[exercise.kind]}
       </Txt>
-      <Txt variant="title" style={{ marginTop: space.xs }}>
-        {exercise.name}
-      </Txt>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, marginTop: space.xs }}>
+        <Txt variant="title" style={{ flex: 1 }}>
+          {exercise.name}
+        </Txt>
+        <IconButton icon="pencil" label={t.catalog.rename.exerciseA11y} onPress={() => setRenaming('exercise')} />
+      </View>
       <Txt muted style={{ marginTop: space.sm }}>
         {k.main(t.labels.muscles[exercise.primaryMuscle])}
         {exercise.secondaryMuscles.length > 0
@@ -98,6 +111,8 @@ export default function ExerciseScreen() {
             key={`${v.id}:${v.increment}`}
             variant={v}
             history={history[v.id]}
+            onRename={() => setRenaming('variant')}
+            onDeleted={v.isCustom && variants.length > 1 ? load : null}
             onMakeDefault={async () => {
               await setDefaultVariant(db, exercise.id, v.id);
               load();
@@ -133,6 +148,30 @@ export default function ExerciseScreen() {
         )}
       </View>
       {exercise.isCustom ? <DeleteExercise id={exercise.id} name={exercise.name} /> : null}
+
+      {renaming === 'exercise' ? (
+        <RenameDialog
+          title={t.catalog.rename.exercise}
+          current={exercise.name}
+          original={originalExerciseName(exercise.id)}
+          onSave={(name) => renameExercise(db, exercise.id, name)}
+          onClose={closeRename}
+        />
+      ) : null}
+      {renaming === 'variant' && shown ? (
+        <RenameDialog
+          title={t.catalog.rename.variant}
+          current={shown.name}
+          original={originalVariantName(shown.id)}
+          warning={(name) => {
+            const helps = isAssisted({ id: shown.id, name });
+            if (helps === isAssisted(shown)) return null;
+            return helps ? t.catalog.rename.nowHelps : t.catalog.rename.noLongerHelps;
+          }}
+          onSave={(name) => renameVariant(db, shown.id, name)}
+          onClose={closeRename}
+        />
+      ) : null}
     </ScrollView>
   );
 }
@@ -140,6 +179,8 @@ export default function ExerciseScreen() {
 function VariantCard({
   variant: v,
   history,
+  onRename,
+  onDeleted,
   onMakeDefault,
   onUnit,
   onIncrement,
@@ -147,6 +188,9 @@ function VariantCard({
 }: {
   variant: Variant;
   history?: VariantHistory;
+  onRename: () => void;
+  /** Después de borrarla, o null si no se puede borrar. */
+  onDeleted: (() => void) | null;
   onMakeDefault: () => void;
   onUnit: (u: WeightUnit) => void;
   onIncrement: (n: number) => void;
@@ -179,6 +223,7 @@ function VariantCard({
               .join(' · ') || ' '}
           </Txt>
         </View>
+        <IconButton icon="pencil" label={t.catalog.rename.variantA11y} onPress={onRename} />
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={v.isDefault ? k.defaultVariant : k.makeDefault}
@@ -231,6 +276,7 @@ function VariantCard({
       ) : null}
 
       <MachineBlock variantId={v.id} />
+      {onDeleted ? <DeleteVariant id={v.id} name={v.name} onDeleted={onDeleted} /> : null}
     </Card>
   );
 }

@@ -30,6 +30,24 @@ export const catalog = {
     max: 'Máximo',
     last: 'Última vez',
   },
+  rename: {
+    exercise: 'Nombre del ejercicio',
+    variant: 'Nombre de la variante',
+    exerciseA11y: 'Cambiar el nombre del ejercicio',
+    variantA11y: 'Cambiar el nombre de la variante',
+    useOriginal: (name: string) => `Volver a «${name}»`,
+    taken: 'Ya hay otro con ese nombre.',
+    nowHelps:
+      'Con «asistida» en el nombre, la app cuenta el peso como ayuda: menos peso es mejor. Tus récords de esta variante se cuentan así.',
+    noLongerHelps:
+      'Sin «asistida» en el nombre, la app deja de contar el peso como ayuda: más peso será mejor en tus récords de esta variante.',
+  },
+  removeVariant: {
+    button: 'Borrar variante',
+    keepsHistory: (sets: number) =>
+      `Tiene ${sets === 1 ? '1 serie anotada' : `${sets} series anotadas`}: ya no la podrás elegir, pero tus series, récords y metas se conservan en el historial.`,
+    losesGoal: 'No tiene series anotadas: se borra del todo, con su meta.',
+  },
   remove: {
     button: 'Borrar ejercicio',
     confirm: (name: string) => `¿Borrar «${name}»?`,

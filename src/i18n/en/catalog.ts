@@ -32,6 +32,24 @@ export const catalog: Dict['catalog'] = {
     max: 'Top',
     last: 'Last time',
   },
+  rename: {
+    exercise: 'Exercise name',
+    variant: 'Variant name',
+    exerciseA11y: 'Rename the exercise',
+    variantA11y: 'Rename the variant',
+    useOriginal: (name) => `Back to “${name}”`,
+    taken: 'There’s already another one with that name.',
+    nowHelps:
+      'With “assisted” in the name, the app counts the weight as help: less weight is better. Your records for this variant are counted that way.',
+    noLongerHelps:
+      'Without “assisted” in the name, the app stops counting the weight as help: more weight will be better in your records for this variant.',
+  },
+  removeVariant: {
+    button: 'Delete variant',
+    keepsHistory: (sets) =>
+      `It has ${sets === 1 ? '1 logged set' : `${sets} logged sets`}: you can’t choose it anymore, but your sets, records and goals stay in your history.`,
+    losesGoal: 'It has no logged sets: it’s deleted completely, with its goal.',
+  },
   remove: {
     button: 'Delete exercise',
     confirm: (name) => `Delete “${name}”?`,
