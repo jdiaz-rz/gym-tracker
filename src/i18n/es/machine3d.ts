@@ -18,6 +18,17 @@ const parts: Record<PartId, { name: string; what: string }> = {
   agarre: { name: 'Agarre', what: 'De aquí jalas. Se quita del gancho y se cambia por cuerda, barra o manija.' },
   placas: { name: 'Placas', what: 'El peso. Suben solo las que quedan del pasador hacia arriba.' },
   pasador: { name: 'Pasador', what: 'Elige el peso: mételo en el agujero de la placa que quieras, hasta el fondo.' },
+  barra: { name: 'Barra', what: 'Sube y baja por las guías, siempre derecha. Lo rojo marca dónde van las manos.' },
+  ganchos: {
+    name: 'Ganchos',
+    what: 'Traban la barra en los pines del poste. Gira la barra para soltarla al empezar y para engancharla al terminar.',
+  },
+  topes: {
+    name: 'Topes',
+    what: 'Frenan la barra si no puedes subirla. Ponlos apenas más abajo de tu punto más bajo.',
+  },
+  banco: { name: 'Banco', what: 'No es parte de la máquina: tráelo y céntralo entre las guías.' },
+  escalon: { name: 'Escalón', what: 'Apoya la punta de los pies y deja los talones en el aire.' },
 };
 
 const tips: Record<PartTip, string> = {
@@ -28,6 +39,17 @@ const tips: Record<PartTip, string> = {
   'asiento-pecho-alto': 'Aquí, déjalo de modo que las manijas queden en la parte alta del pecho.',
   'asiento-pecho-bajo': 'Aquí, déjalo de modo que las manijas queden en la parte baja del pecho.',
   'asiento-hombros': 'Aquí, déjalo de modo que las manijas queden a la altura de los hombros.',
+  'barra-pecho': 'Aquí baja a la mitad del pecho; agárrala un poco más abierto que los hombros.',
+  'barra-pecho-alto': 'Aquí baja a la parte alta del pecho; agárrala un poco más abierto que los hombros.',
+  'barra-cerrado': 'Aquí baja a la parte baja del pecho; agárrala al ancho de los hombros.',
+  'barra-cara': 'Aquí pasa justo por delante de la cara y baja hasta la barbilla.',
+  'barra-cadera': 'Aquí va sobre la cadera, con una almohadilla para que no te lastime.',
+  'barra-trapecios': 'Aquí va sobre la parte alta de la espalda, no sobre el cuello.',
+  'banco-plano': 'Aquí va plano, con la barra encima del pecho.',
+  'banco-inclinado': 'Aquí va inclinado, entre 30 y 45 grados.',
+  'banco-derecho': 'Aquí va casi derecho.',
+  'banco-espalda': 'Aquí va atravesado: apoya la parte alta de la espalda en el borde.',
+  'banco-pie': 'Aquí va atrás y atravesado: apoya el empeine del pie de atrás.',
 };
 
 export const machine3d = {
@@ -56,6 +78,6 @@ export const machine3d = {
     sheetOpen: 'Mostrar pequeña',
     sheetHint: 'Aparece pequeña y quieta; tócala para agrandarla. Si le pusiste foto a la máquina, se ve tu foto.',
     sheetTapHint: 'La hoja muestra un botón para abrirla.',
-    some: 'Por ahora están en 3D la prensa 45°, las poleas, el jalón al pecho, el remo sentado y los press en máquina.',
+    some: 'Por ahora están en 3D la prensa 45°, las poleas, el jalón al pecho, el remo sentado, los press en máquina y la Smith.',
   },
 };

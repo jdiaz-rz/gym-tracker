@@ -20,7 +20,7 @@ Dibujo sencillo de la máquina de una variante, para reconocerla, ver cómo se m
 _Evitar_: modelo (se confunde con la marca y modelo del equipo)
 
 **Parte de la máquina**:
-Zona que se puede señalar en la máquina en 3D (respaldo, asiento, plataforma, discos, seguros, rodillo, apoyapiés, altura de la polea, agarre, manijas, placas, pasador). Algunas corresponden a un ajuste de la máquina.
+Zona que se puede señalar en la máquina en 3D (respaldo, asiento, plataforma, discos, seguros, rodillo, apoyapiés, altura de la polea, agarre, manijas, placas, pasador, barra, ganchos, topes, banco, escalón). Algunas corresponden a un ajuste de la máquina.
 
 **Ajustes de la máquina**:
 Niveles con número de cómo se deja la máquina en una variante: asiento, respaldo, rodillo/almohadilla, altura de polea o soporte, y los que agregue la persona. Cada uno puede quedar vacío. Va con una nota libre para lo demás.

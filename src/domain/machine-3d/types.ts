@@ -19,6 +19,11 @@ export const PARTS = [
   'agarre',
   'placas',
   'pasador',
+  'barra',
+  'ganchos',
+  'topes',
+  'banco',
+  'escalon',
 ] as const;
 export type PartId = (typeof PARTS)[number];
 
@@ -28,6 +33,8 @@ export const PART_SETTING: Partial<Record<PartId, PresetSetting>> = {
   asiento: 'Asiento',
   rodillo: 'Rodillo / almohadilla',
   altura: 'Altura de polea o soporte',
+  ganchos: 'Altura de polea o soporte',
+  banco: 'Respaldo',
 };
 
 type Shape =
@@ -66,7 +73,18 @@ export type PartTip =
   | 'asiento-pecho'
   | 'asiento-pecho-alto'
   | 'asiento-pecho-bajo'
-  | 'asiento-hombros';
+  | 'asiento-hombros'
+  | 'barra-pecho'
+  | 'barra-pecho-alto'
+  | 'barra-cerrado'
+  | 'barra-cara'
+  | 'barra-cadera'
+  | 'barra-trapecios'
+  | 'banco-plano'
+  | 'banco-inclinado'
+  | 'banco-derecho'
+  | 'banco-espalda'
+  | 'banco-pie';
 
 export type Machine3D = {
   /** Lo que no se mueve. */

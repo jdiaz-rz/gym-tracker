@@ -71,6 +71,23 @@ describe('máquinas en 3D', () => {
     near(hands('press-militar.maquina'), [0, 0.45]);
   });
 
+  const SMITH = CATALOG_SEED.flatMap((e) => e.variants).filter((v) => v.equipment === 'smith');
+
+  it.each(SMITH.map((v) => v.id))(
+    '%s: los topes frenan apenas debajo del recorrido y la barra no toca el piso',
+    (id) => {
+      const { fixed, moving } = machine3D(id)!;
+      const bar = moving[0].pieces.find((p) => p.part === 'barra' && p.kind === 'tube')!;
+      const start = bar.kind === 'tube' ? bar.from[1] : 0;
+      const low = Math.min(start, start + moving[0].travel[1]);
+      const stop = fixed.find((p) => p.part === 'topes' && p.kind === 'block')!;
+      const height = stop.kind === 'block' ? stop.at[1] : 0;
+      expect(low - height).toBeGreaterThan(0.09);
+      expect(low - height).toBeLessThan(0.15);
+      expect(low).toBeGreaterThan(0.225); // radio de los discos
+    },
+  );
+
   it('todas las variantes de polea tienen modelo, menos las que usan otra máquina', () => {
     const missing = CATALOG_SEED.flatMap((e) => e.variants)
       .filter((v) => v.equipment === 'polea' && !machine3D(v.id))

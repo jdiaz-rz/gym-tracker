@@ -3,6 +3,7 @@ import { CABLE_MODELS } from './cable';
 import { legPress45 } from './leg-press';
 import { PRESS_MODELS } from './press';
 import { SEATED_MODELS } from './seated';
+import { SMITH_MODELS } from './smith';
 import type { Machine3D } from './types';
 
 export { PART_SETTING, moved } from './types';
@@ -13,6 +14,7 @@ const MODELS: Record<string, Machine3D> = {
   ...CABLE_MODELS,
   ...SEATED_MODELS,
   ...PRESS_MODELS,
+  ...SMITH_MODELS,
 };
 
 /** Modelo de una variante de fábrica, o null si todavía no tiene. */
