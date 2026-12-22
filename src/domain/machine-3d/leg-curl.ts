@@ -1,6 +1,6 @@
 // Extensión de cuádriceps y curl femoral (sentado y acostado): una palanca gira a la altura de la rodilla y el
 // rodillo empuja el tobillo por delante (extensión) o por detrás (curl).
-import { type At, STACK, beam, facing, stackLift, tower, tube, wheel } from './gear';
+import { type At, beam, facing, floorCable, sideGrips, stackLift, tower, tube } from './gear';
 import { type Machine3D, type PartTip, type Piece, type Vec3, both } from './types';
 
 type Point = readonly [front: number, height: number];
@@ -44,14 +44,11 @@ function lever({
     ...both((k) => tube(along(1, 0.02 * k), along(1, 0.22 * k), 0.12, 'pad', 'rodillo')),
   ];
   const stack = stackLift(at, RISE, TOP, 1);
-  const low = 0.13;
+  const rope = floorCable(at, TOP, f - 0.24, y - 0.16);
   return {
     fixed: [
       ...tower(at, TOP),
-      beam(at(-0.45, TOP), at(0.08, TOP), 0.06),
-      wheel(at, 0, TOP - 0.1),
-      wheel(at, 0, low + 0.02),
-      wheel(at, f - 0.29, low + 0.02),
+      ...rope.pieces,
       // Lo que sostiene la palanca a cada lado, y el eje que se alinea con la rodilla.
       ...both((k) => beam(at(f - 0.24, y - 0.16, 0.24 * k), at(f, y, 0.24 * k), 0.045)),
       beam(at(f - 0.24, y - 0.16, -0.26), at(f - 0.24, y - 0.16, 0.26), 0.05),
@@ -62,22 +59,9 @@ function lever({
       { pieces: arm, travel: [0, 0, 0], turn: { pivot: at(f, y), angle: (-(to - from) * Math.PI) / 180 } },
       stack.motion,
     ],
-    cables: [
-      stack.cable,
-      { from: { at: at(STACK, TOP - 0.05) }, to: { at: at(0, TOP - 0.05) } },
-      { from: { at: at(0.05, TOP - 0.1) }, to: { at: at(0.05, low) } },
-      { from: { at: at(0, low - 0.03) }, to: { at: at(f - 0.29, low - 0.03) } },
-      { from: { at: at(f - 0.24, low) }, to: { at: at(f - 0.24, y - 0.16) } },
-    ],
+    cables: [stack.cable, ...rope.cables],
   };
 }
-
-/** Agarradera a cada lado, a la altura `y`. */
-const grips = (at: At, f: number, y: number, base: number): Piece[] => [
-  beam(at(f, base, -0.27), at(f, base, 0.27), 0.035, 'frame', 'agarraderas'),
-  ...both((k) => tube(at(f, base, 0.27 * k), at(f, y, 0.27 * k), 0.028, 'steel', 'agarraderas')),
-  ...both((k) => tube(at(f - 0.03, y, 0.27 * k), at(f + 0.12, y, 0.27 * k), 0.04, 'accent', 'agarraderas')),
-];
 
 /** Sentado: el asiento termina justo antes de la rodilla. */
 function seated(move: Pick<Lever, 'from' | 'to' | 'front'>, roller: PartTip, thighPad: boolean): Machine3D {
@@ -123,7 +107,7 @@ function seated(move: Pick<Lever, 'from' | 'to' | 'front'>, roller: PartTip, thi
         finish: 'pad',
         part: 'respaldo',
       },
-      ...grips(at, hip + 0.06, seat + 0.05, under),
+      ...sideGrips(at, hip + 0.06, seat + 0.05, under),
       ...(thighPad ? holder : []),
     ],
     parts: [
@@ -159,7 +143,7 @@ function lying(): Machine3D {
       // Dos cojines en punta: la cadera queda un poco más alta y no se despega.
       { ...pad, at: at(0.43, 0.6), size: [0.66, 0.09, 0.4], tilt: -0.08 },
       { ...pad, at: at(0.93, 0.6), size: [0.34, 0.09, 0.4], tilt: 0.14 },
-      ...grips(at, 0.24, 0.42, 0.5),
+      ...sideGrips(at, 0.24, 0.42, 0.5),
     ],
     parts: ['rodillo', 'eje', 'camilla', 'agarraderas', 'placas', 'pasador'],
     tips: { rodillo: 'rodillo-talon' },

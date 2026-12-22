@@ -77,6 +77,32 @@ export const adjustableSeat = (at: At, seat: number, tilt = 0): Piece[] => [
   },
 ];
 
+/** Agarradera a cada lado del asiento, a la altura `y`; `base` es la del travesaño que las sostiene. */
+export const sideGrips = (at: At, f: number, y: number, base: number): Piece[] => [
+  beam(at(f, base, -0.27), at(f, base, 0.27), 0.035, 'frame', 'agarraderas'),
+  ...both((k) => tube(at(f, base, 0.27 * k), at(f, y, 0.27 * k), 0.028, 'steel', 'agarraderas')),
+  ...both((k) => tube(at(f - 0.03, y, 0.27 * k), at(f + 0.12, y, 0.27 * k), 0.04, 'accent', 'agarraderas')),
+];
+
+/** El cable baja por delante de las placas, va por el piso y sube debajo del asiento hasta `f`, `y`. */
+export function floorCable(at: At, top: number, f: number, y: number): { pieces: Piece[]; cables: Cable[] } {
+  const low = 0.13;
+  return {
+    pieces: [
+      beam(at(-0.45, top), at(0.08, top), 0.06),
+      wheel(at, 0, top - 0.1),
+      wheel(at, 0, low + 0.02),
+      wheel(at, f - 0.05, low + 0.02),
+    ],
+    cables: [
+      { from: { at: at(STACK, top - 0.05) }, to: { at: at(0, top - 0.05) } },
+      { from: { at: at(0.05, top - 0.1) }, to: { at: at(0.05, low) } },
+      { from: { at: at(0, low - 0.03) }, to: { at: at(f - 0.05, low - 0.03) } },
+      { from: { at: at(f, low) }, to: { at: at(f, y) } },
+    ],
+  };
+}
+
 export type Grip = 'cuerda' | 'barra' | 'barra-v' | 'barra-ancha' | 'triangulo' | 'manija';
 
 export type Pull = {

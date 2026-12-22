@@ -2,6 +2,7 @@
 import { CABLE_MODELS } from './cable';
 import { FLY_MODELS } from './fly';
 import { hackSquat } from './hack';
+import { HIP_MODELS } from './hip';
 import { LEG_CURL_MODELS } from './leg-curl';
 import { legPress45 } from './leg-press';
 import { PRESS_MODELS } from './press';
@@ -22,6 +23,7 @@ const MODELS: Record<string, Machine3D> = {
   ...SMITH_MODELS,
   ...LEG_CURL_MODELS,
   ...FLY_MODELS,
+  ...HIP_MODELS,
   'remo-t.maquina': tRow,
 };
 

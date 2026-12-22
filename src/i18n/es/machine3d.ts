@@ -38,6 +38,11 @@ const parts: Record<PartId, { name: string; what: string }> = {
     name: 'Apoyo del pecho',
     what: 'Apoya aquí el pecho y no lo despegues, para no ayudarte con la espalda baja.',
   },
+  almohadillas: { name: 'Almohadillas', what: 'Donde empujas con las piernas, cerca de la rodilla.' },
+  apertura: {
+    name: 'Apertura',
+    what: 'Fija qué tan abiertas o cerradas empiezan las piernas. Ajústala antes de empezar la serie.',
+  },
 };
 
 const tips: Record<PartTip, string> = {
@@ -54,6 +59,8 @@ const tips: Record<PartTip, string> = {
   'manijas-abrir': 'Aquí ábrelas hacia los lados, con los codos un poco doblados.',
   'manijas-jalar': 'Aquí jálalas hacia el pecho, llevando los codos atrás.',
   'pechera-remo': 'Ajústalo de modo que puedas estirar los brazos del todo.',
+  'almohadillas-fuera': 'Aquí van por fuera de los muslos: abre las piernas.',
+  'almohadillas-dentro': 'Aquí van por dentro de los muslos: cierra las piernas.',
   'respaldo-rodilla': 'Aquí, muévelo hasta que la rodilla quede en línea con el eje.',
   'respaldo-contigo': 'Aquí baja contigo: deja la espalda y la cadera siempre pegadas.',
   'plataforma-baja': 'Aquí baja hacia ti y vuelve a subir.',
@@ -100,6 +107,6 @@ export const machine3d = {
     sheetOpen: 'Mostrar pequeña',
     sheetHint: 'Aparece pequeña y quieta; tócala para agrandarla. Si le pusiste foto a la máquina, se ve tu foto.',
     sheetTapHint: 'La hoja muestra un botón para abrirla.',
-    some: 'Por ahora están en 3D la prensa 45°, las poleas, el jalón al pecho, el remo sentado, los press en máquina, la Smith, la extensión de cuádriceps, el curl femoral, la sentadilla hack, las aperturas en máquina y el remo en T.',
+    some: 'Por ahora están en 3D la prensa 45°, las poleas, el jalón al pecho, el remo sentado, los press en máquina, la Smith, la extensión de cuádriceps, el curl femoral, la sentadilla hack, las aperturas en máquina, el remo en T, los abductores y los aductores.',
   },
 };

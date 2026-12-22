@@ -127,6 +127,23 @@ describe('máquinas en 3D', () => {
     expect(a[0]).toBeLessThan(hands('peck-deck.maquina', 0)[0][0]);
   });
 
+  it('abductores abren las piernas y aductores las cierran, parejo a los dos lados', () => {
+    const gap = (id: string, k: number) => {
+      const [a, b] = machine3D(id)!
+        .moving.slice(0, 2)
+        .map((leg) => {
+          const pad = leg.pieces.find((p) => p.part === 'almohadillas' && p.finish === 'pad')!;
+          return moved(leg, pad.kind === 'tube' ? pad.to : pad.at, k);
+        });
+      expect(a[2]).toBeCloseTo(-b[2]);
+      return a[2] - b[2];
+    };
+    expect(gap('abductor.maquina', 1)).toBeGreaterThan(gap('abductor.maquina', 0) + 0.5);
+    expect(gap('aductor.maquina', 1)).toBeLessThan(gap('aductor.maquina', 0) - 0.5);
+    // Cerradas, las almohadillas (13 cm) no se atraviesan mucho una con otra.
+    expect(gap('aductor.maquina', 1)).toBeGreaterThan(0.12);
+  });
+
   it('remo en T: al jalar, las manijas suben hacia el pecho', () => {
     const [arms] = machine3D('remo-t.maquina')!.moving;
     const grip = arms.pieces.find((p) => p.part === 'manijas')!;

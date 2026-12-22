@@ -30,6 +30,8 @@ export const PARTS = [
   'agarraderas',
   'hombreras',
   'pechera',
+  'almohadillas',
+  'apertura',
 ] as const;
 export type PartId = (typeof PARTS)[number];
 
@@ -38,6 +40,7 @@ export const PART_SETTING: Partial<Record<PartId, PresetSetting>> = {
   respaldo: 'Respaldo',
   asiento: 'Asiento',
   rodillo: 'Rodillo / almohadilla',
+  almohadillas: 'Rodillo / almohadilla',
   altura: 'Altura de polea o soporte',
   ganchos: 'Altura de polea o soporte',
   banco: 'Respaldo',
@@ -96,6 +99,8 @@ export type PartTip =
   | 'manijas-abrir'
   | 'manijas-jalar'
   | 'pechera-remo'
+  | 'almohadillas-fuera'
+  | 'almohadillas-dentro'
   | 'respaldo-contigo'
   | 'plataforma-baja'
   | 'plataforma-quieta'

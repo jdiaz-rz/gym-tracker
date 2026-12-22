@@ -56,6 +56,11 @@ export const machine3d: Dict['machine3d'] = {
     agarraderas: { name: 'Side handles', what: 'Hold on here so your hips don’t lift.' },
     hombreras: { name: 'Shoulder pads', what: 'They sit on your shoulders: you push the weight up with them.' },
     pechera: { name: 'Chest pad', what: 'Rest your chest here and keep it there, so your lower back doesn’t help.' },
+    almohadillas: { name: 'Leg pads', what: 'Where you push with your legs, close to the knee.' },
+    apertura: {
+      name: 'Range lever',
+      what: 'It sets how open or closed your legs start. Adjust it before you start the set.',
+    },
   },
   tips: {
     'polea-alta': 'For this exercise it usually goes at the top.',
@@ -71,6 +76,8 @@ export const machine3d: Dict['machine3d'] = {
     'manijas-abrir': 'Here, open them to the sides, with your elbows slightly bent.',
     'manijas-jalar': 'Here, pull them to your chest, driving your elbows back.',
     'pechera-remo': 'Set it so you can stretch your arms all the way.',
+    'almohadillas-fuera': 'Here they go outside your thighs: open your legs.',
+    'almohadillas-dentro': 'Here they go inside your thighs: close your legs.',
     'respaldo-rodilla': 'Here, move it until your knee lines up with the pivot.',
     'respaldo-contigo': 'Here it moves with you: keep your back and hips against it.',
     'plataforma-baja': 'Here it comes down toward you and goes back up.',
@@ -104,6 +111,6 @@ export const machine3d: Dict['machine3d'] = {
     sheetOpen: 'Show it small',
     sheetHint: 'It appears small and still; tap it to enlarge it. If the machine has your photo, you see your photo.',
     sheetTapHint: 'The sheet shows a button to open it.',
-    some: 'For now the 45° leg press, the cable machines, the lat pulldown, the seated row, the press machines, the Smith machine, the leg extension, the leg curl, the hack squat, the fly machine and the T-bar row are in 3D.',
+    some: 'For now the 45° leg press, the cable machines, the lat pulldown, the seated row, the press machines, the Smith machine, the leg extension, the leg curl, the hack squat, the fly machine, the T-bar row and the hip abduction and adduction machines are in 3D.',
   },
 };
