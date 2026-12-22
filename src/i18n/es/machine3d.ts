@@ -26,7 +26,7 @@ export const machine3d = {
     title: 'En la ficha del ejercicio',
     open: 'Mostrar de una vez',
     tap: 'Solo al tocar',
-    openHint: 'El 3D aparece al abrir la ficha, hace unas repeticiones y se detiene para cuidar la batería.',
+    openHint: 'El 3D aparece quieto al abrir la ficha y se mueve cuando tocas «Ver movimiento».',
     tapHint: 'La ficha muestra un botón para abrirlo.',
     some: 'Por ahora solo la prensa 45° está en 3D.',
   },

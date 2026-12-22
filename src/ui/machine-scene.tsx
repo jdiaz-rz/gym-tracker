@@ -122,8 +122,8 @@ function Moving({
   const time = useRef(0);
   useFrame((_, delta) => {
     if (!playing || !group.current) return;
-    // Un tirón del celular no debe saltarse media repetición.
-    time.current += Math.min(delta, 0.05);
+    // En un celular lento va a su ritmo real; solo se recorta un tirón largo.
+    time.current += Math.min(delta, 0.4);
     const ended = time.current >= REP_SECONDS * REPS;
     if (ended) time.current = 0;
     const k = (1 - Math.cos((time.current / REP_SECONDS) * 2 * Math.PI)) / 2;

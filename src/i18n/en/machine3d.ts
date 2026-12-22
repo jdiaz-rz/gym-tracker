@@ -30,7 +30,7 @@ export const machine3d: Dict['machine3d'] = {
     title: 'On the exercise page',
     open: 'Show right away',
     tap: 'Only when tapped',
-    openHint: 'The 3D appears when you open the page, does a few reps and stops to save battery.',
+    openHint: 'The 3D appears still when you open the page and moves when you tap “See the movement”.',
     tapHint: 'The page shows a button to open it.',
     some: 'For now only the 45° leg press is in 3D.',
   },

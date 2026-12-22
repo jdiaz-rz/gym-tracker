@@ -12,7 +12,6 @@ import {
   usePinchGesture,
   useSimultaneousGestures,
 } from 'react-native-gesture-handler';
-import { useReducedMotion } from 'react-native-reanimated';
 
 import { useT } from '@/i18n';
 import { getMachineInfo } from '@/db/machine';
@@ -101,9 +100,9 @@ function Viewer({ machine, variantId, onHide }: { machine: Machine3D; variantId:
   const db = useSQLiteContext();
   const c = useTheme();
   const k = useT().machine3d;
-  const still = useReducedMotion();
   const focused = useIsFocused();
-  const [playing, setPlaying] = useState(!still);
+  // Empieza quieta: no distrae y casi no gasta batería.
+  const [playing, setPlaying] = useState(false);
   const [selected, setSelected] = useState<PartId | null>(null);
   const [settings, setSettings] = useState<MachineSetting[]>([]);
   const look = useRef<Look>({ ...START });
