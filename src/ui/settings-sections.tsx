@@ -9,7 +9,7 @@ import { LANG_NAMES, type Lang, type LangChoice, parseLangChoice, resolveLang, s
 import { space, useTheme } from '@/theme';
 import { useCalendarPrefs } from '@/ui/calendar-prefs';
 import { Button, Card, Chip, Txt } from '@/ui/primitives';
-import { OPEN_3D_KEY, SHEET_3D_KEY } from '@/ui/machine-3d';
+import { OPEN_3D_KEY, SHEET_3D_KEY } from '@/db/machine-3d';
 import { testRestAlert } from '@/ui/rest-alerts';
 import { useRestTimer } from '@/ui/rest-timer';
 

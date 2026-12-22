@@ -1,6 +1,6 @@
 /* eslint-disable react/no-unknown-property -- las etiquetas del 3D no son de HTML */
 // Dibuja en 3D una máquina de `domain/machine-3d`: luces, cámara y movimiento. Se carga solo cuando se muestra.
-import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { Canvas, type RootState, useFrame, useThree } from '@react-three/fiber';
 import { type RefObject, useEffect, useMemo, useRef } from 'react';
 import {
   type BufferGeometry,
@@ -101,8 +101,27 @@ function PieceMesh({ piece, selected }: { piece: Piece; selected: PartId | null 
   );
 }
 
-function Rig({ machine, lookRef }: { machine: Machine3D; lookRef: RefObject<Look> }) {
-  useFrame(({ camera, size }) => {
+/** Lo que pasa en cada cuadro ocurre fuera de React: sin atraparlo aquí, un error cerraría la app. */
+function useSafeFrame(step: (state: RootState, delta: number) => void, onFail: (e: unknown) => void) {
+  useFrame((state, delta) => {
+    try {
+      step(state, delta);
+    } catch (e) {
+      onFail(e);
+    }
+  });
+}
+
+function Rig({
+  machine,
+  lookRef,
+  onFail,
+}: {
+  machine: Machine3D;
+  lookRef: RefObject<Look>;
+  onFail: (e: unknown) => void;
+}) {
+  useSafeFrame(({ camera, size }) => {
     const { yaw, pitch, zoom } = lookRef.current;
     const half = Math.tan(((FOV / 2) * Math.PI) / 180);
     // Que quepa a lo alto y a lo ancho.
@@ -114,7 +133,7 @@ function Rig({ machine, lookRef }: { machine: Machine3D; lookRef: RefObject<Look
       z + distance * Math.cos(yaw) * Math.cos(pitch),
     );
     camera.lookAt(x, y, z);
-  });
+  }, onFail);
   return null;
 }
 
@@ -137,17 +156,19 @@ function Moving({
   selected,
   playing,
   onDone,
+  onFail,
 }: {
   machine: Machine3D;
   selected: PartId | null;
   playing: boolean;
   onDone: () => void;
+  onFail: (e: unknown) => void;
 }) {
   const { moving, cables = [] } = machine;
   const groups = useRef<(Group | null)[]>([]);
   const lines = useRef<(Mesh | null)[]>([]);
   const time = useRef(0);
-  useFrame((_, delta) => {
+  useSafeFrame((_, delta) => {
     // En un celular lento va a su ritmo real; solo se recorta un tirón largo.
     if (playing) time.current += Math.min(delta, 0.4);
     const ended = time.current >= REP_SECONDS * REPS;
@@ -164,7 +185,7 @@ function Moving({
       if (mesh) stretch(mesh, cable, moving, k);
     });
     if (ended) onDone();
-  });
+  }, onFail);
   return (
     <>
       {moving.map(({ pieces }, i) => (
@@ -201,6 +222,35 @@ function Redraw({ redrawRef }: { redrawRef: RefObject<() => void> }) {
   return null;
 }
 
+/** Avisa cuando sale el primer dibujo y atrapa lo que falle al dibujar. */
+function guardRender({ gl }: RootState, onDrawn: () => void, onFail: (e: unknown) => void) {
+  const draw = gl.render.bind(gl);
+  let state: 'waiting' | 'drawn' | 'failed' = 'waiting';
+  gl.render = (scene, camera) => {
+    if (state === 'failed') return;
+    try {
+      draw(scene, camera);
+      if (state === 'waiting') onDrawn();
+      state = 'drawn';
+    } catch (e) {
+      state = 'failed';
+      onFail(e);
+    }
+  };
+}
+
+export type SceneProps = {
+  machine: Machine3D;
+  lookRef: RefObject<Look>;
+  redrawRef: RefObject<() => void>;
+  playing: boolean;
+  selected: PartId | null;
+  background: string;
+  onDone: () => void;
+  onDrawn: () => void;
+  onFail: (e: unknown) => void;
+};
+
 export default function MachineScene({
   machine,
   lookRef,
@@ -209,27 +259,25 @@ export default function MachineScene({
   selected,
   background,
   onDone,
-}: {
-  machine: Machine3D;
-  lookRef: RefObject<Look>;
-  redrawRef: RefObject<() => void>;
-  playing: boolean;
-  selected: PartId | null;
-  background: string;
-  onDone: () => void;
-}) {
+  onDrawn,
+  onFail,
+}: SceneProps) {
   return (
-    <Canvas flat frameloop={playing ? 'always' : 'demand'} camera={{ fov: FOV, near: 0.1, far: 40 }}>
+    <Canvas
+      flat
+      frameloop={playing ? 'always' : 'demand'}
+      camera={{ fov: FOV, near: 0.1, far: 40 }}
+      onCreated={(state) => guardRender(state, onDrawn, onFail)}>
       <color attach="background" args={[background]} />
       <hemisphereLight args={['#FFFFFF', '#3A3A40', 1.5]} />
       <directionalLight position={[-3, 5, 4]} intensity={2.1} />
       <directionalLight position={[4, 2.5, -4]} intensity={1.1} />
-      <Rig machine={machine} lookRef={lookRef} />
+      <Rig machine={machine} lookRef={lookRef} onFail={onFail} />
       <Redraw redrawRef={redrawRef} />
       {machine.fixed.map((p, i) => (
         <PieceMesh key={i} piece={p} selected={selected} />
       ))}
-      <Moving machine={machine} selected={selected} playing={playing} onDone={onDone} />
+      <Moving machine={machine} selected={selected} playing={playing} onDone={onDone} onFail={onFail} />
     </Canvas>
   );
 }

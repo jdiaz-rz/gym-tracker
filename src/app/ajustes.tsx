@@ -17,7 +17,7 @@ import { daysAgo } from '@/ui/backup-section';
 import { deloadDetail } from '@/ui/deload-ui';
 import { discomfortDetail } from '@/ui/discomfort-ui';
 import { Card, Txt } from '@/ui/primitives';
-import { OPEN_3D_KEY, SHEET_3D_KEY } from '@/ui/machine-3d';
+import { OPEN_3D_KEY, SHEET_3D_KEY } from '@/db/machine-3d';
 import { profileDetail } from '@/ui/profile-section';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { useRestTimer } from '@/ui/rest-timer';

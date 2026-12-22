@@ -125,6 +125,8 @@ export const machine3d = {
   show: 'Ver la máquina en 3D',
   hide: 'Ocultar',
   hidden: 'Ya no se abrirá sola. Puedes volver a activarla en Ajustes > Máquinas en 3D.',
+  closedApp:
+    'Parece que el 3D cerró la app la última vez, así que lo apagué. Tócalo para intentar de nuevo, o actívalo en Ajustes > Máquinas en 3D.',
   enlarge: 'Agrandar la máquina en 3D',
   shrink: 'Hacer pequeña',
   play: 'Ver movimiento',

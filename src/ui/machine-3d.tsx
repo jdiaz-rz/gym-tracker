@@ -3,7 +3,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useIsFocused } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { Component, type ReactNode, Suspense, lazy, useCallback, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import {
   GestureDetector,
@@ -16,6 +16,7 @@ import {
 
 import { useT } from '@/i18n';
 import type { MachineInfo } from '@/db/machine';
+import { OPEN_3D_KEY, SHEET_3D_KEY } from '@/db/machine-3d';
 import { getSetting, setSetting } from '@/db/settings';
 import type { MachineSetting } from '@/domain/machine';
 import { type Machine3D, PART_SETTING, type PartId, machine3D } from '@/domain/machine-3d';
@@ -23,14 +24,8 @@ import { radius, space, touch, useTheme } from '@/theme';
 import { MachineCard } from '@/ui/machine-card';
 import type { Look } from '@/ui/machine-scene';
 import { Chip, Txt } from '@/ui/primitives';
+import { SafeScene, closedBy3D } from '@/ui/safe-scene';
 import { SmallButton } from '@/ui/today-editor';
-
-// La parte pesada del 3D no se carga hasta que se muestra una máquina.
-const MachineScene = lazy(() => import('@/ui/machine-scene'));
-
-/** Mostrarla sin tocar nada, en la ficha y en la hoja de hoy. */
-export const OPEN_3D_KEY = 'machine_3d_open';
-export const SHEET_3D_KEY = 'machine_3d_sheet';
 
 const HEIGHT = 260;
 const SMALL_HEIGHT = 130;
@@ -38,17 +33,6 @@ const START: Look = { yaw: -0.65, pitch: 0.28, zoom: 1 };
 /** Pequeña no se mueve, así que puede llenar más el cuadro. */
 const START_SMALL: Look = { ...START, zoom: 1.15 };
 const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
-
-/** Si el celular no puede con el 3D, se avisa en vez de tumbar la pantalla. */
-class SafeScene extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
-  state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-  render() {
-    return this.state.failed ? this.props.fallback : this.props.children;
-  }
-}
 
 /** Foto y ajustes de la máquina con su 3D debajo, si tiene. */
 export function MachineBlock({ variantId, inSheet = false }: { variantId: string; inSheet?: boolean }) {
@@ -70,11 +54,16 @@ function View3D({ machine, info, inSheet }: { machine: Machine3D; info: MachineI
   // Lo que dice Ajustes (null mientras carga) y lo que se tocó aquí.
   const [auto, setAuto] = useState<boolean | null>(null);
   const [open, setOpen] = useState<boolean | null>(null);
-  const [turnedOff, setTurnedOff] = useState(false);
+  const [why, setWhy] = useState<'hidden' | 'closedApp' | null>(null);
   useFocusEffect(
     useCallback(() => {
       let alive = true;
-      getSetting(db, key).then((v) => alive && setAuto(v !== '0'));
+      closedBy3D(db).then(async (closed) => {
+        const on = (await getSetting(db, key)) !== '0';
+        if (!alive) return;
+        setAuto(on);
+        if (closed && !on) setWhy((w) => w ?? 'closedApp');
+      });
       return () => {
         alive = false;
       };
@@ -95,7 +84,7 @@ function View3D({ machine, info, inSheet }: { machine: Machine3D; info: MachineI
           setOpen(false);
           if (!byItself) return;
           setAuto(false);
-          setTurnedOff(true);
+          setWhy('hidden');
           setSetting(db, key, '0');
         }}
       />
@@ -112,9 +101,9 @@ function View3D({ machine, info, inSheet }: { machine: Machine3D; info: MachineI
           {k.show}
         </Txt>
       </Pressable>
-      {turnedOff ? (
+      {why ? (
         <Txt variant="small" style={{ color: c.textFaint }}>
-          {k.hidden}
+          {k[why]}
         </Txt>
       ) : null}
     </View>
@@ -240,23 +229,14 @@ function Viewer({
             {/* El dibujo no recibe toques: los maneja el gesto de arriba y así la pantalla se puede deslizar. */}
             <View style={{ flex: 1, pointerEvents: 'none' }}>
               <SafeScene
-                fallback={
-                  <Txt variant="small" muted style={{ padding: space.lg }}>
-                    {k.failed}
-                  </Txt>
-                }>
-                <Suspense fallback={null}>
-                  <MachineScene
-                    machine={machine}
-                    lookRef={look}
-                    redrawRef={redraw}
-                    playing={playing && focused}
-                    selected={selected}
-                    background={c.surfaceRaised}
-                    onDone={() => setPlaying(false)}
-                  />
-                </Suspense>
-              </SafeScene>
+                machine={machine}
+                lookRef={look}
+                redrawRef={redraw}
+                playing={playing && focused}
+                selected={selected}
+                background={c.surfaceRaised}
+                onDone={() => setPlaying(false)}
+              />
             </View>
           </View>
         </GestureDetector>
