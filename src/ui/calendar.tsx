@@ -7,13 +7,18 @@ import { Pressable, View } from 'react-native';
 import { useT } from '@/i18n';
 import { type CalendarData, loadCalendar } from '@/db/calendar';
 import { type CalendarMark, markLabel, monthGrid, monthRange, shiftMonth, shownMarks } from '@/domain/calendar';
-import { space, touch, useTheme } from '@/theme';
+import { space, useTheme } from '@/theme';
 import { useCalendarPrefs } from '@/ui/calendar-prefs';
-import { Card, Chip, Txt } from '@/ui/primitives';
+import { Card, IconButton, Segments, Txt } from '@/ui/primitives';
+import { LinkRow, SwitchRow } from '@/ui/rows';
 import { useToday } from '@/ui/use-today';
 
 /** Tamaño de los cuadritos pequeños del mes. */
 export const MONTH_DOT = 20;
+/** Y en la vista del año. */
+const MINI_DOT = 11;
+/** El número del año, grande. */
+export const BIG = { fontSize: 26, lineHeight: 30, letterSpacing: -0.5 };
 
 /** Qué hace tocar un día; sin esto, abre lo que se entrenó. */
 type OnDay = { label: (date: string) => string; open: (date: string) => void };
@@ -21,28 +26,27 @@ type OnDay = { label: (date: string) => string; open: (date: string) => void };
 /** Se puede abrir un día solo si se entrenó. */
 const trained = (m: CalendarMark | undefined) => m === 'completo' || m === 'en_parte';
 
-/** Colores de los cuadritos pequeños: a ese tamaño no caben la rayita ni el medio cuadro. */
-export function useDotColors(): Record<CalendarMark, string> {
+/** Colores planos para los cuadritos de los años: tan pequeños no caben la rayita ni el medio cuadro. */
+export function useFlatColors(): Record<CalendarMark, string> {
   const c = useTheme();
   return {
     completo: c.accent,
-    en_parte: `${c.accent}80`,
-    saltado: '#3A3A3A',
-    descanso: c.surfaceRaised,
+    en_parte: '#4A2424',
+    saltado: '#4A4A4A',
+    descanso: c.control,
     vacio: c.surface,
   };
 }
 
 /**
- * Un día. Cuadrito con número, o sin número si lleva `size` (vista del año); con `dots`, un cuadrito pequeño de color.
- * Con `tappable`, los días entrenados abren lo que se hizo.
+ * Un día: cuadro con número o, con `size`, un cuadrito sin número. Con `tappable`, los días entrenados abren lo que
+ * se hizo.
  */
 export function DayCell({
   date,
   mark,
   today,
   size,
-  dots,
   tappable,
   onDay,
 }: {
@@ -50,41 +54,27 @@ export function DayCell({
   mark: CalendarMark;
   today: boolean;
   size?: number;
-  dots?: boolean;
   tappable?: boolean;
   onDay?: OnDay;
 }) {
   const c = useTheme();
   const t = useT();
-  const dotColors = useDotColors();
   const small = size !== undefined;
   const fill: Record<CalendarMark, string> = {
     completo: c.accent,
-    en_parte: c.surfaceRaised,
+    en_parte: c.control,
     saltado: c.surfaceRaised,
-    descanso: c.surfaceRaised,
+    descanso: c.control,
     vacio: 'transparent',
   };
-  const cell = dots ? (
+  const cell = (
     <View
       style={{
         width: size,
-        aspectRatio: 1,
-        borderRadius: 3,
-        // Los días sin datos van solo con borde: sobre la tarjeta su color no se vería.
-        backgroundColor: mark === 'vacio' ? 'transparent' : dotColors[mark],
-        borderWidth: today ? 1.5 : mark === 'vacio' ? 1 : 0,
-        borderColor: today ? c.text : c.border,
-      }}
-    />
-  ) : (
-    <View
-      style={{
-        width: size,
-        aspectRatio: 1,
-        borderRadius: small ? 2 : 6,
+        height: size ?? 42,
+        borderRadius: !small ? 12 : size >= 18 ? 6 : size >= 13 ? 4 : 3,
         backgroundColor: fill[mark],
-        borderWidth: today ? (small ? 1 : 2) : mark === 'vacio' ? 1 : 0,
+        borderWidth: today ? 2 : mark === 'vacio' ? 1 : 0,
         borderColor: today ? c.text : c.border,
         overflow: 'hidden',
         alignItems: 'center',
@@ -100,9 +90,9 @@ export function DayCell({
         <View
           style={{
             position: 'absolute',
-            width: '140%',
+            width: '150%',
             height: small ? 1 : 2,
-            backgroundColor: c.textFaint,
+            backgroundColor: '#6B6B6B',
             transform: [{ rotate: '-45deg' }],
           }}
         />
@@ -111,8 +101,8 @@ export function DayCell({
         <Txt
           variant="small"
           style={{
-            color: mark === 'completo' ? c.onAccent : mark === 'vacio' ? c.textFaint : c.text,
-            fontWeight: today ? '700' : '500',
+            color: today || (mark !== 'descanso' && mark !== 'vacio') ? c.onAccent : c.textMuted,
+            fontWeight: today ? '700' : '400',
           }}>
           {Number(date.slice(8))}
         </Txt>
@@ -124,7 +114,7 @@ export function DayCell({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={onDay ? onDay.label(date) : t.progress.calendar.see(date)}
-      hitSlop={dots ? 6 : 0}
+      hitSlop={small ? 8 : 2}
       onPress={() =>
         onDay ? onDay.open(date) : router.push({ pathname: '/historial/[fecha]', params: { fecha: date } })
       }
@@ -134,23 +124,13 @@ export function DayCell({
   );
 }
 
-/** En la vista del año todos los meses tienen 6 filas, para que queden alineados. */
-const padTo6 = (weeks: (string | null)[][]) => [
-  ...weeks,
-  ...Array.from({ length: 6 - weeks.length }, () => Array<string | null>(7).fill(null)),
-];
-
-/**
- * Cuadrícula de un mes (lunes a domingo). Sin `size`: cuadros grandes con número que se pueden tocar.
- * Con `dots`: cuadritos pequeños que también se pueden tocar. Con `size` sin `dots`: miniatura de la vista del año.
- */
+/** Cuadrícula de un mes (lunes a domingo): cuadros grandes con número o, con `size`, cuadritos. */
 export function MonthGrid({
   year,
   month,
   marks,
   today,
   size,
-  dots,
   onDay,
 }: {
   year: number;
@@ -158,46 +138,26 @@ export function MonthGrid({
   marks: Record<string, CalendarMark>;
   today: string;
   size?: number;
-  dots?: boolean;
   onDay?: OnDay;
 }) {
   const c = useTheme();
   const t = useT();
-  const mini = size !== undefined && !dots;
-  const gap = mini ? 2 : dots ? space.sm : space.xs;
-  const weeks = monthGrid(year, month);
   return (
     // En pantallas anchas los cuadros no crecen más de lo que se ve en un celular.
-    <View
-      style={
-        size ? { gap, alignSelf: dots ? 'center' : 'auto' } : { gap, width: '100%', maxWidth: 380, alignSelf: 'center' }
-      }>
-      {mini ? null : (
-        <View style={{ flexDirection: 'row', gap }}>
-          {t.common.weekdayInitials.map((l, i) => (
-            <Txt
-              key={i}
-              variant="small"
-              style={[{ textAlign: 'center', color: c.textFaint }, size ? { width: size } : { flex: 1 }]}>
-              {l}
-            </Txt>
-          ))}
-        </View>
-      )}
-      {(mini ? padTo6(weeks) : weeks).map((week, wi) => (
-        <View key={wi} style={{ flexDirection: 'row', gap }}>
+    <View style={{ gap: size ? 10 : 6, width: '100%', maxWidth: 380, alignSelf: 'center' }}>
+      <View style={{ flexDirection: 'row', gap: 4, marginBottom: 2 }}>
+        {t.common.weekdayInitials.map((l, i) => (
+          <Txt key={i} variant="small" style={{ flex: 1, textAlign: 'center', fontSize: 13, color: c.textFaint }}>
+            {l}
+          </Txt>
+        ))}
+      </View>
+      {monthGrid(year, month).map((week, wi) => (
+        <View key={wi} style={{ flexDirection: 'row', gap: 4 }}>
           {week.map((d, i) => (
-            <View key={d ?? `x${i}`} style={size ? { width: size, height: size } : { flex: 1 }}>
+            <View key={d ?? `x${i}`} style={{ flex: 1, alignItems: size ? 'center' : 'stretch' }}>
               {d ? (
-                <DayCell
-                  date={d}
-                  mark={marks[d] ?? 'vacio'}
-                  today={d === today}
-                  size={size}
-                  dots={dots}
-                  tappable={!mini}
-                  onDay={onDay}
-                />
+                <DayCell date={d} mark={marks[d] ?? 'vacio'} today={d === today} size={size} tappable onDay={onDay} />
               ) : null}
             </View>
           ))}
@@ -207,16 +167,48 @@ export function MonthGrid({
   );
 }
 
-export function Legend({ simple, dots }: { simple: boolean; dots?: boolean }) {
-  const c = useTheme();
+/** Un mes en miniatura para la vista del año. */
+export function MiniMonth({
+  year,
+  month,
+  marks,
+  today,
+}: {
+  year: number;
+  month: number;
+  marks: Record<string, CalendarMark>;
+  today: string;
+}) {
+  return (
+    <View style={{ gap: 4 }}>
+      {monthGrid(year, month).map((week, wi) => (
+        <View key={wi} style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+          {week.map((d, i) => (
+            <View key={d ?? `x${i}`} style={{ width: MINI_DOT }}>
+              {d ? <DayCell date={d} mark={marks[d] ?? 'vacio'} today={d === today} size={MINI_DOT} /> : null}
+            </View>
+          ))}
+        </View>
+      ))}
+    </View>
+  );
+}
+
+/** `flat`: con los colores planos de los años. */
+export function Legend({ simple, flat }: { simple: boolean; flat?: boolean }) {
   const t = useT();
+  const colors = useFlatColors();
   const items: CalendarMark[] = simple ? ['completo', 'descanso'] : ['completo', 'en_parte', 'saltado', 'descanso'];
   return (
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.md }}>
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: space.lg, rowGap: space.sm }}>
       {items.map((m) => (
-        <View key={m} style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
-          <DayCell date="" mark={m} today={false} size={dots ? 10 : 12} dots={dots} />
-          <Txt variant="small" style={{ color: c.textMuted }}>
+        <View key={m} style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}>
+          {flat ? (
+            <View style={{ width: 14, height: 14, borderRadius: 4, backgroundColor: colors[m] }} />
+          ) : (
+            <DayCell date="" mark={m} today={false} size={14} />
+          )}
+          <Txt variant="small" muted style={{ fontSize: 13 }}>
             {markLabel(m, simple, t)}
           </Txt>
         </View>
@@ -225,61 +217,55 @@ export function Legend({ simple, dots }: { simple: boolean; dots?: boolean }) {
   );
 }
 
-/** Botón para ver solo entrenado y descanso (sin "en parte" ni "saltado"). */
-export function SimpleChip({ simple, onChange }: { simple: boolean; onChange: (v: boolean) => void }) {
-  const t = useT();
-  return <Chip label={t.progress.calendar.simple} selected={simple} onPress={() => onChange(!simple)} />;
+/** Lo que se ve, con una línea de detalle debajo y las flechas a los lados. */
+export function PeriodHeader({
+  title,
+  detail,
+  big,
+  labels,
+  onMove,
+}: {
+  title: string;
+  detail: string;
+  big?: boolean;
+  /** Las flechas, para el lector de pantalla: anterior y siguiente. */
+  labels: [string, string];
+  onMove: (delta: number) => void;
+}) {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+      <IconButton icon="previous" label={labels[0]} onPress={() => onMove(-1)} />
+      <View style={{ flex: 1, alignItems: 'center' }}>
+        <Txt accessibilityRole="header" variant={big ? 'number' : 'heading'} style={big ? BIG : null}>
+          {title}
+        </Txt>
+        <Txt variant="small" muted>
+          {detail}
+        </Txt>
+      </View>
+      <IconButton icon="forward" label={labels[1]} onPress={() => onMove(1)} />
+    </View>
+  );
 }
 
-/** El nombre del mes con una línea de detalle debajo y las flechas para cambiarlo. */
+/** El nombre del mes con sus flechas. */
 export function MonthHeader({
   year,
   month,
-  detail,
-  onMove,
+  ...rest
 }: {
   year: number;
   month: number;
   detail: string;
   onMove: (delta: number) => void;
 }) {
-  const c = useTheme();
   const t = useT();
-  const arrow = (label: string, delta: number) => (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={delta < 0 ? t.progress.calendar.prevMonth : t.progress.calendar.nextMonth}
-      onPress={() => onMove(delta)}
-      style={({ pressed }) => ({
-        width: touch,
-        height: touch,
-        alignItems: 'center',
-        justifyContent: 'center',
-        opacity: pressed ? 0.5 : 1,
-      })}>
-      <Txt style={{ fontSize: 26, color: c.textMuted }}>{label}</Txt>
-    </Pressable>
-  );
-
-  return (
-    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-      {arrow('‹', -1)}
-      <View style={{ flex: 1, alignItems: 'center' }}>
-        <Txt style={{ fontWeight: '600' }}>
-          {t.common.months[month - 1]} {year}
-        </Txt>
-        <Txt variant="small" muted>
-          {detail}
-        </Txt>
-      </View>
-      {arrow('›', 1)}
-    </View>
-  );
+  const k = t.progress.calendar;
+  return <PeriodHeader title={`${t.common.months[month - 1]} ${year}`} labels={[k.prevMonth, k.nextMonth]} {...rest} />;
 }
 
 /** El mes en Progreso: flechas, total de días, cuadros grandes o pequeños, colores simples y botón para ver el año. */
 export function MonthCalendar({ initial }: { initial?: { year: number; month: number } }) {
-  const c = useTheme();
   const t = useT();
   const db = useSQLiteContext();
   const prefs = useCalendarPrefs();
@@ -298,36 +284,41 @@ export function MonthCalendar({ initial }: { initial?: { year: number; month: nu
     }, [db, at, today]),
   );
 
+  const k = t.progress.calendar;
   return (
-    <Card style={{ padding: space.md, gap: space.md }}>
+    <Card style={{ paddingHorizontal: space.md, paddingTop: 14, paddingBottom: space.xs }}>
       <MonthHeader
         year={at.year}
         month={at.month}
-        detail={data ? t.progress.calendar.trained(data.trained) : ' '}
+        detail={data ? k.trained(data.trained) : ' '}
         onMove={(delta) => setAt(shiftMonth(at.year, at.month, delta))}
       />
-      <MonthGrid
-        year={at.year}
-        month={at.month}
-        marks={shownMarks(data?.marks ?? {}, prefs.simple)}
-        today={today}
-        size={prefs.dots ? MONTH_DOT : undefined}
-        dots={prefs.dots}
-      />
-      <Legend simple={prefs.simple} dots={prefs.dots} />
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-        <Chip label={t.progress.calendar.big} selected={!prefs.dots} onPress={() => prefs.chooseDots(false)} />
-        <Chip label={t.progress.calendar.small} selected={prefs.dots} onPress={() => prefs.chooseDots(true)} />
-        <SimpleChip simple={prefs.simple} onChange={prefs.chooseSimple} />
+      <View style={{ marginTop: 14, marginBottom: 18 }}>
+        <MonthGrid
+          year={at.year}
+          month={at.month}
+          marks={shownMarks(data?.marks ?? {}, prefs.simple)}
+          today={today}
+          size={prefs.dots ? MONTH_DOT : undefined}
+        />
       </View>
-      <Pressable
-        accessibilityRole="button"
+      <Legend simple={prefs.simple} />
+      <View style={{ marginTop: 18, marginBottom: space.xs }}>
+        <Segments
+          options={[
+            { value: 'grande', label: k.big },
+            { value: 'pequeno', label: k.small },
+          ]}
+          value={prefs.dots ? 'pequeno' : 'grande'}
+          onChange={(v) => prefs.chooseDots(v === 'pequeno')}
+        />
+      </View>
+      <SwitchRow title={k.simple} value={prefs.simple} onChange={prefs.chooseSimple} />
+      <LinkRow
+        strong
+        title={k.seeYear}
         onPress={() => router.push({ pathname: '/calendario/[anio]', params: { anio: String(at.year) } })}
-        style={({ pressed }) => ({ alignSelf: 'flex-start', paddingVertical: space.xs, opacity: pressed ? 0.6 : 1 })}>
-        <Txt variant="small" style={{ color: c.text, fontWeight: '600' }}>
-          {t.progress.calendar.seeYear}
-        </Txt>
-      </Pressable>
+      />
     </Card>
   );
 }

@@ -29,10 +29,12 @@ export function BodyTurn({
   colors,
   selected,
   onSelect,
+  label,
 }: {
   colors: Record<Muscle, string>;
   selected: Muscle | null;
   onSelect: (muscle: Muscle | null) => void;
+  label: string;
 }) {
   const c = useTheme();
   const k = useT().body3d;
@@ -80,7 +82,7 @@ export function BodyTurn({
           }}
           accessible
           accessibilityRole="image"
-          accessibilityLabel={k.a11y}>
+          accessibilityLabel={label}>
           {/* El dibujo no recibe toques: los maneja el gesto de arriba y así la pantalla se puede deslizar. */}
           <View style={{ flex: 1, pointerEvents: 'none' }}>
             <SafeScene>

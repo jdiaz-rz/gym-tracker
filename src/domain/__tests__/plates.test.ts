@@ -1,7 +1,17 @@
 import { en } from '@/i18n/en';
 import { es } from '@/i18n/es';
 
-import { DEFAULT_SETUP, PLATES, barOf, loadingText, parseSetup, platesFor, setKindBar, setOwnBar } from '../plates';
+import {
+  DEFAULT_SETUP,
+  PLATES,
+  barOf,
+  loadingText,
+  parseSetup,
+  platesFor,
+  setKindBar,
+  setOwnBar,
+  goalPlates,
+} from '../plates';
 
 const kg = (load: number, bar = 20, plates = PLATES.kg) => platesFor(load, bar, plates);
 const text = (load: number, bar = 20, plates = PLATES.kg) => loadingText(kg(load, bar, plates), bar, 'kg', es);
@@ -90,5 +100,22 @@ describe('la barra de cada variante', () => {
       ...DEFAULT_SETUP,
       plates: { ...PLATES, kg: [20] },
     });
+  });
+});
+
+describe('discos de una meta', () => {
+  const kg = [25, 20, 15, 10, 5, 2.5, 1.25];
+
+  it('separa los que ya se levantan de los que faltan', () => {
+    expect(goalPlates(82.5, 100, 20, kg)).toEqual({ now: [25, 5, 1.25], missing: [5, 2.5, 1.25] });
+    expect(goalPlates(100, 100, 20, kg)).toEqual({ now: [25, 15], missing: [] });
+    // Sin haber levantado ni la barra, faltan los de la meta completa.
+    expect(goalPlates(0, 40, 20, kg)).toEqual({ now: [], missing: [10] });
+  });
+
+  it('lo que no se arma exacto usa lo más cercano por debajo, y lo que no cabe no se dibuja', () => {
+    expect(goalPlates(81, 101, 20, kg)?.now).toEqual([25, 5]);
+    expect(goalPlates(10, 20, 20, kg)).toBeNull();
+    expect(goalPlates(300, 400, 20, kg)).toBeNull();
   });
 });

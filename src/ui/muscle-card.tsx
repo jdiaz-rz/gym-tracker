@@ -1,7 +1,9 @@
 // Tarjeta de un músculo en Progreso: su rango y lo que falta para subir, su récord, su meta y las series de la semana.
 import { router } from 'expo-router';
+import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
+import type { MuscleExercise } from '@/db/muscle-work';
 import type { ExerciseRecord, GoalView } from '@/db/progress';
 import type { Ranks } from '@/db/ranks';
 import type { Muscle } from '@/domain/anatomy';
@@ -12,7 +14,7 @@ import { RANK_LIFTS, rankSource } from '@/domain/rank-lifts';
 import { BEATS, type MuscleRank, RANKS, beatsOf, nextStep } from '@/domain/ranks';
 import { fromKg, toKg } from '@/domain/units';
 import { useT } from '@/i18n';
-import { radius, space, useTheme } from '@/theme';
+import { space, useTheme } from '@/theme';
 import { Button, Card, Txt } from '@/ui/primitives';
 import { RANK_TEXT, RANK_TONES } from '@/ui/rank-colors';
 import { RankEmblem } from '@/ui/rank-emblem';
@@ -20,7 +22,6 @@ import { bestText } from '@/ui/record-text';
 
 type Props = {
   muscle: Muscle;
-  work: Work;
   records: ExerciseRecord[];
   goals: GoalView[];
   ranks: Ranks;
@@ -28,7 +29,7 @@ type Props = {
   onExercises: () => void;
 };
 
-export function MuscleCard({ muscle, work, records, goals, ranks, today, onExercises }: Props) {
+export function RankCard({ muscle, records, goals, ranks, today, onExercises }: Props) {
   const t = useT();
   const k = t.ranks;
   const main = records
@@ -36,29 +37,91 @@ export function MuscleCard({ muscle, work, records, goals, ranks, today, onExerc
     .sort((a, b) => b.sessions - a.sessions || b.lastDate.localeCompare(a.lastDate))[0];
   const goal = goals.find((g) => g.exercise.primaryMuscle === muscle);
   return (
-    <Card>
-      <View style={{ padding: space.lg, gap: space.md }}>
-        <RankPart muscle={muscle} ranks={ranks} today={today} />
+    <Panel>
+      <RankPart muscle={muscle} ranks={ranks} today={today} />
+      {main ? (
         <Line
           label={k.record}
-          value={
-            main
-              ? `${main.exercise.name} · ${main.variant.name} · ${bestText(main, t)}${main.heaviestKg > 0 ? ` × ${main.heaviestReps}` : ''}`
-              : k.noRecord
-          }
+          name={main.exercise.name}
+          detail={main.variant.name}
+          value={`${bestText(main, t)}${main.heaviestKg > 0 ? ` × ${main.heaviestReps}` : ''}`}
         />
-        {goal ? <GoalLine view={goal} /> : null}
-        <Line label={t.body3d.lastDays} value={t.body3d.sets(work.direct, work.support)} />
+      ) : null}
+      {goal ? <GoalLine view={goal} /> : null}
+      <View style={{ flexDirection: 'row', gap: space.sm, marginTop: space.xs }}>
         {goal ? null : (
-          <Button
-            kind="secondary"
+          <Half
             title={k.setGoal}
             onPress={() => router.push(main ? { pathname: '/meta', params: { variante: main.variant.id } } : '/meta')}
           />
         )}
-        <Button kind="secondary" title={t.body3d.exercises} onPress={onExercises} />
+        <Half title={t.body3d.exercises} label={t.body3d.exercisesLabel} onPress={onExercises} />
       </View>
-    </Card>
+    </Panel>
+  );
+}
+
+/** En «Esta semana»: con qué se trabajó el músculo los últimos 7 días. */
+export function WorkCard({
+  muscle,
+  work,
+  exercises,
+  onExercises,
+}: {
+  muscle: Muscle;
+  work: Work;
+  exercises: MuscleExercise[];
+  onExercises: () => void;
+}) {
+  const c = useTheme();
+  const t = useT();
+  return (
+    <Panel>
+      <View style={{ gap: 2 }}>
+        <Txt variant="heading">{t.labels.muscles[muscle]}</Txt>
+        <Txt variant="small" muted>
+          {t.body3d.sets(work.direct, work.support)}
+        </Txt>
+      </View>
+      <View>
+        {exercises.map((e) => (
+          <View
+            key={e.name}
+            style={{
+              minHeight: 54,
+              paddingVertical: space.sm,
+              borderTopWidth: 1,
+              borderTopColor: c.border,
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: space.md,
+            }}>
+            <Txt style={{ flex: 1 }}>{e.name}</Txt>
+            <Txt muted>{t.body3d.sets(e.sets, 0)}</Txt>
+          </View>
+        ))}
+        <Txt variant="small" muted style={{ marginTop: space.xs }}>
+          {t.body3d.lastDays}
+        </Txt>
+      </View>
+      <View style={{ flexDirection: 'row' }}>
+        <Half title={t.body3d.exercises} label={t.body3d.exercisesLabel} onPress={onExercises} />
+      </View>
+    </Panel>
+  );
+}
+
+function Panel({ children }: { children: ReactNode }) {
+  return (
+    <Card style={{ marginTop: space.sm, paddingHorizontal: space.lg, paddingVertical: 18, gap: 14 }}>{children}</Card>
+  );
+}
+
+function Half({ title, label, onPress }: { title: string; label?: string; onPress: () => void }) {
+  return (
+    <View style={{ flex: 1 }}>
+      <Button kind="filled" title={title} accessibilityLabel={label} onPress={onPress} />
+    </View>
   );
 }
 
@@ -81,49 +144,55 @@ function RankPart({ muscle, ranks, today }: Pick<Props, 'muscle' | 'ranks' | 'to
   if (from === 'estimado') notes.push(k.estimated);
   if (from === 'maquina') notes.push(k.machine(k.examples[source] ?? ''));
   return (
-    <View style={{ gap: space.sm }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+    <View style={{ gap: 14 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
         <RankEmblem rank={now?.rank ?? null} size={72} />
         <View style={{ flex: 1 }}>
           <Txt variant="small" muted>
             {t.labels.muscles[muscle]}
           </Txt>
-          <Txt variant="title" style={{ color: now ? RANK_TEXT[now.rank] : c.text }}>
+          <Txt
+            variant="number"
+            style={{ fontSize: 28, lineHeight: 32, letterSpacing: -0.5, color: now ? RANK_TEXT[now.rank] : c.text }}>
             {now ? k.names[now.rank] : k.none}
           </Txt>
-          {phrase ? <Txt variant="small">{phrase.join(' ')}</Txt> : null}
+          {phrase ? (
+            <Txt variant="small" style={{ color: c.textSoft, marginTop: 2 }}>
+              {phrase.join(' ')}
+            </Txt>
+          ) : null}
         </View>
       </View>
       {now && ranks.person ? (
-        <>
-          <View style={{ height: 10, borderRadius: radius.pill, backgroundColor: c.surfaceRaised, overflow: 'hidden' }}>
+        <View>
+          <View style={{ height: 10, borderRadius: 5, backgroundColor: c.border, overflow: 'hidden' }}>
             <View
               style={{
                 width: `${next ? Math.max(4, Math.round((now.score - level) * 100)) : 100}%`,
                 height: '100%',
-                borderRadius: radius.pill,
+                borderRadius: 5,
                 backgroundColor: RANK_TONES[now.rank].base,
               }}
             />
           </View>
           {next ? (
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-              <Txt variant="small" muted>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 6 }}>
+              <Txt variant="small" muted style={{ fontSize: 13 }}>
                 {k.names[now.rank]}
               </Txt>
-              <Txt variant="small" muted>
+              <Txt variant="small" muted style={{ fontSize: 13 }}>
                 {k.names[next]}
               </Txt>
             </View>
           ) : null}
-          <NextLine now={now} ranks={ranks} today={today} />
-        </>
+        </View>
       ) : null}
       {notes.map((n) => (
-        <Txt key={n} variant="small" style={{ color: c.textFaint }}>
+        <Txt key={n} variant="small" muted>
           {n}
         </Txt>
       ))}
+      {now && ranks.person ? <NextLine now={now} ranks={ranks} today={today} /> : null}
     </View>
   );
 }
@@ -136,16 +205,15 @@ function NextLine({ now, ranks, today }: NextProps) {
   const step = nextStep(now, ranks.person, today);
   if (!step) return null;
   const { exerciseName, variantName, unit, increment } = ranks.lifts[step.variantId];
-  const name = `${exerciseName} · ${variantName}`;
   // Hacia arriba, a una carga que se pueda poner de verdad.
   const load = Math.ceil(fromKg(step.weightKg, unit) / increment - 1e-6) * increment;
   return (
     <Line
       label={k.next(k.names[step.rank])}
+      name={exerciseName}
+      detail={variantName}
       value={
-        step.weightKg === 0
-          ? k.targetReps(name, step.reps)
-          : k.target(name, `${loadText(toKg(load, unit), unit, t)} ${unit}`, step.reps)
+        step.weightKg === 0 ? k.targetReps(step.reps) : `${loadText(toKg(load, unit), unit, t)} ${unit} × ${step.reps}`
       }
     />
   );
@@ -155,19 +223,42 @@ function GoalLine({ view }: { view: GoalView }) {
   const t = useT();
   const { goal, variant, exercise, currentKg, reachedOn } = view;
   const w = (kg: number) => `${loadText(kg, variant.unit, t)} ${variant.unit}`;
-  const target = `${exercise.name} · ${variant.name} · ${isAssisted(variant) ? t.assisted.help(w(goal.targetKg)) : w(goal.targetKg)}`;
+  const target = isAssisted(variant) ? t.assisted.help(w(goal.targetKg)) : w(goal.targetKg);
   return (
-    <Line label={t.ranks.goal} value={reachedOn ? t.ranks.goalDone(target) : t.ranks.goalOf(target, w(currentKg))} />
+    <Line
+      label={t.ranks.goal}
+      name={exercise.name}
+      detail={reachedOn ? t.ranks.goalDone(variant.name) : t.ranks.goalOf(variant.name, w(currentKg))}
+      value={target}
+    />
   );
 }
 
-function Line({ label, value }: { label: string; value: string }) {
+/** Qué es, con qué ejercicio, y el dato a la derecha. */
+function Line({ label, name, detail, value }: { label: string; name: string; detail: string; value: string }) {
+  const c = useTheme();
   return (
-    <View>
-      <Txt variant="small" muted>
-        {label}
+    <View
+      style={{
+        paddingTop: space.md,
+        borderTopWidth: 1,
+        borderTopColor: c.border,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: space.md,
+      }}>
+      <View style={{ flex: 1 }}>
+        <Txt variant="small" muted>
+          {label}
+        </Txt>
+        <Txt style={{ fontWeight: '600' }}>{name}</Txt>
+        <Txt variant="small" muted>
+          {detail}
+        </Txt>
+      </View>
+      <Txt variant="subheading" style={{ maxWidth: '45%', textAlign: 'right' }}>
+        {value}
       </Txt>
-      <Txt style={{ fontWeight: '600' }}>{value}</Txt>
     </View>
   );
 }

@@ -11,8 +11,9 @@ import { contentWidth, space, touch, useTheme } from '@/theme';
 import { BodySection } from '@/ui/body-3d';
 import { BodyWeightChart } from '@/ui/body-weight-chart';
 import { MonthCalendar } from '@/ui/calendar';
-import { GoalBar } from '@/ui/goal-bar';
-import { Button, Card, SectionLabel, Txt, ScreenTitle } from '@/ui/primitives';
+import { GoalBar, drawingOf } from '@/ui/goal-bar';
+import { usePlates } from '@/ui/plates';
+import { Button, SectionLabel, Txt, ScreenTitle } from '@/ui/primitives';
 import { bestText } from '@/ui/record-text';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { TopBar } from '@/ui/top-bar';
@@ -28,6 +29,7 @@ export default function ProgressScreen() {
   const k = t.progress.screen;
   const [data, setData] = useState<{ goals: GoalView[]; records: ExerciseRecord[] } | null>(null);
   const today = useToday();
+  const [setup] = usePlates();
   // Al tocar un mes en la vista del año, el calendario abre ese mes (AAAA-MM).
   const { mes } = useLocalSearchParams<{ mes?: string }>();
   const initial =
@@ -68,61 +70,47 @@ export default function ProgressScreen() {
       ) : (
         <>
           <SectionLabel>{k.goals}</SectionLabel>
-          <View style={{ gap: space.md }}>
-            {data.goals.map((g) => (
-              <GoalBar
-                key={g.goal.id}
-                view={g}
-                today={today}
-                onPress={() => router.push({ pathname: '/meta', params: { id: g.goal.id } })}
-              />
-            ))}
-            {data.goals.some((g) => g.goal.deadline !== null && g.currentKg < g.goal.targetKg) ? (
-              <Txt variant="small" style={{ color: c.textFaint }}>
-                {k.paceMark}
-              </Txt>
-            ) : null}
-            {data.goals.length === 0 ? (
-              <Txt variant="small" muted>
-                {k.noGoals}
-              </Txt>
-            ) : null}
-            <Button kind="secondary" title={k.newGoal} onPress={() => router.push('/meta')} />
+          {data.goals.map((g, i) => (
+            <GoalBar
+              key={g.goal.id}
+              first={i === 0}
+              view={g}
+              today={today}
+              setup={setup}
+              onPress={() => router.push({ pathname: '/meta', params: { id: g.goal.id } })}
+            />
+          ))}
+          {data.goals.some((g) => g.goal.deadline && g.currentKg < g.goal.targetKg && !drawingOf(g, setup)) ? (
+            <Txt variant="small" muted>
+              {k.paceMark}
+            </Txt>
+          ) : null}
+          {data.goals.length === 0 ? <Txt muted>{k.noGoals}</Txt> : null}
+          <View style={{ marginTop: space.lg }}>
+            <Button kind="secondary" icon="add" title={k.newGoal} onPress={() => router.push('/meta')} />
           </View>
 
           <BodyWeightChart />
 
           <SectionLabel>{k.records}</SectionLabel>
-          {groups.length === 0 ? (
-            <Txt variant="small" muted>
-              {k.noRecords}
-            </Txt>
-          ) : (
-            <Txt variant="small" style={{ color: c.textFaint, marginBottom: space.md }}>
-              {k.recordsNote}
-            </Txt>
-          )}
-          <View style={{ gap: space.lg }}>
-            {groups.map((g) => (
-              <View key={g.zone}>
-                <Txt variant="label" muted style={{ marginBottom: space.sm }}>
-                  {t.labels.zones[g.zone]}
-                </Txt>
-                <Card>
-                  {g.items.map((r, i) => (
-                    <RecordRow key={r.exercise.id} record={r} first={i === 0} />
-                  ))}
-                </Card>
-              </View>
-            ))}
-          </View>
+          <Txt muted>{groups.length === 0 ? k.noRecords : k.recordsNote}</Txt>
+          {groups.map((g) => (
+            <View key={g.zone} style={{ marginTop: space.xl }}>
+              <Txt variant="subheading" style={{ marginBottom: space.xs }}>
+                {t.labels.zones[g.zone]}
+              </Txt>
+              {g.items.map((r) => (
+                <RecordRow key={r.exercise.id} record={r} />
+              ))}
+            </View>
+          ))}
         </>
       )}
     </ScrollView>
   );
 }
 
-function RecordRow({ record: r, first }: { record: ExerciseRecord; first: boolean }) {
+function RecordRow({ record: r }: { record: ExerciseRecord }) {
   const c = useTheme();
   const t = useT();
   const k = t.progress.screen;
@@ -138,21 +126,20 @@ function RecordRow({ record: r, first }: { record: ExerciseRecord; first: boolea
         flexDirection: 'row',
         alignItems: 'center',
         gap: space.md,
-        paddingHorizontal: space.xl,
         paddingVertical: space.md,
-        borderTopWidth: first ? 0 : 1,
-        borderTopColor: c.border,
-        opacity: pressed ? 0.75 : 1,
+        borderTopWidth: 1,
+        borderTopColor: c.line,
+        opacity: pressed ? 0.6 : 1,
       })}>
       <View style={{ flex: 1 }}>
         <Txt style={{ fontWeight: '600' }}>{r.exercise.name}</Txt>
         <Txt variant="small" muted>
-          {r.variant.name} · {sessions}
+          {r.variant.name}, {sessions}
           {others}
         </Txt>
       </View>
-      <Txt style={{ fontWeight: '600' }}>{best}</Txt>
-      <Icon name="forward" size={18} color={c.textFaint} />
+      <Txt variant="subheading">{best}</Txt>
+      <Icon name="forward" size={20} color={c.textFaint} />
     </Pressable>
   );
 }

@@ -140,3 +140,22 @@ export function loadingText(l: Loading, bar: number, unit: WeightUnit, t: Dict):
   });
   return k.perSide(groups.join(' + '));
 }
+
+/** Discos de un lado en el dibujo de una meta: los que ya se levantan y los que faltan para llegar. */
+export type GoalPlates = { now: number[]; missing: number[] };
+
+/** Más de estos por lado no caben en el dibujo. */
+const MAX_DRAWN = 7;
+
+/** Lo que no se arme exacto se dibuja con lo más cercano por debajo; null si no hay cómo dibujarlo. */
+export function goalPlates(current: number, target: number, bar: number, plates: number[]): GoalPlates | null {
+  if (target <= bar) return null;
+  const side = (load: number): number[] => {
+    const l = platesFor(load, bar, plates);
+    if (l.kind === 'exacto') return l.plates;
+    return l.kind === 'no-da' && l.near[0] > bar ? side(l.near[0]) : [];
+  };
+  const now = side(Math.min(current, target));
+  const missing = current >= target ? [] : side(bar + target - Math.max(current, bar));
+  return now.length + missing.length === 0 || now.length + missing.length > MAX_DRAWN ? null : { now, missing };
+}

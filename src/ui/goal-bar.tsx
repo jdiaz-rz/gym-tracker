@@ -1,15 +1,37 @@
-// Barra de una meta: carga levantada contra la meta, la marca de dónde debería ir hoy y si va a tiempo.
+// Una meta: cuánto se levanta ya, cuánto falta y si va a tiempo. Con barra se dibuja con sus discos; lo demás, en una
+// línea que se llena.
 import { Pressable, View } from 'react-native';
 
 import { useT } from '@/i18n';
 import type { GoalView } from '@/db/progress';
 import { isAssisted } from '@/domain/catalog';
-import { loadText, shortDate } from '@/domain/logging';
+import { fullDayMonth, loadText } from '@/domain/logging';
+import { type GoalPlates, type PlateSetup, barOf, goalPlates } from '@/domain/plates';
 import { goalStatus } from '@/domain/records';
-import { radius, space, useTheme } from '@/theme';
-import { Card, Txt } from '@/ui/primitives';
+import { fromKg } from '@/domain/units';
+import { space, useTheme } from '@/theme';
+import { Icon } from '@/ui/icon';
+import { LoadedBar } from '@/ui/loaded-bar';
+import { Txt } from '@/ui/primitives';
 
-export function GoalBar({ view, today, onPress }: { view: GoalView; today: string; onPress: () => void }) {
+/** Los discos con que se dibuja una meta, o null si no lleva barra o no se sabe cuánto pesa. */
+export function drawingOf({ goal, variant, currentKg }: GoalView, setup: PlateSetup | null): GoalPlates | null {
+  const bar = setup && barOf(setup, variant);
+  if (typeof bar !== 'number' || isAssisted(variant)) return null;
+  const load = (kg: number) => Math.round(fromKg(kg, variant.unit) * 100) / 100;
+  return goalPlates(load(currentKg), load(goal.targetKg), bar, setup!.plates[variant.unit]);
+}
+
+type Props = {
+  view: GoalView;
+  today: string;
+  setup: PlateSetup | null;
+  /** La primera de una lista no lleva raya arriba. */
+  first?: boolean;
+  onPress: () => void;
+};
+
+export function GoalBar({ view, today, setup, first, onPress }: Props) {
   const c = useTheme();
   const t = useT();
   const k = t.progress.goal;
@@ -18,79 +40,141 @@ export function GoalBar({ view, today, onPress }: { view: GoalView; today: strin
   const w = (kg: number) => `${loadText(kg, unit, t)} ${unit}`;
   const assisted = isAssisted(variant);
   const s = goalStatus(goal, currentKg, today, assisted);
-  // La barra va de 0 a la meta (85 de 100 kg se ve al 85 %); la rayita marca dónde debería ir hoy.
-  const clamp = (n: number) => Math.min(1, Math.max(0, n));
-  // En máquina asistida la ayuda va bajando: la barra es cuánto del camino lleva desde donde empezó.
-  const path = Math.max(1e-9, goal.startKg - goal.targetKg);
-  const along = (kg: number) => clamp(assisted ? (goal.startKg - kg) / path : kg / goal.targetKg);
-  const filled = assisted ? s.progress : along(currentKg);
-  const expected = s.expectedKg === null ? null : along(s.expectedKg);
   const target = assisted ? t.assisted.help(w(goal.targetKg)) : w(goal.targetKg);
-
-  const left = s.daysLeft ?? 0;
-  const status =
-    s.state === 'lograda'
-      ? k.reached(reachedOn ? shortDate(reachedOn, t) : null)
-      : s.state === 'sin_fecha'
-        ? k.leftNoDate(w(Math.abs(goal.targetKg - currentKg)))
-        : s.state === 'vencida'
-          ? k.expired(shortDate(goal.deadline!, t))
-          : s.state === 'atrasado'
-            ? k.behind(w(s.behindKg), t.common.days(left))
-            : k.onTime(t.common.days(left));
-  const statusColor = s.state === 'atrasado' || s.state === 'vencida' ? c.warning : c.textMuted;
+  const done = s.state === 'lograda';
+  const left = w(Math.abs(goal.targetKg - currentKg));
+  const days = t.common.days(s.daysLeft ?? 0);
+  const pace =
+    s.state === 'vencida'
+      ? k.expired(fullDayMonth(goal.deadline!, today, t))
+      : s.state === 'atrasado'
+        ? k.behind(w(s.behindKg), days)
+        : s.state === 'a_tiempo'
+          ? k.onTime(days)
+          : null;
+  const late = s.state === 'atrasado' || s.state === 'vencida';
+  const doneText = reachedOn ? k.doneOn(fullDayMonth(reachedOn, today, t)) : k.done;
+  const status = done ? doneText : [k.left(left), pace].filter(Boolean).join('. ');
 
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={k.a11y(exercise.name, w(currentKg), target, status)}
-      onPress={onPress}>
-      {({ pressed }) => (
-        <Card style={{ padding: space.lg, gap: space.sm, opacity: pressed ? 0.75 : 1 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: space.sm }}>
-            <Txt style={{ fontWeight: '600', flex: 1 }} numberOfLines={1}>
-              {exercise.name}
-              <Txt variant="small" muted>
-                {'  '}
-                {variant.name}
-              </Txt>
+      onPress={onPress}
+      style={({ pressed }) => ({
+        paddingTop: first ? space.xs : space.lg,
+        paddingBottom: space.lg,
+        borderTopWidth: first ? 0 : 1,
+        borderTopColor: c.line,
+        opacity: pressed ? 0.7 : 1,
+      })}>
+      {done ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+          <Icon name="cup" size={40} />
+          <View style={{ flex: 1 }}>
+            <Txt variant="subheading">{exercise.name}</Txt>
+            <Txt variant="small" muted>
+              {doneText}
             </Txt>
-            <Txt style={{ fontWeight: '600' }}>
-              {loadText(currentKg, unit, t)}
+          </View>
+          <Txt variant="subheading">{target}</Txt>
+        </View>
+      ) : (
+        <>
+          <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: space.md }}>
+            <View style={{ flex: 1 }}>
+              <Txt variant="subheading">{exercise.name}</Txt>
               <Txt variant="small" muted>
-                {' '}
+                {variant.name}
+                {goal.deadline ? `, ${k.before(fullDayMonth(goal.deadline, today, t))}` : ''}
+              </Txt>
+            </View>
+            <Txt variant="number" style={{ fontSize: 26, lineHeight: 30, letterSpacing: -0.5, maxWidth: '58%' }}>
+              {loadText(currentKg, unit, t)}
+              <Txt muted style={{ letterSpacing: 0 }}>
+                {'  '}
                 {k.of(target)}
               </Txt>
             </Txt>
           </View>
-          <View style={{ height: 10, borderRadius: radius.pill, backgroundColor: c.surfaceRaised, overflow: 'hidden' }}>
-            <View
-              style={{
-                width: `${Math.round(filled * 100)}%`,
-                height: '100%',
-                borderRadius: radius.pill,
-                backgroundColor: c.accent,
-              }}
-            />
-            {s.state === 'lograda' || expected === null ? null : (
-              <View
-                style={{
-                  position: 'absolute',
-                  left: `${expected * 100}%`,
-                  top: 0,
-                  bottom: 0,
-                  width: 2,
-                  marginLeft: -1,
-                  backgroundColor: c.text,
-                }}
-              />
-            )}
-          </View>
-          <Txt variant="small" style={{ color: statusColor }}>
-            {status}
+          <Progress view={view} drawing={drawingOf(view, setup)} expectedKg={s.expectedKg} progress={s.progress} />
+          <Txt variant="small" muted style={{ textAlign: 'center' }}>
+            {k.left(left)}
           </Txt>
-        </Card>
+          {pace ? (
+            <Txt variant="small" style={{ textAlign: 'center', color: late ? c.warning : c.textMuted }}>
+              {pace}
+            </Txt>
+          ) : null}
+        </>
       )}
     </Pressable>
+  );
+}
+
+function Progress({
+  view: { goal, variant, currentKg },
+  drawing,
+  expectedKg,
+  progress,
+}: {
+  view: GoalView;
+  drawing: GoalPlates | null;
+  expectedKg: number | null;
+  progress: number;
+}) {
+  const c = useTheme();
+  const t = useT();
+  const w = (kg: number) => `${loadText(kg, variant.unit, t)} ${variant.unit}`;
+  if (drawing) {
+    return (
+      <View style={{ marginTop: space.sm, marginBottom: space.xs }}>
+        <LoadedBar
+          {...drawing}
+          unit={variant.unit}
+          label={t.progress.goal.bar(w(currentKg), w(goal.targetKg - currentKg))}
+        />
+      </View>
+    );
+  }
+  // La línea va de 0 a la meta (85 de 100 kg se ve al 85 %); la rayita marca dónde debería ir hoy.
+  const clamp = (n: number) => Math.min(1, Math.max(0, n));
+  const assisted = isAssisted(variant);
+  // En máquina asistida la ayuda va bajando: la línea es cuánto del camino lleva desde donde empezó.
+  const path = Math.max(1e-9, goal.startKg - goal.targetKg);
+  const along = (kg: number) => clamp(assisted ? (goal.startKg - kg) / path : kg / goal.targetKg);
+  const filled = assisted ? progress : along(currentKg);
+  return (
+    <View
+      style={{
+        height: 10,
+        marginTop: 14,
+        marginBottom: 10,
+        borderRadius: 5,
+        backgroundColor: c.border,
+        overflow: 'hidden',
+      }}>
+      <View
+        style={{
+          width: `${Math.round(filled * 100)}%`,
+          height: '100%',
+          borderRadius: 5,
+          backgroundColor: c.accentBright,
+        }}
+      />
+      {expectedKg === null ? null : (
+        <View
+          style={{
+            position: 'absolute',
+            left: `${along(expectedKg) * 100}%`,
+            top: 0,
+            bottom: 0,
+            width: 2,
+            marginLeft: -1,
+            backgroundColor: c.text,
+          }}
+        />
+      )}
+    </View>
   );
 }

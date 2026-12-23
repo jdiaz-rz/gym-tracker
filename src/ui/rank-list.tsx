@@ -1,16 +1,16 @@
-// Debajo de la tarjeta en Progreso: «Todos los músculos», del rango más alto al más bajo, y «Qué significa cada rango».
-import { Icon } from '@/ui/icon';
-import { type ReactNode, useState } from 'react';
+// Debajo de la tarjeta en Progreso: «Todos los músculos», de más a menos, y «Qué significa cada rango».
 import { Pressable, View } from 'react-native';
 
 import { MUSCLES, type Muscle } from '@/domain/anatomy';
+import { type Work, levelOf } from '@/domain/muscle-work';
 import { rankSource } from '@/domain/rank-lifts';
 import { BEATS, type MuscleRank, RANKS, beatsOf } from '@/domain/ranks';
 import { useT } from '@/i18n';
-import { space, touch, useTheme } from '@/theme';
-import { Card, Txt } from '@/ui/primitives';
-import { RANK_TEXT } from '@/ui/rank-colors';
+import { space, useTheme } from '@/theme';
+import { Txt } from '@/ui/primitives';
+import { RANK_TEXT, WORK_TONES } from '@/ui/rank-colors';
 import { RankEmblem } from '@/ui/rank-emblem';
+import { Fold } from '@/ui/rows';
 
 /** Los que tienen rango propio, con los pequeños que lo comparten. */
 const ROWS = MUSCLES.filter((m) => rankSource(m) === m).map((m) => ({
@@ -34,15 +34,14 @@ export function RankList({ ranks, onSelect }: Props) {
             key={muscle}
             accessibilityRole="button"
             onPress={() => onSelect(muscle)}
-            style={{
-              minHeight: 58,
+            style={({ pressed }) => ({
+              minHeight: 54,
               flexDirection: 'row',
               alignItems: 'center',
               gap: space.md,
-              borderBottomWidth: 1,
-              borderBottomColor: c.border,
-            }}>
-            <RankEmblem rank={now?.rank ?? null} size={34} />
+              opacity: pressed ? 0.6 : 1,
+            })}>
+            <RankEmblem rank={now?.rank ?? null} size={32} />
             <View style={{ flex: 1 }}>
               <Txt style={{ fontWeight: '600' }}>{t.labels.muscles[muscle]}</Txt>
               {joined.length > 0 ? (
@@ -51,10 +50,10 @@ export function RankList({ ranks, onSelect }: Props) {
                 </Txt>
               ) : null}
             </View>
-            <Txt style={{ fontWeight: '600', color: now ? RANK_TEXT[now.rank] : c.textMuted }}>
+            <Txt style={{ fontWeight: '500', color: now ? RANK_TEXT[now.rank] : c.textMuted }}>
               {now ? k.names[now.rank] : k.none}
             </Txt>
-            <Txt variant="small" muted style={{ width: 24, textAlign: 'right' }}>
+            <Txt variant="small" muted style={{ width: 22, textAlign: 'right' }}>
               {now ? beatsOf(now.score) : ''}
             </Txt>
           </Pressable>
@@ -64,52 +63,69 @@ export function RankList({ ranks, onSelect }: Props) {
   );
 }
 
-export function RankGuide({ note }: { note: string }) {
-  const c = useTheme();
-  const k = useT().ranks;
+/** Los mismos músculos en «Esta semana», con sus series. */
+export function WorkList({ work, onSelect }: { work: Record<Muscle, Work>; onSelect: (muscle: Muscle) => void }) {
+  const t = useT();
+  const total = (m: Muscle) => work[m].direct + work[m].support / 2;
   return (
-    <Fold title={k.guide}>
-      <Card style={{ paddingHorizontal: space.lg }}>
-        {[...RANKS].reverse().map((rank) => (
-          <View
-            key={rank}
-            style={{
+    <Fold title={t.ranks.all}>
+      {[...MUSCLES]
+        .sort((a, b) => total(b) - total(a))
+        .map((m) => (
+          <Pressable
+            key={m}
+            accessibilityRole="button"
+            onPress={() => onSelect(m)}
+            style={({ pressed }) => ({
               minHeight: 50,
               flexDirection: 'row',
               alignItems: 'center',
               gap: space.md,
-              borderBottomWidth: 1,
-              borderBottomColor: c.border,
-            }}>
-            <RankEmblem rank={rank} size={28} />
-            <Txt style={{ flex: 1, fontWeight: '600', color: RANK_TEXT[rank] }}>{k.names[rank]}</Txt>
+              opacity: pressed ? 0.6 : 1,
+            })}>
+            <WorkSquare level={levelOf(work[m])} />
+            <Txt style={{ flex: 1, fontWeight: '600' }}>{t.labels.muscles[m]}</Txt>
             <Txt variant="small" muted>
-              {rank === 'hierro' ? k.atStart : k.over(BEATS[RANKS.indexOf(rank)])}
+              {t.body3d.sets(work[m].direct, work[m].support)}
             </Txt>
-          </View>
+          </Pressable>
         ))}
-        <Txt variant="small" muted style={{ paddingVertical: space.md }}>
-          {note}
-        </Txt>
-      </Card>
     </Fold>
   );
 }
 
-function Fold({ title, children }: { title: string; children: ReactNode }) {
-  const c = useTheme();
-  const [open, setOpen] = useState(false);
+/** El cuadrito con el color de las series de la semana. */
+export function WorkSquare({ level }: { level: keyof typeof WORK_TONES }) {
   return (
-    <View>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityState={{ expanded: open }}
-        onPress={() => setOpen(!open)}
-        style={{ minHeight: touch, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Txt style={{ fontWeight: '600' }}>{title}</Txt>
-        <Icon name={open ? 'up' : 'down'} size={20} color={c.textMuted} />
-      </Pressable>
-      {open ? children : null}
-    </View>
+    <View
+      style={{
+        width: 14,
+        height: 14,
+        borderRadius: 4,
+        backgroundColor: WORK_TONES[level].base,
+        borderWidth: level === 0 ? 1 : 0,
+        borderColor: '#5A5A5A',
+      }}
+    />
+  );
+}
+
+export function RankGuide({ note }: { note: string }) {
+  const k = useT().ranks;
+  return (
+    <Fold title={k.guide}>
+      {[...RANKS].reverse().map((rank) => (
+        <View key={rank} style={{ minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+          <RankEmblem rank={rank} size={28} />
+          <Txt style={{ flex: 1, fontWeight: '600', color: RANK_TEXT[rank] }}>{k.names[rank]}</Txt>
+          <Txt variant="small" muted>
+            {rank === 'hierro' ? k.atStart : k.over(BEATS[RANKS.indexOf(rank)])}
+          </Txt>
+        </View>
+      ))}
+      <Txt variant="small" muted style={{ marginTop: space.sm }}>
+        {note}
+      </Txt>
+    </Fold>
   );
 }

@@ -8,8 +8,29 @@ import { ICON_SHAPES } from '@/ui/icon-shapes';
 /** Los pocos que usa la app y no están en el tablero, con el mismo trazo. */
 const EXTRA = {
   up: [['path', { d: 'M6 14.5l6-6 6 6' }]],
+  previous: [['path', { d: 'M15 5l-7 7 7 7' }]],
   close: [['path', { d: 'M6.7 6.7l10.6 10.6M17.3 6.7L6.7 17.3' }]],
   expand: [['path', { d: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5' }]],
+  /** La copa de una meta lograda. */
+  cup: [
+    ['path', { fill: '#b32424', stroke: 'none', d: 'M6.75 3H12v10.5H9.5L6.75 9z' }],
+    ['path', { fill: '#6e1212', stroke: 'none', d: 'M12 3h5.25v6L14.5 13.5H12z' }],
+    ['path', { d: 'M6.75 3h10.5v6L14.5 13.5h-5L6.75 9z' }],
+    [
+      'path',
+      {
+        d: 'M6.75 4.75H3v3.5l4.5 2.75M17.25 4.75H21v3.5l-4.5 2.75M12 13.5v3.75M9 17.25h6M7 21h10v-1.5l-2-2.25H9L7 19.5z',
+      },
+    ],
+    [
+      'path',
+      {
+        fill: 'currentColor',
+        stroke: 'none',
+        d: 'M12 4.6l1.1 2.2 2.4.35-1.75 1.7.4 2.4L12 10.1l-2.15 1.15.4-2.4L8.5 7.15l2.4-.35z',
+      },
+    ],
+  ],
   trophy: [
     ['path', { d: 'M7 3.5h10v6a5 5 0 0 1-10 0z', fill: 'currentColor', fillOpacity: 0.25 }],
     [

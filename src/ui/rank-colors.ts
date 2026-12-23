@@ -1,4 +1,5 @@
 // Los colores de cada rango, como en los tableros «Rangos» y «Cuerpo por rangos» del diseño de Julián.
+import type { WorkLevel } from '@/domain/muscle-work';
 import type { Rank } from '@/domain/ranks';
 
 /** Los tres tonos con que se pinta un músculo: el suyo, la cara con luz y la que queda en sombra. */
@@ -25,4 +26,12 @@ export const RANK_TEXT: Record<Rank, string> = {
   esmeralda: '#35CF8C',
   diamante: '#8FE3F5',
   rubi: '#FF5C82',
+};
+
+/** «Esta semana»: del gris al rojo según las series. */
+export const WORK_TONES: Record<WorkLevel, Tones> = {
+  0: NO_RANK_TONES,
+  1: { base: '#6E2424', light: '#854747', shade: '#4B1818' },
+  2: { base: '#A82020', light: '#B64444', shade: '#721616' },
+  3: { base: '#EC3B3B', light: '#EF5A5A', shade: '#A02828' },
 };

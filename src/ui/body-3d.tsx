@@ -7,32 +7,26 @@ import { Pressable, View } from 'react-native';
 
 import { useT } from '@/i18n';
 import { BODY_3D_KEY } from '@/db/machine-3d';
-import { loadMuscleWork } from '@/db/muscle-work';
+import { type MuscleExercise, loadMuscleExercises, loadMuscleWork } from '@/db/muscle-work';
 import type { ExerciseRecord, GoalView } from '@/db/progress';
 import { type Ranks, loadRanks } from '@/db/ranks';
 import { getSetting, setSetting } from '@/db/settings';
 import { MUSCLES, type Muscle } from '@/domain/anatomy';
 import type { MuscleRank } from '@/domain/ranks';
 import { type Work, type WorkLevel, levelOf } from '@/domain/muscle-work';
-import { radius, space, touch, useTheme } from '@/theme';
+import { space, touch, useTheme } from '@/theme';
 import { BodyFlat } from '@/ui/body-flat';
 import { BodyTurn } from '@/ui/body-turn';
-import { MuscleCard } from '@/ui/muscle-card';
-import { Button, Chip, Txt } from '@/ui/primitives';
-import { NO_RANK_TONES, RANK_TONES, type Tones } from '@/ui/rank-colors';
-import { RankGuide, RankList } from '@/ui/rank-list';
+import { RankCard, WorkCard } from '@/ui/muscle-card';
+import { Button, Card, Segments, Txt } from '@/ui/primitives';
+import { NO_RANK_TONES, RANK_TONES, WORK_TONES } from '@/ui/rank-colors';
+import { RankGuide, RankList, WorkList, WorkSquare } from '@/ui/rank-list';
 import { closedBy3D } from '@/ui/safe-scene';
 import { Icon } from '@/ui/icon';
 
 const HEIGHT = 420;
-const LEVEL_COLORS: Record<WorkLevel, string> = { 0: '#5A5A5A', 1: '#6E2B2B', 2: '#9C2222', 3: '#D92B2B' };
-/** En el 2D lo que no se ha trabajado va del mismo gris que el resto del cuerpo, como en el diseño. */
-const FLAT_TONES: Record<WorkLevel, Tones> = {
-  0: { base: '#333333', light: '#4E4E4E', shade: '#242424' },
-  1: { base: '#6E2B2B', light: '#814747', shade: '#4D1E1E' },
-  2: { base: '#9C2222', light: '#A93F3F', shade: '#6D1818' },
-  3: { base: '#D92B2B', light: '#DE4747', shade: '#981E1E' },
-};
+/** En 3D lo que no tiene color va más claro, para que se vea la forma. */
+const PLAIN_3D = '#5A5A5A';
 const LEVELS: WorkLevel[] = [0, 1, 2, 3];
 
 /** Versiones del cuerpo: plano, como en el diseño de Julián, o en 3D. */
@@ -46,12 +40,18 @@ const MODES = ['rangos', 'semana'] as const;
 type Mode = (typeof MODES)[number];
 const MODE_KEY = 'body_mode';
 
-type State = { work: Record<Muscle, Work>; ranks: Ranks; view: BodyView; mode: Mode; on3D: boolean };
+type State = {
+  work: Record<Muscle, Work>;
+  exercises: Partial<Record<Muscle, MuscleExercise[]>>;
+  ranks: Ranks;
+  view: BodyView;
+  mode: Mode;
+  on3D: boolean;
+};
 type Props = { records: ExerciseRecord[]; goals: GoalView[]; today: string };
 
 export function BodySection({ records, goals, today }: Props) {
   const db = useSQLiteContext();
-  const c = useTheme();
   const t = useT();
   const k = t.body3d;
   const [state, setState] = useState<State | null>(null);
@@ -64,8 +64,12 @@ export function BodySection({ records, goals, today }: Props) {
         // Si el 3D llegó a cerrar la app, queda apagado hasta que se pida.
         const on3D = (await getSetting(db, BODY_3D_KEY)) !== '0';
         const mode = (await getSetting(db, MODE_KEY)) === 'semana' ? 'semana' : 'rangos';
-        const [work, ranks] = await Promise.all([loadMuscleWork(db, today), loadRanks(db)]);
-        if (alive) setState({ work, ranks, view: isView(view) ? view : 'dibujo', mode, on3D });
+        const [work, exercises, ranks] = await Promise.all([
+          loadMuscleWork(db, today),
+          loadMuscleExercises(db, today),
+          loadRanks(db),
+        ]);
+        if (alive) setState({ work, exercises, ranks, view: isView(view) ? view : 'dibujo', mode, on3D });
       });
       return () => {
         alive = false;
@@ -74,122 +78,148 @@ export function BodySection({ records, goals, today }: Props) {
   );
   if (state === null) return <View style={{ height: HEIGHT }} />;
 
-  const { work, ranks, view, mode, on3D } = state;
+  const { work, exercises, ranks, view, mode, on3D } = state;
+  const week = mode === 'semana';
   const byMuscle = <T,>(of: (m: Muscle) => T) =>
     Object.fromEntries(MUSCLES.map((m) => [m, of(m)])) as Record<Muscle, T>;
-  const rankTones = (m: Muscle) => {
+  const tones = (m: Muscle) => {
+    if (week) return levelOf(work[m]) === 0 ? null : WORK_TONES[levelOf(work[m])];
     const now = ranks.muscles?.[m];
     return now ? RANK_TONES[now.rank] : null;
   };
-  const levelColor = (l: WorkLevel) => (view === 'plano' ? FLAT_TONES[l].base : LEVEL_COLORS[l]);
-  // En Rangos siempre hay una tarjeta a la vista, como en el diseño: la del pecho o, si no tiene rango, la del más fuerte.
-  const shown = selected ?? (mode === 'rangos' && ranks.muscles ? firstMuscle(ranks.muscles) : null);
+  // Siempre hay una tarjeta a la vista, como en el diseño: la del pecho o, si no tiene nada, la del que más tiene.
+  const shown = selected ?? (week ? mostWorked(work) : ranks.muscles ? firstMuscle(ranks.muscles) : null);
   const select = (m: Muscle | null) => setSelected((now) => (m === now ? null : m));
+  const openExercises = (m: Muscle) => router.navigate({ pathname: '/ejercicios', params: { musculo: m } });
   return (
-    <View style={{ gap: space.md }}>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-        {MODES.map((m) => (
-          <Chip
-            key={m}
-            label={t.ranks.modes[m]}
-            selected={m === mode}
-            onPress={() => {
-              setState({ ...state, mode: m });
-              setSetting(db, MODE_KEY, m);
-            }}
-          />
-        ))}
-        <View style={{ flex: 1 }} />
-        {VIEWS.map((v) => (
-          <Chip
-            key={v}
-            label={k.views[v]}
-            selected={v === view}
-            onPress={() => {
-              setState({ ...state, view: v });
-              setSetting(db, VIEW_KEY, v);
-            }}
-          />
-        ))}
-      </View>
-      {view === 'plano' || on3D ? (
-        <View style={{ height: HEIGHT, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: c.surface }}>
-          {view === 'plano' ? (
-            <BodyFlat
-              colors={byMuscle((m) =>
-                mode === 'semana' ? FLAT_TONES[levelOf(work[m])] : (rankTones(m) ?? NO_RANK_TONES),
-              )}
-              plain={mode === 'semana' ? FLAT_TONES[0] : NO_RANK_TONES}
-              selected={shown}
-              onSelect={select}
-              label={mode === 'semana' ? k.a11y : t.ranks.a11y}
+    <View>
+      <Card style={{ padding: 10, paddingBottom: space.lg }}>
+        <View style={{ flexDirection: 'row', gap: space.sm }}>
+          <View style={{ flex: 1 }}>
+            <Segments
+              options={MODES.map((m) => ({ value: m, label: t.ranks.modes[m] }))}
+              value={mode}
+              onChange={(m) => {
+                setState({ ...state, mode: m });
+                setSetting(db, MODE_KEY, m);
+              }}
             />
-          ) : (
-            <BodyTurn
-              colors={byMuscle((m) =>
-                mode === 'semana' ? LEVEL_COLORS[levelOf(work[m])] : (rankTones(m)?.base ?? LEVEL_COLORS[0]),
-              )}
-              selected={selected}
-              onSelect={select}
+          </View>
+          <View style={{ width: 104 }}>
+            <Segments
+              options={VIEWS.map((v) => ({ value: v, label: k.views[v] }))}
+              value={view}
+              onChange={(v) => {
+                setState({ ...state, view: v });
+                setSetting(db, VIEW_KEY, v);
+              }}
             />
-          )}
+          </View>
         </View>
-      ) : (
-        <Off
-          onShow={() => {
-            setState({ ...state, on3D: true });
-            setSetting(db, BODY_3D_KEY, '1');
-          }}
-        />
-      )}
+        {view === 'plano' || on3D ? (
+          <View style={{ height: HEIGHT, marginTop: space.md, overflow: 'hidden' }}>
+            {view === 'plano' ? (
+              <BodyFlat
+                colors={byMuscle((m) => tones(m) ?? NO_RANK_TONES)}
+                plain={NO_RANK_TONES}
+                selected={shown}
+                onSelect={select}
+                label={week ? k.a11y : t.ranks.a11y}
+              />
+            ) : (
+              <BodyTurn
+                colors={byMuscle((m) => tones(m)?.base ?? PLAIN_3D)}
+                selected={selected}
+                onSelect={select}
+                label={week ? k.a11y : t.ranks.a11y}
+              />
+            )}
+          </View>
+        ) : (
+          <View style={{ padding: space.md }}>
+            <Off
+              onShow={() => {
+                setState({ ...state, on3D: true });
+                setSetting(db, BODY_3D_KEY, '1');
+              }}
+            />
+          </View>
+        )}
+        {week ? (
+          <View
+            style={{
+              flexDirection: 'row',
+              flexWrap: 'wrap',
+              justifyContent: 'center',
+              columnGap: 14,
+              rowGap: space.xs,
+            }}>
+            {LEVELS.map((l) => (
+              <View key={l} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                <WorkSquare level={l} />
+                <Txt variant="small" muted style={{ fontSize: 13 }}>
+                  {k.levels[l]}
+                </Txt>
+              </View>
+            ))}
+          </View>
+        ) : null}
+      </Card>
 
-      {mode === 'semana' ? (
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: space.lg, rowGap: space.xs }}>
-          {LEVELS.map((l) => (
-            <View key={l} style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs + 2 }}>
-              <View style={{ width: 14, height: 14, borderRadius: 4, backgroundColor: levelColor(l) }} />
+      {!week && ranks.person === null ? (
+        <Card style={{ marginTop: space.sm, padding: space.lg, gap: 14 }}>
+          <View style={{ flexDirection: 'row', gap: 14 }}>
+            <Icon name="profile" size={32} />
+            <View style={{ flex: 1, gap: 2 }}>
+              <Txt variant="subheading">{t.ranks.needProfileTitle}</Txt>
               <Txt variant="small" muted>
-                {k.levels[l]}
+                {t.ranks.needProfile}
               </Txt>
             </View>
-          ))}
-        </View>
-      ) : null}
-      {mode === 'rangos' && ranks.person === null ? (
-        <View style={{ gap: space.sm }}>
-          <Txt variant="small" muted>
-            {t.ranks.needProfile}
-          </Txt>
+          </View>
           <Button
-            kind="secondary"
             title={t.ranks.completeProfile}
             onPress={() => router.push({ pathname: '/ajuste/[seccion]', params: { seccion: 'perfil' } })}
           />
-        </View>
+        </Card>
       ) : null}
-      {shown ? (
-        <MuscleCard
+      {shown && week ? (
+        <WorkCard
           muscle={shown}
           work={work[shown]}
+          exercises={exercises[shown] ?? []}
+          onExercises={() => openExercises(shown)}
+        />
+      ) : shown ? (
+        <RankCard
+          muscle={shown}
           records={records}
           goals={goals}
           ranks={ranks}
           today={today}
-          onExercises={() => router.navigate({ pathname: '/ejercicios', params: { musculo: shown } })}
+          onExercises={() => openExercises(shown)}
         />
-      ) : mode === 'semana' ? (
-        <Txt variant="small" style={{ color: c.textFaint }}>
+      ) : week ? (
+        <Txt variant="small" muted style={{ marginTop: space.md }}>
           {view === 'plano' ? k.hintFlat : k.hint}
         </Txt>
       ) : null}
-      {mode === 'rangos' ? (
-        <View>
-          {ranks.muscles ? <RankList ranks={ranks.muscles} onSelect={setSelected} /> : null}
-          <RankGuide note={ranks.person?.birthYear ? t.ranks.compared : t.ranks.comparedNoAge} />
-        </View>
-      ) : null}
+      <View style={{ marginTop: space.md }}>
+        {week ? (
+          <WorkList work={work} onSelect={setSelected} />
+        ) : ranks.muscles ? (
+          <RankList ranks={ranks.muscles} onSelect={setSelected} />
+        ) : null}
+        {week ? null : <RankGuide note={ranks.person?.birthYear ? t.ranks.compared : t.ranks.comparedNoAge} />}
+      </View>
     </View>
   );
+}
+
+function mostWorked(work: Record<Muscle, Work>): Muscle | null {
+  const total = (m: Muscle) => work[m].direct + work[m].support / 2;
+  const best = MUSCLES.reduce((a, m) => (total(m) > total(a) ? m : a), 'pecho');
+  return total(best) > 0 ? best : null;
 }
 
 function firstMuscle(ranks: Record<Muscle, MuscleRank | null>): Muscle {

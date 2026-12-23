@@ -8,15 +8,14 @@ import { Pressable, ScrollView, View } from 'react-native';
 import { useT } from '@/i18n';
 import { type CalendarData, firstTrainingDate, loadCalendar } from '@/db/calendar';
 import { shownMarks } from '@/domain/calendar';
-import { contentWidth, space, touch, useTheme } from '@/theme';
-import { Legend, MonthGrid, SimpleChip } from '@/ui/calendar';
+import { contentWidth, space, useTheme } from '@/theme';
+import { Legend, MiniMonth, PeriodHeader } from '@/ui/calendar';
 import { useCalendarPrefs } from '@/ui/calendar-prefs';
-import { Card, Chip, Txt, ScreenTitle } from '@/ui/primitives';
+import { ScreenTitle, Segments, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
+import { SwitchRow } from '@/ui/rows';
 import { useToday } from '@/ui/use-today';
 import { YearStrip } from '@/ui/year-strip';
-
-const CELL = 14;
 
 type Mode = 'meses' | 'anios';
 
@@ -62,82 +61,70 @@ export default function YearScreen() {
     setView(v);
   };
 
-  const arrow = (label: string, delta: number) => (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={delta < 0 ? k.prevYear : k.nextYear}
-      onPress={() => {
-        setData(null);
-        setYear(year + delta);
-      }}
-      style={({ pressed }) => ({
-        width: touch,
-        height: touch,
-        alignItems: 'center',
-        justifyContent: 'center',
-        opacity: pressed ? 0.5 : 1,
-      })}>
-      <Txt style={{ fontSize: 26, color: c.textMuted }}>{label}</Txt>
-    </Pressable>
-  );
-
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: c.background }}
       contentContainerStyle={[
         contentWidth,
-        { padding: space.xl, paddingTop: space.xs, gap: space.md, paddingBottom: space.xxl + REST_BAR_SPACE },
+        { padding: space.xl, paddingTop: space.xs, paddingBottom: space.xxl + REST_BAR_SPACE },
       ]}>
       <Stack.Screen options={{ title: t.progress.screen.calendar }} />
-      <ScreenTitle>{t.progress.screen.calendar}</ScreenTitle>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-        <Chip label={k.months} selected={view === 'meses'} onPress={() => switchTo('meses')} />
-        <Chip label={k.years} selected={view === 'anios'} onPress={() => switchTo('anios')} />
-        <SimpleChip simple={prefs.simple} onChange={prefs.chooseSimple} />
+      <ScreenTitle style={{ marginBottom: 18 }}>{t.progress.screen.calendar}</ScreenTitle>
+      <Segments
+        options={[
+          { value: 'meses', label: k.months },
+          { value: 'anios', label: k.years },
+        ]}
+        value={view}
+        onChange={switchTo}
+      />
+      <View style={{ marginTop: space.sm, marginBottom: space.md }}>
+        <SwitchRow title={k.simple} value={prefs.simple} onChange={prefs.chooseSimple} />
       </View>
 
       {view === 'meses' ? (
         <>
-          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            {arrow('‹', -1)}
-            <View style={{ flex: 1, alignItems: 'center' }}>
-              <Txt variant="heading">{year}</Txt>
-              <Txt variant="small" muted>
-                {data ? k.trained(data.trained) : t.today.screen.loading}
-              </Txt>
-            </View>
-            {arrow('›', 1)}
+          <View style={{ marginHorizontal: -10, marginBottom: space.lg }}>
+            <PeriodHeader
+              big
+              title={String(year)}
+              detail={data ? k.trained(data.trained) : t.today.screen.loading}
+              labels={[k.prevYear, k.nextYear]}
+              onMove={(delta) => {
+                setData(null);
+                setYear(year + delta);
+              }}
+            />
           </View>
           <Legend simple={prefs.simple} />
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.md, justifyContent: 'center' }}>
-            {t.common.months.map((name, i) => (
-              <Pressable
-                key={name}
-                accessibilityRole="button"
-                accessibilityLabel={k.seeMonth(name)}
-                onPress={() =>
-                  router.navigate({
-                    pathname: '/progreso',
-                    params: { mes: `${year}-${String(i + 1).padStart(2, '0')}` },
-                  })
-                }
-                style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}>
-                <Card style={{ padding: space.md, gap: space.sm }}>
-                  <Txt variant="small" style={{ fontWeight: '600' }}>
-                    {name}
-                  </Txt>
-                  <MonthGrid year={year} month={i + 1} marks={marks} today={today} size={CELL} />
-                </Card>
-              </Pressable>
+          <View style={{ marginTop: space.xl, gap: 26 }}>
+            {[0, 3, 6, 9].map((first) => (
+              <View key={first} style={{ flexDirection: 'row', gap: 18 }}>
+                {[first + 1, first + 2, first + 3].map((month) => {
+                  const name = t.common.months[month - 1];
+                  const at = `${year}-${String(month).padStart(2, '0')}`;
+                  return (
+                    <Pressable
+                      key={month}
+                      accessibilityRole="button"
+                      accessibilityLabel={k.seeMonth(name)}
+                      onPress={() => router.navigate({ pathname: '/progreso', params: { mes: at } })}
+                      style={({ pressed }) => ({ flex: 1, maxWidth: 130, gap: 9, opacity: pressed ? 0.6 : 1 })}>
+                      <Txt style={{ fontWeight: '600', color: today.startsWith(at) ? c.text : c.textSoft }}>{name}</Txt>
+                      <MiniMonth year={year} month={month} marks={marks} today={today} />
+                    </Pressable>
+                  );
+                })}
+              </View>
             ))}
           </View>
         </>
       ) : (
         <>
-          <Txt variant="small" muted>
+          <Txt muted style={{ marginBottom: space.lg }}>
             {data ? k.total(k.trained(data.trained)) : t.today.screen.loading}
           </Txt>
-          <Legend simple={prefs.simple} dots />
+          <Legend simple={prefs.simple} flat />
           {data?.years.map((y) => (
             <YearStrip
               key={y}

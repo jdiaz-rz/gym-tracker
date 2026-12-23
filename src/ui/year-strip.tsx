@@ -1,56 +1,62 @@
-// Vista "Años": cada año en una tira de cuadritos (columnas de semanas, lunes arriba), del más nuevo al más viejo.
+// Vista "Años": cada año en dos tiras de cuadritos, una por semestre (columnas de semanas, lunes arriba).
 import { Pressable, View } from 'react-native';
 
 import { useT } from '@/i18n';
-import { type CalendarMark, yearWeeks } from '@/domain/calendar';
+import { type CalendarMark, halfYearWeeks } from '@/domain/calendar';
 import { space, useTheme } from '@/theme';
-import { useDotColors } from '@/ui/calendar';
+import { BIG, useFlatColors } from '@/ui/calendar';
 import { Txt } from '@/ui/primitives';
 
-export function YearStrip({
-  year,
-  marks,
-  today,
-  onPress,
-}: {
-  year: number;
-  marks: Record<string, CalendarMark>;
-  today: string;
-  onPress: () => void;
-}) {
-  const c = useTheme();
+type Props = { year: number; marks: Record<string, CalendarMark>; today: string };
+
+export function YearStrip({ onPress, ...rest }: Props & { onPress: () => void }) {
   const t = useT();
-  const colors = useDotColors();
-  const { weeks, monthStarts } = yearWeeks(year);
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={t.progress.calendar.seeYearMonths(year)}
+      accessibilityLabel={t.progress.calendar.seeYearMonths(rest.year)}
       onPress={onPress}
-      style={({ pressed }) => ({ gap: space.xs, opacity: pressed ? 0.7 : 1 })}>
-      <Txt variant="heading">{year}</Txt>
-      <View style={{ height: 16 }}>
+      style={({ pressed }) => ({ marginTop: space.lg, opacity: pressed ? 0.7 : 1 })}>
+      <Txt variant="number" style={BIG}>
+        {rest.year}
+      </Txt>
+      <View style={{ gap: 22, marginTop: 14 }}>
+        <HalfYear half={0} {...rest} />
+        <HalfYear half={1} {...rest} />
+      </View>
+    </Pressable>
+  );
+}
+
+function HalfYear({ year, half, marks, today }: Props & { half: 0 | 1 }) {
+  const c = useTheme();
+  const t = useT();
+  const colors = useFlatColors();
+  const { weeks, monthStarts } = halfYearWeeks(year, half);
+  return (
+    <View>
+      <View style={{ height: 20 }}>
         {monthStarts.map((col, i) => (
           <Txt
             key={i}
             variant="small"
-            style={{ position: 'absolute', left: `${(col / weeks.length) * 100}%`, fontSize: 10, color: c.textMuted }}>
-            {t.common.monthsShort[i]}
+            muted
+            style={{ position: 'absolute', left: `${(col / weeks.length) * 100}%`, fontSize: 13 }}>
+            {t.common.monthsShort[half * 6 + i]}
           </Txt>
         ))}
       </View>
-      <View style={{ flexDirection: 'row', gap: 1 }}>
+      <View style={{ flexDirection: 'row', gap: 3 }}>
         {weeks.map((week, wi) => (
-          <View key={wi} style={{ flex: 1, gap: 1 }}>
+          <View key={wi} style={{ flex: 1, gap: 3 }}>
             {week.map((d, di) => (
               <View
                 key={di}
                 style={{
-                  width: '100%',
-                  aspectRatio: 1,
-                  borderRadius: 1.5,
+                  height: 10,
+                  borderRadius: 3,
                   backgroundColor: d ? colors[marks[d] ?? 'vacio'] : 'transparent',
-                  borderWidth: d === today ? 1 : 0,
+                  borderWidth: d === today ? 1.5 : 0,
                   borderColor: c.text,
                 }}
               />
@@ -58,6 +64,6 @@ export function YearStrip({
           </View>
         ))}
       </View>
-    </Pressable>
+    </View>
   );
 }

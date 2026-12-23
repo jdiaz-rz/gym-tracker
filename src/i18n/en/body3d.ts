@@ -14,7 +14,7 @@ export const body3d: Dict['body3d'] = {
   levels: { 0: 'None', 1: '1 to 4 sets', 2: '5 to 9', 3: '10 or more' },
   show: 'See your body in 3D',
   closedApp: 'We turned it off because the app closed while showing a 3D drawing. You can try again.',
-  lastDays: 'Last 7 days',
+  lastDays: 'Sets from the last 7 days.',
   sets: (direct, support) =>
     direct + support === 0
       ? 'No sets'
@@ -23,5 +23,6 @@ export const body3d: Dict['body3d'] = {
         : direct === 0
           ? `${sets(support)} as support`
           : `${sets(direct)} and ${support} as support`,
-  exercises: 'See exercises for this muscle',
+  exercises: 'See exercises',
+  exercisesLabel: 'See exercises for this muscle',
 };

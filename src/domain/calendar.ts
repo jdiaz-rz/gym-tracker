@@ -57,12 +57,12 @@ export function shiftMonth(year: number, month: number, delta: number): { year: 
 }
 
 /**
- * El año en columnas de semanas (lunes arriba, domingo abajo), como una tira de cuadritos. Las fechas de
- * fuera del año quedan en null. `monthStarts` dice en qué columna empieza cada mes.
+ * Medio año en columnas de semanas (lunes arriba, domingo abajo), como una tira de cuadritos. Lo que cae fuera
+ * queda en null. `monthStarts` dice en qué columna empieza cada uno de sus seis meses.
  */
-export function yearWeeks(year: number): { weeks: (string | null)[][]; monthStarts: number[] } {
-  const first = `${year}-01-01`;
-  const last = `${year}-12-31`;
+export function halfYearWeeks(year: number, half: 0 | 1): { weeks: (string | null)[][]; monthStarts: number[] } {
+  const first = half === 0 ? `${year}-01-01` : `${year}-07-01`;
+  const last = half === 0 ? `${year}-06-30` : `${year}-12-31`;
   const weeks: (string | null)[][] = [];
   const monthStarts: number[] = [];
   for (let ws = addDays(first, 1 - weekdayOfDate(first)); ws <= last; ws = addDays(ws, 7)) {

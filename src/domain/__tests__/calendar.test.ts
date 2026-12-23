@@ -1,4 +1,4 @@
-import { markLabel, markOf, monthGrid, monthRange, shiftMonth, shownMarks, yearWeeks } from '../calendar';
+import { markLabel, markOf, monthGrid, monthRange, shiftMonth, shownMarks, halfYearWeeks } from '../calendar';
 import { es } from '@/i18n/es';
 
 describe('markOf', () => {
@@ -42,16 +42,20 @@ describe('cuadrícula del mes', () => {
   });
 });
 
-describe('yearWeeks', () => {
-  it('arma las columnas de semanas del año y dónde empieza cada mes', () => {
-    const { weeks, monthStarts } = yearWeeks(2026);
-    // 2026 empieza un jueves y termina un jueves: 53 columnas.
-    expect(weeks).toHaveLength(53);
-    expect(weeks[0]).toEqual([null, null, null, '2026-01-01', '2026-01-02', '2026-01-03', '2026-01-04']);
-    expect(weeks[52]).toEqual(['2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31', null, null, null]);
-    expect(monthStarts).toHaveLength(12);
-    expect(monthStarts[0]).toBe(0);
-    expect(monthStarts[11]).toBe(48); // 1 de diciembre, martes de la semana 49
+describe('halfYearWeeks', () => {
+  it('arma las columnas de semanas de medio año y dónde empieza cada mes', () => {
+    const first = halfYearWeeks(2026, 0);
+    // 2026 empieza un jueves; el 30 de junio es martes.
+    expect(first.weeks[0]).toEqual([null, null, null, '2026-01-01', '2026-01-02', '2026-01-03', '2026-01-04']);
+    expect(first.weeks.at(-1)).toEqual(['2026-06-29', '2026-06-30', null, null, null, null, null]);
+    expect(first.monthStarts).toHaveLength(6);
+    expect(first.monthStarts[0]).toBe(0);
+
+    const second = halfYearWeeks(2026, 1);
+    expect(second.weeks[0].filter(Boolean)[0]).toBe('2026-07-01');
+    expect(second.weeks.at(-1)).toEqual(['2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31', null, null, null]);
+    expect(second.monthStarts).toHaveLength(6);
+    expect([...first.weeks, ...second.weeks].flat().filter(Boolean)).toHaveLength(365);
   });
 });
 

@@ -16,6 +16,7 @@ import { useT } from '@/i18n';
 import { contentWidth, space, useTheme } from '@/theme';
 import { GoalBar } from '@/ui/goal-bar';
 import { type ChartPoint, LineChart } from '@/ui/line-chart';
+import { usePlates } from '@/ui/plates';
 import { Button, Card, Chip, SectionLabel, Txt, ScreenTitle } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { useBodyScope } from '@/ui/use-body-scope';
@@ -32,6 +33,7 @@ export default function ExerciseProgressScreen() {
   const t = useT();
   const k = t.progress.exercise;
   const today = useToday();
+  const [setup] = usePlates();
   const [data, setData] = useState<{
     exercise: Exercise;
     variants: { variant: Variant; sets: HistSet[]; warmups: WarmupSet[] }[];
@@ -257,7 +259,9 @@ export default function ExerciseProgressScreen() {
           <SectionLabel>{k.goal}</SectionLabel>
           {goal ? (
             <GoalBar
+              first
               view={goal}
+              setup={setup}
               today={today}
               onPress={() => router.push({ pathname: '/meta', params: { id: goal.goal.id } })}
             />

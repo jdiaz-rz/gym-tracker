@@ -79,6 +79,16 @@ export function shortDate(date: string, t: Dict): string {
   });
 }
 
+/** "30 de junio", y con el año si no es el de hoy. */
+export function fullDayMonth(date: string, today: string, t: Dict): string {
+  const [y, m, d] = date.split('-').map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString(t.common.locale, {
+    day: 'numeric',
+    month: 'long',
+    year: date.slice(0, 4) === today.slice(0, 4) ? undefined : 'numeric',
+  });
+}
+
 /** "21 de dic" ("Dec 21") a partir de AAAA-MM-DD. */
 export function dayMonth(date: string, t: Dict): string {
   const [y, m, d] = date.split('-').map(Number);

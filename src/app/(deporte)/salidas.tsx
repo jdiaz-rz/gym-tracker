@@ -66,7 +66,7 @@ function History({ sport }: { sport: ReturnType<typeof useOutingSport> }) {
       <ScreenTitle style={{ marginTop: space.lg }}>{t.sports.tabs.history}</ScreenTitle>
 
       <SectionLabel>{k.calendar}</SectionLabel>
-      <Card style={{ padding: space.md, gap: space.md }}>
+      <Card style={{ paddingHorizontal: space.md, paddingTop: 14, paddingBottom: space.lg, gap: 14 }}>
         <MonthHeader
           year={at.year}
           month={at.month}
@@ -83,7 +83,6 @@ function History({ sport }: { sport: ReturnType<typeof useOutingSport> }) {
           marks={marks}
           today={today}
           size={prefs.dots ? MONTH_DOT : undefined}
-          dots={prefs.dots}
           onDay={{ label: k.see, open: setDay }}
         />
       </Card>

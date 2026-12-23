@@ -1,4 +1,5 @@
 // Lo que se toca entero: renglones con interruptor o para ir a otra parte, y botones cuadrados con icono.
+import { type ReactNode, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { radius, space, useTheme } from '@/theme';
@@ -59,11 +60,14 @@ export function LinkRow({
   icon,
   title,
   detail,
+  strong,
   onPress,
 }: {
   icon?: IconName;
   title: string;
   detail?: string;
+  /** Con el texto grueso y la flecha a la derecha. */
+  strong?: boolean;
   onPress: () => void;
 }) {
   const c = useTheme();
@@ -83,14 +87,40 @@ export function LinkRow({
       })}>
       {icon ? <Icon name={icon} size={26} /> : null}
       <View style={{ flex: 1 }}>
-        <Txt>{title}</Txt>
+        <Txt style={strong ? { fontWeight: '600' } : null}>{title}</Txt>
         {detail ? (
           <Txt variant="small" muted>
             {detail}
           </Txt>
         ) : null}
       </View>
+      {strong ? <Icon name="forward" size={22} /> : null}
     </Pressable>
+  );
+}
+
+/** Renglón que se abre y muestra lo que lleva dentro. */
+export function Fold({ title, children }: { title: string; children: ReactNode }) {
+  const c = useTheme();
+  const [open, setOpen] = useState(false);
+  return (
+    <View style={{ borderTopWidth: 1, borderTopColor: c.line }}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ expanded: open }}
+        onPress={() => setOpen(!open)}
+        style={({ pressed }) => ({
+          minHeight: 56,
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          opacity: pressed ? 0.6 : 1,
+        })}>
+        <Txt style={{ fontWeight: '600' }}>{title}</Txt>
+        <Icon name={open ? 'up' : 'down'} size={22} />
+      </Pressable>
+      {open ? <View style={{ paddingBottom: 10 }}>{children}</View> : null}
+    </View>
   );
 }
 

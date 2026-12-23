@@ -41,10 +41,12 @@ export function BodyWeightChart() {
     <>
       <SectionLabel>{k.weight}</SectionLabel>
       <Card style={{ padding: space.lg, gap: space.md }}>
-        <Txt>
-          <Txt style={{ fontWeight: '600' }}>{text(weights[pick].kg)}</Txt>
-          <Txt muted> · {shortDate(weights[pick].date, t)}</Txt>
-        </Txt>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: space.sm }}>
+          <Txt variant="number" style={{ fontSize: 26, lineHeight: 30 }}>
+            {text(weights[pick].kg)}
+          </Txt>
+          <Txt muted>{shortDate(weights[pick].date, t)}</Txt>
+        </View>
         {weights.length > 1 ? (
           <LineChart
             points={weights.map((e) => ({ value: e.kg, label: shortDate(e.date, t) }))}
