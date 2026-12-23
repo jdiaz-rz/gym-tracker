@@ -9,8 +9,10 @@ import { BODY_VIEW, type BodyPart, bodyParts } from '@/domain/body-3d';
 import { type Look, Redraw, guardRender, useSafeFrame } from '@/ui/scene-parts';
 
 const FOV = 24;
-const BASE = '#232323';
-const PLAIN = '#4A4A4A';
+const BASE = '#1E1E1E';
+const PLAIN = '#424242';
+/** Qué tan oscuro queda el surco entre músculos (1 = igual que el resto). */
+const GROOVE = 0.3;
 
 /** Qué músculo hay en un punto del cuadro (de 0 a 1, desde arriba a la izquierda). */
 export type Pick = (x: number, y: number) => Muscle | null;
@@ -19,6 +21,9 @@ function Part({ part, color, lit }: { part: BodyPart; color: string; lit: boolea
   const geometry = useMemo(() => {
     const g = new BufferGeometry();
     g.setAttribute('position', new Float32BufferAttribute(part.triangles, 3));
+    // Los bordes de cada músculo van más oscuros: así se separan aunque la luz les dé de frente.
+    const tones = part.shades.flatMap((s) => Array<number>(3).fill(GROOVE + (1 - GROOVE) * Math.min(1, s * 1.5)));
+    g.setAttribute('color', new Float32BufferAttribute(tones, 3));
     // Sin puntos compartidos entre caras: así cada faceta se ve plana.
     g.computeVertexNormals();
     return g;
@@ -28,6 +33,7 @@ function Part({ part, color, lit }: { part: BodyPart; color: string; lit: boolea
     <mesh geometry={geometry} name={part.muscle ?? ''}>
       <meshStandardMaterial
         color={color}
+        vertexColors
         metalness={0.05}
         roughness={0.62}
         emissive={lit ? '#FFFFFF' : '#000000'}
@@ -112,9 +118,10 @@ export default function BodyScene({
       camera={{ fov: FOV, near: 0.1, far: 40 }}
       onCreated={(state) => guardRender(state, onDrawn, onFail)}>
       <color attach="background" args={[background]} />
-      <hemisphereLight args={['#FFFFFF', '#2A2A2E', 1.3]} />
-      <directionalLight position={[-3, 4, 4]} intensity={2.2} />
-      <directionalLight position={[3, 4, -4]} intensity={2.2} />
+      <hemisphereLight args={['#FFFFFF', '#2A2A2E', 1.4]} />
+      <directionalLight position={[-3, 4, 4]} intensity={2.6} />
+      <directionalLight position={[3, 4, -4]} intensity={2.6} />
+      <directionalLight position={[4, 1, 1]} intensity={0.7} />
       <Rig lookRef={lookRef} onFail={onFail} />
       <Redraw redrawRef={redrawRef} />
       <Picker pickRef={pickRef} />

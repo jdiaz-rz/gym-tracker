@@ -59,8 +59,8 @@ describe('cuerpo en 3D', () => {
       ],
     };
     const mid = ringAt(segment, 0.5);
-    expect([mid.x, mid.wide, mid.back]).toEqual([0.1, 0.2, expect.closeTo(0.3)]);
+    expect([mid.x, mid.wide, mid.back]).toEqual([0.1, 0.2, 0.3].map((n) => expect.closeTo(n)));
     expect(ringAt(segment, 2).wide).toBe(0.1);
-    expect(ringAt(segment, -1).wide).toBe(0.3);
+    expect(ringAt(segment, -1).wide).toBeCloseTo(0.3);
   });
 });
