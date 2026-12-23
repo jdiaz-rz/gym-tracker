@@ -1,4 +1,5 @@
-// Barra flotante del descanso: tiempo que falta, −30 s / +30 s y cerrar. Visible en todas las pantallas.
+// Barra flotante del descanso: tiempo que falta, −15 s / +15 s y cerrar. Sale en todas las pantallas, menos cuando ya
+// se está viendo el panel de descanso de la hoja de un ejercicio.
 import { useSegments } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -23,8 +24,8 @@ export function RestBar() {
   const r = t.session.rest;
   const insets = useSafeAreaInsets();
   const segments = useSegments();
-  const { timer, remaining, adjust, stop } = useRestTimer();
-  if (!timer) return null;
+  const { timer, remaining, adjust, stop, panelInView } = useRestTimer();
+  if (!timer || panelInView) return null;
 
   const done = remaining === 0;
   const warn = !done && remaining <= WARN_BEFORE_SEC;
@@ -78,16 +79,11 @@ export function RestBar() {
             <>
               <Step
                 label={`−${REST_STEP_SEC}`}
-                a11y={r.minus30}
+                a11y={r.minus}
                 onAccent={alert}
                 onPress={() => adjust(-REST_STEP_SEC)}
               />
-              <Step
-                label={`+${REST_STEP_SEC}`}
-                a11y={r.plus30}
-                onAccent={alert}
-                onPress={() => adjust(REST_STEP_SEC)}
-              />
+              <Step label={`+${REST_STEP_SEC}`} a11y={r.plus} onAccent={alert} onPress={() => adjust(REST_STEP_SEC)} />
             </>
           )}
           <Pressable

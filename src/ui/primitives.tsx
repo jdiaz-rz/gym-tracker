@@ -40,7 +40,7 @@ export function Txt({
 /** Título de una pantalla. Los largos (el nombre de un ejercicio) van un poco más pequeños. */
 export function ScreenTitle({ children, style }: { children: string; style?: StyleProp<TextStyle> }) {
   return (
-    <Txt accessibilityRole="header" variant={children.length > 16 ? 'titleLong' : 'title'} style={style}>
+    <Txt accessibilityRole="header" variant={children.length > 12 ? 'titleLong' : 'title'} style={style}>
       {children}
     </Txt>
   );
@@ -76,12 +76,15 @@ export function Button({
 }: Omit<PressableProps, 'children'> & {
   title: string;
   subtitle?: string;
-  kind?: 'primary' | 'secondary';
+  /** `light` es la acción principal que no debe competir con la roja. */
+  kind?: 'primary' | 'secondary' | 'light';
   icon?: IconName;
 }) {
   const c = useTheme();
   const primary = kind === 'primary';
-  const ink = primary ? c.onAccent : c.text;
+  const big = kind !== 'secondary';
+  const fill = primary ? c.accent : kind === 'light' ? c.text : 'transparent';
+  const ink = primary ? c.onAccent : kind === 'light' ? c.background : c.text;
   return (
     <Pressable
       accessibilityRole="button"
@@ -89,16 +92,16 @@ export function Button({
       style={({ pressed }) => [
         styles.button,
         {
-          minHeight: primary ? 58 : 52,
-          backgroundColor: primary ? c.accent : 'transparent',
-          borderColor: primary ? c.accent : c.border,
+          minHeight: big ? 58 : 52,
+          backgroundColor: fill,
+          borderColor: big ? fill : c.border,
           opacity: disabled ? 0.4 : pressed ? 0.75 : 1,
         },
       ]}
       {...rest}>
-      {icon ? <Icon name={icon} size={22} color={ink} mono={primary} /> : null}
+      {icon ? <Icon name={icon} size={22} color={ink} mono={big} /> : null}
       <View style={{ flexShrink: 1, alignItems: 'center' }}>
-        <Txt variant={primary ? 'subheading' : 'body'} style={{ color: ink, fontWeight: '600', textAlign: 'center' }}>
+        <Txt variant={big ? 'subheading' : 'body'} style={{ color: ink, fontWeight: '600', textAlign: 'center' }}>
           {title}
         </Txt>
         {subtitle ? (
@@ -158,6 +161,7 @@ export function SmallButton({
   onPress,
   disabled,
   accent,
+  light,
 }: {
   title: string;
   /** Nombre completo para el lector de pantalla, si el título solo no alcanza. */
@@ -166,9 +170,12 @@ export function SmallButton({
   onPress: () => void;
   disabled?: boolean;
   accent?: boolean;
+  /** Fondo claro: la acción principal donde no va el rojo. */
+  light?: boolean;
 }) {
   const c = useTheme();
-  const ink = accent ? c.onAccent : c.text;
+  const fill = accent ? c.accent : light ? c.text : null;
+  const ink = accent ? c.onAccent : light ? c.background : c.text;
   return (
     <Pressable
       accessibilityRole="button"
@@ -179,12 +186,12 @@ export function SmallButton({
       style={({ pressed }) => [
         styles.small,
         {
-          borderColor: accent ? c.accent : c.border,
-          backgroundColor: accent ? c.accent : 'transparent',
+          borderColor: fill ?? c.border,
+          backgroundColor: fill ?? 'transparent',
           opacity: disabled ? 0.35 : pressed ? 0.7 : 1,
         },
       ]}>
-      {icon ? <Icon name={icon} size={20} color={ink} mono={accent} /> : null}
+      {icon ? <Icon name={icon} size={20} color={ink} mono={fill !== null} /> : null}
       <Txt variant="small" style={{ fontWeight: '600', color: ink }}>
         {title}
       </Txt>

@@ -1,0 +1,353 @@
+// El panel para anotar en la hoja de un ejercicio: una serie a la vez en grande y, debajo, las demás de hoy.
+import { useSQLiteContext } from 'expo-sqlite';
+import { type ReactNode, useState } from 'react';
+import { Pressable, View } from 'react-native';
+
+import { type SetPlace, deleteSet, toWarmup, toWorkingSet, updateSet } from '@/db/session';
+import { deleteDraft, saveDraft, settleDraft } from '@/db/set-draft';
+import { addWarmup, deleteWarmup, updateWarmup } from '@/db/warmup';
+import { type Variant, isAssisted } from '@/domain/catalog';
+import { type LoggedSet, loadText, parseLoad, proposedLoadKg } from '@/domain/logging';
+import { barOf, loadingText, platesFor } from '@/domain/plates';
+import type { Suggestion } from '@/domain/progression';
+import {
+  type DraftText,
+  type SetDraft,
+  followLoad,
+  freeKey,
+  inUnit,
+  newKey,
+  placeOf,
+  warmKey,
+} from '@/domain/set-draft';
+import { type WarmupSet, warmupLoad } from '@/domain/warmup';
+import { useT } from '@/i18n';
+import { space, useTheme } from '@/theme';
+import { BarLine, usePlates } from '@/ui/plates';
+import { Card, CheckMark, SmallButton, Txt } from '@/ui/primitives';
+import { SetEntry, type SetItem, type SetValues } from '@/ui/set-entry';
+
+type Props = {
+  variants: Variant[];
+  variant: Variant;
+  today: LoggedSet[];
+  previous: LoggedSet[];
+  /** Calentamiento de hoy y el de la última vez. */
+  warmups: WarmupSet[];
+  lastWarmups: WarmupSet[];
+  /** Series que tocan hoy, y cómo son ("10–12"). */
+  planned: number;
+  reps: string;
+  /** Repeticiones que se proponen la primera vez que se hace. */
+  firstReps: number;
+  showRir: boolean;
+  /** Sugerencia que se pone ya en las series, o null para proponer lo de la vez anterior. */
+  suggested: Suggestion | null;
+  /** La sugerencia en palabras, para mostrarla junto al peso ya puesto. */
+  suggestedText: string | null;
+  /** Máximo que puso un profesional: nunca se propone más. */
+  capKg: number | null;
+  /** Dónde se anotan. */
+  place: SetPlace;
+  /** El ejercicio de la lista de hoy. */
+  slotId: string;
+  /** Lo escrito en este ejercicio sin guardar. */
+  drafts: SetDraft[];
+  onDrafts: (drafts: SetDraft[]) => void;
+  /** `key`: la serie que se guarda (ver `SetDraft`). */
+  onSave: (v: SetValues, key: string) => Promise<void>;
+  onChanged: () => void;
+  /** Hacer hoy otra cantidad de series. */
+  onPlanned: (sets: number) => void;
+  /** Se abrió otra serie desde la lista: hay que mostrar lo de arriba del panel. */
+  onPick: () => void;
+  /** Lo que se muestra cuando ya están todas. */
+  finished: ReactNode;
+};
+
+export function SetsPanel(props: Props) {
+  const { variants, variant, today, previous, warmups, lastWarmups, planned, reps, showRir, suggested, capKg } = props;
+  const { place, slotId, drafts, onDrafts, onSave, onChanged, onPlanned } = props;
+  const { date } = place;
+  const { exerciseId } = variant;
+  const db = useSQLiteContext();
+  const t = useT();
+  const k = t.session.entry;
+  /** La que se tocó en la lista; sin tocar ninguna, la que sigue. */
+  const [picked, setPicked] = useState<string | null>(null);
+  // Calentamientos pedidos con los botones; mientras no se toquen, los de la última vez.
+  const [asked, setAsked] = useState<number | null>(null);
+  const [setup, saveSetup] = usePlates();
+
+  const typedIn = (key: string, v: Variant) => {
+    const draft = drafts.find((d) => d.key === key && d.variantId === v.id);
+    return draft ? inUnit(draft, v.unit, t) : null;
+  };
+  /** Lo escrito se guarda aparte con cada tecla: si se sale sin guardar, sigue ahí y Hoy avisa. */
+  const type = async (key: string, v: Variant, text: DraftText | null) => {
+    const spot = { key, slotId, exerciseId, variantId: v.id, unit: v.unit };
+    const others = drafts.filter((d) => d.key !== key);
+    onDrafts(text ? [...others, { ...spot, ...text }] : others);
+    await (text ? saveDraft(db, date, { ...spot, ...text }) : deleteDraft(db, date, spot));
+  };
+  const variantOf = (id: string) => variants.find((v) => v.id === id) ?? variant;
+
+  const capped = (kg: number) => loadText(capKg !== null ? Math.min(kg, capKg) : kg, variant.unit, t);
+  /** Carga con que aparece la serie n (desde 0) que falta. */
+  const proposed = (n: number) => {
+    const kg = suggested ? suggested.weightKg : proposedLoadKg(previous, today, n);
+    return kg !== null ? capped(kg) : variant.equipment === 'peso_corporal' ? '0' : '';
+  };
+  const loadIn = (n: number) => parseLoad(typedIn(newKey(n), variant)?.load ?? proposed(n));
+  const bar = setup ? barOf(setup, variant) : null;
+  const barWeight = typeof bar === 'number' ? bar : null;
+  /** Qué discos poner para esa carga, o null si no aplica. */
+  const platesText = (load: number | null) =>
+    setup && barWeight !== null && load
+      ? loadingText(platesFor(load, barWeight, setup.plates[variant.unit]), barWeight, variant.unit, t)
+      : null;
+  /** Carga con que aparece el calentamiento n: una parte de la que se va a usar, y sin lastre con el propio peso. */
+  const warmupIn = (n: number) => {
+    if (isAssisted(variant)) return '';
+    if (variant.equipment === 'peso_corporal') return '0';
+    const first = today.find((s) => s.variantId === variant.id);
+    const work = first ? parseLoad(loadText(first.weightKg, variant.unit, t)) : loadIn(today.length);
+    if (work === null) return '';
+    return String(warmupLoad(work, n, variant.increment, barWeight)).replace('.', t.common.decimal);
+  };
+
+  // Los de la última vez se proponen hasta que haya una serie; los que ya se empezaron a escribir se quedan.
+  const typedWarmups = drafts.flatMap((d) => {
+    const p = placeOf(d.key);
+    return p && warmKey(p.position) === d.key && d.variantId === variant.id ? [p.position + 1] : [];
+  });
+  const shownWarmups = Math.max(warmups.length, asked ?? (today.length ? 0 : lastWarmups.length), ...typedWarmups);
+  const warmupItems = Array.from({ length: shownWarmups }, (_, n): SetItem => {
+    const w = warmups[n];
+    const own = w ? variantOf(w.variantId) : variant;
+    const key = w?.id ?? warmKey(n);
+    return {
+      key,
+      warmup: true,
+      number: n + 1,
+      saved: w !== undefined,
+      variant: own,
+      initial: { load: w ? loadText(w.weightKg, own.unit, t) : warmupIn(n), reps: w ? String(w.reps) : '', rir: '' },
+      repsHint: lastWarmups[n]?.reps ?? props.firstReps,
+      typed: typedIn(key, own),
+    };
+  });
+  const setItems = Array.from({ length: Math.max(planned, today.length) }, (_, n): SetItem => {
+    const s = today[n];
+    const own = s ? variantOf(s.variantId) : variant;
+    const key = s?.id ?? newKey(n);
+    return {
+      key,
+      warmup: false,
+      number: n + 1,
+      saved: s !== undefined,
+      variant: own,
+      initial: s
+        ? { load: loadText(s.weightKg, own.unit, t), reps: String(s.reps), rir: s.rir === null ? '' : String(s.rir) }
+        : { load: proposed(n), reps: '', rir: '' },
+      // Repeticiones de la vez anterior; si es la primera vez, las de la última serie de hoy o las que tocan.
+      // Si se sube de peso, las que estima la fuerza estimada.
+      repsHint:
+        (suggested?.kind === 'subir' ? suggested.expectedReps : null) ??
+        previous[n]?.reps ??
+        previous.at(-1)?.reps ??
+        today.at(-1)?.reps ??
+        props.firstReps,
+      typed: typedIn(key, own),
+    };
+  });
+
+  const items = [...warmupItems, ...setItems];
+  // Con una serie ya hecha, un calentamiento que quedó sin hacer no se pone por delante.
+  const due = items.find((i) => !i.saved && (!i.warmup || today.length === 0)) ?? null;
+  const active = items.find((i) => i.key === picked) ?? due;
+  const total = setItems.length;
+  const pendingSet = setItems.some((i) => !i.saved);
+
+  const settled = (key: string, filled: number) => settleDraft(db, date, { key, slotId, exerciseId }, filled);
+  const changed = () => {
+    setPicked(null);
+    onChanged();
+  };
+  const save = async (item: SetItem, v: SetValues) => {
+    const { key } = item;
+    if (item.saved) {
+      await (item.warmup ? updateWarmup(db, key, v) : updateSet(db, key, v));
+      await deleteDraft(db, date, { key, slotId, exerciseId });
+      return changed();
+    }
+    if (item.warmup) {
+      await addWarmup(db, { date, exerciseId, variantId: variant.id, ...v });
+      await settled(key, warmups.length);
+      return changed();
+    }
+    const saved = { key, variantId: variant.id, load: capped(v.weightKg) };
+    for (const d of followLoad(drafts, saved, proposed)) await saveDraft(db, date, d);
+    setPicked(null);
+    await onSave(v, key);
+  };
+  const remove = async (item: SetItem) => {
+    if (item.typed) await deleteDraft(db, date, { key: item.key, slotId, exerciseId });
+    await (item.warmup ? deleteWarmup(db, item.key) : deleteSet(db, item.key));
+    if (item.warmup) setAsked(shownWarmups - 1);
+    changed();
+  };
+  /** De serie a calentamiento, o al revés. */
+  const swap = async (item: SetItem) => {
+    const w = warmups.find((x) => x.id === item.key);
+    if (w) {
+      await toWorkingSet(db, w, place);
+      await settled(freeKey(drafts, today.length, newKey), today.length);
+      setAsked(shownWarmups - 1);
+    } else {
+      await toWarmup(db, item.key);
+      await settled(freeKey(drafts, warmups.length, warmKey), warmups.length);
+    }
+    changed();
+  };
+  const pick = (key: string) => {
+    setPicked(key);
+    props.onPick();
+  };
+  const askWarmup = () => {
+    setAsked(shownWarmups + 1);
+    pick(warmKey(shownWarmups));
+  };
+  /** El último calentamiento propuesto se quita: los de antes conservan su puesto. */
+  const dropWarmup = () => {
+    type(warmKey(shownWarmups - 1), variant, null);
+    setAsked(shownWarmups - 1);
+    setPicked(null);
+  };
+
+  const titleOf = (i: SetItem) =>
+    i.warmup ? (i.saved ? k.fixWarmup : k.warmup)(i.number) : i.saved ? k.fix(i.number) : k.setOf(i.number, total);
+  const notesOf = (i: SetItem) => {
+    const plates = i.saved ? null : platesText(parseLoad((i.typed ?? i.initial).load));
+    const advice = !i.saved && !i.warmup && suggested && today.length === 0 ? props.suggestedText : null;
+    return [
+      ...(i.variant.id !== variant.id ? [{ text: i.variant.name }] : []),
+      ...(plates ? [{ icon: 'plates' as const, text: plates }] : []),
+      ...(advice ? [{ icon: 'suggested' as const, text: advice }] : []),
+    ];
+  };
+
+  return (
+    <Card style={{ marginTop: space.sm, paddingHorizontal: space.lg, paddingTop: space.lg, paddingBottom: space.md }}>
+      {active ? (
+        <SetEntry
+          key={active.key}
+          item={active}
+          title={titleOf(active)}
+          showRir={showRir}
+          note={notesOf(active)}
+          onType={(text) => type(active.key, active.variant, text)}
+          onSave={(v) => save(active, v)}
+          onClose={active === due ? undefined : () => setPicked(null)}>
+          {active.saved ? (
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, marginTop: space.sm }}>
+              <SmallButton icon="trash" title={k.remove} onPress={() => remove(active)} />
+              <SmallButton
+                title={active.warmup ? k.toSet : k.toWarmup}
+                disabled={active.typed !== null}
+                onPress={() => swap(active)}
+              />
+            </View>
+          ) : active.warmup ? (
+            <View style={{ flexDirection: 'row', marginTop: space.sm }}>
+              <SmallButton icon="remove" title={k.dropWarmup} onPress={dropWarmup} />
+            </View>
+          ) : null}
+        </SetEntry>
+      ) : (
+        props.finished
+      )}
+
+      <View style={{ marginTop: space.md }}>
+        {items
+          .filter((i) => i !== active)
+          .map((i) => (
+            <SetLine key={i.key} item={i} reps={reps} onPress={() => pick(i.key)} />
+          ))}
+      </View>
+      <View style={{ flexDirection: 'row', gap: space.sm, marginTop: space.sm }}>
+        <View style={{ flex: 1 }}>
+          <SmallButton
+            icon="remove"
+            title={k.lessSets}
+            disabled={planned <= Math.max(1, today.length)}
+            onPress={() => {
+              setPicked(null);
+              onPlanned(planned - 1);
+            }}
+          />
+        </View>
+        <View style={{ flex: 1 }}>
+          <SmallButton
+            icon="add"
+            title={k.moreSets}
+            onPress={() => {
+              setPicked(null);
+              onPlanned(total + 1);
+            }}
+          />
+        </View>
+      </View>
+      <View style={{ marginTop: space.sm }}>
+        <SmallButton icon="add" title={k.addWarmup} onPress={askWarmup} />
+      </View>
+      {setup && pendingSet ? <BarLine setup={setup} variant={variant} onChange={saveSetup} /> : null}
+    </Card>
+  );
+}
+
+/** Una de las otras series de hoy: tocarla la pone en grande para anotarla o corregirla. */
+function SetLine({ item, reps, onPress }: { item: SetItem; reps: string; onPress: () => void }) {
+  const c = useTheme();
+  const t = useT();
+  const k = t.session.entry;
+  const { saved, warmup, number, variant, typed, initial } = item;
+  const shown = typed ?? initial;
+  const written = saved || (typed !== null && typed.reps.trim() !== '');
+  const value = written
+    ? `${shown.load.trim() || '0'} ${variant.unit} × ${shown.reps.trim()}`
+    : warmup
+      ? ''
+      : k.repsRange(reps);
+  const rir = written && shown.rir.trim() ? k.rirShort(shown.rir.trim()) : '';
+  const name = warmup ? k.warmup(number) : t.session.row.name(number);
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${name}. ${value}${rir}${typed && written ? `. ${k.notSaved}` : ''}`}
+      onPress={onPress}
+      style={({ pressed }) => ({
+        minHeight: 50,
+        borderTopWidth: 1,
+        borderTopColor: c.border,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: space.md,
+        opacity: pressed ? 0.6 : 1,
+      })}>
+      <CheckMark on={saved} />
+      <View style={{ flex: 1 }}>
+        <Txt style={{ color: saved ? c.text : c.textMuted }}>{name}</Txt>
+        {typed && written ? (
+          <Txt variant="small" style={{ color: c.warning }}>
+            {k.notSaved}
+          </Txt>
+        ) : null}
+      </View>
+      <Txt style={{ fontWeight: saved ? '500' : '400', color: written ? c.text : c.textMuted }}>
+        {value}
+        {rir ? <Txt muted>{rir}</Txt> : null}
+      </Txt>
+    </Pressable>
+  );
+}

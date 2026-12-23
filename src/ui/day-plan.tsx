@@ -20,11 +20,11 @@ import {
   toBlocks,
 } from '@/domain/routine';
 import type { ExerciseFlag } from '@/domain/discomfort';
+import { restsAfter } from '@/domain/rest';
 import type { Dict } from '@/i18n/es';
-import { radius, space, touch, useTheme } from '@/theme';
+import { space, touch, useTheme } from '@/theme';
 import { flagLine } from '@/ui/discomfort-ui';
-import { Card, Txt } from '@/ui/primitives';
-import { Icon } from '@/ui/icon';
+import { Card, CheckMark, Txt } from '@/ui/primitives';
 
 /** Rutina activa, recargada cada vez que la pantalla gana el foco. `undefined` mientras carga. */
 export function useActiveRoutine(): Routine | null | undefined {
@@ -57,7 +57,15 @@ export function useDayProgress(day: RoutineDay | null): DayProgress | undefined 
 
 export function daySummary(day: RoutineDay, t: Dict): string {
   const sets = day.exercises.reduce((n, e) => n + e.sets, 0);
-  return `${t.common.exercises(day.exercises.length)} · ${t.common.sets(sets)}`;
+  return `${t.common.exercises(day.exercises.length)}, ${t.common.sets(sets)}`;
+}
+
+/** El descanso, si es el mismo en todo el día: entonces se dice una sola vez arriba y no en cada ejercicio. */
+export function commonRest(day: RoutineDay): number | null {
+  const rests = new Set(
+    day.exercises.filter((e) => restsAfter(e, day.exercises)).map((e) => e.restSec ?? e.normalRestSec),
+  );
+  return rests.size === 1 ? [...rests][0] : null;
 }
 
 type Open = (ex: ScheduledExercise, exerciseId: string) => void;
@@ -86,13 +94,15 @@ export function DayPlan({
   const blocks = toBlocks(day.exercises);
   // Número del primer ejercicio de cada bloque (la numeración sigue a través de las biseries).
   const starts = blocks.map((_, i) => 1 + blocks.slice(0, i).reduce((sum, b) => sum + b.items.length, 0));
+  const showRest = commonRest(day) === null;
   return (
-    <View style={{ gap: space.md }}>
+    <View>
       {blocks.map((b, i) => (
         <BlockCard
           key={b.items[0].id}
           block={b}
           start={starts[i]}
+          showRest={showRest}
           progress={progress}
           flags={flags}
           below={below}
@@ -103,9 +113,13 @@ export function DayPlan({
   );
 }
 
+/** Donde empieza el nombre: el número y su espacio. */
+export const NAME_LEFT = 40;
+
 function BlockCard({
   block,
   start,
+  showRest,
   progress,
   flags,
   below,
@@ -113,39 +127,41 @@ function BlockCard({
 }: {
   block: Block;
   start: number;
+  showRest: boolean;
   progress?: DayProgress;
   flags?: Record<string, ExerciseFlag>;
   below?: (ex: ScheduledExercise) => ReactNode;
   onOpen: Open;
 }) {
+  const c = useTheme();
   const t = useT();
   const last = block.items[block.items.length - 1];
-  const biserie = block.kind === 'biserie';
+  const rows = block.items.map((ex, i) => (
+    <View key={ex.id}>
+      <ExerciseRow
+        ex={ex}
+        number={start + i}
+        joined={i < block.items.length - 1}
+        showRest={showRest && block.kind !== 'biserie'}
+        progress={progress?.[ex.id]}
+        flags={flags}
+        onOpen={onOpen}
+      />
+      {below?.(ex)}
+    </View>
+  ));
+  if (block.kind !== 'biserie') {
+    return <View style={{ borderBottomWidth: 1, borderBottomColor: c.line, paddingVertical: space.xs }}>{rows}</View>;
+  }
   return (
-    <Card style={{ paddingVertical: space.sm }}>
-      {biserie ? (
-        <Txt variant="label" muted style={{ paddingHorizontal: space.lg, paddingTop: space.sm }}>
-          {t.today.plan.biserie}
-        </Txt>
-      ) : null}
-      {block.items.map((ex, i) => (
-        <View key={ex.id}>
-          <ExerciseRow
-            ex={ex}
-            number={start + i}
-            showRest={!biserie}
-            progress={progress?.[ex.id]}
-            flags={flags}
-            onOpen={onOpen}
-          />
-          {below?.(ex)}
-        </View>
-      ))}
-      {biserie ? (
-        <Txt variant="small" muted style={{ paddingHorizontal: space.lg, paddingBottom: space.sm }}>
-          {t.today.plan.restAfterBiserie(formatRestOf(last, t))}
-        </Txt>
-      ) : null}
+    <Card style={{ marginVertical: space.md, paddingVertical: 14, paddingHorizontal: space.md, borderRadius: 16 }}>
+      <Txt variant="small" muted style={{ marginLeft: NAME_LEFT }}>
+        {t.today.plan.biserie}
+      </Txt>
+      {rows}
+      <Txt variant="small" muted style={{ marginLeft: NAME_LEFT }}>
+        {t.today.plan.restAfterBiserie(formatRestOf(last, t))}
+      </Txt>
     </Card>
   );
 }
@@ -153,6 +169,7 @@ function BlockCard({
 function ExerciseRow({
   ex,
   number,
+  joined,
   showRest,
   progress,
   flags,
@@ -160,6 +177,8 @@ function ExerciseRow({
 }: {
   ex: ScheduledExercise;
   number: number;
+  /** El que sigue va en biserie con este: una barra roja los une. */
+  joined: boolean;
   showRest: boolean;
   progress?: { done: number; exerciseId: string };
   flags?: Record<string, ExerciseFlag>;
@@ -175,7 +194,7 @@ function ExerciseRow({
   const complete = (progress?.done ?? 0) >= ex.sets;
   const title =
     ex.optionMode === 'elegir' && !started ? ex.options.map((o) => o.exerciseName).join(p.or) : current.exerciseName;
-  const details = [started ? p.doneOf(progress?.done ?? 0, ex.sets) : formatSetsReps(ex), formatEffort(ex.effort, t)];
+  const details = [formatEffort(ex.effort, t)];
   if (showRest) details.push(p.rest(formatRestOf(ex, t)));
 
   return (
@@ -184,36 +203,38 @@ function ExerciseRow({
       onPress={() => onOpen(ex, current.exerciseId)}
       style={({ pressed }) => ({
         minHeight: touch,
-        paddingHorizontal: space.lg,
-        paddingVertical: space.sm,
+        paddingVertical: space.md,
         flexDirection: 'row',
-        alignItems: 'center',
         gap: space.md,
         opacity: pressed ? 0.6 : 1,
       })}>
-      <View
-        style={{
-          width: 28,
-          height: 28,
-          borderRadius: radius.pill,
-          borderWidth: 1,
-          borderColor: started ? c.text : c.border,
-          backgroundColor: complete ? c.text : 'transparent',
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}>
+      <View style={{ width: NAME_LEFT - space.md }}>
         {complete ? (
-          <Icon name="check" size={16} color={c.background} />
+          <CheckMark on size={22} />
         ) : (
-          <Txt variant="small" muted style={{ fontWeight: '600' }}>
+          <Txt variant="subheading" style={{ fontWeight: '400', color: started ? c.text : c.textFaint }}>
             {number}
           </Txt>
         )}
+        {joined ? (
+          <View
+            style={{
+              flex: 1,
+              width: 2,
+              marginLeft: 4,
+              marginTop: 6,
+              marginBottom: -space.md,
+              backgroundColor: c.accent,
+            }}
+          />
+        ) : null}
       </View>
-      <View style={{ flex: 1, gap: 2 }}>
-        <Txt style={{ fontWeight: '600', color: complete ? c.textMuted : c.text }}>{title}</Txt>
+      <View style={{ flex: 1, gap: 3 }}>
+        <Txt variant="subheading" style={{ color: complete ? c.textMuted : c.text }}>
+          {title}
+        </Txt>
         <Txt variant="small" muted>
-          {details.join(' · ')}
+          {details.join(', ')}
         </Txt>
         {flag ? (
           <Txt variant="small" style={{ color: c.warning }}>
@@ -221,17 +242,19 @@ function ExerciseRow({
           </Txt>
         ) : null}
         {ex.optionMode === 'alternar' && others.length > 0 ? (
-          <Txt variant="small" style={{ color: c.textFaint }}>
+          <Txt variant="small" muted>
             {p.alternates(others.join(', '))}
           </Txt>
         ) : null}
         {ex.note ? (
-          <Txt variant="small" style={{ color: c.textFaint }}>
+          <Txt variant="small" muted>
             {ex.note}
           </Txt>
         ) : null}
       </View>
-      <Icon name="forward" size={18} color={c.textFaint} />
+      <Txt variant="subheading" style={{ fontWeight: '500', color: complete ? c.textMuted : c.text }}>
+        {started ? t.common.countOf(progress?.done ?? 0, ex.sets) : formatSetsReps(ex)}
+      </Txt>
     </Pressable>
   );
 }

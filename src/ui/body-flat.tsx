@@ -58,7 +58,8 @@ function Side({ drawing, onSelect, ...half }: { drawing: FlatSide } & Omit<Props
   );
 }
 
-function Half({ drawing, colors, plain, selected }: { drawing: FlatSide } & Omit<Props, 'onSelect' | 'label'>) {
+/** Media figura; la otra es la misma en espejo. */
+export function Half({ drawing, colors, plain, selected }: { drawing: FlatSide } & Omit<Props, 'onSelect' | 'label'>) {
   return (
     <>
       {drawing.map(({ muscle, d, light, shade }) => {

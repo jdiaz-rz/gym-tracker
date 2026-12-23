@@ -1,129 +1,175 @@
-// En la hoja de un ejercicio: elegir su descanso de hoy (−/+ o escribiéndolo), encender el automático y el botón de descansar.
+// En la hoja de un ejercicio: el descanso. Elegirlo (−/+ o escribiéndolo), empezarlo, verlo correr y encender el automático.
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
+import Svg, { Circle } from 'react-native-svg';
 
-import { useT } from '@/i18n';
 import { REST_STEP_SEC, clampRest, formatClock, parseRestText } from '@/domain/rest';
 import { type ScheduledExercise, formatRest, formatRestOf } from '@/domain/routine';
-import { radius, space, touch, useTheme } from '@/theme';
+import { useT } from '@/i18n';
+import { font, radius, space, touch, useTheme } from '@/theme';
 import { CenteredInput } from '@/ui/centered-input';
-import { Card, Chip, Txt, SmallButton } from '@/ui/primitives';
-
-import { useRestTimer } from './rest-timer';
+import { Button, Card, IconButton, Txt, withTypeface } from '@/ui/primitives';
+import { SwitchRow } from '@/ui/rows';
+import { nextText } from '@/ui/rest-alerts';
+import { useRestTimer } from '@/ui/rest-timer';
 
 export function RestControl({
   ex,
   routineEx,
+  pair,
+  briefSec,
+  onStart,
   onChanged,
 }: {
+  /** De quién es el descanso: en una biserie, del último de los dos. */
   ex: ScheduledExercise;
   /** El ejercicio como está en la rutina; no hay si se agregó solo hoy. */
   routineEx: ScheduledExercise | undefined;
+  /** Va en biserie: se descansa después de los dos. */
+  pair: boolean;
+  /** Ahora solo toca una pausa corta, de estos segundos. */
+  briefSec: number | null;
+  onStart: () => void;
   /** Tras guardar un descanso nuevo (solo hoy). */
-  onChanged?: (sec: number) => void;
+  onChanged: (sec: number) => void;
 }) {
-  const c = useTheme();
   const t = useT();
   const r = t.session.rest;
   const rest = useRestTimer();
+  const { timer, remaining } = rest;
   const sec = rest.restOf(ex);
   const set = async (value: number) => {
     const v = clampRest(value);
     if (v === sec) return;
     await rest.setRest(ex.id, v);
-    onChanged?.(v);
+    onChanged(v);
   };
-  // Mientras se escribe, el texto vive aquí; al salir del campo se guarda si se entiende y si no, se descarta.
-  const [draft, setDraft] = useState<string | null>(null);
-  const commit = () => {
-    const typed = draft === null ? null : parseRestText(draft);
-    if (typed !== null) set(typed);
-    setDraft(null);
-  };
-
-  const step = (label: string, a11y: string, delta: number) => (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={a11y}
-      onPress={() => set(sec + delta)}
-      style={({ pressed }) => [
-        styles.step,
-        { borderColor: c.border, backgroundColor: pressed ? c.border : c.surfaceRaised },
-      ]}>
-      <Txt style={{ fontWeight: '600' }}>{label}</Txt>
-    </Pressable>
-  );
+  const step = (delta: number) => (timer ? rest.adjust(delta) : set(sec + delta));
+  const done = timer !== null && remaining === 0;
+  const share = timer && timer.durationSec > 0 ? remaining / timer.durationSec : 1;
+  const usual = routineEx ? formatRestOf(routineEx, t) : formatRest(ex.normalRestSec, t);
 
   return (
-    <Card style={{ marginTop: space.lg, padding: space.md, gap: space.md }}>
-      <View style={styles.row}>
+    <Card style={{ marginTop: space.sm, padding: space.lg, gap: space.md }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+        <Ring share={share} />
         <View style={{ flex: 1 }}>
-          <Txt variant="label" muted>
-            {r.title}
+          <Txt variant="small" muted>
+            {done ? r.done : timer ? r.running : r.title}
           </Txt>
-          <Txt variant="small" style={{ color: c.textFaint }}>
-            {routineEx ? r.routine(formatRestOf(routineEx, t)) : r.normal(formatRest(ex.normalRestSec, t))}
-          </Txt>
+          {timer ? (
+            <Txt variant="number" accessibilityLabel={r.left(formatClock(remaining))}>
+              {formatClock(remaining)}
+            </Txt>
+          ) : (
+            <ClockField sec={sec} onChange={set} />
+          )}
         </View>
-        {step('−', r.minus30Rest, -REST_STEP_SEC)}
-        <CenteredInput
-          value={draft ?? formatClock(sec)}
-          onFocus={() => setDraft(formatClock(sec))}
-          onChangeText={setDraft}
-          onBlur={commit}
-          onSubmitEditing={commit}
-          keyboardType="decimal-pad"
-          returnKeyType="done"
-          selectTextOnFocus
-          maxLength={5}
-          accessibilityLabel={r.field(formatClock(sec))}
-          style={[
-            styles.clock,
-            { color: c.text, borderColor: draft === null ? 'transparent' : c.border, backgroundColor: c.surfaceRaised },
-          ]}
+        {done ? null : (
+          <View style={{ flexDirection: 'row', gap: 6 }}>
+            <IconButton
+              filled
+              icon="remove"
+              label={timer ? r.minus : r.lessRest}
+              onPress={() => step(-REST_STEP_SEC)}
+            />
+            <IconButton filled icon="add" label={timer ? r.plus : r.moreRest} onPress={() => step(REST_STEP_SEC)} />
+          </View>
+        )}
+      </View>
+      {timer ? (
+        <Button kind="secondary" title={done ? r.close : r.stop} onPress={rest.stop} />
+      ) : (
+        <Button
+          kind="light"
+          icon="rest"
+          title={briefSec === null ? r.go : r.goBrief(formatClock(briefSec))}
+          onPress={onStart}
         />
-        {step('+', r.plus30Rest, REST_STEP_SEC)}
-      </View>
-      {draft !== null ? (
-        <Txt variant="small" style={{ color: c.textFaint }}>
-          {r.fieldHint}
-        </Txt>
-      ) : null}
-      <View style={styles.row}>
-        <Chip label={r.auto} selected={rest.autostart} onPress={() => rest.setAutostart(!rest.autostart)} />
-        <Txt variant="small" style={{ flex: 1, color: c.textFaint }}>
-          {rest.autostart ? r.autoOn : r.autoOff}
-        </Txt>
-      </View>
+      )}
+      <Txt variant="small" muted>
+        {timer ? nextText(timer.next, t) : pair ? r.afterPair(usual) : routineEx ? r.routine(usual) : r.normal(usual)}
+      </Txt>
+      <SwitchRow
+        title={r.auto}
+        detail={pair ? r.autoPair : r.autoOne}
+        value={rest.autostart}
+        onChange={rest.setAutostart}
+      />
     </Card>
   );
 }
 
-/** Empieza a descansar ese tiempo. Va junto a las series y está siempre, con o sin el automático. */
-export function RestButton({ sec, onStart }: { sec: number; onStart: () => void }) {
+/** El tiempo, que también se puede escribir. Mientras se escribe el texto vive aquí; si no se entiende, se descarta. */
+function ClockField({ sec, onChange }: { sec: number; onChange: (sec: number) => void }) {
+  const c = useTheme();
   const t = useT();
-  return <SmallButton title={t.session.rest.start(formatClock(sec))} onPress={onStart} />;
+  const r = t.session.rest;
+  const [draft, setDraft] = useState<string | null>(null);
+  const commit = () => {
+    const typed = draft === null ? null : parseRestText(draft);
+    if (typed !== null) onChange(typed);
+    setDraft(null);
+  };
+  const { fontSize, letterSpacing } = font.number;
+  return (
+    <>
+      <CenteredInput
+        value={draft ?? formatClock(sec)}
+        onFocus={() => setDraft(formatClock(sec))}
+        onChangeText={setDraft}
+        onBlur={commit}
+        onSubmitEditing={commit}
+        keyboardType="decimal-pad"
+        returnKeyType="done"
+        selectTextOnFocus
+        maxLength={5}
+        accessibilityLabel={r.field(formatClock(sec))}
+        style={withTypeface(
+          {
+            fontSize,
+            letterSpacing,
+            color: c.text,
+            minHeight: touch - 4,
+            width: 100,
+            padding: 0,
+            borderRadius: radius.sm,
+            backgroundColor: draft === null ? 'transparent' : c.control,
+          },
+          600,
+          118,
+        )}
+      />
+      {draft !== null ? (
+        <Txt variant="small" muted>
+          {r.fieldHint}
+        </Txt>
+      ) : null}
+    </>
+  );
 }
 
-const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  clock: {
-    width: 84,
-    minHeight: touch,
-    paddingHorizontal: space.xs,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    fontSize: 22,
-    fontWeight: '600',
-    textAlign: 'center',
-    fontVariant: ['tabular-nums'],
-  },
-  step: {
-    width: 44,
-    height: 44,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
+const R = 27;
+const LENGTH = 2 * Math.PI * R;
+
+/** El aro que se va vaciando. */
+function Ring({ share }: { share: number }) {
+  const c = useTheme();
+  return (
+    <Svg width={64} height={64} viewBox="0 0 64 64">
+      <Circle cx={32} cy={32} r={R} fill="none" stroke={c.control} strokeWidth={8} />
+      <Circle
+        cx={32}
+        cy={32}
+        r={R}
+        fill="none"
+        stroke={c.accentBright}
+        strokeWidth={8}
+        strokeDasharray={[LENGTH * share, LENGTH]}
+        opacity={share > 0 ? 1 : 0}
+        transform="rotate(-90 32 32)"
+      />
+      <Circle cx={32} cy={32} r={5} fill={c.switchOff} />
+    </Svg>
+  );
+}

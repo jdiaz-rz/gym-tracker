@@ -1,6 +1,6 @@
 import { Stack, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useCallback, useState } from 'react';
+import { type ComponentRef, useCallback, useRef, useState } from 'react';
 import { Platform, ScrollView, Vibration, View } from 'react-native';
 
 import { useT } from '@/i18n';
@@ -9,41 +9,44 @@ import { settleDraft } from '@/db/set-draft';
 import { getSetting } from '@/db/settings';
 import { withRankUp } from '@/db/ranks';
 import { isAssisted } from '@/domain/catalog';
-import { localDate, shortDate, summarizeSets } from '@/domain/logging';
+import { localDate, summarizeSets } from '@/domain/logging';
 import { deloadExercise, deloadSuggestion } from '@/domain/deload';
 import { adjustSuggestion, adviceFor } from '@/domain/discomfort';
 import { suggestLoad } from '@/domain/progression';
 import { type HistSet, bestSet, bodyFor, isNewRecord, strengthOf } from '@/domain/records';
-import { PAIR_REST_SEC, nextSet, pairTurn, restsAfter } from '@/domain/rest';
-import { formatRest } from '@/domain/routine';
+import { PAIR_REST_SEC, nameToday, nextExercise, nextSet, pairTurn } from '@/domain/rest';
+import { formatReps, formatRest } from '@/domain/routine';
 import { findScheduled } from '@/domain/today';
 import { contentWidth, space, useTheme } from '@/theme';
 import { BodyTotal } from '@/ui/body-total';
 import { DiscomfortCard } from '@/ui/discomfort-card';
 import { MachineBlock } from '@/ui/machine-3d';
-import { Button, Card, Chip, SectionLabel, Txt, ScreenTitle } from '@/ui/primitives';
+import { ScreenTitle, Txt } from '@/ui/primitives';
+import { LinkRow } from '@/ui/rows';
 import { RankUpCard, type RankUp, RecordCard, parseRankUp } from '@/ui/record-card';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
-import { RestButton, RestControl } from '@/ui/rest-control';
+import { RestControl } from '@/ui/rest-control';
 import { useRestTimer } from '@/ui/rest-timer';
-import { SuggestionCard } from '@/ui/suggestion-card';
-import type { SetValues } from '@/ui/set-row';
-import { SetsTable } from '@/ui/sets-table';
+import type { SetValues } from '@/ui/set-entry';
+import { SetsPanel } from '@/ui/sets-panel';
+import { Choices, Finished, PairSwitch, PreviousTime, useRestInView } from '@/ui/sheet-parts';
+import { SuggestionSection, adviceText } from '@/ui/suggestion-card';
 import { TodayNoticeBanner, useTodayNotice } from '@/ui/today-notice';
-import { TodayPlanCard } from '@/ui/today-plan';
+import { TodayPlanLine } from '@/ui/today-plan';
 import { useBody } from '@/ui/use-body';
 import { scopedText, useBodyScope } from '@/ui/use-body-scope';
-import { useJumpScroll } from '@/ui/use-jump-scroll';
 import { useWeek } from '@/ui/use-week';
 
-// Hoja para anotar las series de un ejercicio programado de hoy. `id` es el del ejercicio programado. `desde` llega al
+// Hoja para anotar las series de un ejercicio programado de hoy. `id` es el del ejercicio programado. Lo demás llega al
 // pasar solo desde el otro de la biserie, con su récord o su rango nuevo («pecho.oro») si acaba de sacar uno.
-type SheetParams = { id: string; desde?: string; logro?: string; subio?: string };
+type SheetParams = { id: string; logro?: string; subio?: string };
 
 export default function LogScreen() {
-  const { id, desde, logro, subio } = useLocalSearchParams<SheetParams>();
+  const { id, logro, subio } = useLocalSearchParams<SheetParams>();
   const arrived = parseRankUp(subio);
-  const { scrollRef, onTouchStart, onSetsLayout } = useJumpScroll(desde !== undefined);
+  const inView = useRestInView();
+  const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
+  const panelTop = useRef(0);
   const db = useSQLiteContext();
   const c = useTheme();
   const rest = useRestTimer();
@@ -98,7 +101,7 @@ export default function LogScreen() {
 
   if (!found || !state || !body) {
     return (
-      <View style={{ flex: 1, backgroundColor: c.background, padding: space.lg }}>
+      <View style={{ flex: 1, backgroundColor: c.background, padding: space.xl }}>
         <Txt muted>{weekState === null || (weekState && !found) ? k.notToday : t.today.screen.loading}</Txt>
       </View>
     );
@@ -144,11 +147,27 @@ export default function LogScreen() {
   const avoid = flag?.stop != null || (flag?.level != null && adviceFor(flag.level) === 'evitar');
   // El peso sugerido se pone en las series de hoy mientras no haya ninguna anotada.
   const useSuggested = suggestion !== null && today.length === 0 && (prefill || acceptedFor === variant.id);
-  const inRoutine = weekState?.routine.days.flatMap((d) => d.exercises).find((e) => e.id === ex.id);
+  const allInRoutine = weekState?.routine.days.flatMap((d) => d.exercises);
+  const inRoutine = allInRoutine?.find((e) => e.id === ex.id);
   // En descarga se compara con la rutina ya reducida: la descarga no es un cambio de hoy.
   const routineEx = inRoutine && deload ? deloadExercise(inRoutine) : inRoutine;
   const changeToday = (patch: Parameters<typeof edits.changeExercise>[1], text: string) =>
     edits.changeExercise(ex.id, patch, text);
+  // En biserie el descanso es del último de los dos; entre uno y otro, el botón da solo una pausa corta.
+  const pair = pairTurn(day.exercises, progress, ex.id);
+  const brief = !!pair?.between && !repeats;
+  const restEx = pair?.last ?? ex;
+  const advice = suggestion &&
+    !avoid && {
+      suggestion,
+      unit: variant.unit,
+      repsMin: ex.repsMin,
+      repsMax: ex.repsMax,
+      plannedSets: ex.sets,
+      perDumbbell: variant.dumbbellPair,
+      assisted,
+      bodyweight,
+    };
   const loadHint = assisted
     ? t.assisted.loadHint
     : variant.equipment === 'peso_corporal'
@@ -169,12 +188,9 @@ export default function LogScreen() {
     return (assisted ? t.assisted : t.added).record(sets(now), sets(before));
   };
 
-  // En biserie el descanso es del último de los dos; entre uno y otro, el botón da solo una pausa corta.
-  const pair = pairTurn(day.exercises, progress, ex.id);
-  const brief = !!pair?.between && !repeats;
   /** Descansa y deja dicho qué serie sigue: otra de este ejercicio, la de su pareja o la del siguiente. */
   const beginRest = (done: DayProgress, short: boolean) =>
-    rest.start(pair?.last ?? ex, nextSet(day.exercises, done, ex.id), short ? PAIR_REST_SEC : undefined);
+    rest.start(restEx, nextSet(day.exercises, done, ex.id), short ? PAIR_REST_SEC : undefined);
   const goTo = (to: string, params: Omit<SheetParams, 'id'> = {}) =>
     router.replace({ pathname: '/sesion/[id]', params: { id: to, ...params } });
 
@@ -198,17 +214,19 @@ export default function LogScreen() {
     // En biserie se pasa solo al que le toca; al terminarla, se queda aquí.
     if (!now?.turn || again) return reload();
     goTo(now.turn, {
-      desde: ex.id,
       logro: best ? `${exercise.name}: ${recordText(v, best)}` : undefined,
       subio: rank ? `${exercise.primaryMuscle}.${rank}` : undefined,
     });
   };
 
+  const following = nextExercise(day.exercises, progress, ex.id);
+  const setToday = (sets: number) => changeToday({ sets }, t.today.change.setsToday(exercise.name, sets));
+
   return (
     <View style={{ flex: 1, backgroundColor: c.background }}>
       <ScrollView
-        ref={scrollRef}
-        onTouchStart={onTouchStart}
+        ref={scroller}
+        {...inView.scroll}
         style={{ flex: 1 }}
         contentContainerStyle={[
           contentWidth,
@@ -218,12 +236,8 @@ export default function LogScreen() {
         <Stack.Screen options={{ title: exercise.name }} />
 
         <ScreenTitle>{exercise.name}</ScreenTitle>
-        <TodayPlanCard ex={ex} name={exercise.name} routineEx={routineEx} done={today.length} onChange={changeToday} />
-        {ex.note ? (
-          <Txt variant="small" style={{ color: c.textFaint, marginTop: space.xs }}>
-            {ex.note}
-          </Txt>
-        ) : null}
+        <TodayPlanLine ex={ex} name={exercise.name} routineEx={routineEx} done={today.length} onChange={changeToday} />
+        {ex.note ? <Txt muted>{ex.note}</Txt> : null}
 
         <DiscomfortCard
           key={exercise.id}
@@ -253,163 +267,104 @@ export default function LogScreen() {
           onChanged={reloadBody}
         />
 
-        {restsAfter(ex, day.exercises) ? (
-          <RestControl
-            ex={ex}
-            routineEx={inRoutine}
-            onChanged={(sec) => edits.offer(ex.id, k.restToday(exercise.name, formatRest(sec, t)))}
+        {partner ? (
+          <PairSwitch
+            name={nameToday(partner, progress)}
+            done={progress[partner.id]?.done ?? 0}
+            of={partner.sets}
+            onPress={() => goTo(partner.id)}
           />
         ) : null}
+        <Choices
+          title={ex.optionMode === 'alternar' ? k.alternate : k.pickOne}
+          options={ex.options.map((o) => ({ value: o.exerciseId, label: o.exerciseName }))}
+          value={exercise.id}
+          onChange={(exerciseId) => setPick({ exerciseId })}
+        />
+        <Choices
+          options={variants.map((v) => ({ value: v.id, label: v.name }))}
+          value={variant.id}
+          onChange={(variantId) => setPick({ exerciseId: exercise.id, variantId })}
+        />
 
-        {ex.options.length > 1 ? (
-          <>
-            <SectionLabel>{ex.optionMode === 'alternar' ? k.alternate : k.pickOne}</SectionLabel>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-              {ex.options.map((o) => (
-                <Chip
-                  key={o.exerciseId}
-                  label={o.exerciseName}
-                  selected={o.exerciseId === exercise.id}
-                  onPress={() => setPick({ exerciseId: o.exerciseId })}
-                />
-              ))}
-            </View>
-          </>
+        {record && record.variantId === variant.id ? (
+          <RecordCard detail={recordText(record.now, record.before)} />
+        ) : logro && !record ? (
+          <RecordCard detail={logro} />
         ) : null}
+        {ranked ? <RankUpCard {...ranked} /> : arrived ? <RankUpCard {...arrived} /> : null}
 
-        {variants.length > 1 ? (
-          <>
-            <SectionLabel>{k.variant}</SectionLabel>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-              {variants.map((v) => (
-                <Chip
-                  key={v.id}
-                  label={v.name}
-                  selected={v.id === variant.id}
-                  onPress={() => setPick({ exerciseId: exercise.id, variantId: v.id })}
-                />
-              ))}
-            </View>
-          </>
+        <View onLayout={(e) => (panelTop.current = e.nativeEvent.layout.y)} />
+        <SetsPanel
+          key={`series-${exercise.id}`}
+          variants={variants}
+          variant={variant}
+          today={today}
+          previous={previous}
+          warmups={state.warmups}
+          lastWarmups={state.lastWarmups}
+          planned={ex.sets}
+          reps={formatReps(ex.repsMin, ex.repsMax)}
+          firstReps={ex.repsMin}
+          showRir={ex.effort.kind === 'reserva'}
+          suggested={useSuggested ? suggestion : null}
+          suggestedText={advice ? adviceText(advice, t).title : null}
+          capKg={assisted ? null : (flag?.cap?.maxKg ?? null)}
+          place={place}
+          slotId={ex.id}
+          drafts={state.drafts}
+          onDrafts={(drafts) => setState((s) => s && { ...s, drafts })}
+          onSave={save}
+          onChanged={reload}
+          onPlanned={setToday}
+          onPick={() => scroller.current?.scrollTo({ y: Math.max(0, panelTop.current - space.lg), animated: true })}
+          finished={
+            <Finished
+              pair={pair !== null && pair.turn === null}
+              sets={today.length}
+              next={following && nameToday(following, progress)}
+              onNext={() => following && goTo(following.id)}
+            />
+          }
+        />
+        {inView.panel(
+          <RestControl
+            ex={restEx}
+            routineEx={allInRoutine?.find((e) => e.id === restEx.id)}
+            pair={pair !== null}
+            briefSec={brief ? PAIR_REST_SEC : null}
+            onStart={() => beginRest(progress, brief)}
+            onChanged={(sec) => edits.offer(restEx.id, k.restToday(nameToday(restEx, progress), formatRest(sec, t)))}
+          />,
+        )}
+
+        {loadHint ? (
+          <Txt variant="small" muted style={{ marginTop: space.lg }}>
+            {loadHint}
+          </Txt>
         ) : null}
+        <BodyTotal exerciseId={exercise.id} variant={variant} today={today} />
 
-        <View style={{ marginTop: space.md }}>
-          <MachineBlock key={variant.id} variantId={variant.id} inSheet />
-        </View>
-
-        <Card style={{ marginTop: space.md, padding: space.lg, gap: space.xs }}>
-          <Txt variant="label" muted>
-            {k.previous}
-            {previous.length > 0 ? ` · ${shortDate(previous[0].date, t)}` : ''}
-          </Txt>
-          <Txt style={{ fontWeight: '600' }}>
-            {previous.length > 0 ? summarizeSets(previous, variant.unit, t) : k.firstTime}
-          </Txt>
-          {previous.length === 0 ? (
-            <Txt variant="small" muted>
-              {k.firstTimeHint}
-            </Txt>
-          ) : null}
-        </Card>
-
-        {suggestion && !avoid ? (
-          <SuggestionCard
-            suggestion={suggestion}
+        <PreviousTime sets={previous} unit={variant.unit} />
+        {advice ? (
+          <SuggestionSection
+            advice={advice}
             previous={previous}
-            unit={variant.unit}
-            repsMin={ex.repsMin}
-            repsMax={ex.repsMax}
-            plannedSets={ex.sets}
-            perDumbbell={variant.dumbbellPair}
-            assisted={assisted}
-            bodyweight={bodyweight}
             scope={scope}
             applied={useSuggested || today.length > 0}
             onUse={() => setAcceptedFor(variant.id)}
           />
         ) : null}
 
-        {record && record.variantId === variant.id ? (
-          <RecordCard detail={recordText(record.now, record.before)} />
-        ) : null}
-        {ranked ? <RankUpCard {...ranked} /> : null}
-
-        <View onLayout={onSetsLayout}>
-          {logro && !record ? <RecordCard detail={logro} /> : null}
-          {arrived && !ranked ? <RankUpCard {...arrived} /> : null}
-          {partner && pair?.turn ? (
-            <Txt variant="small" style={{ color: c.textFaint, marginTop: space.md }}>
-              {k.inPair(partner.options[0].exerciseName)}
-            </Txt>
-          ) : null}
-          <SetsTable
-            variants={variants}
-            variant={variant}
-            today={today}
-            previous={previous}
-            warmups={state.warmups}
-            lastWarmups={state.lastWarmups}
-            planned={ex.sets}
-            showRir={ex.effort.kind === 'reserva'}
-            suggested={useSuggested ? suggestion : null}
-            capKg={assisted ? null : (flag?.cap?.maxKg ?? null)}
-            action={
-              <RestButton
-                sec={brief ? PAIR_REST_SEC : rest.restOf(pair?.last ?? ex)}
-                onStart={() => beginRest(progress, brief)}
-              />
-            }
-            place={place}
-            slotId={ex.id}
-            drafts={state.drafts}
-            onDrafts={(drafts) => setState((s) => s && { ...s, drafts })}
-            onSave={save}
-            onChanged={reload}
-          />
-        </View>
-
-        {loadHint ? (
-          <Txt variant="small" style={{ color: c.textFaint, marginTop: space.md }}>
-            {loadHint}
-          </Txt>
-        ) : null}
-        <BodyTotal exerciseId={exercise.id} variant={variant} today={today} />
-
-        <View style={{ marginTop: space.lg, gap: space.md }}>
-          <View style={{ flexDirection: 'row', gap: space.md }}>
-            <View style={{ flex: 1 }}>
-              <Button
-                kind="secondary"
-                title={k.removeSet}
-                disabled={ex.sets <= Math.max(1, today.length)}
-                onPress={() => changeToday({ sets: ex.sets - 1 }, t.today.change.setsToday(exercise.name, ex.sets - 1))}
-              />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Button
-                kind="secondary"
-                title={k.addSet}
-                onPress={() => {
-                  const sets = Math.max(ex.sets, today.length) + 1;
-                  changeToday({ sets }, t.today.change.setsToday(exercise.name, sets));
-                }}
-              />
-            </View>
-          </View>
-          {partner ? (
-            <Button
-              kind="secondary"
-              title={k.goToPartner(partner.options[0].exerciseName)}
-              onPress={() => goTo(partner.id)}
-            />
-          ) : null}
-          <Button
-            kind="secondary"
+        <View style={{ marginTop: 30 }}>
+          <MachineBlock key={variant.id} variantId={variant.id} inSheet />
+          <LinkRow
+            icon="discomfort"
             title={t.discomfort.sheet.hurts}
             onPress={() => router.push({ pathname: '/molestia', params: { ejercicio: exercise.id } })}
           />
-          <Button
-            kind="secondary"
+          <LinkRow
+            icon="card"
             title={k.sheetOf(exercise.name, t.labels.equipment[variant.equipment])}
             onPress={() => router.push({ pathname: '/ejercicio/[id]', params: { id: exercise.id } })}
           />

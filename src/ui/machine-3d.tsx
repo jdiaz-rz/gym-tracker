@@ -19,9 +19,9 @@ import { OPEN_3D_KEY, SHEET_3D_KEY } from '@/db/machine-3d';
 import { getSetting, setSetting } from '@/db/settings';
 import type { MachineSetting } from '@/domain/machine';
 import { type Machine3D, PART_SETTING, type PartId, machine3D } from '@/domain/machine-3d';
-import { radius, space, touch, useTheme } from '@/theme';
+import { radius, space, useTheme } from '@/theme';
 import { MachineCard } from '@/ui/machine-card';
-import { Chip, Txt, SmallButton } from '@/ui/primitives';
+import { Button, Chip, IconButton, Txt, SmallButton } from '@/ui/primitives';
 import { SafeScene, closedBy3D } from '@/ui/safe-scene';
 import type { Look } from '@/ui/scene-parts';
 import { Icon } from '@/ui/icon';
@@ -39,18 +39,29 @@ const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(mi
 /** Foto y ajustes de la máquina con su 3D debajo, si tiene. */
 export function MachineBlock({ variantId, inSheet = false }: { variantId: string; inSheet?: boolean }) {
   const [info, setInfo] = useState<MachineInfo | null>(null);
+  const k = useT().session.sheet;
   const machine = machine3D(variantId);
+  // Sin foto, el dibujo va primero y el renglón para ponerla queda debajo.
+  const photoFirst = !info || info.photo !== null;
   return (
-    <View style={{ gap: inSheet ? space.sm : space.md }}>
+    <View style={{ gap: space.md, flexDirection: photoFirst ? 'column' : 'column-reverse' }}>
       <MachineCard variantId={variantId} onInfo={setInfo} />
-      {machine && info ? <View3D machine={machine} info={info} inSheet={inSheet} /> : null}
+      {machine && info ? (
+        <View>
+          {photoFirst ? null : (
+            <Txt accessibilityRole="header" variant="heading" style={{ marginBottom: space.md }}>
+              {k.machine}
+            </Txt>
+          )}
+          <View3D machine={machine} info={info} inSheet={inSheet} />
+        </View>
+      ) : null}
     </View>
   );
 }
 
 function View3D({ machine, info, inSheet }: { machine: Machine3D; info: MachineInfo; inSheet: boolean }) {
   const db = useSQLiteContext();
-  const c = useTheme();
   const k = useT().machine3d;
   const key = inSheet ? SHEET_3D_KEY : OPEN_3D_KEY;
   // Lo que dice Ajustes (null mientras carga) y lo que se tocó aquí.
@@ -94,17 +105,9 @@ function View3D({ machine, info, inSheet }: { machine: Machine3D; info: MachineI
   }
   return (
     <View>
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => setOpen(true)}
-        style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: touch }}>
-        <Icon name="cube" size={20} color={c.textMuted} />
-        <Txt variant="small" muted>
-          {k.show}
-        </Txt>
-      </Pressable>
+      <Button kind="secondary" icon="cube" title={k.show} onPress={() => setOpen(true)} />
       {why ? (
-        <Txt variant="small" style={{ color: c.textFaint }}>
+        <Txt variant="small" muted style={{ marginTop: space.sm }}>
           {k[why]}
         </Txt>
       ) : null}
@@ -192,12 +195,6 @@ function Viewer({
 
   const controls = (
     <>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-        <SmallButton title={playing ? k.pause : k.play} onPress={() => setPlaying((p) => !p)} />
-        <SmallButton title={k.reset} onPress={() => lookFrom(START)} />
-        {canShrink ? <SmallButton title={k.shrink} onPress={shrink} /> : null}
-        <SmallButton title={k.hide} onPress={onHide} />
-      </View>
       <Txt variant="small" muted>
         {k.partsTitle}
       </Txt>
@@ -211,7 +208,7 @@ function Viewer({
           />
         ))}
       </View>
-      <Txt variant="small" style={{ color: selected ? c.text : c.textFaint }}>
+      <Txt variant="small" muted={!selected}>
         {selected ? whatOf(selected) : k.note}
       </Txt>
     </>
@@ -222,7 +219,7 @@ function Viewer({
       <GestureHandlerRootView
         style={{
           height: big ? HEIGHT : SMALL_HEIGHT,
-          borderRadius: radius.md,
+          borderRadius: radius.lg - 2,
           overflow: 'hidden',
           backgroundColor: c.surfaceRaised,
         }}>
@@ -259,7 +256,18 @@ function Viewer({
           </Pressable>
         )}
       </GestureHandlerRootView>
-      {big ? controls : null}
+      {big ? (
+        <>
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <SmallButton icon="play" title={playing ? k.pause : k.play} light onPress={() => setPlaying((p) => !p)} />
+            <View style={{ flex: 1 }} />
+            <IconButton icon="resetView" label={k.reset} onPress={() => lookFrom(START)} />
+            {canShrink ? <IconButton icon="shrink" label={k.shrink} onPress={shrink} /> : null}
+            <IconButton icon="hide" label={k.hide} onPress={onHide} />
+          </View>
+          {controls}
+        </>
+      ) : null}
     </View>
   );
 }

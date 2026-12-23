@@ -1,6 +1,6 @@
 // En la hoja de un ejercicio: lo que toca hoy (series × repeticiones · esfuerzo) y cambiarlo solo para hoy.
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { useT } from '@/i18n';
 import {
@@ -16,8 +16,9 @@ import {
 } from '@/domain/routine';
 import type { TodayItem } from '@/domain/today';
 import type { Dict } from '@/i18n/es';
-import { space, useTheme } from '@/theme';
-import { Card, Chip, Txt, SmallButton } from '@/ui/primitives';
+import { space } from '@/theme';
+import { Icon } from '@/ui/icon';
+import { Card, Chip, Txt } from '@/ui/primitives';
 import { RepsStepper, Stepper } from '@/ui/today-editor';
 
 type Patch = Partial<Omit<TodayItem, 'id'>>;
@@ -26,7 +27,7 @@ export function planText(ex: Pick<ScheduledExercise, 'sets' | 'repsMin' | 'repsM
   return `${formatSetsReps(ex)} · ${formatEffort(ex.effort, t)}`;
 }
 
-export function TodayPlanCard({
+export function TodayPlanLine({
   ex,
   name,
   routineEx,
@@ -41,7 +42,6 @@ export function TodayPlanCard({
   done: number;
   onChange: (patch: Patch, text: string) => void;
 }) {
-  const c = useTheme();
   const [open, setOpen] = useState(false);
   const t = useT();
   const k = t.today.change;
@@ -59,23 +59,37 @@ export function TodayPlanCard({
   };
 
   return (
-    <Card style={{ marginTop: space.md, padding: space.md, gap: space.sm }}>
+    <View style={{ marginTop: space.sm }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-        <View style={{ flex: 1 }}>
-          <Txt variant="label" muted>
-            {k.today}
+        <Txt variant="subheading" style={{ flex: 1 }}>
+          {formatSetsReps(ex)}
+          <Txt variant="subheading" muted style={{ fontWeight: '400' }}>
+            , {lowerFirst(formatEffort(ex.effort, t))}
           </Txt>
-          <Txt style={{ fontWeight: '600' }}>{planText(ex, t)}</Txt>
-        </View>
-        <SmallButton title={open ? t.common.done : k.change} onPress={() => setOpen((v) => !v)} />
+        </Txt>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => setOpen((v) => !v)}
+          style={({ pressed }) => ({
+            minHeight: 44,
+            marginRight: -space.md,
+            paddingHorizontal: space.md,
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: space.sm,
+            opacity: pressed ? 0.6 : 1,
+          })}>
+          <Icon name={open ? 'check' : 'edit'} size={20} />
+          <Txt style={{ fontWeight: '600' }}>{open ? t.common.done : k.change}</Txt>
+        </Pressable>
       </View>
       {changed ? (
-        <Txt variant="small" style={{ color: c.textFaint }}>
+        <Txt variant="small" muted>
           {k.changedOnly(routineText ?? '')}
         </Txt>
       ) : null}
       {open ? (
-        <View style={{ gap: space.md, marginTop: space.xs }}>
+        <Card style={{ gap: space.md, marginTop: space.md, padding: space.lg }}>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.md }}>
             <Stepper label={k.sets} value={String(ex.sets)} onMinus={() => setSets(-1)} onPlus={() => setSets(1)} />
             <RepsStepper range={ex} onChange={setReps} />
@@ -95,8 +109,10 @@ export function TodayPlanCard({
               ))}
             </View>
           </View>
-        </View>
+        </Card>
       ) : null}
-    </Card>
+    </View>
   );
 }
+
+const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);

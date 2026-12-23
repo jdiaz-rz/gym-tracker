@@ -6,7 +6,7 @@ export const WARN_BEFORE_SEC = 10;
 /** Descanso mínimo que se puede elegir. */
 export const MIN_REST_SEC = 15;
 /** Paso de los botones −/+. */
-export const REST_STEP_SEC = 30;
+export const REST_STEP_SEC = 15;
 /** Descanso normal de fábrica: 2 min para todo; se cambia en Ajustes. */
 export const NORMAL_REST_SEC = 120;
 /**
@@ -80,6 +80,36 @@ export function nextSet(
   done: Record<string, { done: number; exerciseId: string }>,
   currentId: string,
 ): NextSet | null {
+  const next = nextExercise(exercises, done, currentId);
+  if (!next) return null;
+  return { exerciseName: nameToday(next, done), set: (done[next.id]?.done ?? 0) + 1, of: next.sets };
+}
+
+/** El ejercicio elegido hoy en ese puesto o, si no se ha empezado, el primero que ofrece. */
+export function nameToday(ex: ScheduledExercise, done: Record<string, { exerciseId: string }>): string {
+  const option = ex.options.find((o) => o.exerciseId === done[ex.id]?.exerciseId) ?? ex.options[0];
+  return option.exerciseName;
+}
+
+/** Por dónde seguir hoy: lo que quedó a medias (en biserie, al que le toca) o lo primero sin hacer. null = ya está todo. */
+export function currentExercise(
+  exercises: ScheduledExercise[],
+  done: Record<string, { done: number }>,
+): ScheduledExercise | null {
+  const count = (e: ScheduledExercise) => done[e.id]?.done ?? 0;
+  const pending = exercises.filter((e) => count(e) < e.sets);
+  const at = pending.find((e) => count(e) > 0 || pairTurn(exercises, done, e.id)?.between) ?? pending[0];
+  if (!at) return null;
+  const turn = pairTurn(exercises, done, at.id)?.turn;
+  return exercises.find((e) => e.id === turn) ?? at;
+}
+
+/** A qué ejercicio pertenece la serie que sigue (ver `nextSet`). */
+export function nextExercise(
+  exercises: ScheduledExercise[],
+  done: Record<string, { done: number }>,
+  currentId: string,
+): ScheduledExercise | null {
   const count = (e: ScheduledExercise) => done[e.id]?.done ?? 0;
   const pending = (e: ScheduledExercise) => count(e) < e.sets;
   const current = exercises.find((e) => e.id === currentId);
@@ -87,13 +117,12 @@ export function nextSet(
     (e) => e.id === currentId || (current?.supersetGroup != null && e.supersetGroup === current.supersetGroup),
   );
   const last = exercises.indexOf(group.at(-1)!);
-  const next =
+  return (
     group.filter(pending).sort((a, b) => count(a) - count(b))[0] ??
     exercises.slice(last + 1).find(pending) ??
-    exercises.find(pending);
-  if (!next) return null;
-  const option = next.options.find((o) => o.exerciseId === done[next.id]?.exerciseId) ?? next.options[0];
-  return { exerciseName: option.exerciseName, set: count(next) + 1, of: next.sets };
+    exercises.find(pending) ??
+    null
+  );
 }
 
 export function startTimer(

@@ -14,6 +14,7 @@ import { type MachineSetting, newSettingName, settingLabel, settingsSummary, ste
 import { radius, space, touch, useTheme } from '@/theme';
 import { type PhotoSource, pickPhoto } from '@/ui/photo-files';
 import { Button, Field, Txt } from '@/ui/primitives';
+import { LinkRow } from '@/ui/rows';
 import { Icon } from '@/ui/icon';
 
 const PHOTO_HEIGHT = 180;
@@ -65,17 +66,7 @@ export function MachineCard({
     info.photo !== null || info.note !== '' || info.settings.some((s) => s.custom || s.level !== null);
 
   if (!editing && !hasSomething) {
-    return (
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => setEditing(true)}
-        style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: touch }}>
-        <Icon name="photo" size={20} color={c.textMuted} />
-        <Txt variant="small" muted>
-          {m.add}
-        </Txt>
-      </Pressable>
-    );
+    return <LinkRow icon="photo" title={m.add} onPress={() => setEditing(true)} />;
   }
 
   const photo = info.photo ? (
@@ -108,15 +99,7 @@ export function MachineCard({
         {photo}
         {summary ? <Txt style={{ fontWeight: '600' }}>{summary}</Txt> : null}
         {info.note ? <Txt muted>{info.note}</Txt> : null}
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => setEditing(true)}
-          style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: touch }}>
-          <Icon name="edit" size={18} color={c.textMuted} />
-          <Txt variant="small" muted>
-            {m.edit}
-          </Txt>
-        </Pressable>
+        <LinkRow icon="edit" title={m.edit} onPress={() => setEditing(true)} />
       </View>
     );
   }

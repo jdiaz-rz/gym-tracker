@@ -1,5 +1,6 @@
 import {
   adjustTimer,
+  currentExercise,
   formatClock,
   nextSet,
   pairTurn,
@@ -23,6 +24,24 @@ const ex = (id: string, supersetGroup: number | null, restSec: number | null = n
   restSec,
   supersetGroup,
   note: '',
+});
+
+describe('por dónde seguir hoy', () => {
+  const day = [ex('banca', null), ex('patada', 1), ex('extension', 1), ex('curl', null)];
+  const at = (counts: Record<string, number>) =>
+    currentExercise(day, Object.fromEntries(Object.entries(counts).map(([id, done]) => [id, { done }])))?.id ?? null;
+
+  it('empieza por el primero y, si alguno quedó a medias, sigue con ese', () => {
+    expect(at({})).toBe('banca');
+    expect(at({ curl: 1 })).toBe('curl');
+    expect(at({ banca: 3 })).toBe('patada');
+  });
+
+  it('en una biserie va al que le toca, y con todo hecho no hay ninguno', () => {
+    expect(at({ banca: 3, patada: 1 })).toBe('extension');
+    expect(at({ banca: 3, patada: 3, extension: 2 })).toBe('extension');
+    expect(at({ banca: 3, patada: 3, extension: 3, curl: 3 })).toBeNull();
+  });
 });
 
 describe('temporizador de descanso', () => {

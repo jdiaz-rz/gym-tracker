@@ -1,33 +1,21 @@
 // En la hoja del ejercicio: qué peso sugiere la doble progresión y la fuerza estimada de la vez anterior.
 import { View } from 'react-native';
 
+import type { Dict } from '@/i18n/es';
 import { useT } from '@/i18n';
 import { loadText } from '@/domain/logging';
 import { type Suggestion, bestEstimate, workingSets } from '@/domain/progression';
 import type { BodyScope } from '@/domain/records';
 import type { WeightUnit } from '@/domain/units';
-import { space, useTheme } from '@/theme';
-import { Button, Card, Txt } from '@/ui/primitives';
+import { space } from '@/theme';
+import { Icon } from '@/ui/icon';
+import { Button, Txt } from '@/ui/primitives';
 import { scopedText } from '@/ui/use-body-scope';
 
 type SetLike = { weightKg: number; reps: number };
 
-export function SuggestionCard({
-  suggestion,
-  previous,
-  unit,
-  repsMin,
-  repsMax,
-  plannedSets,
-  perDumbbell,
-  assisted,
-  bodyweight,
-  scope,
-  applied,
-  onUse,
-}: {
+type Advice = {
   suggestion: Suggestion;
-  previous: SetLike[];
   unit: WeightUnit;
   repsMin: number;
   repsMax: number;
@@ -38,25 +26,21 @@ export function SuggestionCard({
   assisted: boolean;
   /** La carga es lastre; `kg` es el peso del cuerpo que se le suma, o null si no se sabe. */
   bodyweight?: { kg: number | null };
-  scope: BodyScope;
-  /** El peso sugerido ya está puesto en las series de hoy. */
-  applied: boolean;
-  onUse: () => void;
-}) {
-  const c = useTheme();
-  const t = useT();
+};
+
+const inUnits =
+  ({ unit, perDumbbell, bodyweight }: Advice, t: Dict) =>
+  (kg: number) => {
+    const s = t.session.suggest;
+    return `${loadText(kg, unit, t)} ${unit}${perDumbbell ? s.perDumbbell : bodyweight ? s.added : ''}`;
+  };
+
+/** La sugerencia en palabras: qué hacer y por qué. */
+export function adviceText(advice: Advice, t: Dict): { title: string; body: string } {
+  const { suggestion, repsMin, repsMax, plannedSets, assisted } = advice;
   const s = t.session.suggest;
   const a = t.assisted.suggest;
-  const suffix = perDumbbell ? s.perDumbbell : bodyweight ? s.added : '';
-  const w = (kg: number) => `${loadText(kg, unit, t)} ${unit}${suffix}`;
-  const work = workingSets(previous, assisted);
-  // Ni la ayuda ni el lastre solo dicen cuánta fuerza haces: falta contar tu cuerpo.
-  const bodyKg = bodyweight ? bodyweight.kg : 0;
-  const estimate =
-    work && !assisted && bodyKg !== null
-      ? bestEstimate(work.sets.map((x) => ({ weightKg: x.weightKg + bodyKg, reps: x.reps })))
-      : null;
-
+  const w = inUnits(advice, t);
   let title: string;
   let body: string;
   switch (suggestion.kind) {
@@ -95,26 +79,56 @@ export function SuggestionCard({
                 ? (assisted ? a : s).keepIncomplete(plannedSets, repsMax)
                 : (assisted ? a : s).keepWhen(repsMax);
   }
+  return { title, body };
+}
+
+/** Sección de la hoja: la sugerencia, su porqué y la fuerza estimada de la vez anterior. */
+export function SuggestionSection({
+  advice,
+  previous,
+  scope,
+  applied,
+  onUse,
+}: {
+  advice: Advice;
+  previous: SetLike[];
+  scope: BodyScope;
+  /** El peso sugerido ya está puesto en las series de hoy. */
+  applied: boolean;
+  onUse: () => void;
+}) {
+  const t = useT();
+  const s = t.session.suggest;
+  const { suggestion, assisted, bodyweight, unit } = advice;
+  const w = inUnits(advice, t);
+  const { title, body } = adviceText(advice, t);
+  const work = workingSets(previous, assisted);
+  // Ni la ayuda ni el lastre solo dicen cuánta fuerza haces: falta contar tu cuerpo.
+  const bodyKg = bodyweight ? bodyweight.kg : 0;
+  const estimate =
+    work && !assisted && bodyKg !== null
+      ? bestEstimate(work.sets.map((x) => ({ weightKg: x.weightKg + bodyKg, reps: x.reps })))
+      : null;
 
   return (
-    <Card style={{ marginTop: space.lg, padding: space.lg, gap: space.xs }}>
-      <Txt variant="label" muted>
-        {s.title}
-      </Txt>
-      <Txt style={{ fontWeight: '600' }}>{title}</Txt>
-      <Txt variant="small" muted>
-        {body}
-      </Txt>
+    <View style={{ marginTop: space.xl, gap: 2 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+        <Icon name="suggested" size={22} />
+        <Txt accessibilityRole="header" variant="heading" style={{ flex: 1 }}>
+          {title}
+        </Txt>
+      </View>
+      <Txt muted>{body}</Txt>
       {estimate !== null ? (
-        <Txt variant="small" style={{ color: c.textFaint }}>
+        <Txt variant="small" muted>
           {s.estimate(bodyweight ? scopedText(estimate, bodyKg, scope, unit, t) : w(estimate))}
         </Txt>
       ) : null}
       {!applied && suggestion.kind !== 'mantener' ? (
-        <View style={{ marginTop: space.sm }}>
+        <View style={{ marginTop: space.md }}>
           <Button kind="secondary" title={s.use(w(suggestion.weightKg))} onPress={onUse} />
         </View>
       ) : null}
-    </Card>
+    </View>
   );
 }

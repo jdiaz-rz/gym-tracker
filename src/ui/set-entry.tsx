@@ -1,0 +1,233 @@
+// La serie que se está anotando (o corrigiendo) en grande: carga y repeticiones con − y +, y Guardar.
+import type { ReactNode } from 'react';
+import { type KeyboardTypeOptions, Pressable, TextInput, View } from 'react-native';
+
+import type { Variant } from '@/domain/catalog';
+import { parseCount, parseLoad, stepText } from '@/domain/logging';
+import { type DraftText, draftValues } from '@/domain/set-draft';
+import { useT } from '@/i18n';
+import { radius, space, useTheme } from '@/theme';
+import { Icon, type IconName } from '@/ui/icon';
+import { Button, IconButton, Segments, Txt, withTypeface } from '@/ui/primitives';
+
+export type SetValues = { weightKg: number; reps: number; rir: number | null };
+
+/** Una fila de hoy: serie o calentamiento, guardada o por hacer. */
+export type SetItem = {
+  /** Id de la guardada o, si falta, su puesto (ver `SetDraft`). */
+  key: string;
+  warmup: boolean;
+  /** Desde 1. */
+  number: number;
+  saved: boolean;
+  variant: Variant;
+  /** Lo que muestran los campos mientras no se escriba nada. */
+  initial: DraftText;
+  /** Repeticiones que se proponen en gris. */
+  repsHint: number;
+  /** Lo escrito sin guardar, o null. */
+  typed: DraftText | null;
+};
+
+const RIR = ['0', '1', '2', '3', '4'];
+
+export function SetEntry({
+  item,
+  title,
+  showRir,
+  note,
+  onType,
+  onSave,
+  onClose,
+  children,
+}: {
+  item: SetItem;
+  title: string;
+  showRir: boolean;
+  /** Discos por lado, peso sugerido u otra variante: una línea por cada una. */
+  note: { icon?: IconName; text: string }[];
+  onType: (text: DraftText | null) => void;
+  onSave: (v: SetValues) => void;
+  /** Volver a la serie que toca; sin esto, ya es ella. */
+  onClose?: () => void;
+  /** Botones extra debajo de Guardar. */
+  children?: ReactNode;
+}) {
+  const t = useT();
+  const k = t.session.entry;
+  const { warmup, number, saved, variant, initial, typed, repsHint } = item;
+  const { unit } = variant;
+  const r = warmup ? t.session.warmup.row : t.session.row;
+  const { load, reps, rir } = typed ?? initial;
+  const type = (change: Partial<DraftText>) => {
+    const next = { load, reps, rir, ...change };
+    const same = next.load === initial.load && next.reps === initial.reps && next.rir === initial.rir;
+    onType(same ? null : next);
+  };
+  const values = draftValues({ load, reps, rir, unit });
+  const canSave = values !== null && (!saved || typed !== null);
+  const save = () => {
+    if (canSave) onSave(values);
+  };
+
+  const loadValue = parseLoad(load);
+  const decimal = (n: number) => String(Math.round(n * 10) / 10).replace('.', t.common.decimal);
+  const step = `${String(variant.increment).replace('.', t.common.decimal)} ${unit}`;
+  const lines =
+    variant.dumbbellPair && loadValue ? [{ text: r.total(`${decimal(loadValue * 2)} ${unit}`) }, ...note] : note;
+  const asked = parseCount(rir, 0);
+  const rirs = asked !== null && !RIR.includes(String(asked)) ? [...RIR, String(asked)] : RIR;
+
+  return (
+    <View>
+      <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 36, marginBottom: space.xs }}>
+        <Txt accessibilityRole="header" variant="subheading" style={{ flex: 1 }}>
+          {title}
+        </Txt>
+        {onClose ? <IconButton icon="close" label={k.close} onPress={onClose} /> : null}
+      </View>
+      <View style={{ flexDirection: 'row', gap: 20 }}>
+        <BigNumber
+          label={t.session.sheet.load(unit)}
+          a11y={r.load(number, unit)}
+          value={load}
+          placeholder="0"
+          keyboardType="decimal-pad"
+          onChange={(text) => type({ load: text })}
+          down={r.down(r.loadWhat(number, step))}
+          up={r.up(r.loadWhat(number, step))}
+          onStep={(sign) => type({ load: stepText(load, null, sign * variant.increment, 0, t) })}
+        />
+        <BigNumber
+          label={t.session.sheet.reps}
+          a11y={r.reps(number)}
+          value={reps}
+          placeholder={String(repsHint)}
+          keyboardType="number-pad"
+          onChange={(text) => type({ reps: text })}
+          onSubmit={save}
+          down={r.down(r.repsWhat(number))}
+          up={r.up(r.repsWhat(number))}
+          onStep={(sign) => type({ reps: stepReps(reps, repsHint, sign) })}
+        />
+      </View>
+      {showRir && !warmup ? (
+        <View style={{ marginTop: space.lg, gap: space.sm }}>
+          <Txt variant="label" muted>
+            {k.reserve}
+          </Txt>
+          <Segments
+            options={rirs.map((n) => ({ value: n, label: n }))}
+            value={asked === null ? null : String(asked)}
+            onChange={(n) => type({ rir: n === String(asked) ? '' : n })}
+          />
+        </View>
+      ) : null}
+      {lines.length ? (
+        <View style={{ marginTop: space.md, gap: space.xs }}>
+          {lines.map((l) => (
+            <View key={l.text} style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+              {l.icon ? <Icon name={l.icon} size={20} /> : null}
+              <Txt variant="small" muted style={{ flex: 1 }}>
+                {l.text}
+              </Txt>
+            </View>
+          ))}
+        </View>
+      ) : null}
+      <View style={{ marginTop: space.lg }}>
+        <Button
+          icon="check"
+          title={saved ? k.saveChanges : warmup ? k.saveWarmup : k.save(number)}
+          accessibilityLabel={saved ? r.saveChanges(number) : r.save(number)}
+          disabled={!canSave}
+          onPress={save}
+        />
+      </View>
+      {children}
+    </View>
+  );
+}
+
+/** Con el campo vacío, el primer toque de − o + pone lo propuesto; después sube o baja de a una. */
+function stepReps(text: string, hint: number, sign: number): string {
+  const now = parseCount(text, 1);
+  return String(now === null ? hint : Math.max(1, now + sign));
+}
+
+function BigNumber({
+  label,
+  a11y,
+  value,
+  placeholder,
+  keyboardType,
+  onChange,
+  onSubmit,
+  up,
+  down,
+  onStep,
+}: {
+  label: string;
+  a11y: string;
+  value: string;
+  placeholder: string;
+  keyboardType: KeyboardTypeOptions;
+  onChange: (text: string) => void;
+  onSubmit?: () => void;
+  up: string;
+  down: string;
+  onStep: (sign: 1 | -1) => void;
+}) {
+  const c = useTheme();
+  const button = (icon: 'remove' | 'add', name: string, sign: 1 | -1) => (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={name}
+      onPress={() => onStep(sign)}
+      style={({ pressed }) => ({
+        flex: 1,
+        height: 50,
+        borderRadius: radius.sm + 2,
+        backgroundColor: pressed ? c.border : c.control,
+        alignItems: 'center',
+        justifyContent: 'center',
+      })}>
+      <Icon name={icon} size={24} mono />
+    </Pressable>
+  );
+  // Un peso con decimales ("102,5") no cabe al tamaño de los demás.
+  const fontSize = value.length > 5 ? 36 : value.length > 4 ? 44 : 54;
+  return (
+    <View style={{ flex: 1, minWidth: 0 }}>
+      <Txt variant="small" muted>
+        {label}
+      </Txt>
+      <TextInput
+        value={value}
+        onChangeText={onChange}
+        onSubmitEditing={onSubmit}
+        keyboardType={keyboardType}
+        placeholder={placeholder}
+        placeholderTextColor="#4A4A4A"
+        accessibilityLabel={a11y}
+        selectTextOnFocus
+        style={withTypeface(
+          {
+            height: 70,
+            marginBottom: space.sm,
+            padding: 0,
+            color: c.onAccent,
+            fontSize,
+            letterSpacing: -0.02 * fontSize,
+          },
+          600,
+          118,
+        )}
+      />
+      <View style={{ flexDirection: 'row', gap: 6 }}>
+        {button('remove', down, -1)}
+        {button('add', up, 1)}
+      </View>
+    </View>
+  );
+}

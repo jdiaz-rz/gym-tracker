@@ -1,5 +1,6 @@
 // Encabezado de las pantallas de adentro: solo «‹ de dónde vengo». El título va en la hoja y se desliza con ella.
 import { type NativeStackHeaderProps, router } from 'expo-router';
+import { useSyncExternalStore } from 'react';
 import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -12,9 +13,16 @@ export function ScreenHeader({ navigation, route }: NativeStackHeaderProps) {
   const c = useTheme();
   const t = useT();
   const insets = useSafeAreaInsets();
-  const { routes } = navigation.getState();
-  const from = routes[routes.findIndex((r) => r.key === route.key) - 1];
-  const label = from ? originName(from, t) : null;
+  // El encabezado se dibuja antes de que la pantalla entre en la pila: por eso se mira otra vez cuando la pila cambia.
+  const label = useSyncExternalStore(
+    (onChange) => navigation.addListener('state', onChange),
+    () => {
+      const { routes } = navigation.getState();
+      const from = routes[routes.findIndex((r) => r.key === route.key) - 1];
+      return from ? originName(from, t) : null;
+    },
+    () => null,
+  );
   const goBack = () => (navigation.canGoBack() ? navigation.goBack() : router.replace('/'));
   return (
     <View style={{ backgroundColor: c.background, paddingTop: insets.top }}>

@@ -132,7 +132,7 @@ export const machine3d = {
   play: 'Ver movimiento',
   pause: 'Pausar',
   reset: 'Volver a la vista inicial',
-  partsTitle: 'Toca una parte para ubicarla:',
+  partsTitle: 'Toca una parte para ubicarla',
   parts,
   tips,
   withLevel: (name: string, level: number) => `${name} · ${level}`,

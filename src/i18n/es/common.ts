@@ -68,6 +68,7 @@ export const common = {
   failure: 'Al fallo',
   inReserve: (range: string) => `${range} en reserva`,
   sets: (n: number) => (n === 1 ? '1 serie' : `${n} series`),
+  countOf: (n: number, of: number) => `${n} de ${of}`,
   exercises: (n: number) => (n === 1 ? '1 ejercicio' : `${n} ejercicios`),
 };
 

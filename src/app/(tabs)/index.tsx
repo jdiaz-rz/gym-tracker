@@ -2,7 +2,6 @@ import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useT } from '@/i18n';
 import { type Week, saveWeek } from '@/db/week';
@@ -13,10 +12,11 @@ import { BackupReminder } from '@/ui/backup-reminder';
 import { CycleChange, CycleNotice, CycleRest } from '@/ui/cycle-today';
 import { DeloadBanner } from '@/ui/deload-ui';
 import { DiscomfortToday } from '@/ui/discomfort-today';
-import { DayPlan, daySummary, useDayProgress } from '@/ui/day-plan';
-import { Button, Card, Txt, ScreenTitle } from '@/ui/primitives';
+import { DayPlan, useDayProgress } from '@/ui/day-plan';
+import { MissedDay } from '@/ui/missed-day';
+import { Button, Card, SectionLabel, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
-import { TopBar } from '@/ui/top-bar';
+import { TodayHeader } from '@/ui/today-header';
 import { UnsavedSets, useUnsavedSets } from '@/ui/unsaved-sets';
 import { useBody } from '@/ui/use-body';
 import { useToday } from '@/ui/use-today';
@@ -26,7 +26,6 @@ import { useWeek } from '@/ui/use-week';
 export default function TodayScreen() {
   const db = useSQLiteContext();
   const c = useTheme();
-  const insets = useSafeAreaInsets();
   const today = useToday();
   const { state, reload } = useWeek(today);
   const t = useT();
@@ -66,120 +65,100 @@ export default function TodayScreen() {
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: c.background }}
-      contentContainerStyle={[
-        contentWidth,
-        { paddingTop: insets.top + space.md, paddingHorizontal: space.xl, paddingBottom: space.xxl + REST_BAR_SPACE },
-      ]}>
-      <TopBar label={dateLabel} />
-      <ScreenTitle style={{ marginTop: space.lg }}>{day ? day.name : s.title}</ScreenTitle>
-
-      {state === undefined ? (
-        <Txt muted style={{ marginTop: space.xl }}>
-          {s.loading}
-        </Txt>
-      ) : state === null || !week ? (
-        <Card style={{ marginTop: space.xl, padding: space.lg }}>
-          <Txt muted>{s.noRoutine}</Txt>
-        </Card>
-      ) : (
-        <>
-          <DeloadBanner week={week} onChanged={reload} />
-          <DiscomfortToday body={body} onChanged={reloadBody} />
-          {cycle ? <CycleNotice week={week} routine={state.routine} onChanged={reload} /> : null}
-          {[latest]
-            .flatMap((p) => (p ? [p] : []))
-            .map((p) => (
-              <Card key={p.dayId} style={{ marginTop: space.lg, padding: space.lg, gap: space.md }}>
-                <View style={{ gap: space.xs }}>
-                  <Txt variant="label" style={{ color: c.warning }}>
-                    {s.missed}
-                  </Txt>
-                  <Txt style={{ fontWeight: '600' }}>
-                    {capitalize(relativeDay(p.date!, week.today, t))}: {nameOf(p.dayId)}
-                  </Txt>
-                </View>
-                <View style={{ gap: space.sm }}>
-                  {week.hasSetsToday ? null : (
-                    <Button title={s.shiftWeek} kind="secondary" onPress={() => changeDay('correr', p.dayId)} />
-                  )}
-                  {day ? (
-                    <Button title={s.addToToday} kind="secondary" onPress={() => changeDay('sumar', p.dayId)} />
-                  ) : null}
-                  <Button title={s.skipIt} kind="secondary" onPress={() => mark(p.dayId, 'saltado')} />
-                </View>
-                {older.length ? (
-                  <View style={{ gap: space.sm, borderTopWidth: 1, borderTopColor: c.border, paddingTop: space.md }}>
-                    <Txt variant="small" muted>
-                      {s.alsoMissed(older.map((o) => relativeDay(o.date!, week.today, t)).join(', '))}
-                    </Txt>
-                    <Button title={s.skipThose(older.length)} kind="secondary" onPress={skipOlder} />
-                  </View>
-                ) : null}
-              </Card>
-            ))}
-
-          {day ? (
-            <>
-              <Txt muted style={{ marginTop: space.md, marginBottom: space.lg }}>
-                {daySummary(day, t)}
-                {week.extras.length ? s.addedFromOther(week.extras.length) : ''}
-              </Txt>
-              <DayPlan
-                day={day}
-                progress={progress}
-                flags={body?.flags}
-                below={(ex) =>
-                  unsaved[ex.id] ? (
-                    <UnsavedSets
-                      items={unsaved[ex.id]}
-                      day={day}
-                      slotId={ex.id}
-                      today={today}
-                      deload={week.deload !== null}
-                      onOpen={() => openSheet(ex.id)}
-                      onChanged={reload}
-                    />
-                  ) : null
-                }
-                onOpen={(ex) => openSheet(ex.id)}
+      contentContainerStyle={{ paddingBottom: space.xxl + REST_BAR_SPACE }}>
+      <TodayHeader
+        dateLabel={capitalize(dateLabel)}
+        title={day ? day.name : s.title}
+        day={day}
+        progress={progress}
+        extras={week?.extras.length ?? 0}
+        onOpen={openSheet}
+      />
+      <View style={[contentWidth, { paddingHorizontal: space.xl }]}>
+        {state === undefined ? (
+          <Txt muted style={{ marginTop: space.xl }}>
+            {s.loading}
+          </Txt>
+        ) : state === null || !week ? (
+          <Card style={{ marginTop: space.xl, padding: space.lg }}>
+            <Txt muted>{s.noRoutine}</Txt>
+          </Card>
+        ) : (
+          <>
+            <DeloadBanner week={week} onChanged={reload} />
+            <DiscomfortToday body={body} onChanged={reloadBody} />
+            {cycle ? <CycleNotice week={week} routine={state.routine} onChanged={reload} /> : null}
+            {latest ? (
+              <MissedDay
+                title={`${capitalize(relativeDay(latest.date!, week.today, t))}: ${nameOf(latest.dayId)}`}
+                onShift={week.hasSetsToday ? undefined : () => changeDay('correr', latest.dayId)}
+                onAdd={day ? () => changeDay('sumar', latest.dayId) : undefined}
+                onSkip={() => mark(latest.dayId, 'saltado')}
+                older={older.map((o) => relativeDay(o.date!, week.today, t))}
+                onSkipOlder={skipOlder}
               />
-              <View style={{ marginTop: space.lg, flexDirection: 'row', gap: space.sm }}>
-                <View style={{ flex: 1 }}>
-                  <Button title={s.editToday} kind="secondary" onPress={() => router.push('/editar-hoy')} />
-                </View>
-                {cycle && week.hasSetsToday ? null : (
-                  <View style={{ flex: 1 }}>
-                    <Button
-                      title={s.changeDay}
-                      kind="secondary"
-                      onPress={() => (cycle ? setChanging((v) => !v) : changeDay('menu'))}
-                    />
-                  </View>
-                )}
-              </View>
-              {cycle && changing ? (
-                <CycleChange
-                  week={week}
-                  routine={state.routine}
-                  onChanged={reload}
-                  onClose={() => setChanging(false)}
+            ) : null}
+
+            {day ? (
+              <>
+                <SectionLabel>{s.list}</SectionLabel>
+                <DayPlan
+                  day={day}
+                  progress={progress}
+                  flags={body?.flags}
+                  below={(ex) =>
+                    unsaved[ex.id] ? (
+                      <UnsavedSets
+                        items={unsaved[ex.id]}
+                        day={day}
+                        slotId={ex.id}
+                        today={today}
+                        deload={week.deload !== null}
+                        onOpen={() => openSheet(ex.id)}
+                        onChanged={reload}
+                      />
+                    ) : null
+                  }
+                  onOpen={(ex) => openSheet(ex.id)}
                 />
-              ) : null}
-            </>
-          ) : cycle?.now.kind === 'descanso' ? (
-            <CycleRest week={week} routine={state.routine} onChanged={reload} />
-          ) : week.skippedToday ? (
-            <Card style={{ marginTop: space.xl, padding: space.lg, gap: space.md }}>
-              <Txt variant="heading">{s.skippedTitle}</Txt>
-              <Txt muted>{s.skippedText(week.skippedToday.name)}</Txt>
-              <Button title={s.undo} kind="secondary" onPress={() => mark(week.skippedToday!.id, 'normal')} />
-            </Card>
-          ) : (
-            <RestDay week={week} nameOf={nameOf} onDoDay={() => changeDay('intercambiar')} />
-          )}
-        </>
-      )}
-      <BackupReminder />
+                <View style={{ marginTop: space.xl, flexDirection: 'row', gap: space.sm }}>
+                  <View style={{ flex: 1 }}>
+                    <Button title={s.editToday} kind="secondary" onPress={() => router.push('/editar-hoy')} />
+                  </View>
+                  {cycle && week.hasSetsToday ? null : (
+                    <View style={{ flex: 1 }}>
+                      <Button
+                        title={s.changeDay}
+                        kind="secondary"
+                        onPress={() => (cycle ? setChanging((v) => !v) : changeDay('menu'))}
+                      />
+                    </View>
+                  )}
+                </View>
+                {cycle && changing ? (
+                  <CycleChange
+                    week={week}
+                    routine={state.routine}
+                    onChanged={reload}
+                    onClose={() => setChanging(false)}
+                  />
+                ) : null}
+              </>
+            ) : cycle?.now.kind === 'descanso' ? (
+              <CycleRest week={week} routine={state.routine} onChanged={reload} />
+            ) : week.skippedToday ? (
+              <Card style={{ marginTop: space.xl, padding: space.lg, gap: space.md }}>
+                <Txt variant="heading">{s.skippedTitle}</Txt>
+                <Txt muted>{s.skippedText(week.skippedToday.name)}</Txt>
+                <Button title={s.undo} kind="secondary" onPress={() => mark(week.skippedToday!.id, 'normal')} />
+              </Card>
+            ) : (
+              <RestDay week={week} nameOf={nameOf} onDoDay={() => changeDay('intercambiar')} />
+            )}
+          </>
+        )}
+        <BackupReminder />
+      </View>
     </ScrollView>
   );
 }

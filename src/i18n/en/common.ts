@@ -48,6 +48,7 @@ export const common: Dict['common'] = {
   failure: 'To failure',
   inReserve: (range) => `${range} in reserve`,
   sets: (n) => (n === 1 ? '1 set' : `${n} sets`),
+  countOf: (n, of) => `${n} of ${of}`,
   exercises: (n) => (n === 1 ? '1 exercise' : `${n} exercises`),
 };
 

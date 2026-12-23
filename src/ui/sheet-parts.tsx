@@ -1,0 +1,185 @@
+// Partes de la hoja de un ejercicio de hoy: cambiar al otro de la biserie, elegir variante, la vez anterior y el final.
+import { router, useFocusEffect } from 'expo-router';
+import { type ReactNode, useCallback, useRef } from 'react';
+import type { LayoutChangeEvent, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
+import { Pressable, View } from 'react-native';
+
+import { type LoggedSet, shortDate, summarizeSets } from '@/domain/logging';
+import type { WeightUnit } from '@/domain/units';
+import { useT } from '@/i18n';
+import { radius, space, useTheme } from '@/theme';
+import { Icon } from '@/ui/icon';
+import { Button, CARD_BLEED, Chip, Segments, Txt } from '@/ui/primitives';
+import { useRestTimer } from '@/ui/rest-timer';
+
+/** «Biserie, cambiar a …», con las series que lleva el otro. */
+export function PairSwitch({
+  name,
+  done,
+  of,
+  onPress,
+}: {
+  name: string;
+  done: number;
+  of: number;
+  onPress: () => void;
+}) {
+  const c = useTheme();
+  const t = useT();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={({ pressed }) => ({
+        minHeight: 72,
+        marginTop: space.lg,
+        marginHorizontal: -CARD_BLEED,
+        paddingVertical: space.md,
+        paddingHorizontal: space.lg,
+        borderRadius: radius.md + 2,
+        backgroundColor: c.surfaceRaised,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 14,
+        opacity: pressed ? 0.7 : 1,
+      })}>
+      <Icon name="link" size={30} />
+      <View style={{ flex: 1 }}>
+        <Txt variant="small" muted>
+          {t.session.sheet.pair}
+        </Txt>
+        <Txt variant="subheading">{name}</Txt>
+      </View>
+      <Txt variant="small" muted>
+        {t.common.countOf(done, of)}
+      </Txt>
+    </Pressable>
+  );
+}
+
+/** Más de esto no cabe en una sola barra en un celular. */
+const BAR_CHARS = 34;
+
+/** Elegir entre pocas opciones: en una barra si caben o en botones sueltos si no. */
+export function Choices({
+  title,
+  options,
+  value,
+  onChange,
+}: {
+  title?: string;
+  options: { value: string; label: string }[];
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  if (options.length < 2) return null;
+  const fits = options.length <= 4 && options.reduce((n, o) => n + o.label.length, 0) <= BAR_CHARS;
+  return (
+    <View style={{ marginTop: space.lg, gap: space.sm }}>
+      {title ? (
+        <Txt variant="label" muted>
+          {title}
+        </Txt>
+      ) : null}
+      {fits ? (
+        <View style={{ marginHorizontal: -CARD_BLEED }}>
+          <Segments options={options} value={value} onChange={onChange} />
+        </View>
+      ) : (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+          {options.map((o) => (
+            <Chip key={o.value} label={o.label} selected={o.value === value} onPress={() => onChange(o.value)} />
+          ))}
+        </View>
+      )}
+    </View>
+  );
+}
+
+export function PreviousTime({ sets, unit }: { sets: LoggedSet[]; unit: WeightUnit }) {
+  const t = useT();
+  const k = t.session.sheet;
+  return (
+    <View style={{ marginTop: 30, gap: 2 }}>
+      <Txt accessibilityRole="header" variant="heading" style={{ marginBottom: space.xs }}>
+        {k.previous}
+      </Txt>
+      <Txt style={{ fontWeight: '600' }}>{sets.length ? summarizeSets(sets, unit, t) : k.firstTime}</Txt>
+      <Txt muted>{sets.length ? shortDate(sets[0].date, t) : k.firstTimeHint}</Txt>
+    </View>
+  );
+}
+
+/** Lo que ocupa el lugar de la serie cuando ya están todas: cuántas fueron y con qué seguir. */
+export function Finished({
+  pair,
+  sets,
+  next,
+  onNext,
+}: {
+  pair: boolean;
+  sets: number;
+  /** El ejercicio que sigue, o null si ya está todo. */
+  next: string | null;
+  onNext: () => void;
+}) {
+  const t = useT();
+  const k = t.session.entry;
+  return (
+    <View>
+      <Icon name="gym" size={56} />
+      <Txt accessibilityRole="header" variant="heading" style={{ marginTop: space.md }}>
+        {pair ? k.pairDone : k.done}
+      </Txt>
+      <Txt muted style={{ marginBottom: space.lg }}>
+        {k.doneText(sets)}
+        {next ? '' : ` ${t.session.rest.allDone}`}
+      </Txt>
+      <Button
+        title={next ? k.goOn(next) : k.backToday}
+        icon={next ? 'forward' : undefined}
+        onPress={next ? onNext : () => (router.canGoBack() ? router.back() : router.replace('/'))}
+      />
+    </View>
+  );
+}
+
+/** Avisa si el panel de descanso se está viendo, para que la barra flotante no lo repita. Va dentro del panel de la hoja. */
+export function useRestInView() {
+  const { setPanelInView } = useRestTimer();
+  const at = useRef({ top: 0, height: 0, scroll: 0, screen: 0 });
+  const tell = useCallback(() => {
+    const { top, height, scroll, screen } = at.current;
+    // Basta con que se vea el tiempo, que va arriba en el panel.
+    setPanelInView(height > 0 && top + 80 < scroll + screen && top + 20 > scroll);
+  }, [setPanelInView]);
+  useFocusEffect(
+    useCallback(() => {
+      tell();
+      return () => setPanelInView(false);
+    }, [tell, setPanelInView]),
+  );
+  return {
+    scroll: {
+      scrollEventThrottle: 100,
+      onScroll: (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+        at.current.scroll = e.nativeEvent.contentOffset.y;
+        tell();
+      },
+      onLayout: (e: LayoutChangeEvent) => {
+        at.current.screen = e.nativeEvent.layout.height;
+        tell();
+      },
+    },
+    panel: (children: ReactNode) => (
+      <View
+        onLayout={(e) => {
+          at.current.top = e.nativeEvent.layout.y;
+          at.current.height = e.nativeEvent.layout.height;
+          tell();
+        }}>
+        {children}
+      </View>
+    ),
+  };
+}

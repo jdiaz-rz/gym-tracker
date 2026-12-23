@@ -10,6 +10,7 @@ import type { RoutineDay } from '@/domain/routine';
 import { type UnsavedSet, positionOf } from '@/domain/set-draft';
 import { useT } from '@/i18n';
 import { space, useTheme } from '@/theme';
+import { NAME_LEFT } from '@/ui/day-plan';
 import { Txt, SmallButton } from '@/ui/primitives';
 
 /** Lo que quedó sin guardar en ese día, por ejercicio. Se vuelve a leer al volver a Hoy y cuando cambia `day`. */
@@ -74,8 +75,7 @@ export function UnsavedSets({
     : k.incomplete;
   return (
     // Alineado con el nombre del ejercicio.
-    <View
-      style={{ paddingLeft: space.lg + 28 + space.md, paddingRight: space.lg, paddingBottom: space.md, gap: space.sm }}>
+    <View style={{ paddingLeft: NAME_LEFT, paddingBottom: space.md, gap: space.sm }}>
       <Txt variant="small" style={{ color: c.warning }}>
         {what}: {detail}
       </Txt>

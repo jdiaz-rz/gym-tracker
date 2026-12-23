@@ -45,7 +45,7 @@ export default function RootLayout() {
         <ThemeProvider value={navTheme}>
           <StatusBar style="light" />
           <KeyboardSpace>
-            <Stack screenOptions={{ header: ScreenHeader }}>
+            <Stack screenOptions={{ header: (props) => <ScreenHeader {...props} /> }}>
               <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
               <Stack.Screen name="(deporte)" options={{ headerShown: false }} />
               <Stack.Screen name="salida" options={{ title: '' }} />

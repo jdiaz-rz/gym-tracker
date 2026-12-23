@@ -92,6 +92,8 @@ export function typeface(weight = 400, width = 100): TextStyle {
 type FontToken = { fontSize: number; lineHeight: number; weight: number; width?: number; letterSpacing?: number };
 
 export const font = {
+  /** El día de hoy, en el encabezado de Hoy. */
+  hero: { fontSize: 42, lineHeight: 43, weight: 650, width: 122, letterSpacing: -1 },
   /** Título de una pestaña o pantalla. */
   title: { fontSize: 38, lineHeight: 41, weight: 650, width: 118, letterSpacing: -0.76 },
   /** Título de pantalla largo, como el nombre de un ejercicio. */

@@ -40,6 +40,9 @@ type RestTimerContext = {
   /** Descanso de un ejercicio programado, con lo elegido en esta sesión de la app. */
   restOf: (ex: ScheduledExercise) => number;
   setRest: (scheduledExerciseId: string, sec: number) => Promise<void>;
+  /** El panel de descanso de la hoja se está viendo: la barra flotante sobra. */
+  panelInView: boolean;
+  setPanelInView: (inView: boolean) => void;
   /** Vuelve a leer lo guardado: tras cambiar la rutina o importar una copia. */
   refresh: () => void;
 };
@@ -59,6 +62,7 @@ export function RestTimerProvider({ children }: { children: ReactNode }) {
   const [autostart, setAutostartState] = useState(false);
   const [normal, setNormalState] = useState(NORMAL_REST_SEC);
   const [overrides, setOverrides] = useState<Record<string, number>>({});
+  const [panelInView, setPanelInView] = useState(false);
   const alertIds = useRef<string[]>([]);
   const phase = useRef<'running' | 'warned' | 'ended'>('running');
 
@@ -149,6 +153,8 @@ export function RestTimerProvider({ children }: { children: ReactNode }) {
     },
     restOf,
     setRest,
+    panelInView,
+    setPanelInView,
     refresh: () => {
       setOverrides({});
       readSettings();
