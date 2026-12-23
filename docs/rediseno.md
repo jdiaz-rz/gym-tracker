@@ -53,6 +53,12 @@ Sale del tablero «App de entrenamiento: interfaz premium» de Julián. Todo va 
 - Los discos de tu gimnasio se marcan tocando los discos dibujados.
 - «Hacer una descarga ahora» ya no está en Ajustes; desde ahí se va a Semana, donde está el botón.
 
+### Pantallas que no estaban en el tablero
+Metas, historial de un día y de un ejercicio, crear con una IA, molestias e indicaciones, la foto y los ajustes de la máquina, y todo Running y Ciclismo. Usan el mismo estilo.
+- El número principal (carga de la meta, distancia, peso) se escribe en grande.
+- El nivel de la molestia, de 1 a 10, son diez cuadros en dos filas.
+- En Running y Ciclismo, la semana va en un panel con la distancia en grande, y la barra elegida sale en rojo.
+
 ## En qué se aparta del diseño, y por qué
 
 - **Repeticiones:** el tablero las trae ya escritas; la app las propone en gris y hay que tocarlas (un toque en − o +), para no guardar por error unas que no hiciste.
