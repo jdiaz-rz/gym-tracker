@@ -67,6 +67,7 @@ export const common = {
   monthsShort: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'],
   failure: 'Al fallo',
   inReserve: (range: string) => `${range} en reserva`,
+  reps: (range: string) => `${range} reps`,
   sets: (n: number) => (n === 1 ? '1 serie' : `${n} series`),
   countOf: (n: number, of: number) => `${n} de ${of}`,
   exercises: (n: number) => (n === 1 ? '1 ejercicio' : `${n} ejercicios`),

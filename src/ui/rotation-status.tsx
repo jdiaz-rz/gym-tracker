@@ -43,7 +43,7 @@ export function RotationStatus({
           next ? k.next(names(next.routineId), Number(next.from.slice(8))) : null,
         ]
           .filter(Boolean)
-          .join(' · ')}
+          .join('. ')}
       </Txt>
       {repeating ? (
         <Txt variant="small" muted>

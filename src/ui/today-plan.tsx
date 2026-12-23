@@ -4,7 +4,6 @@ import { Pressable, View } from 'react-native';
 
 import { useT } from '@/i18n';
 import {
-  EFFORT_CHOICES,
   type Effort,
   type RepRange,
   type ScheduledExercise,
@@ -18,13 +17,13 @@ import type { TodayItem } from '@/domain/today';
 import type { Dict } from '@/i18n/es';
 import { space } from '@/theme';
 import { Icon } from '@/ui/icon';
-import { Card, Chip, Txt } from '@/ui/primitives';
-import { RepsStepper, Stepper } from '@/ui/today-editor';
+import { Card, Txt } from '@/ui/primitives';
+import { EffortPicker, RepsSteppers, Stepper } from '@/ui/stepper';
 
 type Patch = Partial<Omit<TodayItem, 'id'>>;
 
 export function planText(ex: Pick<ScheduledExercise, 'sets' | 'repsMin' | 'repsMax' | 'effort'>, t: Dict): string {
-  return `${formatSetsReps(ex)} · ${formatEffort(ex.effort, t)}`;
+  return `${formatSetsReps(ex)}, ${lowerFirst(formatEffort(ex.effort, t))}`;
 }
 
 export function TodayPlanLine({
@@ -45,8 +44,8 @@ export function TodayPlanLine({
   const [open, setOpen] = useState(false);
   const t = useT();
   const k = t.today.change;
-  const routineText = routineEx ? `${planText(routineEx, t)} · ${k.rest(formatRestOf(routineEx, t))}` : null;
-  const todayText = `${planText(ex, t)} · ${k.rest(formatRestOf(ex, t))}`;
+  const routineText = routineEx ? `${planText(routineEx, t)}, ${k.rest(formatRestOf(routineEx, t))}` : null;
+  const todayText = `${planText(ex, t)}, ${k.rest(formatRestOf(ex, t))}`;
   const changed = routineText !== null && routineText !== todayText;
 
   const setSets = (d: number) => {
@@ -90,25 +89,17 @@ export function TodayPlanLine({
       ) : null}
       {open ? (
         <Card style={{ gap: space.md, marginTop: space.md, padding: space.lg }}>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.md }}>
-            <Stepper label={k.sets} value={String(ex.sets)} onMinus={() => setSets(-1)} onPlus={() => setSets(1)} />
-            <RepsStepper range={ex} onChange={setReps} />
+          <View style={{ flexDirection: 'row', gap: space.md }}>
+            <Stepper
+              layout="tall"
+              label={k.sets}
+              value={String(ex.sets)}
+              onMinus={() => setSets(-1)}
+              onPlus={() => setSets(1)}
+            />
+            <RepsSteppers layout="tall" range={ex} onChange={setReps} />
           </View>
-          <View style={{ gap: 4 }}>
-            <Txt variant="small" muted>
-              {k.effort}
-            </Txt>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-              {EFFORT_CHOICES.map((e) => (
-                <Chip
-                  key={formatEffort(e, t)}
-                  label={formatEffort(e, t)}
-                  selected={sameEffort(e, ex.effort)}
-                  onPress={() => setEffort(e)}
-                />
-              ))}
-            </View>
-          </View>
+          <EffortPicker value={ex.effort} onChange={setEffort} />
         </Card>
       ) : null}
     </View>

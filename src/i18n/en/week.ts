@@ -4,13 +4,13 @@ import type { Dict } from '../es';
 export const week: Dict['week'] = {
   screen: {
     title: 'Week',
-    today: 'Today',
+    isToday: ', today',
     rest: 'Rest',
     tapForSaved: 'Tap to do a saved day',
     didNotFit: "Didn't fit",
-    changedToday: " · with today's changes",
-    movedFrom: (day) => ` · moved from ${day}`,
-    savedOnly: ' · saved day, this week only',
+    changedToday: "with today's changes",
+    movedFrom: (day) => `moved from ${day}`,
+    savedOnly: 'saved day, this week only',
   },
   day: {
     changedToday: 'This is today with your changes. Your routine stays the same.',

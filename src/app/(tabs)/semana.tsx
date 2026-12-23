@@ -1,15 +1,17 @@
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useT } from '@/i18n';
 import { type Week, todayChanged } from '@/db/week';
 import { type Routine, isSavedDay } from '@/domain/routine';
-import { type DayStatus, type PlannedDay, statusOf, weekDates, weekdayOfDate } from '@/domain/week';
-import { contentWidth, space, touch, useTheme } from '@/theme';
+import { type PlannedDay, statusOf, weekDates, weekdayOfDate } from '@/domain/week';
+import { contentWidth, space, useTheme } from '@/theme';
+import { musclesOf, useMuscleOf } from '@/ui/body-mini';
+import { DayLine, DayLines } from '@/ui/day-line';
 import { daySummary } from '@/ui/day-plan';
-import { Card, Txt, ScreenTitle } from '@/ui/primitives';
+import { Txt, ScreenTitle } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { RotationStatus, useRotation } from '@/ui/rotation-status';
 import { CycleWeek } from '@/ui/cycle-week';
@@ -17,7 +19,6 @@ import { DeloadBanner, StartDeload } from '@/ui/deload-ui';
 import { TopBar } from '@/ui/top-bar';
 import { useToday } from '@/ui/use-today';
 import { useWeek } from '@/ui/use-week';
-import { Icon } from '@/ui/icon';
 
 // Pantalla "Semana": qué día de rutina cae en cada fecha de la semana en curso y cómo va cada uno.
 export default function WeekScreen() {
@@ -53,7 +54,7 @@ export default function WeekScreen() {
           <DeloadBanner week={state.week} onChanged={reload} />
           <Shown routine={state.routine} week={state.week}>
             {turn.rotation ? (
-              <View style={{ marginBottom: space.lg }}>
+              <View style={{ marginTop: space.md }}>
                 <RotationStatus
                   rotation={turn.rotation}
                   names={turn.names}
@@ -80,146 +81,73 @@ function Shown(props: { routine: Routine; week: Week; children?: ReactNode }) {
 }
 
 function WeekList({ routine, week, children }: { routine: Routine; week: Week; children?: ReactNode }) {
-  const c = useTheme();
   const t = useT();
   const s = t.week.screen;
+  const muscleOf = useMuscleOf();
   const undated = week.plan.filter((p) => p.date === null);
+  const dates = weekDates(week.weekStart);
+
+  const dayLine = (p: PlannedDay, label: string, line: boolean) => {
+    const day = routine.days.find((d) => d.id === p.dayId);
+    if (!day) return null;
+    // El día de hoy se muestra con los cambios de hoy (series, repeticiones, ejercicios), no como la rutina.
+    const isTodays = p.date === week.today && week.todayDay?.id === day.id;
+    const shown = isTodays && week.todayDay ? week.todayDay : day;
+    // Si la fecha de esta semana no es la que le da la rutina, se avisa de dónde venía.
+    const moved = p.date !== null && day.weekday !== null && weekdayOfDate(p.date) !== day.weekday;
+    const notes = [
+      isTodays && todayChanged(week, day) ? s.changedToday : null,
+      moved && day.weekday ? s.movedFrom(t.common.weekdays[day.weekday]) : null,
+      isSavedDay(day.id) ? s.savedOnly : null,
+    ].filter(Boolean);
+    return (
+      <DayLine
+        key={p.dayId}
+        label={label}
+        name={day.name}
+        detail={[daySummary(shown, t), ...notes].join(', ')}
+        status={statusOf(p, week.done, week.today)}
+        lit={musclesOf(shown, muscleOf)}
+        today={p.date === week.today}
+        line={line}
+        onPress={() => router.push({ pathname: '/dia/[id]', params: { id: day.id } })}
+      />
+    );
+  };
+
   return (
     <>
-      <Txt muted style={{ marginTop: space.md, marginBottom: children ? space.xs : space.lg }}>
+      <Txt muted style={{ marginTop: space.sm }}>
         {routine.name}
       </Txt>
       {children}
-      <Card>
-        {weekDates(week.weekStart).map((date, i) => {
+      <DayLines>
+        {dates.map((date, i) => {
           const days = week.plan.filter((p) => p.date === date);
           const isToday = date === week.today;
+          const label = `${t.common.weekdays[weekdayOfDate(date)]}${isToday ? s.isToday : ''}`;
+          // Ni la última lleva raya, ni la que queda pegada al renglón rojo de hoy.
+          const line = i < dates.length - 1 && dates[i + 1] !== week.today;
+          const open = date >= week.today;
+          if (days.length) return days.map((p, j) => dayLine(p, label, line || j < days.length - 1));
           return (
-            <View
+            <DayLine
               key={date}
-              style={{
-                flexDirection: 'row',
-                borderTopWidth: i === 0 ? 0 : 1,
-                borderTopColor: c.border,
-                borderLeftWidth: 3,
-                borderLeftColor: isToday ? c.accent : 'transparent',
-              }}>
-              <View style={{ width: 92, paddingLeft: space.lg, paddingVertical: space.md }}>
-                <Txt variant="small" style={{ fontWeight: '600', color: isToday ? c.text : c.textMuted }}>
-                  {t.common.weekdays[weekdayOfDate(date)]}
-                </Txt>
-                {isToday ? (
-                  <Txt variant="small" style={{ color: c.textFaint }}>
-                    {s.today}
-                  </Txt>
-                ) : null}
-              </View>
-              <View style={{ flex: 1 }}>
-                {days.length === 0 ? (
-                  <Pressable
-                    accessibilityRole="button"
-                    disabled={date < week.today}
-                    onPress={() => router.push({ pathname: '/usar-dia-guardado', params: { fecha: date } })}
-                    style={({ pressed }) => ({
-                      minHeight: touch + 12,
-                      justifyContent: 'center',
-                      paddingRight: space.lg,
-                      opacity: pressed ? 0.6 : 1,
-                    })}>
-                    <Txt style={{ fontWeight: '600', color: c.textFaint }}>{s.rest}</Txt>
-                    {date >= week.today ? (
-                      <Txt variant="small" style={{ color: c.textFaint }}>
-                        {s.tapForSaved}
-                      </Txt>
-                    ) : null}
-                  </Pressable>
-                ) : (
-                  days.map((p) => <DayRow key={p.dayId} p={p} routine={routine} week={week} />)
-                )}
-              </View>
-            </View>
+              label={label}
+              name={s.rest}
+              detail={open ? s.tapForSaved : undefined}
+              icon={open ? 'savedDay' : undefined}
+              rest
+              today={isToday}
+              line={line}
+              onPress={
+                open ? () => router.push({ pathname: '/usar-dia-guardado', params: { fecha: date } }) : undefined
+              }
+            />
           );
         })}
-      </Card>
-      {undated.length ? (
-        <Card style={{ marginTop: space.lg }}>
-          {undated.map((p) => (
-            <View key={p.dayId} style={{ flexDirection: 'row' }}>
-              <View style={{ width: 92, paddingLeft: space.lg, paddingVertical: space.md }}>
-                <Txt variant="small" style={{ fontWeight: '600', color: c.textMuted }}>
-                  {s.didNotFit}
-                </Txt>
-              </View>
-              <View style={{ flex: 1 }}>
-                <DayRow p={p} routine={routine} week={week} />
-              </View>
-            </View>
-          ))}
-        </Card>
-      ) : null}
+        {undated.map((p) => dayLine(p, s.didNotFit, false))}
+      </DayLines>
     </>
-  );
-}
-
-function DayRow({ p, routine, week }: { p: PlannedDay; routine: Routine; week: Week }) {
-  const c = useTheme();
-  const t = useT();
-  const s = t.week.screen;
-  const day = routine.days.find((d) => d.id === p.dayId);
-  if (!day) return null;
-  // El día de hoy se muestra con los cambios de hoy (series, repeticiones, ejercicios), no como la rutina.
-  const isTodays = p.date === week.today && week.todayDay?.id === day.id;
-  const shown = isTodays && week.todayDay ? week.todayDay : day;
-  const changedToday = isTodays && todayChanged(week, day);
-  const status = statusOf(p, week.done, week.today);
-  // Si la fecha de esta semana no es la que le da la rutina, se avisa de dónde venía.
-  const moved = p.date !== null && day.weekday !== null && weekdayOfDate(p.date) !== day.weekday;
-  const faded = status === 'saltado' || status === 'en_parte';
-  return (
-    <Pressable
-      accessibilityRole="button"
-      onPress={() => router.push({ pathname: '/dia/[id]', params: { id: day.id } })}
-      style={({ pressed }) => ({
-        minHeight: touch + 12,
-        paddingVertical: space.md,
-        paddingRight: space.lg,
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: space.md,
-        opacity: pressed ? 0.6 : 1,
-      })}>
-      <View style={{ flex: 1, gap: 2 }}>
-        <Txt
-          style={{
-            fontWeight: '600',
-            color: faded ? c.textFaint : c.text,
-            textDecorationLine: status === 'saltado' ? 'line-through' : 'none',
-          }}>
-          {day.name}
-        </Txt>
-        <Txt variant="small" muted>
-          {daySummary(shown, t)}
-          {changedToday ? s.changedToday : ''}
-          {moved && day.weekday ? s.movedFrom(t.common.weekdays[day.weekday]) : ''}
-          {isSavedDay(day.id) ? s.savedOnly : ''}
-        </Txt>
-        {status === 'pendiente' ? null : <StatusTag status={status} />}
-      </View>
-      <Icon name="forward" size={18} color={c.textFaint} />
-    </Pressable>
-  );
-}
-
-function StatusTag({ status }: { status: DayStatus }) {
-  const c = useTheme();
-  const t = useT();
-  const color = status === 'hecho' ? c.text : status === 'sin_hacer' ? c.warning : c.textFaint;
-  return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-      {status === 'hecho' ? <Icon name="done" size={14} color={c.text} /> : null}
-      <Txt variant="small" style={{ color, fontWeight: '600' }}>
-        {t.labels.dayStatus[status]}
-      </Txt>
-    </View>
   );
 }

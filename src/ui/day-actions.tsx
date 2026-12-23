@@ -9,11 +9,10 @@ import { removeSavedFromWeek, saveAsDay } from '@/db/saved-days';
 import type { Week } from '@/db/week';
 import { type RoutineDay, isSavedDay } from '@/domain/routine';
 import { relativeDay } from '@/domain/week';
-import { space, useTheme } from '@/theme';
+import { space } from '@/theme';
 import { Button, Txt } from '@/ui/primitives';
 
 export function DayActions({ day, week }: { day: RoutineDay; week: Week }) {
-  const c = useTheme();
   const db = useSQLiteContext();
   const [notice, setNotice] = useState<string | null>(null);
   const t = useT();
@@ -32,20 +31,22 @@ export function DayActions({ day, week }: { day: RoutineDay; week: Week }) {
     !(date === week.today && week.hasSetsToday);
 
   return (
-    <View style={{ gap: space.sm, marginTop: space.lg }}>
+    <View style={{ gap: space.sm, marginTop: space.xxl }}>
       {saved && date ? (
-        <Txt variant="small" style={{ color: c.textFaint }}>
+        <Txt variant="small" muted>
           {a.savedDayWhen(relativeDay(date, week.today, t))}
         </Txt>
       ) : null}
       <Button
         title={saved ? a.editSaved : a.edit}
+        icon="edit"
         kind="secondary"
         onPress={() => router.push({ pathname: '/editar-dia/[id]', params: { id: day.id } })}
       />
       {canReplace ? (
         <Button
           title={a.replaceWithSaved}
+          icon="savedDay"
           kind="secondary"
           onPress={() => router.push({ pathname: '/usar-dia-guardado', params: { fecha: date } })}
         />
@@ -53,6 +54,7 @@ export function DayActions({ day, week }: { day: RoutineDay; week: Week }) {
       {saved && planned && !done ? (
         <Button
           title={a.removeFromWeek}
+          icon="trash"
           kind="secondary"
           onPress={async () => {
             await removeSavedFromWeek(db, week, day.id);
@@ -63,6 +65,7 @@ export function DayActions({ day, week }: { day: RoutineDay; week: Week }) {
       {!saved ? (
         <Button
           title={a.saveAsSaved}
+          icon="copy"
           kind="secondary"
           onPress={async () => {
             await saveAsDay(db, day.id);
@@ -71,7 +74,7 @@ export function DayActions({ day, week }: { day: RoutineDay; week: Week }) {
         />
       ) : null}
       {notice ? (
-        <Txt variant="small" style={{ color: c.textFaint }}>
+        <Txt variant="small" muted>
           {notice}
         </Txt>
       ) : null}

@@ -1,0 +1,121 @@
+// Números que se suben y bajan de a uno (series, repeticiones, descanso) y la elección del esfuerzo.
+import { View } from 'react-native';
+
+import {
+  EFFORT_CHOICES,
+  type Effort,
+  type RepRange,
+  formatReps,
+  sameEffort,
+  withRepsMax,
+  withRepsMin,
+} from '@/domain/routine';
+import { useT } from '@/i18n';
+import { space } from '@/theme';
+import { IconButton, Segments, Txt } from '@/ui/primitives';
+
+/** `row`: solo, tan ancho como lo que lo contiene. `half`: dos por fila. `tall`: tres por fila, con los botones debajo. */
+type Layout = 'row' | 'half' | 'tall';
+
+export function Stepper({
+  label,
+  value,
+  layout = 'row',
+  onMinus,
+  onPlus,
+}: {
+  label: string;
+  value: string;
+  layout?: Layout;
+  onMinus: () => void;
+  onPlus: () => void;
+}) {
+  const k = useT().today.edit;
+  const tall = layout === 'tall';
+  const buttons = (
+    <View style={{ flexDirection: 'row', gap: space.xs }}>
+      <IconButton icon="remove" label={k.less(label)} onPress={onMinus} filled size={20} grow={tall} />
+      <IconButton icon="add" label={k.more(label)} onPress={onPlus} filled size={20} grow={tall} />
+    </View>
+  );
+  return (
+    <View style={layout === 'half' ? { flexBasis: '42%', flexGrow: 1, maxWidth: '47%' } : tall ? { flex: 1 } : null}>
+      <Txt variant="small" muted>
+        {label}
+      </Txt>
+      {tall ? (
+        <>
+          <Txt variant="number" style={{ marginTop: 2, marginBottom: space.sm }}>
+            {value}
+          </Txt>
+          {buttons}
+        </>
+      ) : (
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.xs }}>
+          <Txt variant="heading" style={{ fontSize: 22, lineHeight: 28, flexShrink: 1 }}>
+            {value}
+          </Txt>
+          {buttons}
+        </View>
+      )}
+    </View>
+  );
+}
+
+/** El rango de repeticiones, cada lado por aparte. Al mover el izquierdo, el derecho se acomoda solo. */
+export function RepsSteppers({
+  range,
+  layout,
+  onChange,
+}: {
+  range: RepRange;
+  layout: Layout;
+  onChange: (next: RepRange) => void;
+}) {
+  const k = useT().today.change;
+  const change = (next: RepRange) => {
+    if (next.repsMin !== range.repsMin || next.repsMax !== range.repsMax) onChange(next);
+  };
+  const from = (d: number) => change(withRepsMin(range, range.repsMin + d));
+  const to = (d: number) => change(withRepsMax(range, range.repsMax + d));
+  return (
+    <>
+      <Stepper
+        layout={layout}
+        label={k.repsFrom}
+        value={`${range.repsMin}`}
+        onMinus={() => from(-1)}
+        onPlus={() => from(1)}
+      />
+      <Stepper
+        layout={layout}
+        label={k.repsTo}
+        value={`${range.repsMax}`}
+        onMinus={() => to(-1)}
+        onPlus={() => to(1)}
+      />
+    </>
+  );
+}
+
+/** Hasta dónde llega cada serie: al fallo o cuántas repeticiones quedan sin hacer. */
+export function EffortPicker({ value, onChange }: { value: Effort; onChange: (effort: Effort) => void }) {
+  const t = useT();
+  const options = EFFORT_CHOICES.map((e, i) => ({
+    value: String(i),
+    label: e.kind === 'fallo' ? t.common.failure : formatReps(e.min, e.max),
+  }));
+  const chosen = EFFORT_CHOICES.findIndex((e) => sameEffort(e, value));
+  return (
+    <View style={{ gap: 6 }}>
+      <Txt variant="small" muted>
+        {t.today.change.effort}
+      </Txt>
+      <Segments
+        options={options}
+        value={chosen < 0 ? null : String(chosen)}
+        onChange={(i) => onChange(EFFORT_CHOICES[Number(i)])}
+      />
+    </View>
+  );
+}

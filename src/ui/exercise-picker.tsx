@@ -7,8 +7,8 @@ import { useT } from '@/i18n';
 import { type ExerciseSummary, listExercises } from '@/db/catalog';
 import { matchesSearch } from '@/domain/catalog';
 import type { PairChoice } from '@/domain/day-draft';
-import { space, touch, useTheme } from '@/theme';
-import { Button, Card, Field, Txt } from '@/ui/primitives';
+import { space, useTheme } from '@/theme';
+import { Button, Card, Field, ScreenTitle, Txt } from '@/ui/primitives';
 
 const MAX_SHOWN = 40;
 
@@ -48,15 +48,19 @@ export function ExercisePicker({
       accessibilityRole="button"
       onPress={onPress}
       style={({ pressed }) => ({
-        minHeight: touch + 4,
-        paddingHorizontal: space.md,
+        minHeight: 62,
+        marginHorizontal: space.lg,
         paddingVertical: space.sm,
-        justifyContent: 'center',
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: space.md,
         borderTopWidth: first ? 0 : 1,
         borderTopColor: c.border,
         opacity: pressed ? 0.6 : 1,
       })}>
-      <Txt style={{ fontWeight: '600' }}>{name}</Txt>
+      <Txt variant="subheading" style={{ flex: 1 }}>
+        {name}
+      </Txt>
       {detail ? (
         <Txt variant="small" muted>
           {detail}
@@ -66,7 +70,7 @@ export function ExercisePicker({
   );
   return (
     <View style={{ gap: space.md }}>
-      <Txt variant="heading">{title}</Txt>
+      <ScreenTitle>{title}</ScreenTitle>
       <Field
         placeholder={t.week.picker.search}
         value={query}
@@ -75,11 +79,11 @@ export function ExercisePicker({
       />
       {pair && inDay.length ? (
         <>
-          <Txt variant="label" muted>
+          <Txt variant="small" muted style={{ marginTop: space.sm }}>
             {t.week.picker.inDay}
           </Txt>
           <Card>{inDay.map((p, i) => row(p.id, i === 0, p.name, null, () => pair.onPick(p)))}</Card>
-          <Txt variant="label" muted>
+          <Txt variant="small" muted style={{ marginTop: space.sm }}>
             {t.week.picker.others}
           </Txt>
         </>
@@ -89,7 +93,7 @@ export function ExercisePicker({
           row(e.id, i === 0, e.name, t.labels.muscles[e.primaryMuscle], () => onPick({ id: e.id, name: e.name })),
         )}
         {shown.length === 0 ? (
-          <Txt muted style={{ padding: space.md }}>
+          <Txt muted style={{ padding: space.lg }}>
             {all.length === 0 ? t.today.screen.loading : t.week.picker.none}
           </Txt>
         ) : null}

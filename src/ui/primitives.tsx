@@ -76,14 +76,14 @@ export function Button({
 }: Omit<PressableProps, 'children'> & {
   title: string;
   subtitle?: string;
-  /** `light` es la acción principal que no debe competir con la roja. */
-  kind?: 'primary' | 'secondary' | 'light';
+  /** `light` es la acción principal que no debe competir con la roja; `filled`, una de dos dentro de un panel. */
+  kind?: 'primary' | 'secondary' | 'light' | 'filled';
   icon?: IconName;
 }) {
   const c = useTheme();
   const primary = kind === 'primary';
-  const big = kind !== 'secondary';
-  const fill = primary ? c.accent : kind === 'light' ? c.text : 'transparent';
+  const big = primary || kind === 'light';
+  const fill = primary ? c.accent : kind === 'light' ? c.text : kind === 'filled' ? c.surfaceRaised : null;
   const ink = primary ? c.onAccent : kind === 'light' ? c.background : c.text;
   return (
     <Pressable
@@ -93,8 +93,8 @@ export function Button({
         styles.button,
         {
           minHeight: big ? 58 : 52,
-          backgroundColor: fill,
-          borderColor: big ? fill : c.border,
+          backgroundColor: fill ?? 'transparent',
+          borderColor: fill ?? c.border,
           opacity: disabled ? 0.4 : pressed ? 0.75 : 1,
         },
       ]}
@@ -121,6 +121,7 @@ export function IconButton({
   onPress,
   disabled,
   filled,
+  grow,
   size = 24,
 }: {
   icon: IconName;
@@ -129,6 +130,8 @@ export function IconButton({
   disabled?: boolean;
   /** Con fondo, como − y + dentro de un panel. */
   filled?: boolean;
+  /** Tan ancho como quepa. */
+  grow?: boolean;
   size?: number;
 }) {
   const c = useTheme();
@@ -140,7 +143,8 @@ export function IconButton({
       onPress={onPress}
       hitSlop={2}
       style={({ pressed }) => ({
-        width: touch,
+        width: grow ? undefined : filled ? 44 : touch,
+        flex: grow ? 1 : undefined,
         height: touch,
         borderRadius: radius.sm + 2,
         backgroundColor: filled ? c.control : 'transparent',

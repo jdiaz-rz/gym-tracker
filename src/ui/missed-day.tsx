@@ -1,10 +1,10 @@
 // En Hoy: el último día que quedó sin hacer, con lo que se puede hacer con él, y los anteriores.
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { useT } from '@/i18n';
-import { radius, space, useTheme } from '@/theme';
-import { Icon, type IconName } from '@/ui/icon';
+import { space, useTheme } from '@/theme';
 import { SmallButton, Txt } from '@/ui/primitives';
+import { Tile } from '@/ui/rows';
 
 export function MissedDay({
   title,
@@ -47,30 +47,5 @@ export function MissedDay({
         </View>
       ) : null}
     </View>
-  );
-}
-
-function Tile({ icon, title, onPress }: { icon: IconName; title: string; onPress: () => void }) {
-  const c = useTheme();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      onPress={onPress}
-      style={({ pressed }) => ({
-        flex: 1,
-        minHeight: 104,
-        padding: 14,
-        borderWidth: 1,
-        borderColor: c.border,
-        borderRadius: radius.md,
-        justifyContent: 'space-between',
-        gap: space.md,
-        opacity: pressed ? 0.6 : 1,
-      })}>
-      <Icon name={icon} size={28} />
-      <Txt variant="small" style={{ fontWeight: '500', lineHeight: 18 }}>
-        {title}
-      </Txt>
-    </Pressable>
   );
 }

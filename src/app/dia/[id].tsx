@@ -33,12 +33,12 @@ export default function RoutineDayScreen() {
       <ScreenTitle>{day?.name ?? ''}</ScreenTitle>
       {day ? (
         <>
-          <Txt muted style={{ marginBottom: space.lg }}>
-            {day.weekday ? `${t.common.weekdays[day.weekday]} · ` : ''}
+          <Txt muted style={{ marginTop: space.sm, marginBottom: space.lg }}>
+            {day.weekday ? `${t.common.weekdays[day.weekday]}, ` : ''}
             {daySummary(day, t)}
           </Txt>
           {changed ? (
-            <Txt variant="small" style={{ color: c.textFaint, marginTop: -space.md, marginBottom: space.lg }}>
+            <Txt variant="small" muted style={{ marginTop: -space.md, marginBottom: space.lg }}>
               {t.week.day.changedToday}
             </Txt>
           ) : null}

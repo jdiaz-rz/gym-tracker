@@ -36,7 +36,7 @@ export default function UseSavedDayScreen() {
 
   if (!state || !saved) {
     return (
-      <View style={{ flex: 1, backgroundColor: c.background, padding: space.lg }}>
+      <View style={{ flex: 1, backgroundColor: c.background, padding: space.xl }}>
         <Txt muted>{state === null ? t.today.screen.noRoutine : t.today.screen.loading}</Txt>
       </View>
     );
@@ -77,7 +77,9 @@ export default function UseSavedDayScreen() {
             }}
             style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}>
             <Card style={{ padding: space.lg, gap: space.xs }}>
-              <Txt style={{ fontWeight: '600' }}>{d.name}</Txt>
+              <Txt variant="heading" style={{ fontSize: 19, lineHeight: 24 }}>
+                {d.name}
+              </Txt>
               <Txt variant="small" muted>
                 {daySummary(d, t)}
               </Txt>

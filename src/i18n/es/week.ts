@@ -2,13 +2,13 @@
 export const week = {
   screen: {
     title: 'Semana',
-    today: 'Hoy',
+    isToday: ', hoy',
     rest: 'Descanso',
     tapForSaved: 'Toca para hacer un día guardado',
     didNotFit: 'No cupo',
-    changedToday: ' · con cambios de hoy',
-    movedFrom: (day: string) => ` · movido desde el ${day.toLowerCase()}`,
-    savedOnly: ' · día guardado, solo esta semana',
+    changedToday: 'con cambios de hoy',
+    movedFrom: (day: string) => `movido desde el ${day.toLowerCase()}`,
+    savedOnly: 'día guardado, solo esta semana',
   },
   day: {
     changedToday: 'Así quedó hoy con tus cambios. Tu rutina sigue igual.',

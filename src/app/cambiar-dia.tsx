@@ -18,8 +18,8 @@ import {
   swapCandidates,
   swapIntoToday,
 } from '@/domain/week';
-import { contentWidth, radius, space, touch, useTheme } from '@/theme';
-import { Button, Card, Txt, ScreenTitle } from '@/ui/primitives';
+import { contentWidth, space, useTheme } from '@/theme';
+import { Button, Card, CheckMark, Txt, ScreenTitle } from '@/ui/primitives';
 import { useWeek } from '@/ui/use-week';
 import { Icon } from '@/ui/icon';
 
@@ -145,7 +145,8 @@ function ShiftStep({ routine, week, dayId }: { routine: Routine; week: Week; day
           <View
             key={ch.dayId}
             style={{
-              padding: space.md,
+              marginHorizontal: space.lg,
+              paddingVertical: space.md,
               gap: 2,
               borderTopWidth: i === 0 ? 0 : 1,
               borderTopColor: c.border,
@@ -233,8 +234,8 @@ function BorrowStep({ routine, week, dayId }: { routine: Routine; week: Week; da
               accessibilityState={{ checked: on }}
               onPress={() => toggle(e.id)}
               style={({ pressed }) => ({
-                minHeight: touch + 8,
-                paddingHorizontal: space.md,
+                minHeight: 62,
+                paddingHorizontal: space.lg,
                 flexDirection: 'row',
                 alignItems: 'center',
                 gap: space.md,
@@ -242,19 +243,7 @@ function BorrowStep({ routine, week, dayId }: { routine: Routine; week: Week; da
                 borderTopColor: c.border,
                 opacity: pressed ? 0.6 : 1,
               })}>
-              <View
-                style={{
-                  width: 24,
-                  height: 24,
-                  borderRadius: radius.sm,
-                  borderWidth: 2,
-                  borderColor: on ? c.accent : c.textFaint,
-                  backgroundColor: on ? c.accent : 'transparent',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}>
-                {on ? <Icon name="check" size={16} color={c.onAccent} /> : null}
-              </View>
+              <CheckMark on={on} />
               <View style={{ flex: 1 }}>
                 <Txt style={{ fontWeight: '600' }}>{e.options.map((o) => o.exerciseName).join(' / ')}</Txt>
                 <Txt variant="small" muted>
@@ -303,7 +292,7 @@ function Option({
       style={({ pressed }) => ({ opacity: disabled ? 0.45 : pressed ? 0.7 : 1 })}>
       <Card style={{ padding: space.lg, flexDirection: 'row', alignItems: 'center', gap: space.md }}>
         <View style={{ flex: 1, gap: space.xs }}>
-          <Txt style={{ fontWeight: '600' }}>{title}</Txt>
+          <Txt variant="subheading">{title}</Txt>
           <Txt variant="small" muted>
             {text}
           </Txt>
@@ -323,12 +312,12 @@ function nameOf(routine: Routine, dayId: string): string {
   return routine.days.find((d) => d.id === dayId)?.name ?? '';
 }
 
-/** "Mañana · Pendiente", "El martes · Sin hacer", "Saltado". */
+/** "Mañana, pendiente", "El martes, sin hacer", "Saltado". */
 function describe(p: Week['plan'][number], week: Week, t: Dict): string {
   const status = t.labels.dayStatus[statusOf(p, week.done, week.today)];
   if (!p.date) return status;
   const when = relativeDay(p.date, week.today, t);
-  return `${capitalize(when)} · ${status}`;
+  return `${capitalize(when)}, ${status.toLowerCase()}`;
 }
 
 /** Vuelve a Hoy tras aplicar un cambio (aunque la pantalla se haya abierto directo, sin historial). */

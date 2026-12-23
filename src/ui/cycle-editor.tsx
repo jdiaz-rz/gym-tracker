@@ -3,7 +3,7 @@
 import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { useT } from '@/i18n';
 import { addCycleDay, moveCycleDay, setRestAfter } from '@/db/cycle';
@@ -11,12 +11,14 @@ import { removeDay } from '@/db/routines';
 import { saveAsDay } from '@/db/saved-days';
 import { MAX_REST } from '@/domain/cycle';
 import type { Routine, RoutineDay } from '@/domain/routine';
-import { space, touch, useTheme } from '@/theme';
-import { daySummary } from '@/ui/day-plan';
+import { space } from '@/theme';
+import { musclesOf, useMuscleOf } from '@/ui/body-mini';
+import { EditDayRow } from '@/ui/edit-day-row';
 import { Button, Card, Txt, SmallButton } from '@/ui/primitives';
-import { Icon } from '@/ui/icon';
+import { Tile } from '@/ui/rows';
+import { Stepper } from '@/ui/stepper';
 
-type Open = { kind: 'quitar'; day: RoutineDay } | { kind: 'agregar' } | null;
+type Open = { kind: 'opciones' | 'quitar'; dayId: string } | { kind: 'agregar' } | null;
 
 export function CycleEditor({
   routine,
@@ -29,20 +31,21 @@ export function CycleEditor({
   onChanged: () => void;
   onNotice: (text: string) => void;
 }) {
-  const c = useTheme();
   const t = useT();
   const k = t.routines.edit;
   const y = t.routines.cycle;
   const db = useSQLiteContext();
+  const muscleOf = useMuscleOf();
   const [open, setOpen] = useState<Open>(null);
   const [busy, setBusy] = useState(false);
   const openEditor = (dayId: string) => router.push({ pathname: '/editar-dia/[id]', params: { id: dayId } });
 
-  const run = async (fn: () => Promise<unknown>) => {
+  /** `stay`: deja abiertas las opciones, para tocar varias veces seguidas. */
+  const run = async (fn: () => Promise<unknown>, stay = false) => {
     setBusy(true);
     try {
       await fn();
-      setOpen(null);
+      if (!stay) setOpen(null);
       onChanged();
     } finally {
       setBusy(false);
@@ -56,59 +59,25 @@ export function CycleEditor({
 
   return (
     <>
-      <Card>
-        {routine.days.map((day, i) => {
-          const rest = day.restAfter ?? 0;
-          return (
-            <View
-              key={day.id}
-              style={{ borderTopWidth: i === 0 ? 0 : 1, borderTopColor: c.border, paddingHorizontal: space.lg }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: touch + 12, gap: space.md }}>
-                <Txt variant="small" style={{ width: 24, fontWeight: '600', color: c.textMuted }}>
-                  {i + 1}
-                </Txt>
-                <Pressable
-                  accessibilityRole="button"
-                  onPress={() => openEditor(day.id)}
-                  style={({ pressed }) => ({ flex: 1, paddingVertical: space.md, opacity: pressed ? 0.6 : 1 })}>
-                  <Txt style={{ fontWeight: '600' }}>{day.name}</Txt>
-                  <Txt variant="small" style={{ color: day.exercises.length ? c.textMuted : c.warning }}>
-                    {day.exercises.length ? daySummary(day, t) : k.emptyDay}
-                  </Txt>
-                </Pressable>
-                <Arrow
-                  icon="up"
-                  label={y.up}
-                  disabled={busy || i === 0}
-                  onPress={() => run(() => moveCycleDay(db, routine.id, day.id, -1))}
-                />
-                <Arrow
-                  icon="down"
-                  label={y.down}
-                  disabled={busy || i === routine.days.length - 1}
-                  onPress={() => run(() => moveCycleDay(db, routine.id, day.id, 1))}
-                />
-              </View>
-              <View style={{ gap: space.sm, paddingBottom: space.md, marginLeft: 24 + space.md }}>
-                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-                  <SmallButton
-                    title={k.duplicate}
-                    disabled={busy}
-                    onPress={() => run(() => addCycleDay(db, routine.id, day.id, day.id))}
-                  />
-                  <SmallButton title={k.remove} onPress={() => setOpen({ kind: 'quitar', day })} />
-                  <SmallButton
-                    title={k.saveAsDay}
-                    onPress={async () => {
-                      await saveAsDay(db, day.id);
-                      onNotice(k.savedAsDay(day.name));
-                      onChanged();
-                    }}
-                  />
-                </View>
-                {open?.kind === 'quitar' && open.day.id === day.id ? (
-                  <View style={{ gap: space.sm }}>
-                    <Txt variant="small">{k.confirmRemove(day.name)}</Txt>
+      {routine.days.length ? (
+        <Card style={{ paddingVertical: space.xs }}>
+          {routine.days.map((day, i) => {
+            const rest = day.restAfter ?? 0;
+            const shown = open && 'dayId' in open && open.dayId === day.id ? open.kind : null;
+            return (
+              <EditDayRow
+                key={day.id}
+                label={y.dayN(i + 1)}
+                day={day}
+                note={rest ? y.restAfter(rest) : null}
+                lit={musclesOf(day, muscleOf)}
+                first={i === 0}
+                open={shown !== null}
+                onEdit={() => openEditor(day.id)}
+                onToggle={() => setOpen(shown ? null : { kind: 'opciones', dayId: day.id })}>
+                {shown === 'quitar' ? (
+                  <View style={{ gap: space.md }}>
+                    <Txt>{k.confirmRemove(day.name)}</Txt>
                     <View style={{ flexDirection: 'row', gap: space.sm }}>
                       <SmallButton
                         title={k.yesRemove}
@@ -119,29 +88,63 @@ export function CycleEditor({
                       <SmallButton title={t.common.cancel} onPress={() => setOpen(null)} />
                     </View>
                   </View>
-                ) : null}
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-                  <Arrow
-                    icon="remove"
-                    label={y.lessRest}
-                    disabled={busy || rest === 0}
-                    onPress={() => run(() => setRestAfter(db, day.id, rest - 1))}
-                  />
-                  <Txt variant="small" style={{ color: rest ? c.text : c.textFaint, fontWeight: '600' }}>
-                    {y.restAfter(rest)}
-                  </Txt>
-                  <Arrow
-                    icon="add"
-                    label={y.moreRest}
-                    disabled={busy || rest >= MAX_REST}
-                    onPress={() => run(() => setRestAfter(db, day.id, rest + 1))}
-                  />
-                </View>
-              </View>
-            </View>
-          );
-        })}
-      </Card>
+                ) : (
+                  <>
+                    <View style={{ flexDirection: 'row', gap: space.sm }}>
+                      <Tile
+                        compact
+                        icon="copy"
+                        title={k.duplicate}
+                        disabled={busy}
+                        onPress={() => run(() => addCycleDay(db, routine.id, day.id, day.id))}
+                      />
+                      <Tile
+                        compact
+                        icon="savedDay"
+                        title={k.saveAsDay}
+                        onPress={async () => {
+                          await saveAsDay(db, day.id);
+                          onNotice(k.savedAsDay(day.name));
+                          setOpen(null);
+                          onChanged();
+                        }}
+                      />
+                      <Tile
+                        compact
+                        icon="trash"
+                        title={k.remove}
+                        onPress={() => setOpen({ kind: 'quitar', dayId: day.id })}
+                      />
+                    </View>
+                    <View style={{ flexDirection: 'row', gap: space.sm }}>
+                      <Tile
+                        compact
+                        icon="up"
+                        title={y.up}
+                        disabled={busy || i === 0}
+                        onPress={() => run(() => moveCycleDay(db, routine.id, day.id, -1), true)}
+                      />
+                      <Tile
+                        compact
+                        icon="down"
+                        title={y.down}
+                        disabled={busy || i === routine.days.length - 1}
+                        onPress={() => run(() => moveCycleDay(db, routine.id, day.id, 1), true)}
+                      />
+                    </View>
+                    <Stepper
+                      label={y.restLabel}
+                      value={String(rest)}
+                      onMinus={() => rest > 0 && run(() => setRestAfter(db, day.id, rest - 1), true)}
+                      onPlus={() => rest < MAX_REST && run(() => setRestAfter(db, day.id, rest + 1), true)}
+                    />
+                  </>
+                )}
+              </EditDayRow>
+            );
+          })}
+        </Card>
+      ) : null}
       {open?.kind === 'agregar' ? (
         <View style={{ gap: space.sm }}>
           <Button title={k.empty} kind="secondary" disabled={busy} onPress={() => add(null)} />
@@ -155,46 +158,12 @@ export function CycleEditor({
       ) : (
         <Button
           title={y.addDay}
+          icon="add"
           kind="secondary"
           disabled={busy}
           onPress={() => (saved.length ? setOpen({ kind: 'agregar' }) : add(null))}
         />
       )}
     </>
-  );
-}
-
-function Arrow({
-  icon,
-  label,
-  disabled,
-  onPress,
-}: {
-  icon: 'up' | 'down' | 'add' | 'remove';
-  label: string;
-  disabled: boolean;
-  onPress: () => void;
-}) {
-  const c = useTheme();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      accessibilityState={{ disabled }}
-      disabled={disabled}
-      onPress={onPress}
-      hitSlop={6}
-      style={({ pressed }) => ({
-        width: 36,
-        height: 36,
-        borderRadius: 18,
-        borderWidth: 1,
-        borderColor: c.border,
-        alignItems: 'center',
-        justifyContent: 'center',
-        opacity: disabled ? 0.35 : pressed ? 0.6 : 1,
-      })}>
-      <Icon name={icon} size={18} color={c.text} />
-    </Pressable>
   );
 }

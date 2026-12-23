@@ -123,6 +123,7 @@ export function TodayNoticeBanner({
   return (
     <View style={[contentWidth, { position: 'absolute', top: space.sm, left: space.md, right: space.md }]}>
       <Card
+        inset
         style={{
           padding: space.md,
           gap: space.sm,

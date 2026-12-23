@@ -25,6 +25,15 @@ Sale del tablero «App de entrenamiento: interfaz premium» de Julián. Todo va 
 - Al terminar el ejercicio sale un botón para seguir con el próximo.
 - La primera vez que haces un ejercicio se proponen las repeticiones de tu rutina (antes siempre 10).
 
+### Semana
+- Los días van en una lista sin tarjetas, con dos cuerpos pequeños (frente y espalda) que muestran los músculos de cada uno. Hoy va en rojo.
+
+### Mis rutinas y editar
+- La rutina activa muestra los siete días con sus músculos.
+- En Editar rutina las opciones de cada día (duplicar, guardar, quitar) salen al tocar los tres puntos, no siempre.
+- En Editar hoy y Editar día los ejercicios van cerrados y se abre uno a la vez.
+- En Editar día el botón Guardar queda siempre a la vista, abajo.
+
 ## En qué se aparta del diseño, y por qué
 
 - **Repeticiones:** el tablero las trae ya escritas; la app las propone en gris y hay que tocarlas (un toque en − o +), para no guardar por error unas que no hiciste.
@@ -32,6 +41,9 @@ Sale del tablero «App de entrenamiento: interfaz premium» de Julián. Todo va 
 - **Biserie:** el tablero muestra un botón «Seguir con…» después de cada serie; la app pasa sola al otro ejercicio, como lo pediste antes.
 - **Descanso:** se agregó el interruptor «Empezar solo» dentro del mismo panel.
 - **Hoy en día de pierna:** el cuerpo muestra la mitad de abajo, y sale de espalda si ahí se ven más músculos del día.
+- **Rutina «en orden»:** el tablero no la muestra completa; en Semana van primero los días que siguen (hoy en rojo) y luego los ya hechos, y en Editar rutina los tres puntos también dejan subir, bajar y poner descansos.
+- **Elegir ejercicio:** sigue en pantalla completa y con buscador; en el tablero es una lista corta que sube desde abajo.
+- **Músculos de cada día:** salen de los ejercicios de verdad, así que un día de pierna con un ejercicio de hombro también enciende el hombro.
 - **Máquina 3D:** es la de la app, no la imagen del tablero.
 - **Iconos propios:** subir, cerrar, agrandar y trofeo no estaban en el tablero; se hicieron con el mismo trazo.
 - **Menú de deportes:** Running y Ciclismo salen ya activos, sin el botón «Agregar».

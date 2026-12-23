@@ -25,14 +25,18 @@ import {
   unpairDraft,
   updateDraftExercise,
 } from '@/domain/day-draft';
-import { type RoutineDay, SAVED_ROUTINE_ID, toBlocks } from '@/domain/routine';
+import { restsAfter } from '@/domain/rest';
+import { type RoutineDay, SAVED_ROUTINE_ID, formatRestOf, toBlocks } from '@/domain/routine';
 import { contentWidth, space, useTheme } from '@/theme';
 import { DraftExerciseEditor, WeekdayPicker } from '@/ui/day-editor';
 import { ExercisePicker } from '@/ui/exercise-picker';
 import { LeaveDialog, useLeaveGuard } from '@/ui/leave-guard';
-import { Button, Card, Field, Txt, IconButton, SmallButton, ScreenTitle } from '@/ui/primitives';
+import { EditBlock } from '@/ui/edit-block';
+import { Button, Card, Field, Txt, ScreenTitle } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { useRestTimer } from '@/ui/rest-timer';
+import { SaveBar } from '@/ui/save-bar';
+import { setsRepsText } from '@/ui/today-editor';
 import { useWeek } from '@/ui/use-week';
 
 type Loaded = { day: RoutineDay; siblings: Sibling[]; routineId: string; cycle: boolean };
@@ -50,6 +54,8 @@ export default function EditDayScreen() {
   const [loaded, setLoaded] = useState<Loaded | null | undefined>(undefined);
   const [draft, setDraft] = useState<DayDraft | null>(null);
   const [picker, setPicker] = useState<Picker | null>(null);
+  // El ejercicio abierto; al llegar, el primero.
+  const [open, setOpen] = useState<string | null | undefined>(undefined);
   const [asking, setAsking] = useState(false);
   const [saving, setSaving] = useState(false);
   const rest = useRestTimer();
@@ -74,7 +80,7 @@ export default function EditDayScreen() {
 
   if (!loaded || !draft) {
     return (
-      <View style={{ flex: 1, backgroundColor: c.background, padding: space.lg }}>
+      <View style={{ flex: 1, backgroundColor: c.background, padding: space.xl }}>
         <Txt muted>{loaded === null ? t.errors.dayMissing : t.today.screen.loading}</Txt>
       </View>
     );
@@ -138,6 +144,7 @@ export default function EditDayScreen() {
             setPicker(null);
             if (mode === 'replace') return setList(replaceDraftExercise(list, picker.exId, e.id, e.name));
             const key = Crypto.randomUUID();
+            setOpen(`${NEW_PREFIX}${key}`);
             const added = addDraftExercise(list, key, e.id, e.name, state?.routine.normalRestSec ?? rest.normal);
             setList(mode === 'pair' ? pairDraft(added, picker.exId, `${NEW_PREFIX}${key}`) : added);
           }}
@@ -147,8 +154,8 @@ export default function EditDayScreen() {
   }
 
   const whenCard = (
-    <Card style={{ padding: space.md, gap: space.sm }}>
-      <Txt style={{ fontWeight: '600' }}>{k.when}</Txt>
+    <Card inset={guard.asking} style={{ padding: space.lg, gap: space.sm }}>
+      <Txt variant="subheading">{k.when}</Txt>
       <Txt variant="small" muted>
         {k.whenNote}
       </Txt>
@@ -170,95 +177,83 @@ export default function EditDayScreen() {
   const starts = blocks.map((_, i) => blocks.slice(0, i).reduce((n, b) => n + b.items.length, 0));
 
   return (
-    <ScrollView
-      style={{ flex: 1, backgroundColor: c.background }}
-      contentContainerStyle={[
-        contentWidth,
-        { padding: space.xl, paddingTop: space.xs, gap: space.md, paddingBottom: space.xxl + REST_BAR_SPACE },
-      ]}
-      keyboardShouldPersistTaps="handled">
-      <ScreenTitle>{t.titles.editDay}</ScreenTitle>
-      <Txt muted>{savedDay ? k.savedNote : k.routineNote}</Txt>
-      <Field label={k.name} value={draft.name} onChangeText={(name) => setDraft({ ...draft, name })} />
-      {savedDay || loaded.cycle ? null : (
-        <View style={{ gap: space.xs }}>
-          <Txt variant="label" muted>
-            {k.weekday}
-          </Txt>
-          <WeekdayPicker value={draft.weekday} onChange={(weekday) => setDraft({ ...draft, weekday })} />
-          {swapWith ? (
-            <Txt variant="small" style={{ color: c.textFaint }}>
-              {k.swapsWith(swapWith.name)} {swapText(swapWith, day.weekday, t)}
+    <View style={{ flex: 1, backgroundColor: c.background }}>
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={[
+          contentWidth,
+          { padding: space.xl, paddingTop: space.xs, gap: space.md, paddingBottom: space.xxl },
+        ]}
+        keyboardShouldPersistTaps="handled">
+        <ScreenTitle>{t.titles.editDay}</ScreenTitle>
+        <Txt muted>{savedDay ? k.savedNote : k.routineNote}</Txt>
+        <Field label={k.name} value={draft.name} onChangeText={(name) => setDraft({ ...draft, name })} />
+        {savedDay || loaded.cycle ? null : (
+          <View style={{ gap: space.xs }}>
+            <Txt variant="small" muted>
+              {k.weekday}
             </Txt>
-          ) : null}
-        </View>
-      )}
-
-      {blocks.map((b, bi) => (
-        <Card key={b.items[0].id} style={{ padding: space.md, gap: space.md }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-            <Txt variant="label" muted style={{ flex: 1 }}>
-              {b.kind === 'biserie' ? t.today.edit.biserie : t.today.edit.exercise(starts[bi] + 1)}
-            </Txt>
-            <IconButton
-              icon="up"
-              label={t.today.edit.up}
-              disabled={bi === 0}
-              onPress={() => setList(moveDraftBlock(list, starts[bi], -1))}
-            />
-            <IconButton
-              icon="down"
-              label={t.today.edit.down}
-              disabled={bi === blocks.length - 1}
-              onPress={() => setList(moveDraftBlock(list, starts[bi], 1))}
-            />
+            <WeekdayPicker value={draft.weekday} onChange={(weekday) => setDraft({ ...draft, weekday })} />
+            {swapWith ? (
+              <Txt variant="small" muted>
+                {k.swapsWith(swapWith.name)} {swapText(swapWith, day.weekday, t)}
+              </Txt>
+            ) : null}
           </View>
-          {b.items.map((ex, i) => (
-            <DraftExerciseEditor
-              key={ex.id}
-              ex={ex}
-              inPair={b.kind === 'simple' ? undefined : i === b.items.length - 1 ? 'segundo' : 'primero'}
-              onChange={(patch) => setList(updateDraftExercise(list, ex.id, patch))}
-              onReplace={() => setPicker({ mode: 'replace', exId: ex.id, name: nameOf(ex) })}
-              onPair={() => setPicker({ mode: 'pair', exId: ex.id, name: nameOf(ex) })}
-              onRemove={() => setList(removeDraftExercise(list, ex.id))}
-            />
+        )}
+
+        <View style={{ gap: space.sm, marginTop: space.sm }}>
+          {blocks.map((b, bi) => (
+            <EditBlock
+              key={b.items[0].id}
+              block={b}
+              start={starts[bi]}
+              first={bi === 0}
+              last={bi === blocks.length - 1}
+              open={open === undefined ? list[0].id : open}
+              onToggle={(exId) => setOpen((open === undefined ? list[0].id : open) === exId ? null : exId)}
+              onMove={(delta) => setList(moveDraftBlock(list, starts[bi], delta))}
+              onUnpair={() => setList(unpairDraft(list, b.items[0].supersetGroup!))}
+              detail={(ex) =>
+                restsAfter(ex, list) ? `${setsRepsText(ex, t)}, ${formatRestOf(ex, t)}` : setsRepsText(ex, t)
+              }>
+              {(ex, i) => (
+                <DraftExerciseEditor
+                  ex={ex}
+                  inPair={b.kind === 'simple' ? undefined : i === b.items.length - 1 ? 'segundo' : 'primero'}
+                  onChange={(patch) => setList(updateDraftExercise(list, ex.id, patch))}
+                  onReplace={() => setPicker({ mode: 'replace', exId: ex.id, name: nameOf(ex) })}
+                  onPair={() => setPicker({ mode: 'pair', exId: ex.id, name: nameOf(ex) })}
+                  onRemove={() => setList(removeDraftExercise(list, ex.id))}
+                />
+              )}
+            </EditBlock>
           ))}
-          {b.kind === 'biserie' ? (
-            <View style={{ flexDirection: 'row' }}>
-              <SmallButton
-                title={t.today.edit.unpair}
-                onPress={() => setList(unpairDraft(list, b.items[0].supersetGroup!))}
-              />
-            </View>
-          ) : null}
-        </Card>
-      ))}
-      <Button title={t.today.edit.add} kind="secondary" onPress={() => setPicker({ mode: 'add' })} />
-
-      <LeaveDialog
-        visible={guard.asking}
-        problem={problem}
-        busy={saving}
-        onSave={onSave}
-        onDiscard={() => guard.leave(() => router.back())}
-        onStay={() => {
-          setAsking(false);
-          guard.stay();
-        }}>
-        {asking ? whenCard : undefined}
-      </LeaveDialog>
-
-      {asking && !guard.asking ? (
-        whenCard
-      ) : (
-        <View style={{ gap: space.xs }}>
-          <Button title={t.common.save} disabled={!changed || problem !== null || saving} onPress={onSave} />
-          <Txt variant="small" style={{ color: problem && changed ? c.warning : c.textFaint, textAlign: 'center' }}>
-            {problem && changed ? problem : changed ? k.notSaved : k.noChanges}
-          </Txt>
         </View>
+        <Button title={t.today.edit.add} icon="add" kind="secondary" onPress={() => setPicker({ mode: 'add' })} />
+        {asking && !guard.asking ? whenCard : null}
+
+        <LeaveDialog
+          visible={guard.asking}
+          problem={problem}
+          busy={saving}
+          onSave={onSave}
+          onDiscard={() => guard.leave(() => router.back())}
+          onStay={() => {
+            setAsking(false);
+            guard.stay();
+          }}>
+          {asking ? whenCard : undefined}
+        </LeaveDialog>
+      </ScrollView>
+      {asking ? null : (
+        <SaveBar
+          disabled={!changed || problem !== null || saving}
+          onSave={onSave}
+          note={problem && changed ? problem : changed ? k.notSaved : k.noChanges}
+          warn={problem !== null && changed}
+        />
       )}
-    </ScrollView>
+    </View>
   );
 }

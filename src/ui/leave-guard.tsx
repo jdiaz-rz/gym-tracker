@@ -65,7 +65,7 @@ export function LeaveDialog({
         contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: space.lg }}>
         <View style={contentWidth} accessibilityViewIsModal>
           {children ?? (
-            <Card style={{ padding: space.lg, gap: space.sm }}>
+            <Card inset style={{ padding: space.lg, gap: space.sm }}>
               <Txt variant="heading">{k.title}</Txt>
               <Txt variant="small" style={{ color: problem ? c.warning : c.textMuted }}>
                 {problem ?? k.text}

@@ -14,7 +14,7 @@ import { Button, Card, Chip, Txt } from '@/ui/primitives';
 import { OPEN_3D_KEY, SHEET_3D_KEY } from '@/db/machine-3d';
 import { testRestAlert } from '@/ui/rest-alerts';
 import { useRestTimer } from '@/ui/rest-timer';
-import { Stepper } from '@/ui/today-editor';
+import { Stepper } from '@/ui/stepper';
 
 /** Un ajuste de sí/no guardado en la tabla de ajustes ('0' = no; cualquier otro valor o nada = sí). */
 function useFlag(key: string): [boolean | null, (value: boolean) => void] {

@@ -21,7 +21,7 @@ import { localDate } from '@/domain/logging';
 import type { Routine } from '@/domain/routine';
 import { relativeDay } from '@/domain/week';
 import { space, useTheme } from '@/theme';
-import { Card, Chip, Txt, SmallButton } from '@/ui/primitives';
+import { Button, Card, Chip, Txt, SmallButton } from '@/ui/primitives';
 
 /** Aviso de descarga en curso. */
 export function DeloadBanner({ week, onChanged }: { week: Week; onChanged: () => void }) {
@@ -58,13 +58,13 @@ export function StartDeload({ routine, week, onChanged }: { routine: Routine; we
   const db = useSQLiteContext();
   if (week.deload) return null;
   return (
-    <View style={{ marginTop: space.lg, gap: space.sm }}>
-      <Txt variant="small" style={{ color: c.textFaint }}>
-        {k.startNote}
-      </Txt>
+    <View style={{ marginTop: space.lg, paddingTop: space.xl, borderTopWidth: 1, borderTopColor: c.line, gap: 14 }}>
+      <Txt muted>{k.startNote}</Txt>
       <View style={{ flexDirection: 'row' }}>
-        <SmallButton
+        <Button
           title={k.start}
+          icon="deload"
+          kind="secondary"
           onPress={async () => {
             await startDeload(db, routine, week.today);
             onChanged();

@@ -18,9 +18,10 @@ import {
 import { contentWidth, space, useTheme } from '@/theme';
 import { useDayProgress } from '@/ui/day-plan';
 import { ExercisePicker } from '@/ui/exercise-picker';
-import { Button, Card, Txt, IconButton, SmallButton, ScreenTitle } from '@/ui/primitives';
+import { EditBlock } from '@/ui/edit-block';
+import { Button, Card, Txt, ScreenTitle } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
-import { ExerciseEditor, isOwn } from '@/ui/today-editor';
+import { ExerciseEditor, isOwn, todayDetail } from '@/ui/today-editor';
 import { TodayNoticeBanner, dayIdsOf, useTodayNotice } from '@/ui/today-notice';
 import { useWeek } from '@/ui/use-week';
 
@@ -37,11 +38,13 @@ export default function EditTodayScreen() {
   const day = state?.week.todayDay ?? null;
   const progress = useDayProgress(day);
   const [picker, setPicker] = useState<Picker | null>(null);
+  // El ejercicio abierto; al llegar, el primero.
+  const [open, setOpen] = useState<string | null | undefined>(undefined);
   const { notice, setNotice, save: change, toRoutine } = useTodayNotice(state, reload);
 
   if (!state || !day) {
     return (
-      <View style={{ flex: 1, backgroundColor: c.background, padding: space.lg }}>
+      <View style={{ flex: 1, backgroundColor: c.background, padding: space.xl }}>
         <Txt muted>{state === undefined ? t.today.screen.loading : k.none}</Txt>
       </View>
     );
@@ -134,69 +137,55 @@ export default function EditTodayScreen() {
         ]}>
         <ScreenTitle>{t.titles.editToday}</ScreenTitle>
         <Txt muted>{k.intro}</Txt>
-        {blocks.map((b, bi) => (
-          <Card key={b.items[0].id} style={{ padding: space.md, gap: space.md }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-              <Txt variant="label" muted style={{ flex: 1 }}>
-                {b.kind === 'biserie' ? k.biserie : k.exercise(starts[bi] + 1)}
-              </Txt>
-              <IconButton
-                icon="up"
-                label={k.up}
-                disabled={bi === 0}
-                onPress={() => change(moveBlock(items, list, starts[bi], -1), k.reordered, { kind: 'order' })}
-              />
-              <IconButton
-                icon="down"
-                label={k.down}
-                disabled={bi === blocks.length - 1}
-                onPress={() => change(moveBlock(items, list, starts[bi], 1), k.reordered, { kind: 'order' })}
-              />
-            </View>
-            {b.items.map((ex, i) => (
-              <ExerciseEditor
-                key={ex.id}
-                ex={ex}
-                item={items[starts[bi] + i]}
-                routine={routine}
-                dayIds={dayIds}
-                progress={progress}
-                canRemove={list.length > 1}
-                onChange={change}
-                items={items}
-                onReplace={(it, name) => setPicker({ mode: 'replace', itemId: it.id, name })}
-                onPair={
-                  b.kind === 'biserie'
-                    ? undefined
-                    : () =>
-                        setPicker({
-                          mode: 'pair',
-                          exId: ex.id,
-                          name: ex.options.map((o) => o.exerciseName).join(' / '),
-                        })
-                }
-              />
-            ))}
-            {b.kind === 'biserie' ? (
-              <View style={{ flexDirection: 'row' }}>
-                <SmallButton
-                  title={k.unpair}
-                  onPress={() => {
-                    const ids = b.items.map((ex) => itemOf(items, ex.id)!.id);
-                    changePair(unpairItems(items, ids, routine), ids, k.unpaired);
-                  }}
+        <View style={{ gap: space.sm, marginTop: space.sm }}>
+          {blocks.map((b, bi) => (
+            <EditBlock
+              key={b.items[0].id}
+              block={b}
+              start={starts[bi]}
+              first={bi === 0}
+              last={bi === blocks.length - 1}
+              open={open === undefined ? list[0].id : open}
+              onToggle={(id) => setOpen((open === undefined ? list[0].id : open) === id ? null : id)}
+              onMove={(d) => change(moveBlock(items, list, starts[bi], d), k.reordered, { kind: 'order' })}
+              onUnpair={() => {
+                const ids = b.items.map((ex) => itemOf(items, ex.id)!.id);
+                changePair(unpairItems(items, ids, routine), ids, k.unpaired);
+              }}
+              detail={(ex) => todayDetail(ex, itemOf(items, ex.id), routine, dayIds, progress, t)}>
+              {(ex, i) => (
+                <ExerciseEditor
+                  ex={ex}
+                  item={items[starts[bi] + i]}
+                  dayIds={dayIds}
+                  progress={progress}
+                  canRemove={list.length > 1}
+                  onChange={change}
+                  items={items}
+                  onReplace={(it, name) => setPicker({ mode: 'replace', itemId: it.id, name })}
+                  onPair={
+                    b.kind === 'biserie'
+                      ? undefined
+                      : () =>
+                          setPicker({
+                            mode: 'pair',
+                            exId: ex.id,
+                            name: ex.options.map((o) => o.exerciseName).join(' / '),
+                          })
+                  }
                 />
-              </View>
-            ) : null}
-          </Card>
-        ))}
-        <Button title={k.add} kind="secondary" onPress={() => setPicker({ mode: 'add' })} />
+              )}
+            </EditBlock>
+          ))}
+        </View>
+        <Button title={k.add} icon="add" kind="secondary" onPress={() => setPicker({ mode: 'add' })} />
         {differsFromRoutine(items, dayIds) && !isSavedDay(day.id) ? (
-          <Card style={{ padding: space.md, gap: space.sm }}>
-            <Txt variant="small" muted>
+          <Card style={{ padding: space.lg, marginTop: space.sm }}>
+            <Txt variant="subheading">{k.differsTitle}</Txt>
+            <Txt variant="small" muted style={{ marginTop: space.xs, marginBottom: space.lg }}>
               {k.differs}
             </Txt>
-            <Button title={k.saveToRoutine} kind="secondary" onPress={() => toRoutine({ kind: 'all' })} />
+            <Button title={k.saveToRoutine} onPress={() => toRoutine({ kind: 'all' })} />
           </Card>
         ) : null}
       </ScrollView>

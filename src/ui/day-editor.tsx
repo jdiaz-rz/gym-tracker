@@ -2,30 +2,22 @@
 import { View } from 'react-native';
 
 import { useT } from '@/i18n';
-import { REST_STEP_SEC, clampRest, restFor } from '@/domain/rest';
-import {
-  EFFORT_CHOICES,
-  type ScheduledExercise,
-  WEEKDAYS,
-  type Weekday,
-  formatEffort,
-  formatRestOf,
-  sameEffort,
-} from '@/domain/routine';
-import { space } from '@/theme';
-import { Chip, Txt, SmallButton } from '@/ui/primitives';
-import { RepsStepper, Stepper } from '@/ui/today-editor';
+import { REST_STEP_SEC, clampRest, formatClock, restFor } from '@/domain/rest';
+import { type ScheduledExercise, WEEKDAYS, type Weekday } from '@/domain/routine';
+import { EditTiles } from '@/ui/edit-block';
+import { Segments } from '@/ui/primitives';
+import { EffortPicker, RepsSteppers, Stepper } from '@/ui/stepper';
 
 type Patch = Partial<Omit<ScheduledExercise, 'id'>>;
 
 export function WeekdayPicker({ value, onChange }: { value: Weekday | null; onChange: (w: Weekday) => void }) {
   const t = useT();
   return (
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-      {WEEKDAYS.map((w) => (
-        <Chip key={w} label={t.common.weekdaysShort[w]} selected={value === w} onPress={() => onChange(w)} />
-      ))}
-    </View>
+    <Segments
+      options={WEEKDAYS.map((w) => ({ value: String(w), label: t.common.weekdaysShort[w] }))}
+      value={value === null ? null : String(value)}
+      onChange={(w) => onChange(Number(w) as Weekday)}
+    />
   );
 }
 
@@ -47,44 +39,30 @@ export function DraftExerciseEditor({
   onRemove: () => void;
 }) {
   const t = useT();
-  const name = ex.options.map((o) => o.exerciseName).join(t.week.editDay.or);
   const stepRest = (d: number) => onChange({ restSec: clampRest(restFor(ex) + d * REST_STEP_SEC) });
-
   return (
-    <View style={{ gap: space.sm }}>
-      <Txt style={{ fontWeight: '600' }}>{name}</Txt>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.md }}>
+    <>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 18, rowGap: 16 }}>
         <Stepper
+          layout="half"
           label={t.today.change.sets}
           value={String(ex.sets)}
           onMinus={() => ex.sets > 1 && onChange({ sets: ex.sets - 1 })}
           onPlus={() => onChange({ sets: ex.sets + 1 })}
         />
-        <RepsStepper range={ex} onChange={onChange} />
+        <RepsSteppers layout="half" range={ex} onChange={onChange} />
         {inPair === 'primero' ? null : (
           <Stepper
+            layout="half"
             label={inPair ? t.week.editDay.pairRest : t.week.editDay.rest}
-            value={formatRestOf(ex, t)}
+            value={formatClock(restFor(ex))}
             onMinus={() => stepRest(-1)}
             onPlus={() => stepRest(1)}
           />
         )}
       </View>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-        {EFFORT_CHOICES.map((e) => (
-          <Chip
-            key={formatEffort(e, t)}
-            label={formatEffort(e, t)}
-            selected={sameEffort(e, ex.effort)}
-            onPress={() => onChange({ effort: e })}
-          />
-        ))}
-      </View>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-        {inPair ? null : <SmallButton title={t.today.edit.pair} onPress={onPair} />}
-        <SmallButton title={t.today.edit.replaceButton} onPress={onReplace} />
-        <SmallButton title={t.today.edit.remove} onPress={onRemove} />
-      </View>
-    </View>
+      <EffortPicker value={ex.effort} onChange={(effort) => onChange({ effort })} />
+      <EditTiles onPair={inPair ? undefined : onPair} onReplace={onReplace} onRemove={onRemove} />
+    </>
   );
 }

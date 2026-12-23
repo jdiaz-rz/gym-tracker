@@ -2,120 +2,75 @@
 // fecha (depende de cuándo se vaya).
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
-import { Pressable, View } from 'react-native';
 
 import { useT } from '@/i18n';
 import type { Week } from '@/db/week';
 import type { Routine } from '@/domain/routine';
 import { weekdayOfDate } from '@/domain/week';
-import { space, touch, useTheme } from '@/theme';
+import { space } from '@/theme';
+import { musclesOf, useMuscleOf } from '@/ui/body-mini';
+import { DayLine, DayLines } from '@/ui/day-line';
 import { daySummary } from '@/ui/day-plan';
-import { Card, SectionLabel, Txt } from '@/ui/primitives';
-import { Icon } from '@/ui/icon';
-
-const LABEL = 92;
+import { SectionLabel, Txt } from '@/ui/primitives';
 
 export function CycleWeek({ routine, week, children }: { routine: Routine; week: Week; children?: ReactNode }) {
-  const c = useTheme();
   const t = useT();
   const y = t.routines.cycle;
+  const muscleOf = useMuscleOf();
   const cycle = week.cycle;
+  const steps = cycle?.steps ?? [];
   const dayOf = (id: string) => routine.days.find((d) => d.id === id);
+  const open = (id: string) => router.push({ pathname: '/dia/[id]', params: { id } });
   return (
     <>
-      <Txt muted style={{ marginTop: space.md, marginBottom: children ? space.xs : 0 }}>
-        {routine.name} · {y.inOrder}
+      <Txt muted style={{ marginTop: space.sm }}>
+        {`${routine.name}, ${y.inOrder.toLowerCase()}`}
       </Txt>
       {children}
 
+      <SectionLabel>{y.upcoming}</SectionLabel>
+      <DayLines>
+        {steps.map((step, i) => {
+          const planned = step.kind === 'dia' ? dayOf(step.dayId) : undefined;
+          const day = i === 0 && planned && week.todayDay?.id === planned.id ? week.todayDay : planned;
+          return (
+            <DayLine
+              key={i}
+              label={i === 0 ? y.today : undefined}
+              name={planned?.name ?? y.rest}
+              detail={day ? daySummary(day, t) : undefined}
+              lit={day ? musclesOf(day, muscleOf) : undefined}
+              rest={!planned}
+              today={i === 0}
+              line={i < steps.length - 1}
+              onPress={planned ? () => open(planned.id) : undefined}
+            />
+          );
+        })}
+      </DayLines>
+
       <SectionLabel>{y.thisWeek}</SectionLabel>
       {cycle?.week.length ? (
-        <Card>
+        <DayLines>
           {cycle.week.map((w, i) => {
             const day = dayOf(w.dayId);
             if (!day) return null;
             return (
-              <Row
+              <DayLine
                 key={w.date}
-                first={i === 0}
-                label={`${t.common.weekdaysShort[weekdayOfDate(w.date)]} ${Number(w.date.slice(8))}`}
-                onPress={() => router.push({ pathname: '/dia/[id]', params: { id: day.id } })}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                  <Icon name="done" size={14} color={c.text} />
-                  <Txt style={{ fontWeight: '600' }}>{day.name}</Txt>
-                </View>
-              </Row>
+                label={`${t.common.weekdays[weekdayOfDate(w.date)]} ${Number(w.date.slice(8))}`}
+                name={day.name}
+                status="hecho"
+                lit={musclesOf(day, muscleOf)}
+                line={i < cycle.week.length - 1}
+                onPress={() => open(day.id)}
+              />
             );
           })}
-        </Card>
+        </DayLines>
       ) : (
         <Txt muted>{y.nothingYet}</Txt>
       )}
-
-      <SectionLabel>{y.upcoming}</SectionLabel>
-      <Card>
-        {(cycle?.steps ?? []).map((step, i) => {
-          const day = step.kind === 'dia' ? dayOf(step.dayId) : undefined;
-          return (
-            <Row
-              key={i}
-              first={i === 0}
-              label={i === 0 ? y.today : ''}
-              onPress={day ? () => router.push({ pathname: '/dia/[id]', params: { id: day.id } }) : undefined}>
-              {day ? (
-                <>
-                  <Txt style={{ fontWeight: '600' }}>{day.name}</Txt>
-                  <Txt variant="small" muted>
-                    {daySummary(i === 0 && week.todayDay?.id === day.id ? week.todayDay : day, t)}
-                  </Txt>
-                </>
-              ) : (
-                <Txt style={{ fontWeight: '600', color: c.textFaint }}>{y.rest}</Txt>
-              )}
-            </Row>
-          );
-        })}
-      </Card>
     </>
-  );
-}
-
-function Row({
-  first,
-  label,
-  onPress,
-  children,
-}: {
-  first: boolean;
-  label: string;
-  onPress?: () => void;
-  children: ReactNode;
-}) {
-  const c = useTheme();
-  return (
-    <Pressable
-      accessibilityRole={onPress ? 'button' : undefined}
-      disabled={!onPress}
-      onPress={onPress}
-      style={({ pressed }) => ({
-        flexDirection: 'row',
-        alignItems: 'center',
-        minHeight: touch + 12,
-        borderTopWidth: first ? 0 : 1,
-        borderTopColor: c.border,
-        opacity: pressed ? 0.6 : 1,
-      })}>
-      <View style={{ width: LABEL, paddingLeft: space.lg }}>
-        <Txt variant="small" style={{ fontWeight: '600', color: c.textMuted }}>
-          {label}
-        </Txt>
-      </View>
-      <View style={{ flex: 1, paddingVertical: space.md, gap: 2 }}>{children}</View>
-      {onPress ? (
-        <View style={{ paddingRight: space.lg }}>
-          <Icon name="forward" size={18} color={c.textFaint} />
-        </View>
-      ) : null}
-    </Pressable>
   );
 }

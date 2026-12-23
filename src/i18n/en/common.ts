@@ -47,6 +47,7 @@ export const common: Dict['common'] = {
   monthsShort: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
   failure: 'To failure',
   inReserve: (range) => `${range} in reserve`,
+  reps: (range) => `${range} reps`,
   sets: (n) => (n === 1 ? '1 set' : `${n} sets`),
   countOf: (n, of) => `${n} of ${of}`,
   exercises: (n) => (n === 1 ? '1 exercise' : `${n} exercises`),

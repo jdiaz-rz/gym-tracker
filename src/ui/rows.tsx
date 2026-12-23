@@ -1,7 +1,7 @@
-// Renglones que se tocan enteros: con interruptor y para ir a otra parte.
+// Lo que se toca entero: renglones con interruptor o para ir a otra parte, y botones cuadrados con icono.
 import { Pressable, View } from 'react-native';
 
-import { space, useTheme } from '@/theme';
+import { radius, space, useTheme } from '@/theme';
 import { Icon, type IconName } from '@/ui/icon';
 import { Txt } from '@/ui/primitives';
 
@@ -90,6 +90,50 @@ export function LinkRow({
           </Txt>
         ) : null}
       </View>
+    </Pressable>
+  );
+}
+
+/** Botón cuadrado con el icono arriba, para poner dos o tres en fila. `compact`: más bajo y centrado. */
+export function Tile({
+  icon,
+  title,
+  onPress,
+  disabled,
+  compact,
+}: {
+  icon: IconName;
+  title: string;
+  onPress: () => void;
+  disabled?: boolean;
+  compact?: boolean;
+}) {
+  const c = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ disabled }}
+      disabled={disabled}
+      onPress={onPress}
+      style={({ pressed }) => ({
+        flex: 1,
+        minHeight: compact ? 76 : 104,
+        paddingHorizontal: compact ? space.xs : 14,
+        paddingVertical: compact ? space.sm : 14,
+        borderWidth: 1,
+        borderColor: c.border,
+        borderRadius: radius.md,
+        alignItems: compact ? 'center' : 'stretch',
+        justifyContent: compact ? 'center' : 'space-between',
+        gap: compact ? 6 : space.md,
+        opacity: disabled ? 0.35 : pressed ? 0.6 : 1,
+      })}>
+      <Icon name={icon} size={compact ? 24 : 28} />
+      <Txt
+        variant="small"
+        style={{ fontWeight: compact ? '600' : '500', lineHeight: 18, textAlign: compact ? 'center' : 'left' }}>
+        {title}
+      </Txt>
     </Pressable>
   );
 }

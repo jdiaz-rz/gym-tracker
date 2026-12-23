@@ -15,6 +15,8 @@ import { Icon } from '@/ui/icon';
 
 /** Alto de la pestaña inferior, para que la barra quede encima y no la tape. */
 const TAB_BAR = 56;
+/** Lo que ocupa la barra, con su separación. */
+export const REST_BAR_HEIGHT = 76;
 /** Espacio que las pantallas dejan al final para que la barra no tape su último contenido. */
 export const REST_BAR_SPACE = 120;
 

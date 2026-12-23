@@ -41,19 +41,21 @@ export function SavedDaysSection() {
   const edit = (id: string) => router.push({ pathname: '/editar-dia/[id]', params: { id } });
 
   return (
-    <View style={{ gap: space.md, marginTop: space.md }}>
-      <SectionLabel>{k.title}</SectionLabel>
-      <Txt variant="small" muted>
-        {k.intro}
-      </Txt>
+    <View style={{ gap: space.md }}>
+      <View>
+        <SectionLabel>{k.title}</SectionLabel>
+        <Txt muted>{k.intro}</Txt>
+      </View>
       {days.map((d) => (
-        <Card key={d.id} style={{ padding: space.md, gap: space.sm }}>
-          <Txt style={{ fontWeight: '600' }}>{d.name}</Txt>
+        <Card key={d.id} style={{ padding: space.lg, gap: space.xs }}>
+          <Txt variant="heading" style={{ fontSize: 19, lineHeight: 24 }}>
+            {d.name}
+          </Txt>
           <Txt variant="small" style={{ color: d.exercises.length ? c.textMuted : c.warning }}>
             {d.exercises.length ? daySummary(d, t) : k.empty}
           </Txt>
           {confirm === d.id ? (
-            <View style={{ gap: space.sm }}>
+            <View style={{ gap: space.md, marginTop: space.sm }}>
               <Txt variant="small">{k.confirmDelete(d.name)}</Txt>
               <View style={{ flexDirection: 'row', gap: space.sm }}>
                 <SmallButton
@@ -69,21 +71,22 @@ export function SavedDaysSection() {
               </View>
             </View>
           ) : (
-            <View style={{ flexDirection: 'row', gap: space.sm }}>
-              <SmallButton title={t.routines.list.edit} onPress={() => edit(d.id)} />
-              <SmallButton title={t.routines.list.delete} onPress={() => setConfirm(d.id)} />
+            <View style={{ flexDirection: 'row', gap: space.sm, marginTop: space.sm }}>
+              <SmallButton icon="edit" title={t.routines.list.edit} onPress={() => edit(d.id)} />
+              <SmallButton icon="trash" title={t.routines.list.delete} onPress={() => setConfirm(d.id)} />
             </View>
           )}
         </Card>
       ))}
       {notice ? (
-        <Txt variant="small" style={{ color: c.textFaint }}>
+        <Txt variant="small" muted>
           {notice}
         </Txt>
       ) : null}
       {creating === null ? (
         <Button
           title={k.add}
+          icon="savedDay"
           kind="secondary"
           onPress={() => {
             setNotice(null);
@@ -91,8 +94,8 @@ export function SavedDaysSection() {
           }}
         />
       ) : (
-        <Card style={{ padding: space.md, gap: space.sm }}>
-          <Txt style={{ fontWeight: '600' }}>
+        <Card style={{ padding: space.lg, gap: space.sm }}>
+          <Txt variant="subheading" style={{ marginBottom: space.xs }}>
             {creating === 'menu' ? k.newTitle : creating === 'rutina' ? k.whichRoutine : k.whichDay(creating.name)}
           </Txt>
           {creating === 'menu' ? (

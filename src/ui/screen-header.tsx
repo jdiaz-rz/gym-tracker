@@ -74,6 +74,10 @@ function originName(from: Origin, t: ReturnType<typeof useT>): string | null {
       return t.titles.settings;
     case 'calendario/[anio]':
       return t.titles.calendar;
+    case 'editar-rutina/[id]':
+      return t.titles.editRoutine;
+    case 'editar-dia/[id]':
+      return t.titles.editDay;
     case 'editar-hoy':
       return t.titles.editToday;
     default:

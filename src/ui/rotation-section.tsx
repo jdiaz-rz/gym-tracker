@@ -10,7 +10,7 @@ import { MAX_WEEKS, type Rotation, type RotationItem } from '@/domain/rotation';
 import { space } from '@/theme';
 import { Button, Card, SectionLabel, Txt, SmallButton } from '@/ui/primitives';
 import { RotationStatus } from '@/ui/rotation-status';
-import { Stepper } from '@/ui/today-editor';
+import { Stepper } from '@/ui/stepper';
 
 export function RotationSection({
   routines,
@@ -62,16 +62,16 @@ export function RotationSection({
     );
 
   return (
-    <View style={{ gap: space.md, marginTop: space.md }}>
+    <View>
       <SectionLabel>{k.title}</SectionLabel>
       {draft ? (
-        <Card style={{ padding: space.md, gap: space.md }}>
+        <Card style={{ padding: space.lg, gap: space.lg }}>
           <Txt variant="small" muted>
             {k.activeFirst}
           </Txt>
           {draft.map((it, i) => (
             <View key={it.routineId} style={{ gap: space.sm }}>
-              <Txt style={{ fontWeight: '600' }}>{`${i + 1}. ${name(it.routineId)}`}</Txt>
+              <Txt variant="subheading">{`${i + 1}. ${name(it.routineId)}`}</Txt>
               <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: space.md, flexWrap: 'wrap' }}>
                 <Stepper
                   label={k.weeks}
@@ -99,7 +99,8 @@ export function RotationSection({
                   .map((r) => (
                     <SmallButton
                       key={r.id}
-                      title={`+ ${r.name}`}
+                      icon="add"
+                      title={r.name}
                       onPress={() => setDraft((d) => [...d!, { routineId: r.id, weeks: 1 }])}
                     />
                   ))}
@@ -116,9 +117,9 @@ export function RotationSection({
           </View>
         </Card>
       ) : rotation ? (
-        <Card style={{ padding: space.md, gap: space.sm }}>
+        <Card style={{ padding: space.lg, gap: space.md }}>
           {rotation.items.map((it, i) => (
-            <Txt key={it.routineId}>{`${i + 1}. ${name(it.routineId)} · ${k.weeksCount(it.weeks)}`}</Txt>
+            <Txt key={it.routineId}>{`${i + 1}. ${name(it.routineId)} (${k.weeksCount(it.weeks)})`}</Txt>
           ))}
           <RotationStatus rotation={rotation} names={name} today={today} />
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
@@ -127,12 +128,16 @@ export function RotationSection({
           </View>
         </Card>
       ) : (
-        <>
-          <Txt variant="small" muted>
-            {routines.length < 2 ? k.needTwo : k.intro}
-          </Txt>
-          <Button title={k.start} kind="secondary" disabled={routines.length < 2 || !active} onPress={openEditor} />
-        </>
+        <View style={{ gap: 14 }}>
+          <Txt muted>{routines.length < 2 ? k.needTwo : k.intro}</Txt>
+          <Button
+            title={k.start}
+            icon="rotate"
+            kind="secondary"
+            disabled={routines.length < 2 || !active}
+            onPress={openEditor}
+          />
+        </View>
       )}
     </View>
   );
