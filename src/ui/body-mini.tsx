@@ -82,6 +82,8 @@ const SPOT = {
   normal: { on: '#B32424', off: '#3A3A3A' },
   /** Sobre el renglón rojo de hoy. */
   onRed: { on: '#FFFFFF', off: '#5A0E0E' },
+  /** Una rutina que no es la activa. */
+  quiet: { on: '#8F2020', off: '#333333' },
   /** Un día de descanso: apenas se ve. */
   rest: { on: '#1F1F1F', off: '#1F1F1F' },
   /** Las zonas de Ejercicios: la elegida y las demás. */
@@ -133,15 +135,17 @@ export function BodyPair({
   width = 24,
   tone = 'normal',
   stacked,
+  gap = stacked ? space.sm : 6,
 }: {
   lit: Set<Muscle>;
   width?: number;
   tone?: SpotTone;
+  gap?: number;
   /** Uno debajo del otro. */
   stacked?: boolean;
 }) {
   return (
-    <View style={{ flexDirection: stacked ? 'column' : 'row', gap: stacked ? space.sm : 6, pointerEvents: 'none' }}>
+    <View style={{ flexDirection: stacked ? 'column' : 'row', gap, pointerEvents: 'none' }}>
       <BodySpot side={FLAT_FRONT} lit={lit} width={width} tone={tone} />
       <BodySpot side={FLAT_BACK} lit={lit} width={width} tone={tone} />
     </View>

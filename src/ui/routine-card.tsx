@@ -1,19 +1,22 @@
-// Una rutina en Mis rutinas: cómo es su semana y lo que se puede hacer con ella. La activa muestra los músculos de cada día.
+// Una rutina en Mis rutinas: cómo es su semana y lo que se puede hacer con ella. La activa se ve más grande y con la semana entera.
 import { router } from 'expo-router';
+import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
 import type { From, RoutineSummary } from '@/db/routines';
-import { type Routine, WEEKDAYS } from '@/domain/routine';
+import type { Routine } from '@/domain/routine';
 import { useT } from '@/i18n';
-import { radius, space, useTheme } from '@/theme';
-import { BodyPair, musclesOf, useMuscleOf } from '@/ui/body-mini';
+import { FocusPanelContext, radius, space, useTheme } from '@/theme';
 import { Button, Card, SmallButton, Txt } from '@/ui/primitives';
+import { RoutineWeek } from '@/ui/routine-week';
+import { Tile } from '@/ui/rows';
 
 export type RoutinePanel = 'usar' | 'borrar' | null;
 
 export function RoutineCard({
   routine: r,
   full,
+  today,
   isPending,
   rotating,
   busy,
@@ -24,8 +27,9 @@ export function RoutineCard({
   onDelete,
 }: {
   routine: RoutineSummary;
-  /** La rutina con sus ejercicios, si es la activa y ya cargó. */
+  /** La rutina con sus ejercicios; null mientras carga. */
   full: Routine | null;
+  today: string;
   /** Empieza el próximo lunes. */
   isPending: boolean;
   /** Hay un turno de rutinas andando. */
@@ -40,18 +44,16 @@ export function RoutineCard({
   const c = useTheme();
   const t = useT();
   const k = t.routines.list;
-  const days = WEEKDAYS.filter((w) => r.days.some((d) => d.weekday === w));
-  const count = r.mode === 'ciclo' ? r.days.length : days.length;
+  const count = r.mode === 'ciclo' ? r.days.length : r.days.filter((d) => d.weekday !== null).length;
   const detail = !count
     ? k.noDays
     : r.mode === 'ciclo'
       ? `${t.common.days(count)}, ${t.routines.cycle.inOrder.toLowerCase()}`
-      : r.active
-        ? t.common.days(count)
-        : `${t.common.days(count)}: ${days.map((w) => t.common.weekdaysShort[w]).join(', ')}`;
+      : t.common.days(count);
+  const edit = () => router.push({ pathname: '/editar-rutina/[id]', params: { id: r.id } });
   const spare = !r.active && !isPending;
   return (
-    <Card style={{ padding: space.lg, paddingTop: space.lg + 4 }}>
+    <Card style={{ padding: space.lg, paddingTop: space.lg + (r.active ? 4 : 2) }}>
       {spare ? null : (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, marginBottom: space.sm }}>
           <View
@@ -60,42 +62,33 @@ export function RoutineCard({
           <Txt variant="small">{r.active ? k.active : k.fromNextMonday}</Txt>
         </View>
       )}
-      <Txt variant="heading" style={r.active ? { fontSize: 24, lineHeight: 29 } : null}>
+      <Txt variant="heading" style={r.active ? { fontSize: 24, lineHeight: 29 } : { fontSize: 19, lineHeight: 24 }}>
         {r.name}
       </Txt>
       <Txt muted style={{ marginTop: 2 }}>
         {detail}
       </Txt>
-      {full ? <WeekBodies routine={full} /> : null}
-      <View style={{ flexDirection: 'row', gap: space.sm, marginTop: full ? 0 : space.lg }}>
-        <Half>
-          <Button
-            title={k.edit}
-            icon="edit"
-            kind="filled"
-            onPress={() => router.push({ pathname: '/editar-rutina/[id]', params: { id: r.id } })}
-          />
-        </Half>
-        <Half>
-          <Button title={k.copy} icon="copy" kind="filled" disabled={busy} onPress={onCopy} />
-        </Half>
-      </View>
-      {spare && panel === null ? (
-        <View style={{ flexDirection: 'row', gap: space.sm, marginTop: space.sm }}>
+      {full ? <RoutineWeek routine={full} today={r.active ? today : null} /> : <View style={{ height: space.lg }} />}
+      {!spare ? (
+        <View style={{ flexDirection: 'row', gap: space.sm }}>
           <Half>
-            <Button title={k.use} icon="check" kind="filled" onPress={() => onPanel('usar')} />
+            <Button title={k.edit} icon="edit" kind="filled" onPress={edit} />
           </Half>
           <Half>
-            <Button title={k.delete} icon="trash" kind="filled" onPress={() => onPanel('borrar')} />
+            <Button title={k.copy} icon="copy" kind="filled" disabled={busy} onPress={onCopy} />
           </Half>
         </View>
-      ) : null}
-      {panel === 'usar' ? (
-        <View style={{ gap: space.sm, marginTop: space.lg }}>
-          <Txt style={{ fontWeight: '600' }}>{k.when}</Txt>
-          <Txt variant="small" muted>
-            {k.whenNote}
-          </Txt>
+      ) : panel === null ? (
+        <View style={{ gap: space.sm }}>
+          <Button title={k.use} icon="check" kind="light" onPress={() => onPanel('usar')} />
+          <View style={{ flexDirection: 'row', gap: space.sm }}>
+            <Tile compact icon="edit" title={k.edit} onPress={edit} />
+            <Tile compact icon="copy" title={k.copy} disabled={busy} onPress={onCopy} />
+            <Tile compact icon="trash" title={k.delete} onPress={() => onPanel('borrar')} />
+          </View>
+        </View>
+      ) : panel === 'usar' ? (
+        <Ask title={k.when} note={k.whenNote}>
           {rotating ? (
             <Txt variant="small" style={{ color: c.warning }}>
               {t.routines.rotation.stopsRotation}
@@ -106,62 +99,35 @@ export function RoutineCard({
           <View style={{ flexDirection: 'row' }}>
             <SmallButton title={t.common.cancel} onPress={() => onPanel(null)} />
           </View>
-        </View>
-      ) : null}
-      {panel === 'borrar' ? (
-        <View style={{ gap: space.md, marginTop: space.lg }}>
-          <Txt>{k.confirmDelete(r.name)}</Txt>
+        </Ask>
+      ) : (
+        <Ask title={k.confirmDelete} note={k.deleteNote}>
           <View style={{ flexDirection: 'row', gap: space.sm }}>
-            <SmallButton title={k.yesDelete} accent disabled={busy} onPress={onDelete} />
-            <SmallButton title={t.common.cancel} onPress={() => onPanel(null)} />
+            <Half>
+              <SmallButton title={t.common.cancel} onPress={() => onPanel(null)} />
+            </Half>
+            <Half>
+              <SmallButton title={k.delete} accent disabled={busy} onPress={onDelete} />
+            </Half>
           </View>
-        </View>
-      ) : null}
+        </Ask>
+      )}
     </Card>
   );
 }
 
 const Half = ({ children }: { children: React.ReactNode }) => <View style={{ flex: 1 }}>{children}</View>;
 
-/** Los siete días (o los días del ciclo) con el cuerpo de cada uno; los de descanso van apagados. */
-function WeekBodies({ routine }: { routine: Routine }) {
+/** Una pregunta dentro de la tarjeta, en el lugar de sus botones. */
+function Ask({ title, note, children }: { title: string; note: string; children: ReactNode }) {
   const c = useTheme();
-  const t = useT();
-  const muscleOf = useMuscleOf();
-  if (!routine.days.length) return <View style={{ height: space.lg }} />;
-  const cells =
-    routine.mode === 'ciclo'
-      ? routine.days.map((day, i) => ({ key: day.id, label: String(i + 1), day }))
-      : WEEKDAYS.map((w) => ({
-          key: String(w),
-          label: t.common.weekdaysShort[w],
-          day: routine.days.find((d) => d.weekday === w),
-        }));
   return (
-    <View
-      style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: space.xs, marginVertical: 20, marginHorizontal: -2 }}>
-      {cells.map(({ key, label, day }) => (
-        <View key={key} style={{ width: `${100 / 7}%`, paddingHorizontal: 2 }}>
-          <View
-            style={{
-              paddingTop: 10,
-              paddingBottom: space.md,
-              borderRadius: radius.sm + 2,
-              backgroundColor: day ? c.surfaceRaised : 'transparent',
-              alignItems: 'center',
-              gap: 10,
-            }}>
-            <Txt muted style={{ fontSize: 13, lineHeight: 17 }}>
-              {label}
-            </Txt>
-            <BodyPair
-              stacked
-              lit={day ? musclesOf(day, muscleOf) : new Set()}
-              tone={day?.exercises.length ? 'normal' : 'rest'}
-            />
-          </View>
-        </View>
-      ))}
+    <View style={{ padding: space.lg, borderRadius: radius.md, backgroundColor: c.panel, gap: space.sm }}>
+      <Txt style={{ fontWeight: '600' }}>{title}</Txt>
+      <Txt variant="small" muted style={{ marginBottom: space.xs }}>
+        {note}
+      </Txt>
+      <FocusPanelContext value={true}>{children}</FocusPanelContext>
     </View>
   );
 }

@@ -1,7 +1,7 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { type ReactNode, useCallback, useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { type ReactNode, useCallback, useRef, useState } from 'react';
+import { ScrollView, type ScrollViewInstance, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useLang, useT } from '@/i18n';
@@ -29,6 +29,7 @@ import type { Rotation } from '@/domain/rotation';
 import { weekStartOf } from '@/domain/week';
 import { contentWidth, space, useTheme } from '@/theme';
 import { Button, CARD_BLEED, Card, Txt, SmallButton, ScreenTitle } from '@/ui/primitives';
+import { Icon } from '@/ui/icon';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { type RoutinePanel, RoutineCard } from '@/ui/routine-card';
 import { RotationSection } from '@/ui/rotation-section';
@@ -48,8 +49,8 @@ export default function MyRoutinesScreen() {
   const insets = useSafeAreaInsets();
   const db = useSQLiteContext();
   const [list, setList] = useState<RoutineSummary[] | undefined>(undefined);
-  /** La activa completa, para ver los músculos de cada día. */
-  const [active, setActive] = useState<Routine | null>(null);
+  /** Cada rutina completa, para ver los músculos de sus días. */
+  const [full, setFull] = useState<Map<string, Routine>>(new Map());
   const [pending, setPending] = useState<PendingRoutine | null>(null);
   const [rotation, setRotation] = useState<Rotation | null>(null);
   const [version, setVersion] = useState(0);
@@ -57,6 +58,7 @@ export default function MyRoutinesScreen() {
   const [creating, setCreating] = useState<Creating>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const scroll = useRef<ScrollViewInstance>(null);
 
   useFocusEffect(
     useCallback(() => {
@@ -67,11 +69,11 @@ export default function MyRoutinesScreen() {
         // Con turno de rutinas, el lunes ya debe figurar como activa la que toca.
         await applyPendingRoutine(db, localDate(new Date()));
         const [l, p, rot] = await Promise.all([listRoutines(db), getPendingRoutine(db), getRotation(db)]);
-        const now = l.find((r) => r.active);
-        const full = now ? await getRoutine(db, now.id) : null;
+        const all = await Promise.all(l.map((r) => getRoutine(db, r.id)));
         if (alive) {
-          setList(l);
-          setActive(full);
+          // La activa va primero.
+          setList([...l].sort((a, b) => Number(b.active) - Number(a.active)));
+          setFull(new Map(all.flatMap((r) => (r ? [[r.id, r]] : []))));
           setPending(p);
           setRotation(rot);
         }
@@ -91,6 +93,8 @@ export default function MyRoutinesScreen() {
       setNotice(text);
       setOpen(null);
       setVersion((v) => v + 1);
+      // El aviso sale arriba, y la que pasa a ser la activa también.
+      scroll.current?.scrollTo({ y: 0, animated: true });
     } finally {
       setBusy(false);
     }
@@ -116,13 +120,14 @@ export default function MyRoutinesScreen() {
 
   return (
     <ScrollView
+      ref={scroll}
       style={{ flex: 1, backgroundColor: c.background }}
       contentContainerStyle={[
         contentWidth,
         {
           padding: space.xl,
           paddingTop: insets.top + space.md,
-          gap: space.md,
+          gap: space.sm,
           paddingBottom: space.xxl + REST_BAR_SPACE,
         },
       ]}>
@@ -139,16 +144,20 @@ export default function MyRoutinesScreen() {
         </Card>
       ) : null}
       {notice ? (
-        <Txt variant="small" muted>
-          {notice}
-        </Txt>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+          <Icon name="check" size={20} color={c.text} />
+          <Txt accessibilityRole="alert" variant="small" style={{ flex: 1 }}>
+            {notice}
+          </Txt>
+        </View>
       ) : null}
 
       {list.map((r) => (
         <RoutineCard
           key={r.id}
           routine={r}
-          full={r.active ? active : null}
+          full={full.get(r.id) ?? null}
+          today={today}
           isPending={pending?.routineId === r.id}
           rotating={rotation !== null}
           busy={busy}
@@ -237,5 +246,5 @@ export default function MyRoutinesScreen() {
 
 /** Un botón tan ancho como los paneles. */
 const Wide = ({ children }: { children: ReactNode }) => (
-  <View style={{ marginHorizontal: -CARD_BLEED }}>{children}</View>
+  <View style={{ marginHorizontal: -CARD_BLEED, marginTop: space.xs }}>{children}</View>
 );

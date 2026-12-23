@@ -22,7 +22,8 @@ export const routines: Dict['routines'] = {
     fromToday: 'From today',
     startsMonday: (name) => `“${name}” starts next Monday.`,
     nowUsing: (name) => `You now use “${name}”.`,
-    confirmDelete: (name) => `Delete “${name}”? Your history, records and goals are kept.`,
+    confirmDelete: 'Delete this routine?',
+    deleteNote: 'Your history, records and goals are kept.',
     yesDelete: 'Yes, delete',
     deleted: (name) => `You deleted “${name}”.`,
     newRoutine: 'New routine',
@@ -94,7 +95,7 @@ export const routines: Dict['routines'] = {
   },
   rotation: {
     title: 'Rotate routines',
-    intro: 'Pick two or more routines and the app switches between them on its own every Monday.',
+    intro: 'Switches from one routine to the other every so often, always on a Monday.',
     needTwo: 'You need at least two routines to rotate them.',
     start: 'Rotate routines',
     activeFirst: 'Your active routine goes first and stays this week. The others follow in the order you add them.',

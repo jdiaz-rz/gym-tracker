@@ -20,7 +20,8 @@ export const routines = {
     fromToday: 'Desde hoy',
     startsMonday: (name: string) => `«${name}» empieza el próximo lunes.`,
     nowUsing: (name: string) => `Ahora usas «${name}».`,
-    confirmDelete: (name: string) => `¿Borrar «${name}»? Tu historial, récords y metas se conservan.`,
+    confirmDelete: '¿Borrar esta rutina?',
+    deleteNote: 'Tu historial, récords y metas se conservan.',
     yesDelete: 'Sí, borrar',
     deleted: (name: string) => `Borraste «${name}».`,
     newRoutine: 'Nueva rutina',
@@ -94,7 +95,7 @@ export const routines = {
   },
   rotation: {
     title: 'Turnar rutinas',
-    intro: 'Elige dos o más rutinas y la app cambia sola de una a otra cada lunes.',
+    intro: 'Pasa sola de una rutina a la otra cada cierto tiempo, siempre un lunes.',
     needTwo: 'Necesitas al menos dos rutinas para turnarlas.',
     start: 'Turnar rutinas',
     activeFirst: 'Tu rutina activa va primero y sigue esta semana. Las demás van en el orden en que las agregues.',

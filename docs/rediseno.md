@@ -29,7 +29,9 @@ Sale del tablero «App de entrenamiento: interfaz premium» de Julián. Todo va 
 - Los días van en una lista sin tarjetas, con dos cuerpos pequeños (frente y espalda) que muestran los músculos de cada uno. Hoy va en rojo.
 
 ### Mis rutinas y editar
-- La rutina activa muestra los siete días con sus músculos.
+- La rutina activa va primero y muestra los siete días con sus músculos, con el de hoy marcado.
+- Las demás muestran solo sus días de entreno, con los cuerpos más pequeños y apagados, un «Usar esta» claro y tres cuadros: Editar, Copiar y Borrar.
+- En el tablero «Usar esta» cambia al instante; en la app pregunta desde cuándo, porque desde hoy los días que ya pasaron quedan como saltados.
 - En Editar rutina las opciones de cada día (duplicar, guardar, quitar) salen al tocar los tres puntos, no siempre.
 - En Editar hoy, Editar día y Editar rutina se abre una cosa a la vez: queda en una tarjeta roja con su panel adentro, y lo demás se apaga un poco.
 - Cada ejercicio se resume corto: «4 × 4–6, 1–2 en reserva, 2:00».
