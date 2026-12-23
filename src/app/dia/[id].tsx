@@ -6,7 +6,7 @@ import { todayChanged } from '@/db/week';
 import { contentWidth, space, useTheme } from '@/theme';
 import { DayPlan, daySummary } from '@/ui/day-plan';
 import { DayActions } from '@/ui/day-actions';
-import { Txt } from '@/ui/primitives';
+import { Txt, ScreenTitle } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { useWeek } from '@/ui/use-week';
 
@@ -25,8 +25,12 @@ export default function RoutineDayScreen() {
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: c.background }}
-      contentContainerStyle={[contentWidth, { padding: space.lg, paddingBottom: space.xxl + REST_BAR_SPACE }]}>
+      contentContainerStyle={[
+        contentWidth,
+        { padding: space.xl, paddingTop: space.xs, paddingBottom: space.xxl + REST_BAR_SPACE },
+      ]}>
       <Stack.Screen options={{ title: day?.name ?? '' }} />
+      <ScreenTitle>{day?.name ?? ''}</ScreenTitle>
       {day ? (
         <>
           <Txt muted style={{ marginBottom: space.lg }}>

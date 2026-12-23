@@ -7,8 +7,7 @@ import { REST_STEP_SEC, clampRest, formatClock, parseRestText } from '@/domain/r
 import { type ScheduledExercise, formatRest, formatRestOf } from '@/domain/routine';
 import { radius, space, touch, useTheme } from '@/theme';
 import { CenteredInput } from '@/ui/centered-input';
-import { Card, Chip, Txt } from '@/ui/primitives';
-import { SmallButton } from '@/ui/today-editor';
+import { Card, Chip, Txt, SmallButton } from '@/ui/primitives';
 
 import { useRestTimer } from './rest-timer';
 
@@ -51,7 +50,7 @@ export function RestControl({
         styles.step,
         { borderColor: c.border, backgroundColor: pressed ? c.border : c.surfaceRaised },
       ]}>
-      <Txt style={{ fontWeight: '700' }}>{label}</Txt>
+      <Txt style={{ fontWeight: '600' }}>{label}</Txt>
     </Pressable>
   );
 
@@ -115,7 +114,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     borderWidth: 1,
     fontSize: 22,
-    fontWeight: '800',
+    fontWeight: '600',
     textAlign: 'center',
     fontVariant: ['tabular-nums'],
   },

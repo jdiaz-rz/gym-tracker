@@ -1,4 +1,3 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { type ReactNode, useState } from 'react';
@@ -20,8 +19,9 @@ import {
   swapIntoToday,
 } from '@/domain/week';
 import { contentWidth, radius, space, touch, useTheme } from '@/theme';
-import { Button, Card, Txt } from '@/ui/primitives';
+import { Button, Card, Txt, ScreenTitle } from '@/ui/primitives';
 import { useWeek } from '@/ui/use-week';
+import { Icon } from '@/ui/icon';
 
 type Step = 'menu' | 'intercambiar' | 'correr' | 'saltar' | 'sumar';
 
@@ -42,8 +42,12 @@ export default function ChangeDayScreen() {
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: c.background }}
-      contentContainerStyle={[contentWidth, { padding: space.lg, paddingBottom: space.xxl, gap: space.md }]}>
+      contentContainerStyle={[
+        contentWidth,
+        { padding: space.xl, paddingTop: space.xs, paddingBottom: space.xxl, gap: space.md },
+      ]}>
       <Stack.Screen options={{ title: t.week.change.titles[step] }} />
+      <ScreenTitle>{t.week.change.titles[step]}</ScreenTitle>
       {!state ? (
         <Txt muted>{state === null ? t.today.screen.noRoutine : t.today.screen.loading}</Txt>
       ) : step === 'menu' ? (
@@ -146,7 +150,7 @@ function ShiftStep({ routine, week, dayId }: { routine: Routine; week: Week; day
               borderTopWidth: i === 0 ? 0 : 1,
               borderTopColor: c.border,
             }}>
-            <Txt style={{ fontWeight: '700' }}>{nameOf(routine, ch.dayId)}</Txt>
+            <Txt style={{ fontWeight: '600' }}>{nameOf(routine, ch.dayId)}</Txt>
             <Txt variant="small" muted>
               {ch.from.date ? capitalize(relativeDay(ch.from.date, week.today, t)) : k.noDate} →{' '}
               {relativeDay(ch.to.date!, week.today, t)}
@@ -249,10 +253,10 @@ function BorrowStep({ routine, week, dayId }: { routine: Routine; week: Week; da
                   alignItems: 'center',
                   justifyContent: 'center',
                 }}>
-                {on ? <Ionicons name="checkmark" size={16} color={c.onAccent} /> : null}
+                {on ? <Icon name="check" size={16} color={c.onAccent} /> : null}
               </View>
               <View style={{ flex: 1 }}>
-                <Txt style={{ fontWeight: '700' }}>{e.options.map((o) => o.exerciseName).join(' / ')}</Txt>
+                <Txt style={{ fontWeight: '600' }}>{e.options.map((o) => o.exerciseName).join(' / ')}</Txt>
                 <Txt variant="small" muted>
                   {t.common.sets(e.sets)}
                 </Txt>
@@ -299,7 +303,7 @@ function Option({
       style={({ pressed }) => ({ opacity: disabled ? 0.45 : pressed ? 0.7 : 1 })}>
       <Card style={{ padding: space.lg, flexDirection: 'row', alignItems: 'center', gap: space.md }}>
         <View style={{ flex: 1, gap: space.xs }}>
-          <Txt style={{ fontWeight: '700' }}>{title}</Txt>
+          <Txt style={{ fontWeight: '600' }}>{title}</Txt>
           <Txt variant="small" muted>
             {text}
           </Txt>
@@ -309,7 +313,7 @@ function Option({
             </Txt>
           ) : null}
         </View>
-        {disabled ? null : <Ionicons name="chevron-forward" size={18} color={c.textFaint} />}
+        {disabled ? null : <Icon name="forward" size={18} color={c.textFaint} />}
       </Card>
     </Pressable>
   );

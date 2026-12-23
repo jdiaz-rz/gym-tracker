@@ -10,8 +10,7 @@ import { listRoutines } from '@/db/routines';
 import { type Rotation, nextChange, repeatsNextWeek, routineForWeek } from '@/domain/rotation';
 import { weekStartOf } from '@/domain/week';
 import { space } from '@/theme';
-import { Txt } from '@/ui/primitives';
-import { SmallButton } from '@/ui/today-editor';
+import { Txt, SmallButton } from '@/ui/primitives';
 
 export function RotationStatus({
   rotation,

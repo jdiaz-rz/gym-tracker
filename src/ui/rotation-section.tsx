@@ -8,9 +8,9 @@ import { saveRotation, stopRotation } from '@/db/rotation';
 import type { RoutineSummary } from '@/db/routines';
 import { MAX_WEEKS, type Rotation, type RotationItem } from '@/domain/rotation';
 import { space } from '@/theme';
-import { Button, Card, SectionLabel, Txt } from '@/ui/primitives';
+import { Button, Card, SectionLabel, Txt, SmallButton } from '@/ui/primitives';
 import { RotationStatus } from '@/ui/rotation-status';
-import { SmallButton, Stepper } from '@/ui/today-editor';
+import { Stepper } from '@/ui/today-editor';
 
 export function RotationSection({
   routines,
@@ -71,7 +71,7 @@ export function RotationSection({
           </Txt>
           {draft.map((it, i) => (
             <View key={it.routineId} style={{ gap: space.sm }}>
-              <Txt style={{ fontWeight: '700' }}>{`${i + 1}. ${name(it.routineId)}`}</Txt>
+              <Txt style={{ fontWeight: '600' }}>{`${i + 1}. ${name(it.routineId)}`}</Txt>
               <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: space.md, flexWrap: 'wrap' }}>
                 <Stepper
                   label={k.weeks}

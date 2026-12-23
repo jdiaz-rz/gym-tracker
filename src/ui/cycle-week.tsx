@@ -1,6 +1,5 @@
 // Semana con una rutina en modo ciclo: lo entrenado esta semana con su fecha y lo que sigue, en orden y sin
 // fecha (depende de cuándo se vaya).
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
@@ -12,6 +11,7 @@ import { weekdayOfDate } from '@/domain/week';
 import { space, touch, useTheme } from '@/theme';
 import { daySummary } from '@/ui/day-plan';
 import { Card, SectionLabel, Txt } from '@/ui/primitives';
+import { Icon } from '@/ui/icon';
 
 const LABEL = 92;
 
@@ -41,8 +41,8 @@ export function CycleWeek({ routine, week, children }: { routine: Routine; week:
                 label={`${t.common.weekdaysShort[weekdayOfDate(w.date)]} ${Number(w.date.slice(8))}`}
                 onPress={() => router.push({ pathname: '/dia/[id]', params: { id: day.id } })}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                  <Ionicons name="checkmark-circle" size={14} color={c.text} />
-                  <Txt style={{ fontWeight: '700' }}>{day.name}</Txt>
+                  <Icon name="done" size={14} color={c.text} />
+                  <Txt style={{ fontWeight: '600' }}>{day.name}</Txt>
                 </View>
               </Row>
             );
@@ -64,13 +64,13 @@ export function CycleWeek({ routine, week, children }: { routine: Routine; week:
               onPress={day ? () => router.push({ pathname: '/dia/[id]', params: { id: day.id } }) : undefined}>
               {day ? (
                 <>
-                  <Txt style={{ fontWeight: '700' }}>{day.name}</Txt>
+                  <Txt style={{ fontWeight: '600' }}>{day.name}</Txt>
                   <Txt variant="small" muted>
                     {daySummary(i === 0 && week.todayDay?.id === day.id ? week.todayDay : day, t)}
                   </Txt>
                 </>
               ) : (
-                <Txt style={{ fontWeight: '700', color: c.textFaint }}>{y.rest}</Txt>
+                <Txt style={{ fontWeight: '600', color: c.textFaint }}>{y.rest}</Txt>
               )}
             </Row>
           );
@@ -106,14 +106,14 @@ function Row({
         opacity: pressed ? 0.6 : 1,
       })}>
       <View style={{ width: LABEL, paddingLeft: space.lg }}>
-        <Txt variant="small" style={{ fontWeight: '700', color: c.textMuted }}>
+        <Txt variant="small" style={{ fontWeight: '600', color: c.textMuted }}>
           {label}
         </Txt>
       </View>
       <View style={{ flex: 1, paddingVertical: space.md, gap: 2 }}>{children}</View>
       {onPress ? (
         <View style={{ paddingRight: space.lg }}>
-          <Ionicons name="chevron-forward" size={18} color={c.textFaint} />
+          <Icon name="forward" size={18} color={c.textFaint} />
         </View>
       ) : null}
     </Pressable>

@@ -8,8 +8,7 @@ import type { ExerciseFlag, Indication } from '@/domain/discomfort';
 import { loadText, longDate } from '@/domain/logging';
 import { addDays } from '@/domain/week';
 import { space } from '@/theme';
-import { Chip, Txt } from '@/ui/primitives';
-import { IconButton } from '@/ui/today-editor';
+import { Chip, Txt, IconButton } from '@/ui/primitives';
 
 const LEVELS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
@@ -114,11 +113,11 @@ export function DayPicker({
   return (
     <View style={{ gap: space.sm }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-        <IconButton icon="chevron-back" label={k.dayBefore} onPress={() => move(-1)} />
-        <Txt style={{ flex: 1, textAlign: 'center', fontWeight: '700' }}>
+        <IconButton icon="back" label={k.dayBefore} onPress={() => move(-1)} />
+        <Txt style={{ flex: 1, textAlign: 'center', fontWeight: '600' }}>
           {value === null ? emptyLabel : longDate(value, t)}
         </Txt>
-        <IconButton icon="chevron-forward" label={k.dayAfter} onPress={() => move(1)} />
+        <IconButton icon="forward" label={k.dayAfter} onPress={() => move(1)} />
       </View>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
         {quick.map((q) => (

@@ -3,8 +3,7 @@ import { View } from 'react-native';
 
 import { useT } from '@/i18n';
 import { space } from '@/theme';
-import { Txt } from '@/ui/primitives';
-import { SmallButton } from '@/ui/today-editor';
+import { Txt, SmallButton } from '@/ui/primitives';
 
 export function Confirm({
   text,

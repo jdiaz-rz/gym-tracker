@@ -1,4 +1,3 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
@@ -13,11 +12,12 @@ import { BodySection } from '@/ui/body-3d';
 import { BodyWeightChart } from '@/ui/body-weight-chart';
 import { MonthCalendar } from '@/ui/calendar';
 import { GoalBar } from '@/ui/goal-bar';
-import { AccentBar, Button, Card, SectionLabel, Txt } from '@/ui/primitives';
+import { Button, Card, SectionLabel, Txt, ScreenTitle } from '@/ui/primitives';
 import { bestText } from '@/ui/record-text';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { TopBar } from '@/ui/top-bar';
 import { useToday } from '@/ui/use-today';
+import { Icon } from '@/ui/icon';
 
 // Pantalla "Progreso": el cuerpo en 3D arriba, calendario de entrenamientos, metas y récords por zona; cada ejercicio abre su gráfica e historial.
 export default function ProgressScreen() {
@@ -50,15 +50,10 @@ export default function ProgressScreen() {
       style={{ flex: 1, backgroundColor: c.background }}
       contentContainerStyle={[
         contentWidth,
-        { paddingTop: insets.top + space.lg, paddingHorizontal: space.lg, paddingBottom: space.xxl + REST_BAR_SPACE },
+        { paddingTop: insets.top + space.md, paddingHorizontal: space.xl, paddingBottom: space.xxl + REST_BAR_SPACE },
       ]}>
       <TopBar />
-      <Txt variant="title" style={{ marginTop: space.xs }}>
-        {k.title}
-      </Txt>
-      <View style={{ marginTop: space.sm }}>
-        <AccentBar />
-      </View>
+      <ScreenTitle style={{ marginTop: space.lg }}>{k.title}</ScreenTitle>
 
       <SectionLabel>{t.body3d.title}</SectionLabel>
       <BodySection records={data?.records ?? []} goals={data?.goals ?? []} today={today} />
@@ -143,21 +138,21 @@ function RecordRow({ record: r, first }: { record: ExerciseRecord; first: boolea
         flexDirection: 'row',
         alignItems: 'center',
         gap: space.md,
-        paddingHorizontal: space.lg,
+        paddingHorizontal: space.xl,
         paddingVertical: space.md,
         borderTopWidth: first ? 0 : 1,
         borderTopColor: c.border,
         opacity: pressed ? 0.75 : 1,
       })}>
       <View style={{ flex: 1 }}>
-        <Txt style={{ fontWeight: '700' }}>{r.exercise.name}</Txt>
+        <Txt style={{ fontWeight: '600' }}>{r.exercise.name}</Txt>
         <Txt variant="small" muted>
           {r.variant.name} · {sessions}
           {others}
         </Txt>
       </View>
-      <Txt style={{ fontWeight: '700' }}>{best}</Txt>
-      <Ionicons name="chevron-forward" size={18} color={c.textFaint} />
+      <Txt style={{ fontWeight: '600' }}>{best}</Txt>
+      <Icon name="forward" size={18} color={c.textFaint} />
     </Pressable>
   );
 }

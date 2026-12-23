@@ -1,5 +1,4 @@
 // Avisos en la hoja de un ejercicio: récord nuevo y subida de rango.
-import Ionicons from '@expo/vector-icons/Ionicons';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
@@ -9,13 +8,14 @@ import { useT } from '@/i18n';
 import { space, useTheme } from '@/theme';
 import { Card, Txt } from '@/ui/primitives';
 import { RankEmblem } from '@/ui/rank-emblem';
+import { Icon } from '@/ui/icon';
 
 export function RecordCard({ detail }: { detail: string }) {
   const c = useTheme();
   const t = useT();
   return (
     <Notice
-      icon={<Ionicons name="trophy" size={28} color={c.warning} />}
+      icon={<Icon name="trophy" size={28} color={c.warning} />}
       title={t.session.sheet.newRecord}
       detail={detail}
     />
@@ -58,7 +58,7 @@ function Notice({ icon, title, detail }: NoticeProps) {
       }}>
       {icon}
       <View style={{ flex: 1 }}>
-        <Txt style={{ fontWeight: '800' }}>{title}</Txt>
+        <Txt style={{ fontWeight: '600' }}>{title}</Txt>
         <Txt variant="small" muted>
           {detail}
         </Txt>

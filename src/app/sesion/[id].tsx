@@ -21,7 +21,7 @@ import { contentWidth, space, useTheme } from '@/theme';
 import { BodyTotal } from '@/ui/body-total';
 import { DiscomfortCard } from '@/ui/discomfort-card';
 import { MachineBlock } from '@/ui/machine-3d';
-import { Button, Card, Chip, SectionLabel, Txt } from '@/ui/primitives';
+import { Button, Card, Chip, SectionLabel, Txt, ScreenTitle } from '@/ui/primitives';
 import { RankUpCard, type RankUp, RecordCard, parseRankUp } from '@/ui/record-card';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { RestButton, RestControl } from '@/ui/rest-control';
@@ -212,12 +212,12 @@ export default function LogScreen() {
         style={{ flex: 1 }}
         contentContainerStyle={[
           contentWidth,
-          { padding: space.lg, paddingTop: edits.notice ? 96 : space.lg, paddingBottom: space.xxl + REST_BAR_SPACE },
+          { padding: space.xl, paddingTop: edits.notice ? 96 : space.xs, paddingBottom: space.xxl + REST_BAR_SPACE },
         ]}
         keyboardShouldPersistTaps="handled">
         <Stack.Screen options={{ title: exercise.name }} />
 
-        <Txt variant="title">{exercise.name}</Txt>
+        <ScreenTitle>{exercise.name}</ScreenTitle>
         <TodayPlanCard ex={ex} name={exercise.name} routineEx={routineEx} done={today.length} onChange={changeToday} />
         {ex.note ? (
           <Txt variant="small" style={{ color: c.textFaint, marginTop: space.xs }}>
@@ -302,7 +302,7 @@ export default function LogScreen() {
             {k.previous}
             {previous.length > 0 ? ` · ${shortDate(previous[0].date, t)}` : ''}
           </Txt>
-          <Txt style={{ fontWeight: '700' }}>
+          <Txt style={{ fontWeight: '600' }}>
             {previous.length > 0 ? summarizeSets(previous, variant.unit, t) : k.firstTime}
           </Txt>
           {previous.length === 0 ? (

@@ -24,6 +24,7 @@ export const common = {
   },
   delete: 'Borrar',
   back: 'Volver',
+  backTo: (screen: string) => `Volver a ${screen}`,
   done: 'Listo',
   /** "hoy", "ayer", "hace 5 días". */
   ago: (n: number) => (n <= 0 ? 'hoy' : n === 1 ? 'ayer' : `hace ${days(n)}`),

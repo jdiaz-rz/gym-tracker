@@ -5,7 +5,8 @@ export const sports: Dict['sports'] = {
   names: { gym: 'Gym', running: 'Running', ciclismo: 'Cycling' },
   menu: {
     change: (name) => `Sport: ${name}. Change sport`,
-    title: 'Change sport',
+    title: 'Your sports',
+    note: 'Each sport has its own tabs and progress. Your profile, your discomforts and the backup apply to all of them.',
     close: 'Close',
   },
   tabs: { log: 'Log', history: 'History' },

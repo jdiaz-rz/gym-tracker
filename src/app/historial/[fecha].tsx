@@ -1,5 +1,4 @@
 // Lo que hiciste un día, solo para mirar: ejercicios con su variante, series y récords.
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
@@ -9,8 +8,9 @@ import { useT } from '@/i18n';
 import { type DayHistory, loadDayHistory } from '@/db/calendar';
 import { loadText } from '@/domain/logging';
 import { contentWidth, space, useTheme } from '@/theme';
-import { Card, Txt } from '@/ui/primitives';
+import { Card, Txt, ScreenTitle } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
+import { Icon } from '@/ui/icon';
 
 function longDate(date: string, locale: string): string {
   const [y, m, d] = date.split('-').map(Number);
@@ -48,9 +48,10 @@ export default function DayHistoryScreen() {
       style={{ flex: 1, backgroundColor: c.background }}
       contentContainerStyle={[
         contentWidth,
-        { padding: space.lg, gap: space.md, paddingBottom: space.xxl + REST_BAR_SPACE },
+        { padding: space.xl, paddingTop: space.xs, gap: space.md, paddingBottom: space.xxl + REST_BAR_SPACE },
       ]}>
       <Stack.Screen options={{ title: day?.dayName ?? k.workout }} />
+      <ScreenTitle>{day?.dayName ?? k.workout}</ScreenTitle>
       <Txt variant="heading">{longDate(fecha, t.common.locale)}</Txt>
       {day ? (
         <Txt muted>
@@ -62,13 +63,13 @@ export default function DayHistoryScreen() {
         <Card key={i} style={{ padding: space.md, gap: space.sm }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
             <View style={{ flex: 1 }}>
-              <Txt style={{ fontWeight: '700' }}>{e.exerciseName}</Txt>
+              <Txt style={{ fontWeight: '600' }}>{e.exerciseName}</Txt>
               <Txt variant="small" muted>
                 {e.variantName}
               </Txt>
             </View>
             {e.record ? (
-              <Ionicons name="trophy" size={18} color={c.warning} accessibilityLabel={t.progress.exercise.record} />
+              <Icon name="trophy" size={18} color={c.warning} accessibilityLabel={t.progress.exercise.record} />
             ) : null}
           </View>
           {e.warmups.map((s) => (
@@ -86,7 +87,7 @@ export default function DayHistoryScreen() {
               <Txt variant="small" style={{ width: 56, color: c.textFaint }}>
                 {k.set(si + 1)}
               </Txt>
-              <Txt variant="small" style={{ flex: 1, fontWeight: '700' }}>
+              <Txt variant="small" style={{ flex: 1, fontWeight: '600' }}>
                 {loadText(s.weightKg, e.unit, t)} {e.unit} × {s.reps}
                 {s.rir !== null ? k.inReserve(s.rir) : ''}
               </Txt>

@@ -166,7 +166,7 @@ export function PlateSettings() {
         <Chip label="kg" selected={unit === 'kg'} onPress={() => setUnit('kg')} />
         <Chip label="lb" selected={unit === 'lb'} onPress={() => setUnit('lb')} />
       </View>
-      <Txt style={{ fontWeight: '700' }}>{k.bars}</Txt>
+      <Txt style={{ fontWeight: '600' }}>{k.bars}</Txt>
       {BAR_KINDS.map((kind) => (
         <BarField
           key={`${unit}:${kind}`}
@@ -179,7 +179,7 @@ export function PlateSettings() {
       <Txt variant="small" muted>
         {k.barsHint}
       </Txt>
-      <Txt style={{ fontWeight: '700', marginTop: space.sm }}>{k.plates}</Txt>
+      <Txt style={{ fontWeight: '600', marginTop: space.sm }}>{k.plates}</Txt>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
         {PLATES[unit].map((p) => (
           <Chip key={p} label={plateText(p, t)} selected={has.includes(p)} onPress={() => toggle(p)} />

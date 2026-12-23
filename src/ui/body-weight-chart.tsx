@@ -11,8 +11,7 @@ import type { BodyWeight } from '@/domain/profile';
 import type { WeightUnit } from '@/domain/units';
 import { space } from '@/theme';
 import { LineChart } from '@/ui/line-chart';
-import { Card, SectionLabel, Txt } from '@/ui/primitives';
-import { SmallButton } from '@/ui/today-editor';
+import { Card, SectionLabel, Txt, SmallButton } from '@/ui/primitives';
 
 export function BodyWeightChart() {
   const t = useT();
@@ -43,7 +42,7 @@ export function BodyWeightChart() {
       <SectionLabel>{k.weight}</SectionLabel>
       <Card style={{ padding: space.lg, gap: space.md }}>
         <Txt>
-          <Txt style={{ fontWeight: '700' }}>{text(weights[pick].kg)}</Txt>
+          <Txt style={{ fontWeight: '600' }}>{text(weights[pick].kg)}</Txt>
           <Txt muted> · {shortDate(weights[pick].date, t)}</Txt>
         </Txt>
         {weights.length > 1 ? (

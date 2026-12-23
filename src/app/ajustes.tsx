@@ -18,7 +18,7 @@ import { daysAgo } from '@/ui/backup-section';
 import { deloadDetail } from '@/ui/deload-ui';
 import { discomfortDetail } from '@/ui/discomfort-ui';
 import { PLATES_KEY } from '@/ui/plates';
-import { Card, Txt } from '@/ui/primitives';
+import { Card, Txt, ScreenTitle } from '@/ui/primitives';
 import { OPEN_3D_KEY, SHEET_3D_KEY } from '@/db/machine-3d';
 import { profileDetail } from '@/ui/profile-section';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
@@ -166,7 +166,11 @@ export default function SettingsScreen() {
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: c.background }}
-      contentContainerStyle={[contentWidth, { padding: space.lg, paddingBottom: space.xxl + REST_BAR_SPACE }]}>
+      contentContainerStyle={[
+        contentWidth,
+        { padding: space.xl, paddingTop: space.xs, paddingBottom: space.xxl + REST_BAR_SPACE },
+      ]}>
+      <ScreenTitle style={{ marginBottom: space.xl }}>{t.titles.settings}</ScreenTitle>
       <Card style={{ paddingHorizontal: space.lg }}>
         {rows.map((r, i) => (
           <Pressable
@@ -184,7 +188,7 @@ export default function SettingsScreen() {
               opacity: pressed ? 0.6 : 1,
             })}>
             <View style={{ flex: 1, gap: 2 }}>
-              <Txt style={{ fontWeight: '700' }}>{r.title}</Txt>
+              <Txt style={{ fontWeight: '600' }}>{r.title}</Txt>
               <Txt variant="small" style={{ color: r.warn ? c.warning : c.textMuted }} numberOfLines={1}>
                 {r.detail}
               </Txt>

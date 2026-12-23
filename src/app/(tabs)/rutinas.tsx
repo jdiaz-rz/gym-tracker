@@ -29,11 +29,10 @@ import { WEEKDAYS } from '@/domain/routine';
 import type { Rotation } from '@/domain/rotation';
 import { weekStartOf } from '@/domain/week';
 import { contentWidth, space, useTheme } from '@/theme';
-import { AccentBar, Button, Card, Txt } from '@/ui/primitives';
+import { Button, Card, Txt, SmallButton, ScreenTitle } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { RotationSection } from '@/ui/rotation-section';
 import { SavedDaysSection } from '@/ui/saved-days-section';
-import { SmallButton } from '@/ui/today-editor';
 import { TopBar } from '@/ui/top-bar';
 import { useToday } from '@/ui/use-today';
 
@@ -103,7 +102,7 @@ export default function MyRoutinesScreen() {
 
   if (!list) {
     return (
-      <View style={{ flex: 1, backgroundColor: c.background, padding: space.lg, paddingTop: insets.top + space.lg }}>
+      <View style={{ flex: 1, backgroundColor: c.background, padding: space.lg, paddingTop: insets.top + space.md }}>
         <Txt muted>{t.today.screen.loading}</Txt>
       </View>
     );
@@ -116,20 +115,15 @@ export default function MyRoutinesScreen() {
       contentContainerStyle={[
         contentWidth,
         {
-          padding: space.lg,
-          paddingTop: insets.top + space.lg,
+          padding: space.xl,
+          paddingTop: insets.top + space.md,
           gap: space.md,
           paddingBottom: space.xxl + REST_BAR_SPACE,
         },
       ]}>
       <View>
         <TopBar />
-        <Txt variant="title" style={{ marginTop: space.xs }}>
-          {t.titles.myRoutines}
-        </Txt>
-        <View style={{ marginTop: space.sm }}>
-          <AccentBar />
-        </View>
+        <ScreenTitle style={{ marginTop: space.lg }}>{t.titles.myRoutines}</ScreenTitle>
       </View>
       {pending && pendingName ? (
         <Card style={{ padding: space.md, gap: space.sm }}>
@@ -152,9 +146,9 @@ export default function MyRoutinesScreen() {
         return (
           <Card key={r.id} style={{ padding: space.md, gap: space.sm }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-              <Txt style={{ fontWeight: '700', flex: 1 }}>{r.name}</Txt>
+              <Txt style={{ fontWeight: '600', flex: 1 }}>{r.name}</Txt>
               {r.active || isPending ? (
-                <Txt variant="small" style={{ fontWeight: '700' }}>
+                <Txt variant="small" style={{ fontWeight: '600' }}>
                   {r.active ? k.active : k.fromNextMonday}
                 </Txt>
               ) : null}
@@ -191,7 +185,7 @@ export default function MyRoutinesScreen() {
             </View>
             {shown === 'usar' ? (
               <View style={{ gap: space.sm, marginTop: space.xs }}>
-                <Txt style={{ fontWeight: '700' }}>{k.when}</Txt>
+                <Txt style={{ fontWeight: '600' }}>{k.when}</Txt>
                 <Txt variant="small" muted>
                   {k.whenNote}
                 </Txt>
@@ -241,7 +235,7 @@ export default function MyRoutinesScreen() {
         <Button title={k.newRoutine} kind="secondary" onPress={() => setCreating('menu')} />
       ) : (
         <Card style={{ padding: space.md, gap: space.sm }}>
-          <Txt style={{ fontWeight: '700' }}>{k.newTitle}</Txt>
+          <Txt style={{ fontWeight: '600' }}>{k.newTitle}</Txt>
           {creating === 'menu' ? (
             <>
               <Button title={k.empty} kind="secondary" disabled={busy} onPress={() => create(k.defaultName, null)} />

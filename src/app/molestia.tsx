@@ -15,8 +15,7 @@ import { contentWidth, space, useTheme } from '@/theme';
 import { DayPicker, LevelPicker } from '@/ui/discomfort-ui';
 import { ExercisePicker } from '@/ui/exercise-picker';
 import { LeaveDialog, useLeaveGuard } from '@/ui/leave-guard';
-import { Button, Chip, Field, SectionLabel, Txt } from '@/ui/primitives';
-import { SmallButton } from '@/ui/today-editor';
+import { Button, Chip, Field, SectionLabel, Txt, SmallButton, ScreenTitle } from '@/ui/primitives';
 
 const finish = () =>
   router.canGoBack()
@@ -96,7 +95,7 @@ export default function DiscomfortScreen() {
     return (
       <ScrollView
         style={{ flex: 1, backgroundColor: c.background }}
-        contentContainerStyle={[contentWidth, { padding: space.lg }]}
+        contentContainerStyle={[contentWidth, { padding: space.xl, paddingTop: space.xs }]}
         keyboardShouldPersistTaps="handled">
         {title}
         <ExercisePicker
@@ -144,9 +143,10 @@ export default function DiscomfortScreen() {
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: c.background }}
-      contentContainerStyle={[contentWidth, { padding: space.lg, paddingBottom: space.xxl }]}
+      contentContainerStyle={[contentWidth, { padding: space.xl, paddingTop: space.xs, paddingBottom: space.xxl }]}
       keyboardShouldPersistTaps="handled">
       {title}
+      <ScreenTitle>{id ? k.editTitle : k.newTitle}</ScreenTitle>
       <Txt variant="heading">{k.where}</Txt>
       {from && !showAll ? (
         <>

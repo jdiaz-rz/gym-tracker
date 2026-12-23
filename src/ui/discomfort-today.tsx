@@ -8,8 +8,7 @@ import { type Body, checkDiscomfort, endDiscomfort } from '@/db/discomfort';
 import { type Discomfort, needsCheck } from '@/domain/discomfort';
 import { space } from '@/theme';
 import { LevelPicker } from '@/ui/discomfort-ui';
-import { Card, Txt } from '@/ui/primitives';
-import { SmallButton } from '@/ui/today-editor';
+import { Card, Txt, SmallButton } from '@/ui/primitives';
 import { useToday } from '@/ui/use-today';
 
 const range = (from: number, to: number) => Array.from({ length: Math.max(0, to - from + 1) }, (_, i) => from + i);
@@ -53,7 +52,7 @@ function CheckCard({ item, today, onChanged }: { item: Discomfort; today: string
       <Txt variant="label" muted>
         {k.title}
       </Txt>
-      <Txt style={{ fontWeight: '700' }}>{t.discomfort.part(item.part, item.side)}</Txt>
+      <Txt style={{ fontWeight: '600' }}>{t.discomfort.part(item.part, item.side)}</Txt>
       <Txt variant="small" muted>
         {asking ? k.nowHow : k.was(item.level)}
       </Txt>

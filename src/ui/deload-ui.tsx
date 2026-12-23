@@ -21,8 +21,7 @@ import { localDate } from '@/domain/logging';
 import type { Routine } from '@/domain/routine';
 import { relativeDay } from '@/domain/week';
 import { space, useTheme } from '@/theme';
-import { Card, Chip, Txt } from '@/ui/primitives';
-import { SmallButton } from '@/ui/today-editor';
+import { Card, Chip, Txt, SmallButton } from '@/ui/primitives';
 
 /** Aviso de descarga en curso. */
 export function DeloadBanner({ week, onChanged }: { week: Week; onChanged: () => void }) {
@@ -33,7 +32,7 @@ export function DeloadBanner({ week, onChanged }: { week: Week; onChanged: () =>
   if (!d) return null;
   return (
     <Card style={{ marginTop: space.lg, padding: space.lg, gap: space.sm }}>
-      <Txt style={{ fontWeight: '700' }}>{d.cycleDays === null ? k.title : k.titleCycle}</Txt>
+      <Txt style={{ fontWeight: '600' }}>{d.cycleDays === null ? k.title : k.titleCycle}</Txt>
       <Txt variant="small" muted>
         {d.mode === 'series_peso' ? k.whatLighter : k.what}
         {d.end ? ` ${k.until(relativeDay(d.end, week.today, t))}` : ''}
@@ -99,7 +98,7 @@ export function DeloadSettings() {
   return (
     <View style={{ gap: space.lg }}>
       <Card style={{ padding: space.lg, gap: space.md }}>
-        <Txt style={{ fontWeight: '700' }}>{k.every}</Txt>
+        <Txt style={{ fontWeight: '600' }}>{k.every}</Txt>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
           {DELOAD_EVERY.map((n) => (
             <Chip
@@ -118,7 +117,7 @@ export function DeloadSettings() {
         </Txt>
       </Card>
       <Card style={{ padding: space.lg, gap: space.md }}>
-        <Txt style={{ fontWeight: '700' }}>{k.how}</Txt>
+        <Txt style={{ fontWeight: '600' }}>{k.how}</Txt>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
           {(['series', 'series_peso'] as const).map((m) => (
             <Chip

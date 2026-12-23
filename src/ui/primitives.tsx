@@ -1,20 +1,30 @@
-// Componentes base de la interfaz: texto, botón, chip, tarjeta y campo de texto.
+// Componentes base de la interfaz: texto, botón, chip, opciones, tarjeta y campo de texto.
 import type { ReactNode } from 'react';
 import {
   Pressable,
   type PressableProps,
+  type StyleProp,
   StyleSheet,
   Text,
   TextInput,
   type TextInputProps,
   type TextProps,
+  type TextStyle,
   View,
   type ViewProps,
 } from 'react-native';
 
-import { font, radius, space, touch, useTheme } from '@/theme';
+import { font, radius, space, touch, typeface, useTheme } from '@/theme';
+import { Icon, type IconName } from '@/ui/icon';
 
 type TxtVariant = keyof typeof font;
+
+/** Cambia el `fontWeight` pedido por el de la letra de la app, que lleva el grosor en su propio ajuste. */
+export function withTypeface(style: StyleProp<TextStyle>, weight = 400, width = 100): TextStyle {
+  const flat = StyleSheet.flatten(style) ?? {};
+  const asked = Number(flat.fontWeight);
+  return { fontVariant: ['tabular-nums'], ...flat, ...typeface(asked > 0 ? asked : weight, width) };
+}
 
 export function Txt({
   variant = 'body',
@@ -23,15 +33,34 @@ export function Txt({
   ...rest
 }: TextProps & { variant?: TxtVariant; muted?: boolean }) {
   const c = useTheme();
-  const color = muted ? c.textMuted : c.text;
-  return <Text style={[font[variant], { color }, style]} {...rest} />;
+  const { weight, width, ...size } = { width: 100, ...font[variant] };
+  return <Text style={withTypeface([size, { color: muted ? c.textMuted : c.text }, style], weight, width)} {...rest} />;
 }
 
-export function Card({ style, ...rest }: ViewProps) {
+/** Título de una pantalla. Los largos (el nombre de un ejercicio) van un poco más pequeños. */
+export function ScreenTitle({ children, style }: { children: string; style?: StyleProp<TextStyle> }) {
+  return (
+    <Txt accessibilityRole="header" variant={children.length > 16 ? 'titleLong' : 'title'} style={style}>
+      {children}
+    </Txt>
+  );
+}
+
+/** Cuánto sale un panel hacia los lados, para que su texto quede casi alineado con el de afuera. */
+export const CARD_BLEED = space.md;
+
+export function Card({
+  inset,
+  style,
+  ...rest
+}: ViewProps & { /** Dentro de otro panel o de una fila. */ inset?: boolean }) {
   const c = useTheme();
   return (
     <View
-      style={[{ backgroundColor: c.surface, borderColor: c.border, borderWidth: 1, borderRadius: radius.md }, style]}
+      style={[
+        { backgroundColor: c.surface, borderRadius: radius.lg, marginHorizontal: inset ? 0 : -CARD_BLEED },
+        style,
+      ]}
       {...rest}
     />
   );
@@ -41,11 +70,18 @@ export function Button({
   title,
   subtitle,
   kind = 'primary',
+  icon,
   disabled,
   ...rest
-}: Omit<PressableProps, 'children'> & { title: string; subtitle?: string; kind?: 'primary' | 'secondary' }) {
+}: Omit<PressableProps, 'children'> & {
+  title: string;
+  subtitle?: string;
+  kind?: 'primary' | 'secondary';
+  icon?: IconName;
+}) {
   const c = useTheme();
   const primary = kind === 'primary';
+  const ink = primary ? c.onAccent : c.text;
   return (
     <Pressable
       accessibilityRole="button"
@@ -53,18 +89,105 @@ export function Button({
       style={({ pressed }) => [
         styles.button,
         {
+          minHeight: primary ? 58 : 52,
           backgroundColor: primary ? c.accent : 'transparent',
           borderColor: primary ? c.accent : c.border,
           opacity: disabled ? 0.4 : pressed ? 0.75 : 1,
         },
       ]}
       {...rest}>
-      <Txt style={{ color: primary ? c.onAccent : c.text, fontWeight: '700' }}>{title}</Txt>
-      {subtitle ? (
-        <Txt variant="small" style={{ color: primary ? c.onAccent : c.textMuted }}>
-          {subtitle}
+      {icon ? <Icon name={icon} size={22} color={ink} mono={primary} /> : null}
+      <View style={{ flexShrink: 1, alignItems: 'center' }}>
+        <Txt variant={primary ? 'subheading' : 'body'} style={{ color: ink, fontWeight: '600', textAlign: 'center' }}>
+          {title}
         </Txt>
-      ) : null}
+        {subtitle ? (
+          <Txt variant="small" style={{ color: primary ? c.onAccentMuted : c.textMuted, textAlign: 'center' }}>
+            {subtitle}
+          </Txt>
+        ) : null}
+      </View>
+    </Pressable>
+  );
+}
+
+/** Botón de solo icono. `label` es lo que lee el lector de pantalla. */
+export function IconButton({
+  icon,
+  label,
+  onPress,
+  disabled,
+  filled,
+  size = 24,
+}: {
+  icon: IconName;
+  label: string;
+  onPress: () => void;
+  disabled?: boolean;
+  /** Con fondo, como − y + dentro de un panel. */
+  filled?: boolean;
+  size?: number;
+}) {
+  const c = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      disabled={disabled}
+      onPress={onPress}
+      hitSlop={2}
+      style={({ pressed }) => ({
+        width: touch,
+        height: touch,
+        borderRadius: radius.sm + 2,
+        backgroundColor: filled ? c.control : 'transparent',
+        alignItems: 'center',
+        justifyContent: 'center',
+        opacity: disabled ? 0.35 : pressed ? 0.6 : 1,
+      })}>
+      <Icon name={icon} size={size} />
+    </Pressable>
+  );
+}
+
+/** Botón corto, para varios en una misma línea. */
+export function SmallButton({
+  title,
+  label,
+  icon,
+  onPress,
+  disabled,
+  accent,
+}: {
+  title: string;
+  /** Nombre completo para el lector de pantalla, si el título solo no alcanza. */
+  label?: string;
+  icon?: IconName;
+  onPress: () => void;
+  disabled?: boolean;
+  accent?: boolean;
+}) {
+  const c = useTheme();
+  const ink = accent ? c.onAccent : c.text;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled }}
+      disabled={disabled}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.small,
+        {
+          borderColor: accent ? c.accent : c.border,
+          backgroundColor: accent ? c.accent : 'transparent',
+          opacity: disabled ? 0.35 : pressed ? 0.7 : 1,
+        },
+      ]}>
+      {icon ? <Icon name={icon} size={20} color={ink} mono={accent} /> : null}
+      <Txt variant="small" style={{ fontWeight: '600', color: ink }}>
+        {title}
+      </Txt>
     </Pressable>
   );
 }
@@ -79,15 +202,59 @@ export function Chip({ label, selected, onPress }: { label: string; selected?: b
       style={({ pressed }) => [
         styles.chip,
         {
-          backgroundColor: selected ? c.text : c.surface,
+          backgroundColor: selected ? c.text : 'transparent',
           borderColor: selected ? c.text : c.border,
           opacity: pressed ? 0.75 : 1,
         },
       ]}>
-      <Txt variant="small" style={{ color: selected ? c.background : c.text, fontWeight: '700' }}>
+      <Txt variant="small" style={{ color: selected ? c.background : c.text, fontWeight: '600' }}>
         {label}
       </Txt>
     </Pressable>
+  );
+}
+
+/** Pocas opciones cortas y siempre una elegida, en una sola barra. */
+export function Segments<T extends string>({
+  options,
+  value,
+  onChange,
+}: {
+  options: readonly { value: T; label: string }[];
+  value: T | null;
+  onChange: (value: T) => void;
+}) {
+  const c = useTheme();
+  return (
+    <View style={{ flexDirection: 'row', padding: 4, borderRadius: radius.md, backgroundColor: c.surfaceRaised }}>
+      {options.map((o) => {
+        const on = o.value === value;
+        return (
+          <Pressable
+            key={o.value}
+            accessibilityRole="button"
+            accessibilityState={{ selected: on }}
+            onPress={() => onChange(o.value)}
+            style={({ pressed }) => ({
+              flexGrow: 1,
+              flexShrink: 1,
+              minHeight: 44,
+              paddingHorizontal: space.sm,
+              borderRadius: radius.sm,
+              backgroundColor: on ? c.text : 'transparent',
+              alignItems: 'center',
+              justifyContent: 'center',
+              opacity: pressed ? 0.75 : 1,
+            })}>
+            <Txt
+              variant="small"
+              style={{ color: on ? c.background : c.textSoft, fontWeight: '600', textAlign: 'center' }}>
+              {o.label}
+            </Txt>
+          </Pressable>
+        );
+      })}
+    </View>
   );
 }
 
@@ -102,38 +269,65 @@ export function Field({ label, ...rest }: TextInputProps & { label?: string }) {
       ) : null}
       <TextInput
         placeholderTextColor={c.textFaint}
-        style={[styles.field, { color: c.text, backgroundColor: c.surface, borderColor: c.border }]}
+        style={[styles.field, withTypeface({ fontSize: 16 }), { color: c.text, backgroundColor: c.surface }]}
         {...rest}
       />
     </View>
   );
 }
 
+/** Círculo que se llena al marcarlo. */
+export function CheckMark({ on, size = 24 }: { on: boolean; size?: number }) {
+  const c = useTheme();
+  return (
+    <View
+      style={{
+        width: size,
+        height: size,
+        borderRadius: size / 2,
+        borderWidth: 1,
+        borderColor: on ? c.accent : '#4A4A4A',
+        backgroundColor: on ? c.accent : 'transparent',
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}>
+      {on ? <Icon name="check" size={size * 0.67} color={c.onAccent} mono /> : null}
+    </View>
+  );
+}
+
+/** Título de una sección dentro de la pantalla. */
 export function SectionLabel({ children }: { children: ReactNode }) {
   return (
-    <Txt variant="label" muted style={{ marginTop: space.lg, marginBottom: space.sm }}>
+    <Txt accessibilityRole="header" variant="heading" style={{ marginTop: space.xxl, marginBottom: space.md }}>
       {children}
     </Txt>
   );
 }
 
-/** Marca de acento bajo los títulos de pantalla. */
-export function AccentBar() {
-  const c = useTheme();
-  return <View style={{ width: 28, height: 3, borderRadius: 2, backgroundColor: c.accent }} />;
-}
-
 const styles = StyleSheet.create({
   button: {
-    minHeight: touch,
-    paddingHorizontal: space.xl,
+    paddingVertical: space.sm,
+    paddingHorizontal: space.lg,
     borderRadius: radius.md,
     borderWidth: 1,
+    flexDirection: 'row',
+    gap: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  small: {
+    minHeight: 44,
+    paddingHorizontal: space.md,
+    borderRadius: radius.sm + 2,
+    borderWidth: 1,
+    flexDirection: 'row',
+    gap: space.sm,
     alignItems: 'center',
     justifyContent: 'center',
   },
   chip: {
-    minHeight: 36,
+    minHeight: 44,
     paddingHorizontal: space.lg,
     borderRadius: radius.pill,
     borderWidth: 1,
@@ -141,10 +335,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   field: {
-    minHeight: touch,
+    minHeight: 52,
     paddingHorizontal: space.lg,
     borderRadius: radius.md,
-    borderWidth: 1,
-    fontSize: 16,
   },
 });

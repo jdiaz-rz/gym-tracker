@@ -56,7 +56,7 @@ export function ExercisePicker({
         borderTopColor: c.border,
         opacity: pressed ? 0.6 : 1,
       })}>
-      <Txt style={{ fontWeight: '700' }}>{name}</Txt>
+      <Txt style={{ fontWeight: '600' }}>{name}</Txt>
       {detail ? (
         <Txt variant="small" muted>
           {detail}

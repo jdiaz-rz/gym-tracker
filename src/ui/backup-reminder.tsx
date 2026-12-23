@@ -1,5 +1,4 @@
 // Tarjeta discreta en Hoy: si pasaron 14 días con series nuevas sin copia, ofrece hacerla.
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
@@ -14,6 +13,7 @@ import { useT } from '@/i18n';
 import { daysAgo } from '@/ui/backup-section';
 import { Button, Card, Txt } from '@/ui/primitives';
 import { useToday } from '@/ui/use-today';
+import { Icon } from '@/ui/icon';
 
 export function BackupReminder() {
   const db = useSQLiteContext();
@@ -46,8 +46,8 @@ export function BackupReminder() {
   return (
     <Card style={{ marginTop: space.lg, padding: space.lg, gap: space.md }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-        <Ionicons name="cloud-upload-outline" size={20} color={c.textMuted} />
-        <Txt style={{ fontWeight: '700', flex: 1 }}>{t.backup.reminderTitle}</Txt>
+        <Icon name="export" size={20} color={c.textMuted} />
+        <Txt style={{ fontWeight: '600', flex: 1 }}>{t.backup.reminderTitle}</Txt>
       </View>
       <Txt variant="small" muted>
         {status.lastBackup

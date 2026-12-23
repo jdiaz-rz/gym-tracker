@@ -1,6 +1,5 @@
 // Piezas de la pantalla Editar hoy: el editor de cada ejercicio y botones pequeños.
-import Ionicons from '@expo/vector-icons/Ionicons';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { useT } from '@/i18n';
 import type { DayProgress } from '@/db/session';
@@ -14,8 +13,8 @@ import {
   withRepsMin,
 } from '@/domain/routine';
 import { type TodayItem, hasChanges, removeItem, updateItem } from '@/domain/today';
-import { radius, space, useTheme } from '@/theme';
-import { Txt } from '@/ui/primitives';
+import { space } from '@/theme';
+import { Txt, IconButton, SmallButton } from '@/ui/primitives';
 
 export function ExerciseEditor({
   ex,
@@ -69,7 +68,7 @@ export function ExerciseEditor({
   return (
     <View style={{ gap: space.sm }}>
       <View>
-        <Txt style={{ fontWeight: '700' }}>{name}</Txt>
+        <Txt style={{ fontWeight: '600' }}>{name}</Txt>
         <Txt variant="small" muted>
           {[origin, done ? k.logged(done) : null].filter(Boolean).join(' · ') || ' '}
         </Txt>
@@ -123,17 +122,17 @@ export function Stepper({
         {label}
       </Txt>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-        <IconButton icon="remove" label={k.less(label)} onPress={onMinus} boxed />
+        <IconButton icon="remove" label={k.less(label)} onPress={onMinus} filled />
         <Txt
           style={{
-            fontWeight: '800',
+            fontWeight: '600',
             minWidth: compact ? 28 : 52,
             textAlign: 'center',
             fontVariant: ['tabular-nums'],
           }}>
           {value}
         </Txt>
-        <IconButton icon="add" label={k.more(label)} onPress={onPlus} boxed />
+        <IconButton icon="add" label={k.more(label)} onPress={onPlus} filled />
       </View>
     </View>
   );
@@ -152,83 +151,6 @@ export function RepsStepper({ range, onChange }: { range: RepRange; onChange: (n
       <Stepper compact label={k.repsFrom} value={`${range.repsMin}`} onMinus={() => from(-1)} onPlus={() => from(1)} />
       <Stepper compact label={k.repsTo} value={`${range.repsMax}`} onMinus={() => to(-1)} onPlus={() => to(1)} />
     </View>
-  );
-}
-
-export function IconButton({
-  icon,
-  label,
-  onPress,
-  disabled,
-  boxed,
-}: {
-  icon: keyof typeof Ionicons.glyphMap;
-  label: string;
-  onPress: () => void;
-  disabled?: boolean;
-  boxed?: boolean;
-}) {
-  const c = useTheme();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      accessibilityState={{ disabled }}
-      disabled={disabled}
-      onPress={onPress}
-      hitSlop={4}
-      style={({ pressed }) => ({
-        width: 40,
-        height: 40,
-        borderRadius: radius.md,
-        borderWidth: boxed ? 1 : 0,
-        borderColor: c.border,
-        backgroundColor: boxed ? c.surfaceRaised : 'transparent',
-        alignItems: 'center',
-        justifyContent: 'center',
-        opacity: disabled ? 0.3 : pressed ? 0.6 : 1,
-      })}>
-      <Ionicons name={icon} size={20} color={c.text} />
-    </Pressable>
-  );
-}
-
-export function SmallButton({
-  title,
-  label,
-  onPress,
-  disabled,
-  accent,
-}: {
-  title: string;
-  /** Nombre completo para el lector de pantalla, si el título solo no alcanza. */
-  label?: string;
-  onPress: () => void;
-  disabled?: boolean;
-  accent?: boolean;
-}) {
-  const c = useTheme();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      accessibilityState={{ disabled }}
-      disabled={disabled}
-      onPress={onPress}
-      style={({ pressed }) => ({
-        minHeight: 40,
-        paddingHorizontal: space.md,
-        borderRadius: radius.md,
-        borderWidth: 1,
-        borderColor: accent ? c.accent : c.border,
-        backgroundColor: accent ? c.accent : 'transparent',
-        justifyContent: 'center',
-        opacity: disabled ? 0.35 : pressed ? 0.7 : 1,
-      })}>
-      <Txt variant="small" style={{ fontWeight: '700', color: accent ? c.onAccent : c.text }}>
-        {title}
-      </Txt>
-    </Pressable>
   );
 }
 

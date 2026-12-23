@@ -11,7 +11,7 @@ import { shownMarks } from '@/domain/calendar';
 import { contentWidth, space, touch, useTheme } from '@/theme';
 import { Legend, MonthGrid, SimpleChip } from '@/ui/calendar';
 import { useCalendarPrefs } from '@/ui/calendar-prefs';
-import { Card, Chip, Txt } from '@/ui/primitives';
+import { Card, Chip, Txt, ScreenTitle } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { useToday } from '@/ui/use-today';
 import { YearStrip } from '@/ui/year-strip';
@@ -86,9 +86,10 @@ export default function YearScreen() {
       style={{ flex: 1, backgroundColor: c.background }}
       contentContainerStyle={[
         contentWidth,
-        { padding: space.lg, gap: space.md, paddingBottom: space.xxl + REST_BAR_SPACE },
+        { padding: space.xl, paddingTop: space.xs, gap: space.md, paddingBottom: space.xxl + REST_BAR_SPACE },
       ]}>
       <Stack.Screen options={{ title: t.progress.screen.calendar }} />
+      <ScreenTitle>{t.progress.screen.calendar}</ScreenTitle>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
         <Chip label={k.months} selected={view === 'meses'} onPress={() => switchTo('meses')} />
         <Chip label={k.years} selected={view === 'anios'} onPress={() => switchTo('anios')} />
@@ -122,7 +123,7 @@ export default function YearScreen() {
                 }
                 style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}>
                 <Card style={{ padding: space.md, gap: space.sm }}>
-                  <Txt variant="small" style={{ fontWeight: '700' }}>
+                  <Txt variant="small" style={{ fontWeight: '600' }}>
                     {name}
                   </Txt>
                   <MonthGrid year={year} month={i + 1} marks={marks} today={today} size={CELL} />

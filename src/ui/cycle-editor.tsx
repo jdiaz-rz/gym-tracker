@@ -1,6 +1,5 @@
 // Editor de una rutina en modo ciclo: los días en orden, con sus descansos después, para subir, bajar,
 // duplicar, quitar o agregar. Cada día se edita en su propia pantalla.
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useState } from 'react';
@@ -14,8 +13,8 @@ import { MAX_REST } from '@/domain/cycle';
 import type { Routine, RoutineDay } from '@/domain/routine';
 import { space, touch, useTheme } from '@/theme';
 import { daySummary } from '@/ui/day-plan';
-import { Button, Card, Txt } from '@/ui/primitives';
-import { SmallButton } from '@/ui/today-editor';
+import { Button, Card, Txt, SmallButton } from '@/ui/primitives';
+import { Icon } from '@/ui/icon';
 
 type Open = { kind: 'quitar'; day: RoutineDay } | { kind: 'agregar' } | null;
 
@@ -65,26 +64,26 @@ export function CycleEditor({
               key={day.id}
               style={{ borderTopWidth: i === 0 ? 0 : 1, borderTopColor: c.border, paddingHorizontal: space.lg }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: touch + 12, gap: space.md }}>
-                <Txt variant="small" style={{ width: 24, fontWeight: '700', color: c.textMuted }}>
+                <Txt variant="small" style={{ width: 24, fontWeight: '600', color: c.textMuted }}>
                   {i + 1}
                 </Txt>
                 <Pressable
                   accessibilityRole="button"
                   onPress={() => openEditor(day.id)}
                   style={({ pressed }) => ({ flex: 1, paddingVertical: space.md, opacity: pressed ? 0.6 : 1 })}>
-                  <Txt style={{ fontWeight: '700' }}>{day.name}</Txt>
+                  <Txt style={{ fontWeight: '600' }}>{day.name}</Txt>
                   <Txt variant="small" style={{ color: day.exercises.length ? c.textMuted : c.warning }}>
                     {day.exercises.length ? daySummary(day, t) : k.emptyDay}
                   </Txt>
                 </Pressable>
                 <Arrow
-                  icon="chevron-up"
+                  icon="up"
                   label={y.up}
                   disabled={busy || i === 0}
                   onPress={() => run(() => moveCycleDay(db, routine.id, day.id, -1))}
                 />
                 <Arrow
-                  icon="chevron-down"
+                  icon="down"
                   label={y.down}
                   disabled={busy || i === routine.days.length - 1}
                   onPress={() => run(() => moveCycleDay(db, routine.id, day.id, 1))}
@@ -128,7 +127,7 @@ export function CycleEditor({
                     disabled={busy || rest === 0}
                     onPress={() => run(() => setRestAfter(db, day.id, rest - 1))}
                   />
-                  <Txt variant="small" style={{ color: rest ? c.text : c.textFaint, fontWeight: '700' }}>
+                  <Txt variant="small" style={{ color: rest ? c.text : c.textFaint, fontWeight: '600' }}>
                     {y.restAfter(rest)}
                   </Txt>
                   <Arrow
@@ -171,7 +170,7 @@ function Arrow({
   disabled,
   onPress,
 }: {
-  icon: 'chevron-up' | 'chevron-down' | 'add' | 'remove';
+  icon: 'up' | 'down' | 'add' | 'remove';
   label: string;
   disabled: boolean;
   onPress: () => void;
@@ -195,7 +194,7 @@ function Arrow({
         justifyContent: 'center',
         opacity: disabled ? 0.35 : pressed ? 0.6 : 1,
       })}>
-      <Ionicons name={icon} size={18} color={c.text} />
+      <Icon name={icon} size={18} color={c.text} />
     </Pressable>
   );
 }

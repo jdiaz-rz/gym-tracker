@@ -12,8 +12,8 @@ import { type Routine, isSavedDay } from '@/domain/routine';
 import { type TodayItem, itemOf, removeItem, updateItem } from '@/domain/today';
 import type { Week } from '@/db/week';
 import { contentWidth, space, useTheme } from '@/theme';
-import { Card, Txt } from '@/ui/primitives';
-import { IconButton, SmallButton, isOwn } from '@/ui/today-editor';
+import { Card, Txt, IconButton, SmallButton } from '@/ui/primitives';
+import { isOwn } from '@/ui/today-editor';
 
 export type Notice = { text: string; what?: CommitWhat };
 
@@ -131,7 +131,7 @@ export function TodayNoticeBanner({
           alignItems: 'center',
         }}>
         <View style={{ flex: 1, gap: space.sm }}>
-          <Txt variant="small" style={{ fontWeight: '700' }}>
+          <Txt variant="small" style={{ fontWeight: '600' }}>
             {notice.text}
           </Txt>
           {notice.what ? (

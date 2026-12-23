@@ -15,7 +15,7 @@ import { space, useTheme } from '@/theme';
 import type { Pick } from '@/ui/body-scene';
 import { SafeScene } from '@/ui/safe-scene';
 import type { Look } from '@/ui/scene-parts';
-import { SmallButton } from '@/ui/today-editor';
+import { SmallButton } from '@/ui/primitives';
 
 // La parte pesada del 3D no se carga hasta que se muestra el cuerpo.
 const BodyScene = lazy(() => import('@/ui/body-scene'));

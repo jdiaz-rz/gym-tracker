@@ -10,7 +10,7 @@ import { EQUIPMENT, type Equipment, type ExerciseKind } from '@/domain/catalog';
 import type { WeightUnit } from '@/domain/units';
 import { contentWidth, space, useTheme } from '@/theme';
 import { LeaveDialog, useLeaveGuard } from '@/ui/leave-guard';
-import { Button, Chip, Field, SectionLabel, Txt } from '@/ui/primitives';
+import { Button, Chip, Field, SectionLabel, Txt, ScreenTitle } from '@/ui/primitives';
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -56,8 +56,9 @@ export default function NewExerciseScreen() {
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: c.background }}
-      contentContainerStyle={[contentWidth, { padding: space.lg, paddingBottom: space.xxl }]}
+      contentContainerStyle={[contentWidth, { padding: space.xl, paddingTop: space.xs, paddingBottom: space.xxl }]}
       keyboardShouldPersistTaps="handled">
+      <ScreenTitle>{t.titles.newExercise}</ScreenTitle>
       <Field label={t.catalog.sheet.name} placeholder={k.example} value={name} onChangeText={setName} />
 
       <SectionLabel>{k.muscle}</SectionLabel>

@@ -49,6 +49,7 @@ export const es = {
     changeDay: 'Cambiar día',
     editToday: 'Editar hoy',
     editDay: 'Editar día',
+    editRoutine: 'Editar rutina',
     myRoutines: 'Mis rutinas',
     useSavedDay: 'Hacer un día guardado',
     calendar: 'Calendario',

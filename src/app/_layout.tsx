@@ -1,4 +1,5 @@
 import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
+import { loadAsync } from 'expo-font';
 import { type SQLiteDatabase, SQLiteProvider } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
 
@@ -8,15 +9,16 @@ import { migrate } from '@/db/migrations';
 import { getSport } from '@/db/outings';
 import { getSetting } from '@/db/settings';
 import { parseLangChoice, resolveLang, setLang, useT } from '@/i18n';
-import { useTheme } from '@/theme';
+import { FONT_FAMILY, useTheme } from '@/theme';
 import { setSport } from '@/ui/current-sport';
 import { KeyboardSpace } from '@/ui/keyboard-space';
 import { RestBar } from '@/ui/rest-bar';
 import { RestTimerProvider } from '@/ui/rest-timer';
+import { ScreenHeader } from '@/ui/screen-header';
 
-/** Prepara la base y elige el idioma y el último deporte antes de mostrar la primera pantalla. */
+/** Prepara la base y la letra, y elige el idioma y el último deporte antes de mostrar la primera pantalla. */
 async function init(db: SQLiteDatabase) {
-  await migrate(db);
+  await Promise.all([migrate(db), loadAsync({ [FONT_FAMILY]: require('../../assets/fonts/Archivo.ttf') })]);
   setLang(resolveLang(parseLangChoice(await getSetting(db, 'language'))));
   setSport(await getSport(db));
 }
@@ -43,7 +45,7 @@ export default function RootLayout() {
         <ThemeProvider value={navTheme}>
           <StatusBar style="light" />
           <KeyboardSpace>
-            <Stack screenOptions={{ headerTintColor: c.text, headerShadowVisible: false }}>
+            <Stack screenOptions={{ header: ScreenHeader }}>
               <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
               <Stack.Screen name="(deporte)" options={{ headerShown: false }} />
               <Stack.Screen name="salida" options={{ title: '' }} />

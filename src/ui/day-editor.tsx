@@ -13,8 +13,8 @@ import {
   sameEffort,
 } from '@/domain/routine';
 import { space } from '@/theme';
-import { Chip, Txt } from '@/ui/primitives';
-import { RepsStepper, SmallButton, Stepper } from '@/ui/today-editor';
+import { Chip, Txt, SmallButton } from '@/ui/primitives';
+import { RepsStepper, Stepper } from '@/ui/today-editor';
 
 type Patch = Partial<Omit<ScheduledExercise, 'id'>>;
 
@@ -52,7 +52,7 @@ export function DraftExerciseEditor({
 
   return (
     <View style={{ gap: space.sm }}>
-      <Txt style={{ fontWeight: '700' }}>{name}</Txt>
+      <Txt style={{ fontWeight: '600' }}>{name}</Txt>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.md }}>
         <Stepper
           label={t.today.change.sets}

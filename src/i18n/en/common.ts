@@ -17,6 +17,7 @@ export const common: Dict['common'] = {
   },
   delete: 'Delete',
   back: 'Back',
+  backTo: (screen: string) => `Back to ${screen}`,
   done: 'Done',
   ago: (n) => (n <= 0 ? 'today' : n === 1 ? 'yesterday' : `${days(n)} ago`),
   couldNot: (reason) => `Couldn't do it: ${reason}`,

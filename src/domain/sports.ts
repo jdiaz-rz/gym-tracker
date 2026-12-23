@@ -6,8 +6,8 @@ export type SpeedMeasure = 'ritmo' | 'velocidad';
 
 export type OutingSport = {
   id: string;
-  /** Nombre del ícono en Ionicons. */
-  icon: 'walk-outline' | 'bicycle-outline';
+  /** Nombre del icono de la app. */
+  icon: 'running' | 'cycling';
   /** Se puede medir con el GPS del celular. */
   gps: boolean;
   /** Mide distancia; si no, solo tiempo. */
@@ -23,7 +23,7 @@ export type OutingSport = {
 export const OUTING_SPORTS = [
   {
     id: 'running',
-    icon: 'walk-outline',
+    icon: 'running',
     gps: true,
     distance: true,
     speed: 'ritmo',
@@ -33,7 +33,7 @@ export const OUTING_SPORTS = [
   },
   {
     id: 'ciclismo',
-    icon: 'bicycle-outline',
+    icon: 'cycling',
     gps: true,
     distance: true,
     speed: 'velocidad',

@@ -20,8 +20,7 @@ import { localDate, shortDate } from '@/domain/logging';
 import { space, useTheme } from '@/theme';
 import { Confirm } from '@/ui/confirm';
 import { indicationText } from '@/ui/discomfort-ui';
-import { Card, SectionLabel, Txt } from '@/ui/primitives';
-import { SmallButton } from '@/ui/today-editor';
+import { Card, SectionLabel, Txt, SmallButton } from '@/ui/primitives';
 
 type Data = { all: Discomfort[]; indications: Indication[]; body: Body };
 
@@ -77,8 +76,8 @@ export function DiscomfortSection() {
         return (
           <Card key={d.id} style={{ padding: space.lg, gap: space.sm }}>
             <View style={{ flexDirection: 'row', gap: space.sm }}>
-              <Txt style={{ fontWeight: '700', flex: 1 }}>{k.part(d.part, d.side)}</Txt>
-              <Txt style={{ fontWeight: '700' }}>{k.level(d.level)}</Txt>
+              <Txt style={{ fontWeight: '600', flex: 1 }}>{k.part(d.part, d.side)}</Txt>
+              <Txt style={{ fontWeight: '600' }}>{k.level(d.level)}</Txt>
             </View>
             <Txt variant="small" muted>
               {s.since(shortDate(d.since, t))} · {s.affects(warnings(d.id))}
@@ -114,7 +113,7 @@ export function DiscomfortSection() {
         return (
           <Card key={i.id} style={{ padding: space.lg, flexDirection: 'row', alignItems: 'center', gap: space.md }}>
             <View style={{ flex: 1, gap: 2 }}>
-              <Txt style={{ fontWeight: '700', color: on ? c.text : c.textMuted }}>{indicationText(i, t)}</Txt>
+              <Txt style={{ fontWeight: '600', color: on ? c.text : c.textMuted }}>{indicationText(i, t)}</Txt>
               <Txt variant="small" muted>
                 {i.until === null
                   ? k.indication.forever
@@ -132,7 +131,7 @@ export function DiscomfortSection() {
       </View>
 
       <Card style={{ marginTop: space.lg, padding: space.lg, gap: space.xs, borderColor: c.warning }}>
-        <Txt style={{ fontWeight: '700', color: c.warning }}>{s.urgentTitle}</Txt>
+        <Txt style={{ fontWeight: '600', color: c.warning }}>{s.urgentTitle}</Txt>
         <Txt variant="small">{s.urgent}</Txt>
       </Card>
 
@@ -147,7 +146,7 @@ export function DiscomfortSection() {
       {showPast
         ? past.map((d) => (
             <Card key={d.id} style={{ padding: space.lg, gap: space.sm }}>
-              <Txt style={{ fontWeight: '700' }}>{k.part(d.part, d.side)}</Txt>
+              <Txt style={{ fontWeight: '600' }}>{k.part(d.part, d.side)}</Txt>
               <Txt variant="small" muted>
                 {s.from(shortDate(d.since, t), shortDate(d.ended!, t))}
               </Txt>

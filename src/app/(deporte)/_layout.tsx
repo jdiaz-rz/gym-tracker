@@ -1,47 +1,22 @@
 // Pestañas de los deportes que se anotan por salidas (Running, Ciclismo…). Todos comparten estas pantallas.
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { Tabs } from 'expo-router/js-tabs';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useT } from '@/i18n';
 import { useTheme } from '@/theme';
+import { tabBarOptions, tabOptions } from '@/ui/tab-options';
 
 export const unstable_settings = { initialRouteName: 'registrar' };
 
 export default function SportTabsLayout() {
   const c = useTheme();
   const t = useT();
+  const insets = useSafeAreaInsets();
   return (
-    <Tabs
-      backBehavior="initialRoute"
-      screenOptions={{
-        headerShown: false,
-        tabBarHideOnKeyboard: true,
-        tabBarActiveTintColor: c.text,
-        tabBarInactiveTintColor: c.textFaint,
-        tabBarStyle: { backgroundColor: c.background, borderTopColor: c.border },
-        tabBarLabelStyle: { fontWeight: '700' },
-      }}>
-      <Tabs.Screen
-        name="registrar"
-        options={{
-          title: t.sports.tabs.log,
-          tabBarIcon: ({ color, size }) => <Ionicons name="add-circle-outline" color={color as string} size={size} />,
-        }}
-      />
-      <Tabs.Screen
-        name="salidas"
-        options={{
-          title: t.sports.tabs.history,
-          tabBarIcon: ({ color, size }) => <Ionicons name="calendar-outline" color={color as string} size={size} />,
-        }}
-      />
-      <Tabs.Screen
-        name="avance"
-        options={{
-          title: t.tabs.progress,
-          tabBarIcon: ({ color, size }) => <Ionicons name="trending-up-outline" color={color as string} size={size} />,
-        }}
-      />
+    <Tabs backBehavior="initialRoute" screenOptions={tabBarOptions(c, insets.bottom)}>
+      <Tabs.Screen name="registrar" options={tabOptions(t.sports.tabs.log, 'route', c)} />
+      <Tabs.Screen name="salidas" options={tabOptions(t.sports.tabs.history, 'week', c)} />
+      <Tabs.Screen name="avance" options={tabOptions(t.tabs.progress, 'progress', c)} />
     </Tabs>
   );
 }

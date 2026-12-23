@@ -9,8 +9,7 @@ import type { Exercise } from '@/domain/catalog';
 import { adviceFor, alternatives, seeProfessional } from '@/domain/discomfort';
 import { loadText, localDate, shortDate } from '@/domain/logging';
 import { space, useTheme } from '@/theme';
-import { Card, Chip, Txt } from '@/ui/primitives';
-import { SmallButton } from '@/ui/today-editor';
+import { Card, Chip, Txt, SmallButton } from '@/ui/primitives';
 
 const MAX_SWAPS = 8;
 
@@ -53,20 +52,20 @@ export function DiscomfortCard({
         {k.sheet.title}
       </Txt>
       {stop ? (
-        <Txt style={{ fontWeight: '700' }}>
+        <Txt style={{ fontWeight: '600' }}>
           {k.indication.stop}
           {stop.until ? ` · ${k.indication.untilDate(shortDate(stop.until, t))}` : ''}
         </Txt>
       ) : null}
       {cap ? (
-        <Txt style={{ fontWeight: '700' }}>
+        <Txt style={{ fontWeight: '600' }}>
           {k.indication.capLine(`${loadText(cap.maxKg, cap.unit, t)} ${cap.unit}`)}
         </Txt>
       ) : null}
       {partial && !stop ? <Txt variant="small">{k.indication.partial(t.labels.muscles[partial.muscle])}</Txt> : null}
       {flag.discomforts.map((d) => (
         <View key={d.id} style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.sm }}>
-          <Txt style={{ fontWeight: '700', flexGrow: 1 }}>{k.line(k.part(d.part, d.side), d.level)}</Txt>
+          <Txt style={{ fontWeight: '600', flexGrow: 1 }}>{k.line(k.part(d.part, d.side), d.level)}</Txt>
           <SmallButton
             title={k.sheet.notThis}
             onPress={() => setOverride(db, d.id, exercise.id, false).then(onChanged)}

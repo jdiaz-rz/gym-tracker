@@ -167,7 +167,7 @@ function Line({ label, value }: { label: string; value: string }) {
       <Txt variant="small" muted>
         {label}
       </Txt>
-      <Txt style={{ fontWeight: '700' }}>{value}</Txt>
+      <Txt style={{ fontWeight: '600' }}>{value}</Txt>
     </View>
   );
 }

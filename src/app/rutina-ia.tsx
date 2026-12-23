@@ -1,6 +1,5 @@
 // Crear una rutina con ayuda de una IA: copiar las instrucciones, pegar la respuesta, revisar y crear.
 // La app no se conecta a ninguna IA: la persona copia y pega el texto (ver docs/ideas.md y CLAUDE.md).
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useEffect, useState } from 'react';
@@ -16,8 +15,7 @@ import { contentWidth, radius, space, touch, useTheme } from '@/theme';
 import { AiReview } from '@/ui/ai-review';
 import { bodyForAi } from '@/ui/discomfort-ui';
 import { LeaveDialog, useLeaveGuard } from '@/ui/leave-guard';
-import { Button, Txt } from '@/ui/primitives';
-import { SmallButton } from '@/ui/today-editor';
+import { Button, CheckMark, ScreenTitle, SmallButton, Txt } from '@/ui/primitives';
 import { useBody } from '@/ui/use-body';
 
 async function copyText(text: string): Promise<boolean> {
@@ -105,8 +103,12 @@ export default function AiRoutineScreen() {
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: c.background }}
-      contentContainerStyle={[contentWidth, { padding: space.lg, gap: space.md, paddingBottom: space.xxl }]}
+      contentContainerStyle={[
+        contentWidth,
+        { padding: space.xl, paddingTop: space.xs, gap: space.md, paddingBottom: space.xxl },
+      ]}
       keyboardShouldPersistTaps="handled">
+      <ScreenTitle>{t.titles.aiRoutine}</ScreenTitle>
       <LeaveDialog visible={guard.asking} onDiscard={() => guard.leave(() => router.back())} onStay={guard.stay} />
       {parsed ? (
         <AiReview
@@ -131,9 +133,9 @@ export default function AiRoutineScreen() {
               accessibilityLabel={t.discomfort.ai.include}
               onPress={() => setWithBody((v) => !v)}
               style={{ flexDirection: 'row', gap: space.md, minHeight: touch }}>
-              <Ionicons name={withBody ? 'checkbox' : 'square-outline'} size={24} color={c.text} />
+              <CheckMark on={withBody} />
               <View style={{ flex: 1 }}>
-                <Txt style={{ fontWeight: '700' }}>{t.discomfort.ai.include}</Txt>
+                <Txt style={{ fontWeight: '600' }}>{t.discomfort.ai.include}</Txt>
                 <Txt variant="small" muted>
                   {t.discomfort.ai.includeHint}
                 </Txt>

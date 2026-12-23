@@ -1,4 +1,4 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { Icon } from '@/ui/icon';
 import { Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
@@ -25,10 +25,9 @@ import { DeleteExercise } from '@/ui/delete-exercise';
 import { DeleteVariant } from '@/ui/delete-variant';
 import { LeaveDialog, useLeaveGuard } from '@/ui/leave-guard';
 import { MachineBlock } from '@/ui/machine-3d';
-import { Button, Card, Chip, Field, SectionLabel, Txt } from '@/ui/primitives';
+import { Button, Card, Chip, Field, SectionLabel, Txt, IconButton, ScreenTitle } from '@/ui/primitives';
 import { RenameDialog } from '@/ui/rename-dialog';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
-import { IconButton } from '@/ui/today-editor';
 
 export default function ExerciseScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -78,7 +77,10 @@ export default function ExerciseScreen() {
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: c.background }}
-      contentContainerStyle={[contentWidth, { padding: space.lg, paddingBottom: space.xxl + REST_BAR_SPACE }]}
+      contentContainerStyle={[
+        contentWidth,
+        { padding: space.xl, paddingTop: space.xs, paddingBottom: space.xxl + REST_BAR_SPACE },
+      ]}
       keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title: exercise.name }} />
 
@@ -86,10 +88,8 @@ export default function ExerciseScreen() {
         {t.labels.zones[zoneOf(exercise.primaryMuscle)]} · {t.labels.kind[exercise.kind]}
       </Txt>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, marginTop: space.xs }}>
-        <Txt variant="title" style={{ flex: 1 }}>
-          {exercise.name}
-        </Txt>
-        <IconButton icon="pencil" label={t.catalog.rename.exerciseA11y} onPress={() => setRenaming('exercise')} />
+        <ScreenTitle style={{ flex: 1 }}>{exercise.name}</ScreenTitle>
+        <IconButton icon="edit" label={t.catalog.rename.exerciseA11y} onPress={() => setRenaming('exercise')} />
       </View>
       <Txt muted style={{ marginTop: space.sm }}>
         {k.main(t.labels.muscles[exercise.primaryMuscle])}
@@ -212,7 +212,7 @@ function VariantCard({
     <Card style={{ padding: space.lg, gap: space.md, borderColor: v.isDefault ? c.accent : c.border }}>
       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
         <View style={{ flex: 1 }}>
-          <Txt style={{ fontWeight: '700' }}>{v.name}</Txt>
+          <Txt style={{ fontWeight: '600' }}>{v.name}</Txt>
           <Txt variant="small" muted>
             {[
               v.name !== EQUIPMENT[v.equipment] && v.name !== t.labels.equipment[v.equipment]
@@ -224,18 +224,14 @@ function VariantCard({
               .join(' · ') || ' '}
           </Txt>
         </View>
-        <IconButton icon="pencil" label={t.catalog.rename.variantA11y} onPress={onRename} />
+        <IconButton icon="edit" label={t.catalog.rename.variantA11y} onPress={onRename} />
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={v.isDefault ? k.defaultVariant : k.makeDefault}
           onPress={onMakeDefault}
           disabled={v.isDefault}
           style={{ width: touch, height: touch, alignItems: 'center', justifyContent: 'center' }}>
-          <Ionicons
-            name={v.isDefault ? 'star' : 'star-outline'}
-            size={22}
-            color={v.isDefault ? c.accent : c.textFaint}
-          />
+          <Icon name="star" mono={!v.isDefault} color={v.isDefault ? c.text : c.textFaint} />
         </Pressable>
       </View>
 
@@ -366,7 +362,7 @@ function HistoryLines({ history, unit, assisted }: { history?: VariantHistory; u
             {r.label}
           </Txt>
           <View style={{ flex: 1 }}>
-            <Txt style={{ fontWeight: '700' }}>{summarizeSets(r.sets, unit, t)}</Txt>
+            <Txt style={{ fontWeight: '600' }}>{summarizeSets(r.sets, unit, t)}</Txt>
             <Txt variant="small" muted>
               {summarizeSets(r.sets, other, t)} · {shortDate(r.date, t)}
             </Txt>

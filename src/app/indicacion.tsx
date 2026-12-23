@@ -16,7 +16,7 @@ import { contentWidth, space, useTheme } from '@/theme';
 import { DayPicker } from '@/ui/discomfort-ui';
 import { ExercisePicker } from '@/ui/exercise-picker';
 import { LeaveDialog, useLeaveGuard } from '@/ui/leave-guard';
-import { Button, Chip, Field, SectionLabel, Txt } from '@/ui/primitives';
+import { Button, Chip, Field, SectionLabel, Txt, ScreenTitle } from '@/ui/primitives';
 
 const KINDS: Indication['kind'][] = ['no_musculo', 'no_ejercicio', 'tope', 'nota'];
 
@@ -47,7 +47,7 @@ export default function IndicationScreen() {
     return (
       <ScrollView
         style={{ flex: 1, backgroundColor: c.background }}
-        contentContainerStyle={[contentWidth, { padding: space.lg }]}
+        contentContainerStyle={[contentWidth, { padding: space.xl, paddingTop: space.xs }]}
         keyboardShouldPersistTaps="handled">
         <ExercisePicker
           title={k.whichExercise}
@@ -89,8 +89,9 @@ export default function IndicationScreen() {
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: c.background }}
-      contentContainerStyle={[contentWidth, { padding: space.lg, paddingBottom: space.xxl }]}
+      contentContainerStyle={[contentWidth, { padding: space.xl, paddingTop: space.xs, paddingBottom: space.xxl }]}
       keyboardShouldPersistTaps="handled">
+      <ScreenTitle>{t.titles.indication}</ScreenTitle>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
         {KINDS.map((x) => (
           <Chip key={x} label={k.kinds[x]} selected={x === kind} onPress={() => setKind(x)} />

@@ -117,7 +117,7 @@ function Numbers({ run, now, title, t }: { run: GpsRun; now: number; title: stri
           <Txt muted style={{ flex: 1 }}>
             {label}
           </Txt>
-          <Txt style={{ fontWeight: '700', fontVariant: ['tabular-nums'] }}>{value}</Txt>
+          <Txt style={{ fontWeight: '600', fontVariant: ['tabular-nums'] }}>{value}</Txt>
         </View>
       ))}
     </Card>

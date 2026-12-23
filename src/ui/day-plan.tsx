@@ -1,5 +1,4 @@
 // Lista de ejercicios programados de un día de rutina, agrupando las biseries.
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { type ReactNode, useCallback, useState } from 'react';
@@ -25,6 +24,7 @@ import type { Dict } from '@/i18n/es';
 import { radius, space, touch, useTheme } from '@/theme';
 import { flagLine } from '@/ui/discomfort-ui';
 import { Card, Txt } from '@/ui/primitives';
+import { Icon } from '@/ui/icon';
 
 /** Rutina activa, recargada cada vez que la pantalla gana el foco. `undefined` mientras carga. */
 export function useActiveRoutine(): Routine | null | undefined {
@@ -203,15 +203,15 @@ function ExerciseRow({
           justifyContent: 'center',
         }}>
         {complete ? (
-          <Ionicons name="checkmark" size={16} color={c.background} />
+          <Icon name="check" size={16} color={c.background} />
         ) : (
-          <Txt variant="small" muted style={{ fontWeight: '700' }}>
+          <Txt variant="small" muted style={{ fontWeight: '600' }}>
             {number}
           </Txt>
         )}
       </View>
       <View style={{ flex: 1, gap: 2 }}>
-        <Txt style={{ fontWeight: '700', color: complete ? c.textMuted : c.text }}>{title}</Txt>
+        <Txt style={{ fontWeight: '600', color: complete ? c.textMuted : c.text }}>{title}</Txt>
         <Txt variant="small" muted>
           {details.join(' · ')}
         </Txt>
@@ -231,7 +231,7 @@ function ExerciseRow({
           </Txt>
         ) : null}
       </View>
-      <Ionicons name="chevron-forward" size={18} color={c.textFaint} />
+      <Icon name="forward" size={18} color={c.textFaint} />
     </Pressable>
   );
 }

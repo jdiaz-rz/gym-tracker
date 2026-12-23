@@ -1,4 +1,3 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { Stack, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
@@ -17,10 +16,11 @@ import { useT } from '@/i18n';
 import { contentWidth, space, useTheme } from '@/theme';
 import { GoalBar } from '@/ui/goal-bar';
 import { type ChartPoint, LineChart } from '@/ui/line-chart';
-import { Button, Card, Chip, SectionLabel, Txt } from '@/ui/primitives';
+import { Button, Card, Chip, SectionLabel, Txt, ScreenTitle } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { useBodyScope } from '@/ui/use-body-scope';
 import { useToday } from '@/ui/use-today';
+import { Icon } from '@/ui/icon';
 
 type Mode = 'fuerza' | 'peso';
 
@@ -118,9 +118,12 @@ export default function ExerciseProgressScreen() {
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: c.background }}
-      contentContainerStyle={[contentWidth, { padding: space.lg, paddingBottom: space.xxl + REST_BAR_SPACE }]}>
+      contentContainerStyle={[
+        contentWidth,
+        { padding: space.xl, paddingTop: space.xs, paddingBottom: space.xxl + REST_BAR_SPACE },
+      ]}>
       <Stack.Screen options={{ title: data.exercise.name }} />
-      <Txt variant="title">{data.exercise.name}</Txt>
+      <ScreenTitle>{data.exercise.name}</ScreenTitle>
 
       {shown.length > 1 ? (
         <>
@@ -180,7 +183,7 @@ export default function ExerciseProgressScreen() {
               <Txt variant="label" muted>
                 {assisted ? a.least : k.maxLoad}
               </Txt>
-              <Txt style={{ fontWeight: '700' }}>
+              <Txt style={{ fontWeight: '600' }}>
                 {heaviestSet ? `${w(heaviestSet.weightKg + heaviestBody)} × ${heaviestSet.reps}` : '—'}
               </Txt>
               <Txt variant="small" style={{ color: c.textFaint }}>
@@ -191,7 +194,7 @@ export default function ExerciseProgressScreen() {
               <Txt variant="label" muted>
                 {bestSession ? k.estimate : k.mostReps}
               </Txt>
-              <Txt style={{ fontWeight: '700' }}>
+              <Txt style={{ fontWeight: '600' }}>
                 {bestSession
                   ? w(estimateOf(bestSession))
                   : t.progress.screen.reps(Math.max(...sets.map((s) => s.reps)))}
@@ -239,7 +242,7 @@ export default function ExerciseProgressScreen() {
                 <Txt variant="label" muted>
                   {shortDate(picked.date, t)}
                 </Txt>
-                <Txt style={{ fontWeight: '700' }}>{summarizeSets(picked.sets, unit, t)}</Txt>
+                <Txt style={{ fontWeight: '600' }}>{summarizeSets(picked.sets, unit, t)}</Txt>
                 {!inReps ? (
                   <Txt variant="small" muted>
                     {assisted
@@ -287,7 +290,7 @@ export default function ExerciseProgressScreen() {
                     {shortDate(s.date, t)}
                   </Txt>
                   <View style={{ flex: 1 }}>
-                    <Txt variant="small" style={{ fontWeight: '700' }}>
+                    <Txt variant="small" style={{ fontWeight: '600' }}>
                       {summarizeSets(s.sets, unit, t)}
                     </Txt>
                     {warm.length ? (
@@ -296,7 +299,7 @@ export default function ExerciseProgressScreen() {
                       </Txt>
                     ) : null}
                   </View>
-                  {record ? <Ionicons name="trophy" size={16} color={c.warning} accessibilityLabel={k.record} /> : null}
+                  {record ? <Icon name="trophy" size={16} color={c.warning} accessibilityLabel={k.record} /> : null}
                 </View>
               );
             })}

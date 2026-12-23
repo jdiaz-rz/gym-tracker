@@ -13,7 +13,7 @@ import { type DraftText, type SetDraft, freeKey, newKey, placeOf, warmKey } from
 import type { WarmupSet } from '@/domain/warmup';
 import { space } from '@/theme';
 import { SetRow } from '@/ui/set-row';
-import { SmallButton } from '@/ui/today-editor';
+import { SmallButton } from '@/ui/primitives';
 
 export function WarmupRows({
   variants,

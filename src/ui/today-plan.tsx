@@ -17,8 +17,8 @@ import {
 import type { TodayItem } from '@/domain/today';
 import type { Dict } from '@/i18n/es';
 import { space, useTheme } from '@/theme';
-import { Card, Chip, Txt } from '@/ui/primitives';
-import { RepsStepper, SmallButton, Stepper } from '@/ui/today-editor';
+import { Card, Chip, Txt, SmallButton } from '@/ui/primitives';
+import { RepsStepper, Stepper } from '@/ui/today-editor';
 
 type Patch = Partial<Omit<TodayItem, 'id'>>;
 
@@ -65,7 +65,7 @@ export function TodayPlanCard({
           <Txt variant="label" muted>
             {k.today}
           </Txt>
-          <Txt style={{ fontWeight: '700' }}>{planText(ex, t)}</Txt>
+          <Txt style={{ fontWeight: '600' }}>{planText(ex, t)}</Txt>
         </View>
         <SmallButton title={open ? t.common.done : k.change} onPress={() => setOpen((v) => !v)} />
       </View>

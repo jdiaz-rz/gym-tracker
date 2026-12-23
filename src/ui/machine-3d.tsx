@@ -1,6 +1,5 @@
 // "Ver en 3D": la máquina de una variante, para girarla con el dedo, ver su movimiento y ubicar cada ajuste.
 // En la ficha sale completa; en la hoja de hoy, pequeña y sin botones hasta que se toca. Cada sitio se apaga aparte.
-import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useIsFocused } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { lazy, useCallback, useRef, useState } from 'react';
@@ -22,10 +21,10 @@ import type { MachineSetting } from '@/domain/machine';
 import { type Machine3D, PART_SETTING, type PartId, machine3D } from '@/domain/machine-3d';
 import { radius, space, touch, useTheme } from '@/theme';
 import { MachineCard } from '@/ui/machine-card';
-import { Chip, Txt } from '@/ui/primitives';
+import { Chip, Txt, SmallButton } from '@/ui/primitives';
 import { SafeScene, closedBy3D } from '@/ui/safe-scene';
 import type { Look } from '@/ui/scene-parts';
-import { SmallButton } from '@/ui/today-editor';
+import { Icon } from '@/ui/icon';
 
 // La parte pesada del 3D no se carga hasta que se muestra una máquina.
 const MachineScene = lazy(() => import('@/ui/machine-scene'));
@@ -99,7 +98,7 @@ function View3D({ machine, info, inSheet }: { machine: Machine3D; info: MachineI
         accessibilityRole="button"
         onPress={() => setOpen(true)}
         style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: touch }}>
-        <Ionicons name="cube-outline" size={20} color={c.textMuted} />
+        <Icon name="cube" size={20} color={c.textMuted} />
         <Txt variant="small" muted>
           {k.show}
         </Txt>
@@ -255,7 +254,7 @@ function Viewer({
             onPress={enlarge}
             style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }}>
             <View style={{ position: 'absolute', right: space.sm, bottom: space.sm }}>
-              <Ionicons name="expand-outline" size={18} color={c.textMuted} />
+              <Icon name="expand" size={18} color={c.textMuted} />
             </View>
           </Pressable>
         )}

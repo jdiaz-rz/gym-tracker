@@ -11,10 +11,9 @@ import { listSavedDays, saveAsDay } from '@/db/saved-days';
 import { WEEKDAYS, type Routine, type RoutineDay, type Weekday } from '@/domain/routine';
 import { contentWidth, space, touch, useTheme } from '@/theme';
 import { daySummary } from '@/ui/day-plan';
-import { Button, Card, Chip, Field, Txt } from '@/ui/primitives';
+import { Button, Card, Chip, Field, Txt, SmallButton, ScreenTitle } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { CycleEditor } from '@/ui/cycle-editor';
-import { SmallButton } from '@/ui/today-editor';
 import { useWeek } from '@/ui/use-week';
 
 /** Lo que está abierto bajo un día de la semana: duplicar, quitar o la pregunta de desde cuándo. */
@@ -160,7 +159,7 @@ export default function EditRoutineScreen() {
     if (action.kind === 'desde' && action.weekday === w) {
       return (
         <View style={{ gap: space.sm, paddingBottom: space.md }}>
-          <Txt variant="small" style={{ fontWeight: '700' }}>
+          <Txt variant="small" style={{ fontWeight: '600' }}>
             {k.whenGoes(t.common.weekdays[w])}
           </Txt>
           <Button
@@ -188,10 +187,11 @@ export default function EditRoutineScreen() {
       style={{ flex: 1, backgroundColor: c.background }}
       contentContainerStyle={[
         contentWidth,
-        { padding: space.lg, gap: space.md, paddingBottom: space.xxl + REST_BAR_SPACE },
+        { padding: space.xl, paddingTop: space.xs, gap: space.md, paddingBottom: space.xxl + REST_BAR_SPACE },
       ]}
       keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title: routine.name }} />
+      <ScreenTitle>{t.titles.editRoutine}</ScreenTitle>
       <Field
         label={k.name}
         value={typed ?? routine.name}
@@ -205,7 +205,7 @@ export default function EditRoutineScreen() {
         }}
       />
       <View style={{ gap: space.sm }}>
-        <Txt variant="small" style={{ fontWeight: '700' }}>
+        <Txt variant="small" style={{ fontWeight: '600' }}>
           {t.routines.cycle.modeTitle}
         </Txt>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
@@ -255,7 +255,7 @@ export default function EditRoutineScreen() {
                 key={w}
                 style={{ borderTopWidth: i === 0 ? 0 : 1, borderTopColor: c.border, paddingHorizontal: space.lg }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: touch + 12, gap: space.md }}>
-                  <Txt variant="small" style={{ width: 72, fontWeight: '700', color: c.textMuted }}>
+                  <Txt variant="small" style={{ width: 72, fontWeight: '600', color: c.textMuted }}>
                     {t.common.weekdays[w]}
                   </Txt>
                   {day ? (
@@ -263,13 +263,13 @@ export default function EditRoutineScreen() {
                       accessibilityRole="button"
                       onPress={() => openEditor(day.id)}
                       style={({ pressed }) => ({ flex: 1, paddingVertical: space.md, opacity: pressed ? 0.6 : 1 })}>
-                      <Txt style={{ fontWeight: '700' }}>{day.name}</Txt>
+                      <Txt style={{ fontWeight: '600' }}>{day.name}</Txt>
                       <Txt variant="small" style={{ color: day.exercises.length ? c.textMuted : c.warning }}>
                         {day.exercises.length ? daySummary(day, t) : k.emptyDay}
                       </Txt>
                     </Pressable>
                   ) : (
-                    <Txt style={{ flex: 1, fontWeight: '700', color: c.textFaint }}>{t.week.screen.rest}</Txt>
+                    <Txt style={{ flex: 1, fontWeight: '600', color: c.textFaint }}>{t.week.screen.rest}</Txt>
                   )}
                   {day ? null : (
                     <SmallButton

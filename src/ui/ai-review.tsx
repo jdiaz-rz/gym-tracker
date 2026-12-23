@@ -9,9 +9,8 @@ import type { TextRoutine } from '@/domain/routine-text';
 import { formatEffort, formatReps, formatRest } from '@/domain/routine';
 import { space, useTheme } from '@/theme';
 import { ExercisePicker } from '@/ui/exercise-picker';
-import { Button, Card, SectionLabel, Txt } from '@/ui/primitives';
+import { Button, Card, SectionLabel, Txt, SmallButton } from '@/ui/primitives';
 import { useRestTimer } from '@/ui/rest-timer';
-import { SmallButton } from '@/ui/today-editor';
 
 export function AiReview({
   parsed,
@@ -75,7 +74,7 @@ export function AiReview({
               const out = removed.includes(e.line);
               return (
                 <View key={e.line} style={{ gap: 4, opacity: out ? 0.5 : 1 }}>
-                  <Txt style={{ fontWeight: '700', color: ex || out ? c.text : c.warning }}>
+                  <Txt style={{ fontWeight: '600', color: ex || out ? c.text : c.warning }}>
                     {`${e.withPrevious ? '+ ' : ''}${ex ? ex.name : k.unknown(e.name)}`}
                   </Txt>
                   <Txt variant="small" muted>

@@ -6,8 +6,7 @@ import { View } from 'react-native';
 import { type VariantUsage, deleteCustomVariant, variantUsage } from '@/db/variant-delete';
 import { useT } from '@/i18n';
 import { space } from '@/theme';
-import { Txt } from '@/ui/primitives';
-import { SmallButton } from '@/ui/today-editor';
+import { Txt, SmallButton } from '@/ui/primitives';
 
 export function DeleteVariant({ id, name, onDeleted }: { id: string; name: string; onDeleted: () => void }) {
   const t = useT();

@@ -1,51 +1,80 @@
-// Tokens de diseño: paleta monocromática con un único acento rojo oscuro.
-// El acento se reserva a superficies, bordes e iconos (no tiene contraste suficiente como texto);
+// Tokens de diseño, tomados del tablero de Julián: fondo casi negro, texto claro y un solo acento rojo.
+// El rojo se reserva a superficies, bordes e iconos (no tiene contraste suficiente como texto);
 // las alertas usan ámbar para no confundirse con él.
+import type { TextStyle } from 'react-native';
 
 export type Palette = {
   background: string;
+  /** Paneles: tarjetas y encabezados. */
   surface: string;
+  /** Fondo de los grupos de opciones y de lo que flota. */
   surfaceRaised: string;
+  /** Botones dentro de un panel (− y +). */
+  control: string;
   border: string;
+  /** Raya entre renglones de una lista. */
+  line: string;
   text: string;
+  textSoft: string;
   textMuted: string;
   textFaint: string;
-  /** Único color de acento: acciones principales, marcas, bordes e iconos activos. */
+  /** Único color de acento: acción principal y lo de hoy. */
   accent: string;
+  /** El rojo fino de los iconos y las barras. */
+  accentBright: string;
   onAccent: string;
+  /** Texto secundario encima del rojo. */
+  onAccentMuted: string;
   warning: string;
+  switchOn: string;
+  switchOff: string;
 };
 
 export const palettes: Record<'dark' | 'light', Palette> = {
   dark: {
     background: '#0A0A0A',
     surface: '#141414',
-    surfaceRaised: '#1E1E1E',
+    surfaceRaised: '#1C1C1C',
+    control: '#242424',
     border: '#2A2A2A',
+    line: '#222222',
     text: '#F2F2F2',
+    textSoft: '#C9C9C9',
     textMuted: '#A3A3A3',
-    textFaint: '#6B6B6B',
+    textFaint: '#8A8A8A',
     accent: '#761414',
+    accentBright: '#B32424',
     onAccent: '#FFFFFF',
+    onAccentMuted: '#F0D2D2',
     warning: '#D9A441',
+    switchOn: '#8A1818',
+    switchOff: '#3A3A3A',
   },
   light: {
     background: '#F5F5F5',
     surface: '#FFFFFF',
     surfaceRaised: '#EDEDED',
+    control: '#E4E4E4',
     border: '#D6D6D6',
+    line: '#E2E2E2',
     text: '#0A0A0A',
+    textSoft: '#333333',
     textMuted: '#525252',
-    textFaint: '#8A8A8A',
+    textFaint: '#6B6B6B',
     accent: '#761414',
+    accentBright: '#B32424',
     onAccent: '#FFFFFF',
+    onAccentMuted: '#F0D2D2',
     warning: '#9A6B00',
+    switchOn: '#8A1818',
+    switchOff: '#B8B8B8',
   },
 };
 
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
 
-export const radius = { sm: 6, md: 10, lg: 16, pill: 999 } as const;
+/** `sm` controles pequeños, `md` botones, `lg` paneles. */
+export const radius = { sm: 10, md: 14, lg: 22, pill: 999 } as const;
 
 /** Área táctil mínima (48 dp), pensada para usar con las manos sudadas o con guantes. */
 export const touch = 48;
@@ -53,13 +82,28 @@ export const touch = 48;
 /** Ancho máximo del contenido, centrado en pantallas anchas (web/escritorio). */
 export const contentWidth = { width: '100%', maxWidth: 720, alignSelf: 'center' } as const;
 
+export const FONT_FAMILY = 'Archivo';
+
+/** La letra con su grosor y su ancho (100 normal, 125 lo más ancha). Un solo archivo trae todos. */
+export function typeface(weight = 400, width = 100): TextStyle {
+  return { fontFamily: FONT_FAMILY, fontWeight: 'normal', fontVariationSettings: `'wght' ${weight}, 'wdth' ${width}` };
+}
+
+type FontToken = { fontSize: number; lineHeight: number; weight: number; width?: number; letterSpacing?: number };
+
 export const font = {
-  title: { fontSize: 28, lineHeight: 34, fontWeight: '800' },
-  heading: { fontSize: 20, lineHeight: 26, fontWeight: '700' },
-  body: { fontSize: 16, lineHeight: 22, fontWeight: '500' },
-  small: { fontSize: 13, lineHeight: 18, fontWeight: '500' },
-  label: { fontSize: 12, lineHeight: 16, fontWeight: '700', letterSpacing: 1, textTransform: 'uppercase' },
-} as const;
+  /** Título de una pestaña o pantalla. */
+  title: { fontSize: 38, lineHeight: 41, weight: 650, width: 118, letterSpacing: -0.76 },
+  /** Título de pantalla largo, como el nombre de un ejercicio. */
+  titleLong: { fontSize: 31, lineHeight: 35, weight: 650, width: 118, letterSpacing: -0.62 },
+  /** Un número grande que se lee de lejos. */
+  number: { fontSize: 34, lineHeight: 37, weight: 600, width: 118, letterSpacing: -0.68 },
+  heading: { fontSize: 20, lineHeight: 26, weight: 600, width: 112, letterSpacing: -0.2 },
+  subheading: { fontSize: 17, lineHeight: 22, weight: 600 },
+  body: { fontSize: 15, lineHeight: 21, weight: 400 },
+  small: { fontSize: 14, lineHeight: 19, weight: 400 },
+  label: { fontSize: 14, lineHeight: 19, weight: 500 },
+} as const satisfies Record<string, FontToken>;
 
 /** Paleta activa. Fija en oscuro hasta que exista la preferencia de tema en ajustes. */
 export function useTheme(): Palette {

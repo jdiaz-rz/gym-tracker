@@ -1,5 +1,4 @@
 // Piezas de las salidas que comparten Registrar e Historial: la lista y la línea de totales.
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { Pressable, View } from 'react-native';
 
@@ -10,6 +9,7 @@ import { type Outing, distanceText, durationText, speedText, totalsOf } from '@/
 import type { OutingSport } from '@/domain/sports';
 import { space, touch, useTheme } from '@/theme';
 import { Card, Txt } from '@/ui/primitives';
+import { Icon } from '@/ui/icon';
 
 /** "2 salidas · 10,3 km · 54:20" */
 export function totalsText(outings: Outing[], sport: OutingSport, t: Dict): string {
@@ -53,14 +53,14 @@ export function OutingList({ outings, sport }: { outings: Outing[]; sport: Outin
               <Txt variant="small" muted>
                 {shortDate(o.date, t)}
               </Txt>
-              <Txt style={{ fontWeight: '700' }}>{main}</Txt>
+              <Txt style={{ fontWeight: '600' }}>{main}</Txt>
               {detail.length > 0 ? (
                 <Txt variant="small" muted>
                   {detail.join(' · ')}
                 </Txt>
               ) : null}
             </View>
-            <Ionicons name="chevron-forward" size={18} color={c.textFaint} />
+            <Icon name="forward" size={18} color={c.textFaint} />
           </Pressable>
         );
       })}

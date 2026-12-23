@@ -101,7 +101,7 @@ export function SuggestionCard({
       <Txt variant="label" muted>
         {s.title}
       </Txt>
-      <Txt style={{ fontWeight: '700' }}>{title}</Txt>
+      <Txt style={{ fontWeight: '600' }}>{title}</Txt>
       <Txt variant="small" muted>
         {body}
       </Txt>

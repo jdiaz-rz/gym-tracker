@@ -18,9 +18,9 @@ import {
 import { contentWidth, space, useTheme } from '@/theme';
 import { useDayProgress } from '@/ui/day-plan';
 import { ExercisePicker } from '@/ui/exercise-picker';
-import { Button, Card, Txt } from '@/ui/primitives';
+import { Button, Card, Txt, IconButton, SmallButton, ScreenTitle } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
-import { ExerciseEditor, IconButton, SmallButton, isOwn } from '@/ui/today-editor';
+import { ExerciseEditor, isOwn } from '@/ui/today-editor';
 import { TodayNoticeBanner, dayIdsOf, useTodayNotice } from '@/ui/today-notice';
 import { useWeek } from '@/ui/use-week';
 
@@ -63,7 +63,10 @@ export default function EditTodayScreen() {
     return (
       <ScrollView
         style={{ flex: 1, backgroundColor: c.background }}
-        contentContainerStyle={[contentWidth, { padding: space.lg, paddingBottom: space.xxl + REST_BAR_SPACE }]}
+        contentContainerStyle={[
+          contentWidth,
+          { padding: space.xl, paddingTop: space.xs, paddingBottom: space.xxl + REST_BAR_SPACE },
+        ]}
         keyboardShouldPersistTaps="handled">
         <ExercisePicker
           title={picker.mode === 'add' ? k.add : pairing ? k.pairWith(pairing.name) : k.replace(picker.name)}
@@ -123,12 +126,13 @@ export default function EditTodayScreen() {
         contentContainerStyle={[
           contentWidth,
           {
-            padding: space.lg,
-            paddingTop: notice ? 96 : space.lg,
+            padding: space.xl,
+            paddingTop: notice ? 96 : space.xs,
             gap: space.md,
             paddingBottom: space.xxl + REST_BAR_SPACE,
           },
         ]}>
+        <ScreenTitle>{t.titles.editToday}</ScreenTitle>
         <Txt muted>{k.intro}</Txt>
         {blocks.map((b, bi) => (
           <Card key={b.items[0].id} style={{ padding: space.md, gap: space.md }}>
@@ -137,13 +141,13 @@ export default function EditTodayScreen() {
                 {b.kind === 'biserie' ? k.biserie : k.exercise(starts[bi] + 1)}
               </Txt>
               <IconButton
-                icon="chevron-up"
+                icon="up"
                 label={k.up}
                 disabled={bi === 0}
                 onPress={() => change(moveBlock(items, list, starts[bi], -1), k.reordered, { kind: 'order' })}
               />
               <IconButton
-                icon="chevron-down"
+                icon="down"
                 label={k.down}
                 disabled={bi === blocks.length - 1}
                 onPress={() => change(moveBlock(items, list, starts[bi], 1), k.reordered, { kind: 'order' })}

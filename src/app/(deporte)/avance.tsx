@@ -1,5 +1,4 @@
 // Pestaña "Progreso" de un deporte: distancia (o tiempo) por semana y mejores marcas; cada marca abre su salida.
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
@@ -15,11 +14,12 @@ import { type Outing, distanceText, durationText, speedText } from '@/domain/out
 import type { OutingSport } from '@/domain/sports';
 import { contentWidth, space, touch, useTheme } from '@/theme';
 import { useOutingSport } from '@/ui/current-sport';
-import { AccentBar, Card, SectionLabel, Txt } from '@/ui/primitives';
+import { Card, SectionLabel, Txt, ScreenTitle } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { TopBar } from '@/ui/top-bar';
 import { useToday } from '@/ui/use-today';
 import { WeekBars } from '@/ui/week-bars';
+import { Icon } from '@/ui/icon';
 
 export default function SportProgressScreen() {
   const sport = useOutingSport();
@@ -50,15 +50,10 @@ function Progress({ sport }: { sport: ReturnType<typeof useOutingSport> }) {
       style={{ flex: 1, backgroundColor: c.background }}
       contentContainerStyle={[
         contentWidth,
-        { paddingTop: insets.top + space.lg, paddingHorizontal: space.lg, paddingBottom: space.xxl + REST_BAR_SPACE },
+        { paddingTop: insets.top + space.md, paddingHorizontal: space.xl, paddingBottom: space.xxl + REST_BAR_SPACE },
       ]}>
       <TopBar sport={sport.id} />
-      <Txt variant="title" style={{ marginTop: space.md }}>
-        {t.tabs.progress}
-      </Txt>
-      <View style={{ marginTop: space.sm }}>
-        <AccentBar />
-      </View>
+      <ScreenTitle style={{ marginTop: space.lg }}>{t.tabs.progress}</ScreenTitle>
       {outings === null ? (
         <Txt muted style={{ marginTop: space.xl }}>
           {t.today.screen.loading}
@@ -151,7 +146,7 @@ function Marks({ marks, sport }: { marks: Mark[]; sport: OutingSport }) {
                 flexDirection: 'row',
                 alignItems: 'center',
                 gap: space.md,
-                paddingHorizontal: space.lg,
+                paddingHorizontal: space.xl,
                 paddingVertical: space.md,
                 borderTopWidth: i === 0 ? 0 : 1,
                 borderTopColor: c.border,
@@ -163,8 +158,8 @@ function Marks({ marks, sport }: { marks: Mark[]; sport: OutingSport }) {
                   {shortDate(m.outing.date, t)}
                 </Txt>
               </View>
-              <Txt style={{ fontWeight: '700' }}>{value}</Txt>
-              <Ionicons name="chevron-forward" size={18} color={c.textFaint} />
+              <Txt style={{ fontWeight: '600' }}>{value}</Txt>
+              <Icon name="forward" size={18} color={c.textFaint} />
             </Pressable>
           );
         })}

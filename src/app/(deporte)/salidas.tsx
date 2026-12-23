@@ -15,9 +15,8 @@ import { MONTH_DOT, MonthGrid, MonthHeader } from '@/ui/calendar';
 import { useCalendarPrefs } from '@/ui/calendar-prefs';
 import { useOutingSport } from '@/ui/current-sport';
 import { OutingList, totalsText } from '@/ui/outing-list';
-import { AccentBar, Card, SectionLabel, Txt } from '@/ui/primitives';
+import { Card, SectionLabel, Txt, SmallButton, ScreenTitle } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
-import { SmallButton } from '@/ui/today-editor';
 import { TopBar } from '@/ui/top-bar';
 import { useToday } from '@/ui/use-today';
 
@@ -61,15 +60,10 @@ function History({ sport }: { sport: ReturnType<typeof useOutingSport> }) {
       style={{ flex: 1, backgroundColor: c.background }}
       contentContainerStyle={[
         contentWidth,
-        { paddingTop: insets.top + space.lg, paddingHorizontal: space.lg, paddingBottom: space.xxl + REST_BAR_SPACE },
+        { paddingTop: insets.top + space.md, paddingHorizontal: space.xl, paddingBottom: space.xxl + REST_BAR_SPACE },
       ]}>
       <TopBar sport={sport.id} />
-      <Txt variant="title" style={{ marginTop: space.md }}>
-        {t.sports.tabs.history}
-      </Txt>
-      <View style={{ marginTop: space.sm }}>
-        <AccentBar />
-      </View>
+      <ScreenTitle style={{ marginTop: space.lg }}>{t.sports.tabs.history}</ScreenTitle>
 
       <SectionLabel>{k.calendar}</SectionLabel>
       <Card style={{ padding: space.md, gap: space.md }}>

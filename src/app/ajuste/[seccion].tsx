@@ -9,7 +9,7 @@ import { DeloadSettings } from '@/ui/deload-ui';
 import { DiscomfortSection } from '@/ui/discomfort-section';
 import { GpsTestSection } from '@/ui/gps-test-section';
 import { PlateSettings } from '@/ui/plates';
-import { Txt } from '@/ui/primitives';
+import { Txt, ScreenTitle } from '@/ui/primitives';
 import { ProfileSection } from '@/ui/profile-section';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import {
@@ -49,8 +49,12 @@ export default function SettingsSectionScreen() {
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: c.background }}
-      contentContainerStyle={[contentWidth, { padding: space.lg, paddingBottom: space.xxl + REST_BAR_SPACE }]}>
+      contentContainerStyle={[
+        contentWidth,
+        { padding: space.xl, paddingTop: space.xs, paddingBottom: space.xxl + REST_BAR_SPACE },
+      ]}>
       <Stack.Screen options={{ title: id ? t.settings.sections[id] : t.titles.settings }} />
+      <ScreenTitle style={{ marginBottom: space.lg }}>{id ? t.settings.sections[id] : t.titles.settings}</ScreenTitle>
       {Body ? <Body /> : <Txt muted>{t.settings.missing}</Txt>}
     </ScrollView>
   );

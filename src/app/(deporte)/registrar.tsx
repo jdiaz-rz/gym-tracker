@@ -2,7 +2,7 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useT } from '@/i18n';
@@ -13,7 +13,7 @@ import { contentWidth, space, useTheme } from '@/theme';
 import { BackupReminder } from '@/ui/backup-reminder';
 import { useOutingSport } from '@/ui/current-sport';
 import { OutingList, totalsText } from '@/ui/outing-list';
-import { AccentBar, Button, SectionLabel, Txt } from '@/ui/primitives';
+import { Button, SectionLabel, Txt, ScreenTitle } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { TopBar } from '@/ui/top-bar';
 import { useToday } from '@/ui/use-today';
@@ -50,15 +50,10 @@ export default function LogScreen() {
       style={{ flex: 1, backgroundColor: c.background }}
       contentContainerStyle={[
         contentWidth,
-        { paddingTop: insets.top + space.lg, paddingHorizontal: space.lg, paddingBottom: space.xxl + REST_BAR_SPACE },
+        { paddingTop: insets.top + space.md, paddingHorizontal: space.xl, paddingBottom: space.xxl + REST_BAR_SPACE },
       ]}>
       <TopBar sport={sport.id} />
-      <Txt variant="title" style={{ marginTop: space.md }}>
-        {t.sports.tabs.log}
-      </Txt>
-      <View style={{ marginTop: space.sm, marginBottom: space.xl }}>
-        <AccentBar />
-      </View>
+      <ScreenTitle style={{ marginTop: space.lg }}>{t.sports.tabs.log}</ScreenTitle>
       <Button title={k.byHand} onPress={() => router.push({ pathname: '/salida', params: { deporte: sport.id } })} />
       <BackupReminder />
       {!shown ? (
@@ -72,7 +67,7 @@ export default function LogScreen() {
       ) : (
         <>
           <SectionLabel>{k.week}</SectionLabel>
-          <Txt style={{ fontWeight: '700' }}>{totalsText(shown.week, sport, t)}</Txt>
+          <Txt style={{ fontWeight: '600' }}>{totalsText(shown.week, sport, t)}</Txt>
           <SectionLabel>{k.last}</SectionLabel>
           <OutingList outings={shown.last} sport={sport} />
         </>

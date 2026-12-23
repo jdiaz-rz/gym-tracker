@@ -14,7 +14,7 @@ import { CycleChange, CycleNotice, CycleRest } from '@/ui/cycle-today';
 import { DeloadBanner } from '@/ui/deload-ui';
 import { DiscomfortToday } from '@/ui/discomfort-today';
 import { DayPlan, daySummary, useDayProgress } from '@/ui/day-plan';
-import { AccentBar, Button, Card, Txt } from '@/ui/primitives';
+import { Button, Card, Txt, ScreenTitle } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { TopBar } from '@/ui/top-bar';
 import { UnsavedSets, useUnsavedSets } from '@/ui/unsaved-sets';
@@ -68,15 +68,10 @@ export default function TodayScreen() {
       style={{ flex: 1, backgroundColor: c.background }}
       contentContainerStyle={[
         contentWidth,
-        { paddingTop: insets.top + space.lg, paddingHorizontal: space.lg, paddingBottom: space.xxl + REST_BAR_SPACE },
+        { paddingTop: insets.top + space.md, paddingHorizontal: space.xl, paddingBottom: space.xxl + REST_BAR_SPACE },
       ]}>
       <TopBar label={dateLabel} />
-      <Txt variant="title" style={{ marginTop: space.xs }}>
-        {day ? day.name : s.title}
-      </Txt>
-      <View style={{ marginTop: space.sm }}>
-        <AccentBar />
-      </View>
+      <ScreenTitle style={{ marginTop: space.lg }}>{day ? day.name : s.title}</ScreenTitle>
 
       {state === undefined ? (
         <Txt muted style={{ marginTop: space.xl }}>
@@ -99,7 +94,7 @@ export default function TodayScreen() {
                   <Txt variant="label" style={{ color: c.warning }}>
                     {s.missed}
                   </Txt>
-                  <Txt style={{ fontWeight: '700' }}>
+                  <Txt style={{ fontWeight: '600' }}>
                     {capitalize(relativeDay(p.date!, week.today, t))}: {nameOf(p.dayId)}
                   </Txt>
                 </View>

@@ -4,10 +4,11 @@ import type { SportId } from '@/domain/sports';
 const outings = (n: number) => (n === 1 ? '1 salida' : `${n} salidas`);
 
 export const sports = {
-  names: { gym: 'Gym', running: 'Running', ciclismo: 'Ciclismo' } as Record<SportId, string>,
+  names: { gym: 'Gimnasio', running: 'Running', ciclismo: 'Ciclismo' } as Record<SportId, string>,
   menu: {
     change: (name: string) => `Deporte: ${name}. Cambiar de deporte`,
-    title: 'Cambiar de deporte',
+    title: 'Tus deportes',
+    note: 'Cada deporte tiene sus propias pestañas y su progreso. Tu perfil, tus molestias y la copia de seguridad valen para todos.',
     close: 'Cerrar',
   },
   tabs: { log: 'Registrar', history: 'Historial' },

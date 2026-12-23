@@ -112,7 +112,7 @@ export function DayCell({
           variant="small"
           style={{
             color: mark === 'completo' ? c.onAccent : mark === 'vacio' ? c.textFaint : c.text,
-            fontWeight: today ? '800' : '600',
+            fontWeight: today ? '700' : '500',
           }}>
           {Number(date.slice(8))}
         </Txt>
@@ -265,7 +265,7 @@ export function MonthHeader({
     <View style={{ flexDirection: 'row', alignItems: 'center' }}>
       {arrow('‹', -1)}
       <View style={{ flex: 1, alignItems: 'center' }}>
-        <Txt style={{ fontWeight: '700' }}>
+        <Txt style={{ fontWeight: '600' }}>
           {t.common.months[month - 1]} {year}
         </Txt>
         <Txt variant="small" muted>
@@ -324,7 +324,7 @@ export function MonthCalendar({ initial }: { initial?: { year: number; month: nu
         accessibilityRole="button"
         onPress={() => router.push({ pathname: '/calendario/[anio]', params: { anio: String(at.year) } })}
         style={({ pressed }) => ({ alignSelf: 'flex-start', paddingVertical: space.xs, opacity: pressed ? 0.6 : 1 })}>
-        <Txt variant="small" style={{ color: c.text, fontWeight: '700' }}>
+        <Txt variant="small" style={{ color: c.text, fontWeight: '600' }}>
           {t.progress.calendar.seeYear}
         </Txt>
       </Pressable>

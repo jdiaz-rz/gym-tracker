@@ -10,8 +10,7 @@ import type { RoutineDay } from '@/domain/routine';
 import { type UnsavedSet, positionOf } from '@/domain/set-draft';
 import { useT } from '@/i18n';
 import { space, useTheme } from '@/theme';
-import { Txt } from '@/ui/primitives';
-import { SmallButton } from '@/ui/today-editor';
+import { Txt, SmallButton } from '@/ui/primitives';
 
 /** Lo que quedó sin guardar en ese día, por ejercicio. Se vuelve a leer al volver a Hoy y cuando cambia `day`. */
 export function useUnsavedSets(day: RoutineDay | null, today: string): Record<string, UnsavedSet[]> {

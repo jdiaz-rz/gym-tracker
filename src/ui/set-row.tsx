@@ -1,5 +1,4 @@
 // Fila para anotar o corregir una serie (o un calentamiento): carga, repeticiones y (opcional) repeticiones en reserva.
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { useT } from '@/i18n';
@@ -9,6 +8,7 @@ import type { WeightUnit } from '@/domain/units';
 import { radius, space, touch, useTheme } from '@/theme';
 import { CenteredInput } from '@/ui/centered-input';
 import { Txt } from '@/ui/primitives';
+import { Icon } from '@/ui/icon';
 
 export type SetValues = { weightKg: number; reps: number; rir: number | null };
 
@@ -98,7 +98,7 @@ export function SetRow({
             styles.badge,
             { borderColor: saved ? c.text : c.border, backgroundColor: saved && !dirty ? c.text : 'transparent' },
           ]}>
-          <Txt variant="small" style={{ fontWeight: '700', color: saved && !dirty ? c.background : c.textMuted }}>
+          <Txt variant="small" style={{ fontWeight: '600', color: saved && !dirty ? c.background : c.textMuted }}>
             {warmup ? t.session.warmup.mark : number}
           </Txt>
         </Pressable>
@@ -156,7 +156,7 @@ export function SetRow({
             accessibilityLabel={r.delete(number)}
             onPress={onDelete}
             style={({ pressed }) => [styles.action, { opacity: pressed ? 0.6 : 1 }]}>
-            <Ionicons name="trash-outline" size={20} color={c.textFaint} />
+            <Icon name="trash" size={20} color={c.textFaint} />
           </Pressable>
         ) : (
           <Pressable
@@ -168,7 +168,7 @@ export function SetRow({
               styles.action,
               { backgroundColor: c.accent, opacity: !canSave ? 0.3 : pressed ? 0.75 : 1 },
             ]}>
-            <Ionicons name="checkmark" size={22} color={c.onAccent} />
+            <Icon name="check" size={22} color={c.onAccent} />
           </Pressable>
         )}
       </View>
@@ -197,7 +197,7 @@ export function SetRow({
 function Arrows({ what, onUp, onDown }: { what: string; onUp: () => void; onDown: () => void }) {
   const c = useTheme();
   const t = useT();
-  const arrow = (name: 'chevron-up' | 'chevron-down', label: string, onPress: () => void) => (
+  const arrow = (name: 'up' | 'down', label: string, onPress: () => void) => (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
@@ -207,13 +207,13 @@ function Arrows({ what, onUp, onDown }: { what: string; onUp: () => void; onDown
         styles.arrow,
         { backgroundColor: pressed ? c.border : c.surfaceRaised, borderColor: c.border },
       ]}>
-      <Ionicons name={name} size={16} color={c.text} />
+      <Icon name={name} size={16} color={c.text} />
     </Pressable>
   );
   return (
     <View style={{ gap: 2 }}>
-      {arrow('chevron-up', t.session.row.up(what), onUp)}
-      {arrow('chevron-down', t.session.row.down(what), onDown)}
+      {arrow('up', t.session.row.up(what), onUp)}
+      {arrow('down', t.session.row.down(what), onDown)}
     </View>
   );
 }
@@ -243,7 +243,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     borderWidth: 1,
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: '600',
     textAlign: 'center',
   },
   action: {

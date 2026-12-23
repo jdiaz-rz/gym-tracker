@@ -11,8 +11,7 @@ import { deleteSavedDay, listSavedDays, newSavedDay, saveAsDay } from '@/db/save
 import type { Routine, RoutineDay } from '@/domain/routine';
 import { space, useTheme } from '@/theme';
 import { daySummary } from '@/ui/day-plan';
-import { Button, Card, SectionLabel, Txt } from '@/ui/primitives';
-import { SmallButton } from '@/ui/today-editor';
+import { Button, Card, SectionLabel, Txt, SmallButton } from '@/ui/primitives';
 
 export function SavedDaysSection() {
   const c = useTheme();
@@ -49,7 +48,7 @@ export function SavedDaysSection() {
       </Txt>
       {days.map((d) => (
         <Card key={d.id} style={{ padding: space.md, gap: space.sm }}>
-          <Txt style={{ fontWeight: '700' }}>{d.name}</Txt>
+          <Txt style={{ fontWeight: '600' }}>{d.name}</Txt>
           <Txt variant="small" style={{ color: d.exercises.length ? c.textMuted : c.warning }}>
             {d.exercises.length ? daySummary(d, t) : k.empty}
           </Txt>
@@ -93,7 +92,7 @@ export function SavedDaysSection() {
         />
       ) : (
         <Card style={{ padding: space.md, gap: space.sm }}>
-          <Txt style={{ fontWeight: '700' }}>
+          <Txt style={{ fontWeight: '600' }}>
             {creating === 'menu' ? k.newTitle : creating === 'rutina' ? k.whichRoutine : k.whichDay(creating.name)}
           </Txt>
           {creating === 'menu' ? (

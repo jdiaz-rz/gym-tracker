@@ -23,8 +23,7 @@ import { type BodyWeight, GOALS, LEVELS, type Profile, SEXES, parseBirthYear, pa
 import { space, touch, useTheme } from '@/theme';
 import { Confirm } from '@/ui/confirm';
 import { LeaveDialog, useLeaveGuard } from '@/ui/leave-guard';
-import { Button, Card, Chip, Field, Txt } from '@/ui/primitives';
-import { SmallButton } from '@/ui/today-editor';
+import { Button, Card, Chip, Field, Txt, SmallButton } from '@/ui/primitives';
 
 const SHOWN = 5;
 /** Crédito que pide la licencia de los datos de los rangos. */
@@ -124,7 +123,7 @@ export function ProfileSection() {
 
       <Card style={{ padding: space.lg, gap: space.md }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm }}>
-          <Txt style={{ fontWeight: '700', flexShrink: 1 }}>{k.weight}</Txt>
+          <Txt style={{ fontWeight: '600', flexShrink: 1 }}>{k.weight}</Txt>
           <View style={{ flexDirection: 'row', gap: space.sm }}>
             {(['kg', 'lb'] as const).map((u) => (
               <Chip key={u} label={u} selected={profile.unit === u} onPress={() => act(() => setBodyUnit(db, u))} />
@@ -159,7 +158,7 @@ export function ProfileSection() {
                   key={e.date}
                   style={{ borderTopWidth: 1, borderTopColor: c.border, paddingVertical: space.sm, gap: space.sm }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
-                    <Txt style={{ fontWeight: '700' }}>{w(e.kg)}</Txt>
+                    <Txt style={{ fontWeight: '600' }}>{w(e.kg)}</Txt>
                     <Txt variant="small" muted style={{ flex: 1 }}>
                       {/* El año solo si no es el de ahora: en un historial largo la fecha corta se repite. */}
                       {date}
@@ -190,7 +189,7 @@ export function ProfileSection() {
       </Card>
 
       <Card style={{ padding: space.lg, gap: space.md }}>
-        <Txt style={{ fontWeight: '700' }}>{k.goal}</Txt>
+        <Txt style={{ fontWeight: '600' }}>{k.goal}</Txt>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
           {GOALS.map((g) => (
             <Chip
@@ -201,7 +200,7 @@ export function ProfileSection() {
             />
           ))}
         </View>
-        <Txt style={{ fontWeight: '700' }}>{k.level}</Txt>
+        <Txt style={{ fontWeight: '600' }}>{k.level}</Txt>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
           {LEVELS.map((l) => (
             <Chip
@@ -218,7 +217,7 @@ export function ProfileSection() {
       </Card>
 
       <Card style={{ padding: space.lg, gap: space.md }}>
-        <Txt style={{ fontWeight: '700' }}>{k.compare}</Txt>
+        <Txt style={{ fontWeight: '600' }}>{k.compare}</Txt>
         <Txt variant="small" muted>
           {k.compareWhy}
         </Txt>

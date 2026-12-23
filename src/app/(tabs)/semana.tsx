@@ -1,4 +1,3 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
@@ -10,7 +9,7 @@ import { type Routine, isSavedDay } from '@/domain/routine';
 import { type DayStatus, type PlannedDay, statusOf, weekDates, weekdayOfDate } from '@/domain/week';
 import { contentWidth, space, touch, useTheme } from '@/theme';
 import { daySummary } from '@/ui/day-plan';
-import { AccentBar, Card, Txt } from '@/ui/primitives';
+import { Card, Txt, ScreenTitle } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { RotationStatus, useRotation } from '@/ui/rotation-status';
 import { CycleWeek } from '@/ui/cycle-week';
@@ -18,6 +17,7 @@ import { DeloadBanner, StartDeload } from '@/ui/deload-ui';
 import { TopBar } from '@/ui/top-bar';
 import { useToday } from '@/ui/use-today';
 import { useWeek } from '@/ui/use-week';
+import { Icon } from '@/ui/icon';
 
 // Pantalla "Semana": qué día de rutina cae en cada fecha de la semana en curso y cómo va cada uno.
 export default function WeekScreen() {
@@ -33,18 +33,13 @@ export default function WeekScreen() {
       contentContainerStyle={[
         contentWidth,
         {
-          paddingTop: insets.top + space.lg,
-          paddingHorizontal: space.lg,
+          paddingTop: insets.top + space.md,
+          paddingHorizontal: space.xl,
           paddingBottom: space.xxl + REST_BAR_SPACE,
         },
       ]}>
       <TopBar />
-      <Txt variant="title" style={{ marginTop: space.xs }}>
-        {t.week.screen.title}
-      </Txt>
-      <View style={{ marginTop: space.sm }}>
-        <AccentBar />
-      </View>
+      <ScreenTitle style={{ marginTop: space.lg }}>{t.week.screen.title}</ScreenTitle>
       {state === undefined ? (
         <Txt muted style={{ marginTop: space.xl }}>
           {t.today.screen.loading}
@@ -110,7 +105,7 @@ function WeekList({ routine, week, children }: { routine: Routine; week: Week; c
                 borderLeftColor: isToday ? c.accent : 'transparent',
               }}>
               <View style={{ width: 92, paddingLeft: space.lg, paddingVertical: space.md }}>
-                <Txt variant="small" style={{ fontWeight: '700', color: isToday ? c.text : c.textMuted }}>
+                <Txt variant="small" style={{ fontWeight: '600', color: isToday ? c.text : c.textMuted }}>
                   {t.common.weekdays[weekdayOfDate(date)]}
                 </Txt>
                 {isToday ? (
@@ -131,7 +126,7 @@ function WeekList({ routine, week, children }: { routine: Routine; week: Week; c
                       paddingRight: space.lg,
                       opacity: pressed ? 0.6 : 1,
                     })}>
-                    <Txt style={{ fontWeight: '700', color: c.textFaint }}>{s.rest}</Txt>
+                    <Txt style={{ fontWeight: '600', color: c.textFaint }}>{s.rest}</Txt>
                     {date >= week.today ? (
                       <Txt variant="small" style={{ color: c.textFaint }}>
                         {s.tapForSaved}
@@ -151,7 +146,7 @@ function WeekList({ routine, week, children }: { routine: Routine; week: Week; c
           {undated.map((p) => (
             <View key={p.dayId} style={{ flexDirection: 'row' }}>
               <View style={{ width: 92, paddingLeft: space.lg, paddingVertical: space.md }}>
-                <Txt variant="small" style={{ fontWeight: '700', color: c.textMuted }}>
+                <Txt variant="small" style={{ fontWeight: '600', color: c.textMuted }}>
                   {s.didNotFit}
                 </Txt>
               </View>
@@ -196,7 +191,7 @@ function DayRow({ p, routine, week }: { p: PlannedDay; routine: Routine; week: W
       <View style={{ flex: 1, gap: 2 }}>
         <Txt
           style={{
-            fontWeight: '700',
+            fontWeight: '600',
             color: faded ? c.textFaint : c.text,
             textDecorationLine: status === 'saltado' ? 'line-through' : 'none',
           }}>
@@ -210,7 +205,7 @@ function DayRow({ p, routine, week }: { p: PlannedDay; routine: Routine; week: W
         </Txt>
         {status === 'pendiente' ? null : <StatusTag status={status} />}
       </View>
-      <Ionicons name="chevron-forward" size={18} color={c.textFaint} />
+      <Icon name="forward" size={18} color={c.textFaint} />
     </Pressable>
   );
 }
@@ -221,8 +216,8 @@ function StatusTag({ status }: { status: DayStatus }) {
   const color = status === 'hecho' ? c.text : status === 'sin_hacer' ? c.warning : c.textFaint;
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-      {status === 'hecho' ? <Ionicons name="checkmark-circle" size={14} color={c.text} /> : null}
-      <Txt variant="small" style={{ color, fontWeight: '700' }}>
+      {status === 'hecho' ? <Icon name="done" size={14} color={c.text} /> : null}
+      <Txt variant="small" style={{ color, fontWeight: '600' }}>
         {t.labels.dayStatus[status]}
       </Txt>
     </View>

@@ -8,8 +8,7 @@ import { useT } from '@/i18n';
 import { type ExerciseUsage, deleteCustomExercise, exerciseUsage } from '@/db/exercise-delete';
 import { localDate } from '@/domain/logging';
 import { space } from '@/theme';
-import { Txt } from '@/ui/primitives';
-import { SmallButton } from '@/ui/today-editor';
+import { Txt, SmallButton } from '@/ui/primitives';
 
 export function DeleteExercise({ id, name }: { id: string; name: string }) {
   const k = useT().catalog.remove;

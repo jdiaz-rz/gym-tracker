@@ -10,8 +10,7 @@ import type { Week } from '@/db/week';
 import type { Routine } from '@/domain/routine';
 import { relativeDay } from '@/domain/week';
 import { space, useTheme } from '@/theme';
-import { Button, Card, Txt } from '@/ui/primitives';
-import { SmallButton } from '@/ui/today-editor';
+import { Button, Card, Txt, SmallButton } from '@/ui/primitives';
 
 type Props = { week: Week; routine: Routine; onChanged: () => void };
 
@@ -45,7 +44,7 @@ export function CycleNotice({ week, routine, onChanged }: Props) {
   if (now.kind !== 'dia' || !now.dueSince || week.hasSetsToday || week.todayDay?.id !== now.dayId) return null;
   return (
     <Card style={{ marginTop: space.lg, padding: space.lg, gap: space.md }}>
-      <Txt style={{ color: c.warning, fontWeight: '700' }}>{y.dueSince(relativeDay(now.dueSince, week.today, t))}</Txt>
+      <Txt style={{ color: c.warning, fontWeight: '600' }}>{y.dueSince(relativeDay(now.dueSince, week.today, t))}</Txt>
       <Button
         title={y.skipIt}
         kind="secondary"
@@ -106,7 +105,7 @@ export function CycleChange({ week, routine, onChanged, onClose }: Props & { onC
   };
   return (
     <Card style={{ marginTop: space.md, padding: space.lg, gap: space.sm }}>
-      <Txt style={{ fontWeight: '700' }}>{y.changeTitle}</Txt>
+      <Txt style={{ fontWeight: '600' }}>{y.changeTitle}</Txt>
       <Txt variant="small" style={{ color: c.textFaint }}>
         {y.changeNote}
       </Txt>

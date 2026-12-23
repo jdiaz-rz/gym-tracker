@@ -1,5 +1,5 @@
 // Debajo de la tarjeta en Progreso: «Todos los músculos», del rango más alto al más bajo, y «Qué significa cada rango».
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { Icon } from '@/ui/icon';
 import { type ReactNode, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
@@ -106,8 +106,8 @@ function Fold({ title, children }: { title: string; children: ReactNode }) {
         accessibilityState={{ expanded: open }}
         onPress={() => setOpen(!open)}
         style={{ minHeight: touch, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Txt style={{ fontWeight: '700' }}>{title}</Txt>
-        <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={20} color={c.textMuted} />
+        <Txt style={{ fontWeight: '600' }}>{title}</Txt>
+        <Icon name={open ? 'up' : 'down'} size={20} color={c.textMuted} />
       </Pressable>
       {open ? children : null}
     </View>

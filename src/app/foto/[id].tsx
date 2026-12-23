@@ -1,5 +1,4 @@
 // Foto de la máquina a pantalla completa: se acerca con dos dedos o doble toque y se mueve con un dedo.
-import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
@@ -22,6 +21,7 @@ import { getMachineInfo } from '@/db/machine';
 import { settingsSummary } from '@/domain/machine';
 import { space, touch, useTheme } from '@/theme';
 import { Txt } from '@/ui/primitives';
+import { Icon } from '@/ui/icon';
 
 const MAX_ZOOM = 5;
 const DOUBLE_TAP_ZOOM = 2.5;
@@ -145,9 +145,9 @@ export default function PhotoScreen() {
             alignItems: 'center',
             justifyContent: 'center',
           }}>
-          <Ionicons name="close" size={26} color={c.text} />
+          <Icon name="close" size={26} color={c.text} />
         </Pressable>
-        <Txt style={{ flex: 1, fontWeight: '700' }} numberOfLines={1}>
+        <Txt style={{ flex: 1, fontWeight: '600' }} numberOfLines={1}>
           {title}
         </Txt>
       </View>

@@ -13,7 +13,7 @@ import { texts, useT } from '@/i18n';
 import { contentWidth, space, useTheme } from '@/theme';
 import { ExercisePicker } from '@/ui/exercise-picker';
 import { LeaveDialog, useLeaveGuard } from '@/ui/leave-guard';
-import { Button, Card, Chip, Field, SectionLabel, Txt } from '@/ui/primitives';
+import { Button, Card, Chip, Field, SectionLabel, Txt, ScreenTitle } from '@/ui/primitives';
 
 const QUICK = [
   { key: 'months3', months: 3 },
@@ -101,7 +101,7 @@ export default function GoalScreen() {
     return (
       <ScrollView
         style={{ flex: 1, backgroundColor: c.background }}
-        contentContainerStyle={[contentWidth, { padding: space.lg }]}
+        contentContainerStyle={[contentWidth, { padding: space.xl, paddingTop: space.xs }]}
         keyboardShouldPersistTaps="handled">
         <ExercisePicker
           title={k.which}
@@ -140,11 +140,12 @@ export default function GoalScreen() {
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: c.background }}
-      contentContainerStyle={[contentWidth, { padding: space.lg, paddingBottom: space.xxl }]}
+      contentContainerStyle={[contentWidth, { padding: space.xl, paddingTop: space.xs, paddingBottom: space.xxl }]}
       keyboardShouldPersistTaps="handled">
+      <ScreenTitle>{t.titles.goal}</ScreenTitle>
       <SectionLabel>{k.exercise}</SectionLabel>
       <Card style={{ padding: space.lg, gap: space.md }}>
-        <Txt style={{ fontWeight: '700' }}>{exercise.exercise.name}</Txt>
+        <Txt style={{ fontWeight: '600' }}>{exercise.exercise.name}</Txt>
         {exercise.variants.length > 1 ? (
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
             {exercise.variants.map((v) => (
@@ -190,7 +191,7 @@ export default function GoalScreen() {
             disabled={deadline !== null && addMonths(deadline, -1) <= today}
             onPress={() => setDeadline(deadline === null ? base : addMonths(deadline, -1))}
           />
-          <Txt style={{ flex: 1, textAlign: 'center', fontWeight: '700' }}>
+          <Txt style={{ flex: 1, textAlign: 'center', fontWeight: '600' }}>
             {deadline === null ? k.noDeadline : longDate(deadline, t.common.locale)}
           </Txt>
           <Button

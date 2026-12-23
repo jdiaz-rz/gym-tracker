@@ -1,5 +1,4 @@
 // Barra flotante del descanso: tiempo que falta, −30 s / +30 s y cerrar. Visible en todas las pantallas.
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSegments } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -11,6 +10,7 @@ import { Txt } from '@/ui/primitives';
 
 import { nextText } from './rest-alerts';
 import { useRestTimer } from './rest-timer';
+import { Icon } from '@/ui/icon';
 
 /** Alto de la pestaña inferior, para que la barra quede encima y no la tape. */
 const TAB_BAR = 56;
@@ -68,7 +68,7 @@ export function RestBar() {
             style={{
               fontSize: 30,
               lineHeight: 36,
-              fontWeight: '800',
+              fontWeight: '600',
               color: fg,
               fontVariant: ['tabular-nums'],
             }}>
@@ -95,7 +95,7 @@ export function RestBar() {
             accessibilityLabel={done ? r.close : r.skip}
             onPress={stop}
             style={({ pressed }) => [styles.close, { opacity: pressed ? 0.6 : 1 }]}>
-            <Ionicons name="close" size={22} color={fgMuted} />
+            <Icon name="close" size={22} color={fgMuted} />
           </Pressable>
         </View>
       </View>
@@ -126,7 +126,7 @@ function Step({
           ? { borderColor: 'rgba(255,255,255,0.45)', backgroundColor: pressed ? 'rgba(0,0,0,0.25)' : 'transparent' }
           : { borderColor: c.border, backgroundColor: pressed ? c.border : c.surface },
       ]}>
-      <Txt variant="small" style={{ fontWeight: '700', color: onAccent ? c.onAccent : c.text }}>
+      <Txt variant="small" style={{ fontWeight: '600', color: onAccent ? c.onAccent : c.text }}>
         {label}
       </Txt>
     </Pressable>

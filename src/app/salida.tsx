@@ -15,7 +15,7 @@ import { CenteredInput } from '@/ui/centered-input';
 import { Confirm } from '@/ui/confirm';
 import { DayPicker } from '@/ui/discomfort-ui';
 import { LeaveDialog, useLeaveGuard } from '@/ui/leave-guard';
-import { Button, SectionLabel, Txt } from '@/ui/primitives';
+import { Button, SectionLabel, Txt, ScreenTitle } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 
 const finish = () => (router.canGoBack() ? router.back() : router.replace('/registrar'));
@@ -112,9 +112,13 @@ export default function OutingScreen() {
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: c.background }}
-      contentContainerStyle={[contentWidth, { padding: space.lg, paddingBottom: space.xxl + REST_BAR_SPACE }]}
+      contentContainerStyle={[
+        contentWidth,
+        { padding: space.xl, paddingTop: space.xs, paddingBottom: space.xxl + REST_BAR_SPACE },
+      ]}
       keyboardShouldPersistTaps="handled">
       {title}
+      <ScreenTitle>{id ? k.editTitle : k.newTitle}</ScreenTitle>
       <Txt variant="heading">{t.sports.names[sport.id]}</Txt>
 
       {sport.distance ? (
@@ -144,7 +148,7 @@ export default function OutingScreen() {
       ) : null}
 
       {speed ? (
-        <Txt style={{ marginTop: space.lg, fontWeight: '700' }}>
+        <Txt style={{ marginTop: space.lg, fontWeight: '600' }}>
           {sport.speed === 'ritmo' ? k.pace : k.speed}: {speed}
         </Txt>
       ) : null}
@@ -196,7 +200,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     borderWidth: 1,
     fontSize: 22,
-    fontWeight: '700',
+    fontWeight: '600',
     textAlign: 'center',
   },
 });

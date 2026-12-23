@@ -48,14 +48,14 @@ export function GoalBar({ view, today, onPress }: { view: GoalView; today: strin
       {({ pressed }) => (
         <Card style={{ padding: space.lg, gap: space.sm, opacity: pressed ? 0.75 : 1 }}>
           <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: space.sm }}>
-            <Txt style={{ fontWeight: '700', flex: 1 }} numberOfLines={1}>
+            <Txt style={{ fontWeight: '600', flex: 1 }} numberOfLines={1}>
               {exercise.name}
               <Txt variant="small" muted>
                 {'  '}
                 {variant.name}
               </Txt>
             </Txt>
-            <Txt style={{ fontWeight: '700' }}>
+            <Txt style={{ fontWeight: '600' }}>
               {loadText(currentKg, unit, t)}
               <Txt variant="small" muted>
                 {' '}

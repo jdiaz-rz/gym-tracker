@@ -127,7 +127,7 @@ export function BackupSection() {
 
   return (
     <Card style={{ padding: space.lg, gap: space.md }}>
-      <Txt style={{ fontWeight: '700' }}>
+      <Txt style={{ fontWeight: '600' }}>
         {last ? t.settings.detail.lastBackup(t.common.ago(daysAgo(last, today))) : t.settings.detail.noBackup}
       </Txt>
       <Txt variant="small" muted>
@@ -149,7 +149,7 @@ export function BackupSection() {
             padding: space.md,
             gap: space.sm,
           }}>
-          <Txt style={{ fontWeight: '700' }}>{b.where}</Txt>
+          <Txt style={{ fontWeight: '600' }}>{b.where}</Txt>
           <Button
             title={
               SAVES_TO_DOWNLOADS
@@ -175,7 +175,7 @@ export function BackupSection() {
 
       {summary && pending ? (
         <View style={{ borderTopWidth: 1, borderTopColor: c.border, paddingTop: space.md, gap: space.sm }}>
-          <Txt style={{ fontWeight: '700' }}>{b.copyOf(shortDate(localDate(new Date(pending.exportedAt)), t))}</Txt>
+          <Txt style={{ fontWeight: '600' }}>{b.copyOf(shortDate(localDate(new Date(pending.exportedAt)), t))}</Txt>
           <Txt variant="small" muted>
             {b.summary(summary.sets, summary.sessions)}
             {summary.lastSession ? b.lastSession(shortDate(summary.lastSession, t)) : ''}

@@ -9,7 +9,7 @@ import type { RoutineDay } from '@/domain/routine';
 import { dayOn, relativeDay } from '@/domain/week';
 import { contentWidth, space, useTheme } from '@/theme';
 import { daySummary } from '@/ui/day-plan';
-import { Button, Card, Txt } from '@/ui/primitives';
+import { Button, Card, Txt, ScreenTitle } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { useWeek } from '@/ui/use-week';
 
@@ -53,8 +53,9 @@ export default function UseSavedDayScreen() {
       style={{ flex: 1, backgroundColor: c.background }}
       contentContainerStyle={[
         contentWidth,
-        { padding: space.lg, gap: space.md, paddingBottom: space.xxl + REST_BAR_SPACE },
+        { padding: space.xl, paddingTop: space.xs, gap: space.md, paddingBottom: space.xxl + REST_BAR_SPACE },
       ]}>
+      <ScreenTitle>{t.titles.useSavedDay}</ScreenTitle>
       <Txt muted>
         {currentName ? u.instead(when, currentName) : u.pick(when)} {u.onlyThisWeek}
       </Txt>
@@ -76,7 +77,7 @@ export default function UseSavedDayScreen() {
             }}
             style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}>
             <Card style={{ padding: space.lg, gap: space.xs }}>
-              <Txt style={{ fontWeight: '700' }}>{d.name}</Txt>
+              <Txt style={{ fontWeight: '600' }}>{d.name}</Txt>
               <Txt variant="small" muted>
                 {daySummary(d, t)}
               </Txt>

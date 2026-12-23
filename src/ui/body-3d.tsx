@@ -1,6 +1,5 @@
 // El cuerpo de Progreso, en 2D o 3D: cada músculo se pinta con el color de su rango o, en «Esta semana», del gris
 // al rojo según sus series de los últimos 7 días. Al tocar uno sale su tarjeta.
-import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
@@ -23,6 +22,7 @@ import { Button, Chip, Txt } from '@/ui/primitives';
 import { NO_RANK_TONES, RANK_TONES, type Tones } from '@/ui/rank-colors';
 import { RankGuide, RankList } from '@/ui/rank-list';
 import { closedBy3D } from '@/ui/safe-scene';
+import { Icon } from '@/ui/icon';
 
 const HEIGHT = 420;
 const LEVEL_COLORS: Record<WorkLevel, string> = { 0: '#5A5A5A', 1: '#6E2B2B', 2: '#9C2222', 3: '#D92B2B' };
@@ -206,7 +206,7 @@ function Off({ onShow }: { onShow: () => void }) {
         accessibilityRole="button"
         onPress={onShow}
         style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: touch }}>
-        <Ionicons name="body-outline" size={20} color={c.textMuted} />
+        <Icon name="profile" size={20} color={c.textMuted} />
         <Txt variant="small" muted>
           {k.show}
         </Txt>

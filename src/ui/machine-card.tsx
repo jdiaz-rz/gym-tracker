@@ -2,7 +2,6 @@
 // - Sin nada guardado: solo un enlace para agregarlos.
 // - Con algo guardado: la foto (se abre en grande con zoom), el resumen "Asiento 4 · Respaldo 2" y la nota.
 // - Editando: tomar/elegir/eliminar la foto, niveles con flechas (vacíos permitidos), ajustes propios y nota.
-import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
@@ -15,6 +14,7 @@ import { type MachineSetting, newSettingName, settingLabel, settingsSummary, ste
 import { radius, space, touch, useTheme } from '@/theme';
 import { type PhotoSource, pickPhoto } from '@/ui/photo-files';
 import { Button, Field, Txt } from '@/ui/primitives';
+import { Icon } from '@/ui/icon';
 
 const PHOTO_HEIGHT = 180;
 
@@ -70,7 +70,7 @@ export function MachineCard({
         accessibilityRole="button"
         onPress={() => setEditing(true)}
         style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: touch }}>
-        <Ionicons name="camera-outline" size={20} color={c.textMuted} />
+        <Icon name="photo" size={20} color={c.textMuted} />
         <Txt variant="small" muted>
           {m.add}
         </Txt>
@@ -97,7 +97,7 @@ export function MachineCard({
           borderRadius: radius.md,
           padding: space.xs,
         }}>
-        <Ionicons name="expand-outline" size={18} color={c.text} />
+        <Icon name="expand" size={18} color={c.text} />
       </View>
     </Pressable>
   ) : null;
@@ -106,13 +106,13 @@ export function MachineCard({
     return (
       <View style={{ gap: space.sm }}>
         {photo}
-        {summary ? <Txt style={{ fontWeight: '700' }}>{summary}</Txt> : null}
+        {summary ? <Txt style={{ fontWeight: '600' }}>{summary}</Txt> : null}
         {info.note ? <Txt muted>{info.note}</Txt> : null}
         <Pressable
           accessibilityRole="button"
           onPress={() => setEditing(true)}
           style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: touch }}>
-          <Ionicons name="create-outline" size={18} color={c.textMuted} />
+          <Icon name="edit" size={18} color={c.textMuted} />
           <Txt variant="small" muted>
             {m.edit}
           </Txt>
@@ -210,7 +210,7 @@ export function MachineCard({
           <Txt style={{ flex: 1 }} numberOfLines={2}>
             {settingLabel(s, t)}
           </Txt>
-          <StepButton icon="chevron-down" label={m.down(settingLabel(s, t))} onPress={() => step(i, -1)} />
+          <StepButton icon="down" label={m.down(settingLabel(s, t))} onPress={() => step(i, -1)} />
           <View
             style={{
               width: 44,
@@ -220,9 +220,9 @@ export function MachineCard({
               alignItems: 'center',
               justifyContent: 'center',
             }}>
-            <Txt style={{ fontWeight: '700', color: s.level === null ? c.textFaint : c.text }}>{s.level ?? '–'}</Txt>
+            <Txt style={{ fontWeight: '600', color: s.level === null ? c.textFaint : c.text }}>{s.level ?? '–'}</Txt>
           </View>
-          <StepButton icon="chevron-up" label={m.up(settingLabel(s, t))} onPress={() => step(i, 1)} />
+          <StepButton icon="up" label={m.up(settingLabel(s, t))} onPress={() => step(i, 1)} />
           {s.custom ? (
             <StepButton icon="close" label={m.remove(s.name)} faint onPress={() => removeSetting(i)} />
           ) : (
@@ -287,7 +287,7 @@ function StepButton({
   faint,
   onPress,
 }: {
-  icon: 'chevron-up' | 'chevron-down' | 'close';
+  icon: 'up' | 'down' | 'close';
   label: string;
   faint?: boolean;
   onPress: () => void;
@@ -309,7 +309,7 @@ function StepButton({
         justifyContent: 'center',
         opacity: pressed ? 0.6 : 1,
       })}>
-      <Ionicons name={icon} size={20} color={faint ? c.textFaint : c.text} />
+      <Icon name={icon} size={20} color={faint ? c.textFaint : c.text} />
     </Pressable>
   );
 }

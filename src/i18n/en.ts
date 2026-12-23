@@ -50,6 +50,7 @@ export const en: Dict = {
     changeDay: 'Change day',
     editToday: 'Edit today',
     editDay: 'Edit day',
+    editRoutine: 'Edit routine',
     myRoutines: 'My routines',
     useSavedDay: 'Do a saved day',
     calendar: 'Calendar',

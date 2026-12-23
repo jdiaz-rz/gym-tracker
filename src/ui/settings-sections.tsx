@@ -81,7 +81,7 @@ export function RestSettings() {
       <Txt variant="small" muted>
         {r.normalHint}
       </Txt>
-      <Txt style={{ fontWeight: '700' }}>{r.when}</Txt>
+      <Txt style={{ fontWeight: '600' }}>{r.when}</Txt>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
         <Chip label={r.auto} selected={rest.autostart} onPress={() => rest.setAutostart(true)} />
         <Chip label={r.manual} selected={!rest.autostart} onPress={() => rest.setAutostart(false)} />
@@ -101,7 +101,7 @@ export function SuggestSettings() {
   const s = useT().settings.suggest;
   return (
     <Card style={{ padding: space.lg, gap: space.md }}>
-      <Txt style={{ fontWeight: '700' }}>{s.title}</Txt>
+      <Txt style={{ fontWeight: '600' }}>{s.title}</Txt>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
         <Chip label={s.prefill} selected={prefill === true} onPress={() => choose(true)} />
         <Chip label={s.tip} selected={prefill === false} onPress={() => choose(false)} />
@@ -120,7 +120,7 @@ export function Machine3DSettings() {
   const s = useT().machine3d.settings;
   return (
     <Card style={{ padding: space.lg, gap: space.md }}>
-      <Txt style={{ fontWeight: '700' }}>{s.title}</Txt>
+      <Txt style={{ fontWeight: '600' }}>{s.title}</Txt>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
         <Chip label={s.open} selected={open === true} onPress={() => choose(true)} />
         <Chip label={s.tap} selected={open === false} onPress={() => choose(false)} />
@@ -128,7 +128,7 @@ export function Machine3DSettings() {
       <Txt variant="small" muted>
         {open === false ? s.tapHint : s.openHint}
       </Txt>
-      <Txt style={{ fontWeight: '700', marginTop: space.sm }}>{s.sheetTitle}</Txt>
+      <Txt style={{ fontWeight: '600', marginTop: space.sm }}>{s.sheetTitle}</Txt>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
         <Chip label={s.sheetOpen} selected={sheet === true} onPress={() => chooseSheet(true)} />
         <Chip label={s.tap} selected={sheet === false} onPress={() => chooseSheet(false)} />
@@ -148,7 +148,7 @@ export function TodaySettings() {
   const s = useT().settings.today;
   return (
     <Card style={{ padding: space.lg, gap: space.md }}>
-      <Txt style={{ fontWeight: '700' }}>{s.title}</Txt>
+      <Txt style={{ fontWeight: '600' }}>{s.title}</Txt>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
         <Chip label={s.ask} selected={ask === true} onPress={() => choose(true)} />
         <Chip label={s.only} selected={ask === false} onPress={() => choose(false)} />
@@ -201,7 +201,7 @@ export function CalendarSettings() {
   const s = useT().settings.calendar;
   return (
     <Card style={{ padding: space.lg, gap: space.md }}>
-      <Txt style={{ fontWeight: '700' }}>{s.colors}</Txt>
+      <Txt style={{ fontWeight: '600' }}>{s.colors}</Txt>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
         <Chip label={s.all} selected={!prefs.simple} onPress={() => prefs.chooseSimple(false)} />
         <Chip label={s.simple} selected={prefs.simple} onPress={() => prefs.chooseSimple(true)} />
@@ -209,7 +209,7 @@ export function CalendarSettings() {
       <Txt variant="small" muted>
         {prefs.simple ? s.simpleHint : s.allHint}
       </Txt>
-      <Txt style={{ fontWeight: '700' }}>{s.month}</Txt>
+      <Txt style={{ fontWeight: '600' }}>{s.month}</Txt>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
         <Chip label={s.big} selected={!prefs.dots} onPress={() => prefs.chooseDots(false)} />
         <Chip label={s.small} selected={prefs.dots} onPress={() => prefs.chooseDots(true)} />

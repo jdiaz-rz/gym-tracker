@@ -30,10 +30,9 @@ import { contentWidth, space, useTheme } from '@/theme';
 import { DraftExerciseEditor, WeekdayPicker } from '@/ui/day-editor';
 import { ExercisePicker } from '@/ui/exercise-picker';
 import { LeaveDialog, useLeaveGuard } from '@/ui/leave-guard';
-import { Button, Card, Field, Txt } from '@/ui/primitives';
+import { Button, Card, Field, Txt, IconButton, SmallButton, ScreenTitle } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { useRestTimer } from '@/ui/rest-timer';
-import { IconButton, SmallButton } from '@/ui/today-editor';
 import { useWeek } from '@/ui/use-week';
 
 type Loaded = { day: RoutineDay; siblings: Sibling[]; routineId: string; cycle: boolean };
@@ -109,7 +108,10 @@ export default function EditDayScreen() {
     return (
       <ScrollView
         style={{ flex: 1, backgroundColor: c.background }}
-        contentContainerStyle={[contentWidth, { padding: space.lg, paddingBottom: space.xxl + REST_BAR_SPACE }]}
+        contentContainerStyle={[
+          contentWidth,
+          { padding: space.xl, paddingTop: space.xs, paddingBottom: space.xxl + REST_BAR_SPACE },
+        ]}
         keyboardShouldPersistTaps="handled">
         <ExercisePicker
           title={
@@ -146,7 +148,7 @@ export default function EditDayScreen() {
 
   const whenCard = (
     <Card style={{ padding: space.md, gap: space.sm }}>
-      <Txt style={{ fontWeight: '700' }}>{k.when}</Txt>
+      <Txt style={{ fontWeight: '600' }}>{k.when}</Txt>
       <Txt variant="small" muted>
         {k.whenNote}
       </Txt>
@@ -172,9 +174,10 @@ export default function EditDayScreen() {
       style={{ flex: 1, backgroundColor: c.background }}
       contentContainerStyle={[
         contentWidth,
-        { padding: space.lg, gap: space.md, paddingBottom: space.xxl + REST_BAR_SPACE },
+        { padding: space.xl, paddingTop: space.xs, gap: space.md, paddingBottom: space.xxl + REST_BAR_SPACE },
       ]}
       keyboardShouldPersistTaps="handled">
+      <ScreenTitle>{t.titles.editDay}</ScreenTitle>
       <Txt muted>{savedDay ? k.savedNote : k.routineNote}</Txt>
       <Field label={k.name} value={draft.name} onChangeText={(name) => setDraft({ ...draft, name })} />
       {savedDay || loaded.cycle ? null : (
@@ -198,13 +201,13 @@ export default function EditDayScreen() {
               {b.kind === 'biserie' ? t.today.edit.biserie : t.today.edit.exercise(starts[bi] + 1)}
             </Txt>
             <IconButton
-              icon="chevron-up"
+              icon="up"
               label={t.today.edit.up}
               disabled={bi === 0}
               onPress={() => setList(moveDraftBlock(list, starts[bi], -1))}
             />
             <IconButton
-              icon="chevron-down"
+              icon="down"
               label={t.today.edit.down}
               disabled={bi === blocks.length - 1}
               onPress={() => setList(moveDraftBlock(list, starts[bi], 1))}
