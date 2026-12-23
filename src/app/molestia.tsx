@@ -15,7 +15,8 @@ import { contentWidth, space, useTheme } from '@/theme';
 import { DayPicker, LevelPicker } from '@/ui/discomfort-ui';
 import { ExercisePicker } from '@/ui/exercise-picker';
 import { LeaveDialog, useLeaveGuard } from '@/ui/leave-guard';
-import { Button, Chip, Field, SectionLabel, Txt, SmallButton, ScreenTitle } from '@/ui/primitives';
+import { Field } from '@/ui/fields';
+import { Button, Chip, SectionLabel, Txt, SmallButton, ScreenTitle } from '@/ui/primitives';
 
 const finish = () =>
   router.canGoBack()

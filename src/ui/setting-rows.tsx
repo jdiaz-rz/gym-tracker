@@ -1,0 +1,101 @@
+// Las piezas de Ajustes: el panel de renglones, el renglón que abre un apartado o que se prende y apaga, y las
+// opciones que se eligen como cuadros.
+import { Children, type ReactNode } from 'react';
+import { Pressable, View } from 'react-native';
+
+import { radius, space, useTheme } from '@/theme';
+import { Icon, type IconName } from '@/ui/icon';
+import { Card, Txt } from '@/ui/primitives';
+import { Switch } from '@/ui/rows';
+
+/** Un panel con sus renglones separados por una raya. */
+export function RowsCard({ children }: { children: ReactNode }) {
+  const c = useTheme();
+  return (
+    <Card style={{ paddingVertical: space.xs, paddingHorizontal: space.lg }}>
+      {Children.toArray(children).map((row, i) => (
+        <View key={i} style={{ borderTopWidth: i ? 1 : 0, borderTopColor: c.border }}>
+          {row}
+        </View>
+      ))}
+    </Card>
+  );
+}
+
+/** Con `on` es un interruptor; sin `onPress`, solo informa. */
+export function SettingRow({
+  icon,
+  title,
+  detail,
+  on,
+  onPress,
+}: {
+  icon?: IconName;
+  title: string;
+  detail: string;
+  on?: boolean;
+  onPress?: () => void;
+}) {
+  const isSwitch = on !== undefined;
+  const body = (
+    <>
+      {icon ? <Icon name={icon} size={28} /> : null}
+      <View style={{ flex: 1, gap: 1 }}>
+        <Txt variant="subheading">{title}</Txt>
+        <Txt variant="small" muted>
+          {detail}
+        </Txt>
+      </View>
+    </>
+  );
+  const look = { minHeight: 74, paddingVertical: space.md, flexDirection: 'row', alignItems: 'center', gap: space.lg };
+  if (!onPress) return <View style={look as object}>{body}</View>;
+  return (
+    <Pressable
+      accessibilityRole={isSwitch ? 'switch' : 'button'}
+      accessibilityLabel={isSwitch ? title : undefined}
+      accessibilityState={isSwitch ? { checked: on } : undefined}
+      onPress={onPress}
+      style={({ pressed }) => [look as object, { opacity: pressed ? 0.6 : 1 }]}>
+      {body}
+      {isSwitch ? <Switch on={on} /> : <Icon name="forward" size={20} />}
+    </Pressable>
+  );
+}
+
+/** Un cuadro que se elige: claro cuando está elegido. Lo de adentro recibe el color de la letra. */
+export function Choice({
+  selected,
+  onPress,
+  children,
+  minHeight,
+  center,
+  label,
+}: {
+  selected: boolean;
+  onPress: () => void;
+  children: (ink: { text: string; soft: string }) => ReactNode;
+  minHeight?: number;
+  center?: boolean;
+  label?: string;
+}) {
+  const c = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ selected }}
+      onPress={onPress}
+      style={({ pressed }) => ({
+        minHeight,
+        padding: center ? space.sm : 14,
+        borderRadius: radius.md,
+        backgroundColor: selected ? c.text : c.surfaceRaised,
+        alignItems: center ? 'center' : 'stretch',
+        justifyContent: center ? 'center' : 'space-between',
+        opacity: pressed ? 0.75 : 1,
+      })}>
+      {children(selected ? { text: c.background, soft: '#4A4A4A' } : { text: c.text, soft: c.textMuted })}
+    </Pressable>
+  );
+}

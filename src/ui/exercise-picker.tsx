@@ -8,7 +8,8 @@ import { type ExerciseSummary, listExercises } from '@/db/catalog';
 import { matchesSearch } from '@/domain/catalog';
 import type { PairChoice } from '@/domain/day-draft';
 import { space, useTheme } from '@/theme';
-import { Button, Card, Field, ScreenTitle, Txt } from '@/ui/primitives';
+import { Field } from '@/ui/fields';
+import { Button, Card, ScreenTitle, Txt } from '@/ui/primitives';
 
 const MAX_SHOWN = 40;
 

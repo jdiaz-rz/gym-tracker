@@ -35,9 +35,14 @@ export function musclesOf(day: RoutineDay, muscleOf: MuscleOf | null): Set<Muscl
   return new Set(day.exercises.flatMap((e) => muscleOf?.get(proposedOption(e).exerciseId) ?? []));
 }
 
-function BodyLit({ side, lit, width }: { side: FlatSide; lit: Set<Muscle>; width: number }) {
+type LitProps = { side: FlatSide; lit: Set<Muscle>; soft?: Set<Muscle>; width: number };
+
+function BodyLit({ side, lit, soft, width }: LitProps) {
   const { x, y, width: w, height: h, axis } = FLAT_VIEW;
-  const colors = Object.fromEntries(MUSCLES.map((m) => [m, lit.has(m) ? LIT : OFF])) as Record<Muscle, Tones>;
+  const colors = Object.fromEntries(MUSCLES.map((m) => [m, lit.has(m) ? LIT : soft?.has(m) ? SOFT : OFF])) as Record<
+    Muscle,
+    Tones
+  >;
   const half = { drawing: side, colors, plain: OFF, selected: null };
   return (
     <Svg width={width} height={(width * h) / w} viewBox={`${x} ${y} ${w} ${h}`}>
@@ -79,8 +84,48 @@ const SPOT = {
   onRed: { on: '#FFFFFF', off: '#5A0E0E' },
   /** Un día de descanso: apenas se ve. */
   rest: { on: '#1F1F1F', off: '#1F1F1F' },
+  /** Las zonas de Ejercicios: la elegida y las demás. */
+  chosen: { on: '#B32424', off: '#333333' },
+  plain: { on: '#7A7A7A', off: '#2C2C2C' },
 } as const;
 type SpotTone = keyof typeof SPOT;
+
+/** Un solo lado. */
+export function BodyFigure({
+  lit,
+  back,
+  width,
+  tone,
+}: {
+  lit: Set<Muscle>;
+  back?: boolean;
+  width: number;
+  tone: SpotTone;
+}) {
+  return (
+    <View style={{ pointerEvents: 'none' }}>
+      <BodySpot side={back ? FLAT_BACK : FLAT_FRONT} lit={lit} width={width} tone={tone} />
+    </View>
+  );
+}
+
+const SHEET = { width: 112, height: 168 };
+const SOFT: Tones = { base: '#5C2A2A', light: '#703636', shade: '#431D1D' };
+
+/** El de la ficha de un ejercicio: la mitad donde está su músculo, y los que ayudan en un rojo apagado. */
+export function BodyOfExercise({ main, others }: { main: Muscle; others: Muscle[] }) {
+  const has = (side: FlatSide) => side.some((p) => p.muscle === main);
+  const side = has(FLAT_FRONT) && zoneOf(main) !== 'espalda' ? FLAT_FRONT : has(FLAT_BACK) ? FLAT_BACK : FLAT_FRONT;
+  const legs = zoneOf(main) === 'piernas';
+  const height = (SHEET.width * FLAT_VIEW.height) / FLAT_VIEW.width;
+  return (
+    <View style={{ ...SHEET, overflow: 'hidden', pointerEvents: 'none' }}>
+      <View style={{ marginTop: legs ? SHEET.height - height : 0 }}>
+        <BodyLit side={side} lit={new Set([main])} soft={new Set(others)} width={SHEET.width} />
+      </View>
+    </View>
+  );
+}
 
 /** De frente y de espalda, juntos. */
 export function BodyPair({

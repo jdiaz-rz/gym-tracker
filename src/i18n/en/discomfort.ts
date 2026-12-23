@@ -42,20 +42,22 @@ export const discomfort: Dict['discomfort'] = {
   title: 'Discomfort',
   none: 'Nothing logged',
   summary: (n, indications) =>
-    [n ? `${n} active` : '', indications ? `${indications} from a professional` : ''].filter(Boolean).join(' · '),
+    [n ? `${n} active` : '', indications ? `${indications} from a professional` : ''].filter(Boolean).join(', '),
   section: {
     intro:
       'Log what bothers you and the app warns you on the exercises that load that area. These are general precautions: not a diagnosis, and no substitute for a professional.',
     active: 'Active',
+    count: (n) => (n === 1 ? 'You have 1 logged.' : `You have ${n} logged.`),
     noActive: 'You have no discomfort logged.',
-    add: '+ Log a discomfort',
+    add: 'Log a discomfort',
     since: (date) => `Since ${date}`,
     affects: (n) => (n === 1 ? 'Warns on 1 exercise' : `Warns on ${n} exercises`),
     edit: 'Edit',
     over: 'It’s gone',
     urgentTitle: 'When not to wait',
     urgent:
-      'Get checked soon if you can’t put weight on it or move it, if it swells, looks deformed or goes numb, if it came from a blow, or if it’s getting worse. With chest pain, shortness of breath or fainting, stop and call emergency services.',
+      'Get checked soon if you can’t put weight on it or move it, if it swells, looks deformed or goes numb, if it came from a blow, or if it’s getting worse.',
+    emergency: 'With chest pain, shortness of breath or fainting, stop and call emergency services.',
     history: (n) => `Gone (${n})`,
     hideHistory: 'Hide the ones that are gone',
     from: (since, ended) => `From ${since} to ${ended}`,
@@ -82,7 +84,7 @@ export const discomfort: Dict['discomfort'] = {
     side: 'Which side?',
     sides: { izquierda: 'Left', derecha: 'Right', ambas: 'Both' },
     howMuch: 'How strong is it?',
-    scale: '1 you barely feel it · 10 is the worst you can imagine',
+    scale: '1 you barely feel it, 10 is the worst you can imagine',
     sinceWhen: 'Since when?',
     today: 'Today',
     weekAgo: '1 week ago',
@@ -120,7 +122,7 @@ export const discomfort: Dict['discomfort'] = {
   indication: {
     title: 'What a professional told you',
     none: 'If a doctor or physical therapist gave you instructions, write them down: they override what the app suggests.',
-    add: '+ Add an instruction',
+    add: 'Add an instruction',
     kinds: {
       no_musculo: 'Don’t train a muscle',
       no_ejercicio: 'Don’t do an exercise',

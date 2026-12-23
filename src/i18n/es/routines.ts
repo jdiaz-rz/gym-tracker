@@ -77,17 +77,19 @@ export const routines = {
     start: 'Hacer una descarga ahora',
     startNote:
       'Una semana más suave para recuperarte: mitad de las series y sin llegar al fallo. La puedes terminar cuando quieras.',
-    started: 'Listo: la descarga empezó hoy.',
     every: 'Cada cuánto toca sola',
-    never: 'Nunca',
+    never: 'Nunca, solo cuando la pidas',
+    weeksUnit: 'semanas',
     weeks: (n: number) => `Cada ${n} semanas`,
     everyNote:
       'Cuenta desde la última descarga, aunque la hayas pedido tú o terminado antes. Empieza el lunes y dura la semana; con una rutina en ciclo, empieza ese día y dura una vuelta.',
     how: 'Cómo es',
     series: 'Menos series',
     seriesWeight: 'Menos series y menos peso',
-    howNote:
-      'Menos series: la mitad, con el mismo peso y sin llegar al fallo. Menos series y menos peso: además, un 10 % menos, para cuando llegas muy cansado. Las sesiones de descarga no cuentan para la sugerencia de peso.',
+    seriesHint: 'La mitad, con el mismo peso y sin llegar al fallo.',
+    seriesWeightHint: 'Además, un 10 % menos, para cuando llegas muy cansado.',
+    howNote: 'Las sesiones de descarga no cuentan para la sugerencia de peso.',
+    inWeek: 'Para hacer una ahora, ve a Semana',
     detailNever: 'Solo cuando la pidas',
   },
   rotation: {

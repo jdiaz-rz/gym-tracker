@@ -13,7 +13,8 @@ import { type MachineInfo, getMachineInfo, setMachineNote, setMachinePhoto, setM
 import { type MachineSetting, newSettingName, settingLabel, settingsSummary, stepLevel } from '@/domain/machine';
 import { radius, space, touch, useTheme } from '@/theme';
 import { type PhotoSource, pickPhoto } from '@/ui/photo-files';
-import { Button, Field, Txt } from '@/ui/primitives';
+import { Field } from '@/ui/fields';
+import { Button, Txt } from '@/ui/primitives';
 import { LinkRow } from '@/ui/rows';
 import { Icon } from '@/ui/icon';
 

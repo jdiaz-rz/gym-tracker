@@ -1,0 +1,81 @@
+// Campos para escribir: el normal, el corto que va en un renglón y el de buscar.
+import { StyleSheet, TextInput, type TextInputProps, View } from 'react-native';
+
+import { radius, space, useTheme } from '@/theme';
+import { CenteredInput } from '@/ui/centered-input';
+import { Icon } from '@/ui/icon';
+import { Txt, withTypeface } from '@/ui/primitives';
+
+export function Field({ label, ...rest }: TextInputProps & { label?: string }) {
+  const c = useTheme();
+  return (
+    <View style={{ gap: space.xs }}>
+      {label ? (
+        <Txt variant="label" muted>
+          {label}
+        </Txt>
+      ) : null}
+      <TextInput
+        placeholderTextColor={c.textFaint}
+        style={[styles.field, withTypeface({ fontSize: 16 }), { color: c.text, backgroundColor: c.surfaceRaised }]}
+        {...rest}
+      />
+    </View>
+  );
+}
+
+/** Campo corto dentro de un renglón, con el número a la derecha. */
+export function ShortField(props: TextInputProps) {
+  const c = useTheme();
+  return (
+    <CenteredInput
+      placeholderTextColor={c.textFaint}
+      style={[
+        withTypeface({ fontSize: 17 }),
+        {
+          minHeight: 48,
+          paddingHorizontal: 14,
+          borderRadius: radius.md,
+          backgroundColor: c.control,
+          color: c.text,
+          textAlign: 'right',
+        },
+      ]}
+      {...props}
+    />
+  );
+}
+
+/** Campo para buscar, con su lupa. */
+export function SearchField(props: TextInputProps) {
+  const c = useTheme();
+  return (
+    <View
+      style={{
+        minHeight: 54,
+        paddingHorizontal: space.lg,
+        borderRadius: 16,
+        backgroundColor: c.surfaceRaised,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: space.md,
+      }}>
+      <Icon name="search" size={22} color={c.textMuted} mono />
+      <TextInput
+        placeholderTextColor={c.textMuted}
+        accessibilityLabel={props.placeholder}
+        returnKeyType="search"
+        style={[withTypeface({ fontSize: 16 }), { flex: 1, minHeight: 54, color: c.text }]}
+        {...props}
+      />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  field: {
+    minHeight: 52,
+    paddingHorizontal: space.lg,
+    borderRadius: radius.md,
+  },
+});

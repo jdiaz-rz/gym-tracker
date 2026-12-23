@@ -19,6 +19,7 @@ import {
   SAVES_TO_DOWNLOADS,
   savedFolder,
 } from '@/ui/backup-files';
+import { Icon } from '@/ui/icon';
 import { Button, Card, Txt } from '@/ui/primitives';
 import { useRestTimer } from '@/ui/rest-timer';
 
@@ -127,14 +128,20 @@ export function BackupSection() {
 
   return (
     <Card style={{ padding: space.lg, gap: space.md }}>
-      <Txt style={{ fontWeight: '600' }}>
-        {last ? t.settings.detail.lastBackup(t.common.ago(daysAgo(last, today))) : t.settings.detail.noBackup}
-      </Txt>
-      <Txt variant="small" muted>
-        {b.onlyHere(web)}
-      </Txt>
+      <View style={{ flexDirection: 'row', gap: 14, marginBottom: space.xs }}>
+        <Icon name={last ? 'done' : 'urgent'} size={28} color={last ? c.text : c.warning} mono={!last} />
+        <View style={{ flex: 1, gap: space.xs }}>
+          <Txt variant="subheading" style={{ color: last ? c.text : c.warning }}>
+            {last ? t.settings.detail.lastBackup(t.common.ago(daysAgo(last, today))) : t.settings.detail.noBackup}
+          </Txt>
+          <Txt variant="small" muted>
+            {b.onlyHere(web)}
+          </Txt>
+        </View>
+      </View>
       <Button
         title={choosing ? t.common.cancel : b.export}
+        icon={choosing ? undefined : 'export'}
         kind={choosing ? 'secondary' : 'primary'}
         disabled={busy}
         onPress={onExportPress}
@@ -143,10 +150,8 @@ export function BackupSection() {
         <View
           style={{
             backgroundColor: c.surfaceRaised,
-            borderLeftWidth: 3,
-            borderLeftColor: c.accent,
             borderRadius: radius.md,
-            padding: space.md,
+            padding: 14,
             gap: space.sm,
           }}>
           <Txt style={{ fontWeight: '600' }}>{b.where}</Txt>
@@ -170,7 +175,7 @@ export function BackupSection() {
           ) : null}
         </View>
       ) : (
-        <Button kind="secondary" title={b.import} disabled={busy} onPress={onPick} />
+        <Button kind="secondary" icon="import" title={b.import} disabled={busy} onPress={onPick} />
       )}
 
       {summary && pending ? (

@@ -1,4 +1,4 @@
-// Componentes base de la interfaz: texto, botón, chip, opciones, tarjeta y campo de texto.
+// Componentes base de la interfaz: texto, botón, chip, opciones, tarjeta.
 import type { ReactNode } from 'react';
 import {
   Pressable,
@@ -6,8 +6,6 @@ import {
   type StyleProp,
   StyleSheet,
   Text,
-  TextInput,
-  type TextInputProps,
   type TextProps,
   type TextStyle,
   View,
@@ -122,6 +120,7 @@ export function IconButton({
   disabled,
   filled,
   grow,
+  big,
   size = 24,
 }: {
   icon: IconName;
@@ -132,6 +131,8 @@ export function IconButton({
   filled?: boolean;
   /** Tan ancho como quepa. */
   grow?: boolean;
+  /** Más grande, para el único número de un panel. */
+  big?: boolean;
   size?: number;
 }) {
   const c = useTheme();
@@ -143,10 +144,10 @@ export function IconButton({
       onPress={onPress}
       hitSlop={2}
       style={({ pressed }) => ({
-        width: grow ? undefined : filled ? 44 : touch,
+        width: grow ? undefined : big ? 56 : filled ? 44 : touch,
         flex: grow ? 1 : undefined,
-        height: touch,
-        borderRadius: radius.sm + 2,
+        height: big ? 56 : touch,
+        borderRadius: big ? radius.md : radius.sm + 2,
         backgroundColor: filled ? c.control : 'transparent',
         alignItems: 'center',
         justifyContent: 'center',
@@ -249,6 +250,7 @@ export function Segments<T extends string>({
             style={({ pressed }) => ({
               flexGrow: 1,
               flexShrink: 1,
+              minWidth: 46,
               minHeight: 44,
               paddingHorizontal: space.sm,
               borderRadius: radius.sm,
@@ -265,24 +267,6 @@ export function Segments<T extends string>({
           </Pressable>
         );
       })}
-    </View>
-  );
-}
-
-export function Field({ label, ...rest }: TextInputProps & { label?: string }) {
-  const c = useTheme();
-  return (
-    <View style={{ gap: space.xs }}>
-      {label ? (
-        <Txt variant="label" muted>
-          {label}
-        </Txt>
-      ) : null}
-      <TextInput
-        placeholderTextColor={c.textFaint}
-        style={[styles.field, withTypeface({ fontSize: 16 }), { color: c.text, backgroundColor: c.surface }]}
-        {...rest}
-      />
     </View>
   );
 }
@@ -344,10 +328,5 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  field: {
-    minHeight: 52,
-    paddingHorizontal: space.lg,
-    borderRadius: radius.md,
   },
 });

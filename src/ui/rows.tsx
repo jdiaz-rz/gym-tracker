@@ -18,7 +18,6 @@ export function SwitchRow({
   value: boolean;
   onChange: (on: boolean) => void;
 }) {
-  const c = useTheme();
   return (
     <Pressable
       accessibilityRole="switch"
@@ -40,18 +39,26 @@ export function SwitchRow({
           </Txt>
         ) : null}
       </View>
-      <View
-        style={{
-          width: 52,
-          height: 32,
-          padding: 3,
-          borderRadius: 16,
-          backgroundColor: value ? c.switchOn : c.switchOff,
-          alignItems: value ? 'flex-end' : 'flex-start',
-        }}>
-        <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: c.text }} />
-      </View>
+      <Switch on={value} />
     </Pressable>
+  );
+}
+
+/** Solo el dibujo del interruptor; lo toca el renglón que lo lleva. */
+export function Switch({ on }: { on: boolean }) {
+  const c = useTheme();
+  return (
+    <View
+      style={{
+        width: 52,
+        height: 32,
+        padding: 3,
+        borderRadius: 16,
+        backgroundColor: on ? c.switchOn : c.switchOff,
+        alignItems: on ? 'flex-end' : 'flex-start',
+      }}>
+      <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: c.text }} />
+    </View>
   );
 }
 
@@ -61,6 +68,7 @@ export function LinkRow({
   title,
   detail,
   strong,
+  plain,
   onPress,
 }: {
   icon?: IconName;
@@ -68,6 +76,8 @@ export function LinkRow({
   detail?: string;
   /** Con el texto grueso y la flecha a la derecha. */
   strong?: boolean;
+  /** Sin la raya de arriba. */
+  plain?: boolean;
   onPress: () => void;
 }) {
   const c = useTheme();
@@ -78,7 +88,7 @@ export function LinkRow({
       style={({ pressed }) => ({
         minHeight: 58,
         paddingVertical: space.sm,
-        borderTopWidth: 1,
+        borderTopWidth: plain ? 0 : 1,
         borderTopColor: c.line,
         flexDirection: 'row',
         alignItems: 'center',

@@ -19,9 +19,10 @@ export const plates = {
     bars: 'Lo que pesa cada barra',
     unknown: 'No sé',
     barsHint: 'Si dejas una vacía, te la pregunto al hacer un ejercicio con ella.',
+    plate: (weight: string) => `Disco de ${weight}`,
     plates: 'Discos que hay en tu gimnasio',
     platesHint: 'Quita los que no haya: la cuenta usa solo los marcados.',
     detail: (bar: string | null, count: number) =>
-      `${bar ? `Barra de ${bar} · ` : ''}${count} ${count === 1 ? 'disco' : 'discos'}`,
+      `${bar ? `Barra de ${bar}, ` : ''}${count} ${count === 1 ? 'disco' : 'discos'}`,
   },
 };

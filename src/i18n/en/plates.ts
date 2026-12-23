@@ -20,8 +20,9 @@ export const plates: Dict['plates'] = {
     bars: 'What each bar weighs',
     unknown: 'Not sure',
     barsHint: "If you leave one empty, I'll ask when you do an exercise with it.",
+    plate: (weight) => `${weight} plate`,
     plates: 'Plates your gym has',
     platesHint: "Turn off the ones it doesn't have: only the selected ones are used.",
-    detail: (bar, count) => `${bar ? `${bar} bar · ` : ''}${count} ${count === 1 ? 'plate' : 'plates'}`,
+    detail: (bar, count) => `${bar ? `${bar} bar, ` : ''}${count} ${count === 1 ? 'plate' : 'plates'}`,
   },
 };

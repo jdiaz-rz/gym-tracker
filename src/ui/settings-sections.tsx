@@ -1,35 +1,35 @@
-// Las pantallas de cada apartado de Ajustes: idioma, descanso, sugerencia de peso, cambios de hoy, calendario y avisos.
+// Los grupos de Ajustes que se cambian en la misma pantalla: idioma, máquinas en 3D y calendario; y el apartado de
+// descanso y avisos.
 import { useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 import { Platform, View } from 'react-native';
 
+import { OPEN_3D_KEY, SHEET_3D_KEY } from '@/db/machine-3d';
 import { getSetting, setSetting } from '@/db/settings';
-import { REST_STEP_SEC } from '@/domain/rest';
-import { formatRest } from '@/domain/routine';
-import { LANG_NAMES, type Lang, type LangChoice, parseLangChoice, resolveLang, setLang, useT } from '@/i18n';
+import { formatClock, REST_STEP_SEC } from '@/domain/rest';
+import { LANG_NAMES, type LangChoice, parseLangChoice, resolveLang, setLang, useT } from '@/i18n';
 import { space, useTheme } from '@/theme';
 import { useCalendarPrefs } from '@/ui/calendar-prefs';
-import { Button, Card, Chip, Txt } from '@/ui/primitives';
-import { OPEN_3D_KEY, SHEET_3D_KEY } from '@/db/machine-3d';
+import { Button, Card, IconButton, SectionLabel, Segments, Txt } from '@/ui/primitives';
 import { testRestAlert } from '@/ui/rest-alerts';
 import { useRestTimer } from '@/ui/rest-timer';
-import { Stepper } from '@/ui/stepper';
+import { RowsCard, SettingRow } from '@/ui/setting-rows';
 
 /** Un ajuste de sí/no guardado en la tabla de ajustes ('0' = no; cualquier otro valor o nada = sí). */
-function useFlag(key: string): [boolean | null, (value: boolean) => void] {
+export function useFlag(key: string): [boolean, () => void] {
   const db = useSQLiteContext();
-  const [value, setValue] = useState<boolean | null>(null);
+  const [value, setValue] = useState(true);
   useFocusEffect(
     useCallback(() => {
       getSetting(db, key).then((v) => setValue(v !== '0'));
     }, [db, key]),
   );
-  const choose = (v: boolean) => {
-    setValue(v);
-    setSetting(db, key, v ? '1' : '0');
+  const toggle = () => {
+    setValue(!value);
+    setSetting(db, key, value ? '0' : '1');
   };
-  return [value, choose];
+  return [value, toggle];
 }
 
 export function LanguageSettings() {
@@ -46,153 +46,38 @@ export function LanguageSettings() {
     setSetting(db, 'language', v);
     setLang(resolveLang(v));
   };
-  const fixed: Lang[] = ['es', 'en'];
   return (
-    <Card style={{ padding: space.lg, gap: space.md }}>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-        <Chip
-          label={t.settings.language.auto(LANG_NAMES[resolveLang('auto')])}
-          selected={choice === 'auto'}
-          onPress={() => choose('auto')}
-        />
-        {fixed.map((l) => (
-          <Chip key={l} label={LANG_NAMES[l]} selected={choice === l} onPress={() => choose(l)} />
-        ))}
-      </View>
-      <Txt variant="small" muted>
+    <Card style={{ padding: 10 }}>
+      <Segments
+        options={[
+          { value: 'auto', label: t.settings.language.auto },
+          { value: 'es', label: LANG_NAMES.es },
+          { value: 'en', label: LANG_NAMES.en },
+        ]}
+        value={choice}
+        onChange={choose}
+      />
+      <Txt variant="small" muted style={{ paddingHorizontal: space.xs, paddingTop: space.md, paddingBottom: 6 }}>
         {t.settings.language.hint}
       </Txt>
     </Card>
   );
 }
 
-export function RestSettings() {
-  const rest = useRestTimer();
-  const t = useT();
-  const r = t.settings.rest;
-  return (
-    <Card style={{ padding: space.lg, gap: space.md }}>
-      <Stepper
-        label={r.normal}
-        value={formatRest(rest.normal, t)}
-        onMinus={() => rest.setNormal(rest.normal - REST_STEP_SEC)}
-        onPlus={() => rest.setNormal(rest.normal + REST_STEP_SEC)}
-      />
-      <Txt variant="small" muted>
-        {r.normalHint}
-      </Txt>
-      <Txt style={{ fontWeight: '600' }}>{r.when}</Txt>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-        <Chip label={r.auto} selected={rest.autostart} onPress={() => rest.setAutostart(true)} />
-        <Chip label={r.manual} selected={!rest.autostart} onPress={() => rest.setAutostart(false)} />
-      </View>
-      <Txt variant="small" muted>
-        {rest.autostart ? r.autoHint : r.manualHint}
-      </Txt>
-      <Txt variant="small" muted>
-        {r.perExercise}
-      </Txt>
-    </Card>
-  );
-}
-
-export function SuggestSettings() {
-  const [prefill, choose] = useFlag('suggest_prefill');
-  const s = useT().settings.suggest;
-  return (
-    <Card style={{ padding: space.lg, gap: space.md }}>
-      <Txt style={{ fontWeight: '600' }}>{s.title}</Txt>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-        <Chip label={s.prefill} selected={prefill === true} onPress={() => choose(true)} />
-        <Chip label={s.tip} selected={prefill === false} onPress={() => choose(false)} />
-      </View>
-      <Txt variant="small" muted>
-        {prefill === false ? s.tipHint : s.prefillHint}
-      </Txt>
-    </Card>
-  );
-}
-
 export function Machine3DSettings() {
-  const c = useTheme();
-  const [open, choose] = useFlag(OPEN_3D_KEY);
-  const [sheet, chooseSheet] = useFlag(SHEET_3D_KEY);
+  const [open, toggleOpen] = useFlag(OPEN_3D_KEY);
+  const [sheet, toggleSheet] = useFlag(SHEET_3D_KEY);
   const s = useT().machine3d.settings;
   return (
-    <Card style={{ padding: space.lg, gap: space.md }}>
-      <Txt style={{ fontWeight: '600' }}>{s.title}</Txt>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-        <Chip label={s.open} selected={open === true} onPress={() => choose(true)} />
-        <Chip label={s.tap} selected={open === false} onPress={() => choose(false)} />
-      </View>
-      <Txt variant="small" muted>
-        {open === false ? s.tapHint : s.openHint}
-      </Txt>
-      <Txt style={{ fontWeight: '600', marginTop: space.sm }}>{s.sheetTitle}</Txt>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-        <Chip label={s.sheetOpen} selected={sheet === true} onPress={() => chooseSheet(true)} />
-        <Chip label={s.tap} selected={sheet === false} onPress={() => chooseSheet(false)} />
-      </View>
-      <Txt variant="small" muted>
-        {sheet === false ? s.sheetTapHint : s.sheetHint}
-      </Txt>
-      <Txt variant="small" style={{ color: c.textFaint }}>
+    <View>
+      <RowsCard>
+        <SettingRow title={s.open} detail={open ? s.openHint : s.tapHint} on={open} onPress={toggleOpen} />
+        <SettingRow title={s.sheet} detail={sheet ? s.sheetHint : s.tapHint} on={sheet} onPress={toggleSheet} />
+      </RowsCard>
+      <Txt variant="small" muted style={{ marginTop: space.md }}>
         {s.some}
       </Txt>
-    </Card>
-  );
-}
-
-export function TodaySettings() {
-  const [ask, choose] = useFlag('today_changes_ask');
-  const s = useT().settings.today;
-  return (
-    <Card style={{ padding: space.lg, gap: space.md }}>
-      <Txt style={{ fontWeight: '600' }}>{s.title}</Txt>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-        <Chip label={s.ask} selected={ask === true} onPress={() => choose(true)} />
-        <Chip label={s.only} selected={ask === false} onPress={() => choose(false)} />
-      </View>
-      <Txt variant="small" muted>
-        {ask === false ? s.onlyHint : s.askHint}
-      </Txt>
-    </Card>
-  );
-}
-
-export function AlertSettings() {
-  const c = useTheme();
-  const [test, setTest] = useState<'idle' | 'sent' | 'denied'>('idle');
-  const a = useT().settings.alerts;
-  return (
-    <Card style={{ padding: space.lg, gap: space.md }}>
-      <Txt muted>{a.intro}</Txt>
-      {Platform.OS === 'web' ? (
-        <Txt variant="small" style={{ color: c.warning }}>
-          {a.web}
-        </Txt>
-      ) : (
-        <>
-          <Button
-            kind="secondary"
-            title={a.test}
-            onPress={async () => setTest((await testRestAlert()) ? 'sent' : 'denied')}
-          />
-          {test === 'sent' ? (
-            <Txt variant="small" muted>
-              {a.sent}
-            </Txt>
-          ) : test === 'denied' ? (
-            <Txt variant="small" style={{ color: c.warning }}>
-              {a.denied}
-            </Txt>
-          ) : null}
-          <Txt variant="small" muted>
-            {a.screenOn}
-          </Txt>
-        </>
-      )}
-    </Card>
+    </View>
   );
 }
 
@@ -200,23 +85,106 @@ export function CalendarSettings() {
   const prefs = useCalendarPrefs();
   const s = useT().settings.calendar;
   return (
-    <Card style={{ padding: space.lg, gap: space.md }}>
-      <Txt style={{ fontWeight: '600' }}>{s.colors}</Txt>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-        <Chip label={s.all} selected={!prefs.simple} onPress={() => prefs.chooseSimple(false)} />
-        <Chip label={s.simple} selected={prefs.simple} onPress={() => prefs.chooseSimple(true)} />
-      </View>
-      <Txt variant="small" muted>
-        {prefs.simple ? s.simpleHint : s.allHint}
+    <RowsCard>
+      <SettingRow
+        title={s.simple}
+        detail={prefs.simple ? s.simpleOn : s.simpleOff}
+        on={prefs.simple}
+        onPress={() => prefs.chooseSimple(!prefs.simple)}
+      />
+      <SettingRow title={s.small} detail={s.smallHint} on={prefs.dots} onPress={() => prefs.chooseDots(!prefs.dots)} />
+    </RowsCard>
+  );
+}
+
+export function RestSettings() {
+  const rest = useRestTimer();
+  const t = useT();
+  const r = t.settings.rest;
+  const a = t.settings.alerts;
+  return (
+    <View style={{ gap: space.sm }}>
+      <Card style={{ padding: space.lg, gap: space.md }}>
+        <Txt variant="subheading">{r.normal}</Txt>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <IconButton
+            big
+            filled
+            icon="remove"
+            label={r.less}
+            onPress={() => rest.setNormal(rest.normal - REST_STEP_SEC)}
+          />
+          <Txt variant="number" style={{ fontSize: 60, lineHeight: 64 }} accessibilityLiveRegion="polite">
+            {formatClock(rest.normal)}
+          </Txt>
+          <IconButton
+            big
+            filled
+            icon="add"
+            label={r.more}
+            onPress={() => rest.setNormal(rest.normal + REST_STEP_SEC)}
+          />
+        </View>
+        <Txt variant="small" muted>
+          {r.normalHint}
+        </Txt>
+      </Card>
+      <Card style={{ padding: space.lg, gap: space.md }}>
+        <Txt variant="subheading">{r.when}</Txt>
+        <Segments
+          options={[
+            { value: 'auto', label: r.auto },
+            { value: 'manual', label: r.manual },
+          ]}
+          value={rest.autostart ? 'auto' : 'manual'}
+          onChange={(v) => rest.setAutostart(v === 'auto')}
+        />
+        <Txt variant="small" muted>
+          {rest.autostart ? r.autoHint : r.manualHint}
+        </Txt>
+      </Card>
+      <Txt variant="small" muted style={{ marginTop: 6 }}>
+        {r.perExercise}
       </Txt>
-      <Txt style={{ fontWeight: '600' }}>{s.month}</Txt>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-        <Chip label={s.big} selected={!prefs.dots} onPress={() => prefs.chooseDots(false)} />
-        <Chip label={s.small} selected={prefs.dots} onPress={() => prefs.chooseDots(true)} />
-      </View>
-      <Txt variant="small" muted>
-        {s.monthHint}
+      <SectionLabel>{a.title}</SectionLabel>
+      <RowsCard>
+        <SettingRow icon="vibration" title={a.short} detail={a.shortHint} />
+        <SettingRow icon="vibration" title={a.long} detail={a.longHint} />
+        <SettingRow icon="bell" title={a.notice} detail={a.noticeHint} />
+      </RowsCard>
+      <AlertTest />
+    </View>
+  );
+}
+
+function AlertTest() {
+  const c = useTheme();
+  const [test, setTest] = useState<'idle' | 'sent' | 'denied'>('idle');
+  const a = useT().settings.alerts;
+  if (Platform.OS === 'web')
+    return (
+      <Txt variant="small" style={{ marginTop: 6, color: c.warning }}>
+        {a.web}
       </Txt>
-    </Card>
+    );
+  return (
+    <View style={{ gap: space.md, marginHorizontal: -space.md }}>
+      <Button
+        kind="secondary"
+        icon="bell"
+        title={a.test}
+        onPress={async () => setTest((await testRestAlert()) ? 'sent' : 'denied')}
+      />
+      <View style={{ marginHorizontal: space.md, gap: space.sm }}>
+        {test === 'idle' ? null : (
+          <Txt variant="small" style={{ color: test === 'denied' ? c.warning : c.text }}>
+            {test === 'denied' ? a.denied : a.sent}
+          </Txt>
+        )}
+        <Txt variant="small" muted>
+          {a.screenOn}
+        </Txt>
+      </View>
+    </View>
   );
 }

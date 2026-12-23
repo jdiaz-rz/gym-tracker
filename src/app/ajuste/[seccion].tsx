@@ -4,7 +4,6 @@ import { ScrollView } from 'react-native';
 
 import { useT } from '@/i18n';
 import { contentWidth, space, useTheme } from '@/theme';
-import { BackupSection } from '@/ui/backup-section';
 import { DeloadSettings } from '@/ui/deload-ui';
 import { DiscomfortSection } from '@/ui/discomfort-section';
 import { GpsTestSection } from '@/ui/gps-test-section';
@@ -12,29 +11,14 @@ import { PlateSettings } from '@/ui/plates';
 import { Txt, ScreenTitle } from '@/ui/primitives';
 import { ProfileSection } from '@/ui/profile-section';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
-import {
-  AlertSettings,
-  CalendarSettings,
-  LanguageSettings,
-  Machine3DSettings,
-  RestSettings,
-  SuggestSettings,
-  TodaySettings,
-} from '@/ui/settings-sections';
+import { RestSettings } from '@/ui/settings-sections';
 
 const SECTIONS = {
   perfil: ProfileSection,
   molestias: DiscomfortSection,
-  idioma: LanguageSettings,
   descanso: RestSettings,
-  sugerencia: SuggestSettings,
-  'cambios-hoy': TodaySettings,
-  calendario: CalendarSettings,
-  avisos: AlertSettings,
   descarga: DeloadSettings,
-  'maquinas-3d': Machine3DSettings,
   discos: PlateSettings,
-  copia: BackupSection,
   'prueba-gps': GpsTestSection,
 } as const;
 

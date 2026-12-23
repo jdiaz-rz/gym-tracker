@@ -1,17 +1,19 @@
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useMemo, useState } from 'react';
-import { Pressable, ScrollView, SectionList, View } from 'react-native';
+import { Pressable, SectionList, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useT } from '@/i18n';
 import { type ExerciseSummary, listExercises } from '@/db/catalog';
-import { type Zone, ZONES, isMuscle, zoneOf } from '@/domain/anatomy';
+import { type Zone, isMuscle, zoneOf } from '@/domain/anatomy';
 import { groupByZone, matchesSearch } from '@/domain/catalog';
-import { contentWidth, space, touch, useTheme } from '@/theme';
-import { Chip, Field, Txt, ScreenTitle } from '@/ui/primitives';
+import { contentWidth, space, useTheme } from '@/theme';
+import { SearchField } from '@/ui/fields';
+import { ScreenTitle, SmallButton, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { TopBar } from '@/ui/top-bar';
+import { ZonePicker } from '@/ui/zone-picker';
 import { Icon } from '@/ui/icon';
 
 export default function CatalogScreen() {
@@ -49,31 +51,24 @@ export default function CatalogScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: c.background, paddingTop: insets.top + space.md }}>
       <View style={[contentWidth, { paddingHorizontal: space.xl, gap: space.md }]}>
-        <View>
-          <TopBar action={{ icon: 'add', label: k.newExercise, onPress: () => router.push('/ejercicio/nuevo') }} />
-          <View style={{ gap: space.sm, marginTop: space.xs }}>
-            <ScreenTitle style={{ marginTop: space.lg }}>{k.title}</ScreenTitle>
-          </View>
-        </View>
-        <Field placeholder={k.search} value={query} onChangeText={setQuery} />
+        <TopBar action={{ icon: 'add', label: k.newExercise, onPress: () => router.push('/ejercicio/nuevo') }} />
+        <ScreenTitle style={{ marginTop: space.xs, marginBottom: space.xs }}>{k.title}</ScreenTitle>
+        <SearchField placeholder={k.search} value={query} onChangeText={setQuery} />
       </View>
 
-      <View style={contentWidth}>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={{ gap: space.sm, paddingHorizontal: space.xl, paddingVertical: space.md }}>
-          {muscle ? <Chip label={`${t.labels.muscles[muscle]}  ✕`} selected onPress={() => pickZone(null)} /> : null}
-          <Chip label={k.all} selected={!muscle && zone === null} onPress={() => pickZone(null)} />
-          {ZONES.map((z) => (
-            <Chip
-              key={z}
-              label={t.labels.zones[z]}
-              selected={!muscle && zone === z}
-              onPress={() => pickZone(!muscle && zone === z ? null : z)}
+      <View style={[contentWidth, { marginTop: 14 }]}>
+        <ZonePicker value={muscle ? undefined : zone} onChange={pickZone} />
+        {muscle ? (
+          <View style={{ flexDirection: 'row', paddingHorizontal: space.xl, paddingTop: space.md }}>
+            <SmallButton
+              light
+              icon="close"
+              title={t.labels.muscles[muscle]}
+              label={k.clearMuscle(t.labels.muscles[muscle])}
+              onPress={() => pickZone(null)}
             />
-          ))}
-        </ScrollView>
+          </View>
+        ) : null}
       </View>
 
       <SectionList
@@ -90,7 +85,7 @@ export default function CatalogScreen() {
           </Txt>
         }
         renderSectionHeader={({ section }) => (
-          <Txt variant="label" muted style={{ marginTop: space.lg, marginBottom: space.sm }}>
+          <Txt accessibilityRole="header" variant="heading" style={{ marginTop: space.xl, marginBottom: space.xs }}>
             {section.title}
           </Txt>
         )}
@@ -99,22 +94,22 @@ export default function CatalogScreen() {
             accessibilityRole="button"
             onPress={() => router.push({ pathname: '/ejercicio/[id]', params: { id: item.id } })}
             style={({ pressed }) => ({
-              minHeight: touch + 8,
+              minHeight: 72,
               paddingVertical: space.md,
               borderBottomWidth: 1,
-              borderBottomColor: c.border,
+              borderBottomColor: c.line,
               flexDirection: 'row',
               alignItems: 'center',
               opacity: pressed ? 0.6 : 1,
             })}>
             <View style={{ flex: 1, gap: 2 }}>
-              <Txt style={{ fontWeight: '600' }}>{item.name}</Txt>
+              <Txt variant="subheading">{item.name}</Txt>
               <Txt variant="small" muted>
-                {t.labels.muscles[item.primaryMuscle]} · {k.variants(item.variantCount)}
+                {t.labels.muscles[item.primaryMuscle]}, {k.variants(item.variantCount)}
                 {item.isCustom ? k.yours : ''}
               </Txt>
             </View>
-            <Icon name="forward" size={18} color={c.textFaint} />
+            <Icon name="forward" size={20} color={c.textFaint} />
           </Pressable>
         )}
       />

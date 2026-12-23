@@ -18,18 +18,23 @@ import {
   setLevel,
   setSex,
 } from '@/db/profile';
-import { loadText, localDate, shortDate } from '@/domain/logging';
+import { loadText, localDate } from '@/domain/logging';
 import { type BodyWeight, GOALS, LEVELS, type Profile, SEXES, parseBirthYear, parseBodyWeight } from '@/domain/profile';
 import { space, touch, useTheme } from '@/theme';
+import { CompareChoice } from '@/ui/compare-choice';
 import { Confirm } from '@/ui/confirm';
 import { LeaveDialog, useLeaveGuard } from '@/ui/leave-guard';
-import { Button, Card, Chip, Field, Txt, SmallButton } from '@/ui/primitives';
+import { Icon, type IconName } from '@/ui/icon';
+import { ShortField } from '@/ui/fields';
+import { Button, Card, Segments, Txt } from '@/ui/primitives';
+import { Choice } from '@/ui/setting-rows';
+import { WeightLog } from '@/ui/weight-log';
 
-const SHOWN = 5;
+const GOAL_ICONS: Record<(typeof GOALS)[number], IconName> = { fuerza: 'plates', musculo: 'muscle', forma: 'fit' };
 /** Crédito que pide la licencia de los datos de los rangos. */
 const RANK_SOURCE = 'https://fitnessvolt.com/strength-standards/';
 
-/** Resumen de una línea para la lista de Ajustes: "72 kg · Ganar músculo · Intermedio". */
+/** Resumen de una línea para la lista de Ajustes: "72 kg, Ganar músculo, Intermedio". */
 export function profileDetail(p: Profile | null, t: Dict): string {
   const parts = p
     ? [
@@ -38,7 +43,7 @@ export function profileDetail(p: Profile | null, t: Dict): string {
         p.level ? t.profile.levels[p.level] : null,
       ].filter((x) => x !== null)
     : [];
-  return parts.length ? parts.join(' · ') : t.profile.empty;
+  return parts.length ? parts.join(', ') : t.profile.empty;
 }
 
 export function ProfileSection() {
@@ -49,8 +54,6 @@ export function ProfileSection() {
   const [data, setData] = useState<{ profile: Profile; weights: BodyWeight[] } | null>(null);
   const [text, setText] = useState('');
   const [notice, setNotice] = useState<{ text: string; bad?: boolean } | null>(null);
-  const [all, setAll] = useState(false);
-  const [removing, setRemoving] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
   const today = localDate(new Date());
   const thisYear = Number(today.slice(0, 4));
@@ -99,7 +102,7 @@ export function ProfileSection() {
   };
 
   return (
-    <View style={{ gap: space.lg }}>
+    <View style={{ gap: space.sm }}>
       <LeaveDialog
         visible={guard.asking}
         problem={
@@ -117,132 +120,102 @@ export function ProfileSection() {
         onDiscard={() => guard.leave(() => {})}
         onStay={guard.stay}
       />
-      <Txt variant="small" muted>
-        {k.privacy}
+      <Txt muted style={{ marginBottom: space.md }}>
+        {k.intro}
       </Txt>
 
-      <Card style={{ padding: space.lg, gap: space.md }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm }}>
-          <Txt style={{ fontWeight: '600', flexShrink: 1 }}>{k.weight}</Txt>
-          <View style={{ flexDirection: 'row', gap: space.sm }}>
-            {(['kg', 'lb'] as const).map((u) => (
-              <Chip key={u} label={u} selected={profile.unit === u} onPress={() => act(() => setBodyUnit(db, u))} />
-            ))}
-          </View>
-        </View>
-        <Field
-          label={k.weightToday(profile.unit)}
-          accessibilityLabel={k.weightToday(profile.unit)}
-          value={text}
-          onChangeText={setText}
-          onSubmitEditing={save}
-          keyboardType="decimal-pad"
-          placeholder={profile.weight ? loadText(profile.weight.kg, profile.unit, t) : ''}
-        />
-        <Button title={recent[0]?.date === today ? k.fixToday : k.save} disabled={!text.trim()} onPress={save} />
-        {notice ? (
-          <Txt variant="small" accessibilityLiveRegion="polite" style={{ color: notice.bad ? c.warning : c.textMuted }}>
-            {notice.text}
-          </Txt>
-        ) : null}
-        {recent.length === 0 ? (
-          <Txt variant="small" muted>
-            {k.noWeights}
-          </Txt>
-        ) : (
-          <View>
-            {recent.slice(0, all ? undefined : SHOWN).map((e) => {
-              const date = shortDate(e.date, t);
-              return (
-                <View
-                  key={e.date}
-                  style={{ borderTopWidth: 1, borderTopColor: c.border, paddingVertical: space.sm, gap: space.sm }}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
-                    <Txt style={{ fontWeight: '600' }}>{w(e.kg)}</Txt>
-                    <Txt variant="small" muted style={{ flex: 1 }}>
-                      {/* El año solo si no es el de ahora: en un historial largo la fecha corta se repite. */}
-                      {date}
-                      {e.date.slice(0, 4) === today.slice(0, 4) ? '' : ` ${e.date.slice(0, 4)}`}
-                    </Txt>
-                    {removing === e.date ? null : (
-                      <SmallButton title={k.remove} label={k.removeA11y(date)} onPress={() => setRemoving(e.date)} />
-                    )}
-                  </View>
-                  {removing === e.date ? (
-                    <Confirm
-                      text={k.confirmRemove(w(e.kg), date)}
-                      yes={k.yesRemove}
-                      onYes={() => act(() => deleteBodyWeight(db, e.date)).then(() => setRemoving(null))}
-                      onNo={() => setRemoving(null)}
-                    />
-                  ) : null}
-                </View>
-              );
-            })}
-            {recent.length > SHOWN ? (
-              <View style={{ flexDirection: 'row' }}>
-                <SmallButton title={all ? k.seeLess : k.seeAll(recent.length)} onPress={() => setAll(!all)} />
-              </View>
-            ) : null}
-          </View>
-        )}
-      </Card>
+      <WeightLog
+        unit={profile.unit}
+        weights={recent}
+        today={today}
+        text={text}
+        notice={notice}
+        onText={setText}
+        onUnit={(u) => act(() => setBodyUnit(db, u))}
+        onSave={save}
+        onRemove={(date) => act(() => deleteBodyWeight(db, date))}
+      />
 
       <Card style={{ padding: space.lg, gap: space.md }}>
-        <Txt style={{ fontWeight: '600' }}>{k.goal}</Txt>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+        <Txt variant="subheading">{k.goal}</Txt>
+        <View style={{ flexDirection: 'row', gap: space.sm }}>
           {GOALS.map((g) => (
-            <Chip
-              key={g}
-              label={k.goals[g]}
-              selected={profile.goal === g}
-              onPress={() => act(() => setGoal(db, profile.goal === g ? null : g))}
-            />
+            <View key={g} style={{ flex: 1 }}>
+              <Choice
+                minHeight={104}
+                selected={profile.goal === g}
+                onPress={() => act(() => setGoal(db, profile.goal === g ? null : g))}>
+                {(ink) => (
+                  <>
+                    <Icon name={GOAL_ICONS[g]} size={30} color={ink.text} />
+                    <Txt variant="small" style={{ fontWeight: '600', color: ink.text }}>
+                      {k.goals[g]}
+                    </Txt>
+                  </>
+                )}
+              </Choice>
+            </View>
           ))}
         </View>
-        <Txt style={{ fontWeight: '600' }}>{k.level}</Txt>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-          {LEVELS.map((l) => (
-            <Chip
-              key={l}
-              label={k.levels[l]}
-              selected={profile.level === l}
-              onPress={() => act(() => setLevel(db, profile.level === l ? null : l))}
-            />
-          ))}
-        </View>
+        <Txt variant="subheading" style={{ marginTop: space.md }}>
+          {k.level}
+        </Txt>
+        <Segments
+          options={LEVELS.map((l) => ({ value: l, label: k.levels[l] }))}
+          value={profile.level}
+          onChange={(l) => act(() => setLevel(db, profile.level === l ? null : l))}
+        />
         <Txt variant="small" muted>
           {k.usedInAi}
         </Txt>
       </Card>
 
       <Card style={{ padding: space.lg, gap: space.md }}>
-        <Txt style={{ fontWeight: '600' }}>{k.compare}</Txt>
-        <Txt variant="small" muted>
-          {k.compareWhy}
-        </Txt>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+        <View style={{ gap: space.xs }}>
+          <Txt variant="subheading">{k.compare}</Txt>
+          <Txt variant="small" muted>
+            {k.compareWhy}
+          </Txt>
+        </View>
+        <View style={{ flexDirection: 'row', gap: space.sm }}>
           {SEXES.map((s) => (
-            <Chip
+            <CompareChoice
               key={s}
+              sex={s}
               label={k.sexes[s]}
               selected={profile.sex === s}
               onPress={() => act(() => setSex(db, profile.sex === s ? null : s))}
             />
           ))}
         </View>
-        <Field
-          label={k.birthYear}
-          accessibilityLabel={k.birthYear}
-          value={yearText ?? String(profile.birthYear ?? '')}
-          onChangeText={(v) => {
-            setYearText(v);
-            setYearNotice(null);
-          }}
-          onSubmitEditing={saveYear}
-          keyboardType="number-pad"
-          maxLength={4}
-        />
+        <View
+          style={{
+            minHeight: 64,
+            borderTopWidth: 1,
+            borderBottomWidth: 1,
+            borderColor: c.border,
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: space.md,
+          }}>
+          <Txt variant="subheading" style={{ flex: 1 }}>
+            {k.birthYear}
+          </Txt>
+          <View style={{ width: 96 }}>
+            <ShortField
+              accessibilityLabel={k.birthYear}
+              placeholder={k.year}
+              value={yearText ?? String(profile.birthYear ?? '')}
+              onChangeText={(v) => {
+                setYearText(v);
+                setYearNotice(null);
+              }}
+              onSubmitEditing={saveYear}
+              keyboardType="number-pad"
+              maxLength={4}
+            />
+          </View>
+        </View>
         {yearChanged ? <Button title={k.saveYear} onPress={saveYear} /> : null}
         {yearNotice ? (
           <Txt
@@ -253,24 +226,27 @@ export function ProfileSection() {
           </Txt>
         ) : null}
         <Pressable accessibilityRole="link" onPress={() => Linking.openURL(RANK_SOURCE)} style={{ minHeight: touch }}>
-          <Txt variant="small" style={{ color: c.textFaint, textDecorationLine: 'underline' }}>
+          <Txt muted style={{ fontSize: 13, lineHeight: 18, textDecorationLine: 'underline' }}>
             {t.ranks.source}
           </Txt>
         </Pressable>
       </Card>
 
-      {deleting ? (
-        <Confirm
-          text={k.confirmDelete}
-          yes={k.yesDelete}
-          onYes={() => act(() => deleteProfile(db), k.deleted).then(() => setDeleting(false))}
-          onNo={() => setDeleting(false)}
-        />
-      ) : (
-        <View style={{ flexDirection: 'row' }}>
-          <SmallButton title={k.deleteAll} onPress={() => setDeleting(true)} />
-        </View>
-      )}
+      <View style={{ marginTop: space.sm, marginHorizontal: deleting ? 0 : -space.md }}>
+        {deleting ? (
+          <Confirm
+            text={k.confirmDelete}
+            yes={k.yesDelete}
+            onYes={() => act(() => deleteProfile(db), k.deleted).then(() => setDeleting(false))}
+            onNo={() => setDeleting(false)}
+          />
+        ) : (
+          <Button kind="secondary" title={k.deleteAll} onPress={() => setDeleting(true)} />
+        )}
+      </View>
+      <Txt variant="small" muted style={{ marginTop: space.md }}>
+        {k.privacy}
+      </Txt>
     </View>
   );
 }

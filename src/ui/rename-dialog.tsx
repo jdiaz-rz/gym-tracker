@@ -5,7 +5,8 @@ import { Modal, ScrollView, View } from 'react-native';
 import type { RenameResult } from '@/db/rename';
 import { useT } from '@/i18n';
 import { contentWidth, space, useTheme } from '@/theme';
-import { Button, Card, Field, Txt } from '@/ui/primitives';
+import { Field } from '@/ui/fields';
+import { Button, Card, Txt } from '@/ui/primitives';
 
 export function RenameDialog({
   title,
@@ -59,7 +60,7 @@ export function RenameDialog({
         contentContainerStyle={{ padding: space.lg, paddingTop: space.xxl * 2 }}
         keyboardShouldPersistTaps="handled">
         <View style={contentWidth} accessibilityViewIsModal>
-          <Card style={{ padding: space.lg, gap: space.md }}>
+          <Card inset style={{ padding: space.lg, gap: space.md }}>
             <Txt variant="heading">{asking ? t.common.leave.title : title}</Txt>
             {asking ? null : (
               <Field

@@ -15,12 +15,15 @@ import {
   listIndications,
   loadBody,
 } from '@/db/discomfort';
+import { MUSCLES } from '@/domain/anatomy';
 import { type Discomfort, type Indication, indicationActive, seeProfessional } from '@/domain/discomfort';
 import { localDate, shortDate } from '@/domain/logging';
 import { space, useTheme } from '@/theme';
+import { BodyPair } from '@/ui/body-mini';
 import { Confirm } from '@/ui/confirm';
 import { indicationText } from '@/ui/discomfort-ui';
-import { Card, SectionLabel, Txt, SmallButton } from '@/ui/primitives';
+import { Icon } from '@/ui/icon';
+import { Button, Card, Txt, SmallButton } from '@/ui/primitives';
 
 type Data = { all: Discomfort[]; indications: Indication[]; body: Body };
 
@@ -64,75 +67,101 @@ export function DiscomfortSection() {
     Object.values(data.body.flags).filter((f) => f.discomforts.some((d) => d.id === id)).length;
 
   return (
-    <View style={{ gap: space.md }}>
-      <Txt variant="small" muted>
+    <View style={{ gap: space.sm }}>
+      <Txt muted style={{ marginBottom: space.md }}>
         {s.intro}
       </Txt>
 
-      <SectionLabel>{s.active}</SectionLabel>
-      {active.length === 0 ? <Txt muted>{s.noActive}</Txt> : null}
-      {active.map((d) => {
-        const pro = seeProfessional(d, today);
-        return (
-          <Card key={d.id} style={{ padding: space.lg, gap: space.sm }}>
-            <View style={{ flexDirection: 'row', gap: space.sm }}>
-              <Txt style={{ fontWeight: '600', flex: 1 }}>{k.part(d.part, d.side)}</Txt>
-              <Txt style={{ fontWeight: '600' }}>{k.level(d.level)}</Txt>
-            </View>
-            <Txt variant="small" muted>
-              {s.since(shortDate(d.since, t))} · {s.affects(warnings(d.id))}
-            </Txt>
-            {d.note ? <Txt variant="small">{d.note}</Txt> : null}
-            {pro ? (
-              <Txt variant="small" style={{ color: c.warning }}>
-                {k.seePro[pro]}
-              </Txt>
-            ) : null}
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-              <SmallButton
-                title={s.edit}
-                onPress={() => router.push({ pathname: '/molestia', params: { id: d.id } })}
-              />
-              <SmallButton title={s.over} onPress={() => act(() => endDiscomfort(db, d.id, today))} />
-            </View>
-          </Card>
-        );
-      })}
-      <View style={{ flexDirection: 'row' }}>
-        <SmallButton title={s.add} onPress={() => router.push('/molestia')} />
-      </View>
-
-      <SectionLabel>{k.indication.title}</SectionLabel>
-      {data.indications.length === 0 ? (
-        <Txt variant="small" muted>
-          {k.indication.none}
-        </Txt>
-      ) : null}
-      {data.indications.map((i) => {
-        const on = indicationActive(i, today);
-        return (
-          <Card key={i.id} style={{ padding: space.lg, flexDirection: 'row', alignItems: 'center', gap: space.md }}>
-            <View style={{ flex: 1, gap: 2 }}>
-              <Txt style={{ fontWeight: '600', color: on ? c.text : c.textMuted }}>{indicationText(i, t)}</Txt>
+      <Card style={{ padding: space.lg, gap: space.lg }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.lg }}>
+          <View style={{ flex: 1, gap: space.xs }}>
+            <Txt variant="subheading">{s.active}</Txt>
+            <Txt muted>{active.length ? s.count(active.length) : s.noActive}</Txt>
+          </View>
+          <BodyPair lit={new Set(MUSCLES.filter((m) => active.some((d) => d.part === m)))} width={46} />
+        </View>
+        {active.map((d) => {
+          const pro = seeProfessional(d, today);
+          return (
+            <View
+              key={d.id}
+              style={{ paddingTop: space.lg, borderTopWidth: 1, borderTopColor: c.border, gap: space.sm }}>
+              <View style={{ flexDirection: 'row', gap: space.sm }}>
+                <Txt variant="subheading" style={{ flex: 1 }}>
+                  {k.part(d.part, d.side)}
+                </Txt>
+                <Txt variant="subheading">{k.level(d.level)}</Txt>
+              </View>
               <Txt variant="small" muted>
-                {i.until === null
-                  ? k.indication.forever
-                  : on
-                    ? k.indication.untilDate(shortDate(i.until, t))
-                    : k.indication.expired(shortDate(i.until, t))}
+                {s.since(shortDate(d.since, t))}. {s.affects(warnings(d.id))}.
               </Txt>
+              {d.note ? <Txt variant="small">{d.note}</Txt> : null}
+              {pro ? (
+                <Txt variant="small" style={{ color: c.warning }}>
+                  {k.seePro[pro]}
+                </Txt>
+              ) : null}
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+                <SmallButton
+                  title={s.edit}
+                  icon="edit"
+                  onPress={() => router.push({ pathname: '/molestia', params: { id: d.id } })}
+                />
+                <SmallButton title={s.over} icon="done" onPress={() => act(() => endDiscomfort(db, d.id, today))} />
+              </View>
             </View>
-            <SmallButton title={k.indication.remove} onPress={() => act(() => deleteIndication(db, i.id))} />
-          </Card>
-        );
-      })}
-      <View style={{ flexDirection: 'row' }}>
-        <SmallButton title={k.indication.add} onPress={() => router.push('/indicacion')} />
-      </View>
+          );
+        })}
+        <Button title={s.add} icon="add" onPress={() => router.push('/molestia')} />
+      </Card>
 
-      <Card style={{ marginTop: space.lg, padding: space.lg, gap: space.xs, borderColor: c.warning }}>
-        <Txt style={{ fontWeight: '600', color: c.warning }}>{s.urgentTitle}</Txt>
-        <Txt variant="small">{s.urgent}</Txt>
+      <Card style={{ padding: space.lg, gap: space.lg }}>
+        <View style={{ flexDirection: 'row', gap: 14 }}>
+          <Icon name="indication" size={28} />
+          <View style={{ flex: 1, gap: space.xs }}>
+            <Txt variant="subheading">{k.indication.title}</Txt>
+            <Txt muted>{k.indication.none}</Txt>
+          </View>
+        </View>
+        {data.indications.map((i) => {
+          const on = indicationActive(i, today);
+          return (
+            <View
+              key={i.id}
+              style={{
+                paddingTop: space.lg,
+                borderTopWidth: 1,
+                borderTopColor: c.border,
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: space.md,
+              }}>
+              <View style={{ flex: 1, gap: 2 }}>
+                <Txt style={{ fontWeight: '600', color: on ? c.text : c.textMuted }}>{indicationText(i, t)}</Txt>
+                <Txt variant="small" muted>
+                  {i.until === null
+                    ? k.indication.forever
+                    : on
+                      ? k.indication.untilDate(shortDate(i.until, t))
+                      : k.indication.expired(shortDate(i.until, t))}
+                </Txt>
+              </View>
+              <SmallButton title={k.indication.remove} onPress={() => act(() => deleteIndication(db, i.id))} />
+            </View>
+          );
+        })}
+        <Button kind="secondary" title={k.indication.add} icon="add" onPress={() => router.push('/indicacion')} />
+      </Card>
+
+      <Card style={{ padding: space.lg, backgroundColor: c.warning, flexDirection: 'row', gap: 14 }}>
+        <Icon name="urgent" size={28} color={c.background} mono />
+        <View style={{ flex: 1, gap: 6 }}>
+          <Txt variant="subheading" style={{ fontSize: 19, lineHeight: 24, color: c.background }}>
+            {s.urgentTitle}
+          </Txt>
+          <Txt style={{ color: c.background, fontWeight: '500' }}>{s.urgent}</Txt>
+          <Txt style={{ color: c.background, fontWeight: '700' }}>{s.emergency}</Txt>
+        </View>
       </Card>
 
       {past.length ? (

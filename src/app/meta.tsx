@@ -13,7 +13,8 @@ import { texts, useT } from '@/i18n';
 import { contentWidth, space, useTheme } from '@/theme';
 import { ExercisePicker } from '@/ui/exercise-picker';
 import { LeaveDialog, useLeaveGuard } from '@/ui/leave-guard';
-import { Button, Card, Chip, Field, SectionLabel, Txt, ScreenTitle } from '@/ui/primitives';
+import { Field } from '@/ui/fields';
+import { Button, Card, Chip, SectionLabel, Txt, ScreenTitle } from '@/ui/primitives';
 
 const QUICK = [
   { key: 'months3', months: 3 },

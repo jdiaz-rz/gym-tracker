@@ -10,7 +10,9 @@ import { EQUIPMENT, type Equipment, type ExerciseKind } from '@/domain/catalog';
 import type { WeightUnit } from '@/domain/units';
 import { contentWidth, space, useTheme } from '@/theme';
 import { LeaveDialog, useLeaveGuard } from '@/ui/leave-guard';
-import { Button, Chip, Field, SectionLabel, Txt, ScreenTitle } from '@/ui/primitives';
+import { Field } from '@/ui/fields';
+import { Button, Chip, ScreenTitle, SectionLabel, Segments, Txt } from '@/ui/primitives';
+import { UnitRow } from '@/ui/variant-card';
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -58,13 +60,13 @@ export default function NewExerciseScreen() {
       style={{ flex: 1, backgroundColor: c.background }}
       contentContainerStyle={[contentWidth, { padding: space.xl, paddingTop: space.xs, paddingBottom: space.xxl }]}
       keyboardShouldPersistTaps="handled">
-      <ScreenTitle>{t.titles.newExercise}</ScreenTitle>
+      <ScreenTitle style={{ marginBottom: space.lg }}>{t.titles.newExercise}</ScreenTitle>
       <Field label={t.catalog.sheet.name} placeholder={k.example} value={name} onChangeText={setName} />
 
       <SectionLabel>{k.muscle}</SectionLabel>
       {ZONES.map((z) => (
         <View key={z} style={{ marginBottom: space.md }}>
-          <Txt variant="small" muted style={{ marginBottom: space.xs }}>
+          <Txt variant="small" muted style={{ marginBottom: space.sm }}>
             {t.labels.zones[z]}
           </Txt>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
@@ -76,19 +78,12 @@ export default function NewExerciseScreen() {
       ))}
 
       <SectionLabel>{k.kind}</SectionLabel>
-      <View style={{ flexDirection: 'row', gap: space.sm }}>
-        <Chip
-          label={cap(t.labels.kind.compuesto)}
-          selected={kind === 'compuesto'}
-          onPress={() => setKind('compuesto')}
-        />
-        <Chip
-          label={cap(t.labels.kind.aislamiento)}
-          selected={kind === 'aislamiento'}
-          onPress={() => setKind('aislamiento')}
-        />
-      </View>
-      <Txt variant="small" muted style={{ marginTop: space.xs }}>
+      <Segments
+        options={(['compuesto', 'aislamiento'] as const).map((x) => ({ value: x, label: cap(t.labels.kind[x]) }))}
+        value={kind}
+        onChange={setKind}
+      />
+      <Txt variant="small" muted style={{ marginTop: space.sm }}>
         {k.kindNote}
       </Txt>
 
@@ -106,12 +101,8 @@ export default function NewExerciseScreen() {
           onChangeText={setVariantName}
         />
       </View>
-      <View style={{ flexDirection: 'row', gap: space.sm, marginTop: space.md, alignItems: 'center' }}>
-        <Txt variant="small" muted>
-          {t.catalog.sheet.machineUses}
-        </Txt>
-        <Chip label="kg" selected={unit === 'kg'} onPress={() => setUnit('kg')} />
-        <Chip label="lb" selected={unit === 'lb'} onPress={() => setUnit('lb')} />
+      <View style={{ marginTop: space.md }}>
+        <UnitRow label={t.catalog.sheet.machineUses} value={unit} onChange={setUnit} />
       </View>
 
       <View style={{ marginTop: space.xl }}>

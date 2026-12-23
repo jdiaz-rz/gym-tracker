@@ -41,6 +41,18 @@ Sale del tablero «App de entrenamiento: interfaz premium» de Julián. Todo va 
 - El calendario tiene cuadros redondeados, un interruptor para «Solo entrenado y descanso», y el año se ve de a tres meses por fila.
 - Las metas con barra se dibujan con sus discos: los llenos ya los levantas y los punteados te faltan. Una meta lograda sale con una copa.
 
+### Ejercicios
+- Las zonas se eligen con siete cuerpos pequeños en vez de botones de texto, y el buscador lleva su lupa.
+- La ficha muestra el cuerpo con el músculo principal en rojo y los que ayudan en un rojo apagado.
+- Las variantes se eligen con botones y se ve una a la vez, en un solo panel con su récord, la última vez, la unidad, el aumento y la máquina en 3D.
+
+### Ajustes
+- Perfil y Molestias van arriba, en dos cuadros grandes.
+- Lo que solo se prende o apaga (peso sugerido, cambios de hoy, calendario, máquinas en 3D) y el idioma se cambian ahí mismo, sin entrar a otra pantalla. La copia de seguridad también está ahí.
+- «Descanso» y «Avisos» son un solo apartado.
+- Los discos de tu gimnasio se marcan tocando los discos dibujados.
+- «Hacer una descarga ahora» ya no está en Ajustes; desde ahí se va a Semana, donde está el botón.
+
 ## En qué se aparta del diseño, y por qué
 
 - **Repeticiones:** el tablero las trae ya escritas; la app las propone en gris y hay que tocarlas (un toque en − o +), para no guardar por error unas que no hiciste.
@@ -55,6 +67,8 @@ Sale del tablero «App de entrenamiento: interfaz premium» de Julián. Todo va 
 - **Tarjeta del músculo:** se agregó lo que falta para el siguiente rango, tu meta y el botón «Ver ejercicios».
 - **Récords y peso corporal:** no estaban en el tablero de Progreso; siguen ahí, debajo de las metas y con el mismo estilo.
 - **Años:** «En parte» y «Saltado» van en un solo color, porque a ese tamaño no cabe el medio cuadro ni la rayita.
+- **Ajustes:** se agregaron Calendario y la Prueba del GPS, que no estaban en el tablero, y el botón para probar el aviso.
+- **Molestias:** el cuerpo enciende los músculos que anotaste; las articulaciones no se dibujan.
 - **Máquina 3D:** es la de la app, no la imagen del tablero.
 - **Iconos propios:** subir, cerrar, agrandar y trofeo no estaban en el tablero; se hicieron con el mismo trazo.
 - **Menú de deportes:** Running y Ciclismo salen ya activos, sin el botón «Agregar».

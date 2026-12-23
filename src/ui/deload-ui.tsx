@@ -1,12 +1,11 @@
 // Descarga en pantalla: el aviso de Hoy y Semana (con "Terminar la descarga"), el botón para empezar una a mano
 // y el apartado de Ajustes (cada cuánto toca sola y cómo es).
-import { useFocusEffect } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 import { View } from 'react-native';
 
 import { useT } from '@/i18n';
-import { getActiveRoutine } from '@/db/routine';
 import {
   type DeloadSettings as Settings,
   endDeload,
@@ -21,7 +20,9 @@ import { localDate } from '@/domain/logging';
 import type { Routine } from '@/domain/routine';
 import { relativeDay } from '@/domain/week';
 import { space, useTheme } from '@/theme';
-import { Button, Card, Chip, Txt, SmallButton } from '@/ui/primitives';
+import { Button, Card, Txt, SmallButton } from '@/ui/primitives';
+import { LinkRow } from '@/ui/rows';
+import { Choice } from '@/ui/setting-rows';
 
 /** Aviso de descarga en curso. */
 export function DeloadBanner({ week, onChanged }: { week: Week; onChanged: () => void }) {
@@ -81,13 +82,13 @@ export function deloadDetail(s: Settings | null, t: ReturnType<typeof useT>): st
   return !s || !s.every ? k.detailNever : k.weeks(s.every);
 }
 
+const MODES = ['series', 'series_peso'] as const;
+
 export function DeloadSettings() {
-  const c = useTheme();
   const t = useT();
   const k = t.routines.deload;
   const db = useSQLiteContext();
   const [s, setS] = useState<Settings | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
   useFocusEffect(
     useCallback(() => {
       getDeloadSettings(db).then(setS);
@@ -95,21 +96,40 @@ export function DeloadSettings() {
   );
   if (!s) return null;
   const today = localDate(new Date());
+  const chooseEvery = async (n: number) => {
+    setS({ ...s, every: n });
+    await setDeloadEvery(db, n, today);
+  };
   return (
-    <View style={{ gap: space.lg }}>
+    <View style={{ gap: space.sm }}>
       <Card style={{ padding: space.lg, gap: space.md }}>
-        <Txt style={{ fontWeight: '600' }}>{k.every}</Txt>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-          {DELOAD_EVERY.map((n) => (
-            <Chip
-              key={n}
-              label={n ? k.weeks(n) : k.never}
-              selected={s.every === n}
-              onPress={async () => {
-                setS({ ...s, every: n });
-                await setDeloadEvery(db, n, today);
-              }}
-            />
+        <Txt variant="subheading">{k.every}</Txt>
+        <View style={{ gap: space.sm }}>
+          <Choice center minHeight={52} selected={!s.every} onPress={() => chooseEvery(0)}>
+            {(ink) => <Txt style={{ fontWeight: '600', color: ink.text }}>{k.never}</Txt>}
+          </Choice>
+          {[DELOAD_EVERY.slice(1, 4), DELOAD_EVERY.slice(4)].map((row) => (
+            <View key={row[0]} style={{ flexDirection: 'row', gap: space.sm }}>
+              {row.map((n) => (
+                <View key={n} style={{ flex: 1 }}>
+                  <Choice
+                    center
+                    minHeight={72}
+                    label={k.weeks(n)}
+                    selected={s.every === n}
+                    onPress={() => chooseEvery(n)}>
+                    {(ink) => (
+                      <>
+                        <Txt variant="number" style={{ fontSize: 26, lineHeight: 29, color: ink.text }}>
+                          {n}
+                        </Txt>
+                        <Txt style={{ fontSize: 13, lineHeight: 18, color: ink.soft }}>{k.weeksUnit}</Txt>
+                      </>
+                    )}
+                  </Choice>
+                </View>
+              ))}
+            </View>
           ))}
         </View>
         <Txt variant="small" muted>
@@ -117,40 +137,34 @@ export function DeloadSettings() {
         </Txt>
       </Card>
       <Card style={{ padding: space.lg, gap: space.md }}>
-        <Txt style={{ fontWeight: '600' }}>{k.how}</Txt>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-          {(['series', 'series_peso'] as const).map((m) => (
-            <Chip
+        <Txt variant="subheading">{k.how}</Txt>
+        <View style={{ gap: space.sm }}>
+          {MODES.map((m) => (
+            <Choice
               key={m}
-              label={m === 'series' ? k.series : k.seriesWeight}
               selected={s.mode === m}
               onPress={async () => {
                 setS({ ...s, mode: m });
                 await setDeloadMode(db, m);
-              }}
-            />
+              }}>
+              {(ink) => (
+                <View style={{ gap: 3 }}>
+                  <Txt variant="subheading" style={{ color: ink.text }}>
+                    {m === 'series' ? k.series : k.seriesWeight}
+                  </Txt>
+                  <Txt variant="small" style={{ color: ink.soft }}>
+                    {m === 'series' ? k.seriesHint : k.seriesWeightHint}
+                  </Txt>
+                </View>
+              )}
+            </Choice>
           ))}
         </View>
         <Txt variant="small" muted>
           {k.howNote}
         </Txt>
       </Card>
-      <View style={{ gap: space.sm }}>
-        <Txt variant="small" style={{ color: c.textFaint }}>
-          {notice ?? k.startNote}
-        </Txt>
-        <View style={{ flexDirection: 'row' }}>
-          <SmallButton
-            title={k.start}
-            onPress={async () => {
-              const routine = await getActiveRoutine(db);
-              if (!routine) return;
-              await startDeload(db, routine, today);
-              setNotice(k.started);
-            }}
-          />
-        </View>
-      </View>
+      <LinkRow plain strong title={k.inWeek} onPress={() => router.dismissTo('/semana')} />
     </View>
   );
 }

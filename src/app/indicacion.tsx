@@ -16,7 +16,8 @@ import { contentWidth, space, useTheme } from '@/theme';
 import { DayPicker } from '@/ui/discomfort-ui';
 import { ExercisePicker } from '@/ui/exercise-picker';
 import { LeaveDialog, useLeaveGuard } from '@/ui/leave-guard';
-import { Button, Chip, Field, SectionLabel, Txt, ScreenTitle } from '@/ui/primitives';
+import { Field } from '@/ui/fields';
+import { Button, Chip, SectionLabel, Txt, ScreenTitle } from '@/ui/primitives';
 
 const KINDS: Indication['kind'][] = ['no_musculo', 'no_ejercicio', 'tope', 'nota'];
 

@@ -46,20 +46,22 @@ export const discomfort = {
       indications ? (indications === 1 ? '1 indicación' : `${indications} indicaciones`) : '',
     ]
       .filter(Boolean)
-      .join(' · '),
+      .join(', '),
   section: {
     intro:
       'Anota lo que te molesta y la app te avisa en los ejercicios que cargan esa parte. Son precauciones generales: no es un diagnóstico ni reemplaza a un profesional.',
     active: 'Activas',
+    count: (n: number) => (n === 1 ? 'Tienes 1 anotada.' : `Tienes ${n} anotadas.`),
     noActive: 'No tienes molestias anotadas.',
-    add: '+ Anotar una molestia',
+    add: 'Anotar una molestia',
     since: (date: string) => `Desde el ${date}`,
     affects: (n: number) => (n === 1 ? 'Avisa en 1 ejercicio' : `Avisa en ${n} ejercicios`),
     edit: 'Editar',
     over: 'Ya pasó',
     urgentTitle: 'Cuándo no esperar',
     urgent:
-      'Consulta pronto si no puedes apoyar o mover la zona, si se hincha, se deforma o se duerme, si fue por un golpe o si empeora. Con dolor en el pecho, falta de aire o desmayo, para y llama a emergencias.',
+      'Consulta pronto si no puedes apoyar o mover la zona, si se hincha, se deforma o se duerme, si fue por un golpe o si empeora.',
+    emergency: 'Con dolor en el pecho, falta de aire o desmayo, para y llama a emergencias.',
     history: (n: number) => `Ya pasaron (${n})`,
     hideHistory: 'Ocultar las que ya pasaron',
     from: (since: string, ended: string) => `Del ${since} al ${ended}`,
@@ -86,7 +88,7 @@ export const discomfort = {
     side: '¿De qué lado?',
     sides: { izquierda: 'Izquierdo', derecha: 'Derecho', ambas: 'Los dos' } as Record<Side, string>,
     howMuch: '¿Qué tan fuerte es?',
-    scale: '1 casi no se siente · 10 es lo peor que imaginas',
+    scale: '1 casi no se siente, 10 es lo peor que imaginas',
     sinceWhen: '¿Desde cuándo?',
     today: 'Hoy',
     weekAgo: 'Hace 1 semana',
@@ -124,7 +126,7 @@ export const discomfort = {
   indication: {
     title: 'Lo que te dijo un profesional',
     none: 'Si un médico o fisioterapeuta te dio indicaciones, anótalas: mandan sobre lo que sugiera la app.',
-    add: '+ Anotar una indicación',
+    add: 'Anotar una indicación',
     kinds: {
       no_musculo: 'No entrenar un músculo',
       no_ejercicio: 'No hacer un ejercicio',
