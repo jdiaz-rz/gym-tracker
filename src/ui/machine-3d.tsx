@@ -3,7 +3,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useIsFocused } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useCallback, useRef, useState } from 'react';
+import { lazy, useCallback, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import {
   GestureDetector,
@@ -22,10 +22,13 @@ import type { MachineSetting } from '@/domain/machine';
 import { type Machine3D, PART_SETTING, type PartId, machine3D } from '@/domain/machine-3d';
 import { radius, space, touch, useTheme } from '@/theme';
 import { MachineCard } from '@/ui/machine-card';
-import type { Look } from '@/ui/machine-scene';
 import { Chip, Txt } from '@/ui/primitives';
 import { SafeScene, closedBy3D } from '@/ui/safe-scene';
+import type { Look } from '@/ui/scene-parts';
 import { SmallButton } from '@/ui/today-editor';
+
+// La parte pesada del 3D no se carga hasta que se muestra una máquina.
+const MachineScene = lazy(() => import('@/ui/machine-scene'));
 
 const HEIGHT = 260;
 const SMALL_HEIGHT = 130;
@@ -228,15 +231,20 @@ function Viewer({
           <View style={{ flex: 1 }} accessible accessibilityRole="image" accessibilityLabel={k.a11y}>
             {/* El dibujo no recibe toques: los maneja el gesto de arriba y así la pantalla se puede deslizar. */}
             <View style={{ flex: 1, pointerEvents: 'none' }}>
-              <SafeScene
-                machine={machine}
-                lookRef={look}
-                redrawRef={redraw}
-                playing={playing && focused}
-                selected={selected}
-                background={c.surfaceRaised}
-                onDone={() => setPlaying(false)}
-              />
+              <SafeScene>
+                {(guard) => (
+                  <MachineScene
+                    machine={machine}
+                    lookRef={look}
+                    redrawRef={redraw}
+                    playing={playing && focused}
+                    selected={selected}
+                    background={c.surfaceRaised}
+                    onDone={() => setPlaying(false)}
+                    {...guard}
+                  />
+                )}
+              </SafeScene>
             </View>
           </View>
         </GestureDetector>

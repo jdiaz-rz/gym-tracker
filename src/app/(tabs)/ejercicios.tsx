@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { router, useFocusEffect } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useMemo, useState } from 'react';
 import { Pressable, ScrollView, SectionList, View } from 'react-native';
@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useT } from '@/i18n';
 import { type ExerciseSummary, listExercises } from '@/db/catalog';
-import { type Zone, ZONES, zoneOf } from '@/domain/anatomy';
+import { type Zone, ZONES, isMuscle, zoneOf } from '@/domain/anatomy';
 import { groupByZone, matchesSearch } from '@/domain/catalog';
 import { contentWidth, space, touch, useTheme } from '@/theme';
 import { AccentBar, Chip, Field, Txt } from '@/ui/primitives';
@@ -23,6 +23,13 @@ export default function CatalogScreen() {
   const [exercises, setExercises] = useState<ExerciseSummary[]>([]);
   const [query, setQuery] = useState('');
   const [zone, setZone] = useState<Zone | null>(null);
+  // Al venir de un músculo del cuerpo, en Progreso, solo salen los suyos hasta que se quite.
+  const { musculo } = useLocalSearchParams<{ musculo?: string }>();
+  const muscle = musculo && isMuscle(musculo) ? musculo : null;
+  const pickZone = (z: Zone | null) => {
+    if (muscle) router.setParams({ musculo: undefined });
+    setZone(z);
+  };
 
   useFocusEffect(
     useCallback(() => {
@@ -32,10 +39,12 @@ export default function CatalogScreen() {
 
   const sections = useMemo(() => {
     const filtered = exercises.filter(
-      (e) => matchesSearch(e, query) && (zone === null || zoneOf(e.primaryMuscle) === zone),
+      (e) =>
+        matchesSearch(e, query) &&
+        (muscle ? e.primaryMuscle === muscle : zone === null || zoneOf(e.primaryMuscle) === zone),
     );
     return groupByZone(filtered).map((g) => ({ title: t.labels.zones[g.zone], data: g.items }));
-  }, [exercises, query, zone, t]);
+  }, [exercises, query, zone, muscle, t]);
 
   return (
     <View style={{ flex: 1, backgroundColor: c.background, paddingTop: insets.top + space.lg }}>
@@ -55,13 +64,14 @@ export default function CatalogScreen() {
           horizontal
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={{ gap: space.sm, paddingHorizontal: space.lg, paddingVertical: space.md }}>
-          <Chip label={k.all} selected={zone === null} onPress={() => setZone(null)} />
+          {muscle ? <Chip label={`${t.labels.muscles[muscle]}  ✕`} selected onPress={() => pickZone(null)} /> : null}
+          <Chip label={k.all} selected={!muscle && zone === null} onPress={() => pickZone(null)} />
           {ZONES.map((z) => (
             <Chip
               key={z}
               label={t.labels.zones[z]}
-              selected={zone === z}
-              onPress={() => setZone(zone === z ? null : z)}
+              selected={!muscle && zone === z}
+              onPress={() => pickZone(!muscle && zone === z ? null : z)}
             />
           ))}
         </ScrollView>

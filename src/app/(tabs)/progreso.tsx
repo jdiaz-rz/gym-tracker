@@ -8,17 +8,18 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useT } from '@/i18n';
 import { type ExerciseRecord, type GoalView, listGoals, listRecords } from '@/db/progress';
 import { groupByZone } from '@/domain/catalog';
-import { loadText } from '@/domain/logging';
 import { contentWidth, space, touch, useTheme } from '@/theme';
+import { BodySection } from '@/ui/body-3d';
 import { BodyWeightChart } from '@/ui/body-weight-chart';
 import { MonthCalendar } from '@/ui/calendar';
 import { GoalBar } from '@/ui/goal-bar';
 import { AccentBar, Button, Card, SectionLabel, Txt } from '@/ui/primitives';
+import { bestText } from '@/ui/record-text';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { TopBar } from '@/ui/top-bar';
 import { useToday } from '@/ui/use-today';
 
-// Pantalla "Progreso": calendario de entrenamientos arriba, metas y récords por zona; cada ejercicio abre su gráfica e historial.
+// Pantalla "Progreso": el cuerpo en 3D arriba, calendario de entrenamientos, metas y récords por zona; cada ejercicio abre su gráfica e historial.
 export default function ProgressScreen() {
   const c = useTheme();
   const db = useSQLiteContext();
@@ -58,6 +59,9 @@ export default function ProgressScreen() {
       <View style={{ marginTop: space.sm }}>
         <AccentBar />
       </View>
+
+      <SectionLabel>{t.body3d.title}</SectionLabel>
+      <BodySection records={data?.records ?? []} today={today} />
 
       <SectionLabel>{k.calendar}</SectionLabel>
       <MonthCalendar key={mes ?? 'hoy'} initial={initial} />
@@ -127,16 +131,7 @@ function RecordRow({ record: r, first }: { record: ExerciseRecord; first: boolea
   const c = useTheme();
   const t = useT();
   const k = t.progress.screen;
-  const unit = r.variant.unit;
-  // Primero la carga más alta que ha levantado; la fuerza estimada se ve al abrir el ejercicio.
-  const load = `${loadText(r.heaviestKg, unit, t)} ${unit}`;
-  const best = r.assisted
-    ? t.assisted.help(load)
-    : r.heaviestKg > 0
-      ? r.added
-        ? t.added.onlyAdded(load)
-        : load
-      : k.reps(r.maxReps);
+  const best = bestText(r, t);
   const sessions = k.sessions(r.sessions);
   const others = r.otherVariants > 0 ? k.otherVariants(r.otherVariants) : '';
   return (

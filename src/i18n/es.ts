@@ -5,6 +5,7 @@ import { catalog } from './es/catalog';
 import { common, errors, labels, names } from './es/common';
 import { discomfort } from './es/discomfort';
 import { gps } from './es/gps';
+import { body3d } from './es/body3d';
 import { machine3d } from './es/machine3d';
 import { plates } from './es/plates';
 import { profile } from './es/profile';
@@ -30,6 +31,7 @@ export const es = {
   assisted,
   added,
   gps,
+  body3d,
   machine3d,
   plates,
   sports,

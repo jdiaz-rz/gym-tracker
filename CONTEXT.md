@@ -45,6 +45,9 @@ Ejercicio que mueve una sola articulación (curl, extensión, elevación lateral
 **Músculo**:
 Unidad anatómica que trabaja un ejercicio. Es la granularidad del mapa corporal.
 
+**Serie directa** y **serie de apoyo**:
+Una serie es directa para el músculo principal del ejercicio y de apoyo para los secundarios. En el cuerpo de Progreso, dos de apoyo cuentan como una directa.
+
 **Zona**:
 Agrupación de músculos para organizar y resumir: pecho, espalda, hombros, brazos, piernas y core. La zona de un ejercicio es la de su músculo principal.
 _Evitar_: grupo muscular, región

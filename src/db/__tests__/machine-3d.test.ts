@@ -1,5 +1,5 @@
 /// <reference types="node" />
-import { OPEN_3D_KEY, SHEET_3D_KEY, markLoading3D, recoverFrom3D } from '../machine-3d';
+import { BODY_3D_KEY, OPEN_3D_KEY, SHEET_3D_KEY, markLoading3D, recoverFrom3D } from '../machine-3d';
 import { migrate } from '../migrations';
 import { getSetting } from '../settings';
 import { openTestDatabase } from '../testing/node-sqlite';
@@ -22,6 +22,7 @@ describe('seguro del 3D', () => {
     expect(await recoverFrom3D(db)).toBe(true);
     expect(await getSetting(db, OPEN_3D_KEY)).toBe('0');
     expect(await getSetting(db, SHEET_3D_KEY)).toBe('0');
+    expect(await getSetting(db, BODY_3D_KEY)).toBe('0');
     expect(await recoverFrom3D(db)).toBe(false);
   });
 });

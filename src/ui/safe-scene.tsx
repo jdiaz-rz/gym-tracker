@@ -1,16 +1,12 @@
 // El dibujo en 3D con su seguro: un error al dibujar muestra un aviso, y si cierra la app, no la vuelve a cerrar.
 import { type SQLiteDatabase, useSQLiteContext } from 'expo-sqlite';
-import { Component, type ReactNode, Suspense, lazy, useEffect, useState } from 'react';
+import { Component, type ReactNode, Suspense, useEffect, useState } from 'react';
 import { View } from 'react-native';
 
 import { useT } from '@/i18n';
 import { markLoading3D, recoverFrom3D } from '@/db/machine-3d';
 import { space } from '@/theme';
-import type { SceneProps } from '@/ui/machine-scene';
 import { Txt } from '@/ui/primitives';
-
-// La parte pesada del 3D no se carga hasta que se muestra una máquina.
-const MachineScene = lazy(() => import('@/ui/machine-scene'));
 
 /** Lo que se espera después de dibujar o de cerrar el 3D para dar por hecho que todo salió bien. */
 const SETTLE_MS = 1500;
@@ -49,7 +45,11 @@ class Boundary extends Component<{ onFail: (e: unknown) => void; children: React
   }
 }
 
-export function SafeScene(props: Omit<SceneProps, 'onDrawn' | 'onFail'>) {
+/** Lo que la escena le avisa a su seguro. */
+export type Guard = { onDrawn: () => void; onFail: (e: unknown) => void };
+
+/** `children` recibe los avisos y devuelve la escena, que debe cargarse con `lazy` (es la parte pesada). */
+export function SafeScene({ children }: { children: (guard: Guard) => ReactNode }) {
   const db = useSQLiteContext();
   const k = useT().machine3d;
   const [ready, setReady] = useState(false);
@@ -88,9 +88,7 @@ export function SafeScene(props: Omit<SceneProps, 'onDrawn' | 'onFail'>) {
   if (!ready) return null;
   return (
     <Boundary onFail={fail}>
-      <Suspense fallback={null}>
-        <MachineScene {...props} onDrawn={() => settle(db)} onFail={fail} />
-      </Suspense>
+      <Suspense fallback={null}>{children({ onDrawn: () => settle(db), onFail: fail })}</Suspense>
     </Boundary>
   );
 }
