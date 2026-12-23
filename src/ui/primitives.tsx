@@ -98,8 +98,18 @@ export function Button({
   const c = useTheme();
   const primary = kind === 'primary';
   const big = primary || kind === 'light';
-  const fill = primary ? c.accent : kind === 'light' ? c.text : kind === 'filled' ? c.surfaceRaised : null;
-  const ink = primary ? c.onAccent : kind === 'light' ? c.background : c.text;
+  // La principal sin nada que guardar se apaga en su propio rojo, para que se siga leyendo.
+  const off = primary && disabled;
+  const fill = off
+    ? '#2B0D0D'
+    : primary
+      ? c.accent
+      : kind === 'light'
+        ? c.text
+        : kind === 'filled'
+          ? c.surfaceRaised
+          : null;
+  const ink = off ? '#B59A9A' : primary ? c.onAccent : kind === 'light' ? c.background : c.text;
   return (
     <Pressable
       accessibilityRole="button"
@@ -108,9 +118,10 @@ export function Button({
         styles.button,
         {
           minHeight: big ? 58 : 52,
+          borderRadius: big ? 16 : radius.md,
           backgroundColor: fill ?? 'transparent',
           borderColor: fill ?? c.border,
-          opacity: disabled ? 0.4 : pressed ? 0.75 : 1,
+          opacity: disabled && !off ? 0.4 : pressed ? 0.75 : 1,
         },
       ]}
       {...rest}>
@@ -186,6 +197,7 @@ export function SmallButton({
   disabled,
   accent,
   light,
+  grow,
 }: {
   title: string;
   /** Nombre completo para el lector de pantalla, si el título solo no alcanza. */
@@ -196,6 +208,8 @@ export function SmallButton({
   accent?: boolean;
   /** Fondo claro: la acción principal donde no va el rojo. */
   light?: boolean;
+  /** Para dos o más que se reparten el ancho. */
+  grow?: boolean;
 }) {
   const c = useTheme();
   const fill = accent ? c.accent : light ? c.text : null;
@@ -209,6 +223,7 @@ export function SmallButton({
       onPress={onPress}
       style={({ pressed }) => [
         styles.small,
+        grow ? { flex: 1, minHeight: touch, paddingHorizontal: 6 } : null,
         {
           borderColor: fill ?? c.border,
           backgroundColor: fill ?? 'transparent',
@@ -216,7 +231,7 @@ export function SmallButton({
         },
       ]}>
       {icon ? <Icon name={icon} size={20} color={ink} mono={fill !== null} /> : null}
-      <Txt variant="small" style={{ fontWeight: '600', color: ink }}>
+      <Txt variant="small" style={{ flexShrink: 1, fontWeight: '600', color: ink, textAlign: 'center' }}>
         {title}
       </Txt>
     </Pressable>
@@ -337,7 +352,6 @@ const styles = StyleSheet.create({
   button: {
     paddingVertical: space.sm,
     paddingHorizontal: space.lg,
-    borderRadius: radius.md,
     borderWidth: 1,
     flexDirection: 'row',
     gap: 10,

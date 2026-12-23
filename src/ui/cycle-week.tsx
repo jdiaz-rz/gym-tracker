@@ -63,7 +63,7 @@ export function CycleWeek({ routine, week, children }: { routine: Routine; week:
                 status="hecho"
                 lit={musclesOf(day, muscleOf)}
                 line={i < cycle.week.length - 1}
-                onPress={() => open(day.id)}
+                onPress={() => router.push({ pathname: '/historial/[fecha]', params: { fecha: w.date } })}
               />
             );
           })}

@@ -1,35 +1,36 @@
-// Elegir un ejercicio del catálogo con buscador (para cambiar o agregar un ejercicio de hoy).
+// Elegir un ejercicio del catálogo, por nombre o por zona (para cambiar o agregar un ejercicio, una meta, una molestia).
+// Se cierra con «atrás»: quien lo muestra lo pasa a `useLeaveGuard`.
 import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { useT } from '@/i18n';
 import { type ExerciseSummary, listExercises } from '@/db/catalog';
+import { type Zone, zoneOf } from '@/domain/anatomy';
 import { matchesSearch } from '@/domain/catalog';
 import type { PairChoice } from '@/domain/day-draft';
 import { space, useTheme } from '@/theme';
 import { SearchField } from '@/ui/fields';
-import { Button, Card, ScreenTitle, Txt } from '@/ui/primitives';
-
-const MAX_SHOWN = 40;
+import { Wide } from '@/ui/pieces';
+import { Card, ScreenTitle, Txt } from '@/ui/primitives';
+import { ZonePicker } from '@/ui/zone-picker';
 
 export function ExercisePicker({
   title,
   pair,
   onPick,
-  onCancel,
 }: {
   title: string;
   /** Al buscar la pareja de una biserie: primero los del mismo día, y sin ofrecer el propio ejercicio. */
   pair?: { choices: PairChoice[]; self: string[]; onPick: (choice: PairChoice) => void };
   onPick: (e: { id: string; name: string }) => void;
-  onCancel: () => void;
 }) {
   const db = useSQLiteContext();
   const c = useTheme();
   const t = useT();
   const [all, setAll] = useState<ExerciseSummary[]>([]);
   const [query, setQuery] = useState('');
+  const [zone, setZone] = useState<Zone | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -39,17 +40,19 @@ export function ExercisePicker({
     };
   }, [db]);
 
-  const found = all.filter((e) => matchesSearch(e, query));
-  const inDay = (pair?.choices ?? []).filter((p) => !query.trim() || found.some((e) => p.exerciseIds.includes(e.id)));
+  const found = all.filter((e) => matchesSearch(e, query) && (!zone || zoneOf(e.primaryMuscle) === zone));
+  const inDay = (pair?.choices ?? []).filter(
+    (p) => (!query.trim() && !zone) || found.some((e) => p.exerciseIds.includes(e.id)),
+  );
   const taken = pair ? [...pair.self, ...pair.choices.flatMap((p) => p.exerciseIds)] : [];
-  const shown = found.filter((e) => !taken.includes(e.id)).slice(0, MAX_SHOWN);
+  const shown = found.filter((e) => !taken.includes(e.id));
   const row = (key: string, first: boolean, name: string, detail: string | null, onPress: () => void) => (
     <Pressable
       key={key}
       accessibilityRole="button"
       onPress={onPress}
       style={({ pressed }) => ({
-        minHeight: 62,
+        minHeight: 64,
         marginHorizontal: space.lg,
         paddingVertical: space.sm,
         flexDirection: 'row',
@@ -72,12 +75,12 @@ export function ExercisePicker({
   return (
     <View style={{ gap: space.md }}>
       <ScreenTitle>{title}</ScreenTitle>
-      <SearchField
-        placeholder={t.week.picker.search}
-        value={query}
-        onChangeText={setQuery}
-        autoFocus={!pair?.choices.length}
-      />
+      <Wide style={{ marginTop: 6 }}>
+        <SearchField placeholder={t.week.picker.search} value={query} onChangeText={setQuery} />
+      </Wide>
+      <View style={{ marginHorizontal: space.xs - space.xl }}>
+        <ZonePicker noAll value={zone ?? undefined} onChange={(z) => setZone(z === zone ? null : z)} />
+      </View>
       {pair && inDay.length ? (
         <>
           <Txt variant="small" muted style={{ marginTop: space.sm }}>
@@ -99,7 +102,6 @@ export function ExercisePicker({
           </Txt>
         ) : null}
       </Card>
-      <Button kind="secondary" title={t.common.cancel} onPress={onCancel} />
     </View>
   );
 }

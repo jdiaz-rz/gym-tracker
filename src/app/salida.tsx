@@ -10,12 +10,14 @@ import { localDate } from '@/domain/logging';
 import { type OutingDraft, draftOf, readOuting, speedText } from '@/domain/outings';
 import { outingSport } from '@/domain/sports';
 import { addDays } from '@/domain/week';
-import { contentWidth, radius, space, touch, useTheme } from '@/theme';
+import { contentWidth, radius, space, useTheme } from '@/theme';
 import { CenteredInput } from '@/ui/centered-input';
 import { Confirm } from '@/ui/confirm';
 import { DayPicker } from '@/ui/discomfort-ui';
 import { LeaveDialog, useLeaveGuard } from '@/ui/leave-guard';
 import { BigNumberField } from '@/ui/fields';
+import { Icon } from '@/ui/icon';
+import { Wide } from '@/ui/pieces';
 import { Button, Card, SectionLabel, Txt, ScreenTitle, withTypeface } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 
@@ -39,7 +41,6 @@ export default function OutingScreen() {
     climb: '',
   });
   const [draft, setDraft] = useState(before);
-  const [tried, setTried] = useState(false);
   const [removing, setRemoving] = useState(false);
   const [busy, setBusy] = useState(false);
   const changed = (Object.keys(draft) as (keyof OutingDraft)[]).some((f) => draft[f].trim() !== before[f].trim());
@@ -81,7 +82,6 @@ export default function OutingScreen() {
   const set = (field: keyof OutingDraft) => (value: string) => setDraft((d) => ({ ...d, [field]: value }));
 
   const save = async () => {
-    setTried(true);
     if (!read.ok) return;
     setBusy(true);
     if (id) await updateOuting(db, id, read.values);
@@ -106,7 +106,10 @@ export default function OutingScreen() {
       selectTextOnFocus
       maxLength={field === 'climb' ? 5 : 3}
       accessibilityLabel={label}
-      style={[withTypeface(styles.box, 600, 112), { color: c.text, backgroundColor: c.surfaceRaised }]}
+      style={[
+        withTypeface(field === 'climb' ? styles.small : styles.box, 600, 112),
+        { color: c.text, backgroundColor: c.surfaceRaised },
+      ]}
     />
   );
 
@@ -119,12 +122,16 @@ export default function OutingScreen() {
       ]}
       keyboardShouldPersistTaps="handled">
       {title}
-      <ScreenTitle>{id ? k.editTitle : k.newTitle}</ScreenTitle>
-      <Txt muted style={{ marginTop: space.sm }}>
-        {t.sports.names[sport.id]}
-      </Txt>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.lg }}>
+        <ScreenTitle room={230} style={{ flex: 1 }}>
+          {(id ? k.editTitle : k.newTitle).replace(' ', '\n')}
+        </ScreenTitle>
+        <View accessible accessibilityRole="image" accessibilityLabel={t.sports.names[sport.id]}>
+          <Icon name={sport.icon} size={72} />
+        </View>
+      </View>
 
-      <View style={{ marginTop: space.xl, gap: space.sm }}>
+      <View style={{ marginTop: 18, gap: space.sm }}>
         {sport.distance ? (
           <Card style={{ padding: space.lg, gap: space.xs }}>
             <Txt variant="subheading">{k.distance}</Txt>
@@ -153,15 +160,32 @@ export default function OutingScreen() {
             ))}
           </View>
           {speed ? (
-            <Txt>
-              {sport.speed === 'ritmo' ? k.pace : k.speed}: <Txt style={{ fontWeight: '600' }}>{speed}</Txt>
-            </Txt>
+            <View
+              style={{
+                marginTop: 2,
+                paddingTop: 14,
+                borderTopWidth: 1,
+                borderTopColor: c.border,
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: space.md,
+              }}>
+              <Icon name="pace" size={26} />
+              <Txt style={{ flex: 1 }}>{sport.speed === 'ritmo' ? k.pace : k.speed}</Txt>
+              <Txt variant="heading">{speed}</Txt>
+            </View>
           ) : null}
         </Card>
         {sport.climb ? (
-          <Card style={{ padding: space.lg, gap: space.md }}>
-            <Txt variant="subheading">{k.climb}</Txt>
-            {box('climb', k.climb, '—')}
+          <Card style={{ padding: space.lg, flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+            <Icon name="climb" size={28} />
+            <View style={{ flex: 1 }}>
+              <Txt variant="subheading">{k.climb}</Txt>
+              <Txt variant="small" muted>
+                {k.optional}
+              </Txt>
+            </View>
+            <View style={{ width: 116 }}>{box('climb', k.climb, '—')}</View>
           </Card>
         ) : null}
       </View>
@@ -178,17 +202,17 @@ export default function OutingScreen() {
         onChange={(d) => d && set('date')(d)}
       />
 
-      <View style={{ marginTop: space.xl, gap: space.sm }}>
-        {tried && problem ? (
-          <Txt variant="small" style={{ color: c.warning }}>
+      <Wide style={{ marginTop: space.xl, gap: space.sm }}>
+        {changed && problem ? (
+          <Txt variant="small" muted style={{ marginHorizontal: space.md }}>
             {problem}
           </Txt>
         ) : null}
-        <Button title={k.save} disabled={busy} onPress={save} />
+        <Button title={k.save} disabled={busy || !read.ok} onPress={save} />
         {id && !removing ? (
-          <Button title={k.remove} kind="secondary" disabled={busy} onPress={() => setRemoving(true)} />
+          <Button title={k.remove} icon="trash" kind="secondary" disabled={busy} onPress={() => setRemoving(true)} />
         ) : null}
-      </View>
+      </Wide>
       {removing ? (
         <View style={{ marginTop: space.lg }}>
           <Confirm text={k.removeAsk} yes={k.removeYes} onYes={remove} onNo={() => setRemoving(false)} />
@@ -209,9 +233,15 @@ export default function OutingScreen() {
 
 const styles = StyleSheet.create({
   box: {
-    minHeight: touch + space.sm,
+    minHeight: 66,
     borderRadius: radius.md,
-    fontSize: 24,
+    fontSize: 28,
+    textAlign: 'center',
+  },
+  small: {
+    minHeight: 56,
+    borderRadius: radius.md,
+    fontSize: 22,
     textAlign: 'center',
   },
 });

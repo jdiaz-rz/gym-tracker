@@ -42,6 +42,8 @@ export const profile = {
   yesDelete: 'Sí, borrar mi perfil',
   deleted: 'Borraste tu perfil.',
   chartEdit: 'Anotar o corregir mi peso',
+  chartEmpty: 'Cuando anotes tu peso, aquí verás cómo cambia.',
+  chartAdd: 'Anotar mi peso',
   moved: (total: string, body: string, added: string) =>
     `Moviste en total: ${total} (tu peso ${body} + lastre ${added})`,
   movedBody: (total: string) => `Moviste en total: ${total} (tu peso, sin lastre)`,

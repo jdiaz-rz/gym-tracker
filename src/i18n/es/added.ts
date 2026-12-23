@@ -8,6 +8,6 @@ export const added = {
   addedNote: 'Muestra solo el lastre. La fuerza estimada sí cuenta tu cuerpo y después lo resta.',
   needsWeight: 'Anota tu peso corporal para ver tu fuerza estimada: con el lastre solo, el cálculo sale mal.',
   addWeight: 'Anotar mi peso',
-  record: (now: string, before: string) => `Más lastre o más repeticiones: ${now} (antes ${before})`,
+  record: 'Más lastre o más repeticiones',
   goal: ' Es el lastre, sin contar tu cuerpo.',
 };

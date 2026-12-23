@@ -16,6 +16,8 @@ export const plates: Dict['plates'] = {
   saveKind: (kind) => `Save for all: ${kind}`,
   saveOne: 'Only for this exercise',
   hide: "Don't show plates here",
+  less: (weight) => `Lower ${weight}`,
+  more: (weight) => `Raise ${weight}`,
   settings: {
     bars: 'What each bar weighs',
     unknown: 'Not sure',

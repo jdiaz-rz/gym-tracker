@@ -100,12 +100,25 @@ export function PreviousTime({ sets, unit }: { sets: LoggedSet[]; unit: WeightUn
   const t = useT();
   const k = t.session.sheet;
   return (
-    <View style={{ marginTop: 30, gap: 2 }}>
-      <Txt accessibilityRole="header" variant="heading" style={{ marginBottom: space.xs }}>
+    <View style={{ marginTop: 30, gap: 6 }}>
+      <Txt accessibilityRole="header" variant="heading">
         {k.previous}
       </Txt>
-      <Txt style={{ fontWeight: '600' }}>{sets.length ? summarizeSets(sets, unit, t) : k.firstTime}</Txt>
-      <Txt muted>{sets.length ? shortDate(sets[0].date, t) : k.firstTimeHint}</Txt>
+      {sets.length ? (
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: space.md }}>
+          <Txt variant="subheading" style={{ flex: 1 }}>
+            {summarizeSets(sets, unit, t)}
+          </Txt>
+          <Txt variant="small" muted>
+            {shortDate(sets[0].date, t)}
+          </Txt>
+        </View>
+      ) : (
+        <View>
+          <Txt style={{ fontWeight: '600' }}>{k.firstTime}</Txt>
+          <Txt muted>{k.firstTimeHint}</Txt>
+        </View>
+      )}
     </View>
   );
 }
@@ -127,8 +140,11 @@ export function Finished({
   const k = t.session.entry;
   return (
     <View>
-      <Icon name="gym" size={56} />
-      <Txt accessibilityRole="header" variant="heading" style={{ marginTop: space.md }}>
+      <Icon name="gym" size={64} />
+      <Txt
+        accessibilityRole="header"
+        variant="heading"
+        style={{ marginTop: space.md, marginBottom: space.xs, fontSize: 24, lineHeight: 29 }}>
         {pair ? k.pairDone : k.done}
       </Txt>
       <Txt muted style={{ marginBottom: space.lg }}>

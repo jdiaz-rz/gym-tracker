@@ -16,6 +16,7 @@ export const catalog: Dict['catalog'] = {
     also: (muscles) => `Also: ${muscles}`,
     variant: 'Variant',
     addVariant: 'Add variant (another machine, cable…)',
+    addVariantTitle: 'Add variant',
     isDefault: 'Default',
     other: 'Another variant',
     defaultVariant: 'Default variant',
@@ -70,6 +71,7 @@ export const catalog: Dict['catalog'] = {
   new: {
     example: 'E.g. Gironda row',
     muscle: 'Main muscle',
+    pickMuscle: 'Pick the muscle',
     kind: 'Type',
     kindNote: 'Compound: moves several joints (press, row). Isolation: just one (curl, extension).',
     firstVariant: 'First variant',

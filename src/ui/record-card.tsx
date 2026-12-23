@@ -10,16 +10,45 @@ import { Card, Txt } from '@/ui/primitives';
 import { RankEmblem } from '@/ui/rank-emblem';
 import { Icon } from '@/ui/icon';
 
-export function RecordCard({ detail }: { detail: string }) {
+/** Qué mejoró, cuánto es ahora y cuánto era. */
+export type RecordNote = { what: string; now: string; before: string };
+
+export function RecordCard({ note }: { note: RecordNote }) {
   const c = useTheme();
   const t = useT();
+  const k = t.session.sheet;
+  // Los textos largos («Tu peso y 10 kg × 8») van debajo: a la derecha no caben.
+  const short = note.now.length <= 9 && note.before.length <= 9;
+  const values = (
+    <View style={{ alignItems: short ? 'flex-end' : 'flex-start' }}>
+      <Txt variant="number" style={short ? { fontSize: 24, lineHeight: 28 } : { fontSize: 19, lineHeight: 24 }}>
+        {note.now}
+      </Txt>
+      <Txt variant="small" muted>
+        {k.recordBefore(note.before)}
+      </Txt>
+    </View>
+  );
   return (
     <Notice
-      icon={<Icon name="trophy" size={28} color={c.warning} />}
-      title={t.session.sheet.newRecord}
-      detail={detail}
+      amber
+      icon={<Icon name="cup" size={40} color={c.warning} />}
+      title={k.newRecord}
+      detail={note.what}
+      side={short ? values : undefined}
+      below={short ? undefined : values}
     />
   );
+}
+
+/** Como viaja al pasar al otro ejercicio de la biserie. */
+export function parseRecord(text: string | undefined): RecordNote | null {
+  try {
+    const n = JSON.parse(text ?? '') as Partial<RecordNote>;
+    return n.what && n.now && n.before ? { what: n.what, now: n.now, before: n.before } : null;
+  } catch {
+    return null;
+  }
 }
 
 export type RankUp = { muscle: Muscle; rank: Rank };
@@ -41,18 +70,30 @@ export function RankUpCard({ muscle, rank }: RankUp) {
   );
 }
 
-type NoticeProps = { icon: ReactNode; title: string; detail: string };
+type NoticeProps = {
+  icon: ReactNode;
+  title: string;
+  detail: string;
+  /** Con el borde ámbar. */
+  amber?: boolean;
+  side?: ReactNode;
+  below?: ReactNode;
+};
 
-function Notice({ icon, title, detail }: NoticeProps) {
+function Notice({ icon, title, detail, amber, side, below }: NoticeProps) {
+  const c = useTheme();
   return (
     <Card
       accessibilityLiveRegion="polite"
       style={{
         marginTop: space.lg,
-        padding: space.lg,
+        paddingVertical: 14,
+        paddingHorizontal: space.lg,
+        borderWidth: amber ? 1.5 : 0,
+        borderColor: c.warning,
         flexDirection: 'row',
         alignItems: 'center',
-        gap: space.md,
+        gap: 14,
       }}>
       {icon}
       <View style={{ flex: 1 }}>
@@ -60,7 +101,9 @@ function Notice({ icon, title, detail }: NoticeProps) {
         <Txt variant="small" muted>
           {detail}
         </Txt>
+        {below}
       </View>
+      {side}
     </Card>
   );
 }

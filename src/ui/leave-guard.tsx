@@ -5,7 +5,9 @@ import { Modal, ScrollView, View } from 'react-native';
 
 import { useT } from '@/i18n';
 import { contentWidth, space, useTheme } from '@/theme';
-import { Button, Card, Txt } from '@/ui/primitives';
+import { Warning } from '@/ui/pieces';
+import { Button, Txt } from '@/ui/primitives';
+import { Window } from '@/ui/window';
 
 /**
  * `changed`: hay algo que se perdería. `closeInner`: lo que "atrás" debe cerrar antes que la pantalla (un buscador
@@ -58,25 +60,33 @@ export function LeaveDialog({
   const c = useTheme();
   const t = useT();
   const k = t.common.leave;
+  if (children) {
+    return (
+      <Modal visible={visible} transparent animationType="fade" onRequestClose={onStay}>
+        <ScrollView
+          style={{ flex: 1, backgroundColor: 'rgba(6,6,6,0.82)' }}
+          contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: space.md }}>
+          <View style={contentWidth} accessibilityViewIsModal>
+            {children}
+          </View>
+        </ScrollView>
+      </Modal>
+    );
+  }
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onStay}>
-      <ScrollView
-        style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.7)' }}
-        contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: space.lg }}>
-        <View style={contentWidth} accessibilityViewIsModal>
-          {children ?? (
-            <Card inset style={{ padding: space.lg, gap: space.sm }}>
-              <Txt variant="heading">{k.title}</Txt>
-              <Txt variant="small" style={{ color: problem ? c.warning : c.textMuted }}>
-                {problem ?? k.text}
-              </Txt>
-              {onSave ? <Button title={t.common.save} disabled={busy || problem !== null} onPress={onSave} /> : null}
-              <Button title={k.discard} kind="secondary" disabled={busy} onPress={onDiscard} />
-              <Button title={k.stay} kind="secondary" disabled={busy} onPress={onStay} />
-            </Card>
-          )}
-        </View>
-      </ScrollView>
-    </Modal>
+    <Window title={k.title} visible={visible} onClose={onStay}>
+      {problem ? (
+        <Warning style={{ marginTop: 10, marginBottom: 18 }}>{problem}</Warning>
+      ) : (
+        <Txt variant="small" style={{ marginTop: 10, marginBottom: 18, color: c.textMuted }}>
+          {k.text}
+        </Txt>
+      )}
+      <View style={{ gap: space.sm }}>
+        <Button title={k.stay} kind="light" disabled={busy} onPress={onStay} />
+        {onSave ? <Button title={t.common.save} disabled={busy || problem !== null} onPress={onSave} /> : null}
+        <Button title={k.discard} kind="secondary" disabled={busy} onPress={onDiscard} />
+      </View>
+    </Window>
   );
 }

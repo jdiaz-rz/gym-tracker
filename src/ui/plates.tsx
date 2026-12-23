@@ -2,7 +2,8 @@
 import { useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { Modal, Pressable, ScrollView, View } from 'react-native';
+import { Pressable, TextInput, View } from 'react-native';
+import Svg, { Rect } from 'react-native-svg';
 
 import { getSetting, setSetting } from '@/db/settings';
 import type { Variant } from '@/domain/catalog';
@@ -20,9 +21,12 @@ import {
 } from '@/domain/plates';
 import type { WeightUnit } from '@/domain/units';
 import { useT } from '@/i18n';
-import { contentWidth, space, touch, useTheme } from '@/theme';
-import { Field, ShortField } from '@/ui/fields';
-import { Button, Card, Txt, UnitSegments } from '@/ui/primitives';
+import { radius, space, touch, useTheme } from '@/theme';
+import { ShortField } from '@/ui/fields';
+import { Icon } from '@/ui/icon';
+import { TextButton } from '@/ui/pieces';
+import { Button, Card, Txt, UnitSegments, withTypeface } from '@/ui/primitives';
+import { Window } from '@/ui/window';
 
 export const PLATES_KEY = 'plates';
 
@@ -103,6 +107,7 @@ function BarDialog({
   onOwn: (bar: number | 'oculto') => void;
   onClose: () => void;
 }) {
+  const c = useTheme();
   const t = useT();
   const k = t.plates;
   const [text, setText] = useState(bar === null ? '' : plateText(bar, t));
@@ -112,38 +117,70 @@ function BarDialog({
     onClose();
   };
   return (
-    <Modal visible transparent animationType="fade" onRequestClose={onClose}>
-      <ScrollView
-        style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.7)' }}
-        // Arriba, para que el teclado no la tape.
-        contentContainerStyle={{ padding: space.lg, paddingTop: space.xxl * 2 }}
-        keyboardShouldPersistTaps="handled">
-        <View style={contentWidth} accessibilityViewIsModal>
-          <Card inset style={{ padding: space.lg, gap: space.md }}>
-            <Txt variant="heading">{k.title}</Txt>
-            <Field
-              label={k.weight(variant.unit)}
-              accessibilityLabel={k.weight(variant.unit)}
-              value={text}
-              onChangeText={setText}
-              keyboardType="decimal-pad"
-              autoFocus
-            />
-            <Txt variant="small" muted>
-              {k.hint}
-            </Txt>
-            <Button
-              title={k.saveKind(t.labels.equipment[variant.equipment])}
-              disabled={value === null}
-              onPress={done(() => onKind(value!))}
-            />
-            <Button kind="secondary" title={k.saveOne} disabled={value === null} onPress={done(() => onOwn(value!))} />
-            {canHide ? <Button kind="secondary" title={k.hide} onPress={done(() => onOwn('oculto'))} /> : null}
-            <Button kind="secondary" title={t.common.cancel} onPress={onClose} />
-          </Card>
-        </View>
-      </ScrollView>
-    </Modal>
+    <Window title={k.title} onClose={onClose}>
+      <Svg width="100%" height={44} viewBox="0 0 326 44" style={{ marginTop: 14, marginBottom: 6 }}>
+        <Rect x={4} y={16} width={70} height={12} rx={4} fill={c.textMuted} />
+        <Rect x={252} y={16} width={70} height={12} rx={4} fill={c.textMuted} />
+        <Rect x={74} y={9} width={8} height={26} rx={2} fill={c.accentBright} />
+        <Rect x={244} y={9} width={8} height={26} rx={2} fill={c.accentBright} />
+        <Rect x={82} y={19} width={162} height={6} fill="#6B6B6B" />
+      </Svg>
+      <Txt variant="small" muted style={{ marginBottom: 6 }}>
+        {k.weight(variant.unit)}
+      </Txt>
+      <View style={{ flexDirection: 'row', gap: 6 }}>
+        <TextInput
+          accessibilityLabel={k.weight(variant.unit)}
+          value={text}
+          onChangeText={setText}
+          keyboardType="decimal-pad"
+          autoFocus
+          style={[
+            withTypeface({ fontSize: 28, letterSpacing: -0.5 }, 600, 118),
+            {
+              flex: 1,
+              minWidth: 0,
+              height: 60,
+              paddingHorizontal: space.lg,
+              borderRadius: radius.md,
+              backgroundColor: '#0F0F0F',
+              color: c.text,
+            },
+          ]}
+        />
+        {([-1, 1] as const).map((d) => (
+          <Pressable
+            key={d}
+            accessibilityRole="button"
+            accessibilityLabel={(d < 0 ? k.less : k.more)(`1 ${variant.unit}`)}
+            onPress={() => setText(plateText(Math.max(0, (value ?? 0) + d), t))}
+            style={({ pressed }) => ({
+              width: 60,
+              height: 60,
+              borderRadius: radius.md,
+              backgroundColor: '#2A2A2A',
+              alignItems: 'center',
+              justifyContent: 'center',
+              opacity: pressed ? 0.6 : 1,
+            })}>
+            <Icon name={d < 0 ? 'remove' : 'add'} size={22} />
+          </Pressable>
+        ))}
+      </View>
+      <Txt variant="small" muted style={{ marginTop: space.md, marginBottom: space.lg }}>
+        {k.hint}
+      </Txt>
+      <View style={{ gap: space.sm }}>
+        <Button
+          title={k.saveKind(t.labels.equipment[variant.equipment])}
+          disabled={value === null}
+          onPress={done(() => onKind(value!))}
+        />
+        <Button kind="secondary" title={k.saveOne} disabled={value === null} onPress={done(() => onOwn(value!))} />
+        {canHide ? <Button kind="secondary" title={k.hide} onPress={done(() => onOwn('oculto'))} /> : null}
+        <TextButton title={t.common.cancel} onPress={onClose} />
+      </View>
+    </Window>
   );
 }
 

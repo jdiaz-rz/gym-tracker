@@ -3,6 +3,7 @@ import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { DayProgress } from '@/db/session';
+import type { Muscle } from '@/domain/anatomy';
 import { currentExercise, nameToday } from '@/domain/rest';
 import { type RoutineDay, formatRest } from '@/domain/routine';
 import { useT } from '@/i18n';
@@ -13,9 +14,12 @@ import { Icon } from '@/ui/icon';
 import { Txt } from '@/ui/primitives';
 import { TopBar } from '@/ui/top-bar';
 
+const NONE = new Set<Muscle>();
+
 export function TodayHeader({
   dateLabel,
   title,
+  text,
   day,
   progress,
   extras,
@@ -23,6 +27,8 @@ export function TodayHeader({
 }: {
   dateLabel: string;
   title: string;
+  /** Sin entrenamiento: lo que se dice en vez de los números del día. */
+  text?: string;
   /** Lo que toca hoy, o null si es descanso. */
   day: RoutineDay | null;
   progress: DayProgress | undefined;
@@ -35,12 +41,14 @@ export function TodayHeader({
   const s = t.today.screen;
   const insets = useSafeAreaInsets();
   const muscleOf = useMuscleOf();
-  const lit = day ? musclesOf(day, muscleOf) : null;
+  // En un descanso va el cuerpo sin nada encendido.
+  const lit = day ? musclesOf(day, muscleOf) : text ? NONE : null;
 
   const sets = day?.exercises.reduce((n, e) => n + e.sets, 0) ?? 0;
   const done = day?.exercises.reduce((n, e) => n + Math.min(e.sets, progress?.[e.id]?.done ?? 0), 0) ?? 0;
   const rest = day ? commonRest(day) : null;
   const next = day && progress ? currentExercise(day.exercises, progress) : null;
+  const finished = !!day && !!progress && sets > 0 && !next;
   const lines = day
     ? [
         t.common.exercises(day.exercises.length),
@@ -48,7 +56,9 @@ export function TodayHeader({
         rest === null ? null : s.rest(formatRest(rest, t)),
         extras ? s.addedFromOther(extras) : null,
       ].filter(Boolean)
-    : [];
+    : text
+      ? [text]
+      : [];
 
   return (
     <View
@@ -61,18 +71,33 @@ export function TodayHeader({
         overflow: 'hidden',
       }}>
       <View style={[contentWidth, { paddingHorizontal: space.xl }]}>
-        {lit?.size ? (
+        {lit && (lit.size || !day) ? (
           <View style={{ position: 'absolute', right: 0, top: 48 }}>
-            <BodyOfDay lit={lit} />
+            <BodyOfDay lit={lit} short={finished} />
           </View>
         ) : null}
         <TopBar label={dateLabel} />
-        <Txt accessibilityRole="header" variant="hero" style={{ marginTop: day ? space.xxl : space.xl }}>
+        <Txt
+          accessibilityRole="header"
+          variant="hero"
+          style={[
+            { marginTop: day || text ? space.xxl : space.xl },
+            text ? { maxWidth: 210, fontSize: 36, lineHeight: 38 } : null,
+          ]}>
           {/* Un nombre doble («Brazo/Hombro») va en dos líneas, para dejarle sitio al cuerpo. */}
           {title.replace(/\s*\/\s*/g, '/\n')}
         </Txt>
         {lines.length ? (
-          <Txt style={{ marginTop: space.lg, color: c.textSoft, lineHeight: 23 }}>{lines.join('\n')}</Txt>
+          <Txt
+            style={{
+              marginTop: space.lg,
+              marginBottom: text ? 44 : 0,
+              maxWidth: 210,
+              color: c.textSoft,
+              lineHeight: 23,
+            }}>
+            {lines.join('\n')}
+          </Txt>
         ) : null}
         {next ? (
           <Pressable
@@ -96,10 +121,16 @@ export function TodayHeader({
             </Txt>
             <Icon name="play" color={c.onAccent} mono />
           </Pressable>
-        ) : day && progress && sets ? (
-          <Txt variant="subheading" style={{ marginTop: space.xl }}>
-            {t.session.rest.allDone}
-          </Txt>
+        ) : finished ? (
+          <View style={{ marginTop: 30, gap: 14 }}>
+            <View style={{ height: 8, borderRadius: 4, backgroundColor: c.accentBright }} />
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+              <Icon name="cup" size={30} />
+              <Txt variant="subheading" style={{ flex: 1 }}>
+                {t.session.rest.allDone}
+              </Txt>
+            </View>
+          </View>
         ) : null}
       </View>
     </View>

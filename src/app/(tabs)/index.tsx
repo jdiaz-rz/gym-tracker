@@ -14,7 +14,9 @@ import { DeloadBanner } from '@/ui/deload-ui';
 import { DiscomfortToday } from '@/ui/discomfort-today';
 import { DayPlan, useDayProgress } from '@/ui/day-plan';
 import { MissedDay } from '@/ui/missed-day';
+import { Wide } from '@/ui/pieces';
 import { Button, Card, SectionLabel, Txt } from '@/ui/primitives';
+import { RestDay } from '@/ui/rest-day';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { TodayHeader } from '@/ui/today-header';
 import { UnsavedSets, useUnsavedSets } from '@/ui/unsaved-sets';
@@ -60,7 +62,18 @@ export default function TodayScreen() {
     );
     reload();
   };
-  const nameOf = (dayId: string) => state?.routine.days.find((d) => d.id === dayId)?.name ?? '';
+  const dayOf = (dayId: string) => state?.routine.days.find((d) => d.id === dayId);
+  const nameOf = (dayId: string) => dayOf(dayId)?.name ?? '';
+  const restToday = cycle?.now.kind === 'descanso' ? cycle.now : null;
+  const next = week ? nextOf(week) : undefined;
+  // Lo que se dice arriba cuando no hay entrenamiento.
+  const idle = !week || day ? null : restToday ? s.restDay : week.skippedToday ? s.skippedTitle : s.restDay;
+  const idleText =
+    restToday && restToday.of > 1
+      ? `${s.restText}\n${t.routines.cycle.restCount(restToday.n, restToday.of)}`
+      : !restToday && week?.skippedToday
+        ? s.skippedText(week.skippedToday.name)
+        : s.restText;
 
   return (
     <ScrollView
@@ -68,7 +81,8 @@ export default function TodayScreen() {
       contentContainerStyle={{ paddingBottom: space.xxl + REST_BAR_SPACE }}>
       <TodayHeader
         dateLabel={capitalize(dateLabel)}
-        title={day ? day.name : s.title}
+        title={day?.name ?? idle ?? s.title}
+        text={idle ? idleText : undefined}
         day={day}
         progress={progress}
         extras={week?.extras.length ?? 0}
@@ -147,13 +161,17 @@ export default function TodayScreen() {
             ) : cycle?.now.kind === 'descanso' ? (
               <CycleRest week={week} routine={state.routine} onChanged={reload} />
             ) : week.skippedToday ? (
-              <Card style={{ marginTop: space.xl, padding: space.lg, gap: space.md }}>
-                <Txt variant="heading">{s.skippedTitle}</Txt>
-                <Txt muted>{s.skippedText(week.skippedToday.name)}</Txt>
+              <Wide style={{ marginTop: space.md }}>
                 <Button title={s.undo} kind="secondary" onPress={() => mark(week.skippedToday!.id, 'normal')} />
-              </Card>
+              </Wide>
             ) : (
-              <RestDay week={week} nameOf={nameOf} onDoDay={() => changeDay('intercambiar')} />
+              <RestDay
+                when={next ? capitalize(relativeDay(next.date!, week.today, t)) : ''}
+                next={(next && dayOf(next.dayId)) ?? null}
+                train={
+                  week.hasSetsToday ? undefined : { title: s.trainToday, onPress: () => changeDay('intercambiar') }
+                }
+              />
             )}
           </>
         )}
@@ -163,33 +181,11 @@ export default function TodayScreen() {
   );
 }
 
-function RestDay({ week, nameOf, onDoDay }: { week: Week; nameOf: (id: string) => string; onDoDay: () => void }) {
-  // Próximo día programado de esta semana (después de hoy), si queda alguno.
-  const t = useT();
-  const s = t.today.screen;
-  const next = week.plan
+/** El próximo día programado de esta semana (después de hoy) que falta por hacer. */
+function nextOf(week: Week) {
+  return week.plan
     .filter((p) => p.mark === 'normal' && p.date !== null && p.date > week.today && !week.done.has(p.dayId))
     .sort((a, b) => (a.date! < b.date! ? -1 : 1))[0];
-  return (
-    <Card style={{ marginTop: space.xl, padding: space.lg, gap: space.md }}>
-      <Txt variant="heading">{s.restDay}</Txt>
-      {next ? (
-        <>
-          <Txt muted>
-            {capitalize(relativeDay(next.date!, week.today, t))}: {nameOf(next.dayId)}
-          </Txt>
-          <Button
-            kind="secondary"
-            title={s.seeNext}
-            onPress={() => router.push({ pathname: '/dia/[id]', params: { id: next.dayId } })}
-          />
-        </>
-      ) : (
-        <Txt muted>{s.noMoreDays}</Txt>
-      )}
-      {week.hasSetsToday ? null : <Button kind="secondary" title={s.trainToday} onPress={onDoDay} />}
-    </Card>
-  );
 }
 
 function capitalize(s: string): string {

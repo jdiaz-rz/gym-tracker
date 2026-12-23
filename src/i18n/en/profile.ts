@@ -44,6 +44,8 @@ export const profile: Dict['profile'] = {
   yesDelete: 'Yes, delete my profile',
   deleted: 'You deleted your profile.',
   chartEdit: 'Log or correct my weight',
+  chartEmpty: "Log your weight and you'll see how it changes here.",
+  chartAdd: 'Log my weight',
   moved: (total, body, added) => `Total moved: ${total} (your weight ${body} + added ${added})`,
   movedBody: (total) => `Total moved: ${total} (your weight, nothing added)`,
 };

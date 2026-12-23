@@ -141,7 +141,6 @@ export default function EditDayScreen() {
                 }
               : undefined
           }
-          onCancel={() => setPicker(null)}
           onPick={(e) => {
             setPicker(null);
             if (mode === 'replace') return setList(replaceDraftExercise(list, picker.exId, e.id, e.name));

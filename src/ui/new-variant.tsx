@@ -8,7 +8,8 @@ import { useT } from '@/i18n';
 import { space } from '@/theme';
 import { LeaveDialog, useLeaveGuard } from '@/ui/leave-guard';
 import { Field } from '@/ui/fields';
-import { Button, Card, Chip, Txt } from '@/ui/primitives';
+import { FloatPanel } from '@/ui/pieces';
+import { Button, Chip, Txt } from '@/ui/primitives';
 import { UnitRow } from '@/ui/variant-card';
 
 export function NewVariantForm({
@@ -32,9 +33,10 @@ export function NewVariantForm({
   };
 
   return (
-    <Card style={{ padding: space.lg, gap: space.md }}>
-      <Field label={k.name} placeholder={k.variantExample} value={name} onChangeText={setName} autoFocus />
-      <Txt variant="label" muted>
+    <FloatPanel title={k.addVariantTitle}>
+      <View style={{ height: 14 }} />
+      <Field dark label={k.name} placeholder={k.variantExample} value={name} onChangeText={setName} autoFocus />
+      <Txt variant="label" muted style={{ marginTop: space.lg, marginBottom: space.sm }}>
         {k.equipment}
       </Txt>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
@@ -42,12 +44,14 @@ export function NewVariantForm({
           <Chip key={e} label={t.labels.equipment[e]} selected={equipment === e} onPress={() => setEquipment(e)} />
         ))}
       </View>
-      <UnitRow label={k.machineUses} value={unit} onChange={setUnit} />
+      <View style={{ marginVertical: space.lg }}>
+        <UnitRow label={k.machineUses} value={unit} onChange={setUnit} />
+      </View>
       <View style={{ flexDirection: 'row', gap: space.sm }}>
         <View style={{ flex: 1 }}>
           <Button kind="secondary" title={t.common.cancel} onPress={onCancel} />
         </View>
-        <View style={{ flex: 1 }}>
+        <View style={{ flex: 1.4 }}>
           <Button title={t.common.save} disabled={busy || name.trim().length === 0} onPress={save} />
         </View>
       </View>
@@ -59,6 +63,6 @@ export function NewVariantForm({
         onDiscard={() => guard.leave(() => {})}
         onStay={guard.stay}
       />
-    </Card>
+    </FloatPanel>
   );
 }

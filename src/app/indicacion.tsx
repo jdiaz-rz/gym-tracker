@@ -13,10 +13,12 @@ import { localDate, parseLoad } from '@/domain/logging';
 import { type WeightUnit, toKg } from '@/domain/units';
 import { addDays } from '@/domain/week';
 import { contentWidth, space, useTheme } from '@/theme';
+import { BodyPanel } from '@/ui/body-panel';
 import { DayPicker } from '@/ui/discomfort-ui';
 import { ExercisePicker } from '@/ui/exercise-picker';
 import { LeaveDialog, useLeaveGuard } from '@/ui/leave-guard';
 import { Field } from '@/ui/fields';
+import { Wide } from '@/ui/pieces';
 import { Button, Chip, SectionLabel, Txt, UnitSegments, ScreenTitle } from '@/ui/primitives';
 
 const KINDS: Indication['kind'][] = ['no_musculo', 'no_ejercicio', 'tope', 'nota'];
@@ -52,7 +54,6 @@ export default function IndicationScreen() {
         keyboardShouldPersistTaps="handled">
         <ExercisePicker
           title={k.whichExercise}
-          onCancel={() => setPicking(false)}
           onPick={async (e) => {
             setPicking(false);
             setExercise(e);
@@ -93,6 +94,9 @@ export default function IndicationScreen() {
       contentContainerStyle={[contentWidth, { padding: space.xl, paddingTop: space.xs, paddingBottom: space.xxl }]}
       keyboardShouldPersistTaps="handled">
       <ScreenTitle>{t.titles.indication}</ScreenTitle>
+      <Txt muted style={{ marginTop: 10 }}>
+        {k.subtitle}
+      </Txt>
       <View style={{ marginTop: space.lg, flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
         {KINDS.map((x) => (
           <Chip key={x} label={k.kinds[x]} selected={x === kind} onPress={() => setKind(x)} />
@@ -102,6 +106,14 @@ export default function IndicationScreen() {
       {kind === 'no_musculo' ? (
         <>
           <SectionLabel>{k.whichMuscle}</SectionLabel>
+          <View style={{ marginBottom: space.lg }}>
+            <BodyPanel
+              muscle={muscle}
+              text={muscle ? t.labels.muscles[muscle] : k.pickMuscle}
+              width={96}
+              onTouch={(_, m) => m && setMuscle(m)}
+            />
+          </View>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
             {MUSCLES.map((m) => (
               <Chip key={m} label={t.labels.muscles[m]} selected={m === muscle} onPress={() => setMuscle(m)} />
@@ -113,7 +125,9 @@ export default function IndicationScreen() {
       {kind === 'no_ejercicio' || kind === 'tope' ? (
         <>
           <SectionLabel>{k.whichExercise}</SectionLabel>
-          <Button kind="secondary" title={exercise?.name ?? k.choose} onPress={() => setPicking(true)} />
+          <Wide>
+            <Button kind="secondary" title={exercise?.name ?? k.choose} onPress={() => setPicking(true)} />
+          </Wide>
         </>
       ) : null}
 
@@ -141,6 +155,7 @@ export default function IndicationScreen() {
         <>
           <SectionLabel>{k.text}</SectionLabel>
           <Field
+            wide
             value={text}
             onChangeText={setText}
             placeholder={k.textPlaceholder}
@@ -165,9 +180,9 @@ export default function IndicationScreen() {
         onChange={setUntil}
       />
 
-      <View style={{ marginTop: space.xl }}>
+      <Wide style={{ marginTop: 26 }}>
         <Button title={k.save} disabled={!input || busy} onPress={save} />
-      </View>
+      </Wide>
 
       <LeaveDialog
         visible={guard.asking}

@@ -93,10 +93,28 @@ function Status({ status, onRed }: { status: DayStatus; onRed: boolean }) {
   const color = onRed ? c.onAccent : status === 'hecho' ? c.text : status === 'sin_hacer' ? c.warning : c.textMuted;
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-      {status === 'hecho' ? <Icon name="check" size={16} color={color} mono={onRed} /> : null}
-      <Txt variant="small" style={{ color }}>
+      {status === 'hecho' ? <DoneMark onRed={onRed} /> : null}
+      <Txt variant="small" style={{ color, fontWeight: status === 'hecho' ? '600' : '400' }}>
         {t.labels.dayStatus[status]}
       </Txt>
+    </View>
+  );
+}
+
+/** El visto lleno: rojo, o blanco encima del rojo. */
+function DoneMark({ onRed }: { onRed: boolean }) {
+  const c = useTheme();
+  return (
+    <View
+      style={{
+        width: 20,
+        height: 20,
+        borderRadius: 10,
+        backgroundColor: onRed ? c.onAccent : c.accent,
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}>
+      <Icon name="check" size={13} color={onRed ? c.accent : c.onAccent} mono />
     </View>
   );
 }

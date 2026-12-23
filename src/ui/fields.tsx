@@ -4,21 +4,27 @@ import { StyleSheet, TextInput, type TextInputProps, View } from 'react-native';
 import { radius, space, useTheme } from '@/theme';
 import { CenteredInput } from '@/ui/centered-input';
 import { Icon } from '@/ui/icon';
-import { Txt, withTypeface } from '@/ui/primitives';
+import { CARD_BLEED, IconButton, Txt, withTypeface } from '@/ui/primitives';
 
 export function Field({
   label,
   strong,
+  wide,
+  dark,
   ...rest
 }: TextInputProps & {
   label?: string;
+  /** Tan ancho como los paneles, suelto en la pantalla. */
+  wide?: boolean;
+  /** Dentro de un panel que flota. */
+  dark?: boolean;
   /** Para el nombre de lo que se edita: letra más grande y gruesa. */ strong?: boolean;
 }) {
   const c = useTheme();
   return (
-    <View style={{ gap: space.xs }}>
+    <View style={{ gap: wide || dark ? 6 : space.xs, marginHorizontal: wide ? -CARD_BLEED : 0 }}>
       {label ? (
-        <Txt variant="label" muted>
+        <Txt variant="label" muted style={{ marginLeft: wide ? CARD_BLEED : 0 }}>
           {label}
         </Txt>
       ) : null}
@@ -26,11 +32,11 @@ export function Field({
         placeholderTextColor={c.textFaint}
         style={[
           styles.field,
-          strong ? withTypeface({ fontSize: 17 }, 600) : withTypeface({ fontSize: 16 }),
+          strong ? withTypeface({ fontSize: 17 }, 600) : withTypeface({ fontSize: wide || dark ? 17 : 16 }),
           {
             color: c.text,
-            backgroundColor: strong ? c.panel : c.surfaceRaised,
-            minHeight: strong ? 56 : 52,
+            backgroundColor: dark ? '#0F0F0F' : strong ? c.panel : c.surfaceRaised,
+            minHeight: strong || wide || dark ? 56 : 52,
             paddingVertical: rest.multiline ? 14 : 0,
           },
         ]}
@@ -74,6 +80,49 @@ export function BigNumberField(props: TextInputProps) {
       ]}
       {...props}
     />
+  );
+}
+
+/** El mismo, con − y + a la derecha. */
+export function BigStepField({
+  value,
+  onChangeText,
+  less,
+  more,
+  onStep,
+  ...rest
+}: TextInputProps & {
+  /** Lo que leen − y + en el lector de pantalla. */
+  less: string;
+  more: string;
+  onStep: (sign: 1 | -1) => void;
+}) {
+  const c = useTheme();
+  return (
+    <View
+      style={{
+        paddingBottom: 10,
+        borderBottomWidth: 1,
+        borderBottomColor: '#333333',
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: space.md,
+      }}>
+      <TextInput
+        value={value}
+        onChangeText={onChangeText}
+        placeholderTextColor={c.textFaint}
+        style={[
+          withTypeface({ fontSize: 54, letterSpacing: -1.1 }, 600, 118),
+          { flex: 1, minWidth: 0, height: 66, padding: 0, color: c.text },
+        ]}
+        {...rest}
+      />
+      <View style={{ flexDirection: 'row', gap: space.xs }}>
+        <IconButton filled icon="remove" size={20} label={less} onPress={() => onStep(-1)} />
+        <IconButton filled icon="add" size={20} label={more} onPress={() => onStep(1)} />
+      </View>
+    </View>
   );
 }
 

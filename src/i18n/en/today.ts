@@ -23,6 +23,7 @@ export const today: Dict['today'] = {
     skippedText: (name) => `You skipped ${name} this week.`,
     undo: 'Undo',
     restDay: 'Rest day',
+    restText: 'No training today.',
     seeNext: "See what's next",
     noMoreDays: 'No training days left this week.',
     trainToday: 'Train a day today',

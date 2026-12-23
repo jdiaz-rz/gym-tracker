@@ -22,7 +22,8 @@ import { contentWidth, space, touch, useTheme } from '@/theme';
 import { BodyOfExercise } from '@/ui/body-mini';
 import { DeleteExercise } from '@/ui/delete-exercise';
 import { NewVariantForm } from '@/ui/new-variant';
-import { Button, Chip, ScreenTitle, Segments, Txt } from '@/ui/primitives';
+import { Wide } from '@/ui/pieces';
+import { Button, Chip, ScreenTitle, Txt } from '@/ui/primitives';
 import { RenameDialog } from '@/ui/rename-dialog';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { VariantCard } from '@/ui/variant-card';
@@ -119,8 +120,10 @@ export default function ExerciseScreen() {
         {k.variant}
       </Txt>
       {variants.length > 1 ? (
-        <View style={{ marginBottom: space.md, marginHorizontal: -space.md }}>
-          <VariantPicker variants={variants} shown={shown?.id} onPick={setChosen} />
+        <View style={{ marginBottom: 14, flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+          {variants.map((v) => (
+            <Chip key={v.id} label={v.name} selected={v.id === shown?.id} onPress={() => setChosen(v.id)} />
+          ))}
         </View>
       ) : null}
       <View style={{ gap: space.md }}>
@@ -151,7 +154,7 @@ export default function ExerciseScreen() {
         ))}
       </View>
 
-      <View style={{ marginTop: space.lg }}>
+      <View style={{ marginTop: space.sm }}>
         {adding ? (
           <NewVariantForm
             onCancel={() => setAdding(false)}
@@ -162,7 +165,9 @@ export default function ExerciseScreen() {
             }}
           />
         ) : (
-          <Button kind="secondary" icon="add" title={k.addVariant} onPress={() => setAdding(true)} />
+          <Wide>
+            <Button kind="secondary" icon="add" title={k.addVariant} onPress={() => setAdding(true)} />
+          </Wide>
         )}
       </View>
       {exercise.isCustom ? <DeleteExercise id={exercise.id} name={exercise.name} /> : null}
@@ -191,33 +196,5 @@ export default function ExerciseScreen() {
         />
       ) : null}
     </ScrollView>
-  );
-}
-
-/** Dos o tres con nombres cortos caben en una barra; si no, van en varias filas. */
-function VariantPicker({
-  variants,
-  shown,
-  onPick,
-}: {
-  variants: Variant[];
-  shown?: string;
-  onPick: (id: string) => void;
-}) {
-  if (variants.length <= 3 && variants.reduce((n, v) => n + v.name.length, 0) <= 30) {
-    return (
-      <Segments
-        options={variants.map((v) => ({ value: v.id, label: v.name }))}
-        value={shown ?? null}
-        onChange={onPick}
-      />
-    );
-  }
-  return (
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, paddingHorizontal: space.md }}>
-      {variants.map((v) => (
-        <Chip key={v.id} label={v.name} selected={v.id === shown} onPress={() => onPick(v.id)} />
-      ))}
-    </View>
   );
 }

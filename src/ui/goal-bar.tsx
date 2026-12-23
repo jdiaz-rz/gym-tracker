@@ -98,13 +98,15 @@ export function GoalBar({ view, today, setup, first, onPress }: Props) {
             </Txt>
           </View>
           <Progress view={view} drawing={drawingOf(view, setup)} expectedKg={s.expectedKg} progress={s.progress} />
-          <Txt variant="small" muted style={{ textAlign: 'center' }}>
-            {k.left(left)}
-          </Txt>
+          <Txt style={{ textAlign: 'center', fontWeight: '600' }}>{k.left(left)}</Txt>
           {pace ? (
-            <Txt variant="small" style={{ textAlign: 'center', color: late ? c.warning : c.textMuted }}>
-              {pace}
-            </Txt>
+            <View
+              style={{ marginTop: 2, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 6 }}>
+              {late ? <Icon name="urgent" size={18} color={c.warning} mono /> : null}
+              <Txt variant="small" style={{ flexShrink: 1, color: late ? c.warning : c.textMuted }}>
+                {pace}
+              </Txt>
+            </View>
           ) : null}
         </>
       )}

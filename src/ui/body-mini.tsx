@@ -1,19 +1,21 @@
 // Un cuerpo pequeño con los músculos de un día encendidos en rojo: en el encabezado de Hoy y en cada día de Semana.
 import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useState } from 'react';
-import { View } from 'react-native';
+import { type StyleProp, View, type ViewStyle } from 'react-native';
 import Svg, { G, Path } from 'react-native-svg';
 
 import { listExercises } from '@/db/catalog';
 import { MUSCLES, type Muscle, zoneOf } from '@/domain/anatomy';
 import { FLAT_BACK, FLAT_FRONT, FLAT_VIEW, type FlatSide } from '@/domain/body-2d';
+import type { Spot } from '@/domain/body-spots';
 import { type RoutineDay, proposedOption } from '@/domain/routine';
 import { space } from '@/theme';
-import { Half } from '@/ui/body-flat';
+import { Half, Spots } from '@/ui/body-flat';
+import { ScreenTitle, Txt } from '@/ui/primitives';
 import type { Tones } from '@/ui/rank-colors';
 
-const LIT: Tones = { base: '#9C1C1C', light: '#BC3535', shade: '#6E1212' };
-const OFF: Tones = { base: '#2E2E2E', light: '#3D3D3D', shade: '#232323' };
+export const LIT: Tones = { base: '#9C1C1C', light: '#BC3535', shade: '#6E1212' };
+export const OFF: Tones = { base: '#2E2E2E', light: '#3D3D3D', shade: '#232323' };
 
 type MuscleOf = Map<string, Muscle>;
 
@@ -55,7 +57,19 @@ function BodyLit({ side, lit, soft, width }: LitProps) {
 }
 
 /** Un lado del cuerpo muy pequeño: a ese tamaño bastan dos colores, y así se dibuja rápido aunque haya muchos. */
-function BodySpot({ side, lit, width, tone }: { side: FlatSide; lit: Set<Muscle>; width: number; tone: SpotTone }) {
+function BodySpot({
+  side,
+  lit,
+  width,
+  tone,
+  spots,
+}: {
+  side: FlatSide;
+  lit: Set<Muscle>;
+  width: number;
+  tone: SpotTone;
+  spots?: Spot[];
+}) {
   const { x, y, width: w, height: h, axis } = FLAT_VIEW;
   const { on, off } = SPOT[tone];
   const shape = (inLit: boolean) =>
@@ -74,6 +88,7 @@ function BodySpot({ side, lit, width, tone }: { side: FlatSide; lit: Set<Muscle>
     <Svg width={width} height={(width * h) / w} viewBox={`${x} ${y} ${w} ${h}`}>
       {half}
       <G transform={`translate(${axis * 2} 0) scale(-1 1)`}>{half}</G>
+      <Spots spots={spots} />
     </Svg>
   );
 }
@@ -115,15 +130,16 @@ const SHEET = { width: 112, height: 168 };
 const SOFT: Tones = { base: '#5C2A2A', light: '#703636', shade: '#431D1D' };
 
 /** El de la ficha de un ejercicio: la mitad donde está su músculo, y los que ayudan en un rojo apagado. */
-export function BodyOfExercise({ main, others }: { main: Muscle; others: Muscle[] }) {
+export function BodyOfExercise({ main, others, small }: { main: Muscle; others: Muscle[]; small?: boolean }) {
   const has = (side: FlatSide) => side.some((p) => p.muscle === main);
   const side = has(FLAT_FRONT) && zoneOf(main) !== 'espalda' ? FLAT_FRONT : has(FLAT_BACK) ? FLAT_BACK : FLAT_FRONT;
   const legs = zoneOf(main) === 'piernas';
-  const height = (SHEET.width * FLAT_VIEW.height) / FLAT_VIEW.width;
+  const window = small ? { width: 92, height: 124 } : SHEET;
+  const height = (window.width * FLAT_VIEW.height) / FLAT_VIEW.width;
   return (
-    <View style={{ ...SHEET, overflow: 'hidden', pointerEvents: 'none' }}>
-      <View style={{ marginTop: legs ? SHEET.height - height : 0 }}>
-        <BodyLit side={side} lit={new Set([main])} soft={new Set(others)} width={SHEET.width} />
+    <View style={{ ...window, overflow: 'hidden', pointerEvents: 'none' }}>
+      <View style={{ marginTop: legs ? window.height - height : 0 }}>
+        <BodyLit side={side} lit={new Set([main])} soft={new Set(others)} width={window.width} />
       </View>
     </View>
   );
@@ -135,6 +151,7 @@ export function BodyPair({
   width = 24,
   tone = 'normal',
   stacked,
+  spots,
   gap = stacked ? space.sm : 6,
 }: {
   lit: Set<Muscle>;
@@ -143,11 +160,44 @@ export function BodyPair({
   gap?: number;
   /** Uno debajo del otro. */
   stacked?: boolean;
+  /** Puntos en ámbar: dónde hay una molestia. */
+  spots?: Spot[];
 }) {
   return (
     <View style={{ flexDirection: stacked ? 'column' : 'row', gap, pointerEvents: 'none' }}>
-      <BodySpot side={FLAT_FRONT} lit={lit} width={width} tone={tone} />
-      <BodySpot side={FLAT_BACK} lit={lit} width={width} tone={tone} />
+      <BodySpot side={FLAT_FRONT} lit={lit} width={width} tone={tone} spots={spots?.filter((s) => !s.back)} />
+      <BodySpot side={FLAT_BACK} lit={lit} width={width} tone={tone} spots={spots?.filter((s) => s.back)} />
+    </View>
+  );
+}
+
+/** El título de un día con su cuerpo de frente y de espalda a la derecha. */
+export function TitleWithBody({
+  title,
+  text,
+  strong,
+  more,
+  lit,
+  style,
+}: {
+  title: string;
+  text: string;
+  /** El texto en blanco, con `more` debajo en gris. */
+  strong?: boolean;
+  more?: string;
+  lit: Set<Muscle>;
+  style?: StyleProp<ViewStyle>;
+}) {
+  return (
+    <View style={[{ flexDirection: 'row', alignItems: 'center', gap: space.md }, style]}>
+      <View style={{ flex: 1, gap: 10 }}>
+        <ScreenTitle room={200}>{title.replace(/\s*\/\s*/g, '/\n')}</ScreenTitle>
+        <View>
+          <Txt muted={!strong}>{text}</Txt>
+          {more ? <Txt muted>{more}</Txt> : null}
+        </View>
+      </View>
+      <BodyPair lit={lit} width={50} gap={space.sm} />
     </View>
   );
 }
@@ -156,12 +206,28 @@ const WINDOW = { width: 176, height: 236 };
 const BODY_WIDTH = 182;
 
 /** El cuerpo del encabezado de Hoy: de frente o de espalda, y de la mitad donde están los músculos del día. */
-export function BodyOfDay({ lit }: { lit: Set<Muscle> }) {
+export function BodyOfDay({ lit, short }: { lit: Set<Muscle>; /** Más pequeño y sin los pies. */ short?: boolean }) {
+  if (!lit.size) {
+    return (
+      <View style={{ ...WINDOW, overflow: 'hidden', alignItems: 'center', paddingTop: 34, pointerEvents: 'none' }}>
+        <BodyLit side={FLAT_FRONT} lit={lit} width={150} />
+      </View>
+    );
+  }
   const shown = (side: FlatSide) =>
     new Set(side.flatMap((p) => (p.muscle && lit.has(p.muscle) ? [p.muscle] : []))).size;
   const side = shown(FLAT_BACK) > shown(FLAT_FRONT) ? FLAT_BACK : FLAT_FRONT;
   const legs = [...lit].filter((m) => zoneOf(m) === 'piernas').length > lit.size / 2;
   const height = (BODY_WIDTH * FLAT_VIEW.height) / FLAT_VIEW.width;
+  if (short) {
+    return (
+      <View style={{ ...WINDOW, height: 196, overflow: 'hidden', alignItems: 'center', pointerEvents: 'none' }}>
+        <View style={{ marginTop: legs ? -148 : 0 }}>
+          <BodyLit side={side} lit={lit} width={150} />
+        </View>
+      </View>
+    );
+  }
   return (
     <View style={{ ...WINDOW, overflow: 'hidden', pointerEvents: 'none' }}>
       <View style={{ marginTop: legs ? WINDOW.height - height + 24 : 0 }}>

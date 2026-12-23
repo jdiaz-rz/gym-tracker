@@ -23,7 +23,7 @@ export default function SportTabsLayout() {
         </>
       )}>
       <Tabs.Screen name="registrar" options={tabOptions(t.sports.tabs.log, 'route', c)} />
-      <Tabs.Screen name="salidas" options={tabOptions(t.sports.tabs.history, 'week', c)} />
+      <Tabs.Screen name="salidas" options={tabOptions(t.sports.tabs.history, 'history', c)} />
       <Tabs.Screen name="avance" options={tabOptions(t.tabs.progress, 'progress', c)} />
     </Tabs>
   );

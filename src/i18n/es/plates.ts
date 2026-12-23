@@ -15,6 +15,8 @@ export const plates = {
   saveKind: (kind: string) => `Guardar para todas: ${kind}`,
   saveOne: 'Solo en este ejercicio',
   hide: 'No mostrar discos aquí',
+  less: (weight: string) => `Bajar ${weight}`,
+  more: (weight: string) => `Subir ${weight}`,
   settings: {
     bars: 'Lo que pesa cada barra',
     unknown: 'No sé',

@@ -14,8 +14,8 @@ import { useT } from '@/i18n';
 import { space } from '@/theme';
 import { IconButton, Segments, Txt } from '@/ui/primitives';
 
-/** `row`: solo, tan ancho como lo que lo contiene. `half`: dos por fila. `tall`: tres por fila, con los botones debajo. */
-type Layout = 'row' | 'half' | 'tall';
+/** `row`: solo, tan ancho como lo que lo contiene. `half`: dos por fila. `tall`: tres por fila, con los botones debajo. `big`: el número grande bajo su nombre. */
+type Layout = 'row' | 'half' | 'tall' | 'big';
 
 export function Stepper({
   label,
@@ -40,6 +40,21 @@ export function Stepper({
       <IconButton icon="add" label={k.more(label)} onPress={onPlus} filled size={20} grow={tall} />
     </View>
   );
+  if (layout === 'big') {
+    return (
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+        <View style={{ flex: 1 }}>
+          <Txt variant="small" muted>
+            {label}
+          </Txt>
+          <Txt variant="number" style={{ fontSize: 26, lineHeight: 30 }}>
+            {value}
+          </Txt>
+        </View>
+        {buttons}
+      </View>
+    );
+  }
   return (
     <View style={layout === 'half' ? { flexBasis: '45%', flexGrow: 1, maxWidth: '48.6%' } : tall ? { flex: 1 } : null}>
       <Txt variant="small" muted>

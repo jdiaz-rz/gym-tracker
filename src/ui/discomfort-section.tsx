@@ -16,13 +16,15 @@ import {
   loadBody,
 } from '@/db/discomfort';
 import { MUSCLES } from '@/domain/anatomy';
+import { jointSpots } from '@/domain/body-spots';
 import { type Discomfort, type Indication, indicationActive, seeProfessional } from '@/domain/discomfort';
 import { localDate, shortDate } from '@/domain/logging';
 import { space, useTheme } from '@/theme';
 import { BodyPair } from '@/ui/body-mini';
 import { Confirm } from '@/ui/confirm';
-import { indicationText } from '@/ui/discomfort-ui';
+import { LevelLine, indicationText } from '@/ui/discomfort-ui';
 import { Icon } from '@/ui/icon';
+import { LevelBar, Wide } from '@/ui/pieces';
 import { Button, Card, Txt, SmallButton } from '@/ui/primitives';
 
 type Data = { all: Discomfort[]; indications: Indication[]; body: Body };
@@ -78,7 +80,12 @@ export function DiscomfortSection() {
             <Txt variant="subheading">{s.active}</Txt>
             <Txt muted>{active.length ? s.count(active.length) : s.noActive}</Txt>
           </View>
-          <BodyPair lit={new Set(MUSCLES.filter((m) => active.some((d) => d.part === m)))} width={46} />
+          <BodyPair
+            lit={new Set(MUSCLES.filter((m) => active.some((d) => d.part === m)))}
+            spots={active.flatMap((d) => jointSpots(d.part, d.side))}
+            width={54}
+            gap={space.sm}
+          />
         </View>
         {active.map((d) => {
           const pro = seeProfessional(d, today);
@@ -86,28 +93,30 @@ export function DiscomfortSection() {
             <View
               key={d.id}
               style={{ paddingTop: space.lg, borderTopWidth: 1, borderTopColor: c.border, gap: space.sm }}>
-              <View style={{ flexDirection: 'row', gap: space.sm }}>
-                <Txt variant="subheading" style={{ flex: 1 }}>
-                  {k.part(d.part, d.side)}
-                </Txt>
-                <Txt variant="subheading">{k.level(d.level)}</Txt>
-              </View>
+              <LevelLine item={d} />
+              <LevelBar level={d.level} style={{ marginVertical: 2 }} />
               <Txt variant="small" muted>
                 {s.since(shortDate(d.since, t))}. {s.affects(warnings(d.id))}.
               </Txt>
-              {d.note ? <Txt variant="small">{d.note}</Txt> : null}
+              {d.note ? <Txt>{d.note}</Txt> : null}
               {pro ? (
                 <Txt variant="small" style={{ color: c.warning }}>
                   {k.seePro[pro]}
                 </Txt>
               ) : null}
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+              <View style={{ marginTop: 6, flexDirection: 'row', gap: space.sm }}>
                 <SmallButton
+                  grow
                   title={s.edit}
                   icon="edit"
                   onPress={() => router.push({ pathname: '/molestia', params: { id: d.id } })}
                 />
-                <SmallButton title={s.over} icon="check" onPress={() => act(() => endDiscomfort(db, d.id, today))} />
+                <SmallButton
+                  grow
+                  title={s.over}
+                  icon="check"
+                  onPress={() => act(() => endDiscomfort(db, d.id, today))}
+                />
               </View>
             </View>
           );
@@ -207,9 +216,9 @@ export function DiscomfortSection() {
           onNo={() => setWiping(false)}
         />
       ) : (
-        <View style={{ flexDirection: 'row' }}>
-          <SmallButton title={s.deleteAll} onPress={() => setWiping(true)} />
-        </View>
+        <Wide style={{ marginTop: space.sm }}>
+          <Button kind="secondary" icon="trash" title={s.deleteAll} onPress={() => setWiping(true)} />
+        </Wide>
       )}
     </View>
   );

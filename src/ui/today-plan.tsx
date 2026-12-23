@@ -15,9 +15,10 @@ import {
 } from '@/domain/routine';
 import type { TodayItem } from '@/domain/today';
 import type { Dict } from '@/i18n/es';
-import { space } from '@/theme';
+import { space, useTheme } from '@/theme';
+import { FocusBox, FocusPanel } from '@/ui/focus';
 import { Icon } from '@/ui/icon';
-import { Card, Txt } from '@/ui/primitives';
+import { CARD_BLEED, Txt } from '@/ui/primitives';
 import { EffortPicker, RepsSteppers, Stepper } from '@/ui/stepper';
 
 type Patch = Partial<Omit<TodayItem, 'id'>>;
@@ -42,6 +43,7 @@ export function TodayPlanLine({
   onChange: (patch: Patch, text: string) => void;
 }) {
   const [open, setOpen] = useState(false);
+  const c = useTheme();
   const t = useT();
   const k = t.today.change;
   const routineText = routineEx ? `${planText(routineEx, t)}, ${k.rest(formatRestOf(routineEx, t))}` : null;
@@ -57,51 +59,71 @@ export function TodayPlanLine({
     if (!sameEffort(e, ex.effort)) onChange({ effort: e }, k.effortToday(name, formatEffort(e, t)));
   };
 
-  return (
-    <View style={{ marginTop: space.sm }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-        <Txt variant="subheading" style={{ flex: 1 }}>
-          {formatSetsReps(ex)}
-          <Txt variant="subheading" muted style={{ fontWeight: '400' }}>
-            , {lowerFirst(formatEffort(ex.effort, t))}
-          </Txt>
+  const head = (
+    <View
+      style={[
+        { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+        open ? { paddingVertical: 6, paddingLeft: space.lg, paddingRight: 6 } : null,
+      ]}>
+      <Txt variant="subheading" style={{ flex: 1, color: open ? c.onAccent : c.text }}>
+        {formatSetsReps(ex)}
+        <Txt variant="subheading" style={{ fontWeight: '400', color: open ? c.onAccentMuted : c.textMuted }}>
+          , {lowerFirst(formatEffort(ex.effort, t))}
         </Txt>
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => setOpen((v) => !v)}
-          style={({ pressed }) => ({
-            minHeight: 44,
-            marginRight: -space.md,
-            paddingHorizontal: space.md,
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: space.sm,
-            opacity: pressed ? 0.6 : 1,
-          })}>
-          <Icon name={open ? 'check' : 'edit'} size={20} />
-          <Txt style={{ fontWeight: '600' }}>{open ? t.common.done : k.change}</Txt>
-        </Pressable>
+      </Txt>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ expanded: open }}
+        onPress={() => setOpen((v) => !v)}
+        style={({ pressed }) => ({
+          minHeight: open ? 48 : 44,
+          marginRight: open ? 0 : -space.md,
+          paddingHorizontal: open ? 14 : space.md,
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: space.sm,
+          opacity: pressed ? 0.6 : 1,
+        })}>
+        <Icon name={open ? 'check' : 'edit'} size={20} color={open ? c.onAccent : undefined} mono={open} />
+        <Txt style={{ fontWeight: '600', color: open ? c.onAccent : c.text }}>{open ? t.common.done : k.change}</Txt>
+      </Pressable>
+    </View>
+  );
+  const note = changed ? (
+    <Txt variant="small" muted>
+      {k.changedOnly(routineText ?? '')}
+    </Txt>
+  ) : null;
+
+  if (!open) {
+    return (
+      <View style={{ marginTop: space.sm }}>
+        {head}
+        {note}
       </View>
-      {changed ? (
-        <Txt variant="small" muted>
-          {k.changedOnly(routineText ?? '')}
-        </Txt>
-      ) : null}
-      {open ? (
-        <Card style={{ gap: space.md, marginTop: space.md, padding: space.lg }}>
-          <View style={{ flexDirection: 'row', gap: space.md }}>
-            <Stepper
-              layout="tall"
-              label={k.sets}
-              value={String(ex.sets)}
-              onMinus={() => setSets(-1)}
-              onPlus={() => setSets(1)}
-            />
-            <RepsSteppers layout="tall" range={ex} onChange={setReps} />
-          </View>
-          <EffortPicker value={ex.effort} onChange={setEffort} />
-        </Card>
-      ) : null}
+    );
+  }
+  return (
+    <View style={{ marginTop: 14, gap: space.sm }}>
+      <View style={{ marginHorizontal: -CARD_BLEED }}>
+        <FocusBox on alone>
+          {head}
+          <FocusPanel alone gap={18}>
+            <View style={{ flexDirection: 'row', gap: space.md }}>
+              <Stepper
+                layout="tall"
+                label={k.sets}
+                value={String(ex.sets)}
+                onMinus={() => setSets(-1)}
+                onPlus={() => setSets(1)}
+              />
+              <RepsSteppers layout="tall" range={ex} onChange={setReps} />
+            </View>
+            <EffortPicker value={ex.effort} onChange={setEffort} />
+          </FocusPanel>
+        </FocusBox>
+      </View>
+      {note}
     </View>
   );
 }

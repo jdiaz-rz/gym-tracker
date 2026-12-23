@@ -24,6 +24,7 @@ import { restsAfter } from '@/domain/rest';
 import type { Dict } from '@/i18n/es';
 import { space, touch, useTheme } from '@/theme';
 import { flagLine } from '@/ui/discomfort-ui';
+import { Warning } from '@/ui/pieces';
 import { Card, CheckMark, Txt } from '@/ui/primitives';
 
 /** Rutina activa, recargada cada vez que la pantalla gana el foco. `undefined` mientras carga. */
@@ -151,7 +152,7 @@ function BlockCard({
     </View>
   ));
   if (block.kind !== 'biserie') {
-    return <View style={{ borderBottomWidth: 1, borderBottomColor: c.line, paddingVertical: space.xs }}>{rows}</View>;
+    return <View style={{ borderBottomWidth: 1, borderBottomColor: c.line, paddingVertical: 6 }}>{rows}</View>;
   }
   return (
     <Card style={{ marginVertical: space.md, paddingVertical: 14, paddingHorizontal: space.md, borderRadius: 16 }}>
@@ -210,7 +211,7 @@ function ExerciseRow({
       })}>
       <View style={{ width: NAME_LEFT - space.md }}>
         {complete ? (
-          <CheckMark on size={22} />
+          <CheckMark on size={26} />
         ) : (
           <Txt variant="subheading" style={{ fontWeight: '400', color: started ? c.text : c.textFaint }}>
             {number}
@@ -230,17 +231,13 @@ function ExerciseRow({
         ) : null}
       </View>
       <View style={{ flex: 1, gap: 3 }}>
-        <Txt variant="subheading" style={{ color: complete ? c.textMuted : c.text }}>
+        <Txt variant="subheading" style={{ color: complete ? c.dimmed : c.text }}>
           {title}
         </Txt>
         <Txt variant="small" muted>
           {details.join(', ')}
         </Txt>
-        {flag ? (
-          <Txt variant="small" style={{ color: c.warning }}>
-            {flagLine(flag, t)}
-          </Txt>
-        ) : null}
+        {flag ? <Warning size={18}>{flagLine(flag, t)}</Warning> : null}
         {ex.optionMode === 'alternar' && others.length > 0 ? (
           <Txt variant="small" muted>
             {p.alternates(others.join(', '))}
@@ -252,7 +249,7 @@ function ExerciseRow({
           </Txt>
         ) : null}
       </View>
-      <Txt variant="subheading" style={{ fontWeight: '500', color: complete ? c.textMuted : c.text }}>
+      <Txt variant="subheading" style={{ fontWeight: '500', color: complete ? c.dimmed : c.text }}>
         {started ? t.common.countOf(progress?.done ?? 0, ex.sets) : formatSetsReps(ex)}
       </Txt>
     </Pressable>

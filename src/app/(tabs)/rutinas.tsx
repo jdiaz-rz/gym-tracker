@@ -1,6 +1,6 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { type ReactNode, useCallback, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { ScrollView, type ScrollViewInstance, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -28,8 +28,9 @@ import type { Routine } from '@/domain/routine';
 import type { Rotation } from '@/domain/rotation';
 import { weekStartOf } from '@/domain/week';
 import { contentWidth, space, useTheme } from '@/theme';
-import { Button, CARD_BLEED, Card, Txt, SmallButton, ScreenTitle } from '@/ui/primitives';
+import { Button, Card, Txt, SmallButton, ScreenTitle } from '@/ui/primitives';
 import { Icon } from '@/ui/icon';
+import { FloatPanel, MenuRow, Wide } from '@/ui/pieces';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { type RoutinePanel, RoutineCard } from '@/ui/routine-card';
 import { RotationSection } from '@/ui/rotation-section';
@@ -181,22 +182,23 @@ export default function MyRoutinesScreen() {
       ))}
 
       {creating === null ? (
-        <Wide>
+        <Wide style={{ marginTop: space.xs }}>
           <Button title={k.newRoutine} icon="add" onPress={() => setCreating('menu')} />
         </Wide>
       ) : (
-        <Card style={{ padding: space.lg, gap: space.sm }}>
-          <Txt variant="subheading" style={{ marginBottom: space.xs }}>
-            {k.newTitle}
-          </Txt>
+        <FloatPanel
+          title={creating === 'copia' ? k.copyMine : creating === 'ejemplo' ? k.copyExample : k.newTitle}
+          onClose={() => setCreating(null)}
+          closeLabel={t.common.cancel}
+          style={{ paddingVertical: 6 }}>
           {creating === 'menu' ? (
             <>
-              <Button title={k.empty} kind="secondary" disabled={busy} onPress={() => create(k.defaultName, null)} />
-              <Button title={k.copyMine} kind="secondary" onPress={() => setCreating('copia')} />
-              <Button title={k.copyExample} kind="secondary" onPress={() => setCreating('ejemplo')} />
-              <Button
+              <MenuRow first icon="add" title={k.empty} disabled={busy} onPress={() => create(k.defaultName, null)} />
+              <MenuRow icon="copy" title={k.copyMine} onPress={() => setCreating('copia')} />
+              <MenuRow icon="routines" title={k.copyExample} onPress={() => setCreating('ejemplo')} />
+              <MenuRow
+                icon="ai"
                 title={t.routines.ai.menu}
-                kind="secondary"
                 onPress={() => {
                   setCreating(null);
                   router.push('/rutina-ia');
@@ -204,31 +206,28 @@ export default function MyRoutinesScreen() {
               />
             </>
           ) : creating === 'copia' ? (
-            list.map((r) => (
-              <Button
+            list.map((r, i) => (
+              <MenuRow
                 key={r.id}
+                first={i === 0}
                 title={r.name}
-                kind="secondary"
                 disabled={busy}
                 onPress={async () => create(k.copyOf(r.name), sourceOfRoutine(await copyOf(r.id)))}
               />
             ))
           ) : (
-            EXAMPLES.map((e) => (
-              <Button
+            EXAMPLES.map((e, i) => (
+              <MenuRow
                 key={e.id}
+                first={i === 0}
                 title={routineText(e.name, lang)}
-                subtitle={e.days.map((d) => t.common.weekdaysShort[d.weekday]).join(', ')}
-                kind="secondary"
+                detail={e.days.map((d) => t.common.weekdaysShort[d.weekday]).join(', ')}
                 disabled={busy}
                 onPress={() => create(k.copyOf(routineText(e.name, lang)), sourceOfSeed(e))}
               />
             ))
           )}
-          <View style={{ flexDirection: 'row' }}>
-            <SmallButton title={t.common.cancel} onPress={() => setCreating(null)} />
-          </View>
-        </Card>
+        </FloatPanel>
       )}
       <RotationSection
         routines={list}
@@ -243,8 +242,3 @@ export default function MyRoutinesScreen() {
     </ScrollView>
   );
 }
-
-/** Un botón tan ancho como los paneles. */
-const Wide = ({ children }: { children: ReactNode }) => (
-  <View style={{ marginHorizontal: -CARD_BLEED, marginTop: space.xs }}>{children}</View>
-);

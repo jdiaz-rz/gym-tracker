@@ -6,9 +6,12 @@ import { useState } from 'react';
 import { Modal, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { saveSport } from '@/db/outings';
+import { listOutings, saveSport } from '@/db/outings';
 import { getActiveRoutine } from '@/db/routine';
+import { localDate } from '@/domain/logging';
+import { distanceText, durationText, totalsOf } from '@/domain/outings';
 import { OUTING_SPORTS, type SportId } from '@/domain/sports';
+import { addDays, weekStartOf } from '@/domain/week';
 import { useT } from '@/i18n';
 import { contentWidth, radius, space, touch, useTheme } from '@/theme';
 import { setSport } from '@/ui/current-sport';
@@ -23,11 +26,23 @@ export function SportMenu({ current }: { current: SportId }) {
   const db = useSQLiteContext();
   const insets = useSafeAreaInsets();
   const [open, setOpen] = useState(false);
-  const [routine, setRoutine] = useState<string | null>(null);
+  /** Lo que dice debajo de cada uno: la rutina de Gimnasio y lo de esta semana en los demás. */
+  const [details, setDetails] = useState<Partial<Record<SportId, string>>>({});
 
   const show = () => {
     setOpen(true);
-    getActiveRoutine(db).then((r) => setRoutine(r?.name ?? null));
+    const monday = weekStartOf(localDate(new Date()));
+    Promise.all([
+      getActiveRoutine(db).then((r) => ({ gym: r?.name })),
+      ...OUTING_SPORTS.map(async (s) => {
+        const total = totalsOf(await listOutings(db, s.id, monday, addDays(monday, 6)));
+        return {
+          [s.id]: t.sports.menu.thisWeek(
+            s.distance ? distanceText(total.distanceM, t) : durationText(total.durationSec),
+          ),
+        };
+      }),
+    ]).then((all) => setDetails(Object.assign({}, ...all)));
   };
   const choose = (id: SportId) => {
     setOpen(false);
@@ -89,7 +104,7 @@ export function SportMenu({ current }: { current: SportId }) {
               </View>
               {OPTIONS.map((o) => {
                 const on = o.id === current;
-                const detail = o.id === 'gym' ? routine : null;
+                const detail = details[o.id];
                 return (
                   <Pressable
                     key={o.id}
@@ -97,13 +112,11 @@ export function SportMenu({ current }: { current: SportId }) {
                     accessibilityState={{ selected: on }}
                     onPress={() => choose(o.id)}
                     style={({ pressed }) => ({
-                      minHeight: on ? 92 : 76,
+                      minHeight: on ? 92 : 84,
                       paddingHorizontal: space.lg,
                       paddingVertical: space.md,
                       borderRadius: 18,
-                      borderWidth: 1,
-                      borderColor: on ? c.accent : c.border,
-                      backgroundColor: on ? c.accent : 'transparent',
+                      backgroundColor: on ? c.accent : '#262626',
                       flexDirection: 'row',
                       alignItems: 'center',
                       gap: space.lg,
@@ -111,7 +124,7 @@ export function SportMenu({ current }: { current: SportId }) {
                     })}>
                     <Icon name={o.icon} size={touch - 4} mono={on} color={on ? c.onAccent : c.text} />
                     <View style={{ flex: 1 }}>
-                      <Txt variant="heading" style={{ color: on ? c.onAccent : c.text }}>
+                      <Txt variant="heading" style={{ fontSize: 21, color: on ? c.onAccent : c.text }}>
                         {t.sports.names[o.id]}
                       </Txt>
                       {detail ? (
@@ -120,7 +133,11 @@ export function SportMenu({ current }: { current: SportId }) {
                         </Txt>
                       ) : null}
                     </View>
-                    {on ? <Icon name="check" color={c.onAccent} mono /> : null}
+                    {on ? (
+                      <Icon name="check" color={c.onAccent} mono />
+                    ) : (
+                      <Icon name="forward" size={20} color="#8F8F8F" />
+                    )}
                   </Pressable>
                 );
               })}

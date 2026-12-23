@@ -69,6 +69,7 @@ export function LinkRow({
   detail,
   strong,
   plain,
+  wide,
   onPress,
 }: {
   icon?: IconName;
@@ -78,6 +79,8 @@ export function LinkRow({
   strong?: boolean;
   /** Sin la raya de arriba. */
   plain?: boolean;
+  /** Con la raya tan ancha como los paneles. */
+  wide?: boolean;
   onPress: () => void;
 }) {
   const c = useTheme();
@@ -87,6 +90,8 @@ export function LinkRow({
       onPress={onPress}
       style={({ pressed }) => ({
         minHeight: 58,
+        marginHorizontal: wide ? -space.md : 0,
+        paddingHorizontal: wide ? space.md : 0,
         paddingVertical: space.sm,
         borderTopWidth: plain ? 0 : 1,
         borderTopColor: c.line,

@@ -1,16 +1,19 @@
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
 import { useT } from '@/i18n';
 import { listSavedDays, placeSavedDay } from '@/db/saved-days';
 import type { RoutineDay } from '@/domain/routine';
 import { dayOn, relativeDay } from '@/domain/week';
 import { contentWidth, space, useTheme } from '@/theme';
+import { musclesOf, useMuscleOf } from '@/ui/body-mini';
 import { daySummary } from '@/ui/day-plan';
+import { DayPick } from '@/ui/pieces';
 import { Button, Card, Txt, ScreenTitle } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
+import { RowsCard } from '@/ui/setting-rows';
 import { useWeek } from '@/ui/use-week';
 
 // Elegir un día guardado para hacerlo en una fecha de esta semana, en lugar del día que tocaba. Solo esta semana.
@@ -23,6 +26,7 @@ export default function UseSavedDayScreen() {
   const { state } = useWeek();
   const [saved, setSaved] = useState<RoutineDay[] | undefined>(undefined);
   const [busy, setBusy] = useState(false);
+  const muscleOf = useMuscleOf();
 
   useFocusEffect(
     useCallback(() => {
@@ -65,27 +69,22 @@ export default function UseSavedDayScreen() {
           <Button title={u.goToRoutines} kind="secondary" onPress={() => router.replace('/rutinas')} />
         </Card>
       ) : (
-        usable.map((d) => (
-          <Pressable
-            key={d.id}
-            accessibilityRole="button"
-            disabled={busy}
-            onPress={async () => {
-              setBusy(true);
-              await placeSavedDay(db, week, d.id, fecha);
-              router.back();
-            }}
-            style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}>
-            <Card style={{ padding: space.lg, gap: space.xs }}>
-              <Txt variant="heading" style={{ fontSize: 19, lineHeight: 24 }}>
-                {d.name}
-              </Txt>
-              <Txt variant="small" muted>
-                {daySummary(d, t)}
-              </Txt>
-            </Card>
-          </Pressable>
-        ))
+        <RowsCard style={{ marginTop: 10 }}>
+          {usable.map((d) => (
+            <DayPick
+              key={d.id}
+              name={d.name}
+              detail={daySummary(d, t)}
+              lit={musclesOf(d, muscleOf)}
+              disabled={busy}
+              onPress={async () => {
+                setBusy(true);
+                await placeSavedDay(db, week, d.id, fecha);
+                router.back();
+              }}
+            />
+          ))}
+        </RowsCard>
       )}
     </ScrollView>
   );

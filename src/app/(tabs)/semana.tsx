@@ -51,8 +51,8 @@ export default function WeekScreen() {
         </Txt>
       ) : (
         <>
-          <DeloadBanner week={state.week} onChanged={reload} />
           <Shown routine={state.routine} week={state.week}>
+            <DeloadBanner week={state.week} onChanged={reload} />
             {turn.rotation ? (
               <View style={{ marginTop: space.md }}>
                 <RotationStatus

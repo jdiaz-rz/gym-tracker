@@ -23,7 +23,7 @@ import { DiscomfortCard } from '@/ui/discomfort-card';
 import { MachineBlock } from '@/ui/machine-3d';
 import { ScreenTitle, Txt } from '@/ui/primitives';
 import { LinkRow } from '@/ui/rows';
-import { RankUpCard, type RankUp, RecordCard, parseRankUp } from '@/ui/record-card';
+import { RankUpCard, type RankUp, RecordCard, parseRankUp, type RecordNote, parseRecord } from '@/ui/record-card';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { RestControl } from '@/ui/rest-control';
 import { useRestTimer } from '@/ui/rest-timer';
@@ -178,15 +178,19 @@ export default function LogScreen() {
           ? k.loadBarbell
           : null;
 
-  const recordText = (now: Lift, before: Lift) => {
+  const recordNote = (now: Lift, before: Lift): RecordNote => {
     const [a, b] = [now, before].map((s) => strengthOf(s, rule, date));
     if (a !== null && b !== null) {
       const text = (kg: number) => scopedText(kg, bodyKg, scope, variant.unit, t);
-      return k.recordDetail(text(a), text(b));
+      return { what: k.recordStrength, now: text(a), before: text(b) };
     }
     const sets = (s: Lift) => summarizeSets([s], variant.unit, t);
-    return (assisted ? t.assisted : t.added).record(sets(now), sets(before));
+    return { what: (assisted ? t.assisted : t.added).record, now: sets(now), before: sets(before) };
   };
+
+  // Al pasar al otro de la biserie se dice de cuál fue.
+  const ofExercise = (n: RecordNote) => ({ ...n, what: `${exercise.name}, ${n.what.toLowerCase()}` });
+  const achieved = parseRecord(logro);
 
   /** Descansa y deja dicho qué serie sigue: otra de este ejercicio, la de su pareja o la del siguiente. */
   const beginRest = (done: DayProgress, short: boolean) =>
@@ -214,7 +218,7 @@ export default function LogScreen() {
     // En biserie se pasa solo al que le toca; al terminarla, se queda aquí.
     if (!now?.turn || again) return reload();
     goTo(now.turn, {
-      logro: best ? `${exercise.name}: ${recordText(v, best)}` : undefined,
+      logro: best ? JSON.stringify(ofExercise(recordNote(v, best))) : undefined,
       subio: rank ? `${exercise.primaryMuscle}.${rank}` : undefined,
     });
   };
@@ -288,9 +292,9 @@ export default function LogScreen() {
         />
 
         {record && record.variantId === variant.id ? (
-          <RecordCard detail={recordText(record.now, record.before)} />
-        ) : logro && !record ? (
-          <RecordCard detail={logro} />
+          <RecordCard note={recordNote(record.now, record.before)} />
+        ) : achieved && !record ? (
+          <RecordCard note={achieved} />
         ) : null}
         {ranked ? <RankUpCard {...ranked} /> : arrived ? <RankUpCard {...arrived} /> : null}
 
@@ -359,11 +363,13 @@ export default function LogScreen() {
         <View style={{ marginTop: 30 }}>
           <MachineBlock key={variant.id} variantId={variant.id} inSheet />
           <LinkRow
+            wide
             icon="discomfort"
             title={t.discomfort.sheet.hurts}
             onPress={() => router.push({ pathname: '/molestia', params: { ejercicio: exercise.id } })}
           />
           <LinkRow
+            wide
             icon="card"
             title={k.sheetOf(exercise.name, t.labels.equipment[variant.equipment])}
             onPress={() => router.push({ pathname: '/ejercicio/[id]', params: { id: exercise.id } })}

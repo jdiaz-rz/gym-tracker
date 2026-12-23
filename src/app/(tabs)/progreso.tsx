@@ -6,19 +6,23 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useT } from '@/i18n';
 import { type ExerciseRecord, type GoalView, listGoals, listRecords } from '@/db/progress';
+import type { Zone } from '@/domain/anatomy';
 import { groupByZone } from '@/domain/catalog';
-import { contentWidth, space, touch, useTheme } from '@/theme';
+import { contentWidth, space, useTheme } from '@/theme';
 import { BodySection } from '@/ui/body-3d';
+import { BodyPair } from '@/ui/body-mini';
 import { BodyWeightChart } from '@/ui/body-weight-chart';
 import { MonthCalendar } from '@/ui/calendar';
 import { GoalBar, drawingOf } from '@/ui/goal-bar';
 import { usePlates } from '@/ui/plates';
+import { Wide } from '@/ui/pieces';
 import { Button, SectionLabel, Txt, ScreenTitle } from '@/ui/primitives';
 import { bestText } from '@/ui/record-text';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { TopBar } from '@/ui/top-bar';
 import { useToday } from '@/ui/use-today';
 import { Icon } from '@/ui/icon';
+import { ZonePicker } from '@/ui/zone-picker';
 
 // Pantalla "Progreso": el cuerpo en 3D arriba, calendario de entrenamientos, metas y récords por zona; cada ejercicio abre su gráfica e historial.
 export default function ProgressScreen() {
@@ -44,8 +48,6 @@ export default function ProgressScreen() {
       };
     }, [db]),
   );
-
-  const groups = data ? groupByZone(data.records.map((r) => ({ ...r, ...r.exercise }))) : [];
 
   return (
     <ScrollView
@@ -86,27 +88,61 @@ export default function ProgressScreen() {
             </Txt>
           ) : null}
           {data.goals.length === 0 ? <Txt muted>{k.noGoals}</Txt> : null}
-          <View style={{ marginTop: space.lg }}>
-            <Button kind="secondary" icon="add" title={k.newGoal} onPress={() => router.push('/meta')} />
-          </View>
+          {data.goals.length ? (
+            <View style={{ marginTop: space.xs }}>
+              <Button kind="secondary" icon="add" title={k.newGoal} onPress={() => router.push('/meta')} />
+            </View>
+          ) : (
+            <Wide style={{ marginTop: 14 }}>
+              <Button icon="add" title={k.newGoal} onPress={() => router.push('/meta')} />
+            </Wide>
+          )}
 
           <BodyWeightChart />
 
           <SectionLabel>{k.records}</SectionLabel>
-          <Txt muted>{groups.length === 0 ? k.noRecords : k.recordsNote}</Txt>
-          {groups.map((g) => (
-            <View key={g.zone} style={{ marginTop: space.xl }}>
-              <Txt variant="subheading" style={{ marginBottom: space.xs }}>
-                {t.labels.zones[g.zone]}
-              </Txt>
-              {g.items.map((r) => (
-                <RecordRow key={r.exercise.id} record={r} />
-              ))}
-            </View>
-          ))}
+          <Records records={data.records} />
         </>
       )}
     </ScrollView>
+  );
+}
+
+/** Los de una zona a la vez; empieza por la primera que tenga. */
+function Records({ records }: { records: ExerciseRecord[] }) {
+  const t = useT();
+  const k = t.progress.screen;
+  const [zone, setZone] = useState<Zone | null>(null);
+  const groups = groupByZone(records.map((r) => ({ ...r, ...r.exercise })));
+  if (!groups.length) {
+    return (
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 18 }}>
+        <BodyPair lit={new Set()} width={26} />
+        <Txt muted style={{ flex: 1 }}>
+          {k.noRecords}
+        </Txt>
+      </View>
+    );
+  }
+  const shown = zone ?? groups[0].zone;
+  const items = groups.find((g) => g.zone === shown)?.items ?? [];
+  return (
+    <>
+      <Txt variant="small" muted style={{ marginTop: -space.sm, marginBottom: space.md }}>
+        {k.recordsNote}
+      </Txt>
+      <View style={{ marginHorizontal: space.xs - space.xl, marginBottom: 6 }}>
+        <ZonePicker noAll value={shown} onChange={setZone} />
+      </View>
+      {items.map((r) => (
+        <RecordRow key={r.exercise.id} record={r} />
+      ))}
+      {items.length ? null : (
+        <Txt muted style={{ marginTop: space.lg }}>
+          {k.noZoneRecords}
+        </Txt>
+      )}
+    </>
   );
 }
 
@@ -122,24 +158,26 @@ function RecordRow({ record: r }: { record: ExerciseRecord }) {
       accessibilityRole="button"
       onPress={() => router.push({ pathname: '/progreso/[id]', params: { id: r.exercise.id, variante: r.variant.id } })}
       style={({ pressed }) => ({
-        minHeight: touch,
+        minHeight: 72,
         flexDirection: 'row',
         alignItems: 'center',
         gap: space.md,
-        paddingVertical: space.md,
-        borderTopWidth: 1,
-        borderTopColor: c.line,
+        paddingVertical: 10,
+        borderBottomWidth: 1,
+        borderBottomColor: c.line,
         opacity: pressed ? 0.6 : 1,
       })}>
       <View style={{ flex: 1 }}>
-        <Txt style={{ fontWeight: '600' }}>{r.exercise.name}</Txt>
+        <Txt variant="subheading">{r.exercise.name}</Txt>
         <Txt variant="small" muted>
           {r.variant.name}, {sessions}
           {others}
         </Txt>
       </View>
-      <Txt variant="subheading">{best}</Txt>
-      <Icon name="forward" size={20} color={c.textFaint} />
+      <Txt variant="heading" style={{ fontSize: 17, letterSpacing: 0 }}>
+        {best}
+      </Txt>
+      <Icon name="forward" size={20} color="#8F8F8F" />
     </Pressable>
   );
 }

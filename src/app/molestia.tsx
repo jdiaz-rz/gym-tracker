@@ -7,21 +7,28 @@ import { ScrollView, View } from 'react-native';
 import { useT } from '@/i18n';
 import { type ExerciseSummary, listExercises } from '@/db/catalog';
 import { listDiscomforts, listOverrides, saveDiscomfort, setOverride } from '@/db/discomfort';
-import { type BodyPart, JOINTS, PART_MUSCLES, SIDES, type Side, hasSide, partsOf } from '@/domain/body-parts';
+import { MUSCLES } from '@/domain/anatomy';
+import { type BodyPart, JOINTS, PART_MUSCLES, type Side, hasSide, partsOf } from '@/domain/body-parts';
+import { jointSpots, partAt } from '@/domain/body-spots';
 import { type Discomfort, type Override, adviceFor, affects } from '@/domain/discomfort';
 import { localDate } from '@/domain/logging';
 import { addDays } from '@/domain/week';
 import { contentWidth, space, useTheme } from '@/theme';
+import { BodyPanel } from '@/ui/body-panel';
 import { DayPicker, LevelPicker } from '@/ui/discomfort-ui';
 import { ExercisePicker } from '@/ui/exercise-picker';
 import { LeaveDialog, useLeaveGuard } from '@/ui/leave-guard';
 import { Field } from '@/ui/fields';
-import { Button, Chip, SectionLabel, Txt, SmallButton, ScreenTitle } from '@/ui/primitives';
+import { Wide } from '@/ui/pieces';
+import { Button, Chip, SectionLabel, Segments, Txt, SmallButton, ScreenTitle } from '@/ui/primitives';
 
 const finish = () =>
   router.canGoBack()
     ? router.back()
     : router.replace({ pathname: '/ajuste/[seccion]', params: { seccion: 'molestias' } });
+
+/** En el orden en que se ven de frente. */
+const SIDES_SHOWN: readonly Side[] = ['derecha', 'izquierda', 'ambas'];
 
 type Data = { exercises: ExerciseSummary[]; overrides: Override[]; saved: Discomfort | null };
 
@@ -101,7 +108,6 @@ export default function DiscomfortScreen() {
         {title}
         <ExercisePicker
           title={k.whichExercise}
-          onCancel={() => setPicking(false)}
           onPick={async (e) => {
             setPicking(false);
             await override(e.id, true);
@@ -151,6 +157,29 @@ export default function DiscomfortScreen() {
       <Txt muted style={{ marginTop: space.sm }}>
         {k.where}
       </Txt>
+      <View style={{ marginTop: 18 }}>
+        <BodyPanel
+          muscle={MUSCLES.find((m) => m === part) ?? null}
+          spots={part ? jointSpots(part, side) : []}
+          text={part ? t.discomfort.part(part, hasSide(part) ? side : null) : k.pickPart}
+          width={112}
+          onTouch={(spot) => {
+            const hit = partAt(spot);
+            if (!hit) return;
+            setPart(hit.part);
+            setSide(hit.side);
+          }}>
+          {part && hasSide(part) ? (
+            <View style={{ marginTop: 14 }}>
+              <Segments
+                options={SIDES_SHOWN.map((s) => ({ value: s, label: k.sides[s] }))}
+                value={side}
+                onChange={(s) => setSide(s === side ? null : s)}
+              />
+            </View>
+          ) : null}
+        </BodyPanel>
+      </View>
       {from && !showAll ? (
         <>
           <SectionLabel>{k.likely(from.name)}</SectionLabel>
@@ -167,17 +196,6 @@ export default function DiscomfortScreen() {
           {chips(PART_MUSCLES)}
         </>
       )}
-
-      {part && hasSide(part) ? (
-        <>
-          <SectionLabel>{k.side}</SectionLabel>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-            {SIDES.map((s) => (
-              <Chip key={s} label={k.sides[s]} selected={s === side} onPress={() => setSide(s === side ? null : s)} />
-            ))}
-          </View>
-        </>
-      ) : null}
 
       <SectionLabel>{k.howMuch}</SectionLabel>
       <LevelPicker value={level} onChange={setLevel} />
@@ -200,11 +218,11 @@ export default function DiscomfortScreen() {
       />
 
       <SectionLabel>{k.note}</SectionLabel>
-      <Field value={note} onChangeText={setNote} placeholder={k.notePlaceholder} accessibilityLabel={k.note} />
+      <Field wide value={note} onChangeText={setNote} placeholder={k.notePlaceholder} accessibilityLabel={k.note} />
 
-      <View style={{ marginTop: space.xl }}>
+      <Wide style={{ marginTop: space.xl }}>
         <Button title={k.save} disabled={!part || level === null || busy} onPress={save} />
-      </View>
+      </Wide>
 
       <LeaveDialog
         visible={guard.asking}

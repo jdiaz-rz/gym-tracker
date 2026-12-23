@@ -19,6 +19,7 @@ import { contentWidth, space, useTheme } from '@/theme';
 import { useDayProgress } from '@/ui/day-plan';
 import { ExercisePicker } from '@/ui/exercise-picker';
 import { EditBlock } from '@/ui/edit-block';
+import { useLeaveGuard } from '@/ui/leave-guard';
 import { Button, Card, Txt, ScreenTitle } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { ExerciseEditor, isOwn, todayDetail } from '@/ui/today-editor';
@@ -38,6 +39,8 @@ export default function EditTodayScreen() {
   const day = state?.week.todayDay ?? null;
   const progress = useDayProgress(day);
   const [picker, setPicker] = useState<Picker | null>(null);
+  // Aquí todo se guarda al tocarlo: «atrás» solo cierra la lista.
+  useLeaveGuard(false, picker ? () => setPicker(null) : null);
   // El ejercicio abierto; al llegar, el primero.
   const [open, setOpen] = useState<string | null | undefined>(undefined);
   const { notice, setNotice, save: change, toRoutine } = useTodayNotice(state, reload);
@@ -93,7 +96,6 @@ export default function EditTodayScreen() {
                 }
               : undefined
           }
-          onCancel={() => setPicker(null)}
           onPick={async (e) => {
             setPicker(null);
             if (pairing) {

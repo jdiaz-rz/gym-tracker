@@ -3,7 +3,7 @@ import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useState } from 'react';
-import { Pressable, View, useWindowDimensions } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import {
   GestureDetector,
   GestureHandlerRootView,
@@ -19,9 +19,8 @@ import { useT } from '@/i18n';
 import { getExercise, getVariant } from '@/db/catalog';
 import { getMachineInfo } from '@/db/machine';
 import { settingsSummary } from '@/domain/machine';
-import { space, touch, useTheme } from '@/theme';
-import { Txt } from '@/ui/primitives';
-import { Icon } from '@/ui/icon';
+import { space } from '@/theme';
+import { IconButton, Txt } from '@/ui/primitives';
 
 const MAX_ZOOM = 5;
 const DOUBLE_TAP_ZOOM = 2.5;
@@ -29,10 +28,10 @@ const DOUBLE_TAP_ZOOM = 2.5;
 export default function PhotoScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const db = useSQLiteContext();
-  const c = useTheme();
   const t = useT();
   const insets = useSafeAreaInsets();
-  const { width, height } = useWindowDimensions();
+  // El sitio de la foto entre el título y la nota: de ahí no se sale al moverla.
+  const [{ width, height }, setSize] = useState({ width: 0, height: 0 });
   const [photo, setPhoto] = useState<string | null>(null);
   const [title, setTitle] = useState('');
   const [note, setNote] = useState('');
@@ -60,7 +59,7 @@ export default function PhotoScreen() {
   const startX = useSharedValue(0);
   const startY = useSharedValue(0);
 
-  /** Que la foto no se salga de la pantalla al moverla. */
+  /** Que la foto no se salga de su sitio al moverla. */
   const clamp = (v: number, s: number, size: number) => {
     'worklet';
     const max = ((s - 1) * size) / 2;
@@ -108,64 +107,50 @@ export default function PhotoScreen() {
   }));
 
   return (
-    <GestureHandlerRootView style={{ flex: 1, backgroundColor: '#000' }}>
-      <GestureDetector gesture={gestures}>
-        <Animated.View style={[{ flex: 1 }, imageStyle]}>
-          {photo ? (
-            <Image
-              source={{ uri: photo }}
-              style={{ flex: 1 }}
-              contentFit="contain"
-              accessibilityLabel={t.session.machine.photoOf(title)}
-            />
-          ) : null}
-        </Animated.View>
-      </GestureDetector>
-
+    <GestureHandlerRootView
+      style={{ flex: 1, backgroundColor: '#000', paddingTop: insets.top, paddingBottom: insets.bottom }}>
       <View
-        pointerEvents="box-none"
         style={{
-          position: 'absolute',
-          top: insets.top + space.sm,
-          left: space.md,
-          right: space.md,
+          paddingVertical: space.lg,
+          paddingHorizontal: 14,
           flexDirection: 'row',
           alignItems: 'center',
-          gap: space.sm,
+          gap: 8,
         }}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t.session.machine.closePhoto}
+        <IconButton
+          icon="close"
+          size={26}
+          label={t.session.machine.closePhoto}
           onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
-          style={{
-            width: touch,
-            height: touch,
-            borderRadius: touch / 2,
-            backgroundColor: 'rgba(0,0,0,0.6)',
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}>
-          <Icon name="close" size={26} color={c.text} />
-        </Pressable>
-        <Txt style={{ flex: 1, fontWeight: '600' }} numberOfLines={1}>
+        />
+        <Txt variant="subheading" style={{ flex: 1 }} numberOfLines={2}>
           {title}
         </Txt>
       </View>
 
-      {note ? (
-        <View
-          pointerEvents="none"
-          style={{
-            position: 'absolute',
-            left: space.md,
-            right: space.md,
-            bottom: insets.bottom + space.md,
-            backgroundColor: 'rgba(0,0,0,0.7)',
-            borderRadius: 12,
-            padding: space.md,
-          }}>
-          <Txt>{note}</Txt>
+      <GestureDetector gesture={gestures}>
+        <View style={{ flex: 1, overflow: 'hidden' }} onLayout={(e) => setSize(e.nativeEvent.layout)}>
+          <Animated.View style={[{ flex: 1 }, imageStyle]}>
+            {photo ? (
+              <Image
+                source={{ uri: photo }}
+                style={{ flex: 1 }}
+                contentFit="contain"
+                accessibilityLabel={t.session.machine.photoOf(title)}
+              />
+            ) : null}
+          </Animated.View>
         </View>
+      </GestureDetector>
+
+      {note ? (
+        <ScrollView
+          style={{ flexGrow: 0, maxHeight: '30%' }}
+          contentContainerStyle={{ padding: space.xl, paddingBottom: space.xxl }}>
+          <Txt variant="subheading" style={{ fontWeight: '400' }}>
+            {note}
+          </Txt>
+        </ScrollView>
       ) : null}
     </GestureHandlerRootView>
   );

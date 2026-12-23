@@ -12,14 +12,15 @@ import { dayMonth, shortDate } from '@/domain/logging';
 import { type Mark, type WeekTotals, bestMarks, weeklyTotals } from '@/domain/outing-progress';
 import { type Outing, distanceText, durationText, speedText } from '@/domain/outings';
 import type { OutingSport } from '@/domain/sports';
-import { contentWidth, space, touch, useTheme } from '@/theme';
+import { contentWidth, space, useTheme } from '@/theme';
 import { useOutingSport } from '@/ui/current-sport';
 import { Card, SectionLabel, Txt, ScreenTitle } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { TopBar } from '@/ui/top-bar';
 import { useToday } from '@/ui/use-today';
 import { WeekBars } from '@/ui/week-bars';
-import { Icon } from '@/ui/icon';
+import { Icon, type IconName } from '@/ui/icon';
+import { BigAmount } from '@/ui/outing-list';
 
 export default function SportProgressScreen() {
   const sport = useOutingSport();
@@ -90,7 +91,7 @@ function Weeks({ weeks, sport }: { weeks: WeekTotals[]; sport: OutingSport }) {
         <Txt variant="small" muted>
           {name(at)}
         </Txt>
-        <Txt variant="number">{main(weeks[at])}</Txt>
+        <BigAmount text={main(weeks[at])} />
         <Txt variant="small" muted>
           {sport.distance && weeks[at].count > 0 ? `${count}, ${durationText(weeks[at].durationSec)}` : count}
         </Txt>
@@ -128,12 +129,19 @@ function markText(m: Mark, sport: OutingSport, t: Dict): { name: string; value: 
   }
 }
 
+const MARK_ICON: Record<Mark['kind'], IconName> = {
+  distancia: 'route',
+  tiempo: 'rest',
+  subida: 'climb',
+  rapida: 'pace',
+};
+
 function Marks({ marks, sport }: { marks: Mark[]; sport: OutingSport }) {
   const c = useTheme();
   const t = useT();
   return (
     <>
-      <Card>
+      <Card style={{ paddingHorizontal: space.lg }}>
         {marks.map((m, i) => {
           const { name, value } = markText(m, sport, t);
           return (
@@ -142,30 +150,29 @@ function Marks({ marks, sport }: { marks: Mark[]; sport: OutingSport }) {
               accessibilityRole="button"
               onPress={() => router.push({ pathname: '/salida', params: { id: m.outing.id } })}
               style={({ pressed }) => ({
-                minHeight: touch,
+                minHeight: 72,
                 flexDirection: 'row',
                 alignItems: 'center',
-                gap: space.md,
-                paddingHorizontal: space.lg,
-                paddingVertical: space.md,
+                gap: 14,
+                paddingVertical: 10,
                 borderTopWidth: i === 0 ? 0 : 1,
                 borderTopColor: c.border,
                 opacity: pressed ? 0.75 : 1,
               })}>
+              <Icon name={MARK_ICON[m.kind]} size={28} />
               <View style={{ flex: 1 }}>
-                <Txt>{name}</Txt>
+                <Txt style={{ fontWeight: '600', lineHeight: 19 }}>{name}</Txt>
                 <Txt variant="small" muted>
                   {shortDate(m.outing.date, t)}
                 </Txt>
               </View>
               <Txt variant="subheading">{value}</Txt>
-              <Icon name="forward" size={18} color={c.textFaint} />
             </Pressable>
           );
         })}
       </Card>
       {sport.speed ? (
-        <Txt variant="small" style={{ color: c.textFaint, marginTop: space.sm }}>
+        <Txt variant="small" muted style={{ marginTop: space.lg }}>
           {t.sports.progress.averageNote}
         </Txt>
       ) : null}

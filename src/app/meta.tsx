@@ -6,14 +6,15 @@ import { ScrollView, View } from 'react-native';
 import { getExercise, getVariant } from '@/db/catalog';
 import { deleteGoal, getGoal, heaviest, saveGoal } from '@/db/progress';
 import { type Exercise, type Variant, isAssisted } from '@/domain/catalog';
-import { loadText, localDate, parseLoad } from '@/domain/logging';
+import { loadText, localDate, parseLoad, stepText } from '@/domain/logging';
 import { addMonths } from '@/domain/records';
-import { toKg } from '@/domain/units';
+import { fromKg, toKg } from '@/domain/units';
 import { texts, useT } from '@/i18n';
 import { contentWidth, space, useTheme } from '@/theme';
 import { ExercisePicker } from '@/ui/exercise-picker';
 import { LeaveDialog, useLeaveGuard } from '@/ui/leave-guard';
-import { BigNumberField } from '@/ui/fields';
+import { BigStepField } from '@/ui/fields';
+import { Warning, Wide } from '@/ui/pieces';
 import { Button, Card, Chip, IconButton, SmallButton, Txt, ScreenTitle } from '@/ui/primitives';
 
 const QUICK = [
@@ -113,7 +114,6 @@ export default function GoalScreen() {
             setVariant(found.variants.find((v) => v.isDefault) ?? found.variants[0] ?? null);
             setPicking(false);
           }}
-          onCancel={() => (exercise ? setPicking(false) : finish())}
         />
       </ScrollView>
     );
@@ -128,6 +128,10 @@ export default function GoalScreen() {
   // Una meta de ayuda puede ser 0 (sin ayuda), pero hay que saber desde cuánta empieza.
   const validTarget = targetKg !== null && (assisted ? best !== null : targetKg > 0);
   const reached = targetKg !== null && best !== null && (assisted ? targetKg >= best : targetKg <= best);
+  // Cuánto mejora lo que ya hizo.
+  const beats = targetKg !== null && best !== null && !reached ? Math.abs(targetKg - best) : null;
+  const increment = variant?.increment ?? 2.5;
+  const step = `${String(increment).replace('.', t.common.decimal)} ${unit}`;
   const valid = variant !== null && validTarget && (deadline === null || deadline > today);
   // Con − y + se parte de dentro de un año si estaba sin fecha.
   const base = deadline ?? addMonths(today, 12);
@@ -145,7 +149,7 @@ export default function GoalScreen() {
       keyboardShouldPersistTaps="handled">
       <ScreenTitle>{t.titles.goal}</ScreenTitle>
       <View style={{ marginTop: space.xl, gap: space.sm }}>
-        <Card style={{ padding: space.lg, gap: space.md }}>
+        <Card style={{ paddingVertical: 18, paddingHorizontal: space.lg, gap: space.md }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
             <Txt variant="heading" style={{ flex: 1 }}>
               {exercise.exercise.name}
@@ -161,34 +165,34 @@ export default function GoalScreen() {
           ) : null}
         </Card>
 
-        <Card style={{ padding: space.lg, gap: space.md }}>
+        <Card style={{ paddingVertical: 18, paddingHorizontal: space.lg, gap: space.md }}>
           <Txt variant="subheading">{(assisted ? a : k).target(unit)}</Txt>
-          <BigNumberField
+          <BigStepField
             value={target}
             onChangeText={setTarget}
+            less={k.less(step)}
+            more={k.more(step)}
+            onStep={(sign) =>
+              setTarget(stepText(target, best === null ? null : fromKg(best, unit), sign * increment, 0, t))
+            }
             keyboardType="decimal-pad"
             placeholder={best === null ? '0' : loadText(best, unit, t)}
             accessibilityLabel={assisted ? a.target(unit) : k.targetIn(unit)}
           />
+          {beats !== null ? (
+            <Txt style={{ fontWeight: '600' }}>{(assisted ? a : k).beats(`${loadText(beats, unit, t)} ${unit}`)}</Txt>
+          ) : null}
           <Txt variant="small" muted>
             {(assisted ? a : k).howReached}
             {best === null ? '' : (assisted ? a.least : k.heaviest)(`${loadText(best, unit, t)} ${unit}`)}
             {variant?.dumbbellPair ? k.perDumbbell : ''}
             {variant?.equipment === 'peso_corporal' ? t.added.goal : ''}
           </Txt>
-          {assisted && best === null ? (
-            <Txt variant="small" style={{ color: c.warning }}>
-              {a.needsSet}
-            </Txt>
-          ) : null}
-          {reached ? (
-            <Txt variant="small" style={{ color: c.warning }}>
-              {(assisted ? a : k).alreadyDone}
-            </Txt>
-          ) : null}
+          {assisted && best === null ? <Warning>{a.needsSet}</Warning> : null}
+          {reached ? <Warning>{(assisted ? a : k).alreadyDone}</Warning> : null}
         </Card>
 
-        <Card style={{ padding: space.lg, gap: space.md }}>
+        <Card style={{ paddingVertical: 18, paddingHorizontal: space.lg, gap: space.md }}>
           <Txt variant="subheading">{k.deadline}</Txt>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
             <IconButton
@@ -227,7 +231,7 @@ export default function GoalScreen() {
         </Card>
       </View>
 
-      <View style={{ marginTop: space.xl, gap: space.md }}>
+      <Wide style={{ marginTop: space.lg, gap: space.sm }}>
         <Button title={id ? k.saveChanges : k.create} disabled={!valid} onPress={save} />
         {id ? (
           <Button
@@ -240,7 +244,7 @@ export default function GoalScreen() {
             }}
           />
         ) : null}
-      </View>
+      </Wide>
 
       <LeaveDialog
         visible={guard.asking}

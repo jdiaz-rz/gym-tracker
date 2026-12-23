@@ -14,6 +14,7 @@ import type { Routine, RoutineDay } from '@/domain/routine';
 import { space } from '@/theme';
 import { musclesOf, useMuscleOf } from '@/ui/body-mini';
 import { EditDayRow } from '@/ui/edit-day-row';
+import { TextButton, Wide } from '@/ui/pieces';
 import { Button, Card, Txt, SmallButton } from '@/ui/primitives';
 import { Tile } from '@/ui/rows';
 import { Stepper } from '@/ui/stepper';
@@ -152,23 +153,23 @@ export function CycleEditor({
         </Card>
       ) : null}
       {open?.kind === 'agregar' ? (
-        <View style={{ gap: space.sm }}>
+        <Wide style={{ gap: space.sm }}>
           <Button title={k.empty} kind="secondary" disabled={busy} onPress={() => add(null)} />
           {saved.map((d) => (
             <Button key={d.id} title={k.copySaved(d.name)} kind="secondary" disabled={busy} onPress={() => add(d.id)} />
           ))}
-          <View style={{ flexDirection: 'row' }}>
-            <SmallButton title={t.common.cancel} onPress={() => setOpen(null)} />
-          </View>
-        </View>
+          <TextButton title={t.common.cancel} onPress={() => setOpen(null)} />
+        </Wide>
       ) : (
-        <Button
-          title={y.addDay}
-          icon="add"
-          kind="secondary"
-          disabled={busy}
-          onPress={() => (saved.length ? setOpen({ kind: 'agregar' }) : add(null))}
-        />
+        <Wide>
+          <Button
+            title={y.addDay}
+            icon="add"
+            kind="secondary"
+            disabled={busy}
+            onPress={() => (saved.length ? setOpen({ kind: 'agregar' }) : add(null))}
+          />
+        </Wide>
       )}
     </>
   );

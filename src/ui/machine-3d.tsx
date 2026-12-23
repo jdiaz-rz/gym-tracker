@@ -21,7 +21,7 @@ import type { MachineSetting } from '@/domain/machine';
 import { type Machine3D, PART_SETTING, type PartId, machine3D } from '@/domain/machine-3d';
 import { radius, space, useTheme } from '@/theme';
 import { MachineCard } from '@/ui/machine-card';
-import { Button, Chip, IconButton, Txt, SmallButton } from '@/ui/primitives';
+import { Button, CARD_BLEED, Chip, IconButton, Txt, SmallButton } from '@/ui/primitives';
 import { SafeScene, closedBy3D } from '@/ui/safe-scene';
 import type { Look } from '@/ui/scene-parts';
 import { Icon } from '@/ui/icon';
@@ -45,7 +45,7 @@ export function MachineBlock({ variantId, inSheet = false }: { variantId: string
   const photoFirst = !info || info.photo !== null;
   return (
     <View style={{ gap: space.md, flexDirection: photoFirst ? 'column' : 'column-reverse' }}>
-      <MachineCard variantId={variantId} onInfo={setInfo} />
+      <MachineCard variantId={variantId} onInfo={setInfo} boxed={!inSheet} />
       {machine && info ? (
         <View>
           {photoFirst ? null : (
@@ -53,7 +53,9 @@ export function MachineBlock({ variantId, inSheet = false }: { variantId: string
               {k.machine}
             </Txt>
           )}
-          <View3D machine={machine} info={info} inSheet={inSheet} />
+          <View style={{ marginHorizontal: inSheet ? -CARD_BLEED : 0 }}>
+            <View3D machine={machine} info={info} inSheet={inSheet} />
+          </View>
         </View>
       ) : null}
     </View>

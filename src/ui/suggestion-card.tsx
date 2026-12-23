@@ -7,7 +7,7 @@ import { loadText } from '@/domain/logging';
 import { type Suggestion, bestEstimate, workingSets } from '@/domain/progression';
 import type { BodyScope } from '@/domain/records';
 import type { WeightUnit } from '@/domain/units';
-import { space } from '@/theme';
+import { space, useTheme } from '@/theme';
 import { Icon } from '@/ui/icon';
 import { Button, Txt } from '@/ui/primitives';
 import { scopedText } from '@/ui/use-body-scope';
@@ -97,6 +97,7 @@ export function SuggestionSection({
   applied: boolean;
   onUse: () => void;
 }) {
+  const c = useTheme();
   const t = useT();
   const s = t.session.suggest;
   const { suggestion, assisted, bodyweight, unit } = advice;
@@ -111,19 +112,21 @@ export function SuggestionSection({
       : null;
 
   return (
-    <View style={{ marginTop: space.xl, gap: 2 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-        <Icon name="suggested" size={22} />
-        <Txt accessibilityRole="header" variant="heading" style={{ flex: 1 }}>
-          {title}
-        </Txt>
+    <View style={{ marginTop: 14, paddingTop: 14, borderTopWidth: 1, borderTopColor: c.line }}>
+      <View style={{ flexDirection: 'row', gap: 14 }}>
+        <Icon name="suggested" size={30} />
+        <View style={{ flex: 1, gap: 3 }}>
+          <Txt accessibilityRole="header" variant="heading">
+            {title}
+          </Txt>
+          <Txt variant="small" muted>
+            {body}
+            {estimate !== null
+              ? ` ${s.estimate(bodyweight ? scopedText(estimate, bodyKg, scope, unit, t) : w(estimate))}`
+              : ''}
+          </Txt>
+        </View>
       </View>
-      <Txt muted>{body}</Txt>
-      {estimate !== null ? (
-        <Txt variant="small" muted>
-          {s.estimate(bodyweight ? scopedText(estimate, bodyKg, scope, unit, t) : w(estimate))}
-        </Txt>
-      ) : null}
       {!applied && suggestion.kind !== 'mantener' ? (
         <View style={{ marginTop: space.md }}>
           <Button kind="secondary" title={s.use(w(suggestion.weightKg))} onPress={onUse} />

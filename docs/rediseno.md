@@ -9,7 +9,8 @@ Sale del tablero «App de entrenamiento: interfaz premium» de Julián. Todo va 
 - Iconos del tablero: trazo blanco con una pieza roja.
 - Paneles sin borde sobre fondo casi negro; el rojo queda para la acción principal y lo de hoy.
 - Las pantallas de adentro ya no tienen barra con título: arriba dice de dónde vienes («‹ Hoy») y el título va en la hoja.
-- El menú de deportes es un panel con el nombre de la rutina activa. «Gym» ahora dice «Gimnasio».
+- El menú de deportes es un panel con el nombre de la rutina activa y lo que llevas esta semana en Running y Ciclismo. «Gym» ahora dice «Gimnasio».
+- Lo que se abre encima de una pantalla (cambios sin guardar, cambiar un nombre, el peso de la barra) es una ventana arriba, con el fondo oscuro.
 - El descanso sube y baja de a 15 segundos (antes de a 30).
 
 ### Hoy
@@ -23,10 +24,16 @@ Sale del tablero «App de entrenamiento: interfaz premium» de Julián. Todo va 
 - El descanso es un panel con aro. Mientras ese panel se ve, la barra flotante se esconde.
 - La sugerencia de peso aparece junto a la serie y su porqué va más abajo, después de «La vez anterior».
 - Al terminar el ejercicio sale un botón para seguir con el próximo.
+- «Cambiar» abre una tarjeta roja con las series, las repeticiones y las reservas de hoy.
+- La molestia sale en una tarjeta ámbar con su barra del 1 al 10. «Este no me molesta» se puede deshacer.
+- Un récord nuevo dice cuánto fue y cuál era el anterior.
+- El peso de la barra se elige en una ventana con el dibujo y − y +.
 - La primera vez que haces un ejercicio se proponen las repeticiones de tu rutina (antes siempre 10).
 
 ### Semana
 - Los días van en una lista sin tarjetas, con dos cuerpos pequeños (frente y espalda) que muestran los músculos de cada uno. Hoy va en rojo.
+- La semana de descarga va arriba, en su propio panel, con el botón para terminarla.
+- El detalle de un día lleva su cuerpo junto al título.
 
 ### Mis rutinas y editar
 - La rutina activa va primero y muestra los siete días con sus músculos, con el de hoy marcado.
@@ -37,6 +44,8 @@ Sale del tablero «App de entrenamiento: interfaz premium» de Julián. Todo va 
 - Cada ejercicio se resume corto: «4 × 4–6, 1–2 en reserva, 2:00».
 - Al guardar un día aparte, el aviso sale debajo de ese mismo día.
 - En Editar día el botón Guardar queda siempre a la vista, abajo.
+- Turnar rutinas muestra las semanas de cada una en una barra y dice cuál toca ahora.
+- Elegir ejercicio tiene buscador y las zonas con cuerpos pequeños; el teclado ya no se abre solo.
 
 ### Progreso
 - El cuerpo y sus opciones van en un solo panel; debajo, la tarjeta del músculo con su rango, tu récord y tu meta.
@@ -44,11 +53,16 @@ Sale del tablero «App de entrenamiento: interfaz premium» de Julián. Todo va 
 - «Todos los músculos» también se puede abrir en «Esta semana».
 - El calendario tiene cuadros redondeados, un interruptor para «Solo entrenado y descanso», y el año se ve de a tres meses por fila.
 - Las metas con barra se dibujan con sus discos: los llenos ya los levantas y los punteados te faltan. Una meta lograda sale con una copa.
+- La meta se escribe en grande, con − y +, y dice cuánto es más que tu máximo.
+- La gráfica de un ejercicio va rellena en rojo oscuro. El historial de un día muestra cada serie en su cuadro.
+- Los récords se filtran con los cuerpos por zona.
 
 ### Ejercicios
 - Las zonas se eligen con siete cuerpos pequeños en vez de botones de texto, y el buscador lleva su lupa.
 - La ficha muestra el cuerpo con el músculo principal en rojo y los que ayudan en un rojo apagado.
 - Las variantes se eligen con botones y se ve una a la vez, en un solo panel con su récord, la última vez, la unidad, el aumento y la máquina en 3D.
+- En Nuevo ejercicio, el músculo se elige tocando un cuerpo grande o su nombre.
+- La foto tiene tres cuadros (otra, de la galería, eliminar) y los ajustes de la máquina van en renglones con − y +. Eliminar la foto pregunta antes.
 
 ### Ajustes
 - Perfil y Molestias van arriba, en dos cuadros grandes.
@@ -57,11 +71,16 @@ Sale del tablero «App de entrenamiento: interfaz premium» de Julián. Todo va 
 - Los discos de tu gimnasio se marcan tocando los discos dibujados.
 - «Hacer una descarga ahora» ya no está en Ajustes; desde ahí se va a Semana, donde está el botón.
 
-### Pantallas que no estaban en el tablero
-Metas, historial de un día y de un ejercicio, crear con una IA, molestias e indicaciones, la foto y los ajustes de la máquina, y todo Running y Ciclismo. Usan el mismo estilo.
-- El número principal (carga de la meta, distancia, peso) se escribe en grande.
-- El nivel de la molestia, de 1 a 10, son diez cuadros en dos filas.
-- En Running y Ciclismo, la semana va en un panel con la distancia en grande, y la barra elegida sale en rojo.
+### Molestias e indicaciones
+- La parte se elige tocando el cuerpo o su nombre. Una articulación sale como un punto ámbar en su lado.
+- El nivel, de 1 a 10, son diez cuadros que se llenan en ámbar.
+- «Borrar todo esto» es un botón ancho, al final.
+
+### Running y Ciclismo
+- La semana muestra la distancia en grande y siete cuadros con los días en que saliste.
+- Cada salida lleva su distancia en grande y el tiempo, el ritmo y la subida con su icono.
+- Las mejores marcas tienen su icono.
+- «Guardar salida» se enciende cuando hay distancia y tiempo; mientras tanto dice qué falta.
 
 ## En qué se aparta del diseño, y por qué
 
@@ -72,15 +91,16 @@ Metas, historial de un día y de un ejercicio, crear con una IA, molestias e ind
 - **Hoy en día de pierna:** el cuerpo muestra la mitad de abajo, y sale de espalda si ahí se ven más músculos del día.
 - **Editar rutina:** en el tablero el primer día ya viene abierto; en la app todos llegan cerrados y se abren con los tres puntos. Un día libre también se pone rojo mientras eliges cómo empieza.
 - **Rutina «en orden»:** el tablero no la muestra completa; en Semana van primero los días que siguen (hoy en rojo) y luego los ya hechos, y en Editar rutina los tres puntos también dejan subir, bajar y poner descansos.
-- **Elegir ejercicio:** sigue en pantalla completa y con buscador; en el tablero es una lista corta que sube desde abajo.
+- **Elegir ejercicio:** va en pantalla completa y no tiene «Cancelar»: se sale con la flecha de volver.
 - **Músculos de cada día:** salen de los ejercicios de verdad, así que un día de pierna con un ejercicio de hombro también enciende el hombro.
 - **Metas sin barra:** con mancuernas, máquinas o lastre no hay discos que dibujar; llevan una línea que se llena, con la rayita de dónde deberías ir hoy.
 - **Tarjeta del músculo:** se agregó lo que falta para el siguiente rango, tu meta y el botón «Ver ejercicios».
-- **Récords y peso corporal:** no estaban en el tablero de Progreso; siguen ahí, debajo de las metas y con el mismo estilo.
 - **Años:** «En parte» y «Saltado» van en un solo color, porque a ese tamaño no cabe el medio cuadro ni la rayita.
 - **Ajustes:** se agregaron Calendario y la Prueba del GPS, que no estaban en el tablero, y el botón para probar el aviso.
-- **Molestias:** el cuerpo enciende los músculos que anotaste; las articulaciones no se dibujan.
+- **Molestias:** en el tablero el cuerpo solo muestra lo elegido; en la app también se toca para elegir. El lado se pregunta también en los músculos, con «Los dos», y no viene ninguno marcado.
+- **Mejor velocidad:** el tablero muestra una sola; la app la separa por distancia (5, 20, 40 y 100 km), para comparar salidas parecidas.
+- **Historial de un día:** las series de calentamiento salen en gris, y al tocar un ejercicio se abre su progreso.
 - **Máquina 3D:** es la de la app, no la imagen del tablero.
-- **Iconos propios:** subir, cerrar, agrandar y trofeo no estaban en el tablero; se hicieron con el mismo trazo.
+- **Iconos propios:** subir, cerrar y agrandar no estaban en el tablero; se hicieron con el mismo trazo.
 - **Menú de deportes:** Running y Ciclismo salen ya activos, sin el botón «Agregar».
 - **Tema claro:** los colores están listos, pero todavía no se puede elegir.

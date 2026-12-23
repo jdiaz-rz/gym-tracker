@@ -1,4 +1,4 @@
-// Gráfica del peso corporal en Progreso. Solo aparece si hay algún peso anotado en el perfil.
+// El peso corporal en Progreso: su gráfica o, sin ningún peso anotado, la invitación a anotarlo.
 import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
@@ -10,8 +10,9 @@ import { loadText, shortDate } from '@/domain/logging';
 import type { BodyWeight } from '@/domain/profile';
 import type { WeightUnit } from '@/domain/units';
 import { space } from '@/theme';
+import { Icon } from '@/ui/icon';
 import { LineChart } from '@/ui/line-chart';
-import { Card, SectionLabel, Txt, SmallButton } from '@/ui/primitives';
+import { Button, Card, SectionLabel, Txt } from '@/ui/primitives';
 
 export function BodyWeightChart() {
   const t = useT();
@@ -32,20 +33,43 @@ export function BodyWeightChart() {
       };
     }, [db]),
   );
-  if (!data?.weights.length) return null;
+  if (!data) return null;
 
   const { weights, unit } = data;
+  const edit = () => router.push({ pathname: '/ajuste/[seccion]', params: { seccion: 'perfil' } });
+  if (!weights.length) {
+    return (
+      <>
+        <SectionLabel>{k.weight}</SectionLabel>
+        <Card style={{ paddingVertical: 18, paddingHorizontal: space.lg, gap: 14 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.lg }}>
+            <Icon name="bodyWeight" size={34} />
+            <Txt muted style={{ flex: 1 }}>
+              {k.chartEmpty}
+            </Txt>
+          </View>
+          <Button kind="secondary" icon="edit" title={k.chartAdd} onPress={edit} />
+        </Card>
+      </>
+    );
+  }
+
   const text = (kg: number) => `${loadText(kg, unit, t)} ${unit}`;
   const pick = selected ?? weights.length - 1;
   return (
     <>
       <SectionLabel>{k.weight}</SectionLabel>
-      <Card style={{ padding: space.lg, gap: space.md }}>
-        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: space.sm }}>
-          <Txt variant="number" style={{ fontSize: 26, lineHeight: 30 }}>
-            {text(weights[pick].kg)}
-          </Txt>
-          <Txt muted>{shortDate(weights[pick].date, t)}</Txt>
+      <Card style={{ padding: space.lg, paddingTop: 18, gap: 14 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+          <View style={{ flex: 1 }}>
+            <Txt variant="number" style={{ fontSize: 30, lineHeight: 35 }}>
+              {text(weights[pick].kg)}
+            </Txt>
+            <Txt variant="small" muted>
+              {shortDate(weights[pick].date, t)}
+            </Txt>
+          </View>
+          <Icon name="bodyWeight" size={34} />
         </View>
         {weights.length > 1 ? (
           <LineChart
@@ -56,12 +80,7 @@ export function BodyWeightChart() {
             label={k.weight}
           />
         ) : null}
-        <View style={{ flexDirection: 'row' }}>
-          <SmallButton
-            title={k.chartEdit}
-            onPress={() => router.push({ pathname: '/ajuste/[seccion]', params: { seccion: 'perfil' } })}
-          />
-        </View>
+        <Button kind="secondary" icon="edit" title={k.chartEdit} onPress={edit} />
       </Card>
     </>
   );

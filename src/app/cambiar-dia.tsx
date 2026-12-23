@@ -1,6 +1,6 @@
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { type ReactNode, useState } from 'react';
+import { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 
 import { useT } from '@/i18n';
@@ -20,8 +20,10 @@ import {
 } from '@/domain/week';
 import { contentWidth, space, useTheme } from '@/theme';
 import { Button, Card, CheckMark, Txt, ScreenTitle } from '@/ui/primitives';
+import { musclesOf, useMuscleOf } from '@/ui/body-mini';
+import { DayPick, OptionRow } from '@/ui/pieces';
+import { RowsCard } from '@/ui/setting-rows';
 import { useWeek } from '@/ui/use-week';
-import { Icon } from '@/ui/icon';
 
 type Step = 'menu' | 'intercambiar' | 'correr' | 'saltar' | 'sumar';
 
@@ -75,28 +77,39 @@ function Menu({ week, go }: { week: Week; go: (s: Step, d?: string) => void }) {
   return (
     <>
       {locked ? <Txt muted>{k.locked}</Txt> : null}
-      <Option
-        title={k.swap}
-        text={k.swapText}
-        disabled={locked || !canSwap}
-        note={!locked && !canSwap ? k.noDaysLeft : undefined}
-        onPress={() => go('intercambiar')}
-      />
-      <Option title={k.shift} text={k.shiftText} disabled={locked} onPress={() => go('correr', week.todayDay?.id)} />
-      <Option title={k.skip} text={k.skipText} disabled={locked} onPress={() => go('saltar')} />
-      <Option
-        title={k.saved}
-        text={k.savedText}
-        disabled={locked}
-        onPress={() => router.replace({ pathname: '/usar-dia-guardado', params: { fecha: week.today } })}
-      />
-      <Option
-        title={k.borrow}
-        text={k.borrowText}
-        disabled={!canBorrow}
-        note={!canBorrow ? k.noBorrow : undefined}
-        onPress={() => go('sumar')}
-      />
+      <RowsCard style={{ marginTop: 10 }}>
+        <OptionRow
+          icon="swapDay"
+          title={k.swap}
+          text={k.swapText}
+          disabled={locked || !canSwap}
+          note={!locked && !canSwap ? k.noDaysLeft : undefined}
+          onPress={() => go('intercambiar')}
+        />
+        <OptionRow
+          icon="shiftWeek"
+          title={k.shift}
+          text={k.shiftText}
+          disabled={locked}
+          onPress={() => go('correr', week.todayDay?.id)}
+        />
+        <OptionRow icon="skip" title={k.skip} text={k.skipText} disabled={locked} onPress={() => go('saltar')} />
+        <OptionRow
+          icon="savedDay"
+          title={k.saved}
+          text={k.savedText}
+          disabled={locked}
+          onPress={() => router.replace({ pathname: '/usar-dia-guardado', params: { fecha: week.today } })}
+        />
+        <OptionRow
+          icon="addToToday"
+          title={k.borrow}
+          text={k.borrowText}
+          disabled={!canBorrow}
+          note={!canBorrow ? k.noBorrow : undefined}
+          onPress={() => go('sumar')}
+        />
+      </RowsCard>
     </>
   );
 }
@@ -110,17 +123,17 @@ function SwapStep({ routine, week }: { routine: Routine; week: Week }) {
   return (
     <>
       <Txt muted>{current ? k.pickSwapMoves(current.name) : k.pickSwap}</Txt>
-      {candidates.map((p) => (
-        <Option
-          key={p.dayId}
-          title={nameOf(routine, p.dayId)}
-          text={describe(p, week, t)}
-          onPress={async () => {
-            await saveWeek(db, week.weekStart, swapIntoToday(week.plan, p.dayId, week.today));
+      {candidates.length ? (
+        <DaysCard
+          routine={routine}
+          week={week}
+          days={candidates}
+          onPick={async (id) => {
+            await saveWeek(db, week.weekStart, swapIntoToday(week.plan, id, week.today));
             finish();
           }}
         />
-      ))}
+      ) : null}
       {candidates.length === 0 ? <Txt muted>{k.noDaysLeft}</Txt> : null}
     </>
   );
@@ -196,14 +209,7 @@ function PickBorrowDay({ routine, week, onPick }: { routine: Routine; week: Week
   return (
     <>
       <Txt muted>{t.week.change.borrowFrom}</Txt>
-      {candidates.map((p) => (
-        <Option
-          key={p.dayId}
-          title={nameOf(routine, p.dayId)}
-          text={describe(p, week, t)}
-          onPress={() => onPick(p.dayId)}
-        />
-      ))}
+      <DaysCard routine={routine} week={week} days={candidates} onPick={onPick} />
     </>
   );
 }
@@ -269,42 +275,35 @@ function BorrowStep({ routine, week, dayId }: { routine: Routine; week: Week; da
   );
 }
 
-function Option({
-  title,
-  text,
-  note,
-  disabled,
-  onPress,
+/** Los días que se pueden elegir, con su fecha y su estado. */
+function DaysCard({
+  routine,
+  week,
+  days,
+  onPick,
 }: {
-  title: string;
-  text: string;
-  note?: string;
-  disabled?: boolean;
-  onPress: () => void;
-}): ReactNode {
-  const c = useTheme();
+  routine: Routine;
+  week: Week;
+  days: Week['plan'];
+  onPick: (dayId: string) => void;
+}) {
+  const t = useT();
+  const muscleOf = useMuscleOf();
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ disabled }}
-      disabled={disabled}
-      onPress={onPress}
-      style={({ pressed }) => ({ opacity: disabled ? 0.45 : pressed ? 0.7 : 1 })}>
-      <Card style={{ padding: space.lg, flexDirection: 'row', alignItems: 'center', gap: space.md }}>
-        <View style={{ flex: 1, gap: space.xs }}>
-          <Txt variant="subheading">{title}</Txt>
-          <Txt variant="small" muted>
-            {text}
-          </Txt>
-          {note ? (
-            <Txt variant="small" style={{ color: c.textFaint }}>
-              {note}
-            </Txt>
-          ) : null}
-        </View>
-        {disabled ? null : <Icon name="forward" size={18} color={c.textFaint} />}
-      </Card>
-    </Pressable>
+    <RowsCard style={{ marginTop: 10 }}>
+      {days.map((p) => {
+        const day = routine.days.find((d) => d.id === p.dayId);
+        return (
+          <DayPick
+            key={p.dayId}
+            name={day?.name ?? ''}
+            detail={describe(p, week, t)}
+            lit={day ? musclesOf(day, muscleOf) : new Set()}
+            onPress={() => onPick(p.dayId)}
+          />
+        );
+      })}
+    </RowsCard>
   );
 }
 

@@ -1,15 +1,14 @@
 // Piezas comunes de las molestias: textos, elegir del 1 al 10 y elegir una fecha.
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { useT } from '@/i18n';
 import type { Dict } from '@/i18n/es';
 import type { Body } from '@/db/discomfort';
-import type { ExerciseFlag, Indication } from '@/domain/discomfort';
+import type { Discomfort, ExerciseFlag, Indication } from '@/domain/discomfort';
 import { loadText, longDate } from '@/domain/logging';
 import { addDays } from '@/domain/week';
-import { space } from '@/theme';
+import { radius, space, useTheme } from '@/theme';
 import { Chip, Txt, IconButton } from '@/ui/primitives';
-import { Choice } from '@/ui/setting-rows';
 
 const LEVELS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 const PER_ROW = 5;
@@ -70,6 +69,19 @@ export function bodyForAi(body: Body, t: Dict): string {
   ].join('; ');
 }
 
+/** «Rodilla derecha» y a la derecha «4/10». */
+export function LevelLine({ item, small }: { item: Discomfort; small?: boolean }) {
+  const t = useT();
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: space.md }}>
+      <Txt variant={small ? 'body' : 'subheading'} style={{ flex: 1, fontWeight: '600' }}>
+        {t.discomfort.part(item.part, item.side)}
+      </Txt>
+      <Txt variant="subheading">{`${item.level}/10`}</Txt>
+    </View>
+  );
+}
+
 export function LevelPicker({
   value,
   onChange,
@@ -79,6 +91,7 @@ export function LevelPicker({
   onChange: (n: number) => void;
   options?: number[];
 }) {
+  const c = useTheme();
   const rows = options.length > PER_ROW ? [options.slice(0, PER_ROW), options.slice(PER_ROW)] : [options];
   return (
     <View style={{ gap: space.sm }}>
@@ -86,13 +99,24 @@ export function LevelPicker({
         <View key={row[0]} style={{ flexDirection: 'row', gap: space.sm }}>
           {row.map((n) => (
             <View key={n} style={{ flex: 1, maxWidth: 76 }}>
-              <Choice center minHeight={56} selected={n === value} onPress={() => onChange(n)}>
-                {(ink) => (
-                  <Txt variant="number" style={{ fontSize: 22, lineHeight: 26, color: ink.text }}>
-                    {n}
-                  </Txt>
-                )}
-              </Choice>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityState={{ selected: n === value }}
+                onPress={() => onChange(n)}
+                style={({ pressed }) => ({
+                  height: 60,
+                  borderRadius: radius.md,
+                  backgroundColor: n === value ? c.warning : value !== null && n < value ? '#4A3A1A' : c.surfaceRaised,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  opacity: pressed ? 0.75 : 1,
+                })}>
+                <Txt
+                  variant="number"
+                  style={{ fontSize: 22, lineHeight: 26, color: n === value ? c.background : c.text }}>
+                  {n}
+                </Txt>
+              </Pressable>
             </View>
           ))}
         </View>

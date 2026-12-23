@@ -13,6 +13,7 @@ import { contentWidth, space, useTheme } from '@/theme';
 import { BackupReminder } from '@/ui/backup-reminder';
 import { useOutingSport } from '@/ui/current-sport';
 import { OutingList, WeekTotals } from '@/ui/outing-list';
+import { Wide } from '@/ui/pieces';
 import { Button, SectionLabel, Txt, ScreenTitle } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { TopBar } from '@/ui/top-bar';
@@ -54,26 +55,24 @@ export default function LogScreen() {
       ]}>
       <TopBar sport={sport.id} />
       <ScreenTitle style={{ marginTop: space.lg, marginBottom: space.xl }}>{t.sports.tabs.log}</ScreenTitle>
-      <Button
-        title={k.byHand}
-        icon="add"
-        onPress={() => router.push({ pathname: '/salida', params: { deporte: sport.id } })}
-      />
+      <Wide>
+        <Button
+          title={k.byHand}
+          icon="add"
+          onPress={() => router.push({ pathname: '/salida', params: { deporte: sport.id } })}
+        />
+      </Wide>
       <BackupReminder />
       {!shown ? (
         <Txt muted style={{ marginTop: space.xl }}>
           {t.today.screen.loading}
         </Txt>
-      ) : shown.last.length === 0 ? (
-        <Txt muted style={{ marginTop: space.xl }}>
-          {k.none}
-        </Txt>
       ) : (
         <>
           <SectionLabel>{k.week}</SectionLabel>
-          <WeekTotals outings={shown.week} sport={sport} />
+          <WeekTotals outings={shown.week} sport={sport} today={today} />
           <SectionLabel>{k.last}</SectionLabel>
-          <OutingList outings={shown.last} sport={sport} />
+          {shown.last.length ? <OutingList outings={shown.last} sport={sport} /> : <Txt muted>{k.none}</Txt>}
         </>
       )}
     </ScrollView>

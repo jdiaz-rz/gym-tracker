@@ -113,6 +113,8 @@ export async function loadCalendar(db: SQLiteDatabase, from: string, to: string,
 }
 
 export type HistoryExercise = {
+  exerciseId: string;
+  variantId: string;
   exerciseName: string;
   variantName: string;
   unit: WeightUnit;
@@ -148,10 +150,11 @@ export async function loadDayHistory(db: SQLiteDatabase, date: string): Promise<
     date,
   );
   const weights = await listBodyWeights(db);
-  const groups = new Map<string, HistoryExercise & { variantId: string; rule: Rule }>();
+  const groups = new Map<string, HistoryExercise & { rule: Rule }>();
   const groupOf = (r: Names) => {
     const key = `${r.exercise_id}|${r.variant_id}`;
     const g = groups.get(key) ?? {
+      exerciseId: r.exercise_id,
       exerciseName: exerciseName(r.exercise_id, r.exercise_name),
       variantName: variantName(r.variant_id, r.variant_name),
       unit: r.unit,
@@ -174,8 +177,8 @@ export async function loadDayHistory(db: SQLiteDatabase, date: string): Promise<
     if (names) groupOf(names).warmups.push(w);
   }
   const exercises: HistoryExercise[] = [];
-  for (const { variantId, rule, ...g } of groups.values()) {
-    const records = recordIds(await getVariantSets(db, variantId), rule);
+  for (const { rule, ...g } of groups.values()) {
+    const records = recordIds(await getVariantSets(db, g.variantId), rule);
     exercises.push({ ...g, record: g.sets.some((s) => records.has(s.id)) });
   }
   return { dayName: day ? routineText(cleanDayName(day.name)) : null, exercises, totalSets: rows.length };

@@ -14,6 +14,7 @@ export const catalog = {
     also: (muscles: string) => `También: ${muscles}`,
     variant: 'Variante',
     addVariant: 'Agregar variante (otra máquina, polea…)',
+    addVariantTitle: 'Agregar variante',
     isDefault: 'Por defecto',
     other: 'Otra variante',
     defaultVariant: 'Variante por defecto',
@@ -68,6 +69,7 @@ export const catalog = {
   new: {
     example: 'Ej. Remo Gironda',
     muscle: 'Músculo principal',
+    pickMuscle: 'Elige el músculo',
     kind: 'Tipo',
     kindNote: 'Compuesto: mueve varias articulaciones (press, remo). Aislamiento: una sola (curl, extensión).',
     firstVariant: 'Primera variante',

@@ -36,7 +36,6 @@ function partName(part: BodyPart, side: Side | null = null): string {
 
 export const discomfort = {
   part: partName,
-  level: (n: number) => `${n}/10`,
   line: (part: string, level: number) => `${part}: molestia ${level}/10`,
   title: 'Molestias',
   none: 'Nada anotado',
@@ -81,11 +80,11 @@ export const discomfort = {
     editTitle: 'Editar molestia',
     missing: 'Esta molestia no existe.',
     where: '¿Dónde te molesta?',
+    pickPart: 'Elige una parte',
     likely: (exercise: string) => `Lo que más carga ${exercise}`,
     others: 'Otras partes',
     joints: 'Articulaciones y espalda',
     muscles: 'Músculos',
-    side: '¿De qué lado?',
     sides: { izquierda: 'Izquierdo', derecha: 'Derecho', ambas: 'Los dos' } as Record<Side, string>,
     howMuch: '¿Qué tan fuerte es?',
     scale: '1 casi no se siente, 10 es lo peor que imaginas',
@@ -116,6 +115,7 @@ export const discomfort = {
   sheet: {
     title: 'Molestias e indicaciones',
     notThis: 'Este no me molesta',
+    notThisDone: 'Anotaste que este no te molesta.',
     swap: 'Cambiarlo por hoy',
     swapFor: 'Trabajan lo mismo y no cargan lo que te molesta:',
     noSwap: 'No hay otro ejercicio de este músculo sin avisos. Puedes elegir cualquiera en Editar hoy.',
@@ -127,6 +127,7 @@ export const discomfort = {
     title: 'Lo que te dijo un profesional',
     none: 'Si un médico o fisioterapeuta te dio indicaciones, anótalas: mandan sobre lo que sugiera la app.',
     add: 'Anotar una indicación',
+    subtitle: 'Lo que te dijo un profesional.',
     kinds: {
       no_musculo: 'No entrenar un músculo',
       no_ejercicio: 'No hacer un ejercicio',
@@ -134,6 +135,7 @@ export const discomfort = {
       nota: 'Movilidad u otra',
     },
     whichMuscle: '¿Qué músculo?',
+    pickMuscle: 'Elige el músculo',
     whichExercise: '¿Qué ejercicio?',
     choose: 'Elegir ejercicio',
     maxWeight: 'Peso máximo',

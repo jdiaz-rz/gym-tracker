@@ -95,7 +95,7 @@ function History({ sport }: { sport: ReturnType<typeof useOutingSport> }) {
           <SmallButton title={k.wholeMonth} onPress={() => setDay(null)} />
         </View>
       ) : null}
-      <View style={{ marginTop: chosen ? space.sm : space.lg }}>
+      <View style={{ marginTop: space.sm }}>
         {outings === null ? (
           <Txt muted>{t.today.screen.loading}</Txt>
         ) : list.length === 0 ? (

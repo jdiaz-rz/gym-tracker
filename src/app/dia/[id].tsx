@@ -4,9 +4,10 @@ import { ScrollView } from 'react-native';
 import { useT } from '@/i18n';
 import { todayChanged } from '@/db/week';
 import { contentWidth, space, useTheme } from '@/theme';
+import { TitleWithBody, musclesOf, useMuscleOf } from '@/ui/body-mini';
 import { DayPlan, daySummary } from '@/ui/day-plan';
 import { DayActions } from '@/ui/day-actions';
-import { Txt, ScreenTitle } from '@/ui/primitives';
+import { Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { useWeek } from '@/ui/use-week';
 
@@ -16,6 +17,7 @@ export default function RoutineDayScreen() {
   const t = useT();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { state } = useWeek();
+  const muscleOf = useMuscleOf();
   const base = state?.routine.days.find((d) => d.id === id);
   // Si es el día de hoy se ve con los cambios de hoy, igual que en Hoy.
   const todays = state && base && state.week.todayDay?.id === id ? state.week.todayDay : null;
@@ -30,15 +32,16 @@ export default function RoutineDayScreen() {
         { padding: space.xl, paddingTop: space.xs, paddingBottom: space.xxl + REST_BAR_SPACE },
       ]}>
       <Stack.Screen options={{ title: day?.name ?? '' }} />
-      <ScreenTitle>{day?.name ?? ''}</ScreenTitle>
       {day ? (
         <>
-          <Txt muted style={{ marginTop: space.sm, marginBottom: space.lg }}>
-            {day.weekday ? `${t.common.weekdays[day.weekday]}, ` : ''}
-            {daySummary(day, t)}
-          </Txt>
+          <TitleWithBody
+            title={day.name}
+            text={`${day.weekday ? `${t.common.weekdays[day.weekday]}, ` : ''}${daySummary(day, t)}`}
+            lit={musclesOf(day, muscleOf)}
+            style={{ marginBottom: 10 }}
+          />
           {changed ? (
-            <Txt variant="small" muted style={{ marginTop: -space.md, marginBottom: space.lg }}>
+            <Txt variant="small" muted style={{ marginBottom: space.sm }}>
               {t.week.day.changedToday}
             </Txt>
           ) : null}

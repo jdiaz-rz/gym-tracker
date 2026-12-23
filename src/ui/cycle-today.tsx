@@ -11,6 +11,7 @@ import type { Routine } from '@/domain/routine';
 import { relativeDay } from '@/domain/week';
 import { space, useTheme } from '@/theme';
 import { Button, Card, Txt, SmallButton } from '@/ui/primitives';
+import { RestDay } from '@/ui/rest-day';
 
 type Props = { week: Week; routine: Routine; onChanged: () => void };
 
@@ -66,30 +67,23 @@ export function CycleRest({ week, routine, onChanged }: Props) {
   const db = useSQLiteContext();
   const now = week.cycle?.now;
   if (now?.kind !== 'descanso') return null;
-  const next = nameIn(routine, now.nextDayId);
+  const next = routine.days.find((d) => d.id === now.nextDayId) ?? null;
   return (
-    <Card style={{ marginTop: space.xl, padding: space.lg, gap: space.md }}>
-      <Txt variant="heading">{y.restTitle}</Txt>
-      <Txt muted>
-        {now.of > 1 ? `${y.restCount(now.n, now.of)}, ` : ''}
-        {y.next(next)}
-      </Txt>
-      <Button
-        kind="secondary"
-        title={y.seeDay(next)}
-        onPress={() => router.push({ pathname: '/dia/[id]', params: { id: now.nextDayId } })}
-      />
-      {week.hasSetsToday ? null : (
-        <Button
-          kind="secondary"
-          title={y.trainAnyway(next)}
-          onPress={async () => {
-            await chooseCycleDay(db, week.today, now.nextDayId);
-            onChanged();
-          }}
-        />
-      )}
-    </Card>
+    <RestDay
+      when={y.after}
+      next={next}
+      train={
+        week.hasSetsToday || !next
+          ? undefined
+          : {
+              title: y.trainAnyway(next.name),
+              onPress: async () => {
+                await chooseCycleDay(db, week.today, now.nextDayId);
+                onChanged();
+              },
+            }
+      }
+    />
   );
 }
 

@@ -7,7 +7,7 @@ import { EQUIPMENT, type Variant, isAssisted } from '@/domain/catalog';
 import { shortDate, summarizeSets } from '@/domain/logging';
 import { type WeightUnit, otherUnit } from '@/domain/units';
 import { useT } from '@/i18n';
-import { radius, space, touch, useTheme } from '@/theme';
+import { space, touch, useTheme } from '@/theme';
 import { CenteredInput } from '@/ui/centered-input';
 import { DeleteVariant } from '@/ui/delete-variant';
 import { Icon } from '@/ui/icon';
@@ -61,7 +61,7 @@ export function VariantCard({
 
       <HistoryLines history={history} unit={v.unit} assisted={isAssisted(v)} />
 
-      <View style={{ gap: 10 }}>
+      <View style={{ gap: 10, paddingTop: 14, borderTopWidth: 1, borderTopColor: c.border }}>
         <UnitRow label={k.machineUses} value={v.unit} onChange={onUnit} />
         <Row label={`${k.minStep} (${v.unit})`}>
           <StepField value={v.increment} onChange={onIncrement} />
@@ -128,15 +128,7 @@ function StepField({ value, onChange }: { value: number; onChange: (n: number) =
     else setText(shown(value));
   };
   return (
-    <View
-      style={{ flexDirection: 'row', alignItems: 'center', borderRadius: radius.md, backgroundColor: c.surfaceRaised }}>
-      <IconButton
-        icon="remove"
-        size={20}
-        label={k.lowerStep}
-        disabled={value <= STEP}
-        onPress={() => onChange(Math.max(STEP, value - STEP))}
-      />
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
       <CenteredInput
         value={text}
         onChangeText={setText}
@@ -147,10 +139,18 @@ function StepField({ value, onChange }: { value: number; onChange: (n: number) =
         accessibilityLabel={k.minStepA11y}
         style={[
           withTypeface({ fontSize: 17 }, 600),
-          { width: 46, minHeight: 52, padding: 0, textAlign: 'center', color: c.text },
+          { width: 60, minHeight: 48, padding: 0, paddingRight: space.sm, textAlign: 'right', color: c.text },
         ]}
       />
-      <IconButton icon="add" size={20} label={k.raiseStep} onPress={() => onChange(value + STEP)} />
+      <IconButton
+        filled
+        icon="remove"
+        size={20}
+        label={k.lowerStep}
+        disabled={value <= STEP}
+        onPress={() => onChange(Math.max(STEP, value - STEP))}
+      />
+      <IconButton filled icon="add" size={20} label={k.raiseStep} onPress={() => onChange(value + STEP)} />
     </View>
   );
 }
@@ -174,11 +174,9 @@ function HistoryLines({ history, unit, assisted }: { history?: VariantHistory; u
     { label: t.catalog.sheet.last, sets: last, date: last[0].date },
   ];
   return (
-    <View>
-      {rows.map((r, i) => (
-        <View
-          key={r.label}
-          style={{ paddingVertical: space.sm, borderTopWidth: i === 0 ? 0 : 1, borderTopColor: c.border }}>
+    <View style={{ marginBottom: -14 }}>
+      {rows.map((r) => (
+        <View key={r.label} style={{ paddingVertical: space.md, borderTopWidth: 1, borderTopColor: c.border }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: space.md }}>
             <Txt variant="small" muted>
               {r.label}
@@ -187,10 +185,20 @@ function HistoryLines({ history, unit, assisted }: { history?: VariantHistory; u
               {shortDate(r.date, t)}
             </Txt>
           </View>
-          <Txt variant="subheading">{summarizeSets(r.sets, unit, t)}</Txt>
-          <Txt variant="small" muted>
-            {summarizeSets(r.sets, other, t)}
-          </Txt>
+          <View
+            style={{
+              marginTop: 2,
+              flexDirection: 'row',
+              flexWrap: 'wrap',
+              alignItems: 'baseline',
+              justifyContent: 'space-between',
+              columnGap: space.md,
+            }}>
+            <Txt variant="subheading">{summarizeSets(r.sets, unit, t)}</Txt>
+            <Txt variant="small" muted>
+              {summarizeSets(r.sets, other, t)}
+            </Txt>
+          </View>
         </View>
       ))}
     </View>

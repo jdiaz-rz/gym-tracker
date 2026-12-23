@@ -11,7 +11,7 @@ const EXTRA = {
   previous: [['path', { d: 'M15 5l-7 7 7 7' }]],
   close: [['path', { d: 'M6.7 6.7l10.6 10.6M17.3 6.7L6.7 17.3' }]],
   expand: [['path', { d: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5' }]],
-  /** La copa de una meta lograda. */
+  /** La copa: metas y récords. */
   cup: [
     ['path', { fill: '#b32424', stroke: 'none', d: 'M6.75 3H12v10.5H9.5L6.75 9z' }],
     ['path', { fill: '#6e1212', stroke: 'none', d: 'M12 3h5.25v6L14.5 13.5H12z' }],
@@ -29,13 +29,6 @@ const EXTRA = {
         stroke: 'none',
         d: 'M12 4.6l1.1 2.2 2.4.35-1.75 1.7.4 2.4L12 10.1l-2.15 1.15.4-2.4L8.5 7.15l2.4-.35z',
       },
-    ],
-  ],
-  trophy: [
-    ['path', { d: 'M7 3.5h10v6a5 5 0 0 1-10 0z', fill: 'currentColor', fillOpacity: 0.25 }],
-    [
-      'path',
-      { d: 'M7 5.5H3.8v1.2A3.8 3.8 0 0 0 7.4 10.5M17 5.5h3.2v1.2a3.8 3.8 0 0 1-3.6 3.8M12 14.5v3.5M8 20.5h8M9.5 18h5' },
     ],
   ],
 } as const;

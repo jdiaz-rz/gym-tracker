@@ -21,6 +21,7 @@ export const today = {
     skippedText: (name: string) => `Saltaste ${name} esta semana.`,
     undo: 'Deshacer',
     restDay: 'Día de descanso',
+    restText: 'Hoy no te toca entrenar.',
     seeNext: 'Ver lo que sigue',
     noMoreDays: 'No quedan días de entrenamiento esta semana.',
     trainToday: 'Entrenar hoy un día',

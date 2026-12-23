@@ -1,0 +1,297 @@
+// Piezas que se repiten en varias pantallas: la barra de una molestia, el aviso en ámbar, el panel que flota, el botón
+// sin borde y los renglones para elegir.
+import type { ReactNode } from 'react';
+import { Pressable, type StyleProp, View, type ViewStyle } from 'react-native';
+
+import type { Muscle } from '@/domain/anatomy';
+import { FocusPanelContext, radius, space, touch, useTheme } from '@/theme';
+import { BodyPair } from '@/ui/body-mini';
+import { Icon, type IconName } from '@/ui/icon';
+import { Card, CARD_BLEED, IconButton, Txt } from '@/ui/primitives';
+
+const LEVELS = Array.from({ length: 10 }, (_, i) => i);
+
+/** Una molestia del 1 al 10, en diez trozos. */
+export function LevelBar({ level, style }: { level: number; style?: StyleProp<ViewStyle> }) {
+  const c = useTheme();
+  return (
+    <View style={[{ flexDirection: 'row', gap: 3 }, style]}>
+      {LEVELS.map((i) => (
+        <View
+          key={i}
+          style={{ flex: 1, height: 8, borderRadius: 2, backgroundColor: i < level ? c.warning : '#333333' }}
+        />
+      ))}
+    </View>
+  );
+}
+
+/** Aviso con su triángulo. */
+export function Warning({
+  children,
+  size = 22,
+  style,
+}: {
+  children: ReactNode;
+  /** El del triángulo. */
+  size?: number;
+  style?: StyleProp<ViewStyle>;
+}) {
+  const c = useTheme();
+  return (
+    <View style={[{ flexDirection: 'row', gap: size > 20 ? 10 : 6 }, style]}>
+      <Icon name="urgent" size={size} color={c.warning} mono />
+      <Txt variant="small" style={{ flex: 1, color: c.warning }}>
+        {children}
+      </Txt>
+    </View>
+  );
+}
+
+/** Lo que se abre encima de la pantalla o en medio de ella: un panel más claro, con su raya alrededor. */
+export function FloatPanel({
+  title,
+  onClose,
+  closeLabel = '',
+  big,
+  inset,
+  style,
+  children,
+}: {
+  title: string;
+  /** Con la ✕ a la derecha del título. */
+  onClose?: () => void;
+  closeLabel?: string;
+  /** El de una ventana: con más aire y el título más grande. */
+  big?: boolean;
+  inset?: boolean;
+  style?: StyleProp<ViewStyle>;
+  children: ReactNode;
+}) {
+  const c = useTheme();
+  return (
+    <Card
+      inset={inset}
+      style={[
+        { padding: space.lg, backgroundColor: c.surfaceRaised, borderWidth: 1, borderColor: '#333333' },
+        big ? { paddingTop: 22, borderRadius: 24 } : null,
+        style,
+      ]}>
+      <View style={{ minHeight: onClose ? 44 : 0, flexDirection: 'row', alignItems: 'center' }}>
+        <Txt
+          accessibilityRole="header"
+          variant="heading"
+          style={[{ flex: 1, letterSpacing: 0 }, big ? { fontSize: 24, lineHeight: 29 } : null]}>
+          {title}
+        </Txt>
+        {onClose ? (
+          <View style={{ marginRight: -space.md }}>
+            <IconButton icon="close" label={closeLabel} onPress={onClose} />
+          </View>
+        ) : null}
+      </View>
+      <FocusPanelContext value={true}>{children}</FocusPanelContext>
+    </Card>
+  );
+}
+
+/** La salida discreta: solo el texto. */
+export function TextButton({ title, small, onPress }: { title: string; small?: boolean; onPress: () => void }) {
+  const c = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={({ pressed }) => ({
+        minHeight: small ? 44 : touch,
+        alignItems: 'center',
+        justifyContent: 'center',
+        opacity: pressed ? 0.6 : 1,
+      })}>
+      <Txt variant={small ? 'small' : 'body'} style={{ fontWeight: '600', color: c.textSoft, textAlign: 'center' }}>
+        {title}
+      </Txt>
+    </Pressable>
+  );
+}
+
+/** El icono de un renglón dentro de su cuadro. */
+export function IconBox({ icon, dim }: { icon: IconName; dim?: boolean }) {
+  const c = useTheme();
+  return (
+    <View
+      style={{
+        width: 44,
+        height: 44,
+        borderRadius: radius.md,
+        backgroundColor: c.panel,
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}>
+      <Icon name={icon} size={26} color={dim ? c.textFaint : undefined} mono={dim} />
+    </View>
+  );
+}
+
+/** Una acción con su explicación. Apagada, dice por qué en `note`. */
+export function OptionRow({
+  icon,
+  title,
+  text,
+  note,
+  disabled,
+  onPress,
+}: {
+  icon: IconName;
+  title: string;
+  text: string;
+  note?: string;
+  disabled?: boolean;
+  onPress: () => void;
+}) {
+  const c = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ disabled }}
+      disabled={disabled}
+      onPress={onPress}
+      style={({ pressed }) => ({
+        paddingVertical: space.lg,
+        flexDirection: 'row',
+        gap: space.lg,
+        opacity: pressed ? 0.6 : 1,
+      })}>
+      <IconBox icon={icon} dim={disabled} />
+      <View style={{ flex: 1, gap: 3 }}>
+        <Txt variant="subheading" style={disabled ? { color: c.textFaint } : null}>
+          {title}
+        </Txt>
+        <Txt variant="small" style={{ color: disabled ? c.textFaint : c.textMuted }}>
+          {text}
+        </Txt>
+        {note ? (
+          <Txt variant="small" muted style={{ marginTop: 3 }}>
+            {note}
+          </Txt>
+        ) : null}
+      </View>
+      {disabled ? null : (
+        <View style={{ alignSelf: 'center' }}>
+          <Icon name="forward" size={20} color="#8F8F8F" />
+        </View>
+      )}
+    </Pressable>
+  );
+}
+
+/** Un renglón de un menú: su icono, el texto y la flecha. */
+export function MenuRow({
+  icon,
+  title,
+  detail,
+  first,
+  disabled,
+  onPress,
+}: {
+  icon?: IconName;
+  title: string;
+  detail?: string;
+  /** El primero va sin raya encima. */
+  first?: boolean;
+  disabled?: boolean;
+  onPress: () => void;
+}) {
+  const c = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      disabled={disabled}
+      onPress={onPress}
+      style={({ pressed }) => ({
+        minHeight: 60,
+        paddingVertical: 6,
+        borderTopWidth: first ? 0 : 1,
+        borderTopColor: '#2A2A2A',
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: space.lg,
+        opacity: disabled ? 0.4 : pressed ? 0.6 : 1,
+      })}>
+      {icon ? <Icon name={icon} size={28} /> : null}
+      <View style={{ flex: 1 }}>
+        <Txt variant="subheading">{title}</Txt>
+        {detail ? (
+          <Txt variant="small" style={{ color: c.textMuted }}>
+            {detail}
+          </Txt>
+        ) : null}
+      </View>
+      <Icon name="forward" size={20} color="#8F8F8F" />
+    </Pressable>
+  );
+}
+
+/** El número de un paso o de un turno. */
+export function NumberBox({ n, on, size = 30 }: { n: number; /** En rojo. */ on: boolean; size?: number }) {
+  const c = useTheme();
+  return (
+    <View
+      style={{
+        width: size,
+        height: size,
+        borderRadius: Math.round(size / 3),
+        backgroundColor: on ? c.accent : '#2A2A2A',
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}>
+      <Txt style={{ fontSize: size / 2, lineHeight: size / 2 + 5, fontWeight: '600', color: c.onAccent }}>{n}</Txt>
+    </View>
+  );
+}
+
+/** Un día que se puede elegir, con los músculos que trabaja. */
+export function DayPick({
+  name,
+  detail,
+  lit,
+  disabled,
+  onPress,
+}: {
+  name: string;
+  detail: string;
+  lit: Set<Muscle>;
+  disabled?: boolean;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      disabled={disabled}
+      onPress={onPress}
+      style={({ pressed }) => ({
+        minHeight: 92,
+        paddingVertical: space.sm,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 14,
+        opacity: pressed ? 0.6 : 1,
+      })}>
+      <View style={{ flex: 1, gap: 2 }}>
+        <Txt variant="heading" style={{ fontSize: 19, lineHeight: 24 }}>
+          {name}
+        </Txt>
+        <Txt variant="small" muted>
+          {detail}
+        </Txt>
+      </View>
+      <BodyPair lit={lit} />
+      <Icon name="forward" size={20} color="#8F8F8F" />
+    </Pressable>
+  );
+}
+
+/** Tan ancho como los paneles, para un botón suelto entre ellos. */
+export function Wide({ style, children }: { style?: StyleProp<ViewStyle>; children: ReactNode }) {
+  return <View style={[{ marginHorizontal: -CARD_BLEED }, style]}>{children}</View>;
+}

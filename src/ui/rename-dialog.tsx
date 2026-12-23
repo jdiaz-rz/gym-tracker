@@ -1,12 +1,14 @@
 // Ventana para cambiar un nombre. Si se cierra con "atrás" y hay algo escrito, pregunta antes de perderlo.
 import { useState } from 'react';
-import { Modal, ScrollView, View } from 'react-native';
+import { View } from 'react-native';
 
 import type { RenameResult } from '@/db/rename';
 import { useT } from '@/i18n';
-import { contentWidth, space, useTheme } from '@/theme';
+import { space } from '@/theme';
 import { Field } from '@/ui/fields';
-import { Button, Card, Txt } from '@/ui/primitives';
+import { TextButton, Warning } from '@/ui/pieces';
+import { Button } from '@/ui/primitives';
+import { Window } from '@/ui/window';
 
 export function RenameDialog({
   title,
@@ -25,7 +27,6 @@ export function RenameDialog({
   onSave: (name: string) => Promise<RenameResult>;
   onClose: () => void;
 }) {
-  const c = useTheme();
   const t = useT();
   const k = t.catalog.rename;
   const [name, setName] = useState(current);
@@ -49,49 +50,33 @@ export function RenameDialog({
   };
 
   return (
-    <Modal
-      visible
-      transparent
-      animationType="fade"
-      onRequestClose={() => (asking ? setAsking(false) : changed ? setAsking(true) : onClose())}>
-      <ScrollView
-        style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.7)' }}
-        // Arriba, para que el teclado no la tape.
-        contentContainerStyle={{ padding: space.lg, paddingTop: space.xxl * 2 }}
-        keyboardShouldPersistTaps="handled">
-        <View style={contentWidth} accessibilityViewIsModal>
-          <Card inset style={{ padding: space.lg, gap: space.md }}>
-            <Txt variant="heading">{asking ? t.common.leave.title : title}</Txt>
-            {asking ? null : (
-              <Field
-                value={name}
-                onChangeText={(text) => {
-                  setName(text);
-                  setProblem(null);
-                }}
-                accessibilityLabel={title}
-                autoFocus
-              />
-            )}
-            {note ? (
-              <Txt variant="small" style={{ color: c.warning }} accessibilityLiveRegion="polite">
-                {note}
-              </Txt>
-            ) : null}
-            <Button title={t.common.save} disabled={!changed || busy} onPress={save} />
-            {original && original !== next && !asking ? (
-              <Button kind="secondary" title={k.useOriginal(original)} onPress={() => setName(original)} />
-            ) : null}
-            <Button
-              kind="secondary"
-              title={asking ? t.common.leave.discard : t.common.cancel}
-              disabled={busy}
-              onPress={onClose}
-            />
-            {asking ? <Button kind="secondary" title={t.common.leave.stay} onPress={() => setAsking(false)} /> : null}
-          </Card>
-        </View>
-      </ScrollView>
-    </Modal>
+    <Window
+      title={asking ? t.common.leave.title : title}
+      onClose={() => (asking ? setAsking(false) : changed ? setAsking(true) : onClose())}>
+      <View style={{ marginTop: 14, gap: space.sm }}>
+        {asking ? null : (
+          <Field
+            value={name}
+            onChangeText={(text) => {
+              setName(text);
+              setProblem(null);
+            }}
+            accessibilityLabel={title}
+            autoFocus
+          />
+        )}
+        {note ? <Warning style={{ marginVertical: space.xs }}>{note}</Warning> : null}
+        {asking ? <Button kind="light" title={t.common.leave.stay} onPress={() => setAsking(false)} /> : null}
+        <Button title={t.common.save} disabled={!changed || busy} onPress={save} />
+        {original && original !== next && !asking ? (
+          <Button kind="secondary" title={k.useOriginal(original)} onPress={() => setName(original)} />
+        ) : null}
+        {asking ? (
+          <Button kind="secondary" title={t.common.leave.discard} disabled={busy} onPress={onClose} />
+        ) : (
+          <TextButton title={t.common.cancel} onPress={onClose} />
+        )}
+      </View>
+    </Window>
   );
 }

@@ -14,6 +14,7 @@ import { type BodyWeight, movesWholeBody } from '@/domain/profile';
 import { type HistSet, type SessionPoint, recordIds, ruleFor, sessionsOf, topSet } from '@/domain/records';
 import { useT } from '@/i18n';
 import { contentWidth, space, useTheme } from '@/theme';
+import { BodyOfExercise } from '@/ui/body-mini';
 import { GoalBar } from '@/ui/goal-bar';
 import { type ChartPoint, LineChart } from '@/ui/line-chart';
 import { usePlates } from '@/ui/plates';
@@ -24,6 +25,9 @@ import { useToday } from '@/ui/use-today';
 import { Icon } from '@/ui/icon';
 
 type Mode = 'fuerza' | 'peso';
+
+const DETAIL = { fontSize: 17, lineHeight: 23, letterSpacing: 0 };
+const STAT = { fontSize: 22, lineHeight: 27 };
 
 // Progreso de un ejercicio: elegir la variante, gráfica (fuerza estimada o peso de trabajo) e historial.
 export default function ExerciseProgressScreen() {
@@ -125,7 +129,13 @@ export default function ExerciseProgressScreen() {
         { padding: space.xl, paddingTop: space.xs, paddingBottom: space.xxl + REST_BAR_SPACE },
       ]}>
       <Stack.Screen options={{ title: data.exercise.name }} />
-      <ScreenTitle>{data.exercise.name}</ScreenTitle>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: space.md }}>
+        <View style={{ flex: 1, gap: space.sm }}>
+          <ScreenTitle room={230}>{data.exercise.name}</ScreenTitle>
+          {shown.length > 1 ? null : <Txt muted>{variant.name}</Txt>}
+        </View>
+        <BodyOfExercise small main={data.exercise.primaryMuscle} others={[]} />
+      </View>
 
       {shown.length > 1 ? (
         <>
@@ -144,11 +154,7 @@ export default function ExerciseProgressScreen() {
             ))}
           </View>
         </>
-      ) : (
-        <Txt muted style={{ marginTop: space.xs }}>
-          {variant.name}
-        </Txt>
-      )}
+      ) : null}
 
       {sets.length === 0 ? (
         <Txt muted style={{ marginTop: space.xl }}>
@@ -164,7 +170,7 @@ export default function ExerciseProgressScreen() {
                 value={scope}
                 onChange={setScope}
               />
-              <Txt variant="small" style={{ color: c.textFaint, marginTop: space.sm }}>
+              <Txt variant="small" muted style={{ marginTop: space.md }}>
                 {total ? t.added.totalNote : t.added.addedNote}
               </Txt>
             </>
@@ -185,10 +191,10 @@ export default function ExerciseProgressScreen() {
               <Txt variant="label" muted>
                 {assisted ? a.least : k.maxLoad}
               </Txt>
-              <Txt variant="heading">
+              <Txt variant="heading" style={STAT}>
                 {heaviestSet ? `${w(heaviestSet.weightKg + heaviestBody)} × ${heaviestSet.reps}` : '—'}
               </Txt>
-              <Txt variant="small" style={{ color: c.textFaint }}>
+              <Txt variant="small" muted>
                 {heaviestSet ? (assisted ? a.leastOn : k.heaviestOn)(shortDate(heaviestSet.date, t)) : ''}
               </Txt>
             </Card>
@@ -196,18 +202,24 @@ export default function ExerciseProgressScreen() {
               <Txt variant="label" muted>
                 {bestSession ? k.estimate : k.mostReps}
               </Txt>
-              <Txt variant="heading">
+              <Txt variant="heading" style={STAT}>
                 {bestSession
                   ? w(estimateOf(bestSession))
                   : t.progress.screen.reps(Math.max(...sets.map((s) => s.reps)))}
               </Txt>
-              <Txt variant="small" style={{ color: c.textFaint }}>
+              <Txt variant="small" muted>
                 {bestSession ? k.recordOn(shortDate(bestSession.date, t)) : k.inOneSet}
               </Txt>
             </Card>
           </View>
 
-          <Card style={{ marginTop: space.sm, padding: space.lg, gap: space.md }}>
+          <Card
+            style={{
+              marginTop: space.sm,
+              padding: space.lg,
+              paddingTop: weighted ? space.md : space.lg,
+              gap: space.md,
+            }}>
             {weighted ? (
               <Segments
                 options={[
@@ -230,7 +242,7 @@ export default function ExerciseProgressScreen() {
                 format={(v) => (inReps ? t.progress.screen.reps(Math.round(v)) : w(v))}
               />
             ) : null}
-            <Txt variant="small" style={{ color: c.textFaint }}>
+            <Txt variant="small" muted>
               {assisted
                 ? a.chartNote
                 : inReps
@@ -240,18 +252,32 @@ export default function ExerciseProgressScreen() {
                     : k.workingNote}
             </Txt>
             {picked ? (
-              <View style={{ borderTopWidth: 1, borderTopColor: c.border, paddingTop: space.md, gap: space.xs }}>
-                <Txt variant="label" muted>
-                  {shortDate(picked.date, t)}
-                </Txt>
-                <Txt style={{ fontWeight: '600' }}>{summarizeSets(picked.sets, unit, t)}</Txt>
-                {!inReps ? (
+              <View
+                style={{
+                  borderTopWidth: 1,
+                  borderTopColor: c.border,
+                  paddingTop: 14,
+                  flexDirection: 'row',
+                  gap: space.md,
+                }}>
+                <View style={{ flex: 1 }}>
                   <Txt variant="small" muted>
-                    {assisted
-                      ? a.chartValue(w(picked.workingKg))
-                      : (effectiveMode === 'fuerza' ? k.estimateValue : k.workingValue)(w(valueOf(picked)))}
+                    {shortDate(picked.date, t)}
                   </Txt>
-                ) : null}
+                  <Txt variant="heading" style={DETAIL}>
+                    {summarizeSets(picked.sets, unit, t)}
+                  </Txt>
+                </View>
+                {inReps ? null : (
+                  <View style={{ alignItems: 'flex-end' }}>
+                    <Txt variant="small" muted>
+                      {assisted ? a.chart : effectiveMode === 'fuerza' ? k.estimate : k.working}
+                    </Txt>
+                    <Txt variant="heading" style={DETAIL}>
+                      {w(valueOf(picked))}
+                    </Txt>
+                  </View>
+                )}
               </View>
             ) : null}
           </Card>
@@ -275,7 +301,7 @@ export default function ExerciseProgressScreen() {
           )}
 
           <SectionLabel>{k.history}</SectionLabel>
-          <Card>
+          <Card style={{ paddingHorizontal: space.lg }}>
             {[...sessions].reverse().map((s, i) => {
               const record = s.sets.some((x) => records.has(x.id));
               const warm = current.warmups.filter((w) => w.date === s.date);
@@ -286,31 +312,29 @@ export default function ExerciseProgressScreen() {
                     flexDirection: 'row',
                     alignItems: 'center',
                     gap: space.md,
-                    paddingHorizontal: space.lg,
-                    paddingVertical: space.md,
+                    minHeight: 52,
+                    paddingVertical: space.sm,
                     borderTopWidth: i === 0 ? 0 : 1,
                     borderTopColor: c.border,
                   }}>
-                  <Txt variant="small" muted style={{ width: 92 }}>
+                  <Txt variant="small" muted style={{ width: 100 }}>
                     {shortDate(s.date, t)}
                   </Txt>
                   <View style={{ flex: 1 }}>
-                    <Txt variant="small" style={{ fontWeight: '600' }}>
-                      {summarizeSets(s.sets, unit, t)}
-                    </Txt>
+                    <Txt style={{ fontWeight: '600' }}>{summarizeSets(s.sets, unit, t)}</Txt>
                     {warm.length ? (
                       <Txt variant="small" muted>
                         {t.progress.day.warmup}: {summarizeSets(warm, unit, t)}
                       </Txt>
                     ) : null}
                   </View>
-                  {record ? <Icon name="trophy" size={20} color={c.warning} accessibilityLabel={k.record} /> : null}
+                  {record ? <Icon name="cup" size={24} color={c.warning} accessibilityLabel={k.record} /> : null}
                 </View>
               );
             })}
           </Card>
           {records.size > 0 ? (
-            <Txt variant="small" style={{ color: c.textFaint, marginTop: space.sm }}>
+            <Txt variant="small" muted style={{ marginTop: space.md }}>
               {k.trophyDays}
             </Txt>
           ) : null}

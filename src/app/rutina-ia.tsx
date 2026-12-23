@@ -14,8 +14,11 @@ import { type TextRoutine, parseRoutineText } from '@/domain/routine-text';
 import { contentWidth, radius, space, touch, useTheme } from '@/theme';
 import { AiReview } from '@/ui/ai-review';
 import { bodyForAi } from '@/ui/discomfort-ui';
+import { ExercisePicker } from '@/ui/exercise-picker';
+import { Icon } from '@/ui/icon';
 import { LeaveDialog, useLeaveGuard } from '@/ui/leave-guard';
-import { Button, Card, CheckMark, ScreenTitle, SmallButton, Txt, withTypeface } from '@/ui/primitives';
+import { NumberBox, Warning } from '@/ui/pieces';
+import { Button, Card, CheckMark, ScreenTitle, Txt, withTypeface } from '@/ui/primitives';
 import { useBody } from '@/ui/use-body';
 
 async function copyText(text: string): Promise<boolean> {
@@ -50,7 +53,12 @@ export default function AiRoutineScreen() {
   const [chosen, setChosen] = useState<Chosen>({});
   const [removed, setRemoved] = useState<number[]>([]);
   const [busy, setBusy] = useState(false);
-  const guard = useLeaveGuard(text.trim() !== '');
+  // El ejercicio del texto que se busca en la lista.
+  const [picking, setPicking] = useState<{ line: number; name: string } | null>(null);
+  const guard = useLeaveGuard(
+    text.trim() !== '',
+    picking ? () => setPicking(null) : parsed ? () => setParsed(null) : null,
+  );
 
   useEffect(() => {
     let alive = true;
@@ -109,15 +117,22 @@ export default function AiRoutineScreen() {
         { padding: space.xl, paddingTop: space.xs, gap: space.md, paddingBottom: space.xxl },
       ]}
       keyboardShouldPersistTaps="handled">
-      <ScreenTitle>{t.titles.aiRoutine}</ScreenTitle>
       <LeaveDialog visible={guard.asking} onDiscard={() => guard.leave(() => router.back())} onStay={guard.stay} />
-      {parsed ? (
+      {picking ? (
+        <ExercisePicker
+          title={k.pickTitle(picking.name)}
+          onPick={(ex) => {
+            setChosen((prev) => ({ ...prev, [picking.line]: ex }));
+            setPicking(null);
+          }}
+        />
+      ) : parsed ? (
         <AiReview
           parsed={parsed}
           chosen={chosen}
           removed={removed}
           busy={busy}
-          onChoose={(line, ex) => setChosen((prev) => ({ ...prev, [line]: ex }))}
+          onPick={setPicking}
           onRemove={(line) =>
             setRemoved((prev) => (prev.includes(line) ? prev.filter((l) => l !== line) : [...prev, line]))
           }
@@ -126,8 +141,18 @@ export default function AiRoutineScreen() {
         />
       ) : (
         <>
-          <Card style={{ padding: space.lg, gap: space.md }}>
-            <Txt>{k.step1}</Txt>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, marginBottom: space.sm }}>
+            <View style={{ flex: 1 }}>
+              {/* Las dos últimas palabras juntas, para que «IA» no quede sola en su renglón. */}
+              <ScreenTitle room={230}>{t.titles.aiRoutine.replace(/ (?=\S+$)/, '\u00a0')}</ScreenTitle>
+            </View>
+            <Icon name="ai" size={64} />
+          </View>
+          <Card style={{ paddingVertical: 18, paddingHorizontal: space.lg, gap: space.md }}>
+            <View style={{ flexDirection: 'row', gap: 14 }}>
+              <NumberBox on n={1} size={34} />
+              <Txt style={{ flex: 1, marginTop: 5 }}>{k.step1}</Txt>
+            </View>
             {body && body.discomforts.length + body.indications.length > 0 ? (
               <Pressable
                 accessibilityRole="checkbox"
@@ -144,28 +169,36 @@ export default function AiRoutineScreen() {
                 </View>
               </Pressable>
             ) : null}
-            <Button
-              title={k.share}
-              icon="copy"
-              disabled={!names.length}
-              onPress={async () => setNotice((await copyText(prompt)) ? k.copied : k.shareFailed)}
-            />
+            <View style={{ gap: space.sm }}>
+              <Button
+                title={k.share}
+                icon="copy"
+                disabled={!names.length}
+                onPress={async () => setNotice((await copyText(prompt)) ? k.copied : k.shareFailed)}
+              />
+              <Button
+                kind="secondary"
+                icon="card"
+                title={showPrompt ? k.hidePrompt : k.showPrompt}
+                onPress={() => setShowPrompt((v) => !v)}
+              />
+            </View>
             {notice ? (
               <Txt variant="small" muted accessibilityLiveRegion="polite">
                 {notice}
               </Txt>
             ) : null}
-            <View style={{ flexDirection: 'row' }}>
-              <SmallButton title={showPrompt ? k.hidePrompt : k.showPrompt} onPress={() => setShowPrompt((v) => !v)} />
-            </View>
             {showPrompt ? (
               <Txt variant="small" muted selectable>
                 {prompt}
               </Txt>
             ) : null}
           </Card>
-          <Card style={{ padding: space.lg, gap: space.md }}>
-            <Txt>{k.step2}</Txt>
+          <Card style={{ paddingVertical: 18, paddingHorizontal: space.lg, gap: 14, marginTop: -space.xs }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+              <NumberBox on n={2} size={34} />
+              <Txt style={{ flex: 1 }}>{k.step2}</Txt>
+            </View>
             <TextInput
               multiline
               value={text}
@@ -177,7 +210,7 @@ export default function AiRoutineScreen() {
               autoCorrect={false}
               textAlignVertical="top"
               style={[
-                withTypeface({ fontSize: 14 }),
+                withTypeface({ fontSize: 15 }),
                 {
                   minHeight: 180,
                   padding: 14,
@@ -187,12 +220,8 @@ export default function AiRoutineScreen() {
                 },
               ]}
             />
-            {problem ? (
-              <Txt variant="small" style={{ color: c.warning }} accessibilityLiveRegion="polite">
-                {problem}
-              </Txt>
-            ) : null}
-            <Button title={k.review} kind="light" disabled={!text.trim()} onPress={review} />
+            {problem ? <Warning>{problem}</Warning> : null}
+            <Button title={k.review} disabled={!text.trim()} onPress={review} />
           </Card>
         </>
       )}

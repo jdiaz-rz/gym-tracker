@@ -1,4 +1,4 @@
-// Las zonas del cuerpo en Ejercicios: siete cuerpos pequeños, cada uno con su zona encendida.
+// Las zonas del cuerpo, para filtrar una lista: cuerpos pequeños, cada uno con su zona encendida.
 import { Pressable, View } from 'react-native';
 
 import { MUSCLES, type Muscle, ZONES, type Zone, zoneOf } from '@/domain/anatomy';
@@ -14,17 +14,20 @@ const LIT = new Map<Zone | null, Set<Muscle>>([
 
 export function ZonePicker({
   value,
+  noAll,
   onChange,
 }: {
   /** `null` son todas; `undefined`, ninguna marcada. */
   value: Zone | null | undefined;
+  /** Sin «Todas». */
+  noAll?: boolean;
   onChange: (zone: Zone | null) => void;
 }) {
   const c = useTheme();
   const t = useT();
   return (
     <View style={{ flexDirection: 'row', paddingHorizontal: space.xs }}>
-      {[null, ...ZONES].map((z) => {
+      {(noAll ? ZONES : [null, ...ZONES]).map((z) => {
         const on = z === value;
         return (
           <Pressable

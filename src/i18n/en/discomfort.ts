@@ -37,7 +37,6 @@ function partName(part: BodyPart, side: Side | null = null): string {
 
 export const discomfort: Dict['discomfort'] = {
   part: partName,
-  level: (n) => `${n}/10`,
   line: (part, level) => `${part}: discomfort ${level}/10`,
   title: 'Discomfort',
   none: 'Nothing logged',
@@ -77,11 +76,11 @@ export const discomfort: Dict['discomfort'] = {
     editTitle: 'Edit discomfort',
     missing: 'This discomfort doesn’t exist.',
     where: 'Where does it bother you?',
+    pickPart: 'Pick a part',
     likely: (exercise) => `What ${exercise} loads most`,
     others: 'Other areas',
     joints: 'Joints and back',
     muscles: 'Muscles',
-    side: 'Which side?',
     sides: { izquierda: 'Left', derecha: 'Right', ambas: 'Both' },
     howMuch: 'How strong is it?',
     scale: '1 you barely feel it, 10 is the worst you can imagine',
@@ -112,6 +111,7 @@ export const discomfort: Dict['discomfort'] = {
   sheet: {
     title: 'Discomfort and advice',
     notThis: 'This one doesn’t bother me',
+    notThisDone: 'You said this one does not bother you.',
     swap: 'Swap it for today',
     swapFor: 'They work the same muscle without loading what bothers you:',
     noSwap: 'There’s no other exercise for this muscle without warnings. You can pick any in Edit today.',
@@ -123,6 +123,7 @@ export const discomfort: Dict['discomfort'] = {
     title: 'What a professional told you',
     none: 'If a doctor or physical therapist gave you instructions, write them down: they override what the app suggests.',
     add: 'Add an instruction',
+    subtitle: 'What a professional told you.',
     kinds: {
       no_musculo: 'Don’t train a muscle',
       no_ejercicio: 'Don’t do an exercise',
@@ -130,6 +131,7 @@ export const discomfort: Dict['discomfort'] = {
       nota: 'Mobility or other',
     },
     whichMuscle: 'Which muscle?',
+    pickMuscle: 'Pick the muscle',
     whichExercise: 'Which exercise?',
     choose: 'Choose exercise',
     maxWeight: 'Maximum weight',

@@ -14,7 +14,8 @@ import { type MachineSetting, newSettingName, settingLabel, settingsSummary, ste
 import { radius, space, useTheme } from '@/theme';
 import { type PhotoSource, pickPhoto } from '@/ui/photo-files';
 import { Field } from '@/ui/fields';
-import { Button, IconButton, SmallButton, Txt } from '@/ui/primitives';
+import { Confirm } from '@/ui/confirm';
+import { Button, IconButton, Txt } from '@/ui/primitives';
 import { LinkRow, Tile } from '@/ui/rows';
 import { Icon } from '@/ui/icon';
 
@@ -23,10 +24,13 @@ const PHOTO_HEIGHT = 180;
 export function MachineCard({
   variantId,
   onInfo,
+  boxed,
 }: {
   variantId: string;
   /** Avisa lo guardado al cargar y con cada cambio (lo usa el 3D). */
   onInfo?: (info: MachineInfo) => void;
+  /** «Editar» y «Agregar» como botón dentro de un panel, no como renglón de la pantalla. */
+  boxed?: boolean;
 }) {
   const t = useT();
   const m = t.session.machine;
@@ -67,7 +71,11 @@ export function MachineCard({
     info.photo !== null || info.note !== '' || info.settings.some((s) => s.custom || s.level !== null);
 
   if (!editing && !hasSomething) {
-    return <LinkRow icon="photo" title={m.add} onPress={() => setEditing(true)} />;
+    return boxed ? (
+      <Button kind="secondary" icon="photo" title={m.add} onPress={() => setEditing(true)} />
+    ) : (
+      <LinkRow wide icon="photo" title={m.add} onPress={() => setEditing(true)} />
+    );
   }
 
   const photo = info.photo ? (
@@ -77,7 +85,7 @@ export function MachineCard({
       onPress={() => router.push({ pathname: '/foto/[id]', params: { id: variantId } })}>
       <Image
         source={{ uri: info.photo }}
-        style={{ height: PHOTO_HEIGHT, borderRadius: radius.md, backgroundColor: c.surfaceRaised }}
+        style={{ height: PHOTO_HEIGHT, borderRadius: 18, backgroundColor: c.surfaceRaised }}
         contentFit="cover"
       />
       <View
@@ -87,9 +95,12 @@ export function MachineCard({
           bottom: space.sm,
           backgroundColor: 'rgba(0,0,0,0.6)',
           borderRadius: radius.md,
-          padding: space.xs,
+          width: 44,
+          height: 44,
+          alignItems: 'center',
+          justifyContent: 'center',
         }}>
-        <Icon name="expand" size={18} color={c.text} />
+        <Icon name="expand" />
       </View>
     </Pressable>
   ) : null;
@@ -99,8 +110,12 @@ export function MachineCard({
       <View style={{ gap: space.sm }}>
         {photo}
         {summary ? <Txt style={{ fontWeight: '600' }}>{summary}</Txt> : null}
-        {info.note ? <Txt muted>{info.note}</Txt> : null}
-        <LinkRow icon="edit" title={m.edit} onPress={() => setEditing(true)} />
+        {info.note ? <Txt style={{ color: c.textSoft }}>{info.note}</Txt> : null}
+        {boxed ? (
+          <Button kind="secondary" icon="edit" title={m.edit} onPress={() => setEditing(true)} />
+        ) : (
+          <LinkRow wide icon="edit" title={m.edit} onPress={() => setEditing(true)} />
+        )}
       </View>
     );
   }
@@ -127,7 +142,6 @@ export function MachineCard({
 
   const removePhoto = () =>
     run(async () => {
-      if (!confirmRemove) return setConfirmRemove(true);
       setConfirmRemove(false);
       await setMachinePhoto(db, variantId, null, new Date().toISOString());
       reload();
@@ -172,42 +186,51 @@ export function MachineCard({
           disabled={busy}
           onPress={() => choose('camera')}
         />
-        <Tile compact icon="import" title={m.fromGallery} disabled={busy} onPress={() => choose('library')} />
+        <Tile compact icon="gallery" title={m.fromGallery} disabled={busy} onPress={() => choose('library')} />
+        {info.photo ? (
+          <Tile compact icon="trash" title={m.removePhoto} disabled={busy} onPress={() => setConfirmRemove(true)} />
+        ) : null}
       </View>
-      {info.photo ? (
-        <Button
-          kind="secondary"
-          icon="trash"
-          title={confirmRemove ? m.confirmRemove : m.removePhoto}
-          disabled={busy}
-          onPress={removePhoto}
-        />
+      {confirmRemove ? (
+        <Confirm text={m.confirmRemove} yes={m.removePhoto} onYes={removePhoto} onNo={() => setConfirmRemove(false)} />
       ) : null}
 
-      <Txt variant="subheading" style={{ marginTop: space.md }}>
+      <Txt variant="subheading" style={{ marginTop: 14 }}>
         {m.settings}
       </Txt>
       {info.settings.map((s, i) => (
-        <View key={s.name} style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
+        <View
+          key={s.name}
+          style={{
+            minHeight: 58,
+            borderBottomWidth: 1,
+            borderBottomColor: c.border,
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: space.xs,
+          }}>
           <Txt style={{ flex: 1 }} numberOfLines={2}>
             {settingLabel(s, t)}
           </Txt>
           {s.custom ? (
             <IconButton icon="trash" size={20} label={m.remove(s.name)} onPress={() => removeSetting(i)} />
           ) : null}
-          <IconButton filled icon="remove" size={20} label={m.down(settingLabel(s, t))} onPress={() => step(i, -1)} />
           <Txt
-            variant="heading"
-            style={{ width: 40, textAlign: 'center', color: s.level === null ? c.textFaint : c.text }}>
+            variant="subheading"
+            style={{
+              minWidth: 28,
+              marginRight: space.sm,
+              textAlign: 'right',
+              color: s.level === null ? c.textFaint : c.text,
+            }}>
             {s.level ?? '–'}
           </Txt>
+          <IconButton filled icon="remove" size={20} label={m.down(settingLabel(s, t))} onPress={() => step(i, -1)} />
           <IconButton filled icon="add" size={20} label={m.up(settingLabel(s, t))} onPress={() => step(i, 1)} />
         </View>
       ))}
       {adding === null ? (
-        <View style={{ flexDirection: 'row' }}>
-          <SmallButton icon="add" title={m.addSetting} onPress={() => setAdding('')} />
-        </View>
+        <Button kind="secondary" icon="add" title={m.addSetting} onPress={() => setAdding('')} />
       ) : (
         <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: space.sm }}>
           <View style={{ flex: 1 }}>

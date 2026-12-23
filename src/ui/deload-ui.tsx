@@ -20,7 +20,7 @@ import { localDate } from '@/domain/logging';
 import type { Routine } from '@/domain/routine';
 import { relativeDay } from '@/domain/week';
 import { space, useTheme } from '@/theme';
-import { Button, Card, Txt, SmallButton } from '@/ui/primitives';
+import { Button, Card, Txt } from '@/ui/primitives';
 import { Icon } from '@/ui/icon';
 import { LinkRow } from '@/ui/rows';
 import { Choice } from '@/ui/setting-rows';
@@ -33,26 +33,27 @@ export function DeloadBanner({ week, onChanged }: { week: Week; onChanged: () =>
   const d = week.deload;
   if (!d) return null;
   return (
-    <Card style={{ marginTop: space.lg, padding: space.lg, gap: space.sm }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
-        <Icon name="deload" size={26} />
-        <Txt variant="subheading" style={{ flex: 1 }}>
-          {d.cycleDays === null ? k.title : k.titleCycle}
-        </Txt>
+    <Card style={{ marginTop: 18, padding: space.lg, gap: 14 }}>
+      <View style={{ flexDirection: 'row', gap: 14 }}>
+        <Icon name="deload" size={34} />
+        <View style={{ flex: 1, gap: 3 }}>
+          <Txt variant="heading" style={{ fontSize: 19, lineHeight: 24 }}>
+            {d.cycleDays === null ? k.title : k.titleCycle}
+          </Txt>
+          <Txt variant="small" muted>
+            {d.mode === 'series_peso' ? k.whatLighter : k.what}
+            {d.end ? ` ${k.until(relativeDay(d.end, week.today, t))}` : ''}
+          </Txt>
+        </View>
       </View>
-      <Txt variant="small" muted>
-        {d.mode === 'series_peso' ? k.whatLighter : k.what}
-        {d.end ? ` ${k.until(relativeDay(d.end, week.today, t))}` : ''}
-      </Txt>
-      <View style={{ flexDirection: 'row' }}>
-        <SmallButton
-          title={k.end}
-          onPress={async () => {
-            await endDeload(db, week.today);
-            onChanged();
-          }}
-        />
-      </View>
+      <Button
+        title={k.end}
+        kind="secondary"
+        onPress={async () => {
+          await endDeload(db, week.today);
+          onChanged();
+        }}
+      />
     </Card>
   );
 }
@@ -67,17 +68,15 @@ export function StartDeload({ routine, week, onChanged }: { routine: Routine; we
   return (
     <View style={{ marginTop: space.lg, paddingTop: space.xl, borderTopWidth: 1, borderTopColor: c.line, gap: 14 }}>
       <Txt muted>{k.startNote}</Txt>
-      <View style={{ flexDirection: 'row' }}>
-        <Button
-          title={k.start}
-          icon="deload"
-          kind="secondary"
-          onPress={async () => {
-            await startDeload(db, routine, week.today);
-            onChanged();
-          }}
-        />
-      </View>
+      <Button
+        title={k.start}
+        icon="deload"
+        kind="secondary"
+        onPress={async () => {
+          await startDeload(db, routine, week.today);
+          onChanged();
+        }}
+      />
     </View>
   );
 }

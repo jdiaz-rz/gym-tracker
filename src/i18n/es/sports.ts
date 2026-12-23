@@ -10,6 +10,7 @@ export const sports = {
     title: 'Tus deportes',
     note: 'Cada deporte tiene sus propias pestañas y su progreso. Tu perfil, tus molestias y la copia de seguridad valen para todos.',
     close: 'Cerrar',
+    thisWeek: (total: string) => `${total} esta semana`,
   },
   tabs: { log: 'Registrar', history: 'Historial' },
   outings,
@@ -30,7 +31,8 @@ export const sports = {
     hours: 'Horas',
     minutes: 'Minutos',
     seconds: 'Segundos',
-    climb: 'Metros de subida (opcional)',
+    climb: 'Metros de subida',
+    optional: 'Opcional',
     pace: 'Ritmo',
     speed: 'Velocidad',
     problems: {
@@ -61,6 +63,5 @@ export const sports = {
     see: (date: string) => `Ver las salidas del ${date}`,
     noneMonth: 'No hay salidas en este mes.',
     wholeMonth: 'Ver todo el mes',
-    climb: (m: number) => `${m} m de subida`,
   },
 };

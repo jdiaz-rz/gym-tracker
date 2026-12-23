@@ -2,11 +2,12 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 import { GestureDetector, GestureHandlerRootView, useTapGesture } from 'react-native-gesture-handler';
-import Svg, { G, Path } from 'react-native-svg';
+import Svg, { Circle, G, Path } from 'react-native-svg';
 
 import type { Muscle } from '@/domain/anatomy';
 import { FLAT_BACK, FLAT_FRONT, FLAT_VIEW, type FlatSide, flatMuscleAt } from '@/domain/body-2d';
-import { space } from '@/theme';
+import type { Spot } from '@/domain/body-spots';
+import { space, useTheme } from '@/theme';
 import type { Tones } from '@/ui/rank-colors';
 
 type Props = {
@@ -26,13 +27,25 @@ export function BodyFlat({ colors, plain, selected, onSelect, label }: Props) {
       accessible
       accessibilityRole="image"
       accessibilityLabel={label}>
-      <Side drawing={FLAT_FRONT} {...side} />
-      <Side drawing={FLAT_BACK} {...side} />
+      <FlatFigure drawing={FLAT_FRONT} {...side} />
+      <FlatFigure drawing={FLAT_BACK} {...side} />
     </GestureHandlerRootView>
   );
 }
 
-function Side({ drawing, onSelect, ...half }: { drawing: FlatSide } & Omit<Props, 'label'>) {
+/** Un lado del cuerpo que se puede tocar. Ocupa el sitio que le den. */
+export function FlatFigure({
+  drawing,
+  spots,
+  onSelect,
+  ...half
+}: {
+  drawing: FlatSide;
+  /** Puntos en ámbar encima del dibujo. */
+  spots?: Spot[];
+  /** El músculo tocado y en qué punto del dibujo cayó el dedo. */
+  onSelect: (muscle: Muscle | null, x: number, y: number) => void;
+} & Omit<Props, 'label' | 'onSelect'>) {
   const { x, y, width, height, axis } = FLAT_VIEW;
   const [size, setSize] = useState({ width: 1, height: 1 });
   // El dibujo cabe entero y centrado: de ahí sale en qué punto suyo cayó el dedo.
@@ -42,7 +55,10 @@ function Side({ drawing, onSelect, ...half }: { drawing: FlatSide } & Omit<Props
   const tap = useTapGesture({
     disableReanimated: true,
     maxDistance: 8,
-    onActivate: (e) => onSelect(flatMuscleAt(drawing, at(e.x, size.width, x, width), at(e.y, size.height, y, height))),
+    onActivate: (e) => {
+      const [px, py] = [at(e.x, size.width, x, width), at(e.y, size.height, y, height)];
+      onSelect(flatMuscleAt(drawing, px, py), px, py);
+    },
   });
   return (
     <GestureDetector gesture={tap}>
@@ -52,10 +68,22 @@ function Side({ drawing, onSelect, ...half }: { drawing: FlatSide } & Omit<Props
           <G transform={`translate(${axis * 2} 0) scale(-1 1)`}>
             <Half drawing={drawing} {...half} />
           </G>
+          <Spots spots={spots} />
         </Svg>
       </View>
     </GestureDetector>
   );
+}
+
+/** Dónde está una molestia. */
+export function Spots({ spots }: { spots?: Spot[] }) {
+  const c = useTheme();
+  return (spots ?? []).map((s) => (
+    <G key={`${s.x}-${s.y}`}>
+      <Circle cx={s.x} cy={s.y} r={24} fill={c.warning} fillOpacity={0.28} />
+      <Circle cx={s.x} cy={s.y} r={12} fill={c.warning} stroke={c.background} strokeWidth={3} />
+    </G>
+  ));
 }
 
 /** Media figura; la otra es la misma en espejo. */

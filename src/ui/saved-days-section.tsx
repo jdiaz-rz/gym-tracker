@@ -10,7 +10,10 @@ import { type RoutineSummary, listRoutines } from '@/db/routines';
 import { deleteSavedDay, listSavedDays, newSavedDay, saveAsDay } from '@/db/saved-days';
 import type { Routine, RoutineDay } from '@/domain/routine';
 import { space, useTheme } from '@/theme';
+import { BodyPair, musclesOf, useMuscleOf } from '@/ui/body-mini';
+import { Confirm } from '@/ui/confirm';
 import { daySummary } from '@/ui/day-plan';
+import { FloatPanel, MenuRow, Wide } from '@/ui/pieces';
 import { Button, Card, SectionLabel, Txt, SmallButton } from '@/ui/primitives';
 
 export function SavedDaysSection() {
@@ -38,42 +41,45 @@ export function SavedDaysSection() {
     }, [db, version]),
   );
 
+  const muscleOf = useMuscleOf();
   const edit = (id: string) => router.push({ pathname: '/editar-dia/[id]', params: { id } });
 
   return (
-    <View style={{ gap: space.md }}>
-      <View>
+    <View style={{ gap: space.sm }}>
+      <View style={{ marginBottom: 6 }}>
         <SectionLabel>{k.title}</SectionLabel>
-        <Txt muted>{k.intro}</Txt>
+        <Txt muted style={{ marginTop: -6 }}>
+          {k.intro}
+        </Txt>
       </View>
       {days.map((d) => (
-        <Card key={d.id} style={{ padding: space.lg, gap: space.xs }}>
-          <Txt variant="heading" style={{ fontSize: 19, lineHeight: 24 }}>
-            {d.name}
-          </Txt>
-          <Txt variant="small" style={{ color: d.exercises.length ? c.textMuted : c.warning }}>
-            {d.exercises.length ? daySummary(d, t) : k.empty}
-          </Txt>
-          {confirm === d.id ? (
-            <View style={{ gap: space.md, marginTop: space.sm }}>
-              <Txt variant="small">{k.confirmDelete(d.name)}</Txt>
-              <View style={{ flexDirection: 'row', gap: space.sm }}>
-                <SmallButton
-                  title={t.routines.list.yesDelete}
-                  accent
-                  onPress={async () => {
-                    await deleteSavedDay(db, d.id);
-                    setConfirm(null);
-                    setVersion((v) => v + 1);
-                  }}
-                />
-                <SmallButton title={t.common.cancel} onPress={() => setConfirm(null)} />
-              </View>
+        <Card key={d.id} style={{ padding: space.lg, gap: 14 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+            <View style={{ flex: 1 }}>
+              <Txt variant="heading" style={{ fontSize: 19, lineHeight: 24 }}>
+                {d.name}
+              </Txt>
+              <Txt variant="small" style={{ color: d.exercises.length ? c.textMuted : c.warning }}>
+                {d.exercises.length ? daySummary(d, t) : k.empty}
+              </Txt>
             </View>
+            {d.exercises.length ? <BodyPair lit={musclesOf(d, muscleOf)} /> : null}
+          </View>
+          {confirm === d.id ? (
+            <Confirm
+              text={k.confirmDelete(d.name)}
+              yes={t.routines.list.delete}
+              onNo={() => setConfirm(null)}
+              onYes={async () => {
+                await deleteSavedDay(db, d.id);
+                setConfirm(null);
+                setVersion((v) => v + 1);
+              }}
+            />
           ) : (
-            <View style={{ flexDirection: 'row', gap: space.sm, marginTop: space.sm }}>
-              <SmallButton icon="edit" title={t.routines.list.edit} onPress={() => edit(d.id)} />
-              <SmallButton icon="trash" title={t.routines.list.delete} onPress={() => setConfirm(d.id)} />
+            <View style={{ flexDirection: 'row', gap: space.sm }}>
+              <SmallButton grow icon="edit" title={t.routines.list.edit} onPress={() => edit(d.id)} />
+              <SmallButton grow icon="trash" title={t.routines.list.delete} onPress={() => setConfirm(d.id)} />
             </View>
           )}
         </Card>
@@ -84,30 +90,34 @@ export function SavedDaysSection() {
         </Txt>
       ) : null}
       {creating === null ? (
-        <Button
-          title={k.add}
-          icon="savedDay"
-          kind="secondary"
-          onPress={() => {
-            setNotice(null);
-            setCreating('menu');
-          }}
-        />
+        <Wide>
+          <Button
+            title={k.add}
+            icon="savedDay"
+            kind="secondary"
+            onPress={() => {
+              setNotice(null);
+              setCreating('menu');
+            }}
+          />
+        </Wide>
       ) : (
-        <Card style={{ padding: space.lg, gap: space.sm }}>
-          <Txt variant="subheading" style={{ marginBottom: space.xs }}>
-            {creating === 'menu' ? k.newTitle : creating === 'rutina' ? k.whichRoutine : k.whichDay(creating.name)}
-          </Txt>
+        <FloatPanel
+          title={creating === 'menu' ? k.newTitle : creating === 'rutina' ? k.whichRoutine : k.whichDay(creating.name)}
+          onClose={() => setCreating(null)}
+          closeLabel={t.common.cancel}
+          style={{ paddingVertical: 6 }}>
           {creating === 'menu' ? (
             <>
-              <Button
+              <MenuRow
+                first
+                icon="add"
                 title={t.routines.edit.empty}
-                kind="secondary"
                 onPress={async () => edit(await newSavedDay(db))}
               />
-              <Button
+              <MenuRow
+                icon="copy"
                 title={k.copyFromRoutine}
-                kind="secondary"
                 onPress={async () => {
                   setRoutines(await listRoutines(db));
                   setCreating('rutina');
@@ -115,11 +125,11 @@ export function SavedDaysSection() {
               />
             </>
           ) : creating === 'rutina' ? (
-            routines.map((r) => (
-              <Button
+            routines.map((r, i) => (
+              <MenuRow
                 key={r.id}
+                first={i === 0}
                 title={r.name}
-                kind="secondary"
                 onPress={async () => {
                   const full = await getRoutine(db, r.id);
                   if (full) setCreating(full);
@@ -128,12 +138,12 @@ export function SavedDaysSection() {
             ))
           ) : (
             [...creating.days]
-              .sort((a, b) => (a.weekday ?? 8) - (b.weekday ?? 8))
-              .map((d) => (
-                <Button
+              .sort((x, y) => (x.weekday ?? 8) - (y.weekday ?? 8))
+              .map((d, i) => (
+                <MenuRow
                   key={d.id}
+                  first={i === 0}
                   title={`${d.weekday ? `${t.common.weekdays[d.weekday]}: ` : ''}${d.name}`}
-                  kind="secondary"
                   onPress={async () => {
                     await saveAsDay(db, d.id);
                     setCreating(null);
@@ -143,10 +153,7 @@ export function SavedDaysSection() {
                 />
               ))
           )}
-          <View style={{ flexDirection: 'row' }}>
-            <SmallButton title={t.common.cancel} onPress={() => setCreating(null)} />
-          </View>
-        </Card>
+        </FloatPanel>
       )}
     </View>
   );

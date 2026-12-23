@@ -529,4 +529,87 @@ export const ICON_SHAPES = {
     ['path', { fill: '#6e1212', stroke: 'none', d: 'M14 .750L18.750 3.200V8L14 14z' }],
     ['path', { fill: 'currentColor', stroke: 'none', d: 'M14 3.600l2.200 1.200v2.400L14 8.500l-2.200-1.300V4.800z' }],
   ],
+  gallery: [
+    ['rect', { x: 3, y: 4.25, width: 18, height: 15.5, rx: 2 }],
+    [
+      'path',
+      {
+        fill: 'currentColor',
+        fillOpacity: 0.18,
+        stroke: 'none',
+        d: 'M3.500 17.500L9 10.500l4.500 5.500 2.500-3 4.500 5v1.500h-17z',
+      },
+    ],
+    ['path', { d: 'M3.500 17.500L9 10.500l4.500 5.500 2.500-3 4.500 5' }],
+    ['path', { fill: '#b32424', stroke: 'none', d: 'M16.500 6.500l1.750 1v2l-1.750 1-1.750-1v-2z' }],
+  ],
+  swapDay: [
+    ['rect', { x: 2.75, y: 4.25, width: 8, height: 8, rx: 1.5 }],
+    [
+      'rect',
+      { x: 2.75, y: 4.25, width: 8, height: 8, rx: 1.5, fill: 'currentColor', fillOpacity: 0.18, stroke: 'none' },
+    ],
+    ['rect', { x: 13.25, y: 11.75, width: 8, height: 8, rx: 1.5 }],
+    [
+      'path',
+      {
+        stroke: '#b32424',
+        d: 'M14 5.500h4.250v3.750M16.250 7.500l2 2 2-2M10 18.500H5.750v-3.750M7.750 16.500l-2-2-2 2',
+      },
+    ],
+  ],
+  pace: [
+    ['path', { d: 'M5.200 19A9.250 9.250 0 1 1 18.800 19z' }],
+    [
+      'path',
+      { fill: 'currentColor', fillOpacity: 0.18, stroke: 'none', d: 'M12 3.500A9.250 9.250 0 0 1 18.800 19H12z' },
+    ],
+    ['path', { strokeWidth: 1.2, strokeOpacity: 0.62, d: 'M12 5.750v1.750M5.500 12.750h1.750M18.500 12.750h-1.750' }],
+    ['path', { stroke: '#b32424', strokeWidth: 1.9, d: 'M12 14.500l3.750-4.750' }],
+    ['circle', { cx: 12, cy: 14.5, r: 1.6, fill: '#b32424', stroke: 'none' }],
+  ],
+  climb: [
+    [
+      'path',
+      {
+        fill: 'currentColor',
+        fillOpacity: 0.18,
+        stroke: 'none',
+        d: 'M9.500 5.500L13 12.250 9.500 20zM16 11l5.500 9H14z',
+      },
+    ],
+    ['path', { d: 'M2.500 20L9.500 5.500l4 7.750L16 10l5.500 10z' }],
+    ['path', { fill: '#b32424', stroke: 'none', d: 'M9.500 5.500l2.400 4.650-1.400 1-1-1-1.300 1-1.100-.8z' }],
+  ],
+  history: [
+    ['path', { d: 'M4.300 8.200A8.750 8.750 0 1 1 3.250 12' }],
+    ['path', { d: 'M3.750 3.750v4.500h4.500' }],
+    [
+      'path',
+      { fill: 'currentColor', fillOpacity: 0.18, stroke: 'none', d: 'M12 12V5.750A6.250 6.250 0 0 1 18.250 12z' },
+    ],
+    ['path', { stroke: '#b32424', strokeWidth: 1.9, d: 'M12 7.250V12l3.500 2.250' }],
+  ],
+  ai: [
+    [
+      'path',
+      {
+        fill: 'currentColor',
+        fillOpacity: 0.18,
+        stroke: 'none',
+        d: 'M11 4l2.100 5.900L11 12zM19 12l-5.900 2.100L11 12zM11 20l-2.100-5.900L11 12zM3 12l5.900-2.100L11 12z',
+      },
+    ],
+    ['path', { d: 'M11 4l2.100 5.900L19 12l-5.900 2.100L11 20l-2.100-5.900L3 12l5.900-2.100z' }],
+    [
+      'path',
+      { fill: '#b32424', stroke: 'none', d: 'M19.250 2l1 2.750L23 5.750l-2.750 1-1 2.750-1-2.750-2.750-1 2.750-1z' },
+    ],
+  ],
+  paste: [
+    ['path', { d: 'M8 5H5v16h14V5h-3' }],
+    ['rect', { x: 8, y: 2.75, width: 8, height: 4.5, rx: 1 }],
+    ['rect', { x: 8, y: 2.75, width: 8, height: 4.5, rx: 1, fill: 'currentColor', fillOpacity: 0.18, stroke: 'none' }],
+    ['path', { stroke: '#b32424', strokeWidth: 1.9, d: 'M12 10v7.250M8.750 14.250L12 17.250l3.250-3' }],
+  ],
 } satisfies Record<string, readonly Shape[]>;

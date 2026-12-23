@@ -1,14 +1,15 @@
 // Lo que hiciste un día, solo para mirar: ejercicios con su variante, series y récords.
-import { Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { Stack, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 
 import { useT } from '@/i18n';
 import { type DayHistory, loadDayHistory } from '@/db/calendar';
 import { loadText } from '@/domain/logging';
 import { contentWidth, space, useTheme } from '@/theme';
-import { Card, Txt, ScreenTitle } from '@/ui/primitives';
+import { TitleWithBody, useMuscleOf } from '@/ui/body-mini';
+import { Card, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { Icon } from '@/ui/icon';
 
@@ -29,6 +30,7 @@ export default function DayHistoryScreen() {
   const k = t.progress.day;
   const db = useSQLiteContext();
   const { fecha } = useLocalSearchParams<{ fecha: string }>();
+  const muscleOf = useMuscleOf();
   const [day, setDay] = useState<DayHistory | null>(null);
 
   useFocusEffect(
@@ -51,58 +53,106 @@ export default function DayHistoryScreen() {
         { padding: space.xl, paddingTop: space.xs, gap: space.sm, paddingBottom: space.xxl + REST_BAR_SPACE },
       ]}>
       <Stack.Screen options={{ title: day?.dayName ?? k.workout }} />
-      <ScreenTitle>{day?.dayName ?? k.workout}</ScreenTitle>
-      <View style={{ marginBottom: space.lg }}>
-        <Txt style={{ color: c.textSoft }}>{longDate(fecha, t.common.locale)}</Txt>
-        {day ? <Txt muted>{`${t.common.exercises(n)}, ${t.common.sets(day.totalSets)}`}</Txt> : null}
-      </View>
+      <TitleWithBody
+        title={day?.dayName ?? k.workout}
+        text={longDate(fecha, t.common.locale)}
+        strong
+        more={day ? `${t.common.exercises(n)}, ${t.common.sets(day.totalSets)}` : undefined}
+        lit={new Set(day?.exercises.flatMap((e) => muscleOf?.get(e.exerciseId) ?? []))}
+        style={{ marginBottom: space.md }}
+      />
       {day?.exercises.length === 0 ? <Txt muted>{k.noSets}</Txt> : null}
-      {day?.exercises.map((e, i) => (
-        <Card key={i} style={{ padding: space.lg, gap: 6 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, marginBottom: space.xs }}>
-            <View style={{ flex: 1 }}>
-              <Txt variant="subheading">{e.exerciseName}</Txt>
-              <Txt variant="small" muted>
-                {e.variantName}
-              </Txt>
-            </View>
-            {e.record ? (
-              <Icon name="trophy" size={24} color={c.warning} accessibilityLabel={t.progress.exercise.record} />
-            ) : null}
-          </View>
-          {e.warmups.map((s) => (
-            <View key={s.id} style={{ flexDirection: 'row', gap: space.md }}>
-              <Txt variant="small" accessibilityLabel={k.warmup} style={{ width: 56, color: c.textFaint }}>
-                {t.session.warmup.mark}
-              </Txt>
-              <Txt variant="small" muted style={{ flex: 1 }}>
-                {loadText(s.weightKg, e.unit, t)} {e.unit} × {s.reps}
-              </Txt>
-            </View>
-          ))}
-          {e.sets.map((s, si) => (
-            <View key={s.id} style={{ flexDirection: 'row', gap: space.md }}>
-              <Txt variant="small" style={{ width: 56, color: c.textFaint }}>
-                {k.set(si + 1)}
-              </Txt>
-              <Txt style={{ flex: 1, fontWeight: '600' }}>
-                {loadText(s.weightKg, e.unit, t)} {e.unit} × {s.reps}
-                {s.rir !== null ? k.inReserve(s.rir) : ''}
-              </Txt>
-            </View>
-          ))}
-        </Card>
-      ))}
+      {day?.exercises.map((e, i) => {
+        const text = (s: { weightKg: number; reps: number }) =>
+          `${loadText(s.weightKg, e.unit, t)} ${e.unit} × ${s.reps}`;
+        return (
+          <Pressable
+            key={i}
+            accessibilityRole="button"
+            onPress={() =>
+              router.push({ pathname: '/progreso/[id]', params: { id: e.exerciseId, variante: e.variantId } })
+            }
+            style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}>
+            <Card style={{ paddingVertical: 14, paddingHorizontal: space.lg, gap: 10 }}>
+              <View style={{ flexDirection: 'row', gap: space.md }}>
+                <View style={{ flex: 1 }}>
+                  <Txt variant="subheading">{e.exerciseName}</Txt>
+                  <Txt variant="small" muted>
+                    {e.variantName}
+                  </Txt>
+                </View>
+                {e.record ? (
+                  <Icon name="cup" size={26} color={c.warning} accessibilityLabel={t.progress.exercise.record} />
+                ) : null}
+              </View>
+              <SetBoxes
+                sets={[
+                  ...e.warmups.map((s) => ({ id: s.id, text: text(s), note: k.warmup, quiet: true })),
+                  ...e.sets.map((s, si) => ({
+                    id: s.id,
+                    text: text(s),
+                    note: s.rir === null ? k.set(si + 1) : k.inReserve(s.rir),
+                    quiet: false,
+                  })),
+                ]}
+              />
+            </Card>
+          </Pressable>
+        );
+      })}
       {day?.exercises.some((e) => e.warmups.length > 0) ? (
-        <Txt variant="small" style={{ color: c.textFaint }}>
+        <Txt variant="small" muted>
           {k.warmupNote}
         </Txt>
       ) : null}
       {day?.exercises.some((e) => e.record) ? (
-        <Txt variant="small" style={{ color: c.textFaint }}>
+        <Txt variant="small" muted>
           {k.trophy}
         </Txt>
       ) : null}
     </ScrollView>
+  );
+}
+
+type Box = { id: string; text: string; note: string; /** No cuenta. */ quiet: boolean };
+
+/** Las series en cuadros, de a tres por fila (de a dos si llevan números largos). */
+function SetBoxes({ sets }: { sets: Box[] }) {
+  const c = useTheme();
+  const columns = sets.some((s) => s.text.length > 12) ? 2 : 3;
+  const rows = Array.from({ length: Math.ceil(sets.length / columns) }, (_, i) =>
+    sets.slice(i * columns, (i + 1) * columns),
+  );
+  return (
+    <View style={{ gap: 6 }}>
+      {rows.map((row) => (
+        <View key={row[0].id} style={{ flexDirection: 'row', gap: 6 }}>
+          {row.map((s) => (
+            <View
+              key={s.id}
+              style={{
+                flex: 1,
+                paddingVertical: 9,
+                paddingHorizontal: 10,
+                borderRadius: 12,
+                backgroundColor: c.panel,
+              }}>
+              <Txt
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                style={{ fontWeight: '600', color: s.quiet ? c.textMuted : c.text }}>
+                {s.text}
+              </Txt>
+              <Txt muted numberOfLines={1} adjustsFontSizeToFit style={{ fontSize: 13, lineHeight: 18 }}>
+                {s.note}
+              </Txt>
+            </View>
+          ))}
+          {Array.from({ length: columns - row.length }, (_, i) => (
+            <View key={i} style={{ flex: 1 }} />
+          ))}
+        </View>
+      ))}
+    </View>
   );
 }

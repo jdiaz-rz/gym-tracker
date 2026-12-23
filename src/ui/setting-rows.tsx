@@ -1,7 +1,7 @@
 // Las piezas de Ajustes: el panel de renglones, el renglón que abre un apartado o que se prende y apaga, y las
 // opciones que se eligen como cuadros.
 import { Children, type ReactNode } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, type StyleProp, View, type ViewStyle } from 'react-native';
 
 import { radius, space, useTheme } from '@/theme';
 import { Icon, type IconName } from '@/ui/icon';
@@ -9,10 +9,10 @@ import { Card, Txt } from '@/ui/primitives';
 import { Switch } from '@/ui/rows';
 
 /** Un panel con sus renglones separados por una raya. */
-export function RowsCard({ children }: { children: ReactNode }) {
+export function RowsCard({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
   const c = useTheme();
   return (
-    <Card style={{ paddingVertical: space.xs, paddingHorizontal: space.lg }}>
+    <Card style={[{ paddingVertical: space.xs, paddingHorizontal: space.lg }, style]}>
       {Children.toArray(children).map((row, i) => (
         <View key={i} style={{ borderTopWidth: i ? 1 : 0, borderTopColor: c.border }}>
           {row}

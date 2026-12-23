@@ -8,6 +8,7 @@ export const sports: Dict['sports'] = {
     title: 'Your sports',
     note: 'Each sport has its own tabs and progress. Your profile, your discomforts and the backup apply to all of them.',
     close: 'Close',
+    thisWeek: (total) => `${total} this week`,
   },
   tabs: { log: 'Log', history: 'History' },
   outings: (n) => (n === 1 ? '1 outing' : `${n} outings`),
@@ -28,7 +29,8 @@ export const sports: Dict['sports'] = {
     hours: 'Hours',
     minutes: 'Minutes',
     seconds: 'Seconds',
-    climb: 'Meters climbed (optional)',
+    climb: 'Meters climbed',
+    optional: 'Optional',
     pace: 'Pace',
     speed: 'Speed',
     problems: {
@@ -59,6 +61,5 @@ export const sports: Dict['sports'] = {
     see: (date) => `See outings on ${date}`,
     noneMonth: 'No outings this month.',
     wholeMonth: 'See the whole month',
-    climb: (m) => `${m} m climbed`,
   },
 };
