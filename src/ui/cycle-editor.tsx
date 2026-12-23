@@ -24,12 +24,10 @@ export function CycleEditor({
   routine,
   saved,
   onChanged,
-  onNotice,
 }: {
   routine: Routine;
   saved: RoutineDay[];
   onChanged: () => void;
-  onNotice: (text: string) => void;
 }) {
   const t = useT();
   const k = t.routines.edit;
@@ -38,6 +36,9 @@ export function CycleEditor({
   const muscleOf = useMuscleOf();
   const [open, setOpen] = useState<Open>(null);
   const [busy, setBusy] = useState(false);
+  /** El día que se acaba de guardar aparte. */
+  const [kept, setKept] = useState<string | null>(null);
+  const openId = open && 'dayId' in open ? open.dayId : null;
   const openEditor = (dayId: string) => router.push({ pathname: '/editar-dia/[id]', params: { id: dayId } });
 
   /** `stay`: deja abiertas las opciones, para tocar varias veces seguidas. */
@@ -60,10 +61,10 @@ export function CycleEditor({
   return (
     <>
       {routine.days.length ? (
-        <Card style={{ paddingVertical: space.xs }}>
+        <Card style={{ padding: 6 }}>
           {routine.days.map((day, i) => {
             const rest = day.restAfter ?? 0;
-            const shown = open && 'dayId' in open && open.dayId === day.id ? open.kind : null;
+            const shown = open && openId === day.id ? open.kind : null;
             return (
               <EditDayRow
                 key={day.id}
@@ -71,10 +72,15 @@ export function CycleEditor({
                 day={day}
                 note={rest ? y.restAfter(rest) : null}
                 lit={musclesOf(day, muscleOf)}
-                first={i === 0}
+                line={i > 0 && openId !== day.id && openId !== routine.days[i - 1].id}
                 open={shown !== null}
+                dim={openId !== null}
+                done={kept === day.id ? k.savedAsDay : null}
                 onEdit={() => openEditor(day.id)}
-                onToggle={() => setOpen(shown ? null : { kind: 'opciones', dayId: day.id })}>
+                onToggle={() => {
+                  setKept(null);
+                  setOpen(shown ? null : { kind: 'opciones', dayId: day.id });
+                }}>
                 {shown === 'quitar' ? (
                   <View style={{ gap: space.md }}>
                     <Txt>{k.confirmRemove(day.name)}</Txt>
@@ -104,7 +110,7 @@ export function CycleEditor({
                         title={k.saveAsDay}
                         onPress={async () => {
                           await saveAsDay(db, day.id);
-                          onNotice(k.savedAsDay(day.name));
+                          setKept(day.id);
                           setOpen(null);
                           onChanged();
                         }}

@@ -80,22 +80,29 @@ export default function EditRoutineScreen() {
       keyboardShouldPersistTaps="handled">
       <Stack.Screen options={{ title: routine.name }} />
       <ScreenTitle>{t.titles.editRoutine}</ScreenTitle>
-      <Field
-        label={k.name}
-        value={typed ?? routine.name}
-        onChangeText={setTyped}
-        onBlur={async () => {
-          if (newName) {
-            await renameRoutine(db, routine.id, newName);
-            setRoutine({ ...routine, name: newName.trim() });
-          }
-          setTyped(null);
-        }}
-      />
-      <View style={{ gap: space.sm }}>
-        <Txt variant="small" muted>
-          {t.routines.cycle.modeTitle}
-        </Txt>
+      <View style={{ gap: 10 }}>
+        <Field
+          strong
+          label={k.name}
+          value={typed ?? routine.name}
+          onChangeText={setTyped}
+          onBlur={async () => {
+            if (newName) {
+              await renameRoutine(db, routine.id, newName);
+              setRoutine({ ...routine, name: newName.trim() });
+            }
+            setTyped(null);
+          }}
+        />
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+          {active ? <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: c.accentBright }} /> : null}
+          <Txt variant="small" muted style={{ flex: 1 }}>
+            {active ? k.activeNote : routine.mode === 'ciclo' ? t.routines.cycle.tapNote : k.tapNote}
+          </Txt>
+        </View>
+      </View>
+      <View style={{ gap: 10, marginTop: space.md, marginBottom: space.xs }}>
+        <Txt variant="subheading">{t.routines.cycle.modeTitle}</Txt>
         <Segments
           options={[
             { value: 'semanal', label: t.routines.cycle.weekly },
@@ -120,13 +127,10 @@ export default function EditRoutineScreen() {
           {routine.mode === 'ciclo' ? t.routines.cycle.cycleNote : t.routines.cycle.weeklyNote}
         </Txt>
       </View>
-      <Txt variant="small" muted>
-        {active ? k.activeNote : routine.mode === 'ciclo' ? t.routines.cycle.tapNote : k.tapNote}
-      </Txt>
       {notice ? <Txt variant="small">{notice}</Txt> : null}
 
       {routine.mode === 'ciclo' ? (
-        <CycleEditor routine={routine} saved={saved} onChanged={() => setVersion((v) => v + 1)} onNotice={setNotice} />
+        <CycleEditor routine={routine} saved={saved} onChanged={() => setVersion((v) => v + 1)} />
       ) : (
         <WeekEditor
           routine={routine}
@@ -134,7 +138,6 @@ export default function EditRoutineScreen() {
           week={week}
           saved={saved}
           onChanged={() => setVersion((v) => v + 1)}
-          onNotice={setNotice}
         />
       )}
     </ScrollView>

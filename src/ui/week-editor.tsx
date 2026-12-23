@@ -12,6 +12,7 @@ import { useT } from '@/i18n';
 import { space, useTheme } from '@/theme';
 import { musclesOf, useMuscleOf } from '@/ui/body-mini';
 import { EditDayRow } from '@/ui/edit-day-row';
+import { FocusBox, FocusPanel } from '@/ui/focus';
 import { Button, Card, Chip, SmallButton, Txt } from '@/ui/primitives';
 import { Tile } from '@/ui/rows';
 
@@ -29,7 +30,6 @@ export function WeekEditor({
   week,
   saved,
   onChanged,
-  onNotice,
 }: {
   routine: Routine;
   active: boolean;
@@ -37,7 +37,6 @@ export function WeekEditor({
   week: { weekStart: string; today: string } | null;
   saved: RoutineDay[];
   onChanged: () => void;
-  onNotice: (text: string) => void;
 }) {
   const c = useTheme();
   const t = useT();
@@ -46,6 +45,8 @@ export function WeekEditor({
   const muscleOf = useMuscleOf();
   const [action, setAction] = useState<Action | null>(null);
   const [busy, setBusy] = useState(false);
+  /** El día que se acaba de guardar aparte. */
+  const [kept, setKept] = useState<string | null>(null);
   const dayOn = (w: Weekday) => routine.days.find((d) => d.weekday === w);
   const free = WEEKDAYS.filter((w) => !dayOn(w));
   const openEditor = (dayId: string) => router.push({ pathname: '/editar-dia/[id]', params: { id: dayId } });
@@ -63,6 +64,10 @@ export function WeekEditor({
   };
   const askOrAdd = (weekday: Weekday, copyOf: string | null) =>
     needsFrom(active, weekday, week) ? setAction({ kind: 'desde', weekday, copyOf }) : add(weekday, copyOf, null);
+
+  const restColor = (w: Weekday) => (action?.weekday === w ? c.onAccentMuted : c.textMuted);
+  /** Va raya entre dos renglones si ninguno es el abierto. */
+  const lineAt = (i: number) => i > 0 && action?.weekday !== WEEKDAYS[i] && action?.weekday !== WEEKDAYS[i - 1];
 
   const panel = (w: Weekday) => {
     if (!action) return null;
@@ -150,84 +155,94 @@ export function WeekEditor({
   };
 
   return (
-    <Card style={{ paddingVertical: space.xs }}>
+    <Card style={{ padding: 6 }}>
       {WEEKDAYS.map((w, i) => {
         const day = dayOn(w);
         if (day) {
           const open = action?.weekday === w;
           return (
-            <View key={w}>
-              <EditDayRow
-                label={t.common.weekdays[w]}
-                day={day}
-                lit={musclesOf(day, muscleOf)}
-                first={i === 0}
-                open={open}
-                onEdit={() => openEditor(day.id)}
-                onToggle={() => setAction(open ? null : { kind: 'opciones', weekday: w })}>
-                {action?.kind === 'opciones' ? (
-                  <View style={{ flexDirection: 'row', gap: space.sm }}>
-                    <Tile
-                      compact
-                      icon="copy"
-                      title={k.duplicate}
-                      onPress={() => setAction({ kind: 'duplicar', weekday: w, day })}
-                    />
-                    <Tile
-                      compact
-                      icon="savedDay"
-                      title={k.saveAsDay}
-                      onPress={async () => {
-                        await saveAsDay(db, day.id);
-                        onNotice(k.savedAsDay(day.name));
-                        setAction(null);
-                        onChanged();
-                      }}
-                    />
-                    <Tile
-                      compact
-                      icon="trash"
-                      title={k.remove}
-                      onPress={() => setAction({ kind: 'quitar', weekday: w, day })}
-                    />
-                  </View>
-                ) : (
-                  panel(w)
-                )}
-              </EditDayRow>
-            </View>
+            <EditDayRow
+              key={w}
+              label={t.common.weekdays[w]}
+              day={day}
+              lit={musclesOf(day, muscleOf)}
+              line={lineAt(i)}
+              open={open}
+              dim={action !== null}
+              done={kept === day.id ? k.savedAsDay : null}
+              onEdit={() => openEditor(day.id)}
+              onToggle={() => {
+                setKept(null);
+                setAction(open ? null : { kind: 'opciones', weekday: w });
+              }}>
+              {action?.kind === 'opciones' ? (
+                <View style={{ flexDirection: 'row', gap: space.sm }}>
+                  <Tile
+                    compact
+                    icon="copy"
+                    title={k.duplicate}
+                    onPress={() => setAction({ kind: 'duplicar', weekday: w, day })}
+                  />
+                  <Tile
+                    compact
+                    icon="savedDay"
+                    title={k.saveAsDay}
+                    onPress={async () => {
+                      await saveAsDay(db, day.id);
+                      setKept(day.id);
+                      setAction(null);
+                      onChanged();
+                    }}
+                  />
+                  <Tile
+                    compact
+                    icon="trash"
+                    title={k.remove}
+                    onPress={() => setAction({ kind: 'quitar', weekday: w, day })}
+                  />
+                </View>
+              ) : (
+                panel(w)
+              )}
+            </EditDayRow>
           );
         }
         return (
-          <View key={w} style={{ marginLeft: space.lg, borderTopWidth: i === 0 ? 0 : 1, borderTopColor: c.border }}>
+          <FocusBox key={w} on={action?.weekday === w}>
             <View
               style={{
                 minHeight: 80,
-                paddingRight: space.lg,
+                paddingHorizontal: 10,
+                borderTopWidth: lineAt(i) ? 1 : 0,
+                borderTopColor: c.border,
                 flexDirection: 'row',
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 gap: space.md,
               }}>
               <View style={{ gap: 1 }}>
-                <Txt variant="small" muted>
+                <Txt variant="small" style={{ color: restColor(w) }}>
                   {t.common.weekdays[w]}
                 </Txt>
-                <Txt variant="heading" muted style={{ fontSize: 19, lineHeight: 24 }}>
+                <Txt variant="heading" style={{ fontSize: 19, lineHeight: 24, color: restColor(w) }}>
                   {t.week.screen.rest}
                 </Txt>
               </View>
-              <SmallButton
-                title={k.addDay}
-                icon="add"
-                disabled={busy}
-                onPress={() => (saved.length ? setAction({ kind: 'agregar', weekday: w }) : askOrAdd(w, null))}
-              />
+              {action?.weekday === w ? null : (
+                <SmallButton
+                  title={k.addDay}
+                  icon="add"
+                  disabled={busy}
+                  onPress={() => {
+                    setKept(null);
+                    if (saved.length) setAction({ kind: 'agregar', weekday: w });
+                    else askOrAdd(w, null);
+                  }}
+                />
+              )}
             </View>
-            {action?.weekday === w ? (
-              <View style={{ paddingRight: space.lg, paddingBottom: space.lg }}>{panel(w)}</View>
-            ) : null}
-          </View>
+            {action?.weekday === w ? <FocusPanel>{panel(w)}</FocusPanel> : null}
+          </FocusBox>
         );
       })}
     </Card>

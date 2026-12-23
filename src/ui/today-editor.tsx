@@ -3,7 +3,7 @@ import { View } from 'react-native';
 
 import type { DayProgress } from '@/db/session';
 import type { CommitWhat } from '@/db/today';
-import { type RepRange, type Routine, type ScheduledExercise, formatReps } from '@/domain/routine';
+import { type RepRange, type Routine, type ScheduledExercise, formatReps, formatSetsReps } from '@/domain/routine';
 import { type TodayItem, hasChanges, removeItem, updateItem } from '@/domain/today';
 import { useT } from '@/i18n';
 import type { Dict } from '@/i18n/es';
@@ -11,7 +11,7 @@ import { space } from '@/theme';
 import { EditTiles } from '@/ui/edit-block';
 import { RepsSteppers, Stepper } from '@/ui/stepper';
 
-/** "3 series, 6–10 reps", más de dónde salió si no viene igual de la rutina y cuántas series lleva. */
+/** "3 × 6–10", más de dónde salió si no viene igual de la rutina y cuántas series lleva. */
 export function todayDetail(
   ex: ScheduledExercise,
   item: TodayItem | undefined,
@@ -29,11 +29,7 @@ export function todayDetail(
       : item && hasChanges(item)
         ? k.changedToday
         : null;
-  return [setsRepsText(ex, t), origin?.toLowerCase(), done ? k.logged(done) : null].filter(Boolean).join(', ');
-}
-
-export function setsRepsText(ex: Pick<ScheduledExercise, 'sets' | 'repsMin' | 'repsMax'>, t: Dict): string {
-  return `${t.common.sets(ex.sets)}, ${t.common.reps(formatReps(ex.repsMin, ex.repsMax))}`;
+  return [formatSetsReps(ex), origin?.toLowerCase(), done ? k.logged(done) : null].filter(Boolean).join(', ');
 }
 
 export function ExerciseEditor({

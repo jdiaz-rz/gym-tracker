@@ -200,7 +200,7 @@ Si te paso mi rutina (escrita o en una foto), pásala a este formato sin cambiar
     duplicate: 'Duplicar',
     remove: 'Quitar',
     saveAsDay: 'Guardar como día',
-    savedAsDay: (name: string) => `Guardaste «${name}» en tus días guardados.`,
+    savedAsDay: 'Quedó en Días guardados.',
   },
   saved: {
     title: 'Días guardados',

@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import { useT } from '@/i18n';
 import { REST_STEP_SEC, clampRest, formatClock, restFor } from '@/domain/rest';
 import { type ScheduledExercise, WEEKDAYS, type Weekday } from '@/domain/routine';
+import { space } from '@/theme';
 import { EditTiles } from '@/ui/edit-block';
 import { Segments } from '@/ui/primitives';
 import { EffortPicker, RepsSteppers, Stepper } from '@/ui/stepper';
@@ -42,7 +43,7 @@ export function DraftExerciseEditor({
   const stepRest = (d: number) => onChange({ restSec: clampRest(restFor(ex) + d * REST_STEP_SEC) });
   return (
     <>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 18, rowGap: 16 }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: space.sm, rowGap: 16 }}>
         <Stepper
           layout="half"
           label={t.today.change.sets}

@@ -6,7 +6,14 @@ import { CenteredInput } from '@/ui/centered-input';
 import { Icon } from '@/ui/icon';
 import { Txt, withTypeface } from '@/ui/primitives';
 
-export function Field({ label, ...rest }: TextInputProps & { label?: string }) {
+export function Field({
+  label,
+  strong,
+  ...rest
+}: TextInputProps & {
+  label?: string;
+  /** Para el nombre de lo que se edita: letra más grande y gruesa. */ strong?: boolean;
+}) {
   const c = useTheme();
   return (
     <View style={{ gap: space.xs }}>
@@ -19,8 +26,13 @@ export function Field({ label, ...rest }: TextInputProps & { label?: string }) {
         placeholderTextColor={c.textFaint}
         style={[
           styles.field,
-          withTypeface({ fontSize: 16 }),
-          { color: c.text, backgroundColor: c.surfaceRaised, paddingVertical: rest.multiline ? 14 : 0 },
+          strong ? withTypeface({ fontSize: 17 }, 600) : withTypeface({ fontSize: 16 }),
+          {
+            color: c.text,
+            backgroundColor: strong ? c.panel : c.surfaceRaised,
+            minHeight: strong ? 56 : 52,
+            paddingVertical: rest.multiline ? 14 : 0,
+          },
         ]}
         {...rest}
       />

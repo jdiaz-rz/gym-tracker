@@ -31,7 +31,9 @@ Sale del tablero «App de entrenamiento: interfaz premium» de Julián. Todo va 
 ### Mis rutinas y editar
 - La rutina activa muestra los siete días con sus músculos.
 - En Editar rutina las opciones de cada día (duplicar, guardar, quitar) salen al tocar los tres puntos, no siempre.
-- En Editar hoy y Editar día los ejercicios van cerrados y se abre uno a la vez.
+- En Editar hoy, Editar día y Editar rutina se abre una cosa a la vez: queda en una tarjeta roja con su panel adentro, y lo demás se apaga un poco.
+- Cada ejercicio se resume corto: «4 × 4–6, 1–2 en reserva, 2:00».
+- Al guardar un día aparte, el aviso sale debajo de ese mismo día.
 - En Editar día el botón Guardar queda siempre a la vista, abajo.
 
 ### Progreso
@@ -66,6 +68,7 @@ Metas, historial de un día y de un ejercicio, crear con una IA, molestias e ind
 - **Biserie:** el tablero muestra un botón «Seguir con…» después de cada serie; la app pasa sola al otro ejercicio, como lo pediste antes.
 - **Descanso:** se agregó el interruptor «Empezar solo» dentro del mismo panel.
 - **Hoy en día de pierna:** el cuerpo muestra la mitad de abajo, y sale de espalda si ahí se ven más músculos del día.
+- **Editar rutina:** en el tablero el primer día ya viene abierto; en la app todos llegan cerrados y se abren con los tres puntos. Un día libre también se pone rojo mientras eliges cómo empieza.
 - **Rutina «en orden»:** el tablero no la muestra completa; en Semana van primero los días que siguen (hoy en rojo) y luego los ya hechos, y en Editar rutina los tres puntos también dejan subir, bajar y poner descansos.
 - **Elegir ejercicio:** sigue en pantalla completa y con buscador; en el tablero es una lista corta que sube desde abajo.
 - **Músculos de cada día:** salen de los ejercicios de verdad, así que un día de pierna con un ejercicio de hombro también enciende el hombro.

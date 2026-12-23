@@ -138,6 +138,7 @@ export function IconButton({
   filled,
   grow,
   big,
+  color,
   size = 24,
 }: {
   icon: IconName;
@@ -150,6 +151,7 @@ export function IconButton({
   grow?: boolean;
   /** Más grande, para el único número de un panel. */
   big?: boolean;
+  color?: string;
   size?: number;
 }) {
   const c = useTheme();
@@ -170,7 +172,7 @@ export function IconButton({
         justifyContent: 'center',
         opacity: disabled ? 0.35 : pressed ? 0.6 : 1,
       })}>
-      <Icon name={icon} size={size} />
+      <Icon name={icon} size={size} color={color} />
     </Pressable>
   );
 }

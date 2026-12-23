@@ -1,6 +1,7 @@
 // Tokens de diseño, tomados del tablero de Julián: fondo casi negro, texto claro y un solo acento rojo.
 // El rojo se reserva a superficies, bordes e iconos (no tiene contraste suficiente como texto);
 // las alertas usan ámbar para no confundirse con él.
+import { createContext, useContext } from 'react';
 import type { TextStyle } from 'react-native';
 
 export type Palette = {
@@ -9,6 +10,8 @@ export type Palette = {
   surface: string;
   /** Fondo de los grupos de opciones y de lo que flota. */
   surfaceRaised: string;
+  /** El panel de adentro de lo que se está editando. */
+  panel: string;
   /** Botones dentro de un panel (− y +). */
   control: string;
   border: string;
@@ -18,6 +21,8 @@ export type Palette = {
   textSoft: string;
   textMuted: string;
   textFaint: string;
+  /** El nombre de lo que no se está editando mientras hay otro abierto. */
+  dimmed: string;
   /** Único color de acento: acción principal y lo de hoy. */
   accent: string;
   /** El rojo fino de los iconos y las barras. */
@@ -35,6 +40,7 @@ export const palettes: Record<'dark' | 'light', Palette> = {
     background: '#0A0A0A',
     surface: '#141414',
     surfaceRaised: '#1C1C1C',
+    panel: '#1F1F1F',
     control: '#242424',
     border: '#2A2A2A',
     line: '#222222',
@@ -42,6 +48,7 @@ export const palettes: Record<'dark' | 'light', Palette> = {
     textSoft: '#C9C9C9',
     textMuted: '#A3A3A3',
     textFaint: '#8A8A8A',
+    dimmed: '#B4B4B4',
     accent: '#761414',
     accentBright: '#B32424',
     onAccent: '#FFFFFF',
@@ -54,6 +61,7 @@ export const palettes: Record<'dark' | 'light', Palette> = {
     background: '#F5F5F5',
     surface: '#FFFFFF',
     surfaceRaised: '#EDEDED',
+    panel: '#F2F2F2',
     control: '#E4E4E4',
     border: '#D6D6D6',
     line: '#E2E2E2',
@@ -61,6 +69,7 @@ export const palettes: Record<'dark' | 'light', Palette> = {
     textSoft: '#333333',
     textMuted: '#525252',
     textFaint: '#6B6B6B',
+    dimmed: '#4A4A4A',
     accent: '#761414',
     accentBright: '#B32424',
     onAccent: '#FFFFFF',
@@ -107,7 +116,11 @@ export const font = {
   label: { fontSize: 14, lineHeight: 19, weight: 500 },
 } as const satisfies Record<string, FontToken>;
 
+/** Dentro del panel de lo que se está editando, que es más claro: los botones suben de tono y las opciones bajan. */
+const focusDark: Palette = { ...palettes.dark, control: '#303030', border: '#3D3D3D', surfaceRaised: '#111111' };
+export const FocusPanelContext = createContext(false);
+
 /** Paleta activa. Fija en oscuro hasta que exista la preferencia de tema en ajustes. */
 export function useTheme(): Palette {
-  return palettes.dark;
+  return useContext(FocusPanelContext) ? focusDark : palettes.dark;
 }

@@ -5,6 +5,7 @@ import { Pressable, View } from 'react-native';
 import type { Block, ScheduledExercise } from '@/domain/routine';
 import { useT } from '@/i18n';
 import { space, useTheme } from '@/theme';
+import { FocusBox, FocusPanel, useRowColors } from '@/ui/focus';
 import { Icon } from '@/ui/icon';
 import { Card, IconButton, Txt } from '@/ui/primitives';
 import { Tile } from '@/ui/rows';
@@ -36,71 +37,48 @@ export function EditBlock({
   /** Lo que se puede cambiar del ejercicio abierto. */
   children: (ex: ScheduledExercise, index: number) => ReactNode;
 }) {
-  const c = useTheme();
   const k = useT().today.edit;
   const pair = block.kind === 'biserie';
+  const here = block.items.some((ex) => ex.id === open);
+  const alone = !pair && here;
+  const row = useRowColors(alone, open !== null && !here);
   const arrows = (
     <View style={{ flexDirection: 'row' }}>
-      <IconButton icon="up" label={k.up} disabled={first} onPress={() => onMove(-1)} size={22} />
-      <IconButton icon="down" label={k.down} disabled={last} onPress={() => onMove(1)} size={22} />
+      <IconButton icon="up" label={k.up} disabled={first} onPress={() => onMove(-1)} size={22} color={row.icon} />
+      <IconButton icon="down" label={k.down} disabled={last} onPress={() => onMove(1)} size={22} color={row.icon} />
     </View>
   );
   return (
-    <Card style={{ paddingLeft: space.lg, paddingRight: 6, paddingVertical: 6 }}>
+    <Card style={{ padding: alone ? 0 : 6 }}>
       {pair ? (
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: 10 }}>
           <Txt variant="small" muted>
             {k.biserie}
           </Txt>
           {arrows}
         </View>
       ) : null}
-      {block.items.map((ex, i) => {
-        const on = open === ex.id;
-        return (
-          <View key={ex.id} style={{ borderTopWidth: i ? 1 : 0, borderTopColor: c.border }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityState={{ expanded: on }}
-                onPress={() => onToggle(ex.id)}
-                style={({ pressed }) => ({
-                  flex: 1,
-                  minHeight: 64,
-                  paddingVertical: 10,
-                  paddingRight: space.sm,
-                  flexDirection: 'row',
-                  gap: space.md,
-                  opacity: pressed ? 0.6 : 1,
-                })}>
-                <Txt variant="subheading" style={{ width: 18, fontWeight: '400', color: c.textFaint }}>
-                  {start + i + 1}
-                </Txt>
-                <View style={{ flex: 1, gap: 2 }}>
-                  <Txt variant="subheading">{ex.options.map((o) => o.exerciseName).join(' / ')}</Txt>
-                  <Txt variant="small" muted>
-                    {detail(ex)}
-                  </Txt>
-                </View>
-              </Pressable>
-              {pair ? null : arrows}
-            </View>
-            {on ? (
-              <View style={{ paddingTop: space.sm, paddingRight: 10, paddingBottom: space.md, gap: space.lg }}>
-                {children(ex, i)}
-              </View>
-            ) : null}
-          </View>
-        );
-      })}
+      {block.items.map((ex, i) => (
+        <EditRow
+          key={ex.id}
+          ex={ex}
+          number={start + i + 1}
+          on={open === ex.id}
+          dim={open !== null && open !== ex.id}
+          line={i > 0 && open !== ex.id && open !== block.items[i - 1].id}
+          detail={detail(ex)}
+          arrows={pair ? null : arrows}
+          onToggle={() => onToggle(ex.id)}>
+          {open === ex.id ? children(ex, i) : null}
+        </EditRow>
+      ))}
       {pair ? (
         <Pressable
           accessibilityRole="button"
           onPress={onUnpair}
           style={({ pressed }) => ({
             minHeight: 52,
-            borderTopWidth: 1,
-            borderTopColor: c.border,
+            paddingHorizontal: 10,
             flexDirection: 'row',
             alignItems: 'center',
             gap: space.md,
@@ -111,6 +89,77 @@ export function EditBlock({
         </Pressable>
       ) : null}
     </Card>
+  );
+}
+
+function EditRow({
+  ex,
+  number,
+  on,
+  dim,
+  line,
+  detail,
+  arrows,
+  onToggle,
+  children,
+}: {
+  ex: ScheduledExercise;
+  number: number;
+  on: boolean;
+  /** Hay otro abierto. */
+  dim: boolean;
+  /** Con la raya que lo separa del de arriba. */
+  line: boolean;
+  detail: string;
+  /** Las flechas para subirlo o bajarlo; en una biserie van arriba, porque se mueven los dos. */
+  arrows: ReactNode;
+  onToggle: () => void;
+  children: ReactNode;
+}) {
+  const c = useTheme();
+  const row = useRowColors(on, dim);
+  const alone = arrows !== null;
+  return (
+    <FocusBox on={on} alone={alone}>
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          borderTopWidth: line ? 1 : 0,
+          borderTopColor: c.border,
+          paddingLeft: on && alone ? space.lg : 10,
+          paddingRight: on && alone ? 6 : 0,
+          paddingVertical: on ? (alone ? 6 : space.xs) : 0,
+        }}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ expanded: on }}
+          onPress={onToggle}
+          style={({ pressed }) => ({
+            flex: 1,
+            minHeight: 64,
+            paddingVertical: 10,
+            paddingRight: space.sm,
+            flexDirection: 'row',
+            gap: space.md,
+            opacity: pressed ? 0.6 : 1,
+          })}>
+          <Txt variant="subheading" style={{ width: 18, fontWeight: '400', color: on ? row.soft : c.textFaint }}>
+            {number}
+          </Txt>
+          <View style={{ flex: 1, gap: 2 }}>
+            <Txt variant="subheading" style={[{ color: row.title }, on ? { fontSize: 20, lineHeight: 25 } : null]}>
+              {ex.options.map((o) => o.exerciseName).join(' / ')}
+            </Txt>
+            <Txt variant="small" style={{ color: row.soft }}>
+              {detail}
+            </Txt>
+          </View>
+        </Pressable>
+        {arrows}
+      </View>
+      {on ? <FocusPanel alone={alone}>{children}</FocusPanel> : null}
+    </FocusBox>
   );
 }
 

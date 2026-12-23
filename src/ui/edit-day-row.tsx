@@ -8,6 +8,8 @@ import { useT } from '@/i18n';
 import { space, useTheme } from '@/theme';
 import { BodyPair } from '@/ui/body-mini';
 import { daySummary } from '@/ui/day-plan';
+import { FocusBox, FocusPanel, useRowColors } from '@/ui/focus';
+import { Icon } from '@/ui/icon';
 import { IconButton, Txt } from '@/ui/primitives';
 
 export function EditDayRow({
@@ -15,8 +17,10 @@ export function EditDayRow({
   day,
   note,
   lit,
-  first,
+  line,
   open,
+  dim,
+  done,
   onEdit,
   onToggle,
   children,
@@ -26,8 +30,13 @@ export function EditDayRow({
   /** Algo más que decir del día, como su descanso en un ciclo. */
   note?: string | null;
   lit: Set<Muscle>;
-  first: boolean;
+  /** Con la raya que lo separa del de arriba. */
+  line: boolean;
   open: boolean;
+  /** Hay otro abierto. */
+  dim: boolean;
+  /** Lo que acaba de pasar con este día, como quedar guardado aparte. */
+  done?: string | null;
   onEdit: () => void;
   onToggle: () => void;
   /** Lo que sale al abrir las opciones. */
@@ -37,9 +46,18 @@ export function EditDayRow({
   const t = useT();
   const k = t.routines.edit;
   const empty = day.exercises.length === 0;
+  const row = useRowColors(open, dim);
   return (
-    <View style={{ marginLeft: space.lg, borderTopWidth: first ? 0 : 1, borderTopColor: c.border }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 88 }}>
+    <FocusBox on={open}>
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          minHeight: 88,
+          paddingLeft: 10,
+          borderTopWidth: line ? 1 : 0,
+          borderTopColor: c.border,
+        }}>
         <Pressable
           accessibilityRole="button"
           onPress={onEdit}
@@ -52,28 +70,42 @@ export function EditDayRow({
             opacity: pressed ? 0.6 : 1,
           })}>
           <View style={{ flex: 1, gap: 1 }}>
-            <Txt variant="small" muted>
+            <Txt variant="small" style={{ color: row.soft }}>
               {label}
             </Txt>
-            <Txt variant="heading" style={{ fontSize: 19, lineHeight: 24 }}>
+            <Txt variant="heading" style={{ fontSize: open ? 20 : 19, lineHeight: 25, color: row.title }}>
               {day.name}
             </Txt>
-            <Txt variant="small" style={{ color: empty ? c.warning : c.textMuted }}>
+            <Txt variant="small" style={{ color: empty ? c.warning : row.soft }}>
               {empty ? k.emptyDay : daySummary(day, t)}
             </Txt>
             {note ? (
-              <Txt variant="small" muted>
+              <Txt variant="small" style={{ color: row.soft }}>
                 {note}
               </Txt>
             ) : null}
           </View>
-          {empty ? null : <BodyPair lit={lit} />}
+          {empty ? null : <BodyPair lit={lit} tone={open ? 'onRed' : 'normal'} />}
         </Pressable>
-        <View style={{ paddingHorizontal: space.xs }}>
-          <IconButton icon="more" label={k.options(day.name)} onPress={onToggle} />
+        <View style={{ paddingHorizontal: 2 }}>
+          <IconButton icon="more" label={k.options(day.name)} onPress={onToggle} color={row.icon} />
         </View>
       </View>
-      {open ? <View style={{ paddingRight: space.lg, paddingBottom: 14, gap: space.sm }}>{children}</View> : null}
-    </View>
+      {open ? <FocusPanel gap={space.sm}>{children}</FocusPanel> : null}
+      {done ? (
+        <View
+          accessibilityLiveRegion="polite"
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: space.sm,
+            paddingHorizontal: 10,
+            paddingBottom: 14,
+          }}>
+          <Icon name="check" size={20} />
+          <Txt variant="small">{done}</Txt>
+        </View>
+      ) : null}
+    </FocusBox>
   );
 }

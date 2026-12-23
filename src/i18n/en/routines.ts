@@ -199,7 +199,7 @@ If I give you my routine (written or in a photo), convert it to this format with
     duplicate: 'Duplicate',
     remove: 'Remove',
     saveAsDay: 'Save as day',
-    savedAsDay: (name) => `You saved “${name}” to your saved days.`,
+    savedAsDay: 'It’s in your saved days.',
   },
   saved: {
     title: 'Saved days',

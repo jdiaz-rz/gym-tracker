@@ -25,8 +25,8 @@ import {
   unpairDraft,
   updateDraftExercise,
 } from '@/domain/day-draft';
-import { restsAfter } from '@/domain/rest';
-import { type RoutineDay, SAVED_ROUTINE_ID, formatRestOf, toBlocks } from '@/domain/routine';
+import { formatClock, restFor, restsAfter } from '@/domain/rest';
+import { type RoutineDay, SAVED_ROUTINE_ID, formatEffort, formatSetsReps, toBlocks } from '@/domain/routine';
 import { contentWidth, space, useTheme } from '@/theme';
 import { DraftExerciseEditor, WeekdayPicker } from '@/ui/day-editor';
 import { ExercisePicker } from '@/ui/exercise-picker';
@@ -37,8 +37,9 @@ import { Button, Card, Txt, ScreenTitle } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { useRestTimer } from '@/ui/rest-timer';
 import { SaveBar } from '@/ui/save-bar';
-import { setsRepsText } from '@/ui/today-editor';
 import { useWeek } from '@/ui/use-week';
+
+const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
 
 type Loaded = { day: RoutineDay; siblings: Sibling[]; routineId: string; cycle: boolean };
 type Picker =
@@ -188,7 +189,7 @@ export default function EditDayScreen() {
         keyboardShouldPersistTaps="handled">
         <ScreenTitle>{t.titles.editDay}</ScreenTitle>
         <Txt muted>{savedDay ? k.savedNote : k.routineNote}</Txt>
-        <Field label={k.name} value={draft.name} onChangeText={(name) => setDraft({ ...draft, name })} />
+        <Field strong label={k.name} value={draft.name} onChangeText={(name) => setDraft({ ...draft, name })} />
         {savedDay || loaded.cycle ? null : (
           <View style={{ gap: space.xs }}>
             <Txt variant="small" muted>
@@ -216,7 +217,13 @@ export default function EditDayScreen() {
               onMove={(delta) => setList(moveDraftBlock(list, starts[bi], delta))}
               onUnpair={() => setList(unpairDraft(list, b.items[0].supersetGroup!))}
               detail={(ex) =>
-                restsAfter(ex, list) ? `${setsRepsText(ex, t)}, ${formatRestOf(ex, t)}` : setsRepsText(ex, t)
+                [
+                  formatSetsReps(ex),
+                  lowerFirst(formatEffort(ex.effort, t)),
+                  restsAfter(ex, list) ? formatClock(restFor(ex)) : null,
+                ]
+                  .filter(Boolean)
+                  .join(', ')
               }>
               {(ex, i) => (
                 <DraftExerciseEditor

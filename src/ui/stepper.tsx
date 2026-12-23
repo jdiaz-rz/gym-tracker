@@ -32,6 +32,8 @@ export function Stepper({
 }) {
   const k = useT().today.edit;
   const tall = layout === 'tall';
+  // Un tiempo («2:00», «10:00») ocupa más que un número: se achica para que quepa junto a sus botones.
+  const size = value.length > 4 ? 17 : value.length > 2 ? 20 : 22;
   const buttons = (
     <View style={{ flexDirection: 'row', gap: space.xs }}>
       <IconButton icon="remove" label={k.less(label)} onPress={onMinus} filled size={20} grow={tall} />
@@ -39,7 +41,7 @@ export function Stepper({
     </View>
   );
   return (
-    <View style={layout === 'half' ? { flexBasis: '42%', flexGrow: 1, maxWidth: '47%' } : tall ? { flex: 1 } : null}>
+    <View style={layout === 'half' ? { flexBasis: '45%', flexGrow: 1, maxWidth: '48.6%' } : tall ? { flex: 1 } : null}>
       <Txt variant="small" muted>
         {label}
       </Txt>
@@ -51,8 +53,12 @@ export function Stepper({
           {buttons}
         </>
       ) : (
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.xs }}>
-          <Txt variant="heading" style={{ fontSize: 22, lineHeight: 28, flexShrink: 1 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <Txt
+            variant="heading"
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            style={{ fontSize: size, lineHeight: 28, flexShrink: 1 }}>
             {value}
           </Txt>
           {buttons}
