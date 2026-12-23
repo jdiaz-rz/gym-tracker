@@ -12,6 +12,13 @@ test('se sabe qué músculo se tocó, a la izquierda y a la derecha', () => {
   expect(flatMuscleAt(FLAT_BACK, 125, 230)).toBe('gluteo');
 });
 
+test('los abductores van dentro del muslo y del glúteo, y se pueden tocar', () => {
+  expect(flatMuscleAt(FLAT_FRONT, 65, 235)).toBe('abductores');
+  expect(flatMuscleAt(FLAT_FRONT, 80, 260)).toBe('cuadriceps');
+  expect(flatMuscleAt(FLAT_BACK, 71, 216)).toBe('abductores');
+  expect(flatMuscleAt(FLAT_BACK, 85, 235)).toBe('gluteo');
+});
+
 test('un toque en la raya entre dos músculos encuentra el más cercano', () => {
   expect(flatMuscleAt(FLAT_FRONT, 100, 157)).toBe('abdomen');
 });

@@ -4,6 +4,7 @@ import type { Muscle } from './anatomy';
 
 export type FlatPiece = { muscle: Muscle | null; d: string };
 export type FlatSide = {
+  /** Las de más abajo en la lista se dibujan encima: los abductores van sobre el muslo y el glúteo. */
   pieces: FlatPiece[];
   /** Caras con luz y con sombra, encima de los colores: dan el volumen. */
   light: string;
@@ -37,8 +38,8 @@ export const FLAT_FRONT: FlatSide = {
     { muscle: 'abdomen', d: 'M82 168L98 168L98 184L83 184Z' },
     { muscle: 'abdomen', d: 'M83 187L98 187L98 225L88 211Z' },
     { muscle: 'oblicuos', d: 'M67 127L79 133L79 186L85 214L70 203L72 178L69 152Z' },
-    { muscle: 'abductores', d: 'M68 205L66 209L59 235L56 226L61 212Z' },
     { muscle: 'cuadriceps', d: 'M68 207L90 225L94 250L90 290L82 305L70 300L62 278L60 238Z' },
+    { muscle: 'abductores', d: 'M68 207L71 231L61.200 262L60 238Z' },
     { muscle: 'aductores', d: 'M93 229L98 232L98 258L95 276L97 250Z' },
     { muscle: null, d: SHIN },
     FOOT,
@@ -62,7 +63,7 @@ export const FLAT_BACK: FlatSide = {
     HAND,
     { muscle: 'lumbar', d: 'M76 154L98 180L98 207L76 201L79 177Z' },
     { muscle: 'gluteo', d: 'M74 206L98 213L98 243L84 251L67 242L64 222Z' },
-    { muscle: 'abductores', d: 'M72 205L62 221L65 241L59 236L57 224L62 211Z' },
+    { muscle: 'abductores', d: 'M74 206L84 208.900L65.500 232L64 222Z' },
     { muscle: 'isquios', d: 'M66 247L84 256L97 249L95 285L88 304L72 301L63 275Z' },
     { muscle: 'pantorrilla', d: SHIN },
     FOOT,
@@ -99,7 +100,7 @@ export function flatMuscleAt(side: FlatSide, x: number, y: number): Muscle | nul
     for (const angle of reach === 0 ? [0] : AROUND) {
       const [px, py] = [x + reach * Math.cos(angle), y + reach * Math.sin(angle)];
       const half = Math.min(px, 2 * FLAT_VIEW.axis - px);
-      const hit = side.pieces.find((p) => p.muscle !== null && inside(points(p.d), half, py));
+      const hit = [...side.pieces].reverse().find((p) => p.muscle !== null && inside(points(p.d), half, py));
       if (hit) return hit.muscle;
     }
   return null;

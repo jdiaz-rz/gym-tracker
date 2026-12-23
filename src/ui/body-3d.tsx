@@ -24,8 +24,8 @@ const HEIGHT = 420;
 const LEVEL_COLORS: Record<WorkLevel, string> = { 0: '#5A5A5A', 1: '#6E2B2B', 2: '#9C2222', 3: '#D92B2B' };
 const LEVELS: WorkLevel[] = [0, 1, 2, 3];
 
-/** Versiones del cuerpo, para que Julián las compare; al elegir una se quitan las otras. */
-const VIEWS = ['plano', 'dibujo', 'real'] as const;
+/** Versiones del cuerpo: plano, como en el diseño de Julián, o en 3D. */
+const VIEWS = ['plano', 'dibujo'] as const;
 export type BodyView = (typeof VIEWS)[number];
 const VIEW_KEY = 'body_view';
 const isView = (v: string | null): v is BodyView => VIEWS.some((x) => x === v);
@@ -78,7 +78,7 @@ export function BodySection({ records, today }: { records: ExerciseRecord[]; tod
           {view === 'plano' ? (
             <BodyFlat colors={colors} selected={selected} onSelect={select} label={k.a11y} />
           ) : (
-            <BodyTurn key={view} real={view === 'real'} colors={colors} selected={selected} onSelect={select} />
+            <BodyTurn colors={colors} selected={selected} onSelect={select} />
           )}
         </View>
       ) : (
@@ -89,11 +89,6 @@ export function BodySection({ records, today }: { records: ExerciseRecord[]; tod
           }}
         />
       )}
-      {view === 'real' ? (
-        <Txt variant="small" style={{ color: c.textFaint }}>
-          {k.credit}
-        </Txt>
-      ) : null}
 
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: space.lg, rowGap: space.xs }}>
         {LEVELS.map((l) => (

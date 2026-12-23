@@ -18,8 +18,7 @@ import type { Look } from '@/ui/scene-parts';
 import { SmallButton } from '@/ui/today-editor';
 
 // La parte pesada del 3D no se carga hasta que se muestra el cuerpo.
-const DrawnBody = lazy(() => import('@/ui/body-drawn'));
-const RealBody = lazy(() => import('@/ui/body-real'));
+const BodyScene = lazy(() => import('@/ui/body-scene'));
 
 /** Un poco de lado: se nota que tiene volumen. */
 const FRONT: Look = { yaw: -0.3, pitch: 0.04, zoom: 1 };
@@ -27,12 +26,10 @@ const BACK: Look = { ...FRONT, yaw: Math.PI - 0.3 };
 const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
 
 export function BodyTurn({
-  real,
   colors,
   selected,
   onSelect,
 }: {
-  real: boolean;
   colors: Record<Muscle, string>;
   selected: Muscle | null;
   onSelect: (muscle: Muscle | null) => void;
@@ -72,7 +69,6 @@ export function BodyTurn({
     onActivate: (e) => onSelect(pick.current(e.x / size.current.width, e.y / size.current.height)),
   });
   const gestures = useSimultaneousGestures(pan, tap);
-  const Scene = real ? RealBody : DrawnBody;
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
@@ -89,7 +85,7 @@ export function BodyTurn({
           <View style={{ flex: 1, pointerEvents: 'none' }}>
             <SafeScene>
               {(guard) => (
-                <Scene
+                <BodyScene
                   colors={colors}
                   selected={selected}
                   lookRef={look}

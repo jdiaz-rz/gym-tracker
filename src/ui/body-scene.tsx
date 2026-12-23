@@ -1,11 +1,11 @@
 /* eslint-disable react/no-unknown-property -- las etiquetas del 3D no son de HTML */
-// Dibuja un cuerpo hecho de partes, con un color por músculo. Se carga solo cuando se muestra.
+// Dibuja el cuerpo de `domain/body-3d` con un color por músculo. Se carga solo cuando se muestra.
 import { Canvas, useThree } from '@react-three/fiber';
 import { type RefObject, useEffect, useMemo } from 'react';
 import { BufferGeometry, Float32BufferAttribute, type Object3D, Raycaster, Vector2 } from 'three';
 
 import type { Muscle } from '@/domain/anatomy';
-import { BODY_VIEW, type BodyPart } from '@/domain/body-3d';
+import { BODY_VIEW, type BodyPart, bodyParts } from '@/domain/body-3d';
 import { type Look, Redraw, guardRender, useSafeFrame } from '@/ui/scene-parts';
 
 const FOV = 24;
@@ -13,8 +13,6 @@ const BASE = '#333333';
 const PLAIN = '#4A4A4A';
 /** Qué tan oscuro queda el surco entre músculos (1 = igual que el resto). */
 const GROOVE = 0.62;
-/** En la anatomía real el tono ya viene calculado: es la luz que le llega a cada punto. */
-const REAL_GROOVE = 0.22;
 
 /** Qué músculo hay en un punto del cuadro (de 0 a 1, desde arriba a la izquierda). */
 export type Pick = (x: number, y: number) => Muscle | null;
@@ -24,14 +22,9 @@ function Part({ part, color, lit }: { part: BodyPart; color: string; lit: boolea
     const g = new BufferGeometry();
     g.setAttribute('position', new Float32BufferAttribute(part.triangles, 3));
     // Los bordes de cada músculo van más oscuros: así se separan aunque la luz les dé de frente.
-    const tones = part.shades.flatMap((s) =>
-      Array<number>(3).fill(
-        part.corners ? REAL_GROOVE + (1.15 - REAL_GROOVE) * s : GROOVE + (1 - GROOVE) * Math.min(1, s * 1.5),
-      ),
-    );
+    const tones = part.shades.flatMap((s) => Array<number>(3).fill(GROOVE + (1 - GROOVE) * Math.min(1, s * 1.5)));
     g.setAttribute('color', new Float32BufferAttribute(tones, 3));
-    // Sin puntos compartidos entre caras, cada faceta se ve plana.
-    if (part.corners) g.setIndex(part.corners);
+    // Sin puntos compartidos entre caras: así cada faceta se ve plana.
     g.computeVertexNormals();
     return g;
   }, [part]);
@@ -98,7 +91,6 @@ function Picker({ pickRef }: { pickRef: RefObject<Pick> }) {
 }
 
 export type BodySceneProps = {
-  parts: BodyPart[];
   colors: Record<Muscle, string>;
   selected: Muscle | null;
   lookRef: RefObject<Look>;
@@ -109,8 +101,7 @@ export type BodySceneProps = {
   onFail: (e: unknown) => void;
 };
 
-export function BodyScene({
-  parts,
+export default function BodyScene({
   colors,
   selected,
   lookRef,
@@ -134,7 +125,7 @@ export function BodyScene({
       <Rig lookRef={lookRef} onFail={onFail} />
       <Redraw redrawRef={redrawRef} />
       <Picker pickRef={pickRef} />
-      {parts.map((part) => (
+      {bodyParts().map((part) => (
         <Part
           key={part.muscle ?? (part.base ? 'base' : 'resto')}
           part={part}
