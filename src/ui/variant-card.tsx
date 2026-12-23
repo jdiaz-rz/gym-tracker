@@ -68,8 +68,8 @@ export function VariantCard({
 
       <View style={{ gap: 10 }}>
         <UnitRow label={k.machineUses} value={v.unit} onChange={onUnit} />
-        <Row label={k.minStep}>
-          <StepField value={v.increment} unit={v.unit} onChange={onIncrement} />
+        <Row label={`${k.minStep} (${v.unit})`}>
+          <StepField value={v.increment} onChange={onIncrement} />
         </Row>
         {v.equipment === 'mancuernas' ? (
           <Row label={k.uses}>
@@ -123,7 +123,7 @@ export function UnitRow({
 const STEP = 0.5;
 
 /** De a cuánto sube el peso: con − y +, o escribiéndolo (hay placas de 1,25). */
-function StepField({ value, unit, onChange }: { value: number; unit: WeightUnit; onChange: (n: number) => void }) {
+function StepField({ value, onChange }: { value: number; onChange: (n: number) => void }) {
   const c = useTheme();
   const t = useT();
   const k = t.catalog.sheet;
@@ -154,12 +154,9 @@ function StepField({ value, unit, onChange }: { value: number; unit: WeightUnit;
         accessibilityLabel={k.minStepA11y}
         style={[
           withTypeface({ fontSize: 17 }, 600),
-          { width: 46, minHeight: 52, padding: 0, textAlign: 'right', color: c.text },
+          { width: 46, minHeight: 52, padding: 0, textAlign: 'center', color: c.text },
         ]}
       />
-      <Txt variant="subheading" style={{ paddingLeft: 5, paddingRight: 2 }}>
-        {unit}
-      </Txt>
       <IconButton icon="add" size={20} label={k.raiseStep} onPress={() => onChange(value + STEP)} />
     </View>
   );

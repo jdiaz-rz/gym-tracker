@@ -216,46 +216,49 @@ function Viewer({
 
   return (
     <View style={{ gap: space.md }}>
-      <GestureHandlerRootView
+      <View
         style={{
           height: big ? HEIGHT : SMALL_HEIGHT,
           borderRadius: radius.lg - 2,
           overflow: 'hidden',
           backgroundColor: c.surfaceRaised,
         }}>
-        <GestureDetector gesture={gestures} touchAction="pan-y">
-          <View style={{ flex: 1 }} accessible accessibilityRole="image" accessibilityLabel={k.a11y}>
-            {/* El dibujo no recibe toques: los maneja el gesto de arriba y así la pantalla se puede deslizar. */}
-            <View style={{ flex: 1, pointerEvents: 'none' }}>
-              <SafeScene>
-                {(guard) => (
-                  <MachineScene
-                    machine={machine}
-                    lookRef={look}
-                    redrawRef={redraw}
-                    playing={playing && focused}
-                    selected={selected}
-                    background={c.surfaceRaised}
-                    onDone={() => setPlaying(false)}
-                    {...guard}
-                  />
-                )}
-              </SafeScene>
+        {/* El borde redondo va en el de afuera: en Android este no recorta. */}
+        <GestureHandlerRootView style={{ flex: 1 }}>
+          <GestureDetector gesture={gestures} touchAction="pan-y">
+            <View style={{ flex: 1 }} accessible accessibilityRole="image" accessibilityLabel={k.a11y}>
+              {/* El dibujo no recibe toques: los maneja el gesto de arriba y así la pantalla se puede deslizar. */}
+              <View style={{ flex: 1, pointerEvents: 'none' }}>
+                <SafeScene>
+                  {(guard) => (
+                    <MachineScene
+                      machine={machine}
+                      lookRef={look}
+                      redrawRef={redraw}
+                      playing={playing && focused}
+                      selected={selected}
+                      background={c.surfaceRaised}
+                      onDone={() => setPlaying(false)}
+                      {...guard}
+                    />
+                  )}
+                </SafeScene>
+              </View>
             </View>
-          </View>
-        </GestureDetector>
-        {big ? null : (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={k.enlarge}
-            onPress={enlarge}
-            style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }}>
-            <View style={{ position: 'absolute', right: space.sm, bottom: space.sm }}>
-              <Icon name="expand" size={18} color={c.textMuted} />
-            </View>
-          </Pressable>
-        )}
-      </GestureHandlerRootView>
+          </GestureDetector>
+          {big ? null : (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={k.enlarge}
+              onPress={enlarge}
+              style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }}>
+              <View style={{ position: 'absolute', right: space.sm, bottom: space.sm }}>
+                <Icon name="expand" size={18} color={c.textMuted} />
+              </View>
+            </Pressable>
+          )}
+        </GestureHandlerRootView>
+      </View>
       {big ? (
         <>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>

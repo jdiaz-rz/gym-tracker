@@ -71,7 +71,8 @@ export function Icon({
       accessibilityRole={accessibilityLabel ? 'image' : undefined}
       accessibilityLabel={accessibilityLabel}
       style={{ width: size, height: size }}>
-      <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={ink} strokeWidth={1.5}>
+      {/* Con `key`: al cambiar de icono en el mismo sitio, Android pinta de negro lo que el anterior sí tenía y este no. */}
+      <Svg key={name} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={ink} strokeWidth={1.5}>
         {SHAPES[name].map(([tag, props], i) => {
           const Tag = TAGS[tag as keyof typeof TAGS];
           return <Tag key={i} {...paint(props, ink, mono)} />;

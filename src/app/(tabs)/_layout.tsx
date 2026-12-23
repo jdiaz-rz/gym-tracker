@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useT } from '@/i18n';
 import { useTheme } from '@/theme';
 import { currentSport } from '@/ui/current-sport';
-import { tabBarOptions, tabOptions } from '@/ui/tab-options';
+import { StatusShade, tabBarOptions, tabOptions } from '@/ui/tab-options';
 
 // Hoy queda en el centro y es donde abre la app; a la izquierda lo de planear, a la derecha lo de ver.
 export const unstable_settings = { initialRouteName: 'index' };
@@ -20,7 +20,15 @@ export default function TabsLayout() {
   const [elsewhere] = useState(() => path === '/' && currentSport() !== 'gym');
   if (elsewhere) return <Redirect href="/registrar" />;
   return (
-    <Tabs backBehavior="initialRoute" screenOptions={tabBarOptions(c, insets.bottom)}>
+    <Tabs
+      backBehavior="initialRoute"
+      screenOptions={tabBarOptions(c, insets.bottom)}
+      screenLayout={({ children, route }) => (
+        <>
+          {children}
+          <StatusShade raised={route.name === 'index'} />
+        </>
+      )}>
       <Tabs.Screen name="semana" options={tabOptions(t.tabs.week, 'week', c)} />
       <Tabs.Screen name="rutinas" options={tabOptions(t.tabs.routines, 'routines', c)} />
       <Tabs.Screen name="index" options={tabOptions(t.tabs.today, 'today', c)} />

@@ -23,7 +23,7 @@ export function ZonePicker({
   const c = useTheme();
   const t = useT();
   return (
-    <View style={{ flexDirection: 'row', paddingHorizontal: space.sm }}>
+    <View style={{ flexDirection: 'row', paddingHorizontal: space.xs }}>
       {[null, ...ZONES].map((z) => {
         const on = z === value;
         return (
@@ -44,7 +44,9 @@ export function ZonePicker({
             <BodyFigure lit={LIT.get(z)!} back={z === 'espalda'} width={28} tone={on ? 'chosen' : 'plain'} />
             <Txt
               numberOfLines={1}
-              style={{ fontSize: 12, lineHeight: 16, fontWeight: '500', color: on ? c.onAccent : c.textMuted }}>
+              adjustsFontSizeToFit
+              maxFontSizeMultiplier={1.1}
+              style={{ fontSize: 11.5, lineHeight: 16, fontWeight: '500', color: on ? c.onAccent : c.textMuted }}>
               {z ? t.labels.zones[z] : t.catalog.list.all}
             </Txt>
           </Pressable>

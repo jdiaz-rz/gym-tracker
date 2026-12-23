@@ -87,7 +87,9 @@ export default function ExerciseScreen() {
           <Txt muted>
             {t.labels.zones[zoneOf(exercise.primaryMuscle)]}, {t.labels.kind[exercise.kind].toLowerCase()}
           </Txt>
-          <ScreenTitle style={{ marginTop: space.xs, marginBottom: space.md }}>{exercise.name}</ScreenTitle>
+          <ScreenTitle room={184} style={{ marginTop: space.xs, marginBottom: space.md }}>
+            {exercise.name}
+          </ScreenTitle>
           <Txt style={{ color: c.textSoft }}>{k.main(t.labels.muscles[exercise.primaryMuscle])}</Txt>
           {exercise.secondaryMuscles.length > 0 ? (
             <Txt style={{ color: c.textSoft }}>

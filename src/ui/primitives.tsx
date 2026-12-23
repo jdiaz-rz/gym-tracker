@@ -35,10 +35,26 @@ export function Txt({
   return <Text style={withTypeface([size, { color: muted ? c.textMuted : c.text }, style], weight, width)} {...rest} />;
 }
 
+/** Ancho de una letra del título, según su tamaño (la «m» es más ancha y la «i» más angosta). */
+const TITLE_LETTER = 0.69;
+
 /** Título de una pantalla. Los largos (el nombre de un ejercicio) van un poco más pequeños. */
-export function ScreenTitle({ children, style }: { children: string; style?: StyleProp<TextStyle> }) {
+export function ScreenTitle({
+  children,
+  style,
+  room = 312,
+}: {
+  children: string;
+  style?: StyleProp<TextStyle>;
+  /** Ancho que tiene en el celular más angosto: la palabra más larga se achica para no partirse. */
+  room?: number;
+}) {
+  const variant = children.length > 12 ? 'titleLong' : 'title';
+  const longest = Math.max(...children.split(/\s+/).map((w) => w.length));
+  const fits = Math.floor(room / (longest * TITLE_LETTER));
+  const small = fits < font[variant].fontSize ? { fontSize: fits, lineHeight: Math.round(fits * 1.13) } : null;
   return (
-    <Txt accessibilityRole="header" variant={children.length > 12 ? 'titleLong' : 'title'} style={style}>
+    <Txt accessibilityRole="header" variant={variant} style={[small, style]}>
       {children}
     </Txt>
   );

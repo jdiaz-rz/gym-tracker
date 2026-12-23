@@ -1,12 +1,33 @@
 // La barra de abajo, igual en Gym y en los demás deportes: icono con su rojo solo en la pestaña abierta.
 import type { Tabs } from 'expo-router/js-tabs';
 import type { ComponentProps } from 'react';
+import { View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import type { Palette } from '@/theme';
+import { type Palette, useTheme } from '@/theme';
 import { Icon, type IconName } from '@/ui/icon';
 import { Txt } from '@/ui/primitives';
 
 type Options = Extract<ComponentProps<typeof Tabs.Screen>['options'], { title?: string }>;
+
+/** Tapa lo que pasa por debajo de la hora al deslizar. En Hoy sigue el color de su encabezado. */
+export function StatusShade({ raised }: { raised?: boolean }) {
+  const c = useTheme();
+  const { top } = useSafeAreaInsets();
+  return (
+    <View
+      style={{
+        position: 'absolute',
+        top: 0,
+        left: 0,
+        right: 0,
+        height: top,
+        backgroundColor: raised ? c.surface : c.background,
+        pointerEvents: 'none',
+      }}
+    />
+  );
+}
 
 export function tabBarOptions(c: Palette, bottom: number): Options {
   return {
