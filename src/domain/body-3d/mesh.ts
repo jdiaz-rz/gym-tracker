@@ -135,7 +135,10 @@ export function segmentMesh(segment: Segment): Mesh {
 }
 
 /** Lo que se hunde el borde de un músculo, para que no quede flotando. */
-const SINK = -0.005;
+const SINK = -0.002;
+/** Cuánto se estira cada músculo hacia los vecinos (grados y metros), para que casi se toquen. */
+const GROW = 2.5;
+const GROW_TALL = 0.004;
 /** Cada cuántos metros a lo alto y grados a lo ancho se parte un músculo: menos es más redondo. */
 const TALL = 0.026;
 const STEP = 19;
@@ -145,13 +148,18 @@ const eased = (n: number) => Array.from({ length: n + 1 }, (_, i) => (1 - Math.c
 const dome = (k: number, power: number) => 1 - Math.abs(2 * k - 1) ** power;
 
 /** Triángulos de un músculo: una almohadilla redondeada sobre su tramo. */
-export function patchMesh({ on, rows, height }: Patch): Mesh {
+export function patchMesh({ on, rows: drawn, height }: Patch): Mesh {
+  const last = drawn.length - 1;
+  const rows = drawn.map(([y, from, to], i): Row => {
+    const tall = i === 0 ? GROW_TALL : i === last ? -GROW_TALL : 0;
+    return [y + tall, from - GROW, to + GROW];
+  });
   const [top, bottom] = [rows[0][0], rows[rows.length - 1][0]];
   const widest = Math.max(...rows.map((r) => r[2] - r[1]));
   const down = eased(Math.max(4, Math.round((top - bottom) / TALL)));
   const across = eased(Math.max(4, Math.round(widest / STEP)));
   const out = emptyMesh();
-  const lifts = down.map((v) => across.map((u) => dome(v, 4) * dome(u, 2.6)));
+  const lifts = down.map((v) => across.map((u) => dome(v, 5) * dome(u, 3.2)));
   const grid = down.map((v, i) => {
     const y = top - v * (top - bottom);
     const [from, to] = [

@@ -1,0 +1,76 @@
+// El cuerpo en 2D, de frente y de espalda a la vez, como el mapa muscular del diseño.
+import { useState } from 'react';
+import { View } from 'react-native';
+import { GestureDetector, GestureHandlerRootView, useTapGesture } from 'react-native-gesture-handler';
+import Svg, { G, Path } from 'react-native-svg';
+
+import type { Muscle } from '@/domain/anatomy';
+import { FLAT_BACK, FLAT_FRONT, FLAT_VIEW, type FlatSide, flatMuscleAt } from '@/domain/body-2d';
+import { space } from '@/theme';
+
+const PLAIN = '#333333';
+
+type Props = {
+  colors: Record<Muscle, string>;
+  selected: Muscle | null;
+  onSelect: (muscle: Muscle | null) => void;
+  label: string;
+};
+
+export function BodyFlat({ colors, selected, onSelect, label }: Props) {
+  const side = { colors, selected, onSelect };
+  return (
+    <GestureHandlerRootView
+      style={{ flex: 1, flexDirection: 'row', justifyContent: 'center', gap: space.lg, paddingVertical: space.xl }}
+      accessible
+      accessibilityRole="image"
+      accessibilityLabel={label}>
+      <Side drawing={FLAT_FRONT} {...side} />
+      <Side drawing={FLAT_BACK} {...side} />
+    </GestureHandlerRootView>
+  );
+}
+
+function Side({ drawing, onSelect, ...half }: { drawing: FlatSide } & Omit<Props, 'label'>) {
+  const { x, y, width, height, axis } = FLAT_VIEW;
+  const [size, setSize] = useState({ width: 1, height: 1 });
+  // El dibujo cabe entero y centrado: de ahí sale en qué punto suyo cayó el dedo.
+  const scale = Math.min(size.width / width, size.height / height);
+  const at = (touch: number, box: number, start: number, length: number) =>
+    start + length / 2 + (touch - box / 2) / scale;
+  const tap = useTapGesture({
+    disableReanimated: true,
+    maxDistance: 8,
+    onActivate: (e) => onSelect(flatMuscleAt(drawing, at(e.x, size.width, x, width), at(e.y, size.height, y, height))),
+  });
+  return (
+    <GestureDetector gesture={tap}>
+      <View style={{ flex: 1, maxWidth: 150 }} onLayout={(e) => setSize(e.nativeEvent.layout)}>
+        <Svg style={{ pointerEvents: 'none' }} width="100%" height="100%" viewBox={`${x} ${y} ${width} ${height}`}>
+          <Half drawing={drawing} {...half} />
+          <G transform={`translate(${axis * 2} 0) scale(-1 1)`}>
+            <Half drawing={drawing} {...half} />
+          </G>
+        </Svg>
+      </View>
+    </GestureDetector>
+  );
+}
+
+function Half({ drawing, colors, selected }: { drawing: FlatSide } & Pick<Props, 'colors' | 'selected'>) {
+  return (
+    <>
+      {drawing.pieces.map(({ muscle, d }) => (
+        <Path
+          key={d}
+          d={d}
+          fill={muscle ? colors[muscle] : PLAIN}
+          stroke={muscle !== null && muscle === selected ? '#FFFFFF' : 'none'}
+          strokeWidth={2}
+        />
+      ))}
+      <Path d={drawing.light} fill="#FFFFFF" fillOpacity={0.13} />
+      <Path d={drawing.shade} fill="#000000" fillOpacity={0.3} />
+    </>
+  );
+}

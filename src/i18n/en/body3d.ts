@@ -6,7 +6,10 @@ const sets = (n: number) => (n === 1 ? '1 set' : `${n} sets`);
 export const body3d: Dict['body3d'] = {
   title: 'Your body',
   hint: 'Sets from the last 7 days. Turn it with your finger and tap a muscle to see the details.',
-  a11y: 'Your body in 3D, with each muscle colored by its sets from the last 7 days',
+  hintFlat: 'Sets from the last 7 days. Tap a muscle to see the details.',
+  views: { plano: '2D', dibujo: '3D', real: 'Real anatomy' },
+  credit: 'Muscles from BodyParts3D, © The Database Center for Life Science, CC BY 4.0 license, simplified.',
+  a11y: 'Your body, with each muscle colored by its sets from the last 7 days',
   seeBack: 'See back',
   seeFront: 'See front',
   levels: { 0: 'None', 1: '1 to 4 sets', 2: '5 to 9', 3: '10 or more' },

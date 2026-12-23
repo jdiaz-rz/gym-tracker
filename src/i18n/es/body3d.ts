@@ -6,7 +6,10 @@ const series = (n: number) => (n === 1 ? '1 serie' : `${n} series`);
 export const body3d = {
   title: 'Tu cuerpo',
   hint: 'Series de los últimos 7 días. Gíralo con el dedo y toca un músculo para ver el detalle.',
-  a11y: 'Tu cuerpo en 3D, con cada músculo pintado según las series de los últimos 7 días',
+  hintFlat: 'Series de los últimos 7 días. Toca un músculo para ver el detalle.',
+  views: { plano: '2D', dibujo: '3D', real: 'Anatomía real' },
+  credit: 'Músculos de BodyParts3D, © The Database Center for Life Science, licencia CC BY 4.0, simplificados.',
+  a11y: 'Tu cuerpo, con cada músculo pintado según las series de los últimos 7 días',
   seeBack: 'Ver espalda',
   seeFront: 'Ver frente',
   levels: { 0: 'Nada', 1: '1 a 4 series', 2: '5 a 9', 3: '10 o más' } as Record<WorkLevel, string>,
