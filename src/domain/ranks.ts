@@ -86,20 +86,23 @@ function scoreOf(kg: number, steps: number[]): number {
   return passed + Math.min(0.999, Math.max(0, (kg - from) / (steps[passed] - from)));
 }
 
-/** El rango de cada músculo: el de su mejor serie de siempre, medida con el peso y la edad de ese día. */
+/**
+ * El rango de cada músculo: el de su mejor serie de siempre, medida con el peso y la edad de ese día. Las de máquina
+ * solo cuentan si ese músculo no tiene ninguna con peso libre.
+ */
 export function muscleRanks(sets: (RankSet & { muscle: Muscle })[], person: Person): Record<Muscle, MuscleRank | null> {
-  const best = new Map<Muscle, MuscleRank>();
+  const free = new Map<Muscle, MuscleRank>();
+  const machines = new Map<Muscle, MuscleRank>();
   for (const { muscle, ...set } of sets) {
     const steps = rankSteps(set.variantId, person, set.date);
     const kg = strength(set, person);
     if (!steps || kg <= 0) continue;
     const score = scoreOf(kg, steps);
+    const best = RANK_LIFTS[set.variantId].source === 'maquina' ? machines : free;
     if (score > (best.get(muscle)?.score ?? -1)) best.set(muscle, { rank: RANKS[Math.floor(score)], score, best: set });
   }
-  return Object.fromEntries(MUSCLES.map((m) => [m, best.get(rankSource(m)) ?? null])) as Record<
-    Muscle,
-    MuscleRank | null
-  >;
+  const of = (m: Muscle) => free.get(m) ?? machines.get(m) ?? null;
+  return Object.fromEntries(MUSCLES.map((m) => [m, of(rankSource(m))])) as Record<Muscle, MuscleRank | null>;
 }
 
 /** Lo que falta para el rango siguiente con el mismo ejercicio: carga anotada y repeticiones. Null si ya es rubí. */

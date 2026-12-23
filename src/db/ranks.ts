@@ -6,11 +6,11 @@ import { RANK_LIFTS } from '@/domain/rank-lifts';
 import { type MuscleRank, type Person, type Rank, type RankSet, muscleRanks, rankUp } from '@/domain/ranks';
 import type { WeightUnit } from '@/domain/units';
 
-import { exerciseName } from './factory-names';
+import { exerciseName, variantName } from './factory-names';
 import { getProfile, listBodyWeights } from './profile';
 
 /** Cómo se anota cada variante que da rango, para decir cuánto falta en su unidad. */
-export type RankedLift = { exerciseName: string; unit: WeightUnit; increment: number };
+export type RankedLift = { exerciseName: string; variantName: string; unit: WeightUnit; increment: number };
 
 /**
  * Corre `log` (anotar una serie) y dice a qué rango subió ese músculo con ella, o null si no subió. El primer
@@ -51,14 +51,22 @@ export async function loadRanks(db: SQLiteDatabase): Promise<Ranks> {
     ...ids,
   );
   const rows = await db.getAllAsync<
-    { id: string; exerciseId: string; name: string } & Omit<RankedLift, 'exerciseName'>
+    { id: string; variant: string; exerciseId: string; name: string } & Pick<RankedLift, 'unit' | 'increment'>
   >(
-    `SELECT v.id, v.unit, v.increment, e.id AS exerciseId, e.name FROM variant v JOIN exercise e ON e.id = v.exercise_id
+    `SELECT v.id, v.name AS variant, v.unit, v.increment, e.id AS exerciseId, e.name FROM variant v JOIN exercise e ON e.id = v.exercise_id
      WHERE v.id IN (${marks})`,
     ...ids,
   );
   const lifts = Object.fromEntries(
-    rows.map((r) => [r.id, { exerciseName: exerciseName(r.exerciseId, r.name), unit: r.unit, increment: r.increment }]),
+    rows.map((r) => [
+      r.id,
+      {
+        exerciseName: exerciseName(r.exerciseId, r.name),
+        variantName: variantName(r.id, r.variant),
+        unit: r.unit,
+        increment: r.increment,
+      },
+    ]),
   );
   const person = { sex, birthYear, weights };
   return { person, muscles: muscleRanks(sets, person), lifts };

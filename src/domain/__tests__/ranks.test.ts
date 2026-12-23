@@ -29,10 +29,22 @@ describe('rangos', () => {
         }
   });
 
-  it('las variantes que dan rango existen en el catálogo y son de peso libre', () => {
+  it('todas las variantes con carga dan rango, menos las asistidas y las de músculos unidos a otro', () => {
     const all = new Map(CATALOG_SEED.flatMap((e) => e.variants.map((v) => [v.id, v.equipment] as const)));
-    for (const id of Object.keys(RANK_LIFTS))
-      expect(['barra', 'barra_ez', 'mancuernas', 'peso_corporal']).toContain(all.get(id));
+    const machines = ['maquina', 'polea', 'smith', 'discos'];
+    for (const [id, lift] of Object.entries(RANK_LIFTS)) {
+      expect(all.has(id)).toBe(true);
+      expect(machines.includes(all.get(id)!)).toBe(lift.source === 'maquina');
+    }
+    const without = CATALOG_SEED.filter((e) => rankSource(e.primaryMuscle) === e.primaryMuscle)
+      .flatMap((e) => e.variants.map((v) => v.id))
+      .filter((id) => !RANK_LIFTS[id]);
+    expect(without.sort()).toEqual([
+      'dominadas.asistida',
+      'elevaciones-frontales.disco',
+      'flexiones.corporal',
+      'fondos.asistida',
+    ]);
   });
 
   it('todo músculo tiene de dónde sacar rango', () => {
@@ -56,8 +68,18 @@ describe('rangos', () => {
     expect(rankOf(him, 'dorsal', set('dominadas.corporal', 0, 9, 'dorsal'))?.rank).toBe('oro');
   });
 
-  it('las máquinas no dan rango, y las series larguísimas no lo inflan', () => {
-    expect(rankOf(him, 'cuadriceps', set('sentadilla-hack.maquina', 300, 10, 'cuadriceps'))).toBeNull();
+  it('la máquina cuenta solo si no hay peso libre, aunque dé más', () => {
+    const hack = set('sentadilla-hack.maquina', 150, 10, 'cuadriceps');
+    const squat = set('sentadilla.barra', 80, 5, 'cuadriceps');
+    expect(rankOf(him, 'cuadriceps', hack)?.rank).toBe('diamante');
+    expect(rankOf(him, 'cuadriceps', hack, squat)).toMatchObject({
+      rank: 'plata',
+      best: { variantId: 'sentadilla.barra' },
+    });
+    expect(rankOf(him, 'dorsal', set('dominadas.asistida', 20, 10, 'dorsal'))).toBeNull();
+  });
+
+  it('las series larguísimas no inflan el rango', () => {
     const long = rankOf(him, 'pecho', set('press-banca.barra', 40, 40, 'pecho'));
     expect(long?.score).toBe(rankOf(him, 'pecho', set('press-banca.barra', 40, 12, 'pecho'))?.score);
   });

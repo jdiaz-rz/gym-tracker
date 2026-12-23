@@ -46,7 +46,7 @@ export function MuscleCard({ muscle, work, records, goals, ranks, today, onExerc
           label={k.record}
           value={
             main
-              ? `${main.exercise.name} · ${bestText(main, t)}${main.heaviestKg > 0 ? ` × ${main.heaviestReps}` : ''}`
+              ? `${main.exercise.name} · ${main.variant.name} · ${bestText(main, t)}${main.heaviestKg > 0 ? ` × ${main.heaviestReps}` : ''}`
               : k.noRecord
           }
         />
@@ -76,7 +76,9 @@ function RankPart({ muscle, ranks, today }: Pick<Props, 'muscle' | 'ranks' | 'to
   const notes: string[] = [];
   if (source !== muscle) notes.push(k.joined(t.labels.muscles[source].toLowerCase()));
   if (ranks.person && !now) notes.push(k.noRank(k.examples[source] ?? ''));
-  if (now && RANK_LIFTS[now.best.variantId].estimated) notes.push(k.estimated);
+  const from = now && RANK_LIFTS[now.best.variantId].source;
+  if (from === 'estimado') notes.push(k.estimated);
+  if (from === 'maquina') notes.push(k.machine(k.examples[source] ?? ''));
   return (
     <View style={{ gap: space.sm }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
@@ -120,7 +122,8 @@ function NextLine({ now, ranks, today }: NextProps) {
   const k = t.ranks;
   const step = nextStep(now, ranks.person, today);
   if (!step) return <Txt variant="small">{k.top}</Txt>;
-  const { exerciseName: name, unit, increment } = ranks.lifts[step.variantId];
+  const { exerciseName, variantName, unit, increment } = ranks.lifts[step.variantId];
+  const name = `${exerciseName} · ${variantName}`;
   // Hacia arriba, a una carga que se pueda poner de verdad.
   const load = Math.ceil(fromKg(step.weightKg, unit) / increment - 1e-6) * increment;
   return (
@@ -139,7 +142,7 @@ function GoalLine({ view }: { view: GoalView }) {
   const t = useT();
   const { goal, variant, exercise, currentKg, reachedOn } = view;
   const w = (kg: number) => `${loadText(kg, variant.unit, t)} ${variant.unit}`;
-  const target = `${exercise.name} · ${isAssisted(variant) ? t.assisted.help(w(goal.targetKg)) : w(goal.targetKg)}`;
+  const target = `${exercise.name} · ${variant.name} · ${isAssisted(variant) ? t.assisted.help(w(goal.targetKg)) : w(goal.targetKg)}`;
   return (
     <Line label={t.ranks.goal} value={reachedOn ? t.ranks.goalDone(target) : t.ranks.goalOf(target, w(currentKg))} />
   );

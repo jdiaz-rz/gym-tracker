@@ -26,8 +26,11 @@ export const ranks: Dict['ranks'] = {
   targetReps: (exercise, reps) => `${exercise}: ${reps} reps with no added weight`,
   estimated:
     'Approximate: there’s no data from other people for that exercise, so it’s worked out from a similar barbell one.',
+  machine: (exercises) =>
+    `Approximate: machine weight changes with the brand. If you log free weights (${exercises}), the rank comes from there and may change.`,
   joined: (muscle) => `Joined to ${muscle}: they share the rank.`,
-  noRank: (exercises) => `No rank yet. You get one by logging a free-weight set: ${exercises}.`,
+  noRank: (exercises) =>
+    `No rank yet. The fairest one comes from free weights: ${exercises}. With a machine or cable it’s approximate.`,
   record: 'Record',
   noRecord: 'No sets yet',
   goal: 'Goal',

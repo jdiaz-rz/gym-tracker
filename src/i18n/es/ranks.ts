@@ -26,8 +26,11 @@ export const ranks = {
   target: (exercise: string, load: string, reps: number) => `${exercise}: ${load} × ${reps}`,
   targetReps: (exercise: string, reps: number) => `${exercise}: ${reps} repeticiones sin lastre`,
   estimated: 'Aproximado: de ese ejercicio no hay datos de otra gente y se calcula a partir de uno parecido con barra.',
+  machine: (exercises: string) =>
+    `Aproximado: el peso de las máquinas cambia con la marca. Si anotas peso libre (${exercises}), el rango sale de ahí y puede cambiar.`,
   joined: (muscle: string) => `Va unido a ${muscle}: comparten el rango.`,
-  noRank: (exercises: string) => `Todavía no tiene rango. Sale al anotar una serie con peso libre: ${exercises}.`,
+  noRank: (exercises: string) =>
+    `Todavía no tiene rango. El más justo sale con peso libre: ${exercises}. Con máquina o polea sale aproximado.`,
   record: 'Récord',
   noRecord: 'Todavía no hay series',
   goal: 'Meta',

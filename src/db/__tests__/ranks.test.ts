@@ -33,7 +33,10 @@ it('sin sexo o sin peso no hay rangos; con los dos, avisa al subir', async () =>
   const ranks = await loadRanks(db);
   expect(ranks.muscles?.pecho).toMatchObject({ rank: 'bronce', best: { weightKg: 65 } });
   expect(ranks.muscles?.biceps).toBeNull();
-  expect(ranks.person && ranks.lifts['press-banca.barra']).toMatchObject({ exerciseName: 'Press de banca' });
+  expect(ranks.person && ranks.lifts['press-banca.barra']).toMatchObject({
+    exerciseName: 'Press de banca',
+    variantName: 'Barra',
+  });
   expect(await log(66)).toBeNull();
   expect(await log(85)).toBe('oro');
 });
