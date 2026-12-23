@@ -23,9 +23,5 @@ export const body3d: Dict['body3d'] = {
         : direct === 0
           ? `${sets(support)} as support`
           : `${sets(direct)} and ${support} as support`,
-  strength: 'Strength this past month vs. the 2 before',
-  noChange: 'Nothing to compare with yet',
-  trend: { sube: (p) => `Up ${p}%`, igual: () => 'About the same', baja: (p) => `Down ${p}%` },
-  mostDone: 'What you do most and your record',
   exercises: 'See exercises for this muscle',
 };

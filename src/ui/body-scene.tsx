@@ -2,7 +2,7 @@
 // Dibuja el cuerpo de `domain/body-3d` con un color por músculo. Se carga solo cuando se muestra.
 import { Canvas, useThree } from '@react-three/fiber';
 import { type RefObject, useEffect, useMemo } from 'react';
-import { BufferGeometry, Float32BufferAttribute, type Object3D, Raycaster, Vector2 } from 'three';
+import { BufferGeometry, Color, Float32BufferAttribute, type Object3D, Raycaster, Vector2 } from 'three';
 
 import type { Muscle } from '@/domain/anatomy';
 import { BODY_VIEW, type BodyPart, bodyParts } from '@/domain/body-3d';
@@ -17,7 +17,11 @@ const GROOVE = 0.62;
 /** Qué músculo hay en un punto del cuadro (de 0 a 1, desde arriba a la izquierda). */
 export type Pick = (x: number, y: number) => Muscle | null;
 
-function Part({ part, color, lit }: { part: BodyPart; color: string; lit: boolean }) {
+/** Al elegir un músculo, él conserva su color (es su rango) y lo demás se oscurece. */
+const DIMMED = 0.3;
+
+function Part({ part, color, dim }: { part: BodyPart; color: string; dim: boolean }) {
+  const shown = useMemo(() => new Color(color).multiplyScalar(dim ? DIMMED : 1), [color, dim]);
   const geometry = useMemo(() => {
     const g = new BufferGeometry();
     g.setAttribute('position', new Float32BufferAttribute(part.triangles, 3));
@@ -31,14 +35,7 @@ function Part({ part, color, lit }: { part: BodyPart; color: string; lit: boolea
   useEffect(() => () => geometry.dispose(), [geometry]);
   return (
     <mesh geometry={geometry} name={part.muscle ?? ''}>
-      <meshStandardMaterial
-        color={color}
-        vertexColors
-        metalness={0.05}
-        roughness={0.62}
-        emissive={lit ? '#FFFFFF' : '#000000'}
-        emissiveIntensity={lit ? 0.32 : 0}
-      />
+      <meshStandardMaterial color={shown} vertexColors metalness={0.05} roughness={0.62} />
     </mesh>
   );
 }
@@ -130,7 +127,7 @@ export default function BodyScene({
           key={part.muscle ?? (part.base ? 'base' : 'resto')}
           part={part}
           color={part.muscle ? colors[part.muscle] : part.base ? BASE : PLAIN}
-          lit={selected !== null && part.muscle === selected}
+          dim={selected !== null && part.muscle !== selected}
         />
       ))}
     </Canvas>

@@ -7,6 +7,7 @@ import { useT } from '@/i18n';
 import { type DayProgress, type LogState, addSet, getDayProgress, loadLogState } from '@/db/session';
 import { settleDraft } from '@/db/set-draft';
 import { getSetting } from '@/db/settings';
+import { withRankUp } from '@/db/ranks';
 import { isAssisted } from '@/domain/catalog';
 import { localDate, shortDate, summarizeSets } from '@/domain/logging';
 import { deloadExercise, deloadSuggestion } from '@/domain/deload';
@@ -21,7 +22,7 @@ import { BodyTotal } from '@/ui/body-total';
 import { DiscomfortCard } from '@/ui/discomfort-card';
 import { MachineBlock } from '@/ui/machine-3d';
 import { Button, Card, Chip, SectionLabel, Txt } from '@/ui/primitives';
-import { RecordCard } from '@/ui/record-card';
+import { RankUpCard, type RankUp, RecordCard, parseRankUp } from '@/ui/record-card';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { RestButton, RestControl } from '@/ui/rest-control';
 import { useRestTimer } from '@/ui/rest-timer';
@@ -36,9 +37,12 @@ import { useJumpScroll } from '@/ui/use-jump-scroll';
 import { useWeek } from '@/ui/use-week';
 
 // Hoja para anotar las series de un ejercicio programado de hoy. `id` es el del ejercicio programado. `desde` llega al
-// pasar solo desde el otro de la biserie, con su récord si acaba de hacer uno.
+// pasar solo desde el otro de la biserie, con su récord o su rango nuevo («pecho.oro») si acaba de sacar uno.
+type SheetParams = { id: string; desde?: string; logro?: string; subio?: string };
+
 export default function LogScreen() {
-  const { id, desde, logro } = useLocalSearchParams<{ id: string; desde?: string; logro?: string }>();
+  const { id, desde, logro, subio } = useLocalSearchParams<SheetParams>();
+  const arrived = parseRankUp(subio);
   const { scrollRef, onTouchStart, onSetsLayout } = useJumpScroll(desde !== undefined);
   const db = useSQLiteContext();
   const c = useTheme();
@@ -66,6 +70,7 @@ export default function LogScreen() {
   const [acceptedFor, setAcceptedFor] = useState<string | null>(null);
   // Nuevo récord de la última serie guardada y la mejor serie que tenía antes, para el aviso.
   type Lift = Pick<HistSet, 'weightKg' | 'reps'>;
+  const [ranked, setRanked] = useState<RankUp | null>(null);
   const [record, setRecord] = useState<{ variantId: string; now: Lift; before: Lift } | null>(null);
   useFocusEffect(
     useCallback(() => {
@@ -170,17 +175,20 @@ export default function LogScreen() {
   /** Descansa y deja dicho qué serie sigue: otra de este ejercicio, la de su pareja o la del siguiente. */
   const beginRest = (done: DayProgress, short: boolean) =>
     rest.start(pair?.last ?? ex, nextSet(day.exercises, done, ex.id), short ? PAIR_REST_SEC : undefined);
-  const goTo = (to: string, params: { desde?: string; logro?: string } = {}) =>
+  const goTo = (to: string, params: Omit<SheetParams, 'id'> = {}) =>
     router.replace({ pathname: '/sesion/[id]', params: { id: to, ...params } });
 
   const save = async (v: SetValues, key: string) => {
     // Se compara con lo mejor de antes de hoy y con las series de hoy ya anotadas en esta variante.
     const before = [...earlier, ...today.filter((s) => s.variantId === variant.id)];
     const best = isNewRecord(v, before, earlier.length > 0, rule, date) ? bestSet(before, rule, date) : null;
-    await addSet(db, { ...place, exerciseId: exercise.id, variantId: variant.id, ...v });
+    const rank = await withRankUp(db, variant.id, exercise.primaryMuscle, () =>
+      addSet(db, { ...place, exerciseId: exercise.id, variantId: variant.id, ...v }),
+    );
+    setRanked(rank ? { muscle: exercise.primaryMuscle, rank } : null);
     await settleDraft(db, date, { key, slotId: ex.id, exerciseId: exercise.id }, today.length);
     setRecord(best ? { variantId: variant.id, now: v, before: best } : null);
-    if (best && Platform.OS !== 'web') Vibration.vibrate([0, 80, 60, 80]);
+    if ((best || rank) && Platform.OS !== 'web') Vibration.vibrate([0, 80, 60, 80]);
     const done = await getDayProgress(db, day, date);
     const now = pairTurn(day.exercises, done, ex.id);
     // Si al otro ya le llevaba series de ventaja, le vuelve a tocar a este: ahí sí va el descanso completo.
@@ -189,7 +197,11 @@ export default function LogScreen() {
     if (rest.autostart && (!now?.between || again)) beginRest(done, false);
     // En biserie se pasa solo al que le toca; al terminarla, se queda aquí.
     if (!now?.turn || again) return reload();
-    goTo(now.turn, { desde: ex.id, logro: best ? `${exercise.name}: ${recordText(v, best)}` : undefined });
+    goTo(now.turn, {
+      desde: ex.id,
+      logro: best ? `${exercise.name}: ${recordText(v, best)}` : undefined,
+      subio: rank ? `${exercise.primaryMuscle}.${rank}` : undefined,
+    });
   };
 
   return (
@@ -320,9 +332,11 @@ export default function LogScreen() {
         {record && record.variantId === variant.id ? (
           <RecordCard detail={recordText(record.now, record.before)} />
         ) : null}
+        {ranked ? <RankUpCard {...ranked} /> : null}
 
         <View onLayout={onSetsLayout}>
           {logro && !record ? <RecordCard detail={logro} /> : null}
+          {arrived && !ranked ? <RankUpCard {...arrived} /> : null}
           {partner && pair?.turn ? (
             <Txt variant="small" style={{ color: c.textFaint, marginTop: space.md }}>
               {k.inPair(partner.options[0].exerciseName)}

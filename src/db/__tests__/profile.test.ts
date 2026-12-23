@@ -7,9 +7,11 @@ import {
   getProfile,
   listBodyWeights,
   logBodyWeight,
+  setBirthYear,
   setBodyUnit,
   setGoal,
   setLevel,
+  setSex,
 } from '../profile';
 import { openTestDatabase } from '../testing/node-sqlite';
 
@@ -17,7 +19,7 @@ jest.mock('expo-crypto', () => ({
   randomUUID: () => jest.requireActual<typeof import('node:crypto')>('node:crypto').randomUUID(),
 }));
 
-const EMPTY = { goal: null, level: null, unit: 'kg', weight: null };
+const EMPTY = { goal: null, level: null, sex: null, birthYear: null, unit: 'kg', weight: null };
 
 async function setup() {
   const db = openTestDatabase();
@@ -28,6 +30,8 @@ async function setup() {
 async function fill(db: Awaited<ReturnType<typeof setup>>) {
   await setGoal(db, 'musculo');
   await setLevel(db, 'intermedio');
+  await setSex(db, 'hombre');
+  await setBirthYear(db, 1998);
   await setBodyUnit(db, 'lb');
   await logBodyWeight(db, '2026-12-21', 72);
 }

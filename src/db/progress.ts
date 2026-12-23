@@ -28,6 +28,8 @@ export type ExerciseRecord = {
   added: boolean;
   /** Carga más alta levantada, o la menor ayuda (lo que se muestra primero en Récords). */
   heaviestKg: number;
+  /** Repeticiones de esa serie. */
+  heaviestReps: number;
   maxReps: number;
   sessions: number;
   lastDate: string;
@@ -74,6 +76,7 @@ export async function listRecords(db: SQLiteDatabase): Promise<ExerciseRecord[]>
     const r = main.rows[0];
     const assisted = isAssisted({ id: r.variant_id, name: r.variant_name });
     const sets = main.rows.map((x) => ({ weightKg: x.weight_kg, reps: x.reps }));
+    const top = topSet(sets, assisted);
     return {
       exercise: {
         id: r.exercise_id,
@@ -88,7 +91,8 @@ export async function listRecords(db: SQLiteDatabase): Promise<ExerciseRecord[]>
       },
       assisted,
       added: r.equipment === 'peso_corporal',
-      heaviestKg: topSet(sets, assisted)?.weightKg ?? 0,
+      heaviestKg: top?.weightKg ?? 0,
+      heaviestReps: top?.reps ?? 0,
       maxReps: Math.max(...sets.map((s) => s.reps)),
       sessions: main.sessions,
       lastDate: main.lastDate,

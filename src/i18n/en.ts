@@ -6,6 +6,7 @@ import { common, errors, labels, names } from './en/common';
 import { discomfort } from './en/discomfort';
 import { gps } from './en/gps';
 import { body3d } from './en/body3d';
+import { ranks } from './en/ranks';
 import { machine3d } from './en/machine3d';
 import { plates } from './en/plates';
 import { profile } from './en/profile';
@@ -33,6 +34,7 @@ export const en: Dict = {
   added,
   gps,
   body3d,
+  ranks,
   machine3d,
   plates,
   sports,

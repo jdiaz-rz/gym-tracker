@@ -1,4 +1,4 @@
-// Perfil: peso corporal, objetivo y nivel.
+// Perfil: peso corporal, objetivo, nivel y con quién se compara la fuerza.
 export const profile = {
   title: 'Perfil',
   empty: 'Peso corporal, objetivo y nivel',
@@ -20,11 +20,20 @@ export const profile = {
   level: 'Nivel',
   levels: { principiante: 'Principiante', intermedio: 'Intermedio', avanzado: 'Avanzado' },
   usedInAi: 'Son opcionales. Se agregan a las instrucciones de «Crear con una IA». Toca el elegido para quitarlo.',
+  compare: 'Con quién comparar tu fuerza',
+  compareWhy:
+    'Es para tus rangos y es opcional. Sin elegir con quién, no hay rangos; sin el año, no se ajustan por tu edad. Toca lo elegido para quitarlo.',
+  sexes: { hombre: 'Con hombres', mujer: 'Con mujeres' },
+  birthYear: 'Año en que naciste',
+  saveYear: 'Guardar el año',
+  yearInvalid: 'Escribe el año con 4 números, por ejemplo 1998. Solo guardamos el de mayores de 18 años.',
+  yearSaved: 'Año guardado.',
+  yearRemoved: 'Quitaste el año.',
   privacy:
     'Todo es opcional y se guarda solo en este celular, en las copias que hagas y, si la tienes activada, en la copia de Google de tu Android. Puedes corregirlo o borrarlo cuando quieras.',
   deleteAll: 'Borrar mi perfil',
   confirmDelete:
-    '¿Borrar tu objetivo, tu nivel y todo el historial de peso corporal? No se puede deshacer. Tus entrenamientos se conservan. Las copias que ya guardaste en un archivo no cambian: bórralas aparte si lo necesitas.',
+    '¿Borrar tu objetivo, tu nivel, con quién te comparas, tu año de nacimiento y todo el historial de peso corporal? No se puede deshacer. Tus entrenamientos se conservan. Las copias que ya guardaste en un archivo no cambian: bórralas aparte si lo necesitas.',
   yesDelete: 'Sí, borrar mi perfil',
   deleted: 'Borraste tu perfil.',
   chartEdit: 'Anotar o corregir mi peso',

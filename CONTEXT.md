@@ -203,10 +203,14 @@ _Evitar_: PR (en la interfaz)
 Carga que se quiere levantar de verdad (al menos 1 repetición) en una variante, con o sin fecha límite (p. ej. 100 kg en press banca con barra en un año). El avance es la carga máxima. Con fecha límite se compara con una línea recta desde el día en que se creó para decir si va a tiempo; sin fecha solo se ve cuánto falta. En máquina asistida la meta es llegar a esa ayuda o menos.
 _Evitar_: objetivo (es otra cosa: ver Perfil)
 
+**Rango**:
+Qué tan fuerte es un músculo frente a otra gente del mismo sexo, peso y edad: hierro, bronce, plata, oro, esmeralda, diamante y rubí. Sale de la mejor serie de siempre con peso libre y no baja. Los músculos pequeños toman el de uno más grande. Es aproximado si el ejercicio no tiene datos propios.
+_Evitar_: nivel (es lo que la persona dice de sí misma en el Perfil), liga
+
 ## Perfil
 
 **Perfil**:
-Lo que la persona cuenta de sí misma: peso corporal, objetivo y nivel. Todo es opcional y se puede corregir o borrar.
+Lo que la persona cuenta de sí misma: peso corporal, objetivo, nivel, con quién comparar su fuerza y año de nacimiento. Todo es opcional y se puede corregir o borrar.
 
 **Peso corporal**:
 Lo que pesa la persona en una fecha (uno por día). Su unidad se elige en el perfil, aparte de la de las máquinas.

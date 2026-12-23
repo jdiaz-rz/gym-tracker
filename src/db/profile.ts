@@ -1,14 +1,29 @@
-// Perfil en la base: el peso corporal va en su tabla (uno por fecha); objetivo, nivel y unidad son ajustes.
+// Perfil en la base: el peso corporal va en su tabla (uno por fecha); lo demás son ajustes.
 // Todo se queda en el celular y va en la copia de seguridad.
 import type { SQLiteDatabase } from 'expo-sqlite';
 
-import { type BodyWeight, type Goal, type Level, type Profile, parseGoal, parseLevel } from '@/domain/profile';
+import {
+  type BodyWeight,
+  type Goal,
+  type Level,
+  type Profile,
+  type Sex,
+  parseGoal,
+  parseLevel,
+  parseSex,
+} from '@/domain/profile';
 import type { WeightUnit } from '@/domain/units';
 
 import { editSnapshot } from './backup';
 import { getSetting, setSetting } from './settings';
 
-const KEYS = { goal: 'profile_goal', level: 'profile_level', unit: 'profile_unit' } as const;
+const KEYS = {
+  goal: 'profile_goal',
+  level: 'profile_level',
+  unit: 'profile_unit',
+  sex: 'profile_sex',
+  birthYear: 'profile_birth_year',
+} as const;
 
 async function setOrClear(db: SQLiteDatabase, key: string, value: string | null): Promise<void> {
   if (value === null) await db.runAsync(`DELETE FROM setting WHERE key = ?`, key);
@@ -16,15 +31,19 @@ async function setOrClear(db: SQLiteDatabase, key: string, value: string | null)
 }
 
 export async function getProfile(db: SQLiteDatabase): Promise<Profile> {
-  const [goal, level, unit, weights] = await Promise.all([
+  const [goal, level, unit, sex, birthYear, weights] = await Promise.all([
     getSetting(db, KEYS.goal),
     getSetting(db, KEYS.level),
     getSetting(db, KEYS.unit),
+    getSetting(db, KEYS.sex),
+    getSetting(db, KEYS.birthYear),
     listBodyWeights(db),
   ]);
   return {
     goal: parseGoal(goal),
     level: parseLevel(level),
+    sex: parseSex(sex),
+    birthYear: birthYear ? Number(birthYear) || null : null,
     unit: unit === 'lb' ? 'lb' : 'kg',
     weight: weights.at(-1) ?? null,
   };
@@ -32,6 +51,9 @@ export async function getProfile(db: SQLiteDatabase): Promise<Profile> {
 
 export const setGoal = (db: SQLiteDatabase, goal: Goal | null) => setOrClear(db, KEYS.goal, goal);
 export const setLevel = (db: SQLiteDatabase, level: Level | null) => setOrClear(db, KEYS.level, level);
+export const setSex = (db: SQLiteDatabase, sex: Sex | null) => setOrClear(db, KEYS.sex, sex);
+export const setBirthYear = (db: SQLiteDatabase, year: number | null) =>
+  setOrClear(db, KEYS.birthYear, year === null ? null : String(year));
 export const setBodyUnit = (db: SQLiteDatabase, unit: WeightUnit) => setSetting(db, KEYS.unit, unit);
 
 /** Todo el historial de peso corporal, del más antiguo al más reciente. */

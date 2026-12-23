@@ -61,7 +61,7 @@ export default function ProgressScreen() {
       </View>
 
       <SectionLabel>{t.body3d.title}</SectionLabel>
-      <BodySection records={data?.records ?? []} today={today} />
+      <BodySection records={data?.records ?? []} goals={data?.goals ?? []} today={today} />
 
       <SectionLabel>{k.calendar}</SectionLabel>
       <MonthCalendar key={mes ?? 'hoy'} initial={initial} />

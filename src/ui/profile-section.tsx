@@ -1,8 +1,8 @@
-// Ajustes > Perfil: anotar y corregir el peso corporal, objetivo, nivel y borrar el perfil.
+// Ajustes > Perfil: anotar y corregir el peso corporal, objetivo, nivel, con quién comparar la fuerza y borrarlo todo.
 import { useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { View } from 'react-native';
+import { Linking, Pressable, View } from 'react-native';
 
 import { type Dict } from '@/i18n/es';
 import { useT } from '@/i18n';
@@ -12,19 +12,23 @@ import {
   getProfile,
   listBodyWeights,
   logBodyWeight,
+  setBirthYear,
   setBodyUnit,
   setGoal,
   setLevel,
+  setSex,
 } from '@/db/profile';
 import { loadText, localDate, shortDate } from '@/domain/logging';
-import { type BodyWeight, GOALS, LEVELS, type Profile, parseBodyWeight } from '@/domain/profile';
-import { space, useTheme } from '@/theme';
+import { type BodyWeight, GOALS, LEVELS, type Profile, SEXES, parseBirthYear, parseBodyWeight } from '@/domain/profile';
+import { space, touch, useTheme } from '@/theme';
 import { Confirm } from '@/ui/confirm';
 import { LeaveDialog, useLeaveGuard } from '@/ui/leave-guard';
 import { Button, Card, Chip, Field, Txt } from '@/ui/primitives';
 import { SmallButton } from '@/ui/today-editor';
 
 const SHOWN = 5;
+/** Crédito que pide la licencia de los datos de los rangos. */
+const RANK_SOURCE = 'https://fitnessvolt.com/strength-standards/';
 
 /** Resumen de una línea para la lista de Ajustes: "72 kg · Ganar músculo · Intermedio". */
 export function profileDetail(p: Profile | null, t: Dict): string {
@@ -50,7 +54,12 @@ export function ProfileSection() {
   const [removing, setRemoving] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
   const today = localDate(new Date());
-  const guard = useLeaveGuard(text.trim() !== '');
+  const thisYear = Number(today.slice(0, 4));
+  // null: sin tocar, se muestra el guardado.
+  const [yearText, setYearText] = useState<string | null>(null);
+  const [yearNotice, setYearNotice] = useState<{ text: string; bad?: boolean } | null>(null);
+  const yearChanged = yearText !== null && yearText.trim() !== String(data?.profile.birthYear ?? '');
+  const guard = useLeaveGuard(text.trim() !== '' || yearChanged);
 
   const load = useCallback(
     () => Promise.all([getProfile(db), listBodyWeights(db)]).then(([profile, weights]) => ({ profile, weights })),
@@ -82,13 +91,28 @@ export function ProfileSection() {
     await act(() => logBodyWeight(db, localDate(new Date()), kg), k.saved(w(kg)));
   };
 
+  const yearOk = !yearText?.trim() || parseBirthYear(yearText, thisYear) !== null;
+  const saveYear = async () => {
+    if (!yearOk) return setYearNotice({ text: k.yearInvalid, bad: true });
+    await act(() => setBirthYear(db, parseBirthYear(yearText, thisYear)));
+    setYearNotice({ text: yearText?.trim() ? k.yearSaved : k.yearRemoved });
+    setYearText(null);
+  };
+
   return (
     <View style={{ gap: space.lg }}>
       <LeaveDialog
         visible={guard.asking}
-        problem={parseBodyWeight(text, profile.unit) === null ? k.invalid : null}
+        problem={
+          text.trim() !== '' && parseBodyWeight(text, profile.unit) === null
+            ? k.invalid
+            : yearChanged && !yearOk
+              ? k.yearInvalid
+              : null
+        }
         onSave={async () => {
-          await save();
+          if (text.trim() !== '') await save();
+          if (yearChanged) await saveYear();
           guard.leave(() => {});
         }}
         onDiscard={() => guard.leave(() => {})}
@@ -191,6 +215,49 @@ export function ProfileSection() {
         <Txt variant="small" muted>
           {k.usedInAi}
         </Txt>
+      </Card>
+
+      <Card style={{ padding: space.lg, gap: space.md }}>
+        <Txt style={{ fontWeight: '700' }}>{k.compare}</Txt>
+        <Txt variant="small" muted>
+          {k.compareWhy}
+        </Txt>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+          {SEXES.map((s) => (
+            <Chip
+              key={s}
+              label={k.sexes[s]}
+              selected={profile.sex === s}
+              onPress={() => act(() => setSex(db, profile.sex === s ? null : s))}
+            />
+          ))}
+        </View>
+        <Field
+          label={k.birthYear}
+          accessibilityLabel={k.birthYear}
+          value={yearText ?? String(profile.birthYear ?? '')}
+          onChangeText={(v) => {
+            setYearText(v);
+            setYearNotice(null);
+          }}
+          onSubmitEditing={saveYear}
+          keyboardType="number-pad"
+          maxLength={4}
+        />
+        {yearChanged ? <Button title={k.saveYear} onPress={saveYear} /> : null}
+        {yearNotice ? (
+          <Txt
+            variant="small"
+            accessibilityLiveRegion="polite"
+            style={{ color: yearNotice.bad ? c.warning : c.textMuted }}>
+            {yearNotice.text}
+          </Txt>
+        ) : null}
+        <Pressable accessibilityRole="link" onPress={() => Linking.openURL(RANK_SOURCE)} style={{ minHeight: touch }}>
+          <Txt variant="small" style={{ color: c.textFaint, textDecorationLine: 'underline' }}>
+            {t.ranks.source}
+          </Txt>
+        </Pressable>
       </Card>
 
       {deleting ? (

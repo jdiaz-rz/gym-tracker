@@ -9,11 +9,17 @@ export type Goal = (typeof GOALS)[number];
 export const LEVELS = ['principiante', 'intermedio', 'avanzado'] as const;
 export type Level = (typeof LEVELS)[number];
 
+/** Con quién se comparan los rangos de fuerza. */
+export const SEXES = ['hombre', 'mujer'] as const;
+export type Sex = (typeof SEXES)[number];
+
 export type BodyWeight = { date: string; kg: number };
 
 export type Profile = {
   goal: Goal | null;
   level: Level | null;
+  sex: Sex | null;
+  birthYear: number | null;
   /** Unidad del peso corporal (las máquinas tienen la suya). */
   unit: WeightUnit;
   /** Último peso anotado. */
@@ -38,6 +44,22 @@ export function parseGoal(value: string | null): Goal | null {
 
 export function parseLevel(value: string | null): Level | null {
   return LEVELS.find((l) => l === value) ?? null;
+}
+
+export function parseSex(value: string | null): Sex | null {
+  return SEXES.find((s) => s === value) ?? null;
+}
+
+/** No se guardan datos de menores de edad. */
+export const MIN_AGE = 18;
+const MAX_AGE = 100;
+
+/** Año de nacimiento escrito por la persona; null si no se entiende, no puede ser o no es mayor de edad. */
+export function parseBirthYear(text: string | null, thisYear: number): number | null {
+  if (!text || !/^\d{4}$/.test(text.trim())) return null;
+  const age = thisYear - Number(text);
+  // El año en que cumple 18 todavía puede tener 17: solo cuenta desde el siguiente.
+  return age > MIN_AGE && age <= MAX_AGE ? Number(text) : null;
 }
 
 /**

@@ -1,5 +1,5 @@
 // Textos del cuerpo en 3D de Progreso.
-import type { Trend, WorkLevel } from '@/domain/muscle-work';
+import type { WorkLevel } from '@/domain/muscle-work';
 
 const series = (n: number) => (n === 1 ? '1 serie' : `${n} series`);
 
@@ -23,13 +23,5 @@ export const body3d = {
         : direct === 0
           ? `${series(support)} de apoyo`
           : `${series(direct)} y ${support} de apoyo`,
-  strength: 'Fuerza del último mes, frente a los 2 anteriores',
-  noChange: 'Todavía no hay con qué comparar',
-  trend: {
-    sube: (p) => `Subió ${p} %`,
-    igual: () => 'Sigue igual',
-    baja: (p) => `Bajó ${p} %`,
-  } as Record<Trend, (percent: number) => string>,
-  mostDone: 'Lo que más haces y tu récord',
   exercises: 'Ver ejercicios de este músculo',
 };
