@@ -67,16 +67,13 @@ export const week: Dict['week'] = {
     noChanges: 'No changes.',
     rest: 'Rest',
     or: ' or ',
-    addPair: 'Add superset',
-    pairFirst: 'Superset: pick the first exercise',
-    pairSecond: (first) => `Superset: which one goes with ${first}?`,
-    pairWith: 'Pair with the next one as a superset',
-    unpair: 'Split superset',
     pairRest: 'Rest after both',
   },
   picker: {
     search: 'Search (e.g. press, curl)',
     none: 'No exercises with that name.',
+    inDay: 'From this day',
+    others: 'Other exercises',
   },
   useSaved: {
     instead: (when, name) => `Pick what to do ${when} instead of ${name}. ${name} is skipped this week.`,

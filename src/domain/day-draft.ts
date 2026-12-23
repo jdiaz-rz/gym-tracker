@@ -79,6 +79,19 @@ export function addDraftExercise(
 
 const nextGroup = (list: ScheduledExercise[]) => Math.max(0, ...list.map((e) => e.supersetGroup ?? 0)) + 1;
 
+export type PairChoice = { id: string; name: string; exerciseIds: string[] };
+
+/** Ejercicios de la lista que pueden ir en biserie con ese: los demás que no estén ya en una. */
+export function pairChoices(list: ScheduledExercise[], exId: string): PairChoice[] {
+  return list
+    .filter((e) => e.id !== exId && e.supersetGroup === null)
+    .map((e) => ({
+      id: e.id,
+      name: e.options.map((o) => o.exerciseName).join(' / '),
+      exerciseIds: e.options.map((o) => o.exerciseId),
+    }));
+}
+
 /** Une en biserie dos ejercicios de la lista. El segundo queda pegado al primero. */
 export function pairDraft(list: ScheduledExercise[], firstId: string, secondId: string): ScheduledExercise[] {
   const supersetGroup = nextGroup(list);

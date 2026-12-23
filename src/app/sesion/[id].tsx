@@ -59,6 +59,7 @@ export default function LogScreen() {
   const [pick, setPick] = useState<{ exerciseId?: string; variantId?: string }>({});
   const [state, setState] = useState<LogState | null>(null);
   const [progress, setProgress] = useState<DayProgress>({});
+  const [repeats, setRepeats] = useState(false);
   const [version, setVersion] = useState(0);
   // Ajuste: poner ya el peso sugerido (por defecto) o solo mostrarlo con un botón "Usar".
   const [prefill, setPrefill] = useState(true);
@@ -165,12 +166,10 @@ export default function LogScreen() {
 
   // En biserie el descanso es del último de los dos; entre uno y otro, el botón da solo una pausa corta.
   const pair = pairTurn(day.exercises, progress, ex.id);
-  const restSec = pair?.between ? PAIR_REST_SEC : rest.restOf(pair?.last ?? ex);
+  const brief = !!pair?.between && !repeats;
   /** Descansa y deja dicho qué serie sigue: otra de este ejercicio, la de su pareja o la del siguiente. */
-  const beginRest = (done: DayProgress) => {
-    const now = pairTurn(day.exercises, done, ex.id);
-    rest.start(now?.last ?? ex, nextSet(day.exercises, done, ex.id), now?.between ? PAIR_REST_SEC : undefined);
-  };
+  const beginRest = (done: DayProgress, short: boolean) =>
+    rest.start(pair?.last ?? ex, nextSet(day.exercises, done, ex.id), short ? PAIR_REST_SEC : undefined);
   const goTo = (to: string, params: { desde?: string; logro?: string } = {}) =>
     router.replace({ pathname: '/sesion/[id]', params: { id: to, ...params } });
 
@@ -184,9 +183,12 @@ export default function LogScreen() {
     if (best && Platform.OS !== 'web') Vibration.vibrate([0, 80, 60, 80]);
     const done = await getDayProgress(db, day, date);
     const now = pairTurn(day.exercises, done, ex.id);
-    if (rest.autostart && !now?.between) beginRest(done);
+    // Si al otro ya le llevaba series de ventaja, le vuelve a tocar a este: ahí sí va el descanso completo.
+    const again = now?.turn === ex.id;
+    setRepeats(again);
+    if (rest.autostart && (!now?.between || again)) beginRest(done, false);
     // En biserie se pasa solo al que le toca; al terminarla, se queda aquí.
-    if (!now?.turn || now.turn === ex.id) return reload();
+    if (!now?.turn || again) return reload();
     goTo(now.turn, { desde: ex.id, logro: best ? `${exercise.name}: ${recordText(v, best)}` : undefined });
   };
 
@@ -337,7 +339,12 @@ export default function LogScreen() {
             showRir={ex.effort.kind === 'reserva'}
             suggested={useSuggested ? suggestion : null}
             capKg={assisted ? null : (flag?.cap?.maxKg ?? null)}
-            action={<RestButton sec={restSec} onStart={() => beginRest(progress)} />}
+            action={
+              <RestButton
+                sec={brief ? PAIR_REST_SEC : rest.restOf(pair?.last ?? ex)}
+                onStart={() => beginRest(progress, brief)}
+              />
+            }
             place={place}
             slotId={ex.id}
             drafts={state.drafts}

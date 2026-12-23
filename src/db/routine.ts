@@ -192,3 +192,41 @@ export async function reorderScheduled(db: SQLiteDatabase, dayId: string, ordere
     await db.runAsync(`UPDATE scheduled_exercise SET position = ? WHERE id = ? AND routine_day_id = ?`, i, id, dayId);
   }
 }
+
+/** Une en biserie dos ejercicios de un día y deja el segundo justo después del primero. */
+export async function pairScheduled(
+  db: SQLiteDatabase,
+  dayId: string,
+  firstId: string,
+  secondId: string,
+): Promise<void> {
+  const rows = await db.getAllAsync<{ id: string; superset_group: number | null }>(
+    `SELECT id, superset_group FROM scheduled_exercise WHERE routine_day_id = ? ORDER BY position`,
+    dayId,
+  );
+  const group = Math.max(0, ...rows.map((r) => r.superset_group ?? 0)) + 1;
+  for (const id of [firstId, secondId]) {
+    await db.runAsync(`UPDATE scheduled_exercise SET superset_group = ? WHERE id = ?`, group, id);
+  }
+  const ids = rows.map((r) => r.id).filter((id) => id !== secondId);
+  await reorderScheduled(
+    db,
+    dayId,
+    ids.flatMap((id) => (id === firstId ? [id, secondId] : [id])),
+  );
+}
+
+export async function unpairScheduled(db: SQLiteDatabase, id: string): Promise<void> {
+  await db.runAsync(`UPDATE scheduled_exercise SET superset_group = NULL WHERE id = ?`, id);
+}
+
+/** Un ejercicio que se quedó sin su pareja deja de ser biserie. */
+export async function dissolveLoneGroups(db: SQLiteDatabase, dayId: string): Promise<void> {
+  await db.runAsync(
+    `UPDATE scheduled_exercise SET superset_group = NULL
+     WHERE routine_day_id = ? AND superset_group IN (
+       SELECT superset_group FROM scheduled_exercise WHERE routine_day_id = ? GROUP BY superset_group HAVING COUNT(*) = 1)`,
+    dayId,
+    dayId,
+  );
+}

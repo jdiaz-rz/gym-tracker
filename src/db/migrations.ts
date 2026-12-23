@@ -7,6 +7,7 @@ import { NO_OWN_REST, fixRestRanges } from './rest';
 import { storeRoutineTextsInSpanish } from './factory-names';
 import { ARNOLD_SPLIT, type SeedRoutine } from './routine-seed';
 import { createSetDrafts } from './set-draft';
+import { addTodayPairs } from './today';
 import { createWarmupSets } from './warmup';
 
 type Migration = (db: SQLiteDatabase) => Promise<void>;
@@ -338,6 +339,7 @@ const MIGRATIONS: Migration[] = [
   async (db) => void (await db.runAsync(`UPDATE setting SET value = '0' WHERE key = 'rest_autostart'`)),
   // 24: series de calentamiento
   createWarmupSets,
+  addTodayPairs, // 25
 ];
 
 async function insertRoutineSeed(db: SQLiteDatabase, r: SeedRoutine) {

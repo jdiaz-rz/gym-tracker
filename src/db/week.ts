@@ -3,7 +3,15 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { type Routine, type RoutineDay, SAVED_ROUTINE_ID, type ScheduledExercise, isSavedDay } from '@/domain/routine';
 import { deloadRoutine } from '@/domain/deload';
-import { type TodayItem, baseItems, buildList, differsFromRoutine, itemOf, updateItem } from '@/domain/today';
+import {
+  type TodayItem,
+  baseItems,
+  buildList,
+  differsFromRoutine,
+  gluePairs,
+  itemOf,
+  updateItem,
+} from '@/domain/today';
 import { type Mark, type PlannedDay, addDays, basePlan, dayOn, weekStartOf, withStored } from '@/domain/week';
 
 import { type CycleState, loadCycle } from './cycle';
@@ -104,6 +112,7 @@ export async function loadWeek(db: SQLiteDatabase, routine: Routine, today: stri
     todayItems =
       (await loadItems(db, today, base.id)) ??
       baseItems([...base.exercises.map((e) => e.id), ...(await getExtraIds(db, today))]);
+    todayItems = gluePairs(todayItems, routine, base.id);
     list = buildList(todayItems, deload ? deloadRoutine(routine) : routine, base.id);
   }
   const extras = list.filter((e) => !e.adhoc && !base?.exercises.some((b) => b.id === e.id));

@@ -7,13 +7,21 @@ import { NO_CHANGES, type TodayItem, hasChanges } from '@/domain/today';
 import { exerciseName } from './factory-names';
 import {
   addScheduled,
+  dissolveLoneGroups,
+  pairScheduled,
   removeScheduled,
   reorderScheduled,
   replaceScheduledExercise,
   setScheduledEffort,
   setScheduledRest,
   setScheduledSetsReps,
+  unpairScheduled,
 } from './routine';
+
+/** Migración 25: la biserie de una partida de hoy (ver `TodayItem.pair`). */
+export async function addTodayPairs(db: SQLiteDatabase): Promise<void> {
+  await db.execAsync(`ALTER TABLE day_item ADD COLUMN pair INTEGER CHECK (pair >= 0);`);
+}
 
 type ItemRow = {
   id: string;
@@ -27,6 +35,7 @@ type ItemRow = {
   rir_min: number | null;
   rir_max: number | null;
   rest_sec: number | null;
+  pair: number | null;
 };
 
 function effortOf(r: ItemRow): Effort | null {
@@ -41,7 +50,7 @@ function effortOf(r: ItemRow): Effort | null {
 export async function loadItems(db: SQLiteDatabase, date: string, dayId: string): Promise<TodayItem[] | null> {
   const rows = await db.getAllAsync<ItemRow>(
     `SELECT i.id, i.scheduled_exercise_id, i.exercise_id, e.name AS exercise_name, i.sets, i.reps_min, i.reps_max,
-            i.effort, i.rir_min, i.rir_max, i.rest_sec
+            i.effort, i.rir_min, i.rir_max, i.rest_sec, i.pair
      FROM day_item i LEFT JOIN exercise e ON e.id = i.exercise_id
      WHERE i.date = ? AND i.routine_day_id = ? ORDER BY i.position`,
     date,
@@ -58,6 +67,7 @@ export async function loadItems(db: SQLiteDatabase, date: string, dayId: string)
     repsMax: r.reps_max,
     effort: effortOf(r),
     restSec: r.rest_sec,
+    pair: r.pair,
   }));
 }
 
@@ -72,8 +82,8 @@ export async function writeItems(db: SQLiteDatabase, date: string, dayId: string
   for (const [i, it] of items.entries()) {
     await db.runAsync(
       `INSERT INTO day_item (date, id, routine_day_id, position, scheduled_exercise_id, exercise_id, sets, reps_min,
-         reps_max, effort, rir_min, rir_max, rest_sec)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+         reps_max, effort, rir_min, rir_max, rest_sec, pair)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       date,
       it.id,
       dayId,
@@ -87,6 +97,7 @@ export async function writeItems(db: SQLiteDatabase, date: string, dayId: string
       it.effort?.kind === 'reserva' ? it.effort.min : null,
       it.effort?.kind === 'reserva' ? it.effort.max : null,
       it.restSec,
+      it.pair,
     );
   }
 }
@@ -100,9 +111,13 @@ export type CommitContext = {
   effective: (item: TodayItem) => { sets: number; repsMin: number; repsMax: number };
 };
 
-/** Qué pasar a la rutina: una partida, un ejercicio quitado, el orden, o todo lo distinto. */
+/** Qué pasar a la rutina: una partida, un ejercicio quitado, el orden, una biserie unida o separada, o todo lo distinto. */
 export type CommitWhat =
-  { kind: 'item'; itemId: string } | { kind: 'remove'; scheduledId: string } | { kind: 'order' } | { kind: 'all' };
+  | { kind: 'item'; itemId: string }
+  | { kind: 'remove'; scheduledId: string }
+  | { kind: 'order' }
+  | { kind: 'pair'; itemIds: string[] }
+  | { kind: 'all' };
 
 /**
  * Pasa a la rutina un cambio de hoy (o todos) y deja esas partidas sin cambios pendientes.
@@ -114,7 +129,8 @@ export async function commitToRoutine(
   items: TodayItem[],
   what: CommitWhat,
 ): Promise<TodayItem[]> {
-  const own = (it: TodayItem) => it.scheduledId === null || ctx.dayExerciseIds.includes(it.scheduledId);
+  const dayIds = [...ctx.dayExerciseIds];
+  const own = (it: TodayItem) => it.scheduledId === null || dayIds.includes(it.scheduledId);
   let next = items;
   await db.withTransactionAsync(async () => {
     const removed =
@@ -126,16 +142,49 @@ export async function commitToRoutine(
     for (const id of removed) if (ctx.dayExerciseIds.includes(id)) await removeScheduled(db, id);
 
     for (const it of items) {
-      const wanted = what.kind === 'item' ? it.id === what.itemId : what.kind === 'all';
-      if (wanted && own(it) && hasChanges(it)) next = await commitItem(db, ctx, next, it);
+      // Al pasar una biserie, sus ejercicios solo entran a la rutina si no estaban: sus otros cambios siguen siendo de hoy.
+      const wanted =
+        what.kind === 'item'
+          ? it.id === what.itemId
+          : what.kind === 'pair'
+            ? what.itemIds.includes(it.id) && it.scheduledId === null
+            : what.kind === 'all';
+      if (!wanted || !own(it) || !hasChanges(it)) continue;
+      next = await commitItem(db, ctx, next, it);
+      if (it.scheduledId === null) dayIds.push(next.find((x) => x.id === it.id)!.scheduledId!);
     }
     if (what.kind === 'order' || what.kind === 'all') {
       const ids = next.filter((it) => it.scheduledId !== null && own(it)).map((it) => it.scheduledId!);
       await reorderScheduled(db, ctx.dayId, ids);
     }
+    if (what.kind === 'pair' || what.kind === 'all') {
+      next = await commitPairs(db, ctx.dayId, next, own, what.kind === 'pair' ? what.itemIds : null);
+    }
+    await dissolveLoneGroups(db, ctx.dayId);
     await writeItems(db, ctx.date, ctx.dayId, next);
   });
   return next;
+}
+
+/** Pasa a la rutina las biseries de hoy (`only`: solo las de esas partidas). Las que llevan uno de otro día se quedan. */
+async function commitPairs(
+  db: SQLiteDatabase,
+  dayId: string,
+  items: TodayItem[],
+  own: (it: TodayItem) => boolean,
+  only: string[] | null,
+): Promise<TodayItem[]> {
+  const saved = new Set<string>();
+  for (const it of items) {
+    if (it.pair === null || saved.has(it.id) || !own(it) || (only && !only.includes(it.id))) continue;
+    const members = it.pair === 0 ? [it] : items.filter((o) => o.pair === it.pair);
+    if (!members.every(own)) continue;
+    const ids = members.map((m) => m.scheduledId!);
+    if (ids.length === 2) await pairScheduled(db, dayId, ids[0], ids[1]);
+    else await unpairScheduled(db, ids[0]);
+    members.forEach((m) => saved.add(m.id));
+  }
+  return items.map((it) => (saved.has(it.id) ? { ...it, pair: null } : it));
 }
 
 async function commitItem(db: SQLiteDatabase, ctx: CommitContext, items: TodayItem[], it: TodayItem) {
@@ -160,5 +209,5 @@ async function commitItem(db: SQLiteDatabase, ctx: CommitContext, items: TodayIt
   }
   if (it.effort) await setScheduledEffort(db, scheduledId, it.effort);
   if (it.restSec !== null) await setScheduledRest(db, scheduledId, it.restSec);
-  return items.map((x) => (x.id === it.id ? { ...x, scheduledId, ...NO_CHANGES } : x));
+  return items.map((x) => (x.id === it.id ? { ...x, scheduledId, ...NO_CHANGES, pair: x.pair } : x));
 }

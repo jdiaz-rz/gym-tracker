@@ -4,17 +4,28 @@ import { ScrollView, View } from 'react-native';
 
 import { useT } from '@/i18n';
 import { isSavedDay, toBlocks } from '@/domain/routine';
-import { addItem, differsFromRoutine, moveBlock, updateItem } from '@/domain/today';
+import { pairChoices } from '@/domain/day-draft';
+import {
+  type TodayItem,
+  addItem,
+  differsFromRoutine,
+  itemOf,
+  moveBlock,
+  pairItems,
+  unpairItems,
+  updateItem,
+} from '@/domain/today';
 import { contentWidth, space, useTheme } from '@/theme';
 import { useDayProgress } from '@/ui/day-plan';
 import { ExercisePicker } from '@/ui/exercise-picker';
 import { Button, Card, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
-import { ExerciseEditor, IconButton, isOwn } from '@/ui/today-editor';
+import { ExerciseEditor, IconButton, SmallButton, isOwn } from '@/ui/today-editor';
 import { TodayNoticeBanner, dayIdsOf, useTodayNotice } from '@/ui/today-notice';
 import { useWeek } from '@/ui/use-week';
 
-type Picker = { mode: 'add' } | { mode: 'replace'; itemId: string; name: string };
+type Picker =
+  { mode: 'add' } | { mode: 'pair'; exId: string; name: string } | { mode: 'replace'; itemId: string; name: string };
 
 // Cambios de hoy: orden, cambiar, agregar o quitar ejercicios y cambiar series o repeticiones.
 // Valen solo hoy; cada cambio ofrece guardarlo también en la rutina (si así está en Ajustes).
@@ -41,21 +52,55 @@ export default function EditTodayScreen() {
   const list = day.exercises;
   const dayIds = dayIdsOf(routine, week);
 
+  /** Une o separa una biserie hoy. Solo se ofrece para la rutina si los dos son del día. */
+  const changePair = (next: TodayItem[], itemIds: string[], text: string) => {
+    const own = next.filter((it) => itemIds.includes(it.id)).every((it) => isOwn(it, dayIds));
+    return change(next, text, own ? { kind: 'pair', itemIds } : undefined);
+  };
+
   if (picker) {
+    const pairing = picker.mode === 'pair' ? { ...picker, item: itemOf(items, picker.exId)! } : null;
     return (
       <ScrollView
         style={{ flex: 1, backgroundColor: c.background }}
         contentContainerStyle={[contentWidth, { padding: space.lg, paddingBottom: space.xxl + REST_BAR_SPACE }]}
         keyboardShouldPersistTaps="handled">
         <ExercisePicker
-          title={picker.mode === 'add' ? k.add : k.replace(picker.name)}
+          title={picker.mode === 'add' ? k.add : pairing ? k.pairWith(pairing.name) : k.replace(picker.name)}
+          pair={
+            pairing
+              ? {
+                  choices: pairChoices(
+                    list.filter((e) => (progress?.[e.id]?.done ?? 0) < e.sets),
+                    pairing.exId,
+                  ),
+                  self: list.find((e) => e.id === pairing.exId)!.options.map((o) => o.exerciseId),
+                  onPick: async (p) => {
+                    setPicker(null);
+                    const other = itemOf(items, p.id)!.id;
+                    await changePair(
+                      pairItems(items, pairing.item.id, other),
+                      [pairing.item.id, other],
+                      k.paired(pairing.name, p.name),
+                    );
+                  },
+                }
+              : undefined
+          }
           onCancel={() => setPicker(null)}
           onPick={async (e) => {
             setPicker(null);
-            if (picker.mode === 'add') {
+            if (pairing) {
+              const id = Crypto.randomUUID();
+              await changePair(
+                pairItems(addItem(items, id, e.id, e.name), pairing.item.id, id),
+                [pairing.item.id, id],
+                k.paired(pairing.name, e.name),
+              );
+            } else if (picker.mode === 'add') {
               const id = Crypto.randomUUID();
               await change(addItem(items, id, e.id, e.name), k.added(e.name), { kind: 'item', itemId: id });
-            } else {
+            } else if (picker.mode === 'replace') {
               const it = items.find((x) => x.id === picker.itemId)!;
               await change(
                 updateItem(items, it.id, { exerciseId: e.id, exerciseName: e.name }),
@@ -104,11 +149,11 @@ export default function EditTodayScreen() {
                 onPress={() => change(moveBlock(items, list, starts[bi], 1), k.reordered, { kind: 'order' })}
               />
             </View>
-            {b.items.map((ex, k) => (
+            {b.items.map((ex, i) => (
               <ExerciseEditor
                 key={ex.id}
                 ex={ex}
-                item={items[starts[bi] + k]}
+                item={items[starts[bi] + i]}
                 routine={routine}
                 dayIds={dayIds}
                 progress={progress}
@@ -116,8 +161,29 @@ export default function EditTodayScreen() {
                 onChange={change}
                 items={items}
                 onReplace={(it, name) => setPicker({ mode: 'replace', itemId: it.id, name })}
+                onPair={
+                  b.kind === 'biserie'
+                    ? undefined
+                    : () =>
+                        setPicker({
+                          mode: 'pair',
+                          exId: ex.id,
+                          name: ex.options.map((o) => o.exerciseName).join(' / '),
+                        })
+                }
               />
             ))}
+            {b.kind === 'biserie' ? (
+              <View style={{ flexDirection: 'row' }}>
+                <SmallButton
+                  title={k.unpair}
+                  onPress={() => {
+                    const ids = b.items.map((ex) => itemOf(items, ex.id)!.id);
+                    changePair(unpairItems(items, ids, routine), ids, k.unpaired);
+                  }}
+                />
+              </View>
+            ) : null}
           </Card>
         ))}
         <Button title={k.add} kind="secondary" onPress={() => setPicker({ mode: 'add' })} />

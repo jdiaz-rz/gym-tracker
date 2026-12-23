@@ -17,6 +17,7 @@ import {
   draftProblem,
   moveDraftBlock,
   occupant,
+  pairChoices,
   pairDraft,
   removeDraftExercise,
   replaceDraftExercise,
@@ -36,9 +37,8 @@ import { IconButton, SmallButton } from '@/ui/today-editor';
 import { useWeek } from '@/ui/use-week';
 
 type Loaded = { day: RoutineDay; siblings: Sibling[]; routineId: string; cycle: boolean };
-type Picked = { id: string; name: string };
-// `pair`: se eligen los dos de una biserie nueva, uno tras otro.
-type Picker = { mode: 'add' } | { mode: 'pair'; first?: Picked } | { mode: 'replace'; exId: string; name: string };
+type Picker =
+  { mode: 'add' } | { mode: 'pair'; exId: string; name: string } | { mode: 'replace'; exId: string; name: string };
 
 // Editar un día de rutina para siempre: nombre, día de la semana y ejercicios. Nada se guarda hasta tocar Guardar.
 export default function EditDayScreen() {
@@ -83,6 +83,7 @@ export default function EditDayScreen() {
 
   const { day, siblings } = loaded;
   const list = draft.exercises;
+  const nameOf = (ex: (typeof list)[number]) => ex.options.map((o) => o.exerciseName).join(k.or);
   const setList = (exercises: typeof list) => setDraft({ ...draft, exercises });
   const active = state?.routine.id === loaded.routineId;
   // Un día guardado no tiene día de la semana; si está puesto esta semana, la lista de hoy se ajusta igual.
@@ -102,36 +103,42 @@ export default function EditDayScreen() {
   };
   const onSave = () => (active && draft.weekday !== day.weekday ? setAsking(true) : save(null));
 
-  const add = (to: typeof list, key: string, e: Picked) =>
-    addDraftExercise(to, key, e.id, e.name, state?.routine.normalRestSec ?? rest.normal);
-  const onPick = (p: Picker, e: Picked) => {
-    if (p.mode === 'pair' && !p.first) return setPicker({ mode: 'pair', first: e });
-    setPicker(null);
-    if (p.mode === 'replace') return setList(replaceDraftExercise(list, p.exId, e.id, e.name));
-    if (p.mode === 'add' || !p.first) return setList(add(list, Crypto.randomUUID(), e));
-    const [a, b] = [Crypto.randomUUID(), Crypto.randomUUID()];
-    setList(pairDraft(add(add(list, a, p.first), b, e), `${NEW_PREFIX}${a}`, `${NEW_PREFIX}${b}`));
-  };
-  const pickerTitle = (p: Picker) =>
-    p.mode === 'add'
-      ? t.today.edit.add
-      : p.mode === 'replace'
-        ? t.today.edit.replace(p.name)
-        : p.first
-          ? k.pairSecond(p.first.name)
-          : k.pairFirst;
-
   if (picker) {
+    const { mode } = picker;
+    const exIds = mode === 'pair' ? list.find((e) => e.id === picker.exId)!.options.map((o) => o.exerciseId) : [];
     return (
       <ScrollView
         style={{ flex: 1, backgroundColor: c.background }}
         contentContainerStyle={[contentWidth, { padding: space.lg, paddingBottom: space.xxl + REST_BAR_SPACE }]}
         keyboardShouldPersistTaps="handled">
         <ExercisePicker
-          key={picker.mode === 'pair' && picker.first ? 'segundo' : 'primero'}
-          title={pickerTitle(picker)}
+          title={
+            mode === 'add'
+              ? t.today.edit.add
+              : mode === 'pair'
+                ? t.today.edit.pairWith(picker.name)
+                : t.today.edit.replace(picker.name)
+          }
+          pair={
+            mode === 'pair'
+              ? {
+                  choices: pairChoices(list, picker.exId),
+                  self: exIds,
+                  onPick: (p) => {
+                    setPicker(null);
+                    setList(pairDraft(list, picker.exId, p.id));
+                  },
+                }
+              : undefined
+          }
           onCancel={() => setPicker(null)}
-          onPick={(e) => onPick(picker, e)}
+          onPick={(e) => {
+            setPicker(null);
+            if (mode === 'replace') return setList(replaceDraftExercise(list, picker.exId, e.id, e.name));
+            const key = Crypto.randomUUID();
+            const added = addDraftExercise(list, key, e.id, e.name, state?.routine.normalRestSec ?? rest.normal);
+            setList(mode === 'pair' ? pairDraft(added, picker.exId, `${NEW_PREFIX}${key}`) : added);
+          }}
         />
       </ScrollView>
     );
@@ -209,28 +216,22 @@ export default function EditDayScreen() {
               ex={ex}
               inPair={b.kind === 'simple' ? undefined : i === b.items.length - 1 ? 'segundo' : 'primero'}
               onChange={(patch) => setList(updateDraftExercise(list, ex.id, patch))}
-              onReplace={() =>
-                setPicker({ mode: 'replace', exId: ex.id, name: ex.options.map((o) => o.exerciseName).join(k.or) })
-              }
+              onReplace={() => setPicker({ mode: 'replace', exId: ex.id, name: nameOf(ex) })}
+              onPair={() => setPicker({ mode: 'pair', exId: ex.id, name: nameOf(ex) })}
               onRemove={() => setList(removeDraftExercise(list, ex.id))}
             />
           ))}
           {b.kind === 'biserie' ? (
             <View style={{ flexDirection: 'row' }}>
-              <SmallButton title={k.unpair} onPress={() => setList(unpairDraft(list, b.items[0].supersetGroup!))} />
-            </View>
-          ) : blocks[bi + 1]?.kind === 'simple' ? (
-            <View style={{ flexDirection: 'row' }}>
               <SmallButton
-                title={k.pairWith}
-                onPress={() => setList(pairDraft(list, b.items[0].id, blocks[bi + 1].items[0].id))}
+                title={t.today.edit.unpair}
+                onPress={() => setList(unpairDraft(list, b.items[0].supersetGroup!))}
               />
             </View>
           ) : null}
         </Card>
       ))}
       <Button title={t.today.edit.add} kind="secondary" onPress={() => setPicker({ mode: 'add' })} />
-      <Button title={k.addPair} kind="secondary" onPress={() => setPicker({ mode: 'pair' })} />
 
       <LeaveDialog
         visible={guard.asking}

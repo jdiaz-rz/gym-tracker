@@ -18,6 +18,8 @@ export type TodayItem = {
   repsMax: number | null;
   effort: Effort | null;
   restSec: number | null;
+  /** Biserie de hoy: null = como en la rutina, 0 = hoy va suelto, otro número = va con la partida que tenga el mismo. */
+  pair: number | null;
 };
 
 /** Lo que una partida cambia solo hoy, vacío = como la rutina. */
@@ -29,6 +31,7 @@ export const NO_CHANGES = {
   repsMax: null,
   effort: null,
   restSec: null,
+  pair: null,
 } as const;
 
 /** ¿La partida cambia algo de la rutina hoy (o es agregada solo hoy)? */
@@ -40,7 +43,8 @@ export function hasChanges(it: TodayItem): boolean {
     it.repsMin !== null ||
     it.repsMax !== null ||
     it.effort !== null ||
-    it.restSec !== null
+    it.restSec !== null ||
+    it.pair !== null
   );
 }
 
@@ -55,18 +59,58 @@ export function baseItems(scheduledIds: string[]): TodayItem[] {
   return scheduledIds.map((id) => ({ id: `r:${id}`, scheduledId: id, ...NO_CHANGES }));
 }
 
-/**
- * Convierte las partidas en ejercicios programados para mostrarlos y anotarlos. Las biseries de otros días
- * se renumeran para que no se mezclen con las de hoy.
- */
+/** Las biseries armadas solo hoy se numeran desde aquí, lejos de las de la rutina. */
+const TODAY_GROUPS = 10_000;
+
+/** Biserie en la que va hoy una partida. Las de otros días se renumeran para que no se mezclen con las de hoy. */
+function groupOf(item: TodayItem, routine: Routine, dayId: string): number | null {
+  if (item.pair !== null) return item.pair === 0 ? null : TODAY_GROUPS + item.pair;
+  const di = routine.days.findIndex((d) => d.exercises.some((e) => e.id === item.scheduledId));
+  const group = routine.days[di]?.exercises.find((e) => e.id === item.scheduledId)?.supersetGroup ?? null;
+  return group === null || routine.days[di].id === dayId ? group : group + 100 * (di + 1);
+}
+
+/** Deja seguidas las dos partidas de cada biserie: la rutina pudo cambiar después de guardar la lista de hoy. */
+export function gluePairs(items: TodayItem[], routine: Routine, dayId: string): TodayItem[] {
+  const groups = items.map((it) => groupOf(it, routine, dayId));
+  return items.flatMap((it, i) => {
+    if (groups[i] === null) return [it];
+    return groups.indexOf(groups[i]) === i ? items.filter((_, j) => groups[j] === groups[i]) : [];
+  });
+}
+
+/** Une dos partidas en una biserie de hoy. La segunda queda justo debajo de la primera. */
+export function pairItems(items: TodayItem[], firstId: string, secondId: string): TodayItem[] {
+  const second = items.find((it) => it.id === secondId);
+  if (!second || firstId === secondId) return items;
+  const pair = Math.max(0, ...items.map((it) => it.pair ?? 0)) + 1;
+  return items
+    .filter((it) => it.id !== secondId)
+    .flatMap((it) =>
+      it.id === firstId
+        ? [
+            { ...it, pair },
+            { ...second, pair },
+          ]
+        : [it],
+    );
+}
+
+/** Separa hoy esas partidas. La que en la rutina ya va suelta queda sin cambios. */
+export function unpairItems(items: TodayItem[], ids: string[], routine: Routine): TodayItem[] {
+  return items.map((it) =>
+    ids.includes(it.id) ? { ...it, pair: groupOf({ ...it, pair: null }, routine, '') === null ? null : 0 } : it,
+  );
+}
+
+/** Convierte las partidas en ejercicios programados para mostrarlos y anotarlos. */
 export function buildList(items: TodayItem[], routine: Routine, dayId: string): ScheduledExercise[] {
-  const all = routine.days.flatMap((d, di) => d.exercises.map((ex) => ({ ex, dayId: d.id, di })));
+  const all = routine.days.flatMap((d) => d.exercises);
   const list: ScheduledExercise[] = [];
   for (const item of items) {
     if (item.scheduledId) {
-      const found = all.find((a) => a.ex.id === item.scheduledId);
-      if (!found) continue;
-      const ex = found.ex;
+      const ex = all.find((e) => e.id === item.scheduledId);
+      if (!ex) continue;
       list.push({
         ...ex,
         options:
@@ -79,10 +123,7 @@ export function buildList(items: TodayItem[], routine: Routine, dayId: string): 
         repsMax: item.repsMax ?? ex.repsMax,
         effort: item.effort ?? ex.effort,
         restSec: item.restSec ?? ex.restSec,
-        supersetGroup:
-          ex.supersetGroup === null || found.dayId === dayId
-            ? ex.supersetGroup
-            : ex.supersetGroup + 100 * (found.di + 1),
+        supersetGroup: groupOf(item, routine, dayId),
       });
     } else if (item.exerciseId && item.exerciseName) {
       list.push({
@@ -95,13 +136,15 @@ export function buildList(items: TodayItem[], routine: Routine, dayId: string): 
         effort: item.effort ?? { kind: 'fallo' },
         normalRestSec: routine.normalRestSec,
         restSec: item.restSec,
-        supersetGroup: null,
+        supersetGroup: groupOf(item, routine, dayId),
         note: '',
         adhoc: true,
       });
     }
   }
-  return list;
+  // Si a uno le quitaron la pareja, queda como ejercicio normal.
+  const size = (g: number | null) => list.filter((e) => e.supersetGroup === g).length;
+  return list.map((e) => (e.supersetGroup !== null && size(e.supersetGroup) < 2 ? { ...e, supersetGroup: null } : e));
 }
 
 /** ¿Esta serie es de ese ejercicio de la lista de hoy? Los agregados solo hoy se reconocen por el ejercicio. */
@@ -145,7 +188,9 @@ export function addItem(items: TodayItem[], id: string, exerciseId: string, exer
 /** ¿La lista de hoy tiene algo distinto de la rutina en los ejercicios propios del día? */
 export function differsFromRoutine(items: TodayItem[], dayExerciseIds: string[]): boolean {
   const own = items.filter((it) => it.scheduledId === null || dayExerciseIds.includes(it.scheduledId));
-  if (own.some(hasChanges)) return true;
+  // Una biserie de hoy con un ejercicio de otro día no puede pasar a la rutina: esa no cuenta.
+  const mixed = (it: TodayItem) => !!it.pair && items.some((o) => o.pair === it.pair && !own.includes(o));
+  if (own.some((it) => hasChanges(mixed(it) ? { ...it, pair: null } : it))) return true;
   const order = own.map((it) => it.scheduledId);
   return order.length !== dayExerciseIds.length || order.some((id, i) => id !== dayExerciseIds[i]);
 }

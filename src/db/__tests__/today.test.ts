@@ -1,6 +1,15 @@
 /// <reference types="node" />
 import type { Routine } from '@/domain/routine';
-import { type TodayItem, addItem, buildList, moveBlock, removeItem, updateItem } from '@/domain/today';
+import {
+  type TodayItem,
+  addItem,
+  buildList,
+  moveBlock,
+  pairItems,
+  removeItem,
+  unpairItems,
+  updateItem,
+} from '@/domain/today';
 
 import { migrate } from '../migrations';
 import { getActiveRoutine } from '../routine';
@@ -136,5 +145,35 @@ describe('cambios de hoy', () => {
     expect(d3.indexOf(replaced)).toBe(1);
     // La serie del ejercicio quitado sigue en el historial, sin ejercicio programado.
     expect((await getSetsForDate(db, '2026-12-09'))[0].scheduledExerciseId).toBeNull();
+  });
+
+  it('una biserie de hoy vale solo hoy hasta que se pasa a la rutina', async () => {
+    const { db, routine, week, day, ids, ctx } = await setup();
+    const group = (list: { id: string; supersetGroup: number | null }[], id: string) =>
+      list.find((e) => e.id === id)!.supersetGroup;
+    const free = day.exercises.filter((e) => e.supersetGroup === null).map((e) => e.id);
+    let items = updateItem(week.todayItems, `r:${free[0]}`, { sets: 5 });
+    items = addItem(items, 'x1', 'curl-polea', 'Curl en polea');
+    items = pairItems(items, `r:${free[0]}`, 'x1');
+    await saveItems(db, WED, day.id, items);
+    const today = (await loadWeek(db, routine, WED)).todayDay!.exercises;
+    expect(group(today, 'hoy:x1')).toBe(group(today, free[0]));
+    expect(group(today, free[0])).not.toBeNull();
+    expect((await getActiveRoutine(db))!.days[2].exercises.map((e) => e.id)).toEqual(ids);
+
+    items = await commitToRoutine(db, ctx(routine, items), items, { kind: 'pair', itemIds: [`r:${free[0]}`, 'x1'] });
+    let saved = (await getActiveRoutine(db))!.days[2].exercises;
+    const at = saved.findIndex((e) => e.id === free[0]);
+    expect(saved[at + 1].options[0].exerciseId).toBe('curl-polea');
+    expect(saved[at + 1].supersetGroup).toBe(saved[at].supersetGroup);
+    expect(saved[at].sets).not.toBe(5); // lo demás sigue siendo solo de hoy
+    expect(items.every((it) => it.pair === null)).toBe(true);
+
+    // Separarla también puede pasar a la rutina.
+    const r2 = (await getActiveRoutine(db))!;
+    items = unpairItems(items, [`r:${free[0]}`, 'x1'], r2);
+    await commitToRoutine(db, ctx(r2, items), items, { kind: 'pair', itemIds: [`r:${free[0]}`, 'x1'] });
+    saved = (await getActiveRoutine(db))!.days[2].exercises;
+    expect([saved[at].supersetGroup, saved[at + 1].supersetGroup]).toEqual([null, null]);
   });
 });

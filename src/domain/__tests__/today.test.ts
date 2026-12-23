@@ -5,8 +5,11 @@ import {
   belongsTo,
   buildList,
   differsFromRoutine,
+  gluePairs,
   moveBlock,
+  pairItems,
   removeItem,
+  unpairItems,
   updateItem,
 } from '../today';
 
@@ -79,6 +82,37 @@ describe('lista de hoy', () => {
     expect(list[1].supersetGroup).toBe(1);
     expect(list[3].supersetGroup).toBe(list[4].supersetGroup);
     expect(list[3].supersetGroup).not.toBe(1);
+  });
+
+  it('une dos en biserie solo hoy, también con uno agregado', () => {
+    let items = pairItems(addItem(baseItems(['a', 'b', 'c', 'd']), 'x1', 'curl', 'Curl'), 'r:a', 'x1');
+    const list = buildList(items, routine, 'd1');
+    expect(ids(list)).toEqual(['a', 'hoy:x1', 'b', 'c', 'd']);
+    expect(list[0].supersetGroup).not.toBeNull();
+    expect(list[0].supersetGroup).toBe(list[1].supersetGroup);
+    expect(list[2].supersetGroup).toBe(1);
+    // Al quitar uno, el otro queda suelto.
+    items = removeItem(items, 'x1');
+    expect(buildList(items, routine, 'd1')[0].supersetGroup).toBeNull();
+  });
+
+  it('separa una biserie hoy y, si era solo de hoy, la deja sin cambios', () => {
+    const base = baseItems(['a', 'b', 'c', 'd']);
+    const apart = unpairItems(base, ['r:b', 'r:c'], routine);
+    expect(buildList(apart, routine, 'd1').map((e) => e.supersetGroup)).toEqual([null, null, null, null]);
+    expect(differsFromRoutine(apart, ['a', 'b', 'c', 'd'])).toBe(true);
+    const undone = unpairItems(pairItems(baseItems(['a', 'd']), 'r:a', 'r:d'), ['r:a', 'r:d'], routine);
+    expect(differsFromRoutine(undone, ['a', 'd'])).toBe(false);
+  });
+
+  it('una biserie con un ejercicio de otro día no se ofrece para la rutina', () => {
+    const items = pairItems(baseItems(['a', 'b', 'c', 'd', 'e']), 'r:d', 'r:e');
+    expect(differsFromRoutine(items, ['a', 'b', 'c', 'd'])).toBe(false);
+  });
+
+  it('junta las biseries que quedaron separadas en la lista', () => {
+    const items = gluePairs(baseItems(['b', 'a', 'c', 'd']), routine, 'd1');
+    expect(items.map((i) => i.scheduledId)).toEqual(['b', 'c', 'a', 'd']);
   });
 
   it('reconoce las series de cada ejercicio, también las de uno agregado solo hoy', () => {

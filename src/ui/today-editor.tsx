@@ -27,6 +27,7 @@ export function ExerciseEditor({
   canRemove,
   onChange,
   onReplace,
+  onPair,
 }: {
   ex: ScheduledExercise;
   item: TodayItem;
@@ -37,6 +38,8 @@ export function ExerciseEditor({
   canRemove: boolean;
   onChange: (next: TodayItem[], text: string, what?: CommitWhat) => void;
   onReplace: (item: TodayItem, name: string) => void;
+  /** Buscarle pareja; no hay si ya va en biserie. */
+  onPair?: () => void;
 }) {
   const t = useT();
   const k = t.today.edit;
@@ -80,7 +83,8 @@ export function ExerciseEditor({
         />
         <RepsStepper range={ex} onChange={setReps} />
       </View>
-      <View style={{ flexDirection: 'row', gap: space.sm }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+        {onPair ? <SmallButton title={k.pair} disabled={done >= ex.sets} onPress={onPair} /> : null}
         <SmallButton title={k.replaceButton} disabled={done > 0} onPress={() => onReplace(item, name)} />
         <SmallButton
           title={k.remove}

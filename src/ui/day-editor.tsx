@@ -34,6 +34,7 @@ export function DraftExerciseEditor({
   inPair,
   onChange,
   onReplace,
+  onPair,
   onRemove,
 }: {
   ex: ScheduledExercise;
@@ -41,6 +42,8 @@ export function DraftExerciseEditor({
   inPair?: 'primero' | 'segundo';
   onChange: (patch: Patch) => void;
   onReplace: () => void;
+  /** Buscarle pareja; solo si no va ya en biserie. */
+  onPair: () => void;
   onRemove: () => void;
 }) {
   const t = useT();
@@ -77,7 +80,8 @@ export function DraftExerciseEditor({
           />
         ))}
       </View>
-      <View style={{ flexDirection: 'row', gap: space.sm }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+        {inPair ? null : <SmallButton title={t.today.edit.pair} onPress={onPair} />}
         <SmallButton title={t.today.edit.replaceButton} onPress={onReplace} />
         <SmallButton title={t.today.edit.remove} onPress={onRemove} />
       </View>
