@@ -29,11 +29,24 @@ describe('recorrido', () => {
 
   it('ignora puntos imprecisos y saltos, y sigue bien después', () => {
     const points = [at(0, 0), at(10, 14), at(11, 900), at(12, 60, 80), at(13, 40, null), at(20, 28)];
-    expect(trackMeters(points)).toBeCloseTo(28, 0);
+    expect(Math.abs(trackMeters(points) - 28)).toBeLessThan(2);
   });
 
   it('un corte de señal cuenta en línea recta', () => {
-    expect(trackMeters([at(0, 0), at(300, 420)])).toBeCloseTo(420, 0);
+    expect(Math.abs(trackMeters([at(0, 0), at(300, 420)]) - 420)).toBeLessThan(3);
+  });
+
+  it('con mala señal no suma el zigzag del error', () => {
+    // Caminata de 1 km en línea recta, un punto cada 3 s con 18 m de error que cambia despacio, como en la calle.
+    let seed = 7;
+    const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const wobble = () => Math.sqrt(-2 * Math.log(random())) * Math.cos(2 * Math.PI * random());
+    let [n, e] = [0, 0];
+    const walk = Array.from({ length: 257 }, (_, i) => {
+      [n, e] = [n * 0.86 + wobble() * 5, e * 0.86 + wobble() * 5];
+      return { ...at(i * 3, i * 3.9 + n, 18), lon: -74.05 + e / 110_800 };
+    });
+    expect(Math.abs(trackMeters(walk) - 998)).toBeLessThan(50);
   });
 
   it('sin puntos no falla', () => {

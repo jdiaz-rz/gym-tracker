@@ -32,8 +32,11 @@ type RestTimerContext = {
   /** Descanso normal: el de los ejercicios que no tienen uno propio. */
   normal: number;
   setNormal: (sec: number) => Promise<void>;
-  /** `next` es la serie que sigue, para el aviso (null = no queda nada). `briefSec`: una pausa corta en vez del descanso. */
-  start: (ex: ScheduledExercise, next: NextSet | null, briefSec?: number) => void;
+  /**
+   * `ex`: de quién es el descanso. `from`: la hoja desde donde se empieza. `next`: la serie que sigue. `briefSec`: una
+   * pausa corta en vez del descanso.
+   */
+  start: (ex: ScheduledExercise, from: string, next: NextSet, briefSec?: number) => void;
   /** Suma o resta segundos al descanso en curso; el cambio vale solo hoy para ese ejercicio. */
   adjust: (deltaSec: number) => void;
   stop: () => void;
@@ -139,8 +142,8 @@ export function RestTimerProvider({ children }: { children: ReactNode }) {
       setNormalState(clampRest(sec));
       return setNormalRest(db, sec);
     },
-    start: (ex, next, briefSec) =>
-      begin({ ...startTimer(briefSec ?? restOf(ex), ex.id, next, Date.now()), brief: briefSec !== undefined }),
+    start: (ex, from, next, briefSec) =>
+      begin({ ...startTimer(briefSec ?? restOf(ex), ex.id, next, Date.now(), from), brief: briefSec !== undefined }),
     adjust: (deltaSec) => {
       if (!timer) return;
       const next = adjustTimer(timer, deltaSec);

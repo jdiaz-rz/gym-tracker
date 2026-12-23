@@ -105,6 +105,7 @@ export const session: Dict['session'] = {
     plus: 'Add 15 seconds',
     close: 'Close',
     skip: 'Skip the rest',
+    open: 'Opens the next exercise',
     routine: (rest) => `Your routine: ${rest}`,
     normal: (rest) => `Your normal rest: ${rest}`,
     afterPair: (rest) => `Rest after the superset: ${rest}`,

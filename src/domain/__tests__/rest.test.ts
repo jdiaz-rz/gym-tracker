@@ -1,4 +1,5 @@
 import {
+  jumpAfterRest,
   adjustTimer,
   currentExercise,
   formatClock,
@@ -105,11 +106,11 @@ describe('qué serie sigue después del descanso', () => {
     Object.fromEntries(Object.entries(n).map(([id, d]) => [id, { done: d, exerciseId: id }]));
 
   it('otra del mismo mientras falten series', () => {
-    expect(nextSet(day, done({ banca: 1 }), 'banca')).toEqual({ exerciseName: 'banca', set: 2, of: 3 });
+    expect(nextSet(day, done({ banca: 1 }), 'banca')).toEqual({ id: 'banca', exerciseName: 'banca', set: 2, of: 3 });
   });
 
   it('el siguiente ejercicio al terminar todas sus series', () => {
-    expect(nextSet(day, done({ banca: 3 }), 'banca')).toEqual({ exerciseName: 'patada', set: 1, of: 3 });
+    expect(nextSet(day, done({ banca: 3 }), 'banca')).toEqual({ id: 'patada', exerciseName: 'patada', set: 1, of: 3 });
   });
 
   it('en biserie vuelve al primero y, al terminarla, pasa al siguiente', () => {
@@ -120,6 +121,7 @@ describe('qué serie sigue después del descanso', () => {
   it('salta los que ya están hechos y vuelve a los que se dejaron atrás', () => {
     expect(nextSet(day, done({ patada: 3, extension: 3, banca: 3 }), 'banca')?.exerciseName).toBe('curl');
     expect(nextSet(day, done({ patada: 3, extension: 3, curl: 3, banca: 1 }), 'curl')).toEqual({
+      id: 'banca',
       exerciseName: 'banca',
       set: 2,
       of: 3,
@@ -163,5 +165,31 @@ describe('turnos de una biserie', () => {
     expect(pairTurn(list, {}, 'a')?.last.id).toBe('b');
     expect(pairTurn(list, {}, 'solo')).toBeNull();
     expect(pairTurn([a], {}, 'a')).toBeNull();
+  });
+});
+
+describe('al acabarse el descanso', () => {
+  const next = { id: 'curl', exerciseName: 'curl', set: 1, of: 3 };
+  const timer = startTimer(120, 'banca', next, 0);
+
+  it('pasa al que sigue desde Hoy o desde la hoja donde empezó', () => {
+    expect(jumpAfterRest(timer, { at: 'sheet', id: 'banca' })).toBe('curl');
+    expect(jumpAfterRest(timer, { at: 'today' })).toBe('curl');
+  });
+
+  it('no se mueve si sigue el mismo ejercicio o ya se está en él', () => {
+    expect(jumpAfterRest({ ...timer, next: { ...next, id: 'banca' } }, { at: 'sheet', id: 'banca' })).toBeNull();
+    expect(jumpAfterRest(timer, { at: 'sheet', id: 'curl' })).toBeNull();
+  });
+
+  it('no interrumpe si la persona se fue a otra cosa, ni si ya no queda nada', () => {
+    expect(jumpAfterRest(timer, { at: 'other' })).toBeNull();
+    expect(jumpAfterRest(timer, { at: 'sheet', id: 'remo' })).toBeNull();
+    expect(jumpAfterRest({ ...timer, next: null }, { at: 'today' })).toBeNull();
+  });
+
+  it('en una biserie cuenta la hoja donde se guardó la serie', () => {
+    const pair = startTimer(120, 'extension', next, 0, 'patada');
+    expect(jumpAfterRest(pair, { at: 'sheet', id: 'patada' })).toBe('curl');
   });
 });

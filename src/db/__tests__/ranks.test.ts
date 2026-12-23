@@ -12,7 +12,7 @@ jest.mock('expo-crypto', () => ({
 it('sin sexo o sin peso no hay rangos; con los dos, avisa al subir', async () => {
   const db = openTestDatabase();
   await migrate(db);
-  const log = (weightKg: number) =>
+  const log = (weightKg: number, deload = false) =>
     withRankUp(db, 'press-banca.barra', 'pecho', () =>
       addSet(db, {
         date: '2026-12-22',
@@ -23,6 +23,7 @@ it('sin sexo o sin peso no hay rangos; con los dos, avisa al subir', async () =>
         weightKg,
         reps: 1,
         rir: null,
+        deload,
       }),
     );
   expect(await log(65)).toBeNull();
@@ -39,4 +40,8 @@ it('sin sexo o sin peso no hay rangos; con los dos, avisa al subir', async () =>
   });
   expect(await log(66)).toBeNull();
   expect(await log(85)).toBe('oro');
+
+  // Una sesión de descarga no cuenta.
+  await log(85, true);
+  expect((await loadRanks(db)).muscles?.pecho).toBeNull();
 });

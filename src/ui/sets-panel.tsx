@@ -126,14 +126,19 @@ export function SetsPanel(props: Props) {
     const w = warmups[n];
     const own = w ? variantOf(w.variantId) : variant;
     const key = w?.id ?? warmKey(n);
+    const repsHint = lastWarmups[n]?.reps ?? props.firstReps;
     return {
       key,
       warmup: true,
       number: n + 1,
       saved: w !== undefined,
       variant: own,
-      initial: { load: w ? loadText(w.weightKg, own.unit, t) : warmupIn(n), reps: w ? String(w.reps) : '', rir: '' },
-      repsHint: lastWarmups[n]?.reps ?? props.firstReps,
+      initial: {
+        load: w ? loadText(w.weightKg, own.unit, t) : warmupIn(n),
+        reps: String(w?.reps ?? repsHint),
+        rir: '',
+      },
+      repsHint,
       typed: typedIn(key, own),
     };
   });
@@ -141,6 +146,14 @@ export function SetsPanel(props: Props) {
     const s = today[n];
     const own = s ? variantOf(s.variantId) : variant;
     const key = s?.id ?? newKey(n);
+    // Ya vienen puestas, para guardar con solo cambiar el peso: las de la vez anterior; si es la primera vez, las de la
+    // última serie de hoy o las que tocan. Si se sube de peso, las que estima la fuerza estimada.
+    const repsHint =
+      (suggested?.kind === 'subir' ? suggested.expectedReps : null) ??
+      previous[n]?.reps ??
+      previous.at(-1)?.reps ??
+      today.at(-1)?.reps ??
+      props.firstReps;
     return {
       key,
       warmup: false,
@@ -149,15 +162,8 @@ export function SetsPanel(props: Props) {
       variant: own,
       initial: s
         ? { load: loadText(s.weightKg, own.unit, t), reps: String(s.reps), rir: s.rir === null ? '' : String(s.rir) }
-        : { load: proposed(n), reps: '', rir: '' },
-      // Repeticiones de la vez anterior; si es la primera vez, las de la última serie de hoy o las que tocan.
-      // Si se sube de peso, las que estima la fuerza estimada.
-      repsHint:
-        (suggested?.kind === 'subir' ? suggested.expectedReps : null) ??
-        previous[n]?.reps ??
-        previous.at(-1)?.reps ??
-        today.at(-1)?.reps ??
-        props.firstReps,
+        : { load: proposed(n), reps: String(repsHint), rir: '' },
+      repsHint,
       typed: typedIn(key, own),
     };
   });

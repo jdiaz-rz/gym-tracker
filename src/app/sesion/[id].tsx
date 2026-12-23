@@ -14,7 +14,7 @@ import { deloadExercise, deloadSuggestion } from '@/domain/deload';
 import { adjustSuggestion, adviceFor } from '@/domain/discomfort';
 import { suggestLoad } from '@/domain/progression';
 import { type HistSet, bestSet, bodyFor, isNewRecord, strengthOf } from '@/domain/records';
-import { PAIR_REST_SEC, nameToday, nextExercise, nextSet, pairTurn } from '@/domain/rest';
+import { type NextSet, PAIR_REST_SEC, nameToday, nextExercise, nextSet, pairTurn } from '@/domain/rest';
 import { formatReps, formatRest } from '@/domain/routine';
 import { findScheduled } from '@/domain/today';
 import { contentWidth, space, useTheme } from '@/theme';
@@ -41,8 +41,13 @@ import { useWeek } from '@/ui/use-week';
 // pasar solo desde el otro de la biserie, con su récord o su rango nuevo («pecho.oro») si acaba de sacar uno.
 type SheetParams = { id: string; logro?: string; subio?: string };
 
+/** Un ejercicio distinto empieza de cero, también si llega a la misma pantalla (al tocar el aviso del celular). */
 export default function LogScreen() {
-  const { id, logro, subio } = useLocalSearchParams<SheetParams>();
+  const params = useLocalSearchParams<SheetParams>();
+  return <LogSheet key={params.id} {...params} />;
+}
+
+function LogSheet({ id, logro, subio }: SheetParams) {
   const arrived = parseRankUp(subio);
   const inView = useRestInView();
   const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -193,8 +198,8 @@ export default function LogScreen() {
   const achieved = parseRecord(logro);
 
   /** Descansa y deja dicho qué serie sigue: otra de este ejercicio, la de su pareja o la del siguiente. */
-  const beginRest = (done: DayProgress, short: boolean) =>
-    rest.start(restEx, nextSet(day.exercises, done, ex.id), short ? PAIR_REST_SEC : undefined);
+  const beginRest = (next: NextSet | null, short: boolean) =>
+    next && rest.start(restEx, ex.id, next, short ? PAIR_REST_SEC : undefined);
   const goTo = (to: string, params: Omit<SheetParams, 'id'> = {}) =>
     router.replace({ pathname: '/sesion/[id]', params: { id: to, ...params } });
 
@@ -214,7 +219,10 @@ export default function LogScreen() {
     // Si al otro ya le llevaba series de ventaja, le vuelve a tocar a este: ahí sí va el descanso completo.
     const again = now?.turn === ex.id;
     setRepeats(again);
-    if (rest.autostart && (!now?.between || again)) beginRest(done, false);
+    // Después de la última del día no hay descanso; y uno que ya terminó sobra al guardar la siguiente.
+    const next = nextSet(day.exercises, done, ex.id);
+    if (next && rest.autostart && (!now?.between || again)) beginRest(next, false);
+    else if (!next || rest.remaining === 0) rest.stop();
     // En biserie se pasa solo al que le toca; al terminarla, se queda aquí.
     if (!now?.turn || again) return reload();
     goTo(now.turn, {
@@ -331,16 +339,17 @@ export default function LogScreen() {
             />
           }
         />
-        {inView.panel(
-          <RestControl
-            ex={restEx}
-            routineEx={allInRoutine?.find((e) => e.id === restEx.id)}
-            pair={pair !== null}
-            briefSec={brief ? PAIR_REST_SEC : null}
-            onStart={() => beginRest(progress, brief)}
-            onChanged={(sec) => edits.offer(restEx.id, k.restToday(nameToday(restEx, progress), formatRest(sec, t)))}
-          />,
-        )}
+        {following &&
+          inView.panel(
+            <RestControl
+              ex={restEx}
+              routineEx={allInRoutine?.find((e) => e.id === restEx.id)}
+              pair={pair !== null}
+              briefSec={brief ? PAIR_REST_SEC : null}
+              onStart={() => beginRest(nextSet(day.exercises, progress, ex.id), brief)}
+              onChanged={(sec) => edits.offer(restEx.id, k.restToday(nameToday(restEx, progress), formatRest(sec, t)))}
+            />,
+          )}
 
         {loadHint ? (
           <Txt variant="small" muted style={{ marginTop: space.lg }}>

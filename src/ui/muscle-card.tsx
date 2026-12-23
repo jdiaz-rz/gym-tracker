@@ -10,7 +10,7 @@ import type { Muscle } from '@/domain/anatomy';
 import { isAssisted } from '@/domain/catalog';
 import { loadText } from '@/domain/logging';
 import type { Work } from '@/domain/muscle-work';
-import { RANK_LIFTS, rankSource } from '@/domain/rank-lifts';
+import { MACHINE_ONLY, RANK_LIFTS, rankSource } from '@/domain/rank-lifts';
 import { BEATS, type MuscleRank, RANKS, beatsOf, nextStep } from '@/domain/ranks';
 import { fromKg, toKg } from '@/domain/units';
 import { useT } from '@/i18n';
@@ -139,10 +139,13 @@ function RankPart({ muscle, ranks, today }: Pick<Props, 'muscle' | 'ranks' | 'to
   ];
   const notes: string[] = [];
   if (source !== muscle) notes.push(k.joined(t.labels.muscles[source].toLowerCase()));
-  if (ranks.person && !now) notes.push(k.noRank(k.examples[source] ?? ''));
+  const only = MACHINE_ONLY.includes(source);
+  const examples = k.examples[source] ?? '';
+  if (ranks.person && !now) notes.push(only ? k.noRankMachine(examples) : k.noRank(examples));
   const from = now && RANK_LIFTS[now.best.variantId].source;
   if (from === 'estimado') notes.push(k.estimated);
-  if (from === 'maquina') notes.push(k.machine(k.examples[source] ?? ''));
+  if (from === 'maquina') notes.push(only ? k.machineOnly : k.machine(examples));
+  if (now) notes.push(k.recent);
   return (
     <View style={{ gap: 14 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>

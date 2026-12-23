@@ -1,15 +1,16 @@
-// Barra flotante del descanso: tiempo que falta, −15 s / +15 s y cerrar. Sale en todas las pantallas, menos cuando ya
+// Barra flotante del descanso: tiempo que falta, −15 s / +15 s y cerrar. Tocarla abre el ejercicio que sigue. Sale en todas las pantallas, menos cuando ya
 // se está viendo el panel de descanso de la hoja de un ejercicio.
 import { useSegments } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useT } from '@/i18n';
-import { REST_STEP_SEC, WARN_BEFORE_SEC, formatClock } from '@/domain/rest';
+import { REST_STEP_SEC, WARN_BEFORE_SEC, formatClock, sheetOf } from '@/domain/rest';
 import { contentWidth, radius, space, touch, useTheme } from '@/theme';
 import { Txt } from '@/ui/primitives';
 
 import { nextText } from './rest-alerts';
+import { useOpenSheet, useRestJump } from './rest-jump';
 import { useRestTimer } from './rest-timer';
 import { Icon } from '@/ui/icon';
 
@@ -27,6 +28,8 @@ export function RestBar() {
   const insets = useSafeAreaInsets();
   const segments = useSegments();
   const { timer, remaining, adjust, stop, panelInView } = useRestTimer();
+  const openSheet = useOpenSheet();
+  useRestJump();
   if (!timer || panelInView) return null;
 
   const done = remaining === 0;
@@ -58,25 +61,31 @@ export function RestBar() {
           />
         </View>
         <View style={styles.row}>
-          <View style={{ flex: 1, minWidth: 0 }}>
-            <Txt variant="label" style={{ color: fgMuted }}>
-              {done ? r.done : r.title}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`${done ? r.done : r.left(formatClock(remaining))}. ${nextText(timer.next, t)}`}
+            accessibilityHint={r.open}
+            onPress={() => openSheet(sheetOf(timer))}
+            style={({ pressed }) => [styles.open, { opacity: pressed ? 0.6 : 1 }]}>
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Txt variant="label" style={{ color: fgMuted }}>
+                {done ? r.done : r.title}
+              </Txt>
+              <Txt variant="small" numberOfLines={1} style={{ color: fgMuted, opacity: alert ? 0.85 : 1 }}>
+                {nextText(timer.next, t)}
+              </Txt>
+            </View>
+            <Txt
+              style={{
+                fontSize: 30,
+                lineHeight: 36,
+                fontWeight: '600',
+                color: fg,
+                fontVariant: ['tabular-nums'],
+              }}>
+              {formatClock(remaining)}
             </Txt>
-            <Txt variant="small" numberOfLines={1} style={{ color: fgMuted, opacity: alert ? 0.85 : 1 }}>
-              {nextText(timer.next, t)}
-            </Txt>
-          </View>
-          <Txt
-            accessibilityLabel={done ? r.done : r.left(formatClock(remaining))}
-            style={{
-              fontSize: 30,
-              lineHeight: 36,
-              fontWeight: '600',
-              color: fg,
-              fontVariant: ['tabular-nums'],
-            }}>
-            {formatClock(remaining)}
-          </Txt>
+          </Pressable>
           {done ? null : (
             <>
               <Step
@@ -151,6 +160,7 @@ const styles = StyleSheet.create({
     paddingRight: space.xs,
     paddingVertical: space.sm,
   },
+  open: { flex: 1, minWidth: 0, minHeight: touch, flexDirection: 'row', alignItems: 'center', gap: space.sm },
   step: {
     minWidth: 44,
     height: 40,

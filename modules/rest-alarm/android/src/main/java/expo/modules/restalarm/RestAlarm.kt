@@ -9,6 +9,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.media.AudioAttributes
+import android.net.Uri
 import android.os.Build
 import android.os.VibrationAttributes
 import android.os.VibrationEffect
@@ -48,11 +49,12 @@ internal object RestAlarm {
       .putExtra("kind", kind)
       .putExtra("title", alert.title)
       .putExtra("body", alert.body)
+      .putExtra("url", alert.url)
       .putExtra("pattern", alert.pattern.map { it.toLong() }.toLongArray())
     val fire = PendingIntent.getBroadcast(context, kind, intent, FLAGS)
     val exact = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarms.canScheduleExactAlarms()
     if (exact) {
-      alarms.setAlarmClock(AlarmManager.AlarmClockInfo(at, openApp(context)), fire)
+      alarms.setAlarmClock(AlarmManager.AlarmClockInfo(at, openApp(context, alert.url)), fire)
     } else {
       alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, fire)
     }
@@ -68,7 +70,7 @@ internal object RestAlarm {
   }
 
   /** El aviso final reemplaza al de "quedan 10 s", para no llenar la lista. */
-  fun notify(context: Context, title: String, body: String) {
+  fun notify(context: Context, title: String, body: String, url: String) {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
       ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
     ) {
@@ -83,7 +85,7 @@ internal object RestAlarm {
       .setPriority(NotificationCompat.PRIORITY_HIGH)
       .setCategory(NotificationCompat.CATEGORY_ALARM)
       .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-      .setContentIntent(openApp(context))
+      .setContentIntent(openApp(context, url))
       .setAutoCancel(true)
       .build()
     NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, notification)
@@ -112,8 +114,10 @@ internal object RestAlarm {
     }
   }
 
-  private fun openApp(context: Context): PendingIntent? =
+  /** Abre la app en la pantalla de `url` o, si va vacía, donde se había quedado. */
+  private fun openApp(context: Context, url: String): PendingIntent? =
     context.packageManager.getLaunchIntentForPackage(context.packageName)?.let {
+      if (url.isNotEmpty()) it.setAction(Intent.ACTION_VIEW).setData(Uri.parse(url))
       PendingIntent.getActivity(context, 0, it, FLAGS)
     }
 

@@ -16,13 +16,21 @@ export const NORMAL_REST_SEC = 120;
 export const PAIR_REST_SEC = 30;
 
 /** La serie que sigue después del descanso. */
-export type NextSet = { exerciseName: string; set: number; of: number };
+export type NextSet = {
+  /** El ejercicio programado, para abrir su hoja. */
+  id: string;
+  exerciseName: string;
+  set: number;
+  of: number;
+};
 
 export type RestTimer = {
   /** Momento del final, en milisegundos (Date.now()). Guardar el final y no un contador hace que no se desfase. */
   endsAt: number;
   durationSec: number;
   scheduledExerciseId: string;
+  /** La hoja donde se guardó la serie: en una biserie puede ser la del otro. */
+  fromId: string;
   /** null = ya no queda nada por hacer hoy. */
   next: NextSet | null;
   /** Pausa corta dentro de una biserie: alargarla no cambia el descanso del ejercicio. */
@@ -82,7 +90,7 @@ export function nextSet(
 ): NextSet | null {
   const next = nextExercise(exercises, done, currentId);
   if (!next) return null;
-  return { exerciseName: nameToday(next, done), set: (done[next.id]?.done ?? 0) + 1, of: next.sets };
+  return { id: next.id, exerciseName: nameToday(next, done), set: (done[next.id]?.done ?? 0) + 1, of: next.sets };
 }
 
 /** El ejercicio elegido hoy en ese puesto o, si no se ha empezado, el primero que ofrece. */
@@ -130,8 +138,26 @@ export function startTimer(
   scheduledExerciseId: string,
   next: NextSet | null,
   now: number,
+  fromId = scheduledExerciseId,
 ): RestTimer {
-  return { endsAt: now + durationSec * 1000, durationSec, scheduledExerciseId, next };
+  return { endsAt: now + durationSec * 1000, durationSec, scheduledExerciseId, fromId, next };
+}
+
+/** La hoja a la que lleva tocar el descanso: la de lo que sigue o, si ya no queda nada, la de donde empezó. */
+export const sheetOf = (timer: RestTimer): string => timer.next?.id ?? timer.fromId;
+
+/** Lo que se está viendo: la pestaña Hoy, la hoja de un ejercicio u otra cosa. */
+export type Place = { at: 'today' | 'other' } | { at: 'sheet'; id: string };
+
+/**
+ * A qué hoja pasar solo cuando se acaba el descanso, o null si no hay que moverse. Solo desde Hoy o desde la hoja donde
+ * empezó: si la persona se fue a otra cosa, no se le quita de enfrente.
+ */
+export function jumpAfterRest(timer: RestTimer, place: Place): string | null {
+  const { next, fromId } = timer;
+  if (!next) return null;
+  if (place.at === 'sheet') return place.id === fromId && place.id !== next.id ? next.id : null;
+  return place.at === 'today' ? next.id : null;
 }
 
 export function remainingSec(timer: RestTimer, now: number): number {

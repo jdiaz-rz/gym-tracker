@@ -11,6 +11,7 @@ class RestAlert : Record {
   @Field val at: Double = 0.0
   @Field val title: String = ""
   @Field val body: String = ""
+  @Field val url: String = ""
   @Field val pattern: List<Int> = emptyList()
 }
 

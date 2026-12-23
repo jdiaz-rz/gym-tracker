@@ -104,6 +104,7 @@ export const session = {
     plus: 'Sumar 15 segundos',
     close: 'Cerrar',
     skip: 'Saltar el descanso',
+    open: 'Abre el ejercicio que sigue',
     routine: (rest: string) => `Tu rutina: ${rest}`,
     normal: (rest: string) => `Tu descanso normal: ${rest}`,
     afterPair: (rest: string) => `Descanso tras la biserie: ${rest}`,

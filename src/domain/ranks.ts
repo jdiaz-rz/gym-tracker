@@ -2,6 +2,7 @@
 import { MUSCLES, type Muscle } from './anatomy';
 import { type BodyWeight, type Sex, ageOn, bodyOn } from './profile';
 import { epley } from './progression';
+import { weekStartOf } from './week';
 import { RANK_LIFTS, type RankBase, rankSource } from './rank-lifts';
 import { RANK_TABLES } from './rank-tables';
 
@@ -97,11 +98,27 @@ function scoreOf(kg: number, steps: number[]): number {
   return passed + Math.min(0.999, Math.max(0, (kg - from) / (steps[passed] - from)));
 }
 
+/** Semanas de entreno que cuentan para el rango: así baja si se pierde fuerza. */
+export const RANK_WEEKS = 2;
+
 /**
- * El rango de cada músculo: el de su mejor serie de siempre, medida con el peso y la edad de ese día. Las de máquina
- * solo cuentan si ese músculo no tiene ninguna con peso libre.
+ * Las series de las últimas semanas (de lunes a domingo) en que se entrenó cada músculo. Parar no borra el rango: siguen
+ * contando las últimas que hubo.
  */
-export function muscleRanks(sets: (RankSet & { muscle: Muscle })[], person: Person): Record<Muscle, MuscleRank | null> {
+function recent<T extends { muscle: Muscle; date: string }>(sets: T[]): T[] {
+  const weeks = new Map<Muscle, Set<string>>();
+  for (const s of sets) weeks.set(s.muscle, (weeks.get(s.muscle) ?? new Set()).add(weekStartOf(s.date)));
+  const from = new Map([...weeks].map(([m, w]) => [m, [...w].sort().slice(-RANK_WEEKS)[0]]));
+  return sets.filter((s) => s.date >= from.get(s.muscle)!);
+}
+
+/**
+ * El rango de cada músculo: el de su mejor serie de las dos últimas semanas en que se entrenó, medida con el peso y la
+ * edad de ese día. Las de máquina solo cuentan si en esas semanas no hay ninguna con peso libre. `all` llega sin las
+ * de descarga.
+ */
+export function muscleRanks(all: (RankSet & { muscle: Muscle })[], person: Person): Record<Muscle, MuscleRank | null> {
+  const sets = recent(all);
   const free = new Map<Muscle, MuscleRank>();
   const machines = new Map<Muscle, MuscleRank>();
   for (const { muscle, ...set } of sets) {
@@ -136,7 +153,12 @@ export function nextStep(
   return { ...goal, weightKg, reps };
 }
 
-/** El rango al que subió un músculo entre antes y después. El primero que se saca no cuenta como subir. */
+/**
+ * El rango al que subió un músculo entre antes y después. El primero que se saca no cuenta como subir, y tampoco pasar
+ * de medirse con peso libre a medirse con máquina.
+ */
 export function rankUp(before: MuscleRank | null, after: MuscleRank | null): Rank | null {
+  const machine = (r: MuscleRank | null) => !!r && RANK_LIFTS[r.best.variantId].source === 'maquina';
+  if (machine(after) && !machine(before)) return null;
   return before && after && Math.floor(after.score) > Math.floor(before.score) ? after.rank : null;
 }

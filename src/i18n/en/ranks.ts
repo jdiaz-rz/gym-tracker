@@ -34,9 +34,13 @@ export const ranks: Dict['ranks'] = {
     'Approximate: there’s no data from other people for that exercise, so it’s worked out from a similar barbell one.',
   machine: (exercises) =>
     `Approximate: machine weight changes with the brand. If you log free weights (${exercises}), the rank comes from there and may change.`,
+  machineOnly: 'Approximate: machine weight changes with the brand.',
+  recent:
+    'It comes from your last 2 weeks training this muscle, not counting deload weeks. If you lose strength, it goes down.',
   joined: (muscle) => `Joined to ${muscle}: they share the rank.`,
   noRank: (exercises) =>
     `No rank yet. The fairest one comes from free weights: ${exercises}. With a machine or cable it’s approximate.`,
+  noRankMachine: (exercises) => `No rank yet. It comes from ${exercises}, and it’s approximate.`,
   record: 'Your record',
   goal: 'Your goal',
   goalOf: (variant, now) => `${variant}, you’re at ${now}`,
@@ -59,5 +63,8 @@ export const ranks: Dict['ranks'] = {
     isquios: 'Romanian or stiff-leg deadlift',
     cuadriceps: 'squat, goblet squat, lunges or split squat',
     gluteo: 'barbell hip thrust or sumo deadlift',
+    abductores: 'the hip abduction machine',
+    aductores: 'the hip adduction machine',
+    abdomen: 'machine or cable crunches',
   },
 };

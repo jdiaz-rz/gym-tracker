@@ -23,7 +23,7 @@ export type SetItem = {
   variant: Variant;
   /** Lo que muestran los campos mientras no se escriba nada. */
   initial: DraftText;
-  /** Repeticiones que se proponen en gris. */
+  /** Repeticiones que se ponen de entrada; si se borra el campo, quedan en gris y son las que se guardan. */
   repsHint: number;
   /** Lo escrito sin guardar, o null. */
   typed: DraftText | null;
@@ -64,7 +64,7 @@ export function SetEntry({
     const same = next.load === initial.load && next.reps === initial.reps && next.rir === initial.rir;
     onType(same ? null : next);
   };
-  const values = draftValues({ load, reps, rir, unit });
+  const values = draftValues({ load, reps: reps.trim() || String(repsHint), rir, unit });
   const canSave = values !== null && (!saved || typed !== null);
   const save = () => {
     if (canSave) onSave(values);
@@ -149,7 +149,7 @@ export function SetEntry({
   );
 }
 
-/** Con el campo vacío, el primer toque de − o + pone lo propuesto; después sube o baja de a una. */
+/** Con el campo vacío, el primer toque de − o + pone lo de siempre; después sube o baja de a una. */
 function stepReps(text: string, hint: number, sign: number): string {
   const now = parseCount(text, 1);
   return String(now === null ? hint : Math.max(1, now + sign));

@@ -136,19 +136,24 @@ export const RANK_LIFTS: Record<string, RankLift> = {
   'sentadilla-bulgara.smith': machine('sentadilla', 0.5),
   'hip-thrust.maquina': machine('sentadilla', 1.3),
   'hip-thrust.smith': machine('sentadilla', 1.2),
+  'abductor.maquina': machine('sentadilla', 0.6),
+  'aductor.maquina': machine('sentadilla', 0.65),
+
+  'curl-abdomen.maquina': machine('sentadilla', 0.55),
+  'curl-abdomen.polea': machine('sentadilla', 0.45),
 };
 
+/** Músculos que solo dan rango con máquina o polea: no hay ejercicio con peso libre que recomendarles. */
+export const MACHINE_ONLY: readonly Muscle[] = ['abdomen', 'abductores', 'aductores'];
+
 /**
- * Músculos pequeños que toman el rango de uno más grande: solo se trabajan aparte con máquina, polea o el propio
- * cuerpo, sin nada parecido con qué estimarlos, y los ejercicios grandes de ese otro también los cargan.
+ * Músculos pequeños que toman el rango de uno más grande: casi no se trabajan aparte, y los ejercicios de ese otro
+ * también los cargan.
  */
 const JOINED: Partial<Record<Muscle, Muscle>> = {
   antebrazo: 'biceps',
-  abductores: 'gluteo',
-  aductores: 'cuadriceps',
   pantorrilla: 'cuadriceps',
-  abdomen: 'lumbar',
-  oblicuos: 'lumbar',
+  oblicuos: 'abdomen',
 };
 
 /** El músculo del que sale el rango de este: él mismo, o el grande al que va unido. */

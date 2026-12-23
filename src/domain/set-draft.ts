@@ -99,8 +99,8 @@ export type UnsavedSet = {
 };
 
 /**
- * Lo que se avisa en Hoy de un ejercicio: series con repeticiones escritas y correcciones de series guardadas.
- * Cambiar solo el peso no avisa. Tampoco lo que ya no tiene lugar (se hizo con otra variante, o hoy son menos series).
+ * Lo que se avisa en Hoy de un ejercicio: series cambiadas y sin guardar (basta el peso, porque las repeticiones ya
+ * vienen puestas) y correcciones de series guardadas. No avisa lo que ya no tiene lugar (se hizo con otra variante, o hoy son menos series).
  */
 export function unsavedSets(ex: ScheduledExercise, sets: LoggedSet[], drafts: SetDraft[]): UnsavedSet[] {
   return drafts

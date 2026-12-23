@@ -1,7 +1,8 @@
 // Alarma del descanso en Android (código propio en `android/`). `null` donde no existe: web, iOS y Expo Go.
 import { requireOptionalNativeModule } from 'expo';
 
-export type RestAlert = { at: number; title: string; body: string; pattern: number[] };
+/** `url`: la pantalla que abre al tocarlo; vacía, solo abre la app. */
+export type RestAlert = { at: number; title: string; body: string; url: string; pattern: number[] };
 
 type RestAlarmModule = {
   /** Crea el canal de avisos; debe existir antes de pedir el permiso de notificaciones. */

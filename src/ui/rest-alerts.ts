@@ -5,7 +5,7 @@ import * as Notifications from 'expo-notifications';
 import { AndroidImportance, AndroidNotificationVisibility } from 'expo-notifications';
 import { Platform, Vibration } from 'react-native';
 
-import { type NextSet, type RestTimer, WARN_BEFORE_SEC } from '@/domain/rest';
+import { type NextSet, type RestTimer, WARN_BEFORE_SEC, sheetOf } from '@/domain/rest';
 import { texts } from '@/i18n';
 import type { Dict } from '@/i18n/es';
 
@@ -91,10 +91,13 @@ export async function scheduleRestAlerts(timer: RestTimer, now: number, isCurren
     // Sin permiso de notificaciones igual vibra.
     const r = texts().session.rest;
     const warnAt = timer.endsAt - WARN_BEFORE_SEC * 1000;
-    RestAlarm.schedule(warnAt > now + 1000 ? { at: warnAt, title: r.warn, body, pattern: WARN_PATTERN } : null, {
+    // Al tocar el aviso se abre el ejercicio que sigue.
+    const url = `gym://sesion/${encodeURIComponent(sheetOf(timer))}`;
+    RestAlarm.schedule(warnAt > now + 1000 ? { at: warnAt, title: r.warn, body, url, pattern: WARN_PATTERN } : null, {
       at: timer.endsAt,
       title: r.done,
       body,
+      url,
       pattern: END_PATTERN,
     });
     return [];
@@ -121,7 +124,7 @@ export async function cancelRestAlerts(ids: string[]): Promise<void> {
 export async function testRestAlert(): Promise<boolean> {
   if (!(await prepareRestAlerts())) return false;
   const { testTitle: title, testBody: body } = texts().session.rest;
-  if (RestAlarm) RestAlarm.schedule(null, { at: Date.now() + 10_000, title, body, pattern: END_PATTERN });
+  if (RestAlarm) RestAlarm.schedule(null, { at: Date.now() + 10_000, title, body, url: '', pattern: END_PATTERN });
   else await schedule(CHANNEL_END, title, body, 10);
   return true;
 }

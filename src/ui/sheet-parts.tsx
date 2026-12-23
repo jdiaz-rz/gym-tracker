@@ -154,7 +154,7 @@ export function Finished({
       <Button
         title={next ? k.goOn(next) : k.backToday}
         icon={next ? 'forward' : undefined}
-        onPress={next ? onNext : () => (router.canGoBack() ? router.back() : router.replace('/'))}
+        onPress={next ? onNext : () => router.dismissTo('/')}
       />
     </View>
   );

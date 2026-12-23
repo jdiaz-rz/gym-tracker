@@ -47,7 +47,7 @@ export async function loadRanks(db: SQLiteDatabase): Promise<Ranks> {
      FROM exercise_set st
      JOIN session se ON se.id = st.session_id
      JOIN exercise e ON e.id = st.exercise_id
-     WHERE st.variant_id IN (${marks})`,
+     WHERE se.deload = 0 AND st.variant_id IN (${marks})`,
     ...ids,
   );
   const rows = await db.getAllAsync<

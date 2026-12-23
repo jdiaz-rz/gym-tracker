@@ -107,7 +107,7 @@ _Evitar_: intensidad
 Pausa entre series de un ejercicio programado. Es un tiempo fijo: el descanso normal de la persona (2 min si no lo cambia en Ajustes) o el propio del ejercicio, que se pone en la rutina. Cambiarlo en la hoja de series es un cambio de hoy. En una biserie se descansa después del segundo ejercicio.
 
 **Temporizador de descanso**:
-Cuenta regresiva del descanso. Arranca con el botón «Descansar» y, si la persona enciende el automático, también al guardar una serie; avisa 10 s antes del final y al terminar, y dice qué serie sigue.
+Cuenta regresiva del descanso. Arranca con el botón «Descansar» y, si la persona enciende el automático, también al guardar una serie; avisa 10 s antes del final y al terminar, y dice qué serie sigue. Al terminar pasa solo a la hoja de lo que sigue, si la persona está en Hoy o en la hoja donde empezó. Después de la última serie del día no hay descanso.
 
 **Biserie**:
 Dos ejercicios programados que se hacen seguidos, sin descanso entre ellos: una serie de cada uno y después el descanso, que es uno solo y va en el segundo. Una vuelta es una serie de los dos.
@@ -204,7 +204,7 @@ Carga que se quiere levantar de verdad (al menos 1 repetición) en una variante,
 _Evitar_: objetivo (es otra cosa: ver Perfil)
 
 **Rango**:
-Qué tan fuerte es un músculo frente a otra gente del mismo sexo, peso y edad: hierro, bronce, plata, oro, esmeralda, diamante y rubí. Sale de la mejor serie de siempre con peso libre o, si ese músculo no tiene ninguna, con máquina o polea. Los músculos pequeños toman el de uno más grande. Es aproximado en máquinas y en ejercicios sin datos propios.
+Qué tan fuerte es un músculo frente a otra gente del mismo sexo, peso y edad: hierro, bronce, plata, oro, esmeralda, diamante y rubí. Sale de la mejor serie de las dos últimas semanas en que se entrenó ese músculo, sin contar las de descarga: con peso libre o, si no hay ninguna, con máquina o polea. Por eso puede bajar; dejar de entrenar no lo cambia. Los músculos pequeños (antebrazo, pantorrilla y oblicuos) toman el de uno más grande. Es aproximado en máquinas y en ejercicios sin datos propios.
 _Evitar_: nivel (es lo que la persona dice de sí misma en el Perfil), liga
 
 ## Perfil

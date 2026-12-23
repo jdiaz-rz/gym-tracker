@@ -2,7 +2,7 @@ import { CATALOG_SEED } from '@/db/catalog-seed';
 
 import { MUSCLES, type Muscle } from '../anatomy';
 import { ageOn, dateText, parseBirthDate } from '../profile';
-import { RANK_LIFTS, rankSource } from '../rank-lifts';
+import { MACHINE_ONLY, RANK_LIFTS, rankSource } from '../rank-lifts';
 import { RANK_TABLES } from '../rank-tables';
 import { type Person, type RankSet, beatsOf, muscleRanks, nextStep, rankSteps, rankUp } from '../ranks';
 
@@ -40,7 +40,10 @@ describe('rangos', () => {
       .flatMap((e) => e.variants.map((v) => v.id))
       .filter((id) => !RANK_LIFTS[id]);
     expect(without.sort()).toEqual([
+      'curl-abdomen.suelo',
       'dominadas.asistida',
+      'elevacion-piernas.colgado',
+      'elevacion-piernas.paralelas',
       'elevaciones-frontales.disco',
       'flexiones.corporal',
       'fondos.asistida',
@@ -88,10 +91,24 @@ describe('rangos', () => {
     expect(long?.score).toBe(rankOf(him, 'pecho', set('press-banca.barra', 40, 12, 'pecho'))?.score);
   });
 
-  it('queda el mejor de siempre: una serie peor o subir de peso no lo bajan', () => {
-    const best = set('press-banca.barra', 90, 5, 'pecho', '2026-06-01');
-    const heavier = { ...him, weights: [...him.weights, { date: '2026-12-01', kg: 95 }] };
-    expect(rankOf(heavier, 'pecho', best, set('press-banca.barra', 60, 5, 'pecho'))?.best.date).toBe('2026-06-01');
+  it('cuentan las dos últimas semanas en que se entrenó ese músculo: si baja la fuerza, baja el rango', () => {
+    const on = (date: string, kg: number) => set('press-banca.barra', kg, 5, 'pecho', date);
+    const best = (...sets: ReturnType<typeof on>[]) => rankOf(him, 'pecho', ...sets)?.best.weightKg;
+    // Una serie peor en la misma semana o en la siguiente no lo baja.
+    expect(best(on('2026-12-07', 90), on('2026-12-11', 60), on('2026-12-15', 60))).toBe(90);
+    // A la tercera semana entrenada, la primera ya no cuenta.
+    expect(best(on('2026-12-07', 90), on('2026-12-15', 60), on('2026-12-21', 70))).toBe(70);
+    // Un mes sin entrenar no lo borra ni lo baja.
+    expect(best(on('2026-11-02', 80), on('2026-11-09', 90))).toBe(90);
+    expect(best(on('2026-11-09', 90), on('2026-12-21', 60))).toBe(90);
+  });
+
+  it('cada músculo lleva sus propias semanas', () => {
+    const bench = set('press-banca.barra', 90, 5, 'pecho', '2026-11-02');
+    const squats = ['2026-12-07', '2026-12-14', '2026-12-21'].map((d) =>
+      set('sentadilla.barra', 100, 5, 'cuadriceps', d),
+    );
+    expect(muscleRanks([bench, ...squats], him).pecho?.best.date).toBe('2026-11-02');
   });
 
   it('la edad baja la exigencia y nunca la sube', () => {
@@ -106,6 +123,31 @@ describe('rangos', () => {
     const ranks = muscleRanks([set('sentadilla.barra', 120, 1, 'cuadriceps')], him);
     expect(ranks.pantorrilla).toEqual(ranks.cuadriceps);
     expect(ranks.abductores).toBeNull();
+  });
+
+  it('abdomen, lumbar, abductores y aductores tienen cada uno el suyo', () => {
+    const ranks = muscleRanks(
+      [
+        set('extension-lumbar.maquina', 80, 9, 'lumbar'),
+        set('curl-abdomen.maquina', 40, 12, 'abdomen'),
+        set('aductor.maquina', 60, 10, 'aductores'),
+      ],
+      him,
+    );
+    expect(ranks.lumbar?.best.variantId).toBe('extension-lumbar.maquina');
+    expect(ranks.abdomen?.best.variantId).toBe('curl-abdomen.maquina');
+    expect(ranks.oblicuos).toEqual(ranks.abdomen);
+    expect(ranks.aductores?.best.variantId).toBe('aductor.maquina');
+    expect([ranks.abductores, ranks.gluteo, ranks.cuadriceps]).toEqual([null, null, null]);
+  });
+
+  it('los que solo dan rango con máquina son esos, y ninguno más', () => {
+    const free = new Set(
+      CATALOG_SEED.filter((e) => e.variants.some((v) => RANK_LIFTS[v.id] && RANK_LIFTS[v.id].source !== 'maquina')).map(
+        (e) => e.primaryMuscle,
+      ),
+    );
+    expect(MUSCLES.filter((m) => rankSource(m) === m && !free.has(m)).sort()).toEqual([...MACHINE_ONLY].sort());
   });
 
   it('dice cuánto falta, en carga o en repeticiones sin lastre', () => {
@@ -128,6 +170,8 @@ describe('rangos', () => {
     expect(rankUp(at(75), at(85))).toBe('oro');
     expect(rankUp(at(83), at(85))).toBeNull();
     expect(rankUp(null, at(85))).toBeNull();
+    const machine = rankOf(him, 'pecho', set('press-banca.maquina', 200, 1, 'pecho'));
+    expect(rankUp(at(65), machine)).toBeNull();
   });
 });
 

@@ -33,9 +33,12 @@ export const ranks = {
   estimated: 'Aproximado: de ese ejercicio no hay datos de otra gente y se calcula a partir de uno parecido con barra.',
   machine: (exercises: string) =>
     `Aproximado: el peso de las máquinas cambia con la marca. Si anotas peso libre (${exercises}), el rango sale de ahí y puede cambiar.`,
+  machineOnly: 'Aproximado: el peso de las máquinas cambia con la marca.',
+  recent: 'Sale de tus 2 últimas semanas entrenando este músculo, sin las de descarga. Si pierdes fuerza, baja.',
   joined: (muscle: string) => `Va unido a ${muscle}: comparten el rango.`,
   noRank: (exercises: string) =>
     `Todavía no tiene rango. El más justo sale con peso libre: ${exercises}. Con máquina o polea sale aproximado.`,
+  noRankMachine: (exercises: string) => `Todavía no tiene rango. Sale con ${exercises}, y es aproximado.`,
   record: 'Tu récord',
   goal: 'Tu meta',
   goalOf: (variant: string, now: string) => `${variant}, llevas ${now}`,
@@ -58,5 +61,8 @@ export const ranks = {
     isquios: 'peso muerto rumano o con piernas rígidas',
     cuadriceps: 'sentadilla, goblet, zancadas o búlgara',
     gluteo: 'hip thrust con barra o peso muerto sumo',
+    abductores: 'la máquina de abductores',
+    aductores: 'la máquina de aductores',
+    abdomen: 'crunch en máquina o en polea',
   } as Partial<Record<Muscle, string>>,
 };

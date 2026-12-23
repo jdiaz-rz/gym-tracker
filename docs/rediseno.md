@@ -84,7 +84,7 @@ Sale del tablero «App de entrenamiento: interfaz premium» de Julián. Todo va 
 
 ## En qué se aparta del diseño, y por qué
 
-- **Repeticiones:** el tablero las trae ya escritas; la app las propone en gris y hay que tocarlas (un toque en − o +), para no guardar por error unas que no hiciste.
+- **Repeticiones:** vienen ya escritas, como en el tablero: las de la vez anterior. Al principio salían en gris y había que tocarlas; Julián prefirió guardar con solo poner el peso.
 - **Anotar:** se agregó lo que el tablero no tenía: calentamiento, repeticiones en reserva, discos por lado, total de las dos mancuernas y peso sugerido.
 - **Biserie:** el tablero muestra un botón «Seguir con…» después de cada serie; la app pasa sola al otro ejercicio, como lo pediste antes.
 - **Descanso:** se agregó el interruptor «Empezar solo» dentro del mismo panel.

@@ -12,6 +12,11 @@ class RestAlarmReceiver : BroadcastReceiver() {
     // Con la app a la vista ya avisan la barra y su propia vibración.
     if (ProcessLifecycleOwner.get().lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) return
     RestAlarm.vibrate(context, intent.getLongArrayExtra("pattern") ?: LongArray(0))
-    RestAlarm.notify(context, intent.getStringExtra("title").orEmpty(), intent.getStringExtra("body").orEmpty())
+    RestAlarm.notify(
+      context,
+      intent.getStringExtra("title").orEmpty(),
+      intent.getStringExtra("body").orEmpty(),
+      intent.getStringExtra("url").orEmpty()
+    )
   }
 }
