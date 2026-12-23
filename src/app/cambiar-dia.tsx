@@ -5,6 +5,7 @@ import { Pressable, ScrollView, View } from 'react-native';
 
 import { useT } from '@/i18n';
 import { type Week, borrowExercises, saveWeek } from '@/db/week';
+import { deloadDay } from '@/domain/deload';
 import type { Routine } from '@/domain/routine';
 import type { Dict } from '@/i18n/es';
 import {
@@ -217,7 +218,9 @@ function PickBorrowDay({ routine, week, onPick }: { routine: Routine; week: Week
 function BorrowStep({ routine, week, dayId }: { routine: Routine; week: Week; dayId: string }) {
   const db = useSQLiteContext();
   const c = useTheme();
-  const day = routine.days.find((d) => d.id === dayId);
+  const found = routine.days.find((d) => d.id === dayId);
+  // Sumados a hoy también van con la descarga, si hay.
+  const day = found && week.deload ? deloadDay(found) : found;
   const already = new Set(week.extras.map((e) => e.id));
   const available = day?.exercises.filter((e) => !already.has(e.id)) ?? [];
   const [picked, setPicked] = useState<string[]>([]);

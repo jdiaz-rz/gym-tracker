@@ -2,7 +2,7 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { ScrollView } from 'react-native';
 
 import { useT } from '@/i18n';
-import { todayChanged } from '@/db/week';
+import { dayAsPlanned, todayChanged } from '@/db/week';
 import { contentWidth, space, useTheme } from '@/theme';
 import { TitleWithBody, musclesOf, useMuscleOf } from '@/ui/body-mini';
 import { DayPlan, daySummary } from '@/ui/day-plan';
@@ -19,10 +19,9 @@ export default function RoutineDayScreen() {
   const { state } = useWeek();
   const muscleOf = useMuscleOf();
   const base = state?.routine.days.find((d) => d.id === id);
-  // Si es el día de hoy se ve con los cambios de hoy, igual que en Hoy.
-  const todays = state && base && state.week.todayDay?.id === id ? state.week.todayDay : null;
-  const day = todays ?? base;
-  const changed = !!(state && base && todays && todayChanged(state.week, base));
+  // Igual que en Hoy y en Semana: con los cambios de hoy o con la descarga.
+  const day = state && base && dayAsPlanned(state.week, base);
+  const changed = !!(state && base && state.week.todayDay?.id === id && todayChanged(state.week, base));
 
   return (
     <ScrollView

@@ -8,7 +8,8 @@ import { addDays, weekStartOf } from '@/domain/week';
 import { cycleDays } from './cycle';
 import { getSetting, setSetting } from './settings';
 
-export type Deload = DeloadRow & { mode: DeloadMode };
+/** `daysLeft`: en ciclo, los entrenamientos que le quedan contando el que toca; null si termina en una fecha. */
+export type Deload = DeloadRow & { mode: DeloadMode; daysLeft: number | null };
 
 export type DeloadSettings = { every: number; mode: DeloadMode };
 
@@ -52,7 +53,8 @@ export async function currentDeload(db: SQLiteDatabase, today: string): Promise<
   if (!row) return null;
   const trained = row.cycleDays === null ? 0 : await trainedBetween(db, row.start, today);
   if (!deloadActive(row, today, trained)) return null;
-  return { ...row, mode: (await getDeloadSettings(db)).mode };
+  const daysLeft = row.cycleDays === null ? null : row.cycleDays - trained;
+  return { ...row, mode: (await getDeloadSettings(db)).mode, daysLeft };
 }
 
 async function insert(db: SQLiteDatabase, routine: Routine, start: string): Promise<void> {

@@ -4,7 +4,7 @@ import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useT } from '@/i18n';
-import { type Week, todayChanged } from '@/db/week';
+import { type Week, dayAsPlanned, todayChanged } from '@/db/week';
 import { type Routine, isSavedDay } from '@/domain/routine';
 import { type PlannedDay, statusOf, weekDates, weekdayOfDate } from '@/domain/week';
 import { contentWidth, space, useTheme } from '@/theme';
@@ -90,9 +90,8 @@ function WeekList({ routine, week, children }: { routine: Routine; week: Week; c
   const dayLine = (p: PlannedDay, label: string, line: boolean) => {
     const day = routine.days.find((d) => d.id === p.dayId);
     if (!day) return null;
-    // El día de hoy se muestra con los cambios de hoy (series, repeticiones, ejercicios), no como la rutina.
     const isTodays = p.date === week.today && week.todayDay?.id === day.id;
-    const shown = isTodays && week.todayDay ? week.todayDay : day;
+    const shown = dayAsPlanned(week, day);
     // Si la fecha de esta semana no es la que le da la rutina, se avisa de dónde venía.
     const moved = p.date !== null && day.weekday !== null && weekdayOfDate(p.date) !== day.weekday;
     const notes = [

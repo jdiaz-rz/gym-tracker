@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
 import { useT } from '@/i18n';
-import { type Week, saveWeek } from '@/db/week';
+import { type Week, dayAsPlanned, saveWeek } from '@/db/week';
 import { longDate } from '@/domain/logging';
 import { type Mark, missedDays, relativeDay, setMark } from '@/domain/week';
 import { contentWidth, space, useTheme } from '@/theme';
@@ -62,7 +62,10 @@ export default function TodayScreen() {
     );
     reload();
   };
-  const dayOf = (dayId: string) => state?.routine.days.find((d) => d.id === dayId);
+  const dayOf = (dayId: string) => {
+    const day = state?.routine.days.find((d) => d.id === dayId);
+    return state && day && dayAsPlanned(state.week, day);
+  };
   const nameOf = (dayId: string) => dayOf(dayId)?.name ?? '';
   const restToday = cycle?.now.kind === 'descanso' ? cycle.now : null;
   const next = week ? nextOf(week) : undefined;

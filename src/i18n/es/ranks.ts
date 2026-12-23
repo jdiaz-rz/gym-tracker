@@ -33,7 +33,7 @@ export const ranks = {
   estimated: 'Aproximado: de ese ejercicio no hay datos de otra gente y se calcula a partir de uno parecido con barra.',
   machine: (exercises: string) =>
     `Aproximado: el peso de las máquinas cambia con la marca, así que no pasa de Oro. Para medirte mejor anota peso libre (${exercises}): desde ahí el rango sale solo de eso y puede cambiar.`,
-  machineOnly: 'Aproximado: el peso de las máquinas cambia con la marca, así que no pasa de Oro.',
+  machineOnly: 'Aproximado: este músculo solo se mide con máquina o polea, y su peso cambia con la marca.',
   machineTop: (rank: string) => `Con máquina, ${rank} es lo más alto.`,
   recent: 'Sale de tus 2 últimas semanas entrenando este músculo, sin las de descarga. Si pierdes fuerza, baja.',
   recentFree:
@@ -41,8 +41,9 @@ export const ranks = {
   joined: (muscle: string) => `Va unido a ${muscle}: comparten el rango.`,
   noRank: (exercises: string) =>
     `Todavía no tiene rango. El más justo sale con peso libre: ${exercises}. Con máquina o polea sale aproximado y no pasa de Oro.`,
-  noRankMachine: (exercises: string) =>
-    `Todavía no tiene rango. Sale con ${exercises}, es aproximado y no pasa de Oro.`,
+  noRankMachine: (exercises: string) => `Todavía no tiene rango. Sale con ${exercises}, y es aproximado.`,
+  highest: 'Tu rango más alto',
+  reached: 'Cuándo llegaste a cada uno',
   record: 'Tu récord',
   goal: 'Tu meta',
   goalOf: (variant: string, now: string) => `${variant}, llevas ${now}`,

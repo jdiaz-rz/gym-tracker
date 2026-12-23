@@ -3,7 +3,7 @@ import { MUSCLES, type Muscle } from './anatomy';
 import { type BodyWeight, type Sex, ageOn, bodyOn } from './profile';
 import { epley } from './progression';
 import { weekStartOf } from './week';
-import { RANK_LIFTS, type RankBase, rankSource } from './rank-lifts';
+import { MACHINE_ONLY, RANK_LIFTS, type RankBase, rankSource } from './rank-lifts';
 import { RANK_TABLES } from './rank-tables';
 
 /** De menor a mayor. Desde bronce, superan a 10, 25, 50, 75, 90 y 99 de cada 100. */
@@ -78,7 +78,13 @@ const bodyLoad = (variantId: string, person: Person, date: string) =>
   /^(dominadas|fondos)\.corporal$/.test(variantId) ? (bodyOn(person.weights, date) ?? 0) : 0;
 
 /** `score`: el rango (0 = hierro) más cuánto del camino al siguiente lleva, de 0 a 1. */
-export type MuscleRank = { rank: Rank; score: number; best: RankSet };
+type Ranked = { rank: Rank; score: number; best: RankSet };
+export type MuscleRank = Ranked & {
+  /** Hasta dónde puede llegar ese músculo con lo que ha hecho (ver `MACHINE_TOP`). */
+  top: Rank;
+  /** Cada vez que llegó a un rango más alto que todos los de antes, en orden: el último es el más alto que ha tenido. */
+  reached: Ranked[];
+};
 
 /** A cuántos de cada 100 supera cada rango (hierro es el de empezar). */
 export const BEATS = [0, 10, 25, 50, 75, 90, 99];
@@ -103,21 +109,31 @@ export const RANK_WEEKS = 2;
 
 /**
  * Hasta dónde se llega solo con máquina o polea: el mismo peso puede costar la mitad en otra marca, así que los rangos
- * altos se ganan con peso libre.
+ * altos se ganan con peso libre. Los músculos que no tienen con qué (`MACHINE_ONLY`) no llevan tope.
  */
 export const MACHINE_TOP: Rank = 'oro';
 
-const byMachine = (r: { best: RankSet }) => RANK_LIFTS[r.best.variantId].source === 'maquina';
+const BEST = RANKS[RANKS.length - 1];
 
 /** No se puede subir más: ya es rubí, o lo más alto que da una máquina. */
-export const atTop = (r: MuscleRank): boolean => r.rank === (byMachine(r) ? MACHINE_TOP : RANKS[RANKS.length - 1]);
+export const atTop = (r: MuscleRank): boolean => r.rank === r.top;
 
 /** El mejor de las últimas semanas (de lunes a domingo) que hubo. Parar no borra el rango: siguen contando esas. */
-function recentBest(ranked: MuscleRank[]): MuscleRank | null {
+function recentBest(ranked: Ranked[]): Ranked {
   const weeks = [...new Set(ranked.map((r) => weekStartOf(r.best.date)))].sort().slice(-RANK_WEEKS);
-  return ranked
-    .filter((r) => r.best.date >= weeks[0])
-    .reduce<MuscleRank | null>((top, r) => (top && top.score >= r.score ? top : r), null);
+  return ranked.filter((r) => r.best.date >= weeks[0]).reduce((top, r) => (r.score > top.score ? r : top));
+}
+
+/** Los rangos a los que fue llegando, sin las bajadas. Si en un día pasó varios, queda el último. */
+function climbs(ranked: Ranked[]): Ranked[] {
+  const out: Ranked[] = [];
+  for (const r of [...ranked].sort((x, y) => x.best.date.localeCompare(y.best.date) || x.score - y.score)) {
+    const last = out.at(-1);
+    if (last && Math.floor(r.score) <= Math.floor(last.score)) continue;
+    if (last?.best.date === r.best.date) out.pop();
+    out.push(r);
+  }
+  return out;
 }
 
 /**
@@ -126,19 +142,24 @@ function recentBest(ranked: MuscleRank[]): MuscleRank | null {
  * máquina son para el músculo que no tiene ninguna. `sets` llega sin las de descarga.
  */
 export function muscleRanks(sets: (RankSet & { muscle: Muscle })[], person: Person): Record<Muscle, MuscleRank | null> {
-  const free = new Map<Muscle, MuscleRank[]>();
-  const machines = new Map<Muscle, MuscleRank[]>();
+  const free = new Map<Muscle, Ranked[]>();
+  const machines = new Map<Muscle, Ranked[]>();
+  const machineTop = (m: Muscle) => (MACHINE_ONLY.includes(m) ? BEST : MACHINE_TOP);
   for (const { muscle, ...set } of sets) {
     const steps = rankSteps(set.variantId, person, set.date);
     const kg = strength(set, person);
     if (!steps || kg <= 0) continue;
-    const machine = byMachine({ best: set });
-    const score = Math.min(scoreOf(kg, steps), machine ? RANKS.indexOf(MACHINE_TOP) : Infinity);
+    const machine = RANK_LIFTS[set.variantId].source === 'maquina';
+    const score = Math.min(scoreOf(kg, steps), RANKS.indexOf(machine ? machineTop(muscle) : BEST));
     const list = machine ? machines : free;
     if (!list.has(muscle)) list.set(muscle, []);
     list.get(muscle)!.push({ rank: RANKS[Math.floor(score)], score, best: set });
   }
-  const of = (m: Muscle) => recentBest(free.get(m) ?? machines.get(m) ?? []);
+  const of = (m: Muscle): MuscleRank | null => {
+    const ranked = free.get(m) ?? machines.get(m);
+    if (!ranked) return null;
+    return { ...recentBest(ranked), top: free.has(m) ? BEST : machineTop(m), reached: climbs(ranked) };
+  };
   return Object.fromEntries(MUSCLES.map((m) => [m, of(rankSource(m))])) as Record<Muscle, MuscleRank | null>;
 }
 

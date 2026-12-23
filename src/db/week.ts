@@ -2,7 +2,7 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { type Routine, type RoutineDay, SAVED_ROUTINE_ID, type ScheduledExercise, isSavedDay } from '@/domain/routine';
-import { deloadRoutine } from '@/domain/deload';
+import { deloadDay, deloadRoutine } from '@/domain/deload';
 import {
   type TodayItem,
   baseItems,
@@ -41,6 +41,8 @@ export type Week = {
   cycle?: CycleState | null;
   /** Descarga en curso (la lista de hoy ya viene con menos series). */
   deload?: Deload | null;
+  /** Días de rutina que esta semana (en ciclo, en lo que sigue) van con la descarga. */
+  lighter: Set<string>;
 };
 
 /**
@@ -131,7 +133,22 @@ export async function loadWeek(db: SQLiteDatabase, routine: Routine, today: stri
     hasSetsToday: (setsToday?.n ?? 0) > 0,
     cycle,
     deload,
+    lighter: new Set(deload ? lighterDays(deload, plan, cycle) : []),
   };
+}
+
+/** En semanal, los días con fecha dentro de la descarga; en ciclo, los próximos entrenamientos que le quedan. */
+function lighterDays(deload: Deload, plan: PlannedDay[], cycle: CycleState | null): string[] {
+  const { start, end, daysLeft } = deload;
+  if (daysLeft === null)
+    return plan.filter((p) => p.date !== null && p.date >= start && (!end || p.date <= end)).map((p) => p.dayId);
+  return (cycle?.steps ?? []).flatMap((s) => (s.kind === 'dia' ? [s.dayId] : [])).slice(0, daysLeft);
+}
+
+/** El día como toca de verdad: el de hoy con sus cambios, y los de la descarga con menos series. */
+export function dayAsPlanned(week: Week, day: RoutineDay): RoutineDay {
+  if (week.todayDay?.id === day.id) return week.todayDay;
+  return week.lighter.has(day.id) ? deloadDay(day) : day;
 }
 
 /** Guarda la semana completa como quedó tras un cambio. */

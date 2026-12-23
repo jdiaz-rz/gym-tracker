@@ -112,13 +112,42 @@ describe('rangos', () => {
   });
 
   it('con máquina no se pasa de oro, y ahí no se propone más peso', () => {
-    const top = rankOf(him, 'abductores', set('abductor.maquina', 150, 12, 'abductores'))!;
+    const top = rankOf(him, 'dorsal', set('jalon-pecho.ancho', 150, 12, 'dorsal'))!;
     expect(top).toMatchObject({ rank: 'oro', score: 3 });
     expect(atTop(top)).toBe(true);
     expect(nextStep(top, him, DAY)).toBeNull();
-    const low = rankOf(him, 'abductores', set('abductor.maquina', 40, 10, 'abductores'))!;
+    const low = rankOf(him, 'dorsal', set('jalon-pecho.ancho', 40, 10, 'dorsal'))!;
     expect(atTop(low)).toBe(false);
     expect(nextStep(low, him, DAY)).not.toBeNull();
+  });
+
+  it('los que no tienen peso libre llegan hasta rubí con máquina', () => {
+    const best = rankOf(him, 'abductores', set('abductor.maquina', 150, 12, 'abductores'))!;
+    expect(best).toMatchObject({ rank: 'rubi', top: 'rubi' });
+    const gold = rankOf(him, 'aductores', set('aductor.maquina', 80, 10, 'aductores'))!;
+    expect(gold.rank).toBe('oro');
+    expect(nextStep(gold, him, DAY)?.rank).toBe('esmeralda');
+  });
+
+  it('recuerda el rango más alto y cuándo llegó a cada uno', () => {
+    const on = (date: string, kg: number) => set('press-banca.barra', kg, 1, 'pecho', date);
+    const now = rankOf(
+      him,
+      'pecho',
+      on('2026-12-21', 75),
+      on('2026-09-07', 65),
+      on('2026-10-05', 75),
+      on('2026-10-05', 85),
+      on('2026-11-02', 97),
+      on('2026-12-14', 80),
+    )!;
+    // Bajó a plata, pero queda que llegó a esmeralda. De un mismo día queda solo el más alto.
+    expect(now.rank).toBe('plata');
+    expect(now.reached.map((r) => [r.rank, r.best.date])).toEqual([
+      ['bronce', '2026-09-07'],
+      ['oro', '2026-10-05'],
+      ['esmeralda', '2026-11-02'],
+    ]);
   });
 
   it('cada músculo lleva sus propias semanas', () => {

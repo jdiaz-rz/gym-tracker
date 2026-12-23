@@ -136,8 +136,8 @@ export const RANK_LIFTS: Record<string, RankLift> = {
   'sentadilla-bulgara.smith': machine('sentadilla', 0.5),
   'hip-thrust.maquina': machine('sentadilla', 1.3),
   'hip-thrust.smith': machine('sentadilla', 1.2),
-  'abductor.maquina': machine('sentadilla', 0.6),
-  'aductor.maquina': machine('sentadilla', 0.65),
+  'abductor.maquina': machine('sentadilla', 0.9),
+  'aductor.maquina': machine('sentadilla', 0.9),
 
   'curl-abdomen.maquina': machine('sentadilla', 0.55),
   'curl-abdomen.polea': machine('sentadilla', 0.45),

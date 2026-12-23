@@ -6,7 +6,7 @@ import { View } from 'react-native';
 
 import { useT } from '@/i18n';
 import { chooseCycleDay, cycleDays, skipCycleDay, undoCycleSkip } from '@/db/cycle';
-import type { Week } from '@/db/week';
+import { type Week, dayAsPlanned } from '@/db/week';
 import type { Routine } from '@/domain/routine';
 import { relativeDay } from '@/domain/week';
 import { space, useTheme } from '@/theme';
@@ -67,7 +67,8 @@ export function CycleRest({ week, routine, onChanged }: Props) {
   const db = useSQLiteContext();
   const now = week.cycle?.now;
   if (now?.kind !== 'descanso') return null;
-  const next = routine.days.find((d) => d.id === now.nextDayId) ?? null;
+  const planned = routine.days.find((d) => d.id === now.nextDayId);
+  const next = planned ? dayAsPlanned(week, planned) : null;
   return (
     <RestDay
       when={y.after}

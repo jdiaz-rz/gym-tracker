@@ -18,6 +18,7 @@ import { space, useTheme } from '@/theme';
 import { Button, Card, Txt } from '@/ui/primitives';
 import { RANK_TEXT, RANK_TONES } from '@/ui/rank-colors';
 import { RankEmblem } from '@/ui/rank-emblem';
+import { RankHistory } from '@/ui/rank-history';
 import { bestText } from '@/ui/record-text';
 
 type Props = {
@@ -138,7 +139,7 @@ function RankPart({ muscle, ranks, today }: Pick<Props, 'muscle' | 'ranks' | 'to
     now &&
     (next
       ? [k.beats(beatsOf(now.score)), k.missing(BEATS[level + 1] - beatsOf(now.score), k.names[next])]
-      : from === 'maquina'
+      : from === 'maquina' && !MACHINE_ONLY.includes(source)
         ? [k.machineTop(k.names[now.rank])]
         : [k.beats(beatsOf(now.score)), k.top]);
   const notes: string[] = [];
@@ -199,6 +200,9 @@ function RankPart({ muscle, ranks, today }: Pick<Props, 'muscle' | 'ranks' | 'to
         </Txt>
       ))}
       {now && ranks.person ? <NextLine now={now} ranks={ranks} today={today} /> : null}
+      {now && ranks.person ? (
+        <RankHistory key={muscle} reached={now.reached} lifts={ranks.lifts} today={today} />
+      ) : null}
     </View>
   );
 }

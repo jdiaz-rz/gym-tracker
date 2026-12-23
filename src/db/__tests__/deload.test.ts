@@ -5,7 +5,7 @@ import { migrate } from '../migrations';
 import { getActiveRoutine } from '../routine';
 import { addSet, getPreviousSets } from '../session';
 import { openTestDatabase } from '../testing/node-sqlite';
-import { loadWeekState } from '../week';
+import { dayAsPlanned, loadWeekState } from '../week';
 
 jest.mock('expo-crypto', () => ({
   randomUUID: () => jest.requireActual<typeof import('node:crypto')>('node:crypto').randomUUID(),
@@ -48,6 +48,35 @@ describe('descarga', () => {
     expect(first.effort).toEqual({ kind: 'reserva', min: 2, max: 3 });
     // El lunes siguiente ya terminó y la próxima queda a 6 semanas.
     expect((await loadWeekState(db, NEXT_MON))!.week.deload).toBeNull();
+  });
+
+  it('baja las series de todos los días que quedan dentro, no solo las de hoy', async () => {
+    const { db, routine } = await setup();
+    await startDeload(db, routine, WED);
+    const { week } = (await loadWeekState(db, WED))!;
+    const sets = (day: (typeof routine.days)[number]) => dayAsPlanned(week, day).exercises.map((e) => e.sets);
+    for (const day of routine.days) {
+      const date = week.plan.find((p) => p.dayId === day.id)!.date!;
+      const usual = day.exercises.map((e) => e.sets);
+      // El lunes y el martes fueron antes de empezarla.
+      expect(sets(day)).toEqual(date < WED ? usual : usual.map((n) => Math.ceil(n / 2)));
+    }
+  });
+
+  it('en ciclo baja solo los entrenamientos que le quedan', async () => {
+    const { db, routine, log } = await setup();
+    await setRoutineMode(db, routine.id, 'ciclo');
+    const cyc = (await getActiveRoutine(db))!;
+    await startDeload(db, cyc, MON);
+    await log(MON, 50, true, cyc.days[0].id);
+    const { week } = (await loadWeekState(db, '2026-12-22'))!;
+    // Ya hizo el primero: a ese le vuelve a tocar en la vuelta siguiente, sin descarga.
+    expect([...week.lighter].sort()).toEqual(
+      cyc.days
+        .slice(1)
+        .map((d) => d.id)
+        .sort(),
+    );
   });
 
   it('las sesiones de descarga no cuentan como la vez anterior para la sugerencia', async () => {

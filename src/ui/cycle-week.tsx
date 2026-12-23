@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 
 import { useT } from '@/i18n';
-import type { Week } from '@/db/week';
+import { type Week, dayAsPlanned } from '@/db/week';
 import type { Routine } from '@/domain/routine';
 import { weekdayOfDate } from '@/domain/week';
 import { space } from '@/theme';
@@ -32,7 +32,7 @@ export function CycleWeek({ routine, week, children }: { routine: Routine; week:
       <DayLines>
         {steps.map((step, i) => {
           const planned = step.kind === 'dia' ? dayOf(step.dayId) : undefined;
-          const day = i === 0 && planned && week.todayDay?.id === planned.id ? week.todayDay : planned;
+          const day = planned && dayAsPlanned(week, planned);
           return (
             <DayLine
               key={i}

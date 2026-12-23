@@ -18,6 +18,8 @@ import { listWarmups } from './warmup';
 /** `first`: primer día con series (null si aún no hay ninguno). */
 export type CalendarData = { marks: Record<string, CalendarMark>; trained: number; first: string | null };
 
+type Totals = { total: number; light: number };
+
 /** Primer día con series, o null si aún no hay ninguno. */
 export async function firstTrainingDate(db: SQLiteDatabase): Promise<string | null> {
   const row = await db.getFirstAsync<{ date: string | null }>(
@@ -33,28 +35,33 @@ export async function firstTrainingDate(db: SQLiteDatabase): Promise<string | nu
  */
 export async function loadCalendar(db: SQLiteDatabase, from: string, to: string, today: string): Promise<CalendarData> {
   const first = await firstTrainingDate(db);
-  const sessions = await db.getAllAsync<{ date: string; day: string | null; n: number }>(
-    `SELECT se.date, se.routine_day_id AS day, COUNT(st.id) AS n
+  const sessions = await db.getAllAsync<{ date: string; day: string | null; deload: number; n: number }>(
+    `SELECT se.date, se.routine_day_id AS day, se.deload, COUNT(st.id) AS n
      FROM session se JOIN exercise_set st ON st.session_id = se.id
      WHERE se.date BETWEEN ? AND ? GROUP BY se.id`,
     from,
     to,
   );
-  // Series que tocaban: con los cambios de ese día si los hubo; si no, las del día más las sumadas de otro.
-  const changed = await db.getAllAsync<{ date: string; day: string; total: number }>(
-    `SELECT i.date, i.routine_day_id AS day, SUM(COALESCE(i.sets, se.sets, ?)) AS total
+  // Series que tocaban: con los cambios de ese día si los hubo; si no, las del día más las sumadas de otro. En descarga
+  // (`light`), la mitad hacia arriba de las de la rutina, como en `deloadExercise`.
+  const changed = await db.getAllAsync<{ date: string; day: string } & Totals>(
+    `SELECT i.date, i.routine_day_id AS day, SUM(COALESCE(i.sets, se.sets, ?)) AS total,
+            SUM(COALESCE(i.sets, (se.sets + 1) / 2, ?)) AS light
      FROM day_item i LEFT JOIN scheduled_exercise se ON se.id = i.scheduled_exercise_id
      WHERE i.date BETWEEN ? AND ? AND (i.scheduled_exercise_id IS NULL OR se.id IS NOT NULL)
      GROUP BY i.date, i.routine_day_id`,
     ADDED_DEFAULTS.sets,
+    ADDED_DEFAULTS.sets,
     from,
     to,
   );
-  const dayTotals = await db.getAllAsync<{ day: string; total: number }>(
-    `SELECT routine_day_id AS day, SUM(sets) AS total FROM scheduled_exercise GROUP BY routine_day_id`,
+  const dayTotals = await db.getAllAsync<{ day: string } & Totals>(
+    `SELECT routine_day_id AS day, SUM(sets) AS total, SUM((sets + 1) / 2) AS light
+     FROM scheduled_exercise GROUP BY routine_day_id`,
   );
-  const extras = await db.getAllAsync<{ date: string; total: number }>(
-    `SELECT x.date, SUM(se.sets) AS total FROM day_extra x JOIN scheduled_exercise se ON se.id = x.scheduled_exercise_id
+  const extras = await db.getAllAsync<{ date: string } & Totals>(
+    `SELECT x.date, SUM(se.sets) AS total, SUM((se.sets + 1) / 2) AS light
+     FROM day_extra x JOIN scheduled_exercise se ON se.id = x.scheduled_exercise_id
      WHERE x.date BETWEEN ? AND ? GROUP BY x.date`,
     from,
     to,
@@ -62,11 +69,12 @@ export async function loadCalendar(db: SQLiteDatabase, from: string, to: string,
   const done = new Map<string, DoneDay>();
   for (const s of sessions) {
     let planned: number | null = null;
+    const count = (t: Totals | undefined) => (s.deload ? t?.light : t?.total) ?? 0;
     if (s.day) {
       const own = changed.find((c) => c.date === s.date && c.day === s.day);
       planned = own
-        ? own.total
-        : (dayTotals.find((d) => d.day === s.day)?.total ?? 0) + (extras.find((x) => x.date === s.date)?.total ?? 0);
+        ? count(own)
+        : count(dayTotals.find((d) => d.day === s.day)) + count(extras.find((x) => x.date === s.date));
       if (!planned) planned = null;
     }
     done.set(s.date, { sets: s.n, planned });

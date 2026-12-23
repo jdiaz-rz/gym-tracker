@@ -27,6 +27,7 @@ async function logSets(
   day: { id: string; exercises: { id: string; options: { exerciseId: string }[] }[] },
   n: number,
   kg = 60,
+  deload = false,
 ) {
   const ex = day.exercises[0];
   const variant = await db.getFirstAsync<{ id: string }>(
@@ -45,6 +46,7 @@ async function logSets(
         weightKg: kg,
         reps: 8,
         rir: null,
+        deload,
       }),
     );
   }
@@ -78,6 +80,17 @@ describe('calendario', () => {
     cal = await loadCalendar(db, '2026-12-01', '2026-12-31', TODAY);
     expect(cal.marks['2026-12-15']).toBe('saltado');
     expect(cal.trained).toBe(2);
+  });
+
+  it('en descarga basta con la mitad de las series para que quede completo', async () => {
+    const { db, arnold } = await setup();
+    const [mon, tue] = arnold.days;
+    const half = (day: typeof mon) => day.exercises.reduce((a, e) => a + Math.ceil(e.sets / 2), 0);
+    await logSets(db, '2026-12-14', mon, half(mon), 60, true);
+    await logSets(db, '2026-12-15', tue, half(tue) - 1, 60, true);
+    const { marks } = await loadCalendar(db, '2026-12-01', '2026-12-31', TODAY);
+    expect(marks['2026-12-14']).toBe('completo');
+    expect(marks['2026-12-15']).toBe('en_parte');
   });
 
   it('en semanas pasadas usa la rutina que tocó esa semana', async () => {

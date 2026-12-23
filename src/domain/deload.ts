@@ -2,7 +2,7 @@
 // fallo (2–3 en reserva) y, si se elige, un 10 % menos de peso. Funciones puras.
 import { workingSets } from './progression';
 import type { LoggedSet } from './logging';
-import type { Routine, ScheduledExercise } from './routine';
+import type { Routine, RoutineDay, ScheduledExercise } from './routine';
 import { type WeightUnit, toKg } from './units';
 import { addDays, weekStartOf } from './week';
 
@@ -22,8 +22,10 @@ export function deloadExercise(ex: ScheduledExercise): ScheduledExercise {
   };
 }
 
+export const deloadDay = (day: RoutineDay): RoutineDay => ({ ...day, exercises: day.exercises.map(deloadExercise) });
+
 export function deloadRoutine(routine: Routine): Routine {
-  return { ...routine, days: routine.days.map((d) => ({ ...d, exercises: d.exercises.map(deloadExercise) })) };
+  return { ...routine, days: routine.days.map(deloadDay) };
 }
 
 /** Peso de descarga: el 90 % redondeado al aumento mínimo de la máquina (nunca negativo). */
