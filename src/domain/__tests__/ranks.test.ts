@@ -4,7 +4,7 @@ import { MUSCLES, type Muscle } from '../anatomy';
 import { ageOn, dateText, parseBirthDate } from '../profile';
 import { MACHINE_ONLY, RANK_LIFTS, rankSource } from '../rank-lifts';
 import { RANK_TABLES } from '../rank-tables';
-import { type Person, type RankSet, beatsOf, muscleRanks, nextStep, rankSteps, rankUp } from '../ranks';
+import { type Person, type RankSet, atTop, beatsOf, muscleRanks, nextStep, rankSteps, rankUp } from '../ranks';
 
 const DAY = '2026-12-22';
 const him: Person = { sex: 'hombre', birthDate: null, weights: [{ date: '2026-01-01', kg: 74 }] };
@@ -74,7 +74,7 @@ describe('rangos', () => {
   it('la máquina cuenta solo si no hay peso libre, aunque dé más', () => {
     const hack = set('sentadilla-hack.maquina', 150, 10, 'cuadriceps');
     const squat = set('sentadilla.barra', 80, 5, 'cuadriceps');
-    expect(rankOf(him, 'cuadriceps', hack)?.rank).toBe('diamante');
+    expect(rankOf(him, 'cuadriceps', hack)?.rank).toBe('oro');
     expect(rankOf(him, 'cuadriceps', hack, squat)).toMatchObject({
       rank: 'plata',
       best: { variantId: 'sentadilla.barra' },
@@ -101,6 +101,24 @@ describe('rangos', () => {
     // Un mes sin entrenar no lo borra ni lo baja.
     expect(best(on('2026-11-02', 80), on('2026-11-09', 90))).toBe(90);
     expect(best(on('2026-11-09', 90), on('2026-12-21', 60))).toBe(90);
+  });
+
+  it('con peso libre alguna vez, las máquinas no cuentan aunque sean más recientes', () => {
+    const bench = set('press-banca.barra', 60, 5, 'pecho', '2026-01-05');
+    const machine = ['2026-12-07', '2026-12-14', '2026-12-21'].map((d) =>
+      set('press-banca.maquina', 100, 8, 'pecho', d),
+    );
+    expect(rankOf(him, 'pecho', bench, ...machine)?.best.variantId).toBe('press-banca.barra');
+  });
+
+  it('con máquina no se pasa de oro, y ahí no se propone más peso', () => {
+    const top = rankOf(him, 'abductores', set('abductor.maquina', 150, 12, 'abductores'))!;
+    expect(top).toMatchObject({ rank: 'oro', score: 3 });
+    expect(atTop(top)).toBe(true);
+    expect(nextStep(top, him, DAY)).toBeNull();
+    const low = rankOf(him, 'abductores', set('abductor.maquina', 40, 10, 'abductores'))!;
+    expect(atTop(low)).toBe(false);
+    expect(nextStep(low, him, DAY)).not.toBeNull();
   });
 
   it('cada músculo lleva sus propias semanas', () => {
@@ -170,8 +188,6 @@ describe('rangos', () => {
     expect(rankUp(at(75), at(85))).toBe('oro');
     expect(rankUp(at(83), at(85))).toBeNull();
     expect(rankUp(null, at(85))).toBeNull();
-    const machine = rankOf(him, 'pecho', set('press-banca.maquina', 200, 1, 'pecho'));
-    expect(rankUp(at(65), machine)).toBeNull();
   });
 });
 

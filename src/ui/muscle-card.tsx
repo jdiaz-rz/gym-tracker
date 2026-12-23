@@ -11,7 +11,7 @@ import { isAssisted } from '@/domain/catalog';
 import { loadText } from '@/domain/logging';
 import type { Work } from '@/domain/muscle-work';
 import { MACHINE_ONLY, RANK_LIFTS, rankSource } from '@/domain/rank-lifts';
-import { BEATS, type MuscleRank, RANKS, beatsOf, nextStep } from '@/domain/ranks';
+import { BEATS, type MuscleRank, RANKS, atTop, beatsOf, nextStep } from '@/domain/ranks';
 import { fromKg, toKg } from '@/domain/units';
 import { useT } from '@/i18n';
 import { space, useTheme } from '@/theme';
@@ -132,20 +132,23 @@ function RankPart({ muscle, ranks, today }: Pick<Props, 'muscle' | 'ranks' | 'to
   const source = rankSource(muscle);
   const now = ranks.muscles?.[muscle] ?? null;
   const level = now ? RANKS.indexOf(now.rank) : 0;
-  const next = now && level < RANKS.length - 1 ? RANKS[level + 1] : null;
-  const phrase = now && [
-    k.beats(beatsOf(now.score)),
-    next ? k.missing(BEATS[level + 1] - beatsOf(now.score), k.names[next]) : k.top,
-  ];
+  const next = now && !atTop(now) ? RANKS[level + 1] : null;
+  const from = now && RANK_LIFTS[now.best.variantId].source;
+  const phrase =
+    now &&
+    (next
+      ? [k.beats(beatsOf(now.score)), k.missing(BEATS[level + 1] - beatsOf(now.score), k.names[next])]
+      : from === 'maquina'
+        ? [k.machineTop(k.names[now.rank])]
+        : [k.beats(beatsOf(now.score)), k.top]);
   const notes: string[] = [];
   if (source !== muscle) notes.push(k.joined(t.labels.muscles[source].toLowerCase()));
   const only = MACHINE_ONLY.includes(source);
   const examples = k.examples[source] ?? '';
   if (ranks.person && !now) notes.push(only ? k.noRankMachine(examples) : k.noRank(examples));
-  const from = now && RANK_LIFTS[now.best.variantId].source;
   if (from === 'estimado') notes.push(k.estimated);
   if (from === 'maquina') notes.push(only ? k.machineOnly : k.machine(examples));
-  if (now) notes.push(k.recent);
+  if (now) notes.push(from === 'maquina' ? k.recent : k.recentFree);
   return (
     <View style={{ gap: 14 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>

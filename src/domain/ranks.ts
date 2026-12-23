@@ -102,38 +102,47 @@ function scoreOf(kg: number, steps: number[]): number {
 export const RANK_WEEKS = 2;
 
 /**
- * Las series de las últimas semanas (de lunes a domingo) en que se entrenó cada músculo. Parar no borra el rango: siguen
- * contando las últimas que hubo.
+ * Hasta dónde se llega solo con máquina o polea: el mismo peso puede costar la mitad en otra marca, así que los rangos
+ * altos se ganan con peso libre.
  */
-function recent<T extends { muscle: Muscle; date: string }>(sets: T[]): T[] {
-  const weeks = new Map<Muscle, Set<string>>();
-  for (const s of sets) weeks.set(s.muscle, (weeks.get(s.muscle) ?? new Set()).add(weekStartOf(s.date)));
-  const from = new Map([...weeks].map(([m, w]) => [m, [...w].sort().slice(-RANK_WEEKS)[0]]));
-  return sets.filter((s) => s.date >= from.get(s.muscle)!);
+export const MACHINE_TOP: Rank = 'oro';
+
+const byMachine = (r: { best: RankSet }) => RANK_LIFTS[r.best.variantId].source === 'maquina';
+
+/** No se puede subir más: ya es rubí, o lo más alto que da una máquina. */
+export const atTop = (r: MuscleRank): boolean => r.rank === (byMachine(r) ? MACHINE_TOP : RANKS[RANKS.length - 1]);
+
+/** El mejor de las últimas semanas (de lunes a domingo) que hubo. Parar no borra el rango: siguen contando esas. */
+function recentBest(ranked: MuscleRank[]): MuscleRank | null {
+  const weeks = [...new Set(ranked.map((r) => weekStartOf(r.best.date)))].sort().slice(-RANK_WEEKS);
+  return ranked
+    .filter((r) => r.best.date >= weeks[0])
+    .reduce<MuscleRank | null>((top, r) => (top && top.score >= r.score ? top : r), null);
 }
 
 /**
  * El rango de cada músculo: el de su mejor serie de las dos últimas semanas en que se entrenó, medida con el peso y la
- * edad de ese día. Las de máquina solo cuentan si en esas semanas no hay ninguna con peso libre. `all` llega sin las
- * de descarga.
+ * edad de ese día. Si alguna vez se hizo con peso libre solo cuentan esas series, aunque sean de hace tiempo; las de
+ * máquina son para el músculo que no tiene ninguna. `sets` llega sin las de descarga.
  */
-export function muscleRanks(all: (RankSet & { muscle: Muscle })[], person: Person): Record<Muscle, MuscleRank | null> {
-  const sets = recent(all);
-  const free = new Map<Muscle, MuscleRank>();
-  const machines = new Map<Muscle, MuscleRank>();
+export function muscleRanks(sets: (RankSet & { muscle: Muscle })[], person: Person): Record<Muscle, MuscleRank | null> {
+  const free = new Map<Muscle, MuscleRank[]>();
+  const machines = new Map<Muscle, MuscleRank[]>();
   for (const { muscle, ...set } of sets) {
     const steps = rankSteps(set.variantId, person, set.date);
     const kg = strength(set, person);
     if (!steps || kg <= 0) continue;
-    const score = scoreOf(kg, steps);
-    const best = RANK_LIFTS[set.variantId].source === 'maquina' ? machines : free;
-    if (score > (best.get(muscle)?.score ?? -1)) best.set(muscle, { rank: RANKS[Math.floor(score)], score, best: set });
+    const machine = byMachine({ best: set });
+    const score = Math.min(scoreOf(kg, steps), machine ? RANKS.indexOf(MACHINE_TOP) : Infinity);
+    const list = machine ? machines : free;
+    if (!list.has(muscle)) list.set(muscle, []);
+    list.get(muscle)!.push({ rank: RANKS[Math.floor(score)], score, best: set });
   }
-  const of = (m: Muscle) => free.get(m) ?? machines.get(m) ?? null;
+  const of = (m: Muscle) => recentBest(free.get(m) ?? machines.get(m) ?? []);
   return Object.fromEntries(MUSCLES.map((m) => [m, of(rankSource(m))])) as Record<Muscle, MuscleRank | null>;
 }
 
-/** Lo que falta para el rango siguiente con el mismo ejercicio: carga anotada y repeticiones. Null si ya es rubí. */
+/** Lo que falta para el rango siguiente con el mismo ejercicio: carga anotada y repeticiones. Null si no puede subir más. */
 export function nextStep(
   now: MuscleRank,
   person: Person,
@@ -142,7 +151,7 @@ export function nextStep(
   const i = RANKS.indexOf(now.rank);
   const { variantId } = now.best;
   const steps = rankSteps(variantId, person, today);
-  if (!steps || i === RANKS.length - 1) return null;
+  if (!steps || atTop(now)) return null;
   const goal = { rank: RANKS[i + 1], variantId };
   const body = bodyLoad(variantId, person, today);
   const reps = Math.min(now.best.reps, MAX_REPS);
@@ -153,12 +162,7 @@ export function nextStep(
   return { ...goal, weightKg, reps };
 }
 
-/**
- * El rango al que subió un músculo entre antes y después. El primero que se saca no cuenta como subir, y tampoco pasar
- * de medirse con peso libre a medirse con máquina.
- */
+/** El rango al que subió un músculo entre antes y después. El primero que se saca no cuenta como subir. */
 export function rankUp(before: MuscleRank | null, after: MuscleRank | null): Rank | null {
-  const machine = (r: MuscleRank | null) => !!r && RANK_LIFTS[r.best.variantId].source === 'maquina';
-  if (machine(after) && !machine(before)) return null;
   return before && after && Math.floor(after.score) > Math.floor(before.score) ? after.rank : null;
 }

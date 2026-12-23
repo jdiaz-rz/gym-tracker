@@ -204,7 +204,7 @@ Carga que se quiere levantar de verdad (al menos 1 repetición) en una variante,
 _Evitar_: objetivo (es otra cosa: ver Perfil)
 
 **Rango**:
-Qué tan fuerte es un músculo frente a otra gente del mismo sexo, peso y edad: hierro, bronce, plata, oro, esmeralda, diamante y rubí. Sale de la mejor serie de las dos últimas semanas en que se entrenó ese músculo, sin contar las de descarga: con peso libre o, si no hay ninguna, con máquina o polea. Por eso puede bajar; dejar de entrenar no lo cambia. Los músculos pequeños (antebrazo, pantorrilla y oblicuos) toman el de uno más grande. Es aproximado en máquinas y en ejercicios sin datos propios.
+Qué tan fuerte es un músculo frente a otra gente del mismo sexo, peso y edad: hierro, bronce, plata, oro, esmeralda, diamante y rubí. Sale de la mejor serie de las dos últimas semanas en que se entrenó ese músculo, sin contar las de descarga: si alguna vez lo hizo con peso libre cuentan solo esas series; si no, las de máquina o polea, que no pasan de oro. Por eso puede bajar; dejar de entrenar no lo cambia. Los músculos pequeños (antebrazo, pantorrilla y oblicuos) toman el de uno más grande. Es aproximado en máquinas y en ejercicios sin datos propios.
 _Evitar_: nivel (es lo que la persona dice de sí misma en el Perfil), liga
 
 ## Perfil
