@@ -144,14 +144,9 @@ export const SEGMENTS: Segment[] = [
 const on =
   (segment: Segment) =>
   (muscle: Patch['muscle'], height: number, ...rows: Row[]): Patch => ({ muscle, on: segment, height, rows });
-const [body, upper, lower, face] = [on(torso), on(arm), on(leg), on(head)];
+const [body, upper, lower] = [on(torso), on(arm), on(leg)];
 
 export const PATCHES: Patch[] = [
-  // Cara: cejas, nariz y orejas, apenas insinuadas.
-  face(null, 0.004, [1.746, 5, 46], [1.732, 3, 52], [1.72, 10, 44]),
-  face(null, 0.017, [1.73, 0, 6], [1.7, 0, 9], [1.679, 0, 13], [1.668, 0, 7]),
-  face(null, 0.013, [1.73, 88, 108], [1.705, 86, 110], [1.672, 88, 100]),
-
   // Cuello y torso, de frente.
   body(null, 0.012, [1.6, 66, 104], [1.56, 40, 78], [1.515, 10, 44], [1.497, 6, 26]),
   body('pecho', 0.034, [1.482, 12, 52], [1.458, 4, 68], [1.415, 3, 78], [1.365, 3, 78], [1.32, 4, 67], [1.284, 14, 42]),
