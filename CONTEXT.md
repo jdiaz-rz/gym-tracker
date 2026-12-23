@@ -239,3 +239,23 @@ Carga máxima que un profesional permite en un ejercicio. La app nunca propone m
 **Copia de seguridad**:
 Archivo con todos los datos de la persona (series, rutina con sus cambios, ejercicios y variantes, metas y ajustes) para guardarlo fuera del dispositivo. Importarla reemplaza todo lo que hay; lo anterior se guarda para poder deshacer la última importación.
 _Evitar_: respaldo, backup (en la interfaz)
+
+## Otros deportes
+
+**Deporte**:
+Cada apartado de la app con sus propias pantallas, calendario y progreso: Gym, Running, Ciclismo y los que se agreguen. Dice si usa GPS y qué mide.
+_Evitar_: modo, página, actividad
+
+**Salida**:
+Registro de una vez que se hizo un deporte distinto de Gym, con GPS o anotada a mano. No es una sesión: puede haber varias en una fecha y no cuenta para la rutina.
+_Evitar_: sesión, actividad, carrera
+
+**Recorrido**:
+Los puntos del GPS de una salida. Una salida anotada a mano no tiene.
+
+**Ritmo**:
+Minutos por kilómetro. Es la medida de Running; la de Ciclismo es la velocidad (km/h).
+
+**Parcial**:
+Tiempo de cada kilómetro de una salida.
+_Evitar_: vuelta (es de las biseries)

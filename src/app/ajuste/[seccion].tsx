@@ -7,6 +7,7 @@ import { contentWidth, space, useTheme } from '@/theme';
 import { BackupSection } from '@/ui/backup-section';
 import { DeloadSettings } from '@/ui/deload-ui';
 import { DiscomfortSection } from '@/ui/discomfort-section';
+import { GpsTestSection } from '@/ui/gps-test-section';
 import { PlateSettings } from '@/ui/plates';
 import { Txt } from '@/ui/primitives';
 import { ProfileSection } from '@/ui/profile-section';
@@ -34,6 +35,7 @@ const SECTIONS = {
   'maquinas-3d': Machine3DSettings,
   discos: PlateSettings,
   copia: BackupSection,
+  'prueba-gps': GpsTestSection,
 } as const;
 
 type SectionId = keyof typeof SECTIONS;

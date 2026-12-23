@@ -46,6 +46,16 @@
         }
       ],
       "expo-localization",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "La app usa tu ubicación para medir tus salidas.",
+          "motionUsagePermission": false,
+          "isAndroidForegroundServiceEnabled": true,
+          "androidForegroundServiceIcon": "./assets/images/android-icon-monochrome.png"
+        }
+      ],
+      "expo-task-manager",
       "./plugins/keep-expo-gl"
     ],
     "experiments": {

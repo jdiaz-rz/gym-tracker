@@ -156,6 +156,11 @@ export default function SettingsScreen() {
       warn: s !== null && !s.lastBackup,
       href: { pathname: '/ajuste/[seccion]', params: { seccion: 'copia' } },
     },
+    {
+      title: t.settings.sections['prueba-gps'],
+      detail: t.gps.detail,
+      href: { pathname: '/ajuste/[seccion]', params: { seccion: 'prueba-gps' } },
+    },
   ];
 
   return (

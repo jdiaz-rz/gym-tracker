@@ -4,6 +4,7 @@ import { assisted } from './es/assisted';
 import { catalog } from './es/catalog';
 import { common, errors, labels, names } from './es/common';
 import { discomfort } from './es/discomfort';
+import { gps } from './es/gps';
 import { machine3d } from './es/machine3d';
 import { plates } from './es/plates';
 import { profile } from './es/profile';
@@ -27,6 +28,7 @@ export const es = {
   discomfort,
   assisted,
   added,
+  gps,
   machine3d,
   plates,
   catalog,
@@ -63,6 +65,7 @@ export const es = {
       'maquinas-3d': 'Máquinas en 3D',
       discos: 'Barras y discos',
       copia: 'Copia de seguridad',
+      'prueba-gps': 'Prueba del GPS',
     },
     detail: {
       machines3dBoth: 'En la ficha y en la hoja de series',

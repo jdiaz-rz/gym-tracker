@@ -2,6 +2,8 @@ import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
 import { type SQLiteDatabase, SQLiteProvider } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
 
+// Se carga con la app para que el GPS pueda entregar puntos con la pantalla apagada.
+import '@/gps/gps-test';
 import { migrate } from '@/db/migrations';
 import { getSetting } from '@/db/settings';
 import { parseLangChoice, resolveLang, setLang, useT } from '@/i18n';

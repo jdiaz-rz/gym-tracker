@@ -4,6 +4,7 @@ import { assisted } from './en/assisted';
 import { catalog } from './en/catalog';
 import { common, errors, labels, names } from './en/common';
 import { discomfort } from './en/discomfort';
+import { gps } from './en/gps';
 import { machine3d } from './en/machine3d';
 import { plates } from './en/plates';
 import { profile } from './en/profile';
@@ -28,6 +29,7 @@ export const en: Dict = {
   discomfort,
   assisted,
   added,
+  gps,
   machine3d,
   plates,
   catalog,
@@ -64,6 +66,7 @@ export const en: Dict = {
       'maquinas-3d': '3D machines',
       discos: 'Bars and plates',
       copia: 'Backup',
+      'prueba-gps': 'GPS test',
     },
     detail: {
       machines3dBoth: 'On the exercise page and the set sheet',
