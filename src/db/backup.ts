@@ -109,10 +109,15 @@ export async function getBackupStatus(db: SQLiteDatabase, today: string): Promis
   const lastBackup = await getSetting(db, 'backup_last');
   const snoozedUntil = await getSetting(db, 'backup_snooze');
   const first = await db.getFirstAsync<{ date: string | null }>(
-    `SELECT MIN(se.date) AS date FROM exercise_set st JOIN session se ON se.id = st.session_id`,
+    `SELECT MIN(date) AS date FROM (
+       SELECT se.date FROM exercise_set st JOIN session se ON se.id = st.session_id
+       UNION ALL SELECT date FROM outing
+     )`,
   );
   const newer = await db.getFirstAsync<{ n: number }>(
-    `SELECT COUNT(*) AS n FROM exercise_set WHERE created_at > ?`,
+    `SELECT (SELECT COUNT(*) FROM exercise_set WHERE created_at > ?) +
+            (SELECT COUNT(*) FROM outing WHERE created_at > ?) AS n`,
+    lastBackup ?? '',
     lastBackup ?? '',
   );
   return {

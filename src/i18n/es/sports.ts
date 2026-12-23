@@ -1,0 +1,52 @@
+// Textos de los otros deportes: menú, registro a mano, historial y calendario.
+import type { SportId } from '@/domain/sports';
+
+const outings = (n: number) => (n === 1 ? '1 salida' : `${n} salidas`);
+
+export const sports = {
+  names: { gym: 'Gym', running: 'Running', ciclismo: 'Ciclismo' } as Record<SportId, string>,
+  menu: {
+    change: (name: string) => `Deporte: ${name}. Cambiar de deporte`,
+    title: 'Cambiar de deporte',
+    close: 'Cerrar',
+  },
+  tabs: { log: 'Registrar', history: 'Historial' },
+  outings,
+  log: {
+    byHand: 'Anotar una salida',
+    week: 'Esta semana',
+    last: 'Últimas salidas',
+    none: 'Aún no tienes salidas. Anota la primera con su distancia y su tiempo.',
+  },
+  form: {
+    newTitle: 'Anotar salida',
+    editTitle: 'Corregir salida',
+    missing: 'Esta salida ya no existe.',
+    day: '¿Qué día?',
+    yesterday: 'Ayer',
+    distance: 'Distancia (km)',
+    time: 'Tiempo',
+    hours: 'Horas',
+    minutes: 'Minutos',
+    seconds: 'Segundos',
+    climb: 'Metros de subida (opcional)',
+    pace: 'Ritmo',
+    speed: 'Velocidad',
+    problems: {
+      distancia: 'Escribe la distancia en kilómetros, por ejemplo 5,2.',
+      tiempo: 'Escribe cuánto duró.',
+      subida: 'Los metros de subida van sin decimales.',
+    },
+    save: 'Guardar salida',
+    remove: 'Borrar salida',
+    removeAsk: 'Se borra esta salida y no se puede recuperar.',
+    removeYes: 'Sí, borrar',
+  },
+  history: {
+    calendar: 'Calendario',
+    see: (date: string) => `Ver las salidas del ${date}`,
+    noneMonth: 'No hay salidas en este mes.',
+    wholeMonth: 'Ver todo el mes',
+    climb: (m: number) => `${m} m de subida`,
+  },
+};

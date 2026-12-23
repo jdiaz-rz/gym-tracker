@@ -180,7 +180,8 @@ export function BackupSection() {
             {b.summary(summary.sets, summary.sessions)}
             {summary.lastSession ? b.lastSession(shortDate(summary.lastSession, t)) : ''}
             {summary.goals ? b.goals(summary.goals) : ''}
-            {summary.photos ? b.photos(summary.photos) : ''}.
+            {summary.photos ? b.photos(summary.photos) : ''}
+            {summary.outings ? b.outings(summary.outings) : ''}.
           </Txt>
           <Txt variant="small" style={{ color: c.warning }}>
             {b.replacesAll(web)}

@@ -24,6 +24,7 @@ describe('archivo de copia', () => {
         sessions: 2,
         goals: 1,
         photos: 0,
+        outings: 0,
         lastSession: '2026-12-14',
       });
     expect(backupFileName('2026-12-20')).toBe('gym-copia-2026-12-20.json');

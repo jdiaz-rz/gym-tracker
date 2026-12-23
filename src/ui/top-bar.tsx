@@ -1,22 +1,24 @@
-// Línea superior de las pestañas: una etiqueta opcional (p. ej. la fecha en Hoy), una acción opcional de la
-// pestaña (p. ej. "Nuevo ejercicio") y el botón de Ajustes, siempre en el mismo sitio en todas las pestañas.
+// Línea superior de las pestañas: el menú de deportes, una acción opcional de la pestaña (p. ej. "Nuevo ejercicio") y
+// el botón de Ajustes, siempre en el mismo sitio. Debajo, una etiqueta opcional (p. ej. la fecha en Hoy).
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { Pressable, View } from 'react-native';
 
 import { useT } from '@/i18n';
+import type { SportId } from '@/domain/sports';
 import { font, radius, space, touch, useTheme } from '@/theme';
 import { Txt } from '@/ui/primitives';
+import { SportMenu } from '@/ui/sport-menu';
 
 const ICON = 22;
 const BADGE = 30;
 
 type Action = { label: string; onPress: () => void };
 
-export function TopBar({ label, action }: { label?: string; action?: Action }) {
+export function TopBar({ label, action, sport = 'gym' }: { label?: string; action?: Action; sport?: SportId }) {
   const c = useTheme();
   const t = useT();
-  return (
+  const bar = (
     <View
       style={{
         minHeight: font.label.lineHeight,
@@ -24,9 +26,7 @@ export function TopBar({ label, action }: { label?: string; action?: Action }) {
         alignItems: 'center',
         justifyContent: 'space-between',
       }}>
-      <Txt variant="label" muted>
-        {label ?? ''}
-      </Txt>
+      <SportMenu current={sport} />
       <View style={{ flexDirection: 'row', alignItems: 'center', marginRight: -space.md }}>
         {action ? (
           <IconButton label={action.label} onPress={action.onPress}>
@@ -47,6 +47,15 @@ export function TopBar({ label, action }: { label?: string; action?: Action }) {
           <Ionicons name="settings-outline" size={ICON} color={c.textMuted} />
         </IconButton>
       </View>
+    </View>
+  );
+  if (!label) return bar;
+  return (
+    <View style={{ gap: space.lg }}>
+      {bar}
+      <Txt variant="label" muted>
+        {label}
+      </Txt>
     </View>
   );
 }

@@ -11,6 +11,7 @@ import { profile } from './en/profile';
 import { progress } from './en/progress';
 import { routines } from './en/routines';
 import { session } from './en/session';
+import { sports } from './en/sports';
 import { today } from './en/today';
 import { week } from './en/week';
 import type { Dict } from './es';
@@ -32,6 +33,7 @@ export const en: Dict = {
   gps,
   machine3d,
   plates,
+  sports,
   catalog,
   dayEdit: {
     swapNoWeekday: (name) => `${name} is left without a weekday.`,
@@ -159,13 +161,14 @@ export const en: Dict = {
     lastSession: (date) => ` (the last one on ${date})`,
     goals: (n) => ` · ${n} ${n === 1 ? 'goal' : 'goals'}`,
     photos: (n) => ` · ${n} ${n === 1 ? 'photo' : 'photos'}`,
+    outings: (n) => ` · ${n} ${n === 1 ? 'outing' : 'outings'}`,
     replacesAll: (web) => `Replaces everything on this ${web ? 'browser' : 'phone'}. You can undo it.`,
     replace: 'Replace my data',
     undoAgain: 'Tap again to undo',
     undo: (date) => `Undo import (${date})`,
     reminderTitle: 'Back up your data',
-    reminderLast: (ago) => `Your last backup was ${ago} and you logged sets after it.`,
-    reminderNone: "You don't have any backup of your sets yet.",
+    reminderLast: (ago) => `Your last backup was ${ago} and you logged more after it.`,
+    reminderNone: "You don't have any backup of what you've logged yet.",
     reminderWhy: 'If you lose your phone or the app is deleted, the backup brings them back.',
     reminderDo: 'Back up',
     reminderDone: (file) => `Backup ready: ${file}. Keep it off your phone (Drive, your email).`,

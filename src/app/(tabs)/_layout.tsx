@@ -1,8 +1,11 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { Redirect, usePathname } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
+import { useState } from 'react';
 
 import { useT } from '@/i18n';
 import { useTheme } from '@/theme';
+import { currentSport } from '@/ui/current-sport';
 
 // Hoy queda en el centro y es donde abre la app; a la izquierda lo de planear, a la derecha lo de ver.
 export const unstable_settings = { initialRouteName: 'index' };
@@ -10,6 +13,10 @@ export const unstable_settings = { initialRouteName: 'index' };
 export default function TabsLayout() {
   const c = useTheme();
   const t = useT();
+  const path = usePathname();
+  // La app abre en el último deporte que se usó; solo al abrir, no al volver a Gym desde el menú.
+  const [elsewhere] = useState(() => path === '/' && currentSport() !== 'gym');
+  if (elsewhere) return <Redirect href="/registrar" />;
   return (
     <Tabs
       backBehavior="initialRoute"

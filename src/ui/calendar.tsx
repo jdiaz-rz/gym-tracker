@@ -13,7 +13,10 @@ import { Card, Chip, Txt } from '@/ui/primitives';
 import { useToday } from '@/ui/use-today';
 
 /** Tamaño de los cuadritos pequeños del mes. */
-const DOT = 20;
+export const MONTH_DOT = 20;
+
+/** Qué hace tocar un día; sin esto, abre lo que se entrenó. */
+type OnDay = { label: (date: string) => string; open: (date: string) => void };
 
 /** Se puede abrir un día solo si se entrenó. */
 const trained = (m: CalendarMark | undefined) => m === 'completo' || m === 'en_parte';
@@ -41,6 +44,7 @@ export function DayCell({
   size,
   dots,
   tappable,
+  onDay,
 }: {
   date: string;
   mark: CalendarMark;
@@ -48,6 +52,7 @@ export function DayCell({
   size?: number;
   dots?: boolean;
   tappable?: boolean;
+  onDay?: OnDay;
 }) {
   const c = useTheme();
   const t = useT();
@@ -118,9 +123,11 @@ export function DayCell({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={t.progress.calendar.see(date)}
+      accessibilityLabel={onDay ? onDay.label(date) : t.progress.calendar.see(date)}
       hitSlop={dots ? 6 : 0}
-      onPress={() => router.push({ pathname: '/historial/[fecha]', params: { fecha: date } })}
+      onPress={() =>
+        onDay ? onDay.open(date) : router.push({ pathname: '/historial/[fecha]', params: { fecha: date } })
+      }
       style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}>
       {cell}
     </Pressable>
@@ -144,6 +151,7 @@ export function MonthGrid({
   today,
   size,
   dots,
+  onDay,
 }: {
   year: number;
   month: number;
@@ -151,6 +159,7 @@ export function MonthGrid({
   today: string;
   size?: number;
   dots?: boolean;
+  onDay?: OnDay;
 }) {
   const c = useTheme();
   const t = useT();
@@ -187,6 +196,7 @@ export function MonthGrid({
                   size={size}
                   dots={dots}
                   tappable={!mini}
+                  onDay={onDay}
                 />
               ) : null}
             </View>
@@ -221,6 +231,52 @@ export function SimpleChip({ simple, onChange }: { simple: boolean; onChange: (v
   return <Chip label={t.progress.calendar.simple} selected={simple} onPress={() => onChange(!simple)} />;
 }
 
+/** El nombre del mes con una línea de detalle debajo y las flechas para cambiarlo. */
+export function MonthHeader({
+  year,
+  month,
+  detail,
+  onMove,
+}: {
+  year: number;
+  month: number;
+  detail: string;
+  onMove: (delta: number) => void;
+}) {
+  const c = useTheme();
+  const t = useT();
+  const arrow = (label: string, delta: number) => (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={delta < 0 ? t.progress.calendar.prevMonth : t.progress.calendar.nextMonth}
+      onPress={() => onMove(delta)}
+      style={({ pressed }) => ({
+        width: touch,
+        height: touch,
+        alignItems: 'center',
+        justifyContent: 'center',
+        opacity: pressed ? 0.5 : 1,
+      })}>
+      <Txt style={{ fontSize: 26, color: c.textMuted }}>{label}</Txt>
+    </Pressable>
+  );
+
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+      {arrow('‹', -1)}
+      <View style={{ flex: 1, alignItems: 'center' }}>
+        <Txt style={{ fontWeight: '700' }}>
+          {t.common.months[month - 1]} {year}
+        </Txt>
+        <Txt variant="small" muted>
+          {detail}
+        </Txt>
+      </View>
+      {arrow('›', 1)}
+    </View>
+  );
+}
+
 /** El mes en Progreso: flechas, total de días, cuadros grandes o pequeños, colores simples y botón para ver el año. */
 export function MonthCalendar({ initial }: { initial?: { year: number; month: number } }) {
   const c = useTheme();
@@ -242,42 +298,20 @@ export function MonthCalendar({ initial }: { initial?: { year: number; month: nu
     }, [db, at, today]),
   );
 
-  const arrow = (label: string, delta: number) => (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={delta < 0 ? t.progress.calendar.prevMonth : t.progress.calendar.nextMonth}
-      onPress={() => setAt(shiftMonth(at.year, at.month, delta))}
-      style={({ pressed }) => ({
-        width: touch,
-        height: touch,
-        alignItems: 'center',
-        justifyContent: 'center',
-        opacity: pressed ? 0.5 : 1,
-      })}>
-      <Txt style={{ fontSize: 26, color: c.textMuted }}>{label}</Txt>
-    </Pressable>
-  );
-
   return (
     <Card style={{ padding: space.md, gap: space.md }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-        {arrow('‹', -1)}
-        <View style={{ flex: 1, alignItems: 'center' }}>
-          <Txt style={{ fontWeight: '700' }}>
-            {t.common.months[at.month - 1]} {at.year}
-          </Txt>
-          <Txt variant="small" muted>
-            {data ? t.progress.calendar.trained(data.trained) : ' '}
-          </Txt>
-        </View>
-        {arrow('›', 1)}
-      </View>
+      <MonthHeader
+        year={at.year}
+        month={at.month}
+        detail={data ? t.progress.calendar.trained(data.trained) : ' '}
+        onMove={(delta) => setAt(shiftMonth(at.year, at.month, delta))}
+      />
       <MonthGrid
         year={at.year}
         month={at.month}
         marks={shownMarks(data?.marks ?? {}, prefs.simple)}
         today={today}
-        size={prefs.dots ? DOT : undefined}
+        size={prefs.dots ? MONTH_DOT : undefined}
         dots={prefs.dots}
       />
       <Legend simple={prefs.simple} dots={prefs.dots} />

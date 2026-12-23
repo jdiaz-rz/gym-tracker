@@ -5,17 +5,20 @@ import { StatusBar } from 'expo-status-bar';
 // Se carga con la app para que el GPS pueda entregar puntos con la pantalla apagada.
 import '@/gps/gps-test';
 import { migrate } from '@/db/migrations';
+import { getSport } from '@/db/outings';
 import { getSetting } from '@/db/settings';
 import { parseLangChoice, resolveLang, setLang, useT } from '@/i18n';
 import { useTheme } from '@/theme';
+import { setSport } from '@/ui/current-sport';
 import { KeyboardSpace } from '@/ui/keyboard-space';
 import { RestBar } from '@/ui/rest-bar';
 import { RestTimerProvider } from '@/ui/rest-timer';
 
-/** Prepara la base y elige el idioma antes de mostrar la primera pantalla. */
+/** Prepara la base y elige el idioma y el último deporte antes de mostrar la primera pantalla. */
 async function init(db: SQLiteDatabase) {
   await migrate(db);
   setLang(resolveLang(parseLangChoice(await getSetting(db, 'language'))));
+  setSport(await getSport(db));
 }
 
 export default function RootLayout() {
@@ -42,6 +45,8 @@ export default function RootLayout() {
           <KeyboardSpace>
             <Stack screenOptions={{ headerTintColor: c.text, headerShadowVisible: false }}>
               <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+              <Stack.Screen name="(deporte)" options={{ headerShown: false }} />
+              <Stack.Screen name="salida" options={{ title: '' }} />
               <Stack.Screen name="dia/[id]" options={{ title: '' }} />
               <Stack.Screen name="ejercicio/[id]" options={{ title: '' }} />
               <Stack.Screen name="sesion/[id]" options={{ title: '' }} />

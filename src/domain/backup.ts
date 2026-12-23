@@ -31,6 +31,7 @@ export const BACKUP_TABLES = [
   'day_extra',
   'day_item',
   'goal',
+  'outing',
 ] as const;
 export type BackupTable = (typeof BACKUP_TABLES)[number];
 
@@ -93,6 +94,7 @@ export function backupSummary(b: Backup): {
   sessions: number;
   goals: number;
   photos: number;
+  outings: number;
   lastSession: string | null;
 } {
   const sessions = (b.tables.session ?? []).map((r) => String(r.date)).sort();
@@ -101,6 +103,7 @@ export function backupSummary(b: Backup): {
     sessions: sessions.length,
     goals: b.tables.goal?.length ?? 0,
     photos: b.tables.variant_photo?.length ?? 0,
+    outings: b.tables.outing?.length ?? 0,
     lastSession: sessions.at(-1) ?? null,
   };
 }
@@ -114,16 +117,16 @@ export const REMIND_AFTER_DAYS = 14;
 export const SNOOZE_DAYS = 3;
 
 /**
- * ¿Recordar hacer una copia? Si hay series anotadas después de la última copia (o nunca se hizo) y ya pasaron
- * 14 días desde esa copia (o desde la primera serie). "Ahora no" lo calla unos días.
+ * ¿Recordar hacer una copia? Si hay series o salidas anotadas después de la última copia (o nunca se hizo) y ya pasaron
+ * 14 días desde esa copia (o desde lo primero que se anotó). "Ahora no" lo calla unos días.
  */
 export function shouldRemind(input: {
   today: string;
   /** Fecha AAAA-MM-DD de la última copia, o null. */
   lastBackup: string | null;
-  /** Fecha de la primera serie anotada, o null si no hay. */
+  /** Fecha de la primera serie o salida, o null si no hay. */
   firstSet: string | null;
-  /** Hay series anotadas después de la última copia. */
+  /** Hay series o salidas anotadas después de la última copia. */
   newSets: boolean;
   /** Fecha hasta la que se calló el aviso, o null. */
   snoozedUntil: string | null;

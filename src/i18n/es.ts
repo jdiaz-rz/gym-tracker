@@ -11,6 +11,7 @@ import { profile } from './es/profile';
 import { progress } from './es/progress';
 import { routines } from './es/routines';
 import { session } from './es/session';
+import { sports } from './es/sports';
 import { today } from './es/today';
 import { week } from './es/week';
 
@@ -31,6 +32,7 @@ export const es = {
   gps,
   machine3d,
   plates,
+  sports,
   catalog,
   dayEdit: {
     swapNoWeekday: (name: string) => `${name} queda sin día de la semana.`,
@@ -158,13 +160,14 @@ export const es = {
     lastSession: (date: string) => ` (la última el ${date})`,
     goals: (n: number) => ` · ${n} ${n === 1 ? 'meta' : 'metas'}`,
     photos: (n: number) => ` · ${n} ${n === 1 ? 'foto' : 'fotos'}`,
+    outings: (n: number) => ` · ${n} ${n === 1 ? 'salida' : 'salidas'}`,
     replacesAll: (web: boolean) => `Reemplaza todo lo de este ${web ? 'navegador' : 'celular'}. Puedes deshacerlo.`,
     replace: 'Reemplazar mis datos',
     undoAgain: 'Toca otra vez para deshacer',
     undo: (date: string) => `Deshacer importación (${date})`,
     reminderTitle: 'Haz una copia de tus datos',
-    reminderLast: (ago: string) => `Tu última copia fue ${ago} y anotaste series después.`,
-    reminderNone: 'Todavía no tienes ninguna copia de tus series.',
+    reminderLast: (ago: string) => `Tu última copia fue ${ago} y anotaste más cosas después.`,
+    reminderNone: 'Todavía no tienes ninguna copia de lo que has anotado.',
     reminderWhy: 'Si pierdes el celular o se borra la app, la copia te las devuelve.',
     reminderDo: 'Hacer copia',
     reminderDone: (file: string) => `Copia lista: ${file}. Guárdala fuera del celular (Drive, tu correo).`,

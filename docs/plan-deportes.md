@@ -14,8 +14,8 @@ Acordado con Julián el 2026-12-22. Va antes de la V3, para que las cuentas y la
 
 ## Orden
 
-1. Prueba del GPS con la pantalla apagada (Ajustes → Prueba del GPS), en el mismo APK de los cambios pendientes del gimnasio. Si falla, se ven opciones con Julián antes de seguir.
-2. Menú y registro a mano, con historial y calendario.
+1. Prueba del GPS con la pantalla apagada (Ajustes → Prueba del GPS), en el mismo APK de los cambios pendientes del gimnasio. La prueba corta con cable salió bien (cortes de 14 s como máximo); falta la caminata de 20 minutos sin cable. Si falla, se ven opciones con Julián antes de seguir.
+2. Menú y registro a mano, con historial y calendario. **Hecho el 2026-12-22** (falta probarlo en el celular).
 3. Registro con GPS: iniciar, pausar y terminar.
 4. Progreso: distancia por semana y mejores marcas.
 
