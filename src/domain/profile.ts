@@ -19,7 +19,8 @@ export type Profile = {
   goal: Goal | null;
   level: Level | null;
   sex: Sex | null;
-  birthYear: number | null;
+  /** AAAA-MM-DD. */
+  birthDate: string | null;
   /** Unidad del peso corporal (las máquinas tienen la suya). */
   unit: WeightUnit;
   /** Último peso anotado. */
@@ -54,12 +55,35 @@ export function parseSex(value: string | null): Sex | null {
 export const MIN_AGE = 18;
 const MAX_AGE = 100;
 
-/** Año de nacimiento escrito por la persona; null si no se entiende, no puede ser o no es mayor de edad. */
-export function parseBirthYear(text: string | null, thisYear: number): number | null {
-  if (!text || !/^\d{4}$/.test(text.trim())) return null;
-  const age = thisYear - Number(text);
-  // El año en que cumple 18 todavía puede tener 17: solo cuenta desde el siguiente.
-  return age > MIN_AGE && age <= MAX_AGE ? Number(text) : null;
+/** Una fecha como la escribe la persona, en tres casillas. */
+export type DateText = { day: string; month: string; year: string };
+
+export const NO_DATE: DateText = { day: '', month: '', year: '' };
+
+/** Años cumplidos en una fecha. */
+export function ageOn(birthDate: string, date: string): number {
+  const years = Number(date.slice(0, 4)) - Number(birthDate.slice(0, 4));
+  return date.slice(5) < birthDate.slice(5) ? years - 1 : years;
+}
+
+/** Fecha de nacimiento escrita (AAAA-MM-DD), o por qué no sirve: no existe esa fecha o aún no es mayor de edad. */
+export function parseBirthDate(text: DateText, today: string): { date: string } | { problem: 'invalid' | 'minor' } {
+  const [d, m, y] = [text.day, text.month, text.year].map((x) => x.trim());
+  if (!/^\d{1,2}$/.test(d) || !/^\d{1,2}$/.test(m) || !/^\d{4}$/.test(y)) return { problem: 'invalid' };
+  const at = new Date(Number(y), Number(m) - 1, Number(d));
+  // Un 31 de febrero se corre a marzo: esa fecha no existe.
+  if (at.getMonth() !== Number(m) - 1 || at.getDate() !== Number(d)) return { problem: 'invalid' };
+  const date = `${y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`;
+  const age = ageOn(date, today);
+  if (date > today || age > MAX_AGE) return { problem: 'invalid' };
+  return age >= MIN_AGE ? { date } : { problem: 'minor' };
+}
+
+/** La fecha guardada, en sus tres casillas. */
+export function dateText(date: string | null): DateText {
+  if (!date) return NO_DATE;
+  const [year, month, day] = date.split('-');
+  return { day: String(Number(day)), month: String(Number(month)), year };
 }
 
 /**

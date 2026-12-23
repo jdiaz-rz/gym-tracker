@@ -22,7 +22,7 @@ import type { WeightUnit } from '@/domain/units';
 import { useT } from '@/i18n';
 import { contentWidth, space, touch, useTheme } from '@/theme';
 import { Field, ShortField } from '@/ui/fields';
-import { Button, Card, Segments, Txt } from '@/ui/primitives';
+import { Button, Card, Txt, UnitSegments } from '@/ui/primitives';
 
 export const PLATES_KEY = 'plates';
 
@@ -168,14 +168,7 @@ export function PlateSettings() {
           <Txt variant="subheading" style={{ flexShrink: 1 }}>
             {k.bars}
           </Txt>
-          <Segments
-            options={[
-              { value: 'kg', label: 'kg' },
-              { value: 'lb', label: 'lb' },
-            ]}
-            value={unit}
-            onChange={setUnit}
-          />
+          <UnitSegments value={unit} onChange={setUnit} />
         </View>
         <View>
           {BAR_KINDS.map((kind) => (

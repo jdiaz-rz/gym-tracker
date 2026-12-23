@@ -1,6 +1,6 @@
 // Rangos: qué tan fuerte es cada músculo frente a otra gente del mismo sexo, peso y edad. Funciones puras.
 import { MUSCLES, type Muscle } from './anatomy';
-import { type BodyWeight, type Sex, bodyOn } from './profile';
+import { type BodyWeight, type Sex, ageOn, bodyOn } from './profile';
 import { epley } from './progression';
 import { RANK_LIFTS, type RankBase, rankSource } from './rank-lifts';
 import { RANK_TABLES } from './rank-tables';
@@ -10,7 +10,7 @@ export const RANKS = ['hierro', 'bronce', 'plata', 'oro', 'esmeralda', 'diamante
 export type Rank = (typeof RANKS)[number];
 
 /** Con quién se compara. Sin año de nacimiento no se ajusta por edad. */
-export type Person = { sex: Sex; birthYear: number | null; weights: BodyWeight[] };
+export type Person = { sex: Sex; birthDate: string | null; weights: BodyWeight[] };
 
 /** Con más repeticiones la fuerza estimada se infla: de ahí en adelante cuentan como 12. */
 export const MAX_REPS = 12;
@@ -50,7 +50,7 @@ export function rankSteps(variantId: string, person: Person, date: string): numb
   const body = bodyOn(person.weights, date);
   if (!lift || body === null) return null;
   const rows: readonly (readonly number[])[] = RANK_TABLES[lift.base][person.sex];
-  const age = person.birthYear === null ? null : Number(date.slice(0, 4)) - person.birthYear;
+  const age = person.birthDate === null ? null : ageOn(person.birthDate, date);
   const factor = age === null ? 1 : along(AGES, BY_AGE[person.sex][ageCurve(lift.base)], age);
   return RANKS.slice(1).map((_, i) => {
     // Pesar más nunca pide menos: en las clases con poca gente el dato a veces baja.

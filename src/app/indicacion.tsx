@@ -17,7 +17,7 @@ import { DayPicker } from '@/ui/discomfort-ui';
 import { ExercisePicker } from '@/ui/exercise-picker';
 import { LeaveDialog, useLeaveGuard } from '@/ui/leave-guard';
 import { Field } from '@/ui/fields';
-import { Button, Chip, SectionLabel, Segments, Txt, ScreenTitle } from '@/ui/primitives';
+import { Button, Chip, SectionLabel, Txt, UnitSegments, ScreenTitle } from '@/ui/primitives';
 
 const KINDS: Indication['kind'][] = ['no_musculo', 'no_ejercicio', 'tope', 'nota'];
 
@@ -129,14 +129,7 @@ export default function IndicationScreen() {
                 accessibilityLabel={`${k.maxWeight} (${unit})`}
               />
             </View>
-            <Segments
-              options={[
-                { value: 'kg', label: 'kg' },
-                { value: 'lb', label: 'lb' },
-              ]}
-              value={unit}
-              onChange={setUnit}
-            />
+            <UnitSegments value={unit} onChange={setUnit} />
           </View>
           <Txt variant="small" muted style={{ marginTop: space.sm }}>
             {k.maxHint}

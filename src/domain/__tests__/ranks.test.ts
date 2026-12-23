@@ -1,13 +1,13 @@
 import { CATALOG_SEED } from '@/db/catalog-seed';
 
 import { MUSCLES, type Muscle } from '../anatomy';
-import { parseBirthYear } from '../profile';
+import { ageOn, dateText, parseBirthDate } from '../profile';
 import { RANK_LIFTS, rankSource } from '../rank-lifts';
 import { RANK_TABLES } from '../rank-tables';
 import { type Person, type RankSet, beatsOf, muscleRanks, nextStep, rankSteps, rankUp } from '../ranks';
 
 const DAY = '2026-12-22';
-const him: Person = { sex: 'hombre', birthYear: null, weights: [{ date: '2026-01-01', kg: 74 }] };
+const him: Person = { sex: 'hombre', birthDate: null, weights: [{ date: '2026-01-01', kg: 74 }] };
 const set = (variantId: string, weightKg: number, reps: number, muscle: Muscle, date = DAY) => ({
   variantId,
   weightKg,
@@ -23,7 +23,7 @@ describe('rangos', () => {
     for (const id of Object.keys(RANK_LIFTS))
       for (const sex of ['hombre', 'mujer'] as const)
         for (let kg = 40; kg <= 150; kg += 5) {
-          const steps = rankSteps(id, { sex, birthYear: null, weights: [{ date: DAY, kg }] }, DAY)!;
+          const steps = rankSteps(id, { sex, birthDate: null, weights: [{ date: DAY, kg }] }, DAY)!;
           expect(steps).toHaveLength(6);
           steps.forEach((s, i) => expect(s).toBeGreaterThan(i ? steps[i - 1] : 0));
         }
@@ -95,7 +95,8 @@ describe('rangos', () => {
   });
 
   it('la edad baja la exigencia y nunca la sube', () => {
-    const at = (birthYear: number | null) => rankSteps('sentadilla.barra', { ...him, birthYear }, DAY)![2];
+    const at = (year: number | null) =>
+      rankSteps('sentadilla.barra', { ...him, birthDate: year === null ? null : `${year}-01-01` }, DAY)![2];
     expect(at(1998)).toBeCloseTo(at(null));
     expect(at(1966)).toBeLessThan(at(1976));
     for (let y = 1930; y <= 2007; y++) expect(at(y)).toBeLessThanOrEqual(at(null) + 1e-9);
@@ -130,9 +131,31 @@ describe('rangos', () => {
   });
 });
 
-test('el año de nacimiento solo se acepta de mayores de edad', () => {
-  expect(parseBirthYear('1998', 2026)).toBe(1998);
-  expect(parseBirthYear('2008', 2026)).toBeNull();
-  expect(parseBirthYear('2007', 2026)).toBe(2007);
-  expect(['98', '1890', 'abcd', '', '2030'].map((y) => parseBirthYear(y, 2026))).toEqual(Array(5).fill(null));
+describe('fecha de nacimiento', () => {
+  const read = (day: string, month: string, year: string) => parseBirthDate({ day, month, year }, '2026-12-23');
+
+  it('con día y mes, quien nació en 2008 entra desde que cumple 18', () => {
+    expect(read('5', '3', '1998')).toEqual({ date: '1998-03-05' });
+    expect(read('23', '12', '2008')).toEqual({ date: '2008-12-23' });
+    expect(read('24', '12', '2008')).toEqual({ problem: 'minor' });
+  });
+
+  it('no acepta fechas que no existen o a medias', () => {
+    for (const [d, m, y] of [
+      ['31', '2', '1998'],
+      ['0', '3', '1998'],
+      ['5', '13', '1998'],
+      ['5', '3', '98'],
+      ['5', '', '1998'],
+      ['5', '3', '1890'],
+      ['5', '3', '2030'],
+    ])
+      expect(read(d, m, y)).toEqual({ problem: 'invalid' });
+  });
+
+  it('cuenta los años cumplidos', () => {
+    expect(ageOn('2008-06-15', '2026-06-14')).toBe(17);
+    expect(ageOn('2008-06-15', '2026-06-15')).toBe(18);
+    expect(dateText('2008-06-05')).toEqual({ day: '5', month: '6', year: '2008' });
+  });
 });

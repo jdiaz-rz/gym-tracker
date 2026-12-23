@@ -54,11 +54,11 @@ export function ShortField(props: TextInputProps) {
 export function BigNumberField(props: TextInputProps) {
   const c = useTheme();
   return (
-    <TextInput
+    <CenteredInput
       placeholderTextColor="#5A5A5A"
       style={[
         withTypeface({ fontSize: 56, letterSpacing: -1.1 }, 600, 118),
-        { height: 80, paddingVertical: 0, borderBottomWidth: 1, borderBottomColor: '#4A4A4A', color: c.text },
+        { height: 80, padding: 0, borderBottomWidth: 1, borderBottomColor: '#4A4A4A', color: c.text },
       ]}
       {...props}
     />

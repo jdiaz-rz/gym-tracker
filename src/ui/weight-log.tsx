@@ -10,7 +10,7 @@ import { space, useTheme } from '@/theme';
 import { Confirm } from '@/ui/confirm';
 import { BigNumberField } from '@/ui/fields';
 import { Icon } from '@/ui/icon';
-import { Button, Card, Segments, SmallButton, Txt } from '@/ui/primitives';
+import { Button, Card, SmallButton, Txt, UnitSegments } from '@/ui/primitives';
 
 const SHOWN = 5;
 
@@ -50,14 +50,7 @@ export function WeightLog({
         <Txt variant="subheading" style={{ flex: 1 }}>
           {k.weight}
         </Txt>
-        <Segments
-          options={[
-            { value: 'kg', label: 'kg' },
-            { value: 'lb', label: 'lb' },
-          ]}
-          value={unit}
-          onChange={onUnit}
-        />
+        <UnitSegments value={unit} onChange={onUnit} />
       </View>
       <View>
         <Txt variant="small" muted>

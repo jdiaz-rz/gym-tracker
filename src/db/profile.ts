@@ -22,7 +22,9 @@ const KEYS = {
   level: 'profile_level',
   unit: 'profile_unit',
   sex: 'profile_sex',
-  birthYear: 'profile_birth_year',
+  birthDate: 'profile_birth_date',
+  /** Antes solo se guardaba el año. Ya no se lee: se borra al cambiar la fecha o borrar el perfil. */
+  oldBirthYear: 'profile_birth_year',
 } as const;
 
 async function setOrClear(db: SQLiteDatabase, key: string, value: string | null): Promise<void> {
@@ -31,19 +33,19 @@ async function setOrClear(db: SQLiteDatabase, key: string, value: string | null)
 }
 
 export async function getProfile(db: SQLiteDatabase): Promise<Profile> {
-  const [goal, level, unit, sex, birthYear, weights] = await Promise.all([
+  const [goal, level, unit, sex, birthDate, weights] = await Promise.all([
     getSetting(db, KEYS.goal),
     getSetting(db, KEYS.level),
     getSetting(db, KEYS.unit),
     getSetting(db, KEYS.sex),
-    getSetting(db, KEYS.birthYear),
+    getSetting(db, KEYS.birthDate),
     listBodyWeights(db),
   ]);
   return {
     goal: parseGoal(goal),
     level: parseLevel(level),
     sex: parseSex(sex),
-    birthYear: birthYear ? Number(birthYear) || null : null,
+    birthDate,
     unit: unit === 'lb' ? 'lb' : 'kg',
     weight: weights.at(-1) ?? null,
   };
@@ -52,8 +54,10 @@ export async function getProfile(db: SQLiteDatabase): Promise<Profile> {
 export const setGoal = (db: SQLiteDatabase, goal: Goal | null) => setOrClear(db, KEYS.goal, goal);
 export const setLevel = (db: SQLiteDatabase, level: Level | null) => setOrClear(db, KEYS.level, level);
 export const setSex = (db: SQLiteDatabase, sex: Sex | null) => setOrClear(db, KEYS.sex, sex);
-export const setBirthYear = (db: SQLiteDatabase, year: number | null) =>
-  setOrClear(db, KEYS.birthYear, year === null ? null : String(year));
+export async function setBirthDate(db: SQLiteDatabase, date: string | null): Promise<void> {
+  await setOrClear(db, KEYS.birthDate, date);
+  await setOrClear(db, KEYS.oldBirthYear, null);
+}
 export const setBodyUnit = (db: SQLiteDatabase, unit: WeightUnit) => setSetting(db, KEYS.unit, unit);
 
 /** Todo el historial de peso corporal, del más antiguo al más reciente. */

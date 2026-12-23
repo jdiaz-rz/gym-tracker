@@ -12,12 +12,7 @@ import { CenteredInput } from '@/ui/centered-input';
 import { DeleteVariant } from '@/ui/delete-variant';
 import { Icon } from '@/ui/icon';
 import { MachineBlock } from '@/ui/machine-3d';
-import { Card, IconButton, Segments, Txt, withTypeface } from '@/ui/primitives';
-
-const UNITS = [
-  { value: 'kg', label: 'kg' },
-  { value: 'lb', label: 'lb' },
-] as const;
+import { Card, IconButton, Segments, Txt, UnitSegments, withTypeface } from '@/ui/primitives';
 
 export function VariantCard({
   variant: v,
@@ -113,9 +108,7 @@ export function UnitRow({
 }) {
   return (
     <Row label={label}>
-      <View style={{ width: 120 }}>
-        <Segments options={UNITS} value={value} onChange={onChange} />
-      </View>
+      <UnitSegments value={value} onChange={onChange} />
     </Row>
   );
 }

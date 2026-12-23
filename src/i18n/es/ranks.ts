@@ -15,7 +15,7 @@ export const ranks = {
   } as Record<Rank, string>,
   none: 'Sin rango',
   compared: 'Te comparamos con otra gente de tu sexo, peso y edad.',
-  comparedNoAge: 'Te comparamos con otra gente de tu sexo y peso. Si anotas tu año de nacimiento, también por edad.',
+  comparedNoAge: 'Te comparamos con otra gente de tu sexo y peso. Si anotas tu fecha de nacimiento, también por edad.',
   a11y: 'Tu cuerpo, con cada músculo pintado con el color de su rango',
   needProfileTitle: 'Completa tu perfil para tener rango',
   needProfile: 'Hace falta tu peso corporal y con quién compararte. Se queda en tu celular.',

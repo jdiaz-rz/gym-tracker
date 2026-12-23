@@ -12,6 +12,7 @@ import {
   type ViewProps,
 } from 'react-native';
 
+import type { WeightUnit } from '@/domain/units';
 import { font, radius, space, touch, typeface, useTheme } from '@/theme';
 import { Icon, type IconName } from '@/ui/icon';
 
@@ -286,6 +287,20 @@ export function Segments<T extends string>({
     </View>
   );
 }
+
+/** kg o lb. Con ancho fijo: suelto en una fila, Android lo estira y tapa lo de al lado. */
+export function UnitSegments({ value, onChange }: { value: WeightUnit; onChange: (unit: WeightUnit) => void }) {
+  return (
+    <View style={{ width: 120 }}>
+      <Segments options={UNITS} value={value} onChange={onChange} />
+    </View>
+  );
+}
+
+const UNITS = [
+  { value: 'kg', label: 'kg' },
+  { value: 'lb', label: 'lb' },
+] as const;
 
 /** Círculo que se llena al marcarlo. */
 export function CheckMark({ on, size = 24 }: { on: boolean; size?: number }) {

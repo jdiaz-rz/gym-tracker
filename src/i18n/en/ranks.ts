@@ -14,7 +14,8 @@ export const ranks: Dict['ranks'] = {
   },
   none: 'No rank',
   compared: 'We compare you with other people of your sex, weight and age.',
-  comparedNoAge: 'We compare you with other people of your sex and weight. Add your birth year to compare by age too.',
+  comparedNoAge:
+    'We compare you with other people of your sex and weight. Add your date of birth to compare by age too.',
   a11y: 'Your body, with each muscle in the color of its rank',
   needProfileTitle: 'Complete your profile to get ranks',
   needProfile: 'We need your body weight and who to compare you with. It stays on your phone.',

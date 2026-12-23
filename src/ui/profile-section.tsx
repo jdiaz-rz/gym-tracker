@@ -12,20 +12,30 @@ import {
   getProfile,
   listBodyWeights,
   logBodyWeight,
-  setBirthYear,
+  setBirthDate,
   setBodyUnit,
   setGoal,
   setLevel,
   setSex,
 } from '@/db/profile';
 import { loadText, localDate } from '@/domain/logging';
-import { type BodyWeight, GOALS, LEVELS, type Profile, SEXES, parseBirthYear, parseBodyWeight } from '@/domain/profile';
+import {
+  type BodyWeight,
+  type DateText,
+  GOALS,
+  LEVELS,
+  type Profile,
+  SEXES,
+  dateText,
+  parseBirthDate,
+  parseBodyWeight,
+} from '@/domain/profile';
+import { BirthDateFields } from '@/ui/birth-date';
 import { space, touch, useTheme } from '@/theme';
 import { CompareChoice } from '@/ui/compare-choice';
 import { Confirm } from '@/ui/confirm';
 import { LeaveDialog, useLeaveGuard } from '@/ui/leave-guard';
 import { Icon, type IconName } from '@/ui/icon';
-import { ShortField } from '@/ui/fields';
 import { Button, Card, Segments, Txt } from '@/ui/primitives';
 import { Choice } from '@/ui/setting-rows';
 import { WeightLog } from '@/ui/weight-log';
@@ -56,12 +66,15 @@ export function ProfileSection() {
   const [notice, setNotice] = useState<{ text: string; bad?: boolean } | null>(null);
   const [deleting, setDeleting] = useState(false);
   const today = localDate(new Date());
-  const thisYear = Number(today.slice(0, 4));
   // null: sin tocar, se muestra el guardado.
-  const [yearText, setYearText] = useState<string | null>(null);
-  const [yearNotice, setYearNotice] = useState<{ text: string; bad?: boolean } | null>(null);
-  const yearChanged = yearText !== null && yearText.trim() !== String(data?.profile.birthYear ?? '');
-  const guard = useLeaveGuard(text.trim() !== '' || yearChanged);
+  const [birth, setBirth] = useState<DateText | null>(null);
+  const [birthNotice, setBirthNotice] = useState<{ text: string; bad?: boolean } | null>(null);
+  const savedBirth = dateText(data?.profile.birthDate ?? null);
+  const birthShown = birth ?? savedBirth;
+  const birthEmpty = !Object.values(birthShown).some((v) => v.trim());
+  const birthChanged =
+    birth !== null && (['day', 'month', 'year'] as const).some((p) => birth[p].trim() !== savedBirth[p]);
+  const guard = useLeaveGuard(text.trim() !== '' || birthChanged);
 
   const load = useCallback(
     () => Promise.all([getProfile(db), listBodyWeights(db)]).then(([profile, weights]) => ({ profile, weights })),
@@ -93,12 +106,13 @@ export function ProfileSection() {
     await act(() => logBodyWeight(db, localDate(new Date()), kg), k.saved(w(kg)));
   };
 
-  const yearOk = !yearText?.trim() || parseBirthYear(yearText, thisYear) !== null;
-  const saveYear = async () => {
-    if (!yearOk) return setYearNotice({ text: k.yearInvalid, bad: true });
-    await act(() => setBirthYear(db, parseBirthYear(yearText, thisYear)));
-    setYearNotice({ text: yearText?.trim() ? k.yearSaved : k.yearRemoved });
-    setYearText(null);
+  const birthRead = birthEmpty ? { date: null } : parseBirthDate(birthShown, today);
+  const birthProblem = 'problem' in birthRead ? (birthRead.problem === 'minor' ? k.dateMinor : k.dateInvalid) : null;
+  const saveBirth = async () => {
+    if ('problem' in birthRead) return setBirthNotice({ text: birthProblem ?? k.dateInvalid, bad: true });
+    await act(() => setBirthDate(db, birthRead.date));
+    setBirthNotice({ text: birthRead.date ? k.dateSaved : k.dateRemoved });
+    setBirth(null);
   };
 
   return (
@@ -108,13 +122,13 @@ export function ProfileSection() {
         problem={
           text.trim() !== '' && parseBodyWeight(text, profile.unit) === null
             ? k.invalid
-            : yearChanged && !yearOk
-              ? k.yearInvalid
+            : birthChanged
+              ? birthProblem
               : null
         }
         onSave={async () => {
           if (text.trim() !== '') await save();
-          if (yearChanged) await saveYear();
+          if (birthChanged) await saveBirth();
           guard.leave(() => {});
         }}
         onDiscard={() => guard.leave(() => {})}
@@ -188,41 +202,24 @@ export function ProfileSection() {
             />
           ))}
         </View>
-        <View
-          style={{
-            minHeight: 64,
-            borderTopWidth: 1,
-            borderBottomWidth: 1,
-            borderColor: c.border,
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: space.md,
-          }}>
-          <Txt variant="subheading" style={{ flex: 1 }}>
-            {k.birthYear}
-          </Txt>
-          <View style={{ width: 96 }}>
-            <ShortField
-              accessibilityLabel={k.birthYear}
-              placeholder={k.year}
-              value={yearText ?? String(profile.birthYear ?? '')}
-              onChangeText={(v) => {
-                setYearText(v);
-                setYearNotice(null);
-              }}
-              onSubmitEditing={saveYear}
-              keyboardType="number-pad"
-              maxLength={4}
-            />
-          </View>
+        <View style={{ borderTopWidth: 1, borderTopColor: c.border, paddingTop: space.lg, gap: space.md }}>
+          <Txt variant="subheading">{k.birthDate}</Txt>
+          <BirthDateFields
+            value={birthShown}
+            onChange={(v) => {
+              setBirth(v);
+              setBirthNotice(null);
+            }}
+            onSubmit={saveBirth}
+          />
         </View>
-        {yearChanged ? <Button title={k.saveYear} onPress={saveYear} /> : null}
-        {yearNotice ? (
+        {birthChanged ? <Button title={k.saveDate} onPress={saveBirth} /> : null}
+        {birthNotice ? (
           <Txt
             variant="small"
             accessibilityLiveRegion="polite"
-            style={{ color: yearNotice.bad ? c.warning : c.textMuted }}>
-            {yearNotice.text}
+            style={{ color: birthNotice.bad ? c.warning : c.textMuted }}>
+            {birthNotice.text}
           </Txt>
         ) : null}
         <Pressable accessibilityRole="link" onPress={() => Linking.openURL(RANK_SOURCE)} style={{ minHeight: touch }}>

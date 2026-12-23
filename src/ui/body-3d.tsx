@@ -210,7 +210,7 @@ export function BodySection({ records, goals, today }: Props) {
         ) : ranks.muscles ? (
           <RankList ranks={ranks.muscles} onSelect={setSelected} />
         ) : null}
-        {week ? null : <RankGuide note={ranks.person?.birthYear ? t.ranks.compared : t.ranks.comparedNoAge} />}
+        {week ? null : <RankGuide note={ranks.person?.birthDate ? t.ranks.compared : t.ranks.comparedNoAge} />}
       </View>
     </View>
   );

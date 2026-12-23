@@ -38,7 +38,7 @@ export type Ranks =
   | { person: null; muscles: null };
 
 export async function loadRanks(db: SQLiteDatabase): Promise<Ranks> {
-  const [{ sex, birthYear }, weights] = await Promise.all([getProfile(db), listBodyWeights(db)]);
+  const [{ sex, birthDate }, weights] = await Promise.all([getProfile(db), listBodyWeights(db)]);
   if (sex === null || weights.length === 0) return { person: null, muscles: null };
   const ids = Object.keys(RANK_LIFTS);
   const marks = ids.map(() => '?').join(', ');
@@ -68,6 +68,6 @@ export async function loadRanks(db: SQLiteDatabase): Promise<Ranks> {
       },
     ]),
   );
-  const person = { sex, birthYear, weights };
+  const person = { sex, birthDate, weights };
   return { person, muscles: muscleRanks(sets, person), lifts };
 }
