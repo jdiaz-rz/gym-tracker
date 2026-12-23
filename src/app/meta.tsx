@@ -13,8 +13,8 @@ import { texts, useT } from '@/i18n';
 import { contentWidth, space, useTheme } from '@/theme';
 import { ExercisePicker } from '@/ui/exercise-picker';
 import { LeaveDialog, useLeaveGuard } from '@/ui/leave-guard';
-import { Field } from '@/ui/fields';
-import { Button, Card, Chip, SectionLabel, Txt, ScreenTitle } from '@/ui/primitives';
+import { BigNumberField } from '@/ui/fields';
+import { Button, Card, Chip, IconButton, SmallButton, Txt, ScreenTitle } from '@/ui/primitives';
 
 const QUICK = [
   { key: 'months3', months: 3 },
@@ -92,7 +92,7 @@ export default function GoalScreen() {
 
   if (!loaded) {
     return (
-      <View style={{ flex: 1, backgroundColor: c.background, padding: space.lg }}>
+      <View style={{ flex: 1, backgroundColor: c.background, padding: space.xl }}>
         <Txt muted>{t.today.screen.loading}</Txt>
       </View>
     );
@@ -144,81 +144,88 @@ export default function GoalScreen() {
       contentContainerStyle={[contentWidth, { padding: space.xl, paddingTop: space.xs, paddingBottom: space.xxl }]}
       keyboardShouldPersistTaps="handled">
       <ScreenTitle>{t.titles.goal}</ScreenTitle>
-      <SectionLabel>{k.exercise}</SectionLabel>
-      <Card style={{ padding: space.lg, gap: space.md }}>
-        <Txt style={{ fontWeight: '600' }}>{exercise.exercise.name}</Txt>
-        {exercise.variants.length > 1 ? (
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-            {exercise.variants.map((v) => (
-              <Chip key={v.id} label={v.name} selected={v.id === variant?.id} onPress={() => setVariant(v)} />
-            ))}
+      <View style={{ marginTop: space.xl, gap: space.sm }}>
+        <Card style={{ padding: space.lg, gap: space.md }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+            <Txt variant="heading" style={{ flex: 1 }}>
+              {exercise.exercise.name}
+            </Txt>
+            <SmallButton title={k.change} onPress={() => setPicking(true)} />
           </View>
-        ) : null}
-        <Button kind="secondary" title={k.change} onPress={() => setPicking(true)} />
-      </Card>
+          {exercise.variants.length > 1 ? (
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+              {exercise.variants.map((v) => (
+                <Chip key={v.id} label={v.name} selected={v.id === variant?.id} onPress={() => setVariant(v)} />
+              ))}
+            </View>
+          ) : null}
+        </Card>
 
-      <SectionLabel>{(assisted ? a : k).target(unit)}</SectionLabel>
-      <Field
-        value={target}
-        onChangeText={setTarget}
-        keyboardType="decimal-pad"
-        placeholder={best === null ? k.example : (assisted ? a.lessThan : k.moreThan)(loadText(best, unit, t))}
-        accessibilityLabel={assisted ? a.target(unit) : k.targetIn(unit)}
-      />
-      <Txt variant="small" muted style={{ marginTop: space.sm }}>
-        {(assisted ? a : k).howReached}
-        {best === null ? '' : (assisted ? a.least : k.heaviest)(`${loadText(best, unit, t)} ${unit}`)}
-        {variant?.dumbbellPair ? k.perDumbbell : ''}
-        {variant?.equipment === 'peso_corporal' ? t.added.goal : ''}
-      </Txt>
-      {assisted && best === null ? (
-        <Txt variant="small" style={{ color: c.warning, marginTop: space.xs }}>
-          {a.needsSet}
-        </Txt>
-      ) : null}
-      {reached ? (
-        <Txt variant="small" style={{ color: c.warning, marginTop: space.xs }}>
-          {(assisted ? a : k).alreadyDone}
-        </Txt>
-      ) : null}
-
-      <SectionLabel>{k.deadline}</SectionLabel>
-      <Card style={{ padding: space.lg, gap: space.md }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-          <Button
-            kind="secondary"
-            title="−"
-            accessibilityLabel={k.monthBefore}
-            disabled={deadline !== null && addMonths(deadline, -1) <= today}
-            onPress={() => setDeadline(deadline === null ? base : addMonths(deadline, -1))}
+        <Card style={{ padding: space.lg, gap: space.md }}>
+          <Txt variant="subheading">{(assisted ? a : k).target(unit)}</Txt>
+          <BigNumberField
+            value={target}
+            onChangeText={setTarget}
+            keyboardType="decimal-pad"
+            placeholder={best === null ? '0' : loadText(best, unit, t)}
+            accessibilityLabel={assisted ? a.target(unit) : k.targetIn(unit)}
           />
-          <Txt style={{ flex: 1, textAlign: 'center', fontWeight: '600' }}>
-            {deadline === null ? k.noDeadline : longDate(deadline, t.common.locale)}
-          </Txt>
-          <Button
-            kind="secondary"
-            title="+"
-            accessibilityLabel={k.monthAfter}
-            onPress={() => setDeadline(deadline === null ? base : addMonths(deadline, 1))}
-          />
-        </View>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-          {QUICK.map((q) => (
-            <Chip
-              key={q.months}
-              label={k[q.key]}
-              selected={deadline === addMonths(today, q.months)}
-              onPress={() => setDeadline(addMonths(today, q.months))}
-            />
-          ))}
-          <Chip label={k.noDate} selected={deadline === null} onPress={() => setDeadline(null)} />
-        </View>
-        {deadline === null ? (
           <Txt variant="small" muted>
-            {k.noPace}
+            {(assisted ? a : k).howReached}
+            {best === null ? '' : (assisted ? a.least : k.heaviest)(`${loadText(best, unit, t)} ${unit}`)}
+            {variant?.dumbbellPair ? k.perDumbbell : ''}
+            {variant?.equipment === 'peso_corporal' ? t.added.goal : ''}
           </Txt>
-        ) : null}
-      </Card>
+          {assisted && best === null ? (
+            <Txt variant="small" style={{ color: c.warning }}>
+              {a.needsSet}
+            </Txt>
+          ) : null}
+          {reached ? (
+            <Txt variant="small" style={{ color: c.warning }}>
+              {(assisted ? a : k).alreadyDone}
+            </Txt>
+          ) : null}
+        </Card>
+
+        <Card style={{ padding: space.lg, gap: space.md }}>
+          <Txt variant="subheading">{k.deadline}</Txt>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+            <IconButton
+              filled
+              icon="previous"
+              label={k.monthBefore}
+              disabled={deadline !== null && addMonths(deadline, -1) <= today}
+              onPress={() => setDeadline(deadline === null ? base : addMonths(deadline, -1))}
+            />
+            <Txt variant="subheading" style={{ flex: 1, textAlign: 'center' }}>
+              {deadline === null ? k.noDeadline : longDate(deadline, t.common.locale)}
+            </Txt>
+            <IconButton
+              filled
+              icon="forward"
+              label={k.monthAfter}
+              onPress={() => setDeadline(deadline === null ? base : addMonths(deadline, 1))}
+            />
+          </View>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+            {QUICK.map((q) => (
+              <Chip
+                key={q.months}
+                label={k[q.key]}
+                selected={deadline === addMonths(today, q.months)}
+                onPress={() => setDeadline(addMonths(today, q.months))}
+              />
+            ))}
+            <Chip label={k.noDate} selected={deadline === null} onPress={() => setDeadline(null)} />
+          </View>
+          {deadline === null ? (
+            <Txt variant="small" muted>
+              {k.noPace}
+            </Txt>
+          ) : null}
+        </Card>
+      </View>
 
       <View style={{ marginTop: space.xl, gap: space.md }}>
         <Button title={id ? k.saveChanges : k.create} disabled={!valid} onPress={save} />

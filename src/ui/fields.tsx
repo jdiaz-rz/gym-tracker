@@ -17,7 +17,11 @@ export function Field({ label, ...rest }: TextInputProps & { label?: string }) {
       ) : null}
       <TextInput
         placeholderTextColor={c.textFaint}
-        style={[styles.field, withTypeface({ fontSize: 16 }), { color: c.text, backgroundColor: c.surfaceRaised }]}
+        style={[
+          styles.field,
+          withTypeface({ fontSize: 16 }),
+          { color: c.text, backgroundColor: c.surfaceRaised, paddingVertical: rest.multiline ? 14 : 0 },
+        ]}
         {...rest}
       />
     </View>
@@ -40,6 +44,21 @@ export function ShortField(props: TextInputProps) {
           color: c.text,
           textAlign: 'right',
         },
+      ]}
+      {...props}
+    />
+  );
+}
+
+/** El número principal de una pantalla, muy grande y con su raya debajo. */
+export function BigNumberField(props: TextInputProps) {
+  const c = useTheme();
+  return (
+    <TextInput
+      placeholderTextColor="#5A5A5A"
+      style={[
+        withTypeface({ fontSize: 56, letterSpacing: -1.1 }, 600, 118),
+        { height: 80, paddingVertical: 0, borderBottomWidth: 1, borderBottomColor: '#4A4A4A', color: c.text },
       ]}
       {...props}
     />

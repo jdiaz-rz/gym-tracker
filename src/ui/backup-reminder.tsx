@@ -46,8 +46,10 @@ export function BackupReminder() {
   return (
     <Card style={{ marginTop: space.lg, padding: space.lg, gap: space.md }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-        <Icon name="export" size={20} color={c.textMuted} />
-        <Txt style={{ fontWeight: '600', flex: 1 }}>{t.backup.reminderTitle}</Txt>
+        <Icon name="export" size={26} />
+        <Txt variant="subheading" style={{ flex: 1 }}>
+          {t.backup.reminderTitle}
+        </Txt>
       </View>
       <Txt variant="small" muted>
         {status.lastBackup
@@ -63,6 +65,7 @@ export function BackupReminder() {
       <View style={{ flexDirection: 'row', gap: space.sm }}>
         <View style={{ flex: 1 }}>
           <Button
+            kind="filled"
             title={t.backup.reminderDo}
             onPress={async () => {
               try {

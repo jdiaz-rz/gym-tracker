@@ -135,7 +135,7 @@ export const machine3d: Dict['machine3d'] = {
     'banco-espalda': 'Here it goes sideways: rest your upper back on the edge.',
     'banco-pie': 'Here it goes behind you, sideways: rest the top of your back foot on it.',
   },
-  withLevel: (name, level) => `${name} · ${level}`,
+  withLevel: (name, level) => `${name}: ${level}`,
   note: 'Turn it with one finger and zoom with two. It’s a simple drawing: the one in your gym may look different.',
   failed: 'This phone couldn’t show the 3D.',
   a11y: '3D drawing of the machine',

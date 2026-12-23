@@ -1,6 +1,6 @@
 // Foto y ajustes de la máquina de una variante.
 // - Sin nada guardado: solo un enlace para agregarlos.
-// - Con algo guardado: la foto (se abre en grande con zoom), el resumen "Asiento 4 · Respaldo 2" y la nota.
+// - Con algo guardado: la foto (se abre en grande con zoom), el resumen "Asiento 4, Respaldo 2" y la nota.
 // - Editando: tomar/elegir/eliminar la foto, niveles con flechas (vacíos permitidos), ajustes propios y nota.
 import { Image } from 'expo-image';
 import { router, useFocusEffect } from 'expo-router';
@@ -11,11 +11,11 @@ import { Pressable, View } from 'react-native';
 import { useT } from '@/i18n';
 import { type MachineInfo, getMachineInfo, setMachineNote, setMachinePhoto, setMachineSettings } from '@/db/machine';
 import { type MachineSetting, newSettingName, settingLabel, settingsSummary, stepLevel } from '@/domain/machine';
-import { radius, space, touch, useTheme } from '@/theme';
+import { radius, space, useTheme } from '@/theme';
 import { type PhotoSource, pickPhoto } from '@/ui/photo-files';
 import { Field } from '@/ui/fields';
-import { Button, Txt } from '@/ui/primitives';
-import { LinkRow } from '@/ui/rows';
+import { Button, IconButton, SmallButton, Txt } from '@/ui/primitives';
+import { LinkRow, Tile } from '@/ui/rows';
 import { Icon } from '@/ui/icon';
 
 const PHOTO_HEIGHT = 180;
@@ -77,7 +77,7 @@ export function MachineCard({
       onPress={() => router.push({ pathname: '/foto/[id]', params: { id: variantId } })}>
       <Image
         source={{ uri: info.photo }}
-        style={{ height: PHOTO_HEIGHT, borderRadius: radius.md, backgroundColor: c.surface }}
+        style={{ height: PHOTO_HEIGHT, borderRadius: radius.md, backgroundColor: c.surfaceRaised }}
         contentFit="cover"
       />
       <View
@@ -165,28 +165,26 @@ export function MachineCard({
     <View style={{ gap: space.sm }}>
       {photo}
       <View style={{ flexDirection: 'row', gap: space.sm }}>
-        <View style={{ flex: 1 }}>
-          <Button
-            kind="secondary"
-            title={info.photo ? m.otherPhoto : m.takePhoto}
-            disabled={busy}
-            onPress={() => choose('camera')}
-          />
-        </View>
-        <View style={{ flex: 1 }}>
-          <Button kind="secondary" title={m.fromGallery} disabled={busy} onPress={() => choose('library')} />
-        </View>
+        <Tile
+          compact
+          icon="photo"
+          title={info.photo ? m.otherPhoto : m.takePhoto}
+          disabled={busy}
+          onPress={() => choose('camera')}
+        />
+        <Tile compact icon="import" title={m.fromGallery} disabled={busy} onPress={() => choose('library')} />
       </View>
       {info.photo ? (
         <Button
           kind="secondary"
+          icon="trash"
           title={confirmRemove ? m.confirmRemove : m.removePhoto}
           disabled={busy}
           onPress={removePhoto}
         />
       ) : null}
 
-      <Txt variant="label" muted style={{ marginTop: space.sm }}>
+      <Txt variant="subheading" style={{ marginTop: space.md }}>
         {m.settings}
       </Txt>
       {info.settings.map((s, i) => (
@@ -194,35 +192,22 @@ export function MachineCard({
           <Txt style={{ flex: 1 }} numberOfLines={2}>
             {settingLabel(s, t)}
           </Txt>
-          <StepButton icon="down" label={m.down(settingLabel(s, t))} onPress={() => step(i, -1)} />
-          <View
-            style={{
-              width: 44,
-              height: 40,
-              borderRadius: radius.sm,
-              backgroundColor: c.surface,
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}>
-            <Txt style={{ fontWeight: '600', color: s.level === null ? c.textFaint : c.text }}>{s.level ?? '–'}</Txt>
-          </View>
-          <StepButton icon="up" label={m.up(settingLabel(s, t))} onPress={() => step(i, 1)} />
           {s.custom ? (
-            <StepButton icon="close" label={m.remove(s.name)} faint onPress={() => removeSetting(i)} />
-          ) : (
-            <View style={{ width: 36 }} />
-          )}
+            <IconButton icon="trash" size={20} label={m.remove(s.name)} onPress={() => removeSetting(i)} />
+          ) : null}
+          <IconButton filled icon="remove" size={20} label={m.down(settingLabel(s, t))} onPress={() => step(i, -1)} />
+          <Txt
+            variant="heading"
+            style={{ width: 40, textAlign: 'center', color: s.level === null ? c.textFaint : c.text }}>
+            {s.level ?? '–'}
+          </Txt>
+          <IconButton filled icon="add" size={20} label={m.up(settingLabel(s, t))} onPress={() => step(i, 1)} />
         </View>
       ))}
       {adding === null ? (
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => setAdding('')}
-          style={{ minHeight: touch, justifyContent: 'center' }}>
-          <Txt variant="small" muted>
-            {m.addSetting}
-          </Txt>
-        </Pressable>
+        <View style={{ flexDirection: 'row' }}>
+          <SmallButton icon="add" title={m.addSetting} onPress={() => setAdding('')} />
+        </View>
       ) : (
         <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: space.sm }}>
           <View style={{ flex: 1 }}>
@@ -236,7 +221,7 @@ export function MachineCard({
               accessibilityLabel={m.newSettingName}
             />
           </View>
-          <Button title={m.addButton} onPress={addSetting} />
+          <Button kind="secondary" title={m.addButton} onPress={addSetting} />
         </View>
       )}
 
@@ -262,38 +247,5 @@ export function MachineCard({
       ) : null}
       <Button title={t.common.done} disabled={busy} onPress={done} />
     </View>
-  );
-}
-
-function StepButton({
-  icon,
-  label,
-  faint,
-  onPress,
-}: {
-  icon: 'up' | 'down' | 'close';
-  label: string;
-  faint?: boolean;
-  onPress: () => void;
-}) {
-  const c = useTheme();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      onPress={onPress}
-      hitSlop={4}
-      style={({ pressed }) => ({
-        width: 36,
-        height: 40,
-        borderRadius: radius.sm,
-        borderWidth: faint ? 0 : 1,
-        borderColor: c.border,
-        alignItems: 'center',
-        justifyContent: 'center',
-        opacity: pressed ? 0.6 : 1,
-      })}>
-      <Icon name={icon} size={20} color={faint ? c.textFaint : c.text} />
-    </Pressable>
   );
 }

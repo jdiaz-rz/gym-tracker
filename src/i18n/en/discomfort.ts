@@ -95,7 +95,7 @@ export const discomfort: Dict['discomfort'] = {
     save: 'Save',
     exercises: 'Exercises it warns on',
     exercisesHint: 'Tap one to stop the warning or bring it back.',
-    addExercise: '+ It bothers me on another',
+    addExercise: 'It bothers me on another',
     whichExercise: 'Which other exercise does it bother you on?',
     dayBefore: 'One day earlier',
     dayAfter: 'One day later',

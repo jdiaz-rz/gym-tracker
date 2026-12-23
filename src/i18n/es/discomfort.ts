@@ -99,7 +99,7 @@ export const discomfort = {
     save: 'Guardar',
     exercises: 'Ejercicios en los que avisa',
     exercisesHint: 'Toca uno para que deje de avisar o vuelva a avisar.',
-    addExercise: '+ Me molesta en otro',
+    addExercise: 'Me molesta en otro',
     whichExercise: '¿En qué otro ejercicio te molesta?',
     dayBefore: 'Un día antes',
     dayAfter: 'Un día después',

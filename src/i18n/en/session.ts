@@ -96,7 +96,7 @@ export const session: Dict['session'] = {
   rest: {
     title: 'Rest',
     done: 'Rest over',
-    next: (name, n, of) => `Up next: ${name} · set ${n} of ${of}`,
+    next: (name, n, of) => `Up next: ${name}, set ${n} of ${of}`,
     allDone: "You've done everything for today.",
     left: (clock) => `${clock} left`,
     running: 'Resting',
@@ -145,7 +145,7 @@ export const session: Dict['session'] = {
     down: (name) => `Lower ${name}`,
     up: (name) => `Raise ${name}`,
     remove: (name) => `Remove ${name}`,
-    addSetting: '+ Add another setting',
+    addSetting: 'Add another setting',
     settingExample: 'E.g.: arm, grip',
     newSettingName: 'New setting name',
     addButton: 'Add',

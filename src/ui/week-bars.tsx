@@ -76,7 +76,7 @@ export function WeekBars({
                   height: b.value > 0 ? `${Math.max(3, (b.value / max) * 100)}%` : i === selected ? 2 : 0,
                   borderTopLeftRadius: 4,
                   borderTopRightRadius: 4,
-                  backgroundColor: i === selected ? c.text : c.textFaint,
+                  backgroundColor: i === selected ? c.accentBright : '#5A5A5A',
                 }}
               />
             </Pressable>

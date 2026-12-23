@@ -20,7 +20,7 @@ export const assisted = {
   record: (now: string, before: string) => `Menos ayuda o más repeticiones: ${now} (antes ${before})`,
   help: (w: string) => `${w} de ayuda`,
   least: 'Menor ayuda',
-  leastOn: (date: string) => `Con menos ayuda · ${date}`,
+  leastOn: (date: string) => `Con menos ayuda, ${date}`,
   chart: 'Ayuda usada',
   chartNote: 'La menor ayuda que usaste cada día. Si la línea baja, vas mejorando.',
   chartValue: (w: string) => `Ayuda ${w}`,

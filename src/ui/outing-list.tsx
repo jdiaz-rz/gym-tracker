@@ -11,7 +11,7 @@ import { space, touch, useTheme } from '@/theme';
 import { Card, Txt } from '@/ui/primitives';
 import { Icon } from '@/ui/icon';
 
-/** "2 salidas · 10,3 km · 54:20" */
+/** "2 salidas, 10,3 km, 54:20" */
 export function totalsText(outings: Outing[], sport: OutingSport, t: Dict): string {
   const total = totalsOf(outings);
   const parts = [t.sports.outings(total.count)];
@@ -19,7 +19,21 @@ export function totalsText(outings: Outing[], sport: OutingSport, t: Dict): stri
     if (sport.distance) parts.push(distanceText(total.distanceM, t));
     parts.push(durationText(total.durationSec));
   }
-  return parts.join(' · ');
+  return parts.join(', ');
+}
+
+/** Lo de la semana: la distancia (o el tiempo) en grande y lo demás debajo. */
+export function WeekTotals({ outings, sport }: { outings: Outing[]; sport: OutingSport }) {
+  const t = useT();
+  const total = totalsOf(outings);
+  const time = durationText(total.durationSec);
+  const count = t.sports.outings(total.count);
+  return (
+    <Card style={{ padding: space.lg, gap: space.xs }}>
+      <Txt variant="number">{sport.distance ? distanceText(total.distanceM, t) : time}</Txt>
+      <Txt muted>{sport.distance && total.count > 0 ? `${count}, ${time}` : count}</Txt>
+    </Card>
+  );
 }
 
 export function OutingList({ outings, sport }: { outings: Outing[]; sport: OutingSport }) {
@@ -53,10 +67,10 @@ export function OutingList({ outings, sport }: { outings: Outing[]; sport: Outin
               <Txt variant="small" muted>
                 {shortDate(o.date, t)}
               </Txt>
-              <Txt style={{ fontWeight: '600' }}>{main}</Txt>
+              <Txt variant="heading">{main}</Txt>
               {detail.length > 0 ? (
                 <Txt variant="small" muted>
-                  {detail.join(' · ')}
+                  {detail.join(', ')}
                 </Txt>
               ) : null}
             </View>

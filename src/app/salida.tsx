@@ -15,7 +15,8 @@ import { CenteredInput } from '@/ui/centered-input';
 import { Confirm } from '@/ui/confirm';
 import { DayPicker } from '@/ui/discomfort-ui';
 import { LeaveDialog, useLeaveGuard } from '@/ui/leave-guard';
-import { Button, SectionLabel, Txt, ScreenTitle } from '@/ui/primitives';
+import { BigNumberField } from '@/ui/fields';
+import { Button, Card, SectionLabel, Txt, ScreenTitle, withTypeface } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 
 const finish = () => (router.canGoBack() ? router.back() : router.replace('/registrar'));
@@ -67,7 +68,7 @@ export default function OutingScreen() {
   const title = <Stack.Screen options={{ title: id ? k.editTitle : k.newTitle }} />;
   if (!sport) {
     return (
-      <View style={{ flex: 1, backgroundColor: c.background, padding: space.lg }}>
+      <View style={{ flex: 1, backgroundColor: c.background, padding: space.xl }}>
         {title}
         <Txt muted>{loading ? t.today.screen.loading : k.missing}</Txt>
       </View>
@@ -94,18 +95,18 @@ export default function OutingScreen() {
     guard.leave(finish);
   };
 
-  const box = (field: 'km' | 'hours' | 'minutes' | 'seconds' | 'climb', label: string, placeholder: string) => (
+  const box = (field: 'hours' | 'minutes' | 'seconds' | 'climb', label: string, placeholder: string) => (
     <CenteredInput
       value={draft[field]}
       onChangeText={set(field)}
       placeholder={placeholder}
       placeholderTextColor={c.textFaint}
-      keyboardType={field === 'km' ? 'decimal-pad' : 'number-pad'}
+      keyboardType="number-pad"
       returnKeyType="done"
       selectTextOnFocus
-      maxLength={field === 'km' ? 7 : field === 'climb' ? 5 : 3}
+      maxLength={field === 'climb' ? 5 : 3}
       accessibilityLabel={label}
-      style={[styles.box, { color: c.text, backgroundColor: c.surface, borderColor: c.border }]}
+      style={[withTypeface(styles.box, 600, 112), { color: c.text, backgroundColor: c.surfaceRaised }]}
     />
   );
 
@@ -119,39 +120,51 @@ export default function OutingScreen() {
       keyboardShouldPersistTaps="handled">
       {title}
       <ScreenTitle>{id ? k.editTitle : k.newTitle}</ScreenTitle>
-      <Txt variant="heading">{t.sports.names[sport.id]}</Txt>
+      <Txt muted style={{ marginTop: space.sm }}>
+        {t.sports.names[sport.id]}
+      </Txt>
 
-      {sport.distance ? (
-        <>
-          <SectionLabel>{k.distance}</SectionLabel>
-          {box('km', k.distance, '0')}
-        </>
-      ) : null}
-
-      <SectionLabel>{k.time}</SectionLabel>
-      <View style={{ flexDirection: 'row', gap: space.sm }}>
-        {(['hours', 'minutes', 'seconds'] as const).map((f) => (
-          <View key={f} style={{ flex: 1, gap: space.xs }}>
-            {box(f, k[f], '0')}
-            <Txt variant="small" muted style={{ textAlign: 'center' }}>
-              {k[f]}
-            </Txt>
+      <View style={{ marginTop: space.xl, gap: space.sm }}>
+        {sport.distance ? (
+          <Card style={{ padding: space.lg, gap: space.xs }}>
+            <Txt variant="subheading">{k.distance}</Txt>
+            <BigNumberField
+              value={draft.km}
+              onChangeText={set('km')}
+              placeholder="0"
+              keyboardType="decimal-pad"
+              returnKeyType="done"
+              selectTextOnFocus
+              maxLength={7}
+              accessibilityLabel={k.distance}
+            />
+          </Card>
+        ) : null}
+        <Card style={{ padding: space.lg, gap: space.md }}>
+          <Txt variant="subheading">{k.time}</Txt>
+          <View style={{ flexDirection: 'row', gap: space.sm }}>
+            {(['hours', 'minutes', 'seconds'] as const).map((f) => (
+              <View key={f} style={{ flex: 1, gap: space.xs }}>
+                {box(f, k[f], '0')}
+                <Txt variant="small" muted style={{ textAlign: 'center' }}>
+                  {k[f]}
+                </Txt>
+              </View>
+            ))}
           </View>
-        ))}
+          {speed ? (
+            <Txt>
+              {sport.speed === 'ritmo' ? k.pace : k.speed}: <Txt style={{ fontWeight: '600' }}>{speed}</Txt>
+            </Txt>
+          ) : null}
+        </Card>
+        {sport.climb ? (
+          <Card style={{ padding: space.lg, gap: space.md }}>
+            <Txt variant="subheading">{k.climb}</Txt>
+            {box('climb', k.climb, '—')}
+          </Card>
+        ) : null}
       </View>
-
-      {sport.climb ? (
-        <>
-          <SectionLabel>{k.climb}</SectionLabel>
-          {box('climb', k.climb, '—')}
-        </>
-      ) : null}
-
-      {speed ? (
-        <Txt style={{ marginTop: space.lg, fontWeight: '600' }}>
-          {sport.speed === 'ritmo' ? k.pace : k.speed}: {speed}
-        </Txt>
-      ) : null}
 
       <SectionLabel>{k.day}</SectionLabel>
       <DayPicker
@@ -198,9 +211,7 @@ const styles = StyleSheet.create({
   box: {
     minHeight: touch + space.sm,
     borderRadius: radius.md,
-    borderWidth: 1,
-    fontSize: 22,
-    fontWeight: '600',
+    fontSize: 24,
     textAlign: 'center',
   },
 });

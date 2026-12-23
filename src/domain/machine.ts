@@ -59,7 +59,7 @@ export function settingsSummary(list: MachineSetting[], t: Dict): string {
   return list
     .filter((s) => s.level !== null)
     .map((s) => `${settingLabel(s, t)} ${s.level}`)
-    .join(' · ');
+    .join(', ');
 }
 
 /** Nombre válido para un ajuste propio, o null si está vacío o ya existe. */

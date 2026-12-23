@@ -135,7 +135,7 @@ export const machine3d = {
   partsTitle: 'Toca una parte para ubicarla',
   parts,
   tips,
-  withLevel: (name: string, level: number) => `${name} · ${level}`,
+  withLevel: (name: string, level: number) => `${name}: ${level}`,
   note: 'Gírala con un dedo y acércala con dos. Es un dibujo sencillo: la de tu gimnasio puede ser distinta.',
   failed: 'Este celular no pudo mostrar el 3D.',
   a11y: 'Dibujo en 3D de la máquina',

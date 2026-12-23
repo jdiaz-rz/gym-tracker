@@ -9,8 +9,10 @@ import { loadText, longDate } from '@/domain/logging';
 import { addDays } from '@/domain/week';
 import { space } from '@/theme';
 import { Chip, Txt, IconButton } from '@/ui/primitives';
+import { Choice } from '@/ui/setting-rows';
 
 const LEVELS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+const PER_ROW = 5;
 
 const capText = (i: Extract<Indication, { kind: 'tope' }>, t: Dict) => `${loadText(i.maxKg, i.unit, t)} ${i.unit}`;
 
@@ -24,7 +26,7 @@ export function flagLine(flag: ExerciseFlag, t: Dict): string {
     flag.partial && !flag.stop ? k.indication.partialShort(t.labels.muscles[flag.partial.muscle]) : null,
   ]
     .filter((x) => x !== null)
-    .join(' · ');
+    .join(', ');
 }
 
 export function indicationText(i: Indication, t: Dict): string {
@@ -77,10 +79,23 @@ export function LevelPicker({
   onChange: (n: number) => void;
   options?: number[];
 }) {
+  const rows = options.length > PER_ROW ? [options.slice(0, PER_ROW), options.slice(PER_ROW)] : [options];
   return (
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-      {options.map((n) => (
-        <Chip key={n} label={String(n)} selected={n === value} onPress={() => onChange(n)} />
+    <View style={{ gap: space.sm }}>
+      {rows.map((row) => (
+        <View key={row[0]} style={{ flexDirection: 'row', gap: space.sm }}>
+          {row.map((n) => (
+            <View key={n} style={{ flex: 1, maxWidth: 76 }}>
+              <Choice center minHeight={56} selected={n === value} onPress={() => onChange(n)}>
+                {(ink) => (
+                  <Txt variant="number" style={{ fontSize: 22, lineHeight: 26, color: ink.text }}>
+                    {n}
+                  </Txt>
+                )}
+              </Choice>
+            </View>
+          ))}
+        </View>
       ))}
     </View>
   );
@@ -113,11 +128,11 @@ export function DayPicker({
   return (
     <View style={{ gap: space.sm }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-        <IconButton icon="back" label={k.dayBefore} onPress={() => move(-1)} />
+        <IconButton filled icon="previous" label={k.dayBefore} onPress={() => move(-1)} />
         <Txt style={{ flex: 1, textAlign: 'center', fontWeight: '600' }}>
           {value === null ? emptyLabel : longDate(value, t)}
         </Txt>
-        <IconButton icon="forward" label={k.dayAfter} onPress={() => move(1)} />
+        <IconButton filled icon="forward" label={k.dayAfter} onPress={() => move(1)} />
       </View>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
         {quick.map((q) => (

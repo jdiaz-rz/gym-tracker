@@ -107,7 +107,7 @@ export function DiscomfortSection() {
                   icon="edit"
                   onPress={() => router.push({ pathname: '/molestia', params: { id: d.id } })}
                 />
-                <SmallButton title={s.over} icon="done" onPress={() => act(() => endDiscomfort(db, d.id, today))} />
+                <SmallButton title={s.over} icon="check" onPress={() => act(() => endDiscomfort(db, d.id, today))} />
               </View>
             </View>
           );

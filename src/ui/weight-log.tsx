@@ -1,6 +1,6 @@
 // Ajustes > Perfil: anotar el peso de hoy, ver los anteriores y borrar uno.
 import { useState } from 'react';
-import { TextInput, View } from 'react-native';
+import { View } from 'react-native';
 
 import { loadText, shortDate } from '@/domain/logging';
 import type { BodyWeight } from '@/domain/profile';
@@ -8,8 +8,9 @@ import type { WeightUnit } from '@/domain/units';
 import { useT } from '@/i18n';
 import { space, useTheme } from '@/theme';
 import { Confirm } from '@/ui/confirm';
+import { BigNumberField } from '@/ui/fields';
 import { Icon } from '@/ui/icon';
-import { Button, Card, Segments, SmallButton, Txt, withTypeface } from '@/ui/primitives';
+import { Button, Card, Segments, SmallButton, Txt } from '@/ui/primitives';
 
 const SHOWN = 5;
 
@@ -62,18 +63,13 @@ export function WeightLog({
         <Txt variant="small" muted>
           {k.weightToday(unit)}
         </Txt>
-        <TextInput
+        <BigNumberField
           accessibilityLabel={k.weightToday(unit)}
           value={text}
           onChangeText={onText}
           onSubmitEditing={onSave}
           keyboardType="decimal-pad"
           placeholder={weights[0] ? loadText(weights[0].kg, unit, t) : '0'}
-          placeholderTextColor="#5A5A5A"
-          style={[
-            withTypeface({ fontSize: 56, letterSpacing: -1.1 }, 600, 118),
-            { height: 80, paddingVertical: 0, borderBottomWidth: 1, borderBottomColor: '#4A4A4A', color: c.text },
-          ]}
         />
       </View>
       <Button title={weights[0]?.date === today ? k.fixToday : k.save} disabled={!text.trim()} onPress={onSave} />

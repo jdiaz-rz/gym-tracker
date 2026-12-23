@@ -17,7 +17,7 @@ import { contentWidth, space, useTheme } from '@/theme';
 import { GoalBar } from '@/ui/goal-bar';
 import { type ChartPoint, LineChart } from '@/ui/line-chart';
 import { usePlates } from '@/ui/plates';
-import { Button, Card, Chip, SectionLabel, Txt, ScreenTitle } from '@/ui/primitives';
+import { Button, Card, CARD_BLEED, Chip, SectionLabel, Segments, Txt, ScreenTitle } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { useBodyScope } from '@/ui/use-body-scope';
 import { useToday } from '@/ui/use-today';
@@ -70,7 +70,7 @@ export default function ExerciseProgressScreen() {
 
   if (!data) {
     return (
-      <View style={{ flex: 1, backgroundColor: c.background, padding: space.lg }}>
+      <View style={{ flex: 1, backgroundColor: c.background, padding: space.xl }}>
         <Txt muted>{t.today.screen.loading}</Txt>
       </View>
     );
@@ -159,11 +159,11 @@ export default function ExerciseProgressScreen() {
           {withBody ? (
             <>
               <SectionLabel>{t.added.measure}</SectionLabel>
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-                {(['total', 'lastre'] as const).map((s) => (
-                  <Chip key={s} label={t.added.scopes[s]} selected={scope === s} onPress={() => setScope(s)} />
-                ))}
-              </View>
+              <Segments
+                options={(['total', 'lastre'] as const).map((s) => ({ value: s, label: t.added.scopes[s] }))}
+                value={scope}
+                onChange={setScope}
+              />
               <Txt variant="small" style={{ color: c.textFaint, marginTop: space.sm }}>
                 {total ? t.added.totalNote : t.added.addedNote}
               </Txt>
@@ -180,23 +180,23 @@ export default function ExerciseProgressScreen() {
               />
             </Card>
           ) : null}
-          <View style={{ flexDirection: 'row', gap: space.md, marginTop: space.lg }}>
-            <Card style={{ flex: 1, padding: space.lg, gap: space.xs }}>
+          <View style={{ flexDirection: 'row', gap: space.sm, marginTop: space.lg, marginHorizontal: -CARD_BLEED }}>
+            <Card inset style={{ flex: 1, padding: space.lg, gap: space.xs }}>
               <Txt variant="label" muted>
                 {assisted ? a.least : k.maxLoad}
               </Txt>
-              <Txt style={{ fontWeight: '600' }}>
+              <Txt variant="heading">
                 {heaviestSet ? `${w(heaviestSet.weightKg + heaviestBody)} × ${heaviestSet.reps}` : '—'}
               </Txt>
               <Txt variant="small" style={{ color: c.textFaint }}>
                 {heaviestSet ? (assisted ? a.leastOn : k.heaviestOn)(shortDate(heaviestSet.date, t)) : ''}
               </Txt>
             </Card>
-            <Card style={{ flex: 1, padding: space.lg, gap: space.xs }}>
+            <Card inset style={{ flex: 1, padding: space.lg, gap: space.xs }}>
               <Txt variant="label" muted>
                 {bestSession ? k.estimate : k.mostReps}
               </Txt>
-              <Txt style={{ fontWeight: '600' }}>
+              <Txt variant="heading">
                 {bestSession
                   ? w(estimateOf(bestSession))
                   : t.progress.screen.reps(Math.max(...sets.map((s) => s.reps)))}
@@ -207,16 +207,16 @@ export default function ExerciseProgressScreen() {
             </Card>
           </View>
 
-          <Card style={{ marginTop: space.lg, padding: space.lg, gap: space.md }}>
+          <Card style={{ marginTop: space.sm, padding: space.lg, gap: space.md }}>
             {weighted ? (
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-                <Chip
-                  label={hasLoad ? k.working : k.maxReps}
-                  selected={mode === 'peso'}
-                  onPress={() => setMode('peso')}
-                />
-                <Chip label={k.estimate} selected={mode === 'fuerza'} onPress={() => setMode('fuerza')} />
-              </View>
+              <Segments
+                options={[
+                  { value: 'peso', label: hasLoad ? k.working : k.maxReps },
+                  { value: 'fuerza', label: k.estimate },
+                ]}
+                value={mode}
+                onChange={setMode}
+              />
             ) : (
               <Txt variant="label" muted>
                 {assisted ? a.chart : hasLoad ? k.working : k.maxReps}
@@ -268,6 +268,7 @@ export default function ExerciseProgressScreen() {
           ) : (
             <Button
               kind="secondary"
+              icon="goal"
               title={k.addGoal}
               onPress={() => router.push({ pathname: '/meta', params: { variante: variant.id } })}
             />
@@ -303,7 +304,7 @@ export default function ExerciseProgressScreen() {
                       </Txt>
                     ) : null}
                   </View>
-                  {record ? <Icon name="trophy" size={16} color={c.warning} accessibilityLabel={k.record} /> : null}
+                  {record ? <Icon name="trophy" size={20} color={c.warning} accessibilityLabel={k.record} /> : null}
                 </View>
               );
             })}

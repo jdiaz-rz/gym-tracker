@@ -8,7 +8,7 @@ import { type ExerciseSummary, listExercises } from '@/db/catalog';
 import { matchesSearch } from '@/domain/catalog';
 import type { PairChoice } from '@/domain/day-draft';
 import { space, useTheme } from '@/theme';
-import { Field } from '@/ui/fields';
+import { SearchField } from '@/ui/fields';
 import { Button, Card, ScreenTitle, Txt } from '@/ui/primitives';
 
 const MAX_SHOWN = 40;
@@ -72,7 +72,7 @@ export function ExercisePicker({
   return (
     <View style={{ gap: space.md }}>
       <ScreenTitle>{title}</ScreenTitle>
-      <Field
+      <SearchField
         placeholder={t.week.picker.search}
         value={query}
         onChangeText={setQuery}

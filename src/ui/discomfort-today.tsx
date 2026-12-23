@@ -52,7 +52,7 @@ function CheckCard({ item, today, onChanged }: { item: Discomfort; today: string
       <Txt variant="label" muted>
         {k.title}
       </Txt>
-      <Txt style={{ fontWeight: '600' }}>{t.discomfort.part(item.part, item.side)}</Txt>
+      <Txt variant="subheading">{t.discomfort.part(item.part, item.side)}</Txt>
       <Txt variant="small" muted>
         {asking ? k.nowHow : k.was(item.level)}
       </Txt>

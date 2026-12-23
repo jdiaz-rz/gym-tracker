@@ -9,6 +9,7 @@ import type { Exercise } from '@/domain/catalog';
 import { adviceFor, alternatives, seeProfessional } from '@/domain/discomfort';
 import { loadText, localDate, shortDate } from '@/domain/logging';
 import { space, useTheme } from '@/theme';
+import { Icon } from '@/ui/icon';
 import { Card, Chip, Txt, SmallButton } from '@/ui/primitives';
 
 const MAX_SWAPS = 8;
@@ -47,14 +48,17 @@ export function DiscomfortCard({
   const pro = flag.discomforts.map((d) => seeProfessional(d, today)).find((x) => x === 'larga');
 
   return (
-    <Card style={{ marginTop: space.md, padding: space.lg, gap: space.sm, borderColor: c.warning }}>
-      <Txt variant="label" style={{ color: c.warning }}>
-        {k.sheet.title}
-      </Txt>
+    <Card style={{ marginTop: space.md, padding: space.lg, gap: 10 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+        <Icon name="urgent" size={24} color={c.warning} mono />
+        <Txt variant="subheading" style={{ flex: 1, color: c.warning }}>
+          {k.sheet.title}
+        </Txt>
+      </View>
       {stop ? (
         <Txt style={{ fontWeight: '600' }}>
           {k.indication.stop}
-          {stop.until ? ` · ${k.indication.untilDate(shortDate(stop.until, t))}` : ''}
+          {stop.until ? `, ${k.indication.untilDate(shortDate(stop.until, t))}` : ''}
         </Txt>
       ) : null}
       {cap ? (

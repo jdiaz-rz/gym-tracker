@@ -95,7 +95,7 @@ export const session = {
   rest: {
     title: 'Descanso',
     done: 'Descanso terminado',
-    next: (name: string, n: number, of: number) => `Sigue: ${name} · serie ${n} de ${of}`,
+    next: (name: string, n: number, of: number) => `Sigue: ${name}, serie ${n} de ${of}`,
     allDone: 'Ya hiciste todo lo de hoy.',
     left: (clock: string) => `Faltan ${clock}`,
     running: 'Descansando',
@@ -144,7 +144,7 @@ export const session = {
     down: (name: string) => `Bajar ${name}`,
     up: (name: string) => `Subir ${name}`,
     remove: (name: string) => `Quitar ${name}`,
-    addSetting: '+ Agregar otro ajuste',
+    addSetting: 'Agregar otro ajuste',
     settingExample: 'Ej.: brazo, agarre',
     newSettingName: 'Nombre del ajuste nuevo',
     addButton: 'Agregar',

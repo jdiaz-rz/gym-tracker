@@ -15,7 +15,7 @@ import { contentWidth, radius, space, touch, useTheme } from '@/theme';
 import { AiReview } from '@/ui/ai-review';
 import { bodyForAi } from '@/ui/discomfort-ui';
 import { LeaveDialog, useLeaveGuard } from '@/ui/leave-guard';
-import { Button, CheckMark, ScreenTitle, SmallButton, Txt } from '@/ui/primitives';
+import { Button, Card, CheckMark, ScreenTitle, SmallButton, Txt, withTypeface } from '@/ui/primitives';
 import { useBody } from '@/ui/use-body';
 
 async function copyText(text: string): Promise<boolean> {
@@ -44,6 +44,7 @@ export default function AiRoutineScreen() {
   const [withBody, setWithBody] = useState(false);
   const [showPrompt, setShowPrompt] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
   const [text, setText] = useState('');
   const [parsed, setParsed] = useState<TextRoutine | null>(null);
   const [chosen, setChosen] = useState<Chosen>({});
@@ -83,10 +84,10 @@ export default function AiRoutineScreen() {
   const review = async () => {
     const p = parseRoutineText(text);
     if (!p.days.some((d) => d.exercises.length)) {
-      setNotice(k.nothing);
+      setProblem(k.nothing);
       return;
     }
-    setNotice(null);
+    setProblem(null);
     setRemoved([]);
     setChosen(await matchExercises(db, p));
     setParsed(p);
@@ -125,63 +126,74 @@ export default function AiRoutineScreen() {
         />
       ) : (
         <>
-          <Txt>{k.step1}</Txt>
-          {body && body.discomforts.length + body.indications.length > 0 ? (
-            <Pressable
-              accessibilityRole="checkbox"
-              aria-checked={withBody}
-              accessibilityLabel={t.discomfort.ai.include}
-              onPress={() => setWithBody((v) => !v)}
-              style={{ flexDirection: 'row', gap: space.md, minHeight: touch }}>
-              <CheckMark on={withBody} />
-              <View style={{ flex: 1 }}>
-                <Txt style={{ fontWeight: '600' }}>{t.discomfort.ai.include}</Txt>
-                <Txt variant="small" muted>
-                  {t.discomfort.ai.includeHint}
-                </Txt>
-              </View>
-            </Pressable>
-          ) : null}
-          <Button
-            title={k.share}
-            disabled={!names.length}
-            onPress={async () => setNotice((await copyText(prompt)) ? k.copied : k.shareFailed)}
-          />
-          <View style={{ flexDirection: 'row' }}>
-            <SmallButton title={showPrompt ? k.hidePrompt : k.showPrompt} onPress={() => setShowPrompt((v) => !v)} />
-          </View>
-          {showPrompt ? (
-            <Txt variant="small" muted selectable>
-              {prompt}
-            </Txt>
-          ) : null}
-          <Txt style={{ marginTop: space.md }}>{k.step2}</Txt>
-          <TextInput
-            multiline
-            value={text}
-            onChangeText={setText}
-            placeholder={k.placeholder}
-            placeholderTextColor={c.textFaint}
-            autoCapitalize="none"
-            autoCorrect={false}
-            textAlignVertical="top"
-            style={{
-              minHeight: 180,
-              padding: space.md,
-              borderRadius: radius.md,
-              borderWidth: 1,
-              borderColor: c.border,
-              backgroundColor: c.surface,
-              color: c.text,
-              fontSize: 14,
-            }}
-          />
-          {notice ? (
-            <Txt variant="small" style={{ color: c.textMuted }}>
-              {notice}
-            </Txt>
-          ) : null}
-          <Button title={k.review} kind="secondary" disabled={!text.trim()} onPress={review} />
+          <Card style={{ padding: space.lg, gap: space.md }}>
+            <Txt>{k.step1}</Txt>
+            {body && body.discomforts.length + body.indications.length > 0 ? (
+              <Pressable
+                accessibilityRole="checkbox"
+                aria-checked={withBody}
+                accessibilityLabel={t.discomfort.ai.include}
+                onPress={() => setWithBody((v) => !v)}
+                style={{ flexDirection: 'row', gap: space.md, minHeight: touch }}>
+                <CheckMark on={withBody} />
+                <View style={{ flex: 1 }}>
+                  <Txt style={{ fontWeight: '600' }}>{t.discomfort.ai.include}</Txt>
+                  <Txt variant="small" muted>
+                    {t.discomfort.ai.includeHint}
+                  </Txt>
+                </View>
+              </Pressable>
+            ) : null}
+            <Button
+              title={k.share}
+              icon="copy"
+              disabled={!names.length}
+              onPress={async () => setNotice((await copyText(prompt)) ? k.copied : k.shareFailed)}
+            />
+            {notice ? (
+              <Txt variant="small" muted accessibilityLiveRegion="polite">
+                {notice}
+              </Txt>
+            ) : null}
+            <View style={{ flexDirection: 'row' }}>
+              <SmallButton title={showPrompt ? k.hidePrompt : k.showPrompt} onPress={() => setShowPrompt((v) => !v)} />
+            </View>
+            {showPrompt ? (
+              <Txt variant="small" muted selectable>
+                {prompt}
+              </Txt>
+            ) : null}
+          </Card>
+          <Card style={{ padding: space.lg, gap: space.md }}>
+            <Txt>{k.step2}</Txt>
+            <TextInput
+              multiline
+              value={text}
+              onChangeText={setText}
+              placeholder={k.placeholder}
+              placeholderTextColor={c.textFaint}
+              accessibilityLabel={k.step2}
+              autoCapitalize="none"
+              autoCorrect={false}
+              textAlignVertical="top"
+              style={[
+                withTypeface({ fontSize: 14 }),
+                {
+                  minHeight: 180,
+                  padding: 14,
+                  borderRadius: radius.md,
+                  backgroundColor: c.surfaceRaised,
+                  color: c.text,
+                },
+              ]}
+            />
+            {problem ? (
+              <Txt variant="small" style={{ color: c.warning }} accessibilityLiveRegion="polite">
+                {problem}
+              </Txt>
+            ) : null}
+            <Button title={k.review} kind="light" disabled={!text.trim()} onPress={review} />
+          </Card>
         </>
       )}
     </ScrollView>

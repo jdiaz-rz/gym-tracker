@@ -129,7 +129,7 @@ export function BackupSection() {
   return (
     <Card style={{ padding: space.lg, gap: space.md }}>
       <View style={{ flexDirection: 'row', gap: 14, marginBottom: space.xs }}>
-        <Icon name={last ? 'done' : 'urgent'} size={28} color={last ? c.text : c.warning} mono={!last} />
+        <Icon name={last ? 'check' : 'urgent'} size={28} color={last ? c.text : c.warning} mono={!last} />
         <View style={{ flex: 1, gap: space.xs }}>
           <Txt variant="subheading" style={{ color: last ? c.text : c.warning }}>
             {last ? t.settings.detail.lastBackup(t.common.ago(daysAgo(last, today))) : t.settings.detail.noBackup}

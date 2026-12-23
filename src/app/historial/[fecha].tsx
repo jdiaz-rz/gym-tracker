@@ -48,28 +48,26 @@ export default function DayHistoryScreen() {
       style={{ flex: 1, backgroundColor: c.background }}
       contentContainerStyle={[
         contentWidth,
-        { padding: space.xl, paddingTop: space.xs, gap: space.md, paddingBottom: space.xxl + REST_BAR_SPACE },
+        { padding: space.xl, paddingTop: space.xs, gap: space.sm, paddingBottom: space.xxl + REST_BAR_SPACE },
       ]}>
       <Stack.Screen options={{ title: day?.dayName ?? k.workout }} />
       <ScreenTitle>{day?.dayName ?? k.workout}</ScreenTitle>
-      <Txt variant="heading">{longDate(fecha, t.common.locale)}</Txt>
-      {day ? (
-        <Txt muted>
-          {[day.dayName, t.common.exercises(n), t.common.sets(day.totalSets)].filter(Boolean).join(' · ')}
-        </Txt>
-      ) : null}
+      <View style={{ marginBottom: space.lg }}>
+        <Txt style={{ color: c.textSoft }}>{longDate(fecha, t.common.locale)}</Txt>
+        {day ? <Txt muted>{`${t.common.exercises(n)}, ${t.common.sets(day.totalSets)}`}</Txt> : null}
+      </View>
       {day?.exercises.length === 0 ? <Txt muted>{k.noSets}</Txt> : null}
       {day?.exercises.map((e, i) => (
-        <Card key={i} style={{ padding: space.md, gap: space.sm }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+        <Card key={i} style={{ padding: space.lg, gap: 6 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, marginBottom: space.xs }}>
             <View style={{ flex: 1 }}>
-              <Txt style={{ fontWeight: '600' }}>{e.exerciseName}</Txt>
+              <Txt variant="subheading">{e.exerciseName}</Txt>
               <Txt variant="small" muted>
                 {e.variantName}
               </Txt>
             </View>
             {e.record ? (
-              <Icon name="trophy" size={18} color={c.warning} accessibilityLabel={t.progress.exercise.record} />
+              <Icon name="trophy" size={24} color={c.warning} accessibilityLabel={t.progress.exercise.record} />
             ) : null}
           </View>
           {e.warmups.map((s) => (
@@ -87,7 +85,7 @@ export default function DayHistoryScreen() {
               <Txt variant="small" style={{ width: 56, color: c.textFaint }}>
                 {k.set(si + 1)}
               </Txt>
-              <Txt variant="small" style={{ flex: 1, fontWeight: '600' }}>
+              <Txt style={{ flex: 1, fontWeight: '600' }}>
                 {loadText(s.weightKg, e.unit, t)} {e.unit} × {s.reps}
                 {s.rir !== null ? k.inReserve(s.rir) : ''}
               </Txt>

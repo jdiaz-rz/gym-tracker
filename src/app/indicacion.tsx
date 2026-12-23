@@ -17,7 +17,7 @@ import { DayPicker } from '@/ui/discomfort-ui';
 import { ExercisePicker } from '@/ui/exercise-picker';
 import { LeaveDialog, useLeaveGuard } from '@/ui/leave-guard';
 import { Field } from '@/ui/fields';
-import { Button, Chip, SectionLabel, Txt, ScreenTitle } from '@/ui/primitives';
+import { Button, Chip, SectionLabel, Segments, Txt, ScreenTitle } from '@/ui/primitives';
 
 const KINDS: Indication['kind'][] = ['no_musculo', 'no_ejercicio', 'tope', 'nota'];
 
@@ -93,7 +93,7 @@ export default function IndicationScreen() {
       contentContainerStyle={[contentWidth, { padding: space.xl, paddingTop: space.xs, paddingBottom: space.xxl }]}
       keyboardShouldPersistTaps="handled">
       <ScreenTitle>{t.titles.indication}</ScreenTitle>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+      <View style={{ marginTop: space.lg, flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
         {KINDS.map((x) => (
           <Chip key={x} label={k.kinds[x]} selected={x === kind} onPress={() => setKind(x)} />
         ))}
@@ -129,9 +129,14 @@ export default function IndicationScreen() {
                 accessibilityLabel={`${k.maxWeight} (${unit})`}
               />
             </View>
-            {(['kg', 'lb'] as const).map((u) => (
-              <Chip key={u} label={u} selected={u === unit} onPress={() => setUnit(u)} />
-            ))}
+            <Segments
+              options={[
+                { value: 'kg', label: 'kg' },
+                { value: 'lb', label: 'lb' },
+              ]}
+              value={unit}
+              onChange={setUnit}
+            />
           </View>
           <Txt variant="small" muted style={{ marginTop: space.sm }}>
             {k.maxHint}

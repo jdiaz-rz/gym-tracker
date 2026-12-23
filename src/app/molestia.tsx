@@ -79,7 +79,7 @@ export default function DiscomfortScreen() {
   const title = <Stack.Screen options={{ title: id ? k.editTitle : k.newTitle }} />;
   if (!data || (id && !data.saved)) {
     return (
-      <View style={{ flex: 1, backgroundColor: c.background, padding: space.lg }}>
+      <View style={{ flex: 1, backgroundColor: c.background, padding: space.xl }}>
         {title}
         <Txt muted>{data ? k.missing : t.today.screen.loading}</Txt>
       </View>
@@ -148,7 +148,9 @@ export default function DiscomfortScreen() {
       keyboardShouldPersistTaps="handled">
       {title}
       <ScreenTitle>{id ? k.editTitle : k.newTitle}</ScreenTitle>
-      <Txt variant="heading">{k.where}</Txt>
+      <Txt muted style={{ marginTop: space.sm }}>
+        {k.where}
+      </Txt>
       {from && !showAll ? (
         <>
           <SectionLabel>{k.likely(from.name)}</SectionLabel>
@@ -234,7 +236,7 @@ export default function DiscomfortScreen() {
             })}
           </View>
           <View style={{ flexDirection: 'row', marginTop: space.md }}>
-            <SmallButton title={k.addExercise} onPress={() => setPicking(true)} />
+            <SmallButton title={k.addExercise} icon="add" onPress={() => setPicking(true)} />
           </View>
         </>
       ) : null}

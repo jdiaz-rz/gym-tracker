@@ -21,6 +21,7 @@ import type { Routine } from '@/domain/routine';
 import { relativeDay } from '@/domain/week';
 import { space, useTheme } from '@/theme';
 import { Button, Card, Txt, SmallButton } from '@/ui/primitives';
+import { Icon } from '@/ui/icon';
 import { LinkRow } from '@/ui/rows';
 import { Choice } from '@/ui/setting-rows';
 
@@ -33,7 +34,12 @@ export function DeloadBanner({ week, onChanged }: { week: Week; onChanged: () =>
   if (!d) return null;
   return (
     <Card style={{ marginTop: space.lg, padding: space.lg, gap: space.sm }}>
-      <Txt style={{ fontWeight: '600' }}>{d.cycleDays === null ? k.title : k.titleCycle}</Txt>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+        <Icon name="deload" size={26} />
+        <Txt variant="subheading" style={{ flex: 1 }}>
+          {d.cycleDays === null ? k.title : k.titleCycle}
+        </Txt>
+      </View>
       <Txt variant="small" muted>
         {d.mode === 'series_peso' ? k.whatLighter : k.what}
         {d.end ? ` ${k.until(relativeDay(d.end, week.today, t))}` : ''}

@@ -21,7 +21,7 @@ export const assisted: Dict['assisted'] = {
   record: (now, before) => `Less help or more reps: ${now} (before ${before})`,
   help: (w) => `${w} of help`,
   least: 'Least help',
-  leastOn: (date) => `With the least help · ${date}`,
+  leastOn: (date) => `With the least help, ${date}`,
   chart: 'Help used',
   chartNote: 'The least help you used each day. If the line goes down, you’re improving.',
   chartValue: (w) => `Help ${w}`,

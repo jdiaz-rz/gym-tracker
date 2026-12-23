@@ -12,7 +12,7 @@ import { addDays, weekStartOf } from '@/domain/week';
 import { contentWidth, space, useTheme } from '@/theme';
 import { BackupReminder } from '@/ui/backup-reminder';
 import { useOutingSport } from '@/ui/current-sport';
-import { OutingList, totalsText } from '@/ui/outing-list';
+import { OutingList, WeekTotals } from '@/ui/outing-list';
 import { Button, SectionLabel, Txt, ScreenTitle } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { TopBar } from '@/ui/top-bar';
@@ -53,8 +53,12 @@ export default function LogScreen() {
         { paddingTop: insets.top + space.md, paddingHorizontal: space.xl, paddingBottom: space.xxl + REST_BAR_SPACE },
       ]}>
       <TopBar sport={sport.id} />
-      <ScreenTitle style={{ marginTop: space.lg }}>{t.sports.tabs.log}</ScreenTitle>
-      <Button title={k.byHand} onPress={() => router.push({ pathname: '/salida', params: { deporte: sport.id } })} />
+      <ScreenTitle style={{ marginTop: space.lg, marginBottom: space.xl }}>{t.sports.tabs.log}</ScreenTitle>
+      <Button
+        title={k.byHand}
+        icon="add"
+        onPress={() => router.push({ pathname: '/salida', params: { deporte: sport.id } })}
+      />
       <BackupReminder />
       {!shown ? (
         <Txt muted style={{ marginTop: space.xl }}>
@@ -67,7 +71,7 @@ export default function LogScreen() {
       ) : (
         <>
           <SectionLabel>{k.week}</SectionLabel>
-          <Txt style={{ fontWeight: '600' }}>{totalsText(shown.week, sport, t)}</Txt>
+          <WeekTotals outings={shown.week} sport={sport} />
           <SectionLabel>{k.last}</SectionLabel>
           <OutingList outings={shown.last} sport={sport} />
         </>

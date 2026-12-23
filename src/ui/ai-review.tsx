@@ -62,20 +62,28 @@ export function AiReview({
       </Txt>
       {parsed.days.map((d) => (
         <View key={d.line} style={{ gap: space.sm }}>
-          <SectionLabel>{`${t.common.weekdays[d.weekday]} · ${d.name}`}</SectionLabel>
+          <SectionLabel>{`${t.common.weekdays[d.weekday]}, ${d.name}`}</SectionLabel>
           {d.movedFrom !== 'none' ? (
             <Txt variant="small" style={{ color: c.warning }}>
               {d.movedFrom === 'missing' ? k.movedMissing : k.movedTaken}
             </Txt>
           ) : null}
-          <Card style={{ padding: space.md, gap: space.md }}>
-            {d.exercises.map((e) => {
+          <Card style={{ paddingHorizontal: space.lg }}>
+            {d.exercises.map((e, i) => {
               const ex = chosen[e.line];
               const out = removed.includes(e.line);
               return (
-                <View key={e.line} style={{ gap: 4, opacity: out ? 0.5 : 1 }}>
-                  <Txt style={{ fontWeight: '600', color: ex || out ? c.text : c.warning }}>
-                    {`${e.withPrevious ? '+ ' : ''}${ex ? ex.name : k.unknown(e.name)}`}
+                <View
+                  key={e.line}
+                  style={{
+                    paddingVertical: 14,
+                    borderTopWidth: i ? 1 : 0,
+                    borderTopColor: c.border,
+                    gap: 4,
+                    opacity: out ? 0.5 : 1,
+                  }}>
+                  <Txt variant="subheading" style={{ color: ex || out ? c.text : c.warning }}>
+                    {ex ? ex.name : k.unknown(e.name)}
                   </Txt>
                   <Txt variant="small" muted>
                     {[
@@ -85,7 +93,7 @@ export function AiReview({
                       e.note,
                     ]
                       .filter(Boolean)
-                      .join(' · ')}
+                      .join(', ')}
                   </Txt>
                   {e.withPrevious ? (
                     <Txt variant="small" muted>

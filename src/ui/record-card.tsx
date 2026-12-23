@@ -44,7 +44,6 @@ export function RankUpCard({ muscle, rank }: RankUp) {
 type NoticeProps = { icon: ReactNode; title: string; detail: string };
 
 function Notice({ icon, title, detail }: NoticeProps) {
-  const c = useTheme();
   return (
     <Card
       accessibilityLiveRegion="polite"
@@ -54,11 +53,10 @@ function Notice({ icon, title, detail }: NoticeProps) {
         flexDirection: 'row',
         alignItems: 'center',
         gap: space.md,
-        borderColor: c.accent,
       }}>
       {icon}
       <View style={{ flex: 1 }}>
-        <Txt style={{ fontWeight: '600' }}>{title}</Txt>
+        <Txt variant="subheading">{title}</Txt>
         <Txt variant="small" muted>
           {detail}
         </Txt>

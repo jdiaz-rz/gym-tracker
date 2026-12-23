@@ -44,7 +44,9 @@ export function CycleNotice({ week, routine, onChanged }: Props) {
   if (now.kind !== 'dia' || !now.dueSince || week.hasSetsToday || week.todayDay?.id !== now.dayId) return null;
   return (
     <Card style={{ marginTop: space.lg, padding: space.lg, gap: space.md }}>
-      <Txt style={{ color: c.warning, fontWeight: '600' }}>{y.dueSince(relativeDay(now.dueSince, week.today, t))}</Txt>
+      <Txt variant="subheading" style={{ color: c.warning }}>
+        {y.dueSince(relativeDay(now.dueSince, week.today, t))}
+      </Txt>
       <Button
         title={y.skipIt}
         kind="secondary"
@@ -69,7 +71,7 @@ export function CycleRest({ week, routine, onChanged }: Props) {
     <Card style={{ marginTop: space.xl, padding: space.lg, gap: space.md }}>
       <Txt variant="heading">{y.restTitle}</Txt>
       <Txt muted>
-        {now.of > 1 ? `${y.restCount(now.n, now.of)} · ` : ''}
+        {now.of > 1 ? `${y.restCount(now.n, now.of)}, ` : ''}
         {y.next(next)}
       </Txt>
       <Button
@@ -105,7 +107,7 @@ export function CycleChange({ week, routine, onChanged, onClose }: Props & { onC
   };
   return (
     <Card style={{ marginTop: space.md, padding: space.lg, gap: space.sm }}>
-      <Txt style={{ fontWeight: '600' }}>{y.changeTitle}</Txt>
+      <Txt variant="subheading">{y.changeTitle}</Txt>
       <Txt variant="small" style={{ color: c.textFaint }}>
         {y.changeNote}
       </Txt>

@@ -45,7 +45,7 @@ export default function PhotoScreen() {
       if (!alive) return;
       setPhoto(info.photo);
       setNote([settingsSummary(info.settings, t), info.note].filter(Boolean).join('\n'));
-      setTitle([found?.exercise.name, v?.name].filter(Boolean).join(' · '));
+      setTitle([found?.exercise.name, v?.name].filter(Boolean).join(', '));
     })();
     return () => {
       alive = false;

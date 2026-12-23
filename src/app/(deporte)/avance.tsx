@@ -90,9 +90,9 @@ function Weeks({ weeks, sport }: { weeks: WeekTotals[]; sport: OutingSport }) {
         <Txt variant="small" muted>
           {name(at)}
         </Txt>
-        <Txt variant="heading">{main(weeks[at])}</Txt>
+        <Txt variant="number">{main(weeks[at])}</Txt>
         <Txt variant="small" muted>
-          {sport.distance && weeks[at].count > 0 ? `${count} · ${durationText(weeks[at].durationSec)}` : count}
+          {sport.distance && weeks[at].count > 0 ? `${count}, ${durationText(weeks[at].durationSec)}` : count}
         </Txt>
       </View>
       <WeekBars
@@ -146,7 +146,7 @@ function Marks({ marks, sport }: { marks: Mark[]; sport: OutingSport }) {
                 flexDirection: 'row',
                 alignItems: 'center',
                 gap: space.md,
-                paddingHorizontal: space.xl,
+                paddingHorizontal: space.lg,
                 paddingVertical: space.md,
                 borderTopWidth: i === 0 ? 0 : 1,
                 borderTopColor: c.border,
@@ -158,7 +158,7 @@ function Marks({ marks, sport }: { marks: Mark[]; sport: OutingSport }) {
                   {shortDate(m.outing.date, t)}
                 </Txt>
               </View>
-              <Txt style={{ fontWeight: '600' }}>{value}</Txt>
+              <Txt variant="subheading">{value}</Txt>
               <Icon name="forward" size={18} color={c.textFaint} />
             </Pressable>
           );
