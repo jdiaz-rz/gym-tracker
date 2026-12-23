@@ -8,7 +8,8 @@ import type { Muscle } from '@/domain/anatomy';
 import { FLAT_BACK, FLAT_FRONT, FLAT_VIEW, type FlatSide, flatMuscleAt } from '@/domain/body-2d';
 import { space } from '@/theme';
 
-const PLAIN = '#333333';
+/** Gris de lo que no se pinta: el mismo del diseño. */
+export const FLAT_PLAIN = '#333333';
 
 type Props = {
   colors: Record<Muscle, string>;
@@ -64,7 +65,7 @@ function Half({ drawing, colors, selected }: { drawing: FlatSide } & Pick<Props,
         <Path
           key={d}
           d={d}
-          fill={muscle ? colors[muscle] : PLAIN}
+          fill={muscle ? colors[muscle] : FLAT_PLAIN}
           stroke={muscle !== null && muscle === selected ? '#FFFFFF' : 'none'}
           strokeWidth={2}
         />

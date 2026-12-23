@@ -14,7 +14,7 @@ import { getSetting, setSetting } from '@/db/settings';
 import { MUSCLES, type Muscle } from '@/domain/anatomy';
 import { type WorkLevel, levelOf } from '@/domain/muscle-work';
 import { radius, space, touch, useTheme } from '@/theme';
-import { BodyFlat } from '@/ui/body-flat';
+import { BodyFlat, FLAT_PLAIN } from '@/ui/body-flat';
 import { BodyTurn } from '@/ui/body-turn';
 import { MuscleCard } from '@/ui/muscle-card';
 import { Chip, Txt } from '@/ui/primitives';
@@ -22,6 +22,8 @@ import { closedBy3D } from '@/ui/safe-scene';
 
 const HEIGHT = 420;
 const LEVEL_COLORS: Record<WorkLevel, string> = { 0: '#5A5A5A', 1: '#6E2B2B', 2: '#9C2222', 3: '#D92B2B' };
+/** En el 2D lo que no se ha trabajado va del mismo gris que el resto del cuerpo, como en el diseño. */
+const FLAT_COLORS = { ...LEVEL_COLORS, 0: FLAT_PLAIN };
 const LEVELS: WorkLevel[] = [0, 1, 2, 3];
 
 /** Versiones del cuerpo: plano, como en el diseño de Julián, o en 3D. */
@@ -56,7 +58,8 @@ export function BodySection({ records, today }: { records: ExerciseRecord[]; tod
   if (state === null) return <View style={{ height: HEIGHT }} />;
 
   const { work, view, on3D } = state;
-  const colors = Object.fromEntries(MUSCLES.map((m) => [m, LEVEL_COLORS[levelOf(work[m])]])) as Record<Muscle, string>;
+  const levels = view === 'plano' ? FLAT_COLORS : LEVEL_COLORS;
+  const colors = Object.fromEntries(MUSCLES.map((m) => [m, levels[levelOf(work[m])]])) as Record<Muscle, string>;
   const select = (m: Muscle | null) => setSelected((now) => (m === now ? null : m));
   return (
     <View style={{ gap: space.md }}>
@@ -93,7 +96,7 @@ export function BodySection({ records, today }: { records: ExerciseRecord[]; tod
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: space.lg, rowGap: space.xs }}>
         {LEVELS.map((l) => (
           <View key={l} style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs + 2 }}>
-            <View style={{ width: 14, height: 14, borderRadius: 4, backgroundColor: LEVEL_COLORS[l] }} />
+            <View style={{ width: 14, height: 14, borderRadius: 4, backgroundColor: levels[l] }} />
             <Txt variant="small" muted>
               {k.levels[l]}
             </Txt>

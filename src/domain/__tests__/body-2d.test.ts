@@ -9,14 +9,22 @@ test('entre los dos lados están todos los músculos', () => {
 test('se sabe qué músculo se tocó, a la izquierda y a la derecha', () => {
   expect(flatMuscleAt(FLAT_FRONT, 85, 105)).toBe('pecho');
   expect(flatMuscleAt(FLAT_FRONT, 115, 105)).toBe('pecho');
-  expect(flatMuscleAt(FLAT_BACK, 125, 230)).toBe('gluteo');
+  expect(flatMuscleAt(FLAT_BACK, 112, 238)).toBe('gluteo');
 });
 
-test('los abductores van dentro del muslo y del glúteo, y se pueden tocar', () => {
-  expect(flatMuscleAt(FLAT_FRONT, 65, 235)).toBe('abductores');
-  expect(flatMuscleAt(FLAT_FRONT, 80, 260)).toBe('cuadriceps');
-  expect(flatMuscleAt(FLAT_BACK, 71, 216)).toBe('abductores');
+test('los abductores son una pieza aparte del muslo y del glúteo', () => {
+  expect(flatMuscleAt(FLAT_FRONT, 66, 230)).toBe('abductores');
+  expect(flatMuscleAt(FLAT_FRONT, 78, 262)).toBe('cuadriceps');
+  expect(flatMuscleAt(FLAT_BACK, 71, 214)).toBe('abductores');
   expect(flatMuscleAt(FLAT_BACK, 85, 235)).toBe('gluteo');
+});
+
+test('hombro y espalda se dibujan de una pieza pero cada músculo se toca aparte', () => {
+  expect(flatMuscleAt(FLAT_FRONT, 44, 100)).toBe('deltoide_lateral');
+  expect(flatMuscleAt(FLAT_FRONT, 59, 95)).toBe('deltoide_anterior');
+  expect(flatMuscleAt(FLAT_BACK, 59, 95)).toBe('deltoide_posterior');
+  expect(flatMuscleAt(FLAT_BACK, 75, 105)).toBe('espalda_media');
+  expect(flatMuscleAt(FLAT_BACK, 82, 140)).toBe('dorsal');
 });
 
 test('un toque en la raya entre dos músculos encuentra el más cercano', () => {
