@@ -1,7 +1,8 @@
 // Cambios de hoy: la lista de ejercicios de hoy como una lista de "partidas" que se pueden reordenar,
 // cambiar, agregar o quitar sin tocar la rutina. Funciones puras, sin base de datos.
 import type { LoggedSet } from './logging';
-import { type Effort, type Routine, type RoutineDay, type ScheduledExercise, toBlocks } from './routine';
+import { restFor } from './rest';
+import { type Effort, type Routine, type RoutineDay, type ScheduledExercise, sameEffort, toBlocks } from './routine';
 
 /**
  * Una partida de la lista de hoy. Con `scheduledId` sale de la rutina (de hoy o sumada de otro día) y puede
@@ -68,6 +69,31 @@ function groupOf(item: TodayItem, routine: Routine, dayId: string): number | nul
   const di = routine.days.findIndex((d) => d.exercises.some((e) => e.id === item.scheduledId));
   const group = routine.days[di]?.exercises.find((e) => e.id === item.scheduledId)?.supersetGroup ?? null;
   return group === null || routine.days[di].id === dayId ? group : group + 100 * (di + 1);
+}
+
+/** Olvida los cambios que volvieron a lo que ya dice la rutina: así dejan de contar como cambios de hoy. */
+export function dropUnchanged(items: TodayItem[], routine: Routine, dayId: string): TodayItem[] {
+  const all = routine.days.flatMap((d) => d.exercises);
+  const inRoutine = (it: TodayItem) => groupOf({ ...it, pair: null }, routine, dayId);
+  return items.map((it) => {
+    const ex = all.find((e) => e.id === it.scheduledId);
+    if (!ex) return it;
+    const sameExercise = ex.options.length === 1 && ex.options[0].exerciseId === it.exerciseId;
+    const sameReps = (it.repsMin ?? ex.repsMin) === ex.repsMin && (it.repsMax ?? ex.repsMax) === ex.repsMax;
+    const group = inRoutine(it);
+    const samePair = it.pair
+      ? group !== null && items.every((o) => (o.pair === it.pair) === (inRoutine(o) === group))
+      : group === null;
+    return {
+      ...it,
+      ...(sameExercise ? { exerciseId: null, exerciseName: null } : null),
+      ...(sameReps ? { repsMin: null, repsMax: null } : null),
+      ...(samePair ? { pair: null } : null),
+      sets: it.sets === ex.sets ? null : it.sets,
+      effort: it.effort && sameEffort(it.effort, ex.effort) ? null : it.effort,
+      restSec: it.restSec === restFor(ex) ? null : it.restSec,
+    };
+  });
 }
 
 /** Deja seguidas las dos partidas de cada biserie: la rutina pudo cambiar después de guardar la lista de hoy. */

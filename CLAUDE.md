@@ -75,5 +75,5 @@
 - **Problemas conocidos:** el tema claro no se puede elegir; en web no hay avisos con la app cerrada; en web, dos pestañas a la vez no pueden abrir la misma base.
 
 ## Actualizaciones
+- 2026-12-22: un cambio de hoy que vuelve al valor de la rutina deja de decir «Cambiado hoy».
 - 2026-12-22: biseries: cada ejercicio tiene «Agregar biserie» en Editar día y en Editar hoy (con uno del día o del catálogo) y se pueden separar; al guardar una serie la hoja pasa sola al otro ejercicio.
-- 2026-12-22: series de calentamiento marcadas con C: se anotan y se ven en el historial, pero no cuentan. El rango de repeticiones se cambia por cada lado: al mover el izquierdo, el derecho queda 2 más arriba o con el espacio que tenía si era mayor.

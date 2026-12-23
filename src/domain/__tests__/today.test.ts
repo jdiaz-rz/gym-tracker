@@ -5,6 +5,7 @@ import {
   belongsTo,
   buildList,
   differsFromRoutine,
+  dropUnchanged,
   gluePairs,
   moveBlock,
   pairItems,
@@ -113,6 +114,24 @@ describe('lista de hoy', () => {
   it('junta las biseries que quedaron separadas en la lista', () => {
     const items = gluePairs(baseItems(['b', 'a', 'c', 'd']), routine, 'd1');
     expect(items.map((i) => i.scheduledId)).toEqual(['b', 'c', 'a', 'd']);
+  });
+
+  it('un cambio que vuelve al valor de la rutina deja de contar', () => {
+    const own = ['a', 'b', 'c', 'd'];
+    const same = { exerciseId: 'a', exerciseName: 'A', sets: 3, repsMin: 8, repsMax: 10, restSec: 120 };
+    let items = updateItem(baseItems(own), 'r:a', { ...same, effort: { kind: 'fallo' } });
+    // Separar una biserie y volver a unirla también la deja como estaba.
+    items = pairItems(unpairItems(items, ['r:b', 'r:c'], routine), 'r:b', 'r:c');
+    expect(differsFromRoutine(items, own)).toBe(true);
+    expect(dropUnchanged(items, routine, 'd1')).toEqual(baseItems(own));
+  });
+
+  it('lo que sí es distinto se conserva', () => {
+    let items = updateItem(baseItems(['a', 'b', 'c', 'd']), 'r:a', { repsMin: 8, repsMax: 12, restSec: 180, sets: 3 });
+    items = pairItems(unpairItems(items, ['r:b', 'r:c'], routine), 'r:b', 'r:d');
+    const [a, b, d, c] = dropUnchanged(items, routine, 'd1');
+    expect(a).toMatchObject({ repsMin: 8, repsMax: 12, restSec: 180, sets: null });
+    expect([b.pair, d.pair, c.pair]).toEqual([1, 1, 0]);
   });
 
   it('reconoce las series de cada ejercicio, también las de uno agregado solo hoy', () => {

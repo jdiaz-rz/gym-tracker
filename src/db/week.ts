@@ -8,6 +8,7 @@ import {
   baseItems,
   buildList,
   differsFromRoutine,
+  dropUnchanged,
   gluePairs,
   itemOf,
   updateItem,
@@ -112,8 +113,9 @@ export async function loadWeek(db: SQLiteDatabase, routine: Routine, today: stri
     todayItems =
       (await loadItems(db, today, base.id)) ??
       baseItems([...base.exercises.map((e) => e.id), ...(await getExtraIds(db, today))]);
-    todayItems = gluePairs(todayItems, routine, base.id);
-    list = buildList(todayItems, deload ? deloadRoutine(routine) : routine, base.id);
+    const plannedRoutine = deload ? deloadRoutine(routine) : routine;
+    todayItems = dropUnchanged(gluePairs(todayItems, routine, base.id), plannedRoutine, base.id);
+    list = buildList(todayItems, plannedRoutine, base.id);
   }
   const extras = list.filter((e) => !e.adhoc && !base?.exercises.some((b) => b.id === e.id));
   const skipped = plan.find((p) => p.date === today && p.mark === 'saltado');
