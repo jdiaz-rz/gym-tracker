@@ -259,3 +259,7 @@ Minutos por kilómetro. Es la medida de Running; la de Ciclismo es la velocidad 
 **Parcial**:
 Tiempo de cada kilómetro de una salida.
 _Evitar_: vuelta (es de las biseries)
+
+**Marca**:
+La mejor salida de un deporte en algo: distancia, tiempo, subida o lo rápida que fue en una distancia o más. Lo rápido es el promedio de toda la salida.
+_Evitar_: récord (es de los ejercicios de Gym)

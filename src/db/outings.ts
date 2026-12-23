@@ -49,6 +49,11 @@ export async function lastOutings(db: SQLiteDatabase, sport: OutingSportId, limi
   );
 }
 
+/** Todas las salidas de un deporte, para sus marcas. */
+export async function allOutings(db: SQLiteDatabase, sport: OutingSportId): Promise<Outing[]> {
+  return db.getAllAsync<Outing>(`SELECT ${COLUMNS} FROM outing WHERE sport = ? ORDER BY date`, sport);
+}
+
 export async function getOuting(db: SQLiteDatabase, id: string): Promise<Outing | null> {
   return db.getFirstAsync<Outing>(`SELECT ${COLUMNS} FROM outing WHERE id = ?`, id);
 }

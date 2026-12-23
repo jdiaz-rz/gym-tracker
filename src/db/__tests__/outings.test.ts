@@ -4,6 +4,7 @@ import { loadCalendar } from '../calendar';
 import { migrate } from '../migrations';
 import {
   addOuting,
+  allOutings,
   deleteOuting,
   getOuting,
   getSport,
@@ -49,6 +50,8 @@ describe('salidas', () => {
     expect(month).toHaveLength(3);
     expect(month[2]).toBe(2000);
     expect(await lastOutings(db, 'running', 2)).toHaveLength(2);
+    expect(meters(await allOutings(db, 'running'))[0]).toBe(1000);
+    expect(await allOutings(db, 'ciclismo')).toEqual([]);
   });
 
   it('se corrige y se borra', async () => {

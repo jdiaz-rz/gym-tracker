@@ -35,6 +35,13 @@ export default function SportTabsLayout() {
           tabBarIcon: ({ color, size }) => <Ionicons name="calendar-outline" color={color as string} size={size} />,
         }}
       />
+      <Tabs.Screen
+        name="avance"
+        options={{
+          title: t.tabs.progress,
+          tabBarIcon: ({ color, size }) => <Ionicons name="trending-up-outline" color={color as string} size={size} />,
+        }}
+      />
     </Tabs>
   );
 }

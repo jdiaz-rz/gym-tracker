@@ -79,6 +79,12 @@ export function shortDate(date: string, t: Dict): string {
   });
 }
 
+/** "21 de dic" ("Dec 21") a partir de AAAA-MM-DD. */
+export function dayMonth(date: string, t: Dict): string {
+  const [y, m, d] = date.split('-').map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString(t.common.locale, { day: 'numeric', month: 'short' });
+}
+
 /** "domingo, 20 de diciembre" ("Sunday, December 20") a partir de AAAA-MM-DD. */
 export function longDate(date: string, t: Dict): string {
   const [y, m, d] = date.split('-').map(Number);
