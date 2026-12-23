@@ -4,7 +4,7 @@ import { MUSCLES, type Muscle } from '../anatomy';
 import { parseBirthYear } from '../profile';
 import { RANK_LIFTS, rankSource } from '../rank-lifts';
 import { RANK_TABLES } from '../rank-tables';
-import { type Person, type RankSet, muscleRanks, nextStep, rankSteps, rankUp } from '../ranks';
+import { type Person, type RankSet, beatsOf, muscleRanks, nextStep, rankSteps, rankUp } from '../ranks';
 
 const DAY = '2026-12-22';
 const him: Person = { sex: 'hombre', birthYear: null, weights: [{ date: '2026-01-01', kg: 74 }] };
@@ -77,6 +77,10 @@ describe('rangos', () => {
       best: { variantId: 'sentadilla.barra' },
     });
     expect(rankOf(him, 'dorsal', set('dominadas.asistida', 20, 10, 'dorsal'))).toBeNull();
+  });
+
+  it('dice a cuántos de cada 100 supera, sin llegar al siguiente antes de tiempo', () => {
+    expect([0, 0.5, 1, 3.48, 4.999, 5, 6].map(beatsOf)).toEqual([0, 5, 10, 62, 89, 90, 99]);
   });
 
   it('las series larguísimas no inflan el rango', () => {

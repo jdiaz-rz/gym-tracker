@@ -7,19 +7,19 @@ import Svg, { G, Path } from 'react-native-svg';
 import type { Muscle } from '@/domain/anatomy';
 import { FLAT_BACK, FLAT_FRONT, FLAT_VIEW, type FlatSide, flatMuscleAt } from '@/domain/body-2d';
 import { space } from '@/theme';
-
-/** Gris de lo que no se pinta: el mismo del diseño. */
-export const FLAT_PLAIN = '#333333';
+import type { Tones } from '@/ui/rank-colors';
 
 type Props = {
-  colors: Record<Muscle, string>;
+  colors: Record<Muscle, Tones>;
+  /** Lo que no es un músculo: cabeza, manos y pies. */
+  plain: Tones;
   selected: Muscle | null;
   onSelect: (muscle: Muscle | null) => void;
   label: string;
 };
 
-export function BodyFlat({ colors, selected, onSelect, label }: Props) {
-  const side = { colors, selected, onSelect };
+export function BodyFlat({ colors, plain, selected, onSelect, label }: Props) {
+  const side = { colors, plain, selected, onSelect };
   return (
     <GestureHandlerRootView
       style={{ flex: 1, flexDirection: 'row', justifyContent: 'center', gap: space.lg, paddingVertical: space.xl }}
@@ -58,20 +58,24 @@ function Side({ drawing, onSelect, ...half }: { drawing: FlatSide } & Omit<Props
   );
 }
 
-function Half({ drawing, colors, selected }: { drawing: FlatSide } & Pick<Props, 'colors' | 'selected'>) {
+function Half({ drawing, colors, plain, selected }: { drawing: FlatSide } & Omit<Props, 'onSelect' | 'label'>) {
   return (
     <>
-      {drawing.pieces.map(({ muscle, d }) => (
-        <Path
-          key={d}
-          d={d}
-          fill={muscle ? colors[muscle] : FLAT_PLAIN}
-          stroke={muscle !== null && muscle === selected ? '#FFFFFF' : 'none'}
-          strokeWidth={2}
-        />
-      ))}
-      <Path d={drawing.light} fill="#FFFFFF" fillOpacity={0.13} />
-      <Path d={drawing.shade} fill="#000000" fillOpacity={0.3} />
+      {drawing.map(({ muscle, d, light, shade }) => {
+        const tones = muscle ? colors[muscle] : plain;
+        return (
+          <G key={d}>
+            <Path d={d} fill={tones.base} />
+            {light ? <Path d={light} fill={tones.light} /> : null}
+            {shade ? <Path d={shade} fill={tones.shade} /> : null}
+          </G>
+        );
+      })}
+      {drawing.map(({ muscle, d }) =>
+        muscle !== null && muscle === selected ? (
+          <Path key={d} d={d} fill="none" stroke="#FFFFFF" strokeWidth={2} strokeLinejoin="round" />
+        ) : null,
+      )}
     </>
   );
 }

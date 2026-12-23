@@ -2,7 +2,7 @@ import { MUSCLES } from '../anatomy';
 import { FLAT_BACK, FLAT_FRONT, flatMuscleAt } from '../body-2d';
 
 test('entre los dos lados están todos los músculos', () => {
-  const drawn = new Set([...FLAT_FRONT.pieces, ...FLAT_BACK.pieces].map((p) => p.muscle).filter(Boolean));
+  const drawn = new Set([...FLAT_FRONT, ...FLAT_BACK].map((p) => p.muscle).filter(Boolean));
   expect([...drawn].sort()).toEqual([...MUSCLES].sort());
 });
 

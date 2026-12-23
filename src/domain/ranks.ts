@@ -79,6 +79,17 @@ const bodyLoad = (variantId: string, person: Person, date: string) =>
 /** `score`: el rango (0 = hierro) más cuánto del camino al siguiente lleva, de 0 a 1. */
 export type MuscleRank = { rank: Rank; score: number; best: RankSet };
 
+/** A cuántos de cada 100 supera cada rango (hierro es el de empezar). */
+export const BEATS = [0, 10, 25, 50, 75, 90, 99];
+
+/** A cuántos de cada 100 supera, más o menos: entre un rango y el siguiente se reparte por igual. */
+export function beatsOf(score: number): number {
+  const i = Math.floor(score);
+  return i >= BEATS.length - 1
+    ? BEATS[BEATS.length - 1]
+    : Math.floor(BEATS[i] + (score - i) * (BEATS[i + 1] - BEATS[i]));
+}
+
 function scoreOf(kg: number, steps: number[]): number {
   const passed = steps.filter((s) => kg >= s - 1e-9).length;
   if (passed === steps.length) return passed;

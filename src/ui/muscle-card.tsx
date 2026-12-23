@@ -1,5 +1,4 @@
 // Tarjeta de un músculo en Progreso: su rango y lo que falta para subir, su récord, su meta y las series de la semana.
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { View } from 'react-native';
 
@@ -10,16 +9,14 @@ import { isAssisted } from '@/domain/catalog';
 import { loadText } from '@/domain/logging';
 import type { Work } from '@/domain/muscle-work';
 import { RANK_LIFTS, rankSource } from '@/domain/rank-lifts';
-import { type MuscleRank, RANKS, nextStep } from '@/domain/ranks';
+import { BEATS, type MuscleRank, RANKS, beatsOf, nextStep } from '@/domain/ranks';
 import { fromKg, toKg } from '@/domain/units';
 import { useT } from '@/i18n';
 import { radius, space, useTheme } from '@/theme';
 import { Button, Card, Txt } from '@/ui/primitives';
-import { RANK_COLORS } from '@/ui/rank-colors';
+import { RANK_TEXT, RANK_TONES } from '@/ui/rank-colors';
+import { RankEmblem } from '@/ui/rank-emblem';
 import { bestText } from '@/ui/record-text';
-
-/** A cuántos de cada 100 supera cada rango (hierro, a nadie en particular). */
-const BEATS = [0, 10, 25, 50, 75, 90, 99];
 
 type Props = {
   muscle: Muscle;
@@ -71,8 +68,12 @@ function RankPart({ muscle, ranks, today }: Pick<Props, 'muscle' | 'ranks' | 'to
   const k = t.ranks;
   const source = rankSource(muscle);
   const now = ranks.muscles?.[muscle] ?? null;
-  const color = now ? RANK_COLORS[now.rank] : c.textFaint;
   const level = now ? RANKS.indexOf(now.rank) : 0;
+  const next = now && level < RANKS.length - 1 ? RANKS[level + 1] : null;
+  const phrase = now && [
+    k.beats(beatsOf(now.score)),
+    next ? k.missing(BEATS[level + 1] - beatsOf(now.score), k.names[next]) : k.top,
+  ];
   const notes: string[] = [];
   if (source !== muscle) notes.push(k.joined(t.labels.muscles[source].toLowerCase()));
   if (ranks.person && !now) notes.push(k.noRank(k.examples[source] ?? ''));
@@ -82,27 +83,39 @@ function RankPart({ muscle, ranks, today }: Pick<Props, 'muscle' | 'ranks' | 'to
   return (
     <View style={{ gap: space.sm }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
-        <Ionicons name={level >= 4 ? 'diamond' : 'shield'} size={30} color={color} />
+        <RankEmblem rank={now?.rank ?? null} size={72} />
         <View style={{ flex: 1 }}>
-          <Txt variant="heading">{t.labels.muscles[muscle]}</Txt>
           <Txt variant="small" muted>
-            {now ? (level === 0 ? k.start : k.beats(BEATS[level])) : null}
+            {t.labels.muscles[muscle]}
           </Txt>
+          <Txt variant="title" style={{ color: now ? RANK_TEXT[now.rank] : c.text }}>
+            {now ? k.names[now.rank] : k.none}
+          </Txt>
+          {phrase ? <Txt variant="small">{phrase.join(' ')}</Txt> : null}
         </View>
-        <Txt style={{ fontWeight: '800', color }}>{now ? k.names[now.rank] : k.none}</Txt>
       </View>
       {now && ranks.person ? (
         <>
           <View style={{ height: 10, borderRadius: radius.pill, backgroundColor: c.surfaceRaised, overflow: 'hidden' }}>
             <View
               style={{
-                width: `${Math.round((level === RANKS.length - 1 ? 1 : now.score - level) * 100)}%`,
+                width: `${next ? Math.max(4, Math.round((now.score - level) * 100)) : 100}%`,
                 height: '100%',
                 borderRadius: radius.pill,
-                backgroundColor: color,
+                backgroundColor: RANK_TONES[now.rank].base,
               }}
             />
           </View>
+          {next ? (
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+              <Txt variant="small" muted>
+                {k.names[now.rank]}
+              </Txt>
+              <Txt variant="small" muted>
+                {k.names[next]}
+              </Txt>
+            </View>
+          ) : null}
           <NextLine now={now} ranks={ranks} today={today} />
         </>
       ) : null}
@@ -121,7 +134,7 @@ function NextLine({ now, ranks, today }: NextProps) {
   const t = useT();
   const k = t.ranks;
   const step = nextStep(now, ranks.person, today);
-  if (!step) return <Txt variant="small">{k.top}</Txt>;
+  if (!step) return null;
   const { exerciseName, variantName, unit, increment } = ranks.lifts[step.variantId];
   const name = `${exerciseName} · ${variantName}`;
   // Hacia arriba, a una carga que se pueda poner de verdad.
