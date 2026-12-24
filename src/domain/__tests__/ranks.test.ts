@@ -124,9 +124,11 @@ describe('rangos', () => {
   it('los que no tienen peso libre llegan hasta rubí con máquina', () => {
     const best = rankOf(him, 'abductores', set('abductor.maquina', 150, 12, 'abductores'))!;
     expect(best).toMatchObject({ rank: 'rubi', top: 'rubi' });
-    const gold = rankOf(him, 'aductores', set('aductor.maquina', 80, 10, 'aductores'))!;
+    const gold = rankOf(him, 'aductores', set('aductor.maquina', 60, 12, 'aductores'))!;
     expect(gold.rank).toBe('oro');
     expect(nextStep(gold, him, DAY)?.rank).toBe('esmeralda');
+    // Llenar una máquina de 80 kg queda arriba, sin ser lo máximo.
+    expect(rankOf(him, 'abductores', set('abductor.maquina', 80, 12, 'abductores'))!.rank).toBe('diamante');
   });
 
   it('recuerda el rango más alto y cuándo llegó a cada uno', () => {

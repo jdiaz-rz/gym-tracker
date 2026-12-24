@@ -136,8 +136,9 @@ export const RANK_LIFTS: Record<string, RankLift> = {
   'sentadilla-bulgara.smith': machine('sentadilla', 0.5),
   'hip-thrust.maquina': machine('sentadilla', 1.3),
   'hip-thrust.smith': machine('sentadilla', 1.2),
-  'abductor.maquina': machine('sentadilla', 0.9),
-  'aductor.maquina': machine('sentadilla', 0.9),
+  // Ajustadas a lo que se ve en un gimnasio con Technogym de 80 kg: la mayoría hace 50 kg y pocos la llenan.
+  'abductor.maquina': machine('sentadilla', 0.7),
+  'aductor.maquina': machine('sentadilla', 0.7),
 
   'curl-abdomen.maquina': machine('sentadilla', 0.55),
   'curl-abdomen.polea': machine('sentadilla', 0.45),
