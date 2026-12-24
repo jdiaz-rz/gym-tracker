@@ -200,6 +200,7 @@ export function MenuRow({
   title,
   detail,
   first,
+  end = 'forward',
   disabled,
   onPress,
 }: {
@@ -208,6 +209,8 @@ export function MenuRow({
   detail?: string;
   /** El primero va sin raya encima. */
   first?: boolean;
+  /** Icono de la derecha: qué pasa al tocarlo. */
+  end?: IconName;
   disabled?: boolean;
   onPress: () => void;
 }) {
@@ -219,7 +222,7 @@ export function MenuRow({
       onPress={onPress}
       style={({ pressed }) => ({
         minHeight: 60,
-        paddingVertical: 6,
+        paddingVertical: detail ? space.md : 6,
         borderTopWidth: first ? 0 : 1,
         borderTopColor: '#2A2A2A',
         flexDirection: 'row',
@@ -236,7 +239,7 @@ export function MenuRow({
           </Txt>
         ) : null}
       </View>
-      <Icon name="forward" size={20} color="#8F8F8F" />
+      {end === 'forward' ? <Icon name={end} size={20} color="#8F8F8F" /> : <Icon name={end} size={24} />}
     </Pressable>
   );
 }

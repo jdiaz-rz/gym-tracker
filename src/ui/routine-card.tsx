@@ -1,15 +1,16 @@
 // Una rutina en Mis rutinas: cómo es su semana y lo que se puede hacer con ella. La activa se ve más grande y con la semana entera.
 import { router } from 'expo-router';
-import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
 import type { From, RoutineSummary } from '@/db/routines';
+import type { CycleToday } from '@/domain/cycle';
 import type { Routine } from '@/domain/routine';
 import { useT } from '@/i18n';
-import { FocusPanelContext, radius, space, useTheme } from '@/theme';
+import { space, useTheme } from '@/theme';
 import { Confirm } from '@/ui/confirm';
-import { Button, Card, SmallButton, Txt } from '@/ui/primitives';
+import { Button, Card, Txt } from '@/ui/primitives';
 import { RoutineWeek } from '@/ui/routine-week';
+import { RoutineWhen, nextMondayDay } from '@/ui/routine-when';
 import { Tile } from '@/ui/rows';
 
 export type RoutinePanel = 'usar' | 'borrar' | null;
@@ -17,6 +18,8 @@ export type RoutinePanel = 'usar' | 'borrar' | null;
 export function RoutineCard({
   routine: r,
   full,
+  current,
+  cycle = null,
   today,
   isPending,
   rotating,
@@ -30,6 +33,10 @@ export function RoutineCard({
   routine: RoutineSummary;
   /** La rutina con sus ejercicios; null mientras carga. */
   full: Routine | null;
+  /** La que se usa ahora. */
+  current: Routine | null;
+  /** Por dónde va hoy, si es la activa y va en orden. */
+  cycle?: CycleToday | null;
   today: string;
   /** Empieza el próximo lunes. */
   isPending: boolean;
@@ -58,9 +65,16 @@ export function RoutineCard({
       {spare ? null : (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, marginBottom: space.sm }}>
           <View
-            style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: r.active ? c.accentBright : c.switchOff }}
+            style={{
+              width: 9,
+              height: 9,
+              borderRadius: 5,
+              borderWidth: 1.5,
+              borderColor: c.accentBright,
+              backgroundColor: r.active ? c.accentBright : 'transparent',
+            }}
           />
-          <Txt variant="small">{r.active ? k.active : k.fromNextMonday}</Txt>
+          <Txt variant="small">{r.active ? k.active : k.fromNextMonday(nextMondayDay(today))}</Txt>
         </View>
       )}
       <Txt variant="heading" style={r.active ? { fontSize: 24, lineHeight: 29 } : { fontSize: 19, lineHeight: 24 }}>
@@ -69,7 +83,11 @@ export function RoutineCard({
       <Txt muted style={{ marginTop: 2 }}>
         {detail}
       </Txt>
-      {full ? <RoutineWeek routine={full} today={r.active ? today : null} /> : <View style={{ height: space.lg }} />}
+      {full ? (
+        <RoutineWeek routine={full} today={r.active ? today : null} cycle={cycle} />
+      ) : (
+        <View style={{ height: space.lg }} />
+      )}
       {!spare ? (
         <View style={{ flexDirection: 'row', gap: space.sm }}>
           <Half>
@@ -89,18 +107,15 @@ export function RoutineCard({
           </View>
         </View>
       ) : panel === 'usar' ? (
-        <Ask title={k.when} note={k.whenNote}>
-          {rotating ? (
-            <Txt variant="small" style={{ color: c.warning }}>
-              {t.routines.rotation.stopsRotation}
-            </Txt>
-          ) : null}
-          <Button title={k.nextMonday} disabled={busy} onPress={() => onUse('proximo_lunes')} />
-          <Button title={k.fromToday} kind="secondary" disabled={busy} onPress={() => onUse('esta_semana')} />
-          <View style={{ flexDirection: 'row' }}>
-            <SmallButton title={t.common.cancel} onPress={() => onPanel(null)} />
-          </View>
-        </Ask>
+        <RoutineWhen
+          current={current}
+          next={full}
+          today={today}
+          rotating={rotating}
+          busy={busy}
+          onUse={onUse}
+          onCancel={() => onPanel(null)}
+        />
       ) : (
         <Confirm
           text={k.confirmDelete(r.name)}
@@ -117,17 +132,3 @@ export function RoutineCard({
 }
 
 const Half = ({ children }: { children: React.ReactNode }) => <View style={{ flex: 1 }}>{children}</View>;
-
-/** Una pregunta dentro de la tarjeta, en el lugar de sus botones. */
-function Ask({ title, note, children }: { title: string; note: string; children: ReactNode }) {
-  const c = useTheme();
-  return (
-    <View style={{ padding: space.lg, borderRadius: radius.md, backgroundColor: c.panel, gap: space.sm }}>
-      <Txt style={{ fontWeight: '600' }}>{title}</Txt>
-      <Txt variant="small" muted style={{ marginBottom: space.xs }}>
-        {note}
-      </Txt>
-      <FocusPanelContext value={true}>{children}</FocusPanelContext>
-    </View>
-  );
-}

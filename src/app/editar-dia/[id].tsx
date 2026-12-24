@@ -33,9 +33,11 @@ import { ExercisePicker } from '@/ui/exercise-picker';
 import { LeaveDialog, useLeaveGuard } from '@/ui/leave-guard';
 import { EditBlock } from '@/ui/edit-block';
 import { Field } from '@/ui/fields';
-import { Button, Card, Txt, ScreenTitle } from '@/ui/primitives';
+import { FloatPanel, TextButton } from '@/ui/pieces';
+import { Button, Txt, ScreenTitle } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { useRestTimer } from '@/ui/rest-timer';
+import { nextMondayDay } from '@/ui/routine-when';
 import { SaveBar } from '@/ui/save-bar';
 import { useWeek } from '@/ui/use-week';
 
@@ -154,24 +156,28 @@ export default function EditDayScreen() {
     );
   }
 
+  const stay = () => {
+    setAsking(false);
+    guard.stay();
+  };
+  const newDay = draft.weekday === null ? '' : t.common.weekdays[draft.weekday].toLowerCase();
+  const swapNote = swapWith ? k.swapsWith(newDay, swapWith.name) : k.isFree(newDay);
   const whenCard = (
-    <Card inset={guard.asking} style={{ padding: space.lg, gap: space.sm }}>
-      <Txt variant="subheading">{k.when}</Txt>
-      <Txt variant="small" muted>
-        {k.whenNote}
-      </Txt>
-      <Button title={k.nextMonday} disabled={saving} onPress={() => save('proximo_lunes')} />
-      <Button title={k.thisWeek} kind="secondary" disabled={saving} onPress={() => save('esta_semana')} />
-      <Button
-        title={k.keepEditing}
-        kind="secondary"
-        disabled={saving}
-        onPress={() => {
-          setAsking(false);
-          guard.stay();
-        }}
-      />
-    </Card>
+    <FloatPanel inset big title={k.when(newDay)}>
+      <Txt style={{ marginTop: space.sm, marginBottom: 18, color: c.textSoft }}>{swapNote}</Txt>
+      <View style={{ gap: space.sm }}>
+        <Button
+          title={state ? k.fromMonday(nextMondayDay(state.week.today)) : k.nextMonday}
+          disabled={saving}
+          onPress={() => save('proximo_lunes')}
+        />
+        <Txt variant="small" muted style={{ marginTop: -2, marginBottom: space.sm, textAlign: 'center' }}>
+          {k.whenNote}
+        </Txt>
+        <Button title={k.thisWeek} kind="secondary" disabled={saving} onPress={() => save('esta_semana')} />
+        <TextButton title={k.keepEditing} onPress={stay} />
+      </View>
+    </FloatPanel>
   );
 
   const blocks = toBlocks(list);
@@ -195,9 +201,9 @@ export default function EditDayScreen() {
               {k.weekday}
             </Txt>
             <WeekdayPicker value={draft.weekday} onChange={(weekday) => setDraft({ ...draft, weekday })} />
-            {swapWith ? (
-              <Txt variant="small" muted>
-                {k.swapsWith(swapWith.name)} {swapText(swapWith, day.weekday, t)}
+            {draft.weekday !== day.weekday && draft.weekday !== null ? (
+              <Txt variant="small" muted style={{ marginTop: 6 }}>
+                {swapNote} {swapWith ? swapText(swapWith, day.weekday, t) : ''}
               </Txt>
             ) : null}
           </View>
@@ -238,29 +244,23 @@ export default function EditDayScreen() {
           ))}
         </View>
         <Button title={t.today.edit.add} icon="add" kind="secondary" onPress={() => setPicker({ mode: 'add' })} />
-        {asking && !guard.asking ? whenCard : null}
 
         <LeaveDialog
-          visible={guard.asking}
+          visible={guard.asking || asking}
           problem={problem}
           busy={saving}
           onSave={onSave}
           onDiscard={() => guard.leave(() => router.back())}
-          onStay={() => {
-            setAsking(false);
-            guard.stay();
-          }}>
+          onStay={stay}>
           {asking ? whenCard : undefined}
         </LeaveDialog>
       </ScrollView>
-      {asking ? null : (
-        <SaveBar
-          disabled={!changed || problem !== null || saving}
-          onSave={onSave}
-          note={problem && changed ? problem : changed ? k.notSaved : k.noChanges}
-          warn={problem !== null && changed}
-        />
-      )}
+      <SaveBar
+        disabled={!changed || problem !== null || saving}
+        onSave={onSave}
+        note={problem && changed ? problem : changed ? k.notSaved : k.noChanges}
+        warn={problem !== null && changed}
+      />
     </View>
   );
 }

@@ -4,10 +4,8 @@ import { useCallback, useRef, useState } from 'react';
 import { ScrollView, type ScrollViewInstance, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useLang, useT } from '@/i18n';
-import { routineText } from '@/db/factory-names';
+import { useT } from '@/i18n';
 import { getRoutine } from '@/db/routine';
-import { EXAMPLES } from '@/db/example-routines';
 import { getRotation } from '@/db/rotation';
 import {
   applyPendingRoutine,
@@ -20,7 +18,6 @@ import {
   getPendingRoutine,
   listRoutines,
   sourceOfRoutine,
-  sourceOfSeed,
   switchRoutine,
 } from '@/db/routines';
 import { localDate } from '@/domain/logging';
@@ -37,16 +34,16 @@ import { RotationSection } from '@/ui/rotation-section';
 import { SavedDaysSection } from '@/ui/saved-days-section';
 import { TopBar } from '@/ui/top-bar';
 import { useToday } from '@/ui/use-today';
+import { useWeek } from '@/ui/use-week';
 
 type Open = { id: string; kind: NonNullable<RoutinePanel> } | null;
-type Creating = null | 'menu' | 'copia' | 'ejemplo';
+type Creating = null | 'menu' | 'copia';
 
 // Pestaña Rutinas: cuál está activa, cambiar a otra, editar, copiar, borrar y crear nuevas.
 export default function MyRoutinesScreen() {
   const c = useTheme();
   const t = useT();
   const k = t.routines.list;
-  const lang = useLang();
   const insets = useSafeAreaInsets();
   const db = useSQLiteContext();
   const [list, setList] = useState<RoutineSummary[] | undefined>(undefined);
@@ -86,6 +83,7 @@ export default function MyRoutinesScreen() {
   );
 
   const today = useToday();
+  const { state, reload } = useWeek(today);
   const week = { weekStart: weekStartOf(today), today };
   const act = async (fn: () => Promise<void>, text: string | null = null) => {
     setBusy(true);
@@ -94,6 +92,7 @@ export default function MyRoutinesScreen() {
       setNotice(text);
       setOpen(null);
       setVersion((v) => v + 1);
+      reload();
       // El aviso sale arriba, y la que pasa a ser la activa también.
       scroll.current?.scrollTo({ y: 0, animated: true });
     } finally {
@@ -107,6 +106,10 @@ export default function MyRoutinesScreen() {
     setCreating(null);
     setVersion((v) => v + 1);
     router.push({ pathname: '/editar-rutina/[id]', params: { id } });
+  };
+  const leaveTo = (path: '/ejemplos' | '/rutina-ia') => {
+    setCreating(null);
+    router.push(path);
   };
   const copyOf = async (id: string) => (await getRoutine(db, id))!;
 
@@ -137,10 +140,16 @@ export default function MyRoutinesScreen() {
         <ScreenTitle style={{ marginTop: space.lg, marginBottom: space.md }}>{t.titles.myRoutines}</ScreenTitle>
       </View>
       {pending && pendingName ? (
-        <Card style={{ padding: space.lg, gap: space.md }}>
-          <Txt>{k.fromMonday(Number(pending.from.slice(8)), pendingName)}</Txt>
-          <View style={{ flexDirection: 'row' }}>
-            <SmallButton title={k.dontChange} onPress={() => act(() => cancelPendingRoutine(db), k.keepCurrent)} />
+        <Card style={{ padding: space.lg, flexDirection: 'row', gap: 14 }}>
+          <Icon name="week" size={30} />
+          <View style={{ flex: 1 }}>
+            <Txt style={{ fontWeight: '600' }}>{k.fromMonday(Number(pending.from.slice(8)), pendingName)}</Txt>
+            <Txt variant="small" muted style={{ marginTop: 3, marginBottom: space.md }}>
+              {k.untilThen}
+            </Txt>
+            <View style={{ flexDirection: 'row' }}>
+              <SmallButton title={k.dontChange} onPress={() => act(() => cancelPendingRoutine(db), k.keepCurrent)} />
+            </View>
           </View>
         </Card>
       ) : null}
@@ -158,6 +167,8 @@ export default function MyRoutinesScreen() {
           key={r.id}
           routine={r}
           full={full.get(r.id) ?? null}
+          current={full.get(list.find((x) => x.active)?.id ?? '') ?? null}
+          cycle={state?.week.cycle?.now}
           today={today}
           isPending={pending?.routineId === r.id}
           rotating={rotation !== null}
@@ -174,7 +185,8 @@ export default function MyRoutinesScreen() {
           onUse={(from) =>
             act(
               () => switchRoutine(db, r.id, from, week),
-              from === 'proximo_lunes' ? k.startsMonday(r.name) : k.nowUsing(r.name),
+              // Para el lunes ya lo dice la tarjeta de arriba.
+              from === 'proximo_lunes' ? null : k.nowUsing(r.name),
             )
           }
           onDelete={() => act(() => deleteRoutine(db, r.id, localDate(new Date())), k.deleted(r.name))}
@@ -187,7 +199,7 @@ export default function MyRoutinesScreen() {
         </Wide>
       ) : (
         <FloatPanel
-          title={creating === 'copia' ? k.copyMine : creating === 'ejemplo' ? k.copyExample : k.newTitle}
+          title={creating === 'copia' ? k.whichCopy : k.newTitle}
           onClose={() => setCreating(null)}
           closeLabel={t.common.cancel}
           style={{ paddingVertical: 6 }}>
@@ -195,37 +207,26 @@ export default function MyRoutinesScreen() {
             <>
               <MenuRow first icon="add" title={k.empty} disabled={busy} onPress={() => create(k.defaultName, null)} />
               <MenuRow icon="copy" title={k.copyMine} onPress={() => setCreating('copia')} />
-              <MenuRow icon="routines" title={k.copyExample} onPress={() => setCreating('ejemplo')} />
-              <MenuRow
-                icon="ai"
-                title={t.routines.ai.menu}
-                onPress={() => {
-                  setCreating(null);
-                  router.push('/rutina-ia');
-                }}
-              />
+              <MenuRow icon="routines" title={k.copyExample} onPress={() => leaveTo('/ejemplos')} />
+              <MenuRow icon="ai" title={t.routines.ai.menu} onPress={() => leaveTo('/rutina-ia')} />
             </>
-          ) : creating === 'copia' ? (
-            list.map((r, i) => (
-              <MenuRow
-                key={r.id}
-                first={i === 0}
-                title={r.name}
-                disabled={busy}
-                onPress={async () => create(k.copyOf(r.name), sourceOfRoutine(await copyOf(r.id)))}
-              />
-            ))
           ) : (
-            EXAMPLES.map((e, i) => (
-              <MenuRow
-                key={e.id}
-                first={i === 0}
-                title={routineText(e.name, lang)}
-                detail={e.days.map((d) => t.common.weekdaysShort[d.weekday]).join(', ')}
-                disabled={busy}
-                onPress={() => create(k.copyOf(routineText(e.name, lang)), sourceOfSeed(e))}
-              />
-            ))
+            <>
+              <Txt variant="small" muted style={{ marginBottom: space.xs }}>
+                {k.copyNote}
+              </Txt>
+              {list.map((r, i) => (
+                <MenuRow
+                  key={r.id}
+                  first={i === 0}
+                  title={r.name}
+                  detail={r.days.length ? t.common.days(r.days.length) : k.noDays}
+                  end="copy"
+                  disabled={busy}
+                  onPress={async () => create(k.copyOf(r.name), sourceOfRoutine(await copyOf(r.id)))}
+                />
+              ))}
+            </>
           )}
         </FloatPanel>
       )}
