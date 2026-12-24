@@ -86,6 +86,8 @@ export const session = {
     down: (w: string) => `Baja a ${w}`,
     downWhy: (reps: number, w: string) => `Dos veces seguidas alguna serie quedó por debajo de ${reps} con ${w}.`,
     keep: (w: string) => `Mantén ${w}`,
+    keepBare: 'Sigue sin peso',
+    bareWhen: (reps: number, w: string) => `Cuando llegues a ${reps} en todas las series, toca agregarle ${w}.`,
     keepOnce: (reps: number) =>
       `La vez anterior alguna serie quedó por debajo de ${reps}. Si se repite, te sugeriré bajar.`,
     keepIncomplete: (sets: number, reps: number) => `Para subir, haz las ${sets} series llegando a ${reps}.`,

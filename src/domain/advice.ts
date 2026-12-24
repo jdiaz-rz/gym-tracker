@@ -15,6 +15,8 @@ export type Advice = {
   repsMin: number;
   repsMax: number;
   plannedSets: number;
+  /** El aumento mínimo de la variante, en su unidad. */
+  increment: number;
   /** La carga es de una mancuerna (par). */
   perDumbbell: boolean;
   /** Máquina asistida: la carga es ayuda, así que mejorar es bajarla. */
@@ -54,7 +56,7 @@ export function adviseLoad(input: {
   });
   if (!suggestion) return null;
   return {
-    advice: { suggestion, unit, ...plan, perDumbbell: variant.dumbbellPair, assisted, bodyweight },
+    advice: { suggestion, unit, ...plan, increment, perDumbbell: variant.dumbbellPair, assisted, bodyweight },
     avoid: flag?.stop != null || (flag?.level != null && adviceFor(flag.level) === 'evitar'),
   };
 }

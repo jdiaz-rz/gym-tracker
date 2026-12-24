@@ -88,6 +88,8 @@ export const session: Dict['session'] = {
     down: (w) => `Go down to ${w}`,
     downWhy: (reps, w) => `Twice in a row a set fell below ${reps} with ${w}.`,
     keep: (w) => `Stay at ${w}`,
+    keepBare: 'Keep going without weight',
+    bareWhen: (reps, w) => `When you reach ${reps} in every set, it's time to add ${w}.`,
     keepOnce: (reps) => `Last time a set fell below ${reps}. If it happens again, I'll suggest going down.`,
     keepIncomplete: (sets, reps) => `To go up, do all ${sets} sets reaching ${reps}.`,
     keepWhen: (reps) => `When you reach ${reps} in every set, it's time to go up.`,

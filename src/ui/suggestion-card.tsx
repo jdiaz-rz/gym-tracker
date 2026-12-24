@@ -6,6 +6,7 @@ import { useT } from '@/i18n';
 import type { Advice } from '@/domain/advice';
 import { loadText } from '@/domain/logging';
 import { bestEstimate, workingSets } from '@/domain/progression';
+import { toKg } from '@/domain/units';
 import type { BodyScope } from '@/domain/records';
 import { space, useTheme } from '@/theme';
 import { Icon } from '@/ui/icon';
@@ -50,20 +51,26 @@ export function adviceText(advice: Advice, t: Dict): { title: string; body: stri
       title = t.discomfort.suggest.cap(w(suggestion.weightKg));
       body = t.discomfort.suggest.capWhy;
       break;
-    default:
-      title = s.keep(w(suggestion.weightKg));
+    default: {
+      // Sin nada de peso todavía: «mantén 0 kg» no se entiende.
+      const bare = !assisted && suggestion.weightKg === 0;
+      const { increment, unit } = advice;
+      title = bare ? s.keepBare : s.keep(w(suggestion.weightKg));
       body =
-        suggestion.why === 'molestia'
-          ? assisted
-            ? a.discomfortKeep
-            : t.discomfort.suggest.keep
-          : suggestion.why === 'sin_ayuda'
-            ? a.keepNone
-            : suggestion.why === 'bajo_una_vez'
-              ? (assisted ? a : s).keepOnce(repsMin)
-              : suggestion.why === 'incompleta'
-                ? (assisted ? a : s).keepIncomplete(plannedSets, repsMax)
-                : (assisted ? a : s).keepWhen(repsMax);
+        bare && suggestion.why === 'en_rango'
+          ? s.bareWhen(repsMax, `${loadText(toKg(increment, unit), unit, t)} ${unit}`)
+          : suggestion.why === 'molestia'
+            ? assisted
+              ? a.discomfortKeep
+              : t.discomfort.suggest.keep
+            : suggestion.why === 'sin_ayuda'
+              ? a.keepNone
+              : suggestion.why === 'bajo_una_vez'
+                ? (assisted ? a : s).keepOnce(repsMin)
+                : suggestion.why === 'incompleta'
+                  ? (assisted ? a : s).keepIncomplete(plannedSets, repsMax)
+                  : (assisted ? a : s).keepWhen(repsMax);
+    }
   }
   return { title, body };
 }

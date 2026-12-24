@@ -7,7 +7,7 @@ import { getExercise, getVariant } from '@/db/catalog';
 import { deleteGoal, getGoal, heaviest, saveGoal } from '@/db/progress';
 import { type Exercise, type Variant, isAssisted } from '@/domain/catalog';
 import { loadText, localDate, parseLoad, stepText } from '@/domain/logging';
-import { addMonths } from '@/domain/records';
+import { addMonths, helpTargets } from '@/domain/records';
 import { fromKg, toKg } from '@/domain/units';
 import { texts, useT } from '@/i18n';
 import { contentWidth, space, useTheme } from '@/theme';
@@ -180,8 +180,24 @@ export default function GoalScreen() {
             placeholder={best === null ? '0' : loadText(best, unit, t)}
             accessibilityLabel={assisted ? a.target(unit) : k.targetIn(unit)}
           />
+          {assisted && best !== null && best > 0 ? (
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+              {helpTargets(fromKg(best, unit), increment).map((n) => (
+                <Chip
+                  key={n}
+                  label={n === 0 ? t.assisted.none : `${loadText(toKg(n, unit), unit, t)} ${unit}`}
+                  selected={value === n}
+                  onPress={() => setTarget(loadText(toKg(n, unit), unit, t))}
+                />
+              ))}
+            </View>
+          ) : null}
           {beats !== null ? (
-            <Txt style={{ fontWeight: '600' }}>{(assisted ? a : k).beats(`${loadText(beats, unit, t)} ${unit}`)}</Txt>
+            <Txt style={{ fontWeight: '600' }}>
+              {assisted && targetKg === 0
+                ? a.without(exercise.exercise.name)
+                : (assisted ? a : k).beats(`${loadText(beats, unit, t)} ${unit}`)}
+            </Txt>
           ) : null}
           <Txt variant="small" muted>
             {(assisted ? a : k).howReached}
@@ -247,7 +263,7 @@ export default function GoalScreen() {
               onNo={() => setConfirmDelete(false)}
             />
           ) : (
-            <Button kind="secondary" title={k.delete} onPress={() => setConfirmDelete(true)} />
+            <Button kind="secondary" icon="trash" title={k.delete} onPress={() => setConfirmDelete(true)} />
           )
         ) : null}
       </Wide>

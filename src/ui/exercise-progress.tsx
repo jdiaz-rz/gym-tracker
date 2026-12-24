@@ -22,9 +22,11 @@ import type { WarmupSet } from '@/domain/warmup';
 import { otherUnit } from '@/domain/units';
 import { useT } from '@/i18n';
 import { space, useTheme } from '@/theme';
+import { ExerciseHistory } from '@/ui/exercise-history';
 import { GoalBar } from '@/ui/goal-bar';
 import { Icon } from '@/ui/icon';
 import { type ChartPoint, LineChart } from '@/ui/line-chart';
+import { BodyShare, HelpChart, StartPoint, StatBox } from '@/ui/progress-cases';
 import { usePlates } from '@/ui/plates';
 import { Button, Card, CARD_BLEED, SectionLabel, Segments, Txt } from '@/ui/primitives';
 import { adviceText } from '@/ui/suggestion-card';
@@ -34,7 +36,6 @@ import { useToday } from '@/ui/use-today';
 type Mode = 'fuerza' | 'peso';
 
 const DETAIL = { fontSize: 17, lineHeight: 23, letterSpacing: 0 };
-const STAT = { fontSize: 22, lineHeight: 27 };
 
 export function ExerciseProgress({
   exercise,
@@ -87,7 +88,9 @@ export function ExerciseProgress({
   const total = withBody && scope === 'total';
   const estimateOf = (s: SessionPoint) => s.estimateKg! - (withBody && !total ? s.bodyKg! : 0);
   const workingOf = (s: SessionPoint) => s.workingKg + (total ? s.bodyKg! : 0);
-  const effectiveMode: Mode = weighted ? mode : 'peso';
+  // Con una sola sesión no hay nada que comparar todavía.
+  const start = sessions.length === 1;
+  const effectiveMode: Mode = weighted && !start ? mode : 'peso';
   const chartSessions = sessions.filter((s) => effectiveMode === 'peso' || s.estimateKg !== null);
   // Sin carga ni ayuda en ninguna serie, lo que mejora son las repeticiones.
   const hasLoad = assisted || sets.some((s) => s.weightKg > 0);
@@ -117,6 +120,13 @@ export function ExerciseProgress({
     if (assisted) return (by < 0 ? k.lessHelp : k.moreHelp)(text);
     return (by > 0 ? k.up : k.down)(text);
   };
+  // Las dos marcas de abajo. Sin nada de peso cuentan las repeticiones: en una serie y en todo un día.
+  const maxReps = Math.max(...sets.map((s) => s.reps));
+  const repsOf = (s: SessionPoint) => s.sets.reduce((n, x) => n + x.reps, 0);
+  const biggestDay = sessions.reduce((x, y) => (repsOf(y) > repsOf(x) ? y : x));
+  const bareReps = !hasLoad && !total;
+  const heaviestKg = (heaviestSet?.weightKg ?? 0) + heaviestBody;
+  const onDate = (date: string, text: (date: string) => string) => (start ? k.toBeat : text(shortDate(date, t)));
   const next = advice ? adviceText(advice, t) : null;
 
   return (
@@ -146,7 +156,17 @@ export function ExerciseProgress({
         </Card>
       ) : null}
       <Card style={{ marginTop: wholeBody ? space.lg : 0, padding: space.lg, gap: space.md }}>
-        {change ? (
+        {start ? (
+          <View style={{ gap: space.xs }}>
+            <Txt accessibilityRole="header" variant="heading" style={{ fontSize: 24, lineHeight: 30 }}>
+              {k.startTitle}
+            </Txt>
+            <Txt variant="small" muted style={{ marginBottom: space.md }}>
+              {k.startText}
+            </Txt>
+            <StartPoint value={inReps ? t.progress.screen.reps(maxReps) : w(valueOf(picked))} date={points[0].label} />
+          </View>
+        ) : change ? (
           <View style={{ gap: space.xs, marginBottom: space.xs }}>
             <Txt accessibilityRole="header" variant="heading" style={{ fontSize: 24, lineHeight: 30 }}>
               {changeTitle(change.by)}
@@ -157,7 +177,7 @@ export function ExerciseProgress({
             </Txt>
           </View>
         ) : null}
-        {weighted ? (
+        {start ? null : weighted ? (
           <Segments
             options={[
               { value: 'peso', label: hasLoad ? k.working : k.maxReps },
@@ -166,12 +186,15 @@ export function ExerciseProgress({
             value={mode}
             onChange={setMode}
           />
-        ) : (
-          <Txt variant="label" muted>
-            {assisted ? a.chart : hasLoad ? k.working : k.maxReps}
-          </Txt>
-        )}
-        {points.length > 0 ? (
+        ) : null}
+        {start ? null : assisted ? (
+          <HelpChart
+            points={points}
+            selected={pick}
+            onSelect={(at) => setSelected({ variantId: variant.id, at })}
+            format={w}
+          />
+        ) : points.length > 0 ? (
           <LineChart
             points={points}
             selected={pick}
@@ -179,7 +202,7 @@ export function ExerciseProgress({
             format={(v) => (inReps ? t.progress.screen.reps(Math.round(v)) : w(v))}
           />
         ) : null}
-        {change && !assisted ? null : (
+        {change || start ? null : (
           <Txt variant="small" muted>
             {assisted
               ? a.chartNote
@@ -212,15 +235,32 @@ export function ExerciseProgress({
                 </Txt>
               ) : null}
             </View>
-            {inReps ? null : (
+            {inReps && !total ? (
               <View style={{ alignItems: 'flex-end' }}>
                 <Txt variant="small" muted>
-                  {assisted ? a.chart : effectiveMode === 'fuerza' ? k.estimate : k.working}
+                  {k.inTotal}
+                </Txt>
+                <Txt variant="heading" style={DETAIL}>
+                  {t.progress.screen.reps(repsOf(picked))}
+                </Txt>
+              </View>
+            ) : inReps ? null : (
+              <View style={{ alignItems: 'flex-end' }}>
+                <Txt variant="small" muted>
+                  {assisted
+                    ? a.chart
+                    : effectiveMode === 'fuerza'
+                      ? k.estimate
+                      : total
+                        ? t.added.scopes.total
+                        : wholeBody
+                          ? t.added.added
+                          : k.working}
                 </Txt>
                 <Txt variant="heading" style={DETAIL}>
                   {w(valueOf(picked))}
                 </Txt>
-                {valueOf(picked) > 0 ? (
+                {valueOf(picked) > 0 && !(total && effectiveMode === 'peso') ? (
                   <Txt variant="small" style={{ color: c.textSoft }}>
                     {inOther(valueOf(picked))}
                   </Txt>
@@ -228,6 +268,9 @@ export function ExerciseProgress({
               </View>
             )}
           </View>
+        ) : null}
+        {picked && total && hasLoad && effectiveMode === 'peso' ? (
+          <BodyShare bodyKg={picked.bodyKg!} addedKg={picked.workingKg} format={w} />
         ) : null}
       </Card>
 
@@ -248,38 +291,51 @@ export function ExerciseProgress({
         </Card>
       ) : null}
       <View style={{ flexDirection: 'row', gap: space.sm, marginTop: space.sm, marginHorizontal: -CARD_BLEED }}>
-        <Card inset style={{ flex: 1, padding: space.lg, gap: space.xs }}>
-          <Txt variant="label" muted>
-            {assisted ? a.least : k.maxLoad}
-          </Txt>
-          <Txt variant="heading" style={STAT}>
-            {heaviestSet ? `${w(heaviestSet.weightKg + heaviestBody)} × ${heaviestSet.reps}` : '—'}
-          </Txt>
-          {heaviestSet && heaviestSet.weightKg + heaviestBody > 0 ? (
-            <Txt variant="small" style={{ color: c.textSoft }}>
-              {`${inOther(heaviestSet.weightKg + heaviestBody)} × ${heaviestSet.reps}`}
-            </Txt>
-          ) : null}
-          <Txt variant="small" muted>
-            {heaviestSet ? (assisted ? a.leastOn : k.heaviestOn)(shortDate(heaviestSet.date, t)) : ''}
-          </Txt>
-        </Card>
-        <Card inset style={{ flex: 1, padding: space.lg, gap: space.xs }}>
-          <Txt variant="label" muted>
-            {bestSession ? k.estimate : k.mostReps}
-          </Txt>
-          <Txt variant="heading" style={STAT}>
-            {bestSession ? w(estimateOf(bestSession)) : t.progress.screen.reps(Math.max(...sets.map((s) => s.reps)))}
-          </Txt>
-          {bestSession ? (
-            <Txt variant="small" style={{ color: c.textSoft }}>
-              {inOther(estimateOf(bestSession))}
-            </Txt>
-          ) : null}
-          <Txt variant="small" muted>
-            {bestSession ? k.recordOn(shortDate(bestSession.date, t)) : k.inOneSet}
-          </Txt>
-        </Card>
+        {bareReps ? (
+          <>
+            <StatBox
+              label={k.mostReps}
+              value={t.progress.screen.reps(maxReps)}
+              note={onDate(sets.find((x) => x.reps === maxReps)!.date, k.inOneSetOn)}
+            />
+            <StatBox
+              label={k.mostInDay}
+              value={t.progress.screen.reps(repsOf(biggestDay))}
+              note={onDate(biggestDay.date, (d) => k.inSetsOn(biggestDay.sets.length, d))}
+            />
+          </>
+        ) : (
+          <>
+            <StatBox
+              label={assisted ? a.least : k.maxLoad}
+              value={heaviestSet ? `${w(heaviestKg)} × ${heaviestSet.reps}` : '—'}
+              soft={
+                heaviestKg <= 0
+                  ? undefined
+                  : total
+                    ? heaviestSet!.weightKg > 0
+                      ? t.added.withAdded(w(heaviestSet!.weightKg))
+                      : t.added.none
+                    : `${inOther(heaviestKg)} × ${heaviestSet!.reps}`
+              }
+              note={heaviestSet ? onDate(heaviestSet.date, assisted ? a.leastOn : k.heaviestOn) : ''}
+            />
+            {bestSession ? (
+              <StatBox
+                label={k.estimate}
+                value={w(estimateOf(bestSession))}
+                soft={inOther(estimateOf(bestSession))}
+                note={onDate(bestSession.date, k.recordOn)}
+              />
+            ) : (
+              <StatBox
+                label={k.mostReps}
+                value={t.progress.screen.reps(maxReps)}
+                note={start ? k.toBeat : k.inOneSet}
+              />
+            )}
+          </>
+        )}
       </View>
 
       <SectionLabel>{k.goal}</SectionLabel>
@@ -300,44 +356,7 @@ export function ExerciseProgress({
         />
       )}
 
-      <SectionLabel>{k.history}</SectionLabel>
-      <Card style={{ paddingHorizontal: space.lg }}>
-        {[...sessions].reverse().map((s, i) => {
-          const record = s.sets.some((x) => records.has(x.id));
-          const warm = warmups.filter((w) => w.date === s.date);
-          return (
-            <View
-              key={s.date}
-              style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: space.md,
-                minHeight: 52,
-                paddingVertical: space.sm,
-                borderTopWidth: i === 0 ? 0 : 1,
-                borderTopColor: c.border,
-              }}>
-              <Txt variant="small" muted style={{ width: 100 }}>
-                {shortDate(s.date, t)}
-              </Txt>
-              <View style={{ flex: 1 }}>
-                <Txt style={{ fontWeight: '600' }}>{summarizeSets(s.sets, unit, t)}</Txt>
-                {warm.length ? (
-                  <Txt variant="small" muted>
-                    {t.progress.day.warmup}: {summarizeSets(warm, unit, t)}
-                  </Txt>
-                ) : null}
-              </View>
-              {record ? <Icon name="cup" size={24} color={c.warning} accessibilityLabel={k.record} /> : null}
-            </View>
-          );
-        })}
-      </Card>
-      {records.size > 0 ? (
-        <Txt variant="small" muted style={{ marginTop: space.md }}>
-          {k.trophyDays}
-        </Txt>
-      ) : null}
+      <ExerciseHistory sessions={sessions} records={records} warmups={warmups} unit={unit} />
     </>
   );
 }

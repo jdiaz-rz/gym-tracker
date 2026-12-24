@@ -228,6 +228,12 @@ export function goalStatus(goal: Goal, currentKg: number, today: string, assiste
   return { currentKg, progress, daysLeft, expectedKg, behindKg, state };
 }
 
+/** Ayudas para elegir como meta en una máquina asistida: ninguna, y dos y tres aumentos menos que ahora. */
+export function helpTargets(best: number, increment: number): number[] {
+  const near = [3, 2].map((n) => Math.round((best - n * increment) * 100) / 100).filter((x) => x > 0);
+  return [0, ...near];
+}
+
 /** Suma meses a una fecha AAAA-MM-DD; si el día no existe en ese mes, queda el último del mes. */
 export function addMonths(date: string, months: number): string {
   const [y, m, d] = date.split('-').map(Number);

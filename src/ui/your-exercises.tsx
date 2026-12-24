@@ -123,6 +123,13 @@ function Row({ record: r, trend }: Item) {
     : trend.way === 0
       ? k.equal
       : `${trend.by > 0 ? '+' : '−'}${amount(Math.abs(trend.by))}`;
+  // «Paralelas (peso corporal / lastre)» no cabe en la lista.
+  const short = r.variant.name.replace(/\s*\(.*\)$/, '');
+  const variantText = r.assisted
+    ? k.lessIsBetter(r.variant.name)
+    : r.added && r.loaded && short !== r.variant.name
+      ? k.withAdded(short)
+      : r.variant.name;
   const others = r.otherVariants > 0 ? t.progress.screen.otherVariants(r.otherVariants) : '';
   return (
     <Pressable
@@ -146,11 +153,11 @@ function Row({ record: r, trend }: Item) {
       <View style={{ flex: 1 }}>
         <Txt variant="subheading">{r.exercise.name}</Txt>
         <Txt variant="small" muted>
-          {r.variant.name}
+          {variantText}
           {others}
         </Txt>
       </View>
-      {trend ? <TrendLine values={trend.values} way={trend.way} /> : null}
+      <TrendLine values={trend?.values ?? [0]} way={trend?.way ?? null} />
       <View style={{ minWidth: 74, alignItems: 'flex-end' }}>
         <Txt variant="heading" style={{ fontSize: 17, letterSpacing: 0 }}>
           {amount(r.days[r.days.length - 1].value)}

@@ -1,6 +1,7 @@
 import {
   type Rule,
   bestSet,
+  helpTargets,
   ruleFor,
   strengthOf,
   addMonths,
@@ -215,5 +216,16 @@ describe('hacia dónde va un ejercicio', () => {
 
   it('con un solo día no se puede comparar', () => {
     expect(trendOf(days(60), TODAY, false)).toBeNull();
+  });
+});
+
+describe('helpTargets', () => {
+  it('ofrece quitar toda la ayuda o dos y tres aumentos', () => {
+    expect(helpTargets(25, 5)).toEqual([0, 10, 15]);
+  });
+
+  it('con poca ayuda solo queda quitarla', () => {
+    expect(helpTargets(5, 5)).toEqual([0]);
+    expect(helpTargets(12.5, 5)).toEqual([0, 2.5]);
   });
 });

@@ -210,7 +210,7 @@ function LastTime({ variant, sets, onPress }: { variant: Variant; sets: HistSet[
         </Txt>
         <Txt variant="subheading">{summarizeSets(last.sets, variant.unit, t)}</Txt>
       </View>
-      <TrendLine values={line} />
+      {line.length > 1 ? <TrendLine values={line} /> : null}
       <Icon name="forward" size={20} color={c.textMuted} />
     </Pressable>
   );

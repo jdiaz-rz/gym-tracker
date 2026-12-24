@@ -54,7 +54,13 @@ export function GoalBar({ view, today, setup, first, onPress }: Props) {
           : null;
   const late = s.state === 'atrasado' || s.state === 'vencida';
   const doneText = reachedOn ? k.doneOn(fullDayMonth(reachedOn, today, t)) : k.done;
-  const status = done ? doneText : [k.left(left), pace].filter(Boolean).join('. ');
+  const leftText = assisted ? t.assisted.goal.left(left) : k.left(left);
+  const named = !assisted
+    ? exercise.name
+    : goal.targetKg > 0
+      ? t.assisted.goal.withHelp(exercise.name, target)
+      : t.assisted.goal.noHelp(exercise.name);
+  const status = done ? doneText : [leftText, pace].filter(Boolean).join('. ');
 
   return (
     <Pressable
@@ -83,22 +89,35 @@ export function GoalBar({ view, today, setup, first, onPress }: Props) {
         <>
           <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: space.md }}>
             <View style={{ flex: 1 }}>
-              <Txt variant="subheading">{exercise.name}</Txt>
+              <Txt variant="subheading">{named}</Txt>
               <Txt variant="small" muted>
                 {variant.name}
                 {goal.deadline ? `, ${k.before(fullDayMonth(goal.deadline, today, t))}` : ''}
               </Txt>
             </View>
-            <Txt variant="number" style={{ fontSize: 26, lineHeight: 30, letterSpacing: -0.5, maxWidth: '58%' }}>
-              {loadText(currentKg, unit, t)}
-              <Txt muted style={{ letterSpacing: 0 }}>
-                {'  '}
-                {k.of(target)}
+            {assisted ? null : (
+              <Txt variant="number" style={{ fontSize: 26, lineHeight: 30, letterSpacing: -0.5, maxWidth: '58%' }}>
+                {loadText(currentKg, unit, t)}
+                <Txt muted style={{ letterSpacing: 0 }}>
+                  {'  '}
+                  {k.of(target)}
+                </Txt>
               </Txt>
-            </Txt>
+            )}
           </View>
           <Progress view={view} drawing={drawingOf(view, setup)} expectedKg={s.expectedKg} progress={s.progress} />
-          <Txt style={{ textAlign: 'center', fontWeight: '600' }}>{k.left(left)}</Txt>
+          {assisted ? (
+            <View style={{ flexDirection: 'row', marginBottom: space.md }}>
+              <Mark top={t.assisted.goal.started} below={t.assisted.goal.startedWith(w(goal.startKg))} />
+              <Mark strong top={t.assisted.goal.now} below={w(currentKg)} align="center" />
+              <Mark
+                top={t.assisted.goal.goal}
+                below={goal.targetKg > 0 ? w(goal.targetKg) : t.assisted.none}
+                align="right"
+              />
+            </View>
+          ) : null}
+          <Txt style={{ textAlign: 'center', fontWeight: '600' }}>{leftText}</Txt>
           {pace ? (
             <View
               style={{ marginTop: 2, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 6 }}>
@@ -178,5 +197,25 @@ function Progress({
         />
       )}
     </View>
+  );
+}
+
+/** De dónde salió, dónde va o a dónde quiere llegar, bajo la línea de una máquina asistida. */
+function Mark({
+  top,
+  below,
+  strong,
+  align = 'left',
+}: {
+  top: string;
+  below: string;
+  strong?: boolean;
+  align?: 'left' | 'center' | 'right';
+}) {
+  return (
+    <Txt
+      variant="small"
+      muted={!strong}
+      style={{ flex: 1, textAlign: align, fontWeight: strong ? '600' : '400' }}>{`${top}\n${below}`}</Txt>
   );
 }

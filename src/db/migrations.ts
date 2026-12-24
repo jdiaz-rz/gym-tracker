@@ -343,6 +343,24 @@ const MIGRATIONS: Migration[] = [
   addTodayPairs, // 25
   createOutings, // 26
   createOutingTracks, // 27
+  // 25: una meta puede ser de 0 kg: hacerlo sin ayuda en una máquina asistida
+  async (db) => {
+    await db.execAsync(`
+      CREATE TABLE goal_new (
+        id TEXT PRIMARY KEY NOT NULL,
+        variant_id TEXT NOT NULL REFERENCES variant(id) ON DELETE CASCADE,
+        target_kg REAL NOT NULL CHECK (target_kg >= 0),
+        deadline TEXT,
+        created_on TEXT NOT NULL,
+        start_kg REAL NOT NULL DEFAULT 0,
+        created_at TEXT NOT NULL
+      );
+      INSERT INTO goal_new (id, variant_id, target_kg, deadline, created_on, start_kg, created_at)
+        SELECT id, variant_id, target_kg, deadline, created_on, start_kg, created_at FROM goal;
+      DROP TABLE goal;
+      ALTER TABLE goal_new RENAME TO goal;
+    `);
+  },
 ];
 
 async function insertRoutineSeed(db: SQLiteDatabase, r: SeedRoutine) {

@@ -120,5 +120,10 @@ describe('progreso', () => {
     await log('2027-01-10', 5, 6);
     [view] = await listGoals(db);
     expect([view.currentKg, view.reachedOn]).toEqual([5, '2027-01-10']);
+
+    // La meta puede ser hacerlo sin ayuda.
+    await saveGoal(db, { id: view.goal.id, variantId, targetKg: 0, deadline: null }, '2027-01-11');
+    [view] = await listGoals(db);
+    expect([view.goal.targetKg, view.reachedOn]).toEqual([0, null]);
   });
 });
