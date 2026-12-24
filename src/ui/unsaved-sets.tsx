@@ -1,37 +1,55 @@
 // Aviso en Hoy, debajo de un ejercicio: series escritas que no se guardaron con ✓. Se guardan o descartan ahí mismo.
 import { useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useCallback, useState } from 'react';
+import { type ReactNode, useCallback, useState } from 'react';
 import { View } from 'react-native';
 
-import { deleteDraft } from '@/db/set-draft';
+import { deleteDraft, saveDraft } from '@/db/set-draft';
 import { loadUnsaved, saveUnsaved } from '@/db/unsaved';
 import type { RoutineDay } from '@/domain/routine';
 import { type UnsavedSet, positionOf } from '@/domain/set-draft';
 import { useT } from '@/i18n';
-import { space, useTheme } from '@/theme';
+import { FocusPanelContext, space, useTheme } from '@/theme';
 import { NAME_LEFT } from '@/ui/day-plan';
-import { Txt, SmallButton } from '@/ui/primitives';
+import { SmallButton, Txt } from '@/ui/primitives';
+import { UndoLine } from '@/ui/undo-line';
+
+type ByExercise = Record<string, UnsavedSet[]>;
 
 /** Lo que quedó sin guardar en ese día, por ejercicio. Se vuelve a leer al volver a Hoy y cuando cambia `day`. */
-export function useUnsavedSets(day: RoutineDay | null, today: string): Record<string, UnsavedSet[]> {
+export function useUnsavedSets(day: RoutineDay | null, today: string) {
   const db = useSQLiteContext();
-  const [unsaved, setUnsaved] = useState<Record<string, UnsavedSet[]>>({});
+  const [unsaved, setUnsaved] = useState<ByExercise>({});
+  /** Lo descartado hace un momento, por si fue sin querer. Se olvida al salir de Hoy. */
+  const [gone, setGone] = useState<ByExercise>({});
+  const read = useCallback(async () => (day ? loadUnsaved(db, day, today) : {}), [db, day, today]);
   useFocusEffect(
     useCallback(() => {
-      if (!day) return;
       let alive = true;
-      loadUnsaved(db, day, today).then((u) => alive && setUnsaved(u));
+      read().then((u) => alive && setUnsaved(u));
       return () => {
         alive = false;
       };
-    }, [db, day, today]),
+    }, [read]),
   );
-  return unsaved;
+  useFocusEffect(useCallback(() => () => setGone({}), []));
+
+  const discard = async (slotId: string) => {
+    const items = unsaved[slotId] ?? [];
+    for (const i of items) await deleteDraft(db, today, i.draft);
+    setGone((g) => ({ ...g, [slotId]: items }));
+    setUnsaved(await read());
+  };
+  const restore = async (slotId: string) => {
+    for (const i of gone[slotId] ?? []) await saveDraft(db, today, i.draft);
+    setGone((g) => ({ ...g, [slotId]: [] }));
+    setUnsaved(await read());
+  };
+  return { unsaved, gone, discard, restore };
 }
 
 export function UnsavedSets({
-  items,
+  state,
   day,
   slotId,
   today,
@@ -39,7 +57,7 @@ export function UnsavedSets({
   onOpen,
   onChanged,
 }: {
-  items: UnsavedSet[];
+  state: ReturnType<typeof useUnsavedSets>;
   day: RoutineDay;
   slotId: string;
   today: string;
@@ -57,49 +75,95 @@ export function UnsavedSets({
     setBusy(true);
     try {
       await fn();
-      onChanged();
     } finally {
       setBusy(false);
     }
   };
+  const items = state.unsaved[slotId] ?? [];
   const complete = items.every((i) => i.values !== null);
-  const [first] = items;
-  const what =
-    items.length > 1
+  const missing = items.filter((i) => i.values === null);
+  const what = !complete
+    ? missing.every((i) => !i.draft.reps.trim())
+      ? k.noReps
+      : missing.every((i) => !i.draft.load.trim())
+        ? k.noLoad
+        : k.incomplete
+    : items.length > 1
       ? k.many(items.length)
-      : positionOf(first.draft.key) === null
-        ? k.changed(first.number)
-        : k.one(first.number);
-  const detail = complete
-    ? items.map(({ draft: d }) => `${d.load.trim()} ${d.unit} × ${d.reps.trim()}`).join(' · ')
-    : k.incomplete;
+      : k.one;
+
   return (
-    // Alineado con el nombre del ejercicio.
-    <View style={{ paddingLeft: NAME_LEFT, paddingBottom: space.md, gap: space.sm }}>
-      <Txt variant="small" style={{ color: c.warning }}>
-        {what}: {detail}
+    <View style={{ paddingLeft: NAME_LEFT, paddingBottom: space.md }}>
+      <Txt variant="small" style={{ marginBottom: space.xs, fontWeight: '600', color: c.warning }}>
+        {what}
       </Txt>
-      <View style={{ flexDirection: 'row', gap: space.sm }}>
-        {complete ? (
+      {items.map((i) => (
+        <Row
+          key={i.draft.key}
+          name={positionOf(i.draft.key) === null ? k.changed(i.number) : t.session.row.name(i.number)}>
+          {written(i)}
+        </Row>
+      ))}
+      <FocusPanelContext value>
+        <View style={{ marginTop: 10, flexDirection: 'row', gap: space.sm }}>
           <SmallButton
-            title={t.common.save}
+            grow
             accent
             disabled={busy}
-            onPress={() => run(() => saveUnsaved(db, day, slotId, today, deload))}
+            title={!complete ? k.complete : items.length > 1 ? k.saveAll(items.length) : t.common.save}
+            onPress={() =>
+              complete
+                ? run(async () => {
+                    await saveUnsaved(db, day, slotId, today, deload);
+                    onChanged();
+                  })
+                : onOpen()
+            }
           />
-        ) : (
-          <SmallButton title={k.complete} accent disabled={busy} onPress={onOpen} />
-        )}
-        <SmallButton
-          title={k.discard}
-          disabled={busy}
-          onPress={() =>
-            run(async () => {
-              for (const i of items) await deleteDraft(db, today, i.draft);
-            })
-          }
-        />
-      </View>
+          <SmallButton grow title={k.discard} disabled={busy} onPress={() => run(() => state.discard(slotId))} />
+        </View>
+      </FocusPanelContext>
+    </View>
+  );
+}
+
+/** «Descartaste la serie 3. Deshacer». */
+export function DiscardedSets({ state, slotId }: { state: ReturnType<typeof useUnsavedSets>; slotId: string }) {
+  const t = useT();
+  const k = t.session.unsaved;
+  const items = state.gone[slotId] ?? [];
+  if (!items.length) return null;
+  const [first] = items;
+  const text =
+    items.length > 1
+      ? k.goneMany(items.length)
+      : (positionOf(first.draft.key) === null ? k.goneChange : k.gone)(first.number);
+  return <UndoLine style={{ marginLeft: NAME_LEFT }} text={text} onUndo={() => state.restore(slotId)} />;
+}
+
+/** Lo que se alcanzó a escribir: «20 kg × 8», «40 kg» u «8 reps». */
+function written({ draft: d }: UnsavedSet): string {
+  const load = d.load.trim() ? `${d.load.trim()} ${d.unit}` : '';
+  const reps = d.reps.trim();
+  return load && reps ? `${load} × ${reps}` : load || (reps ? `× ${reps}` : '');
+}
+
+function Row({ name, children }: { name: string; children: ReactNode }) {
+  const c = useTheme();
+  return (
+    <View style={{ minHeight: 34, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+      <View
+        style={{
+          width: 14,
+          height: 14,
+          borderRadius: 7,
+          borderWidth: 1.5,
+          borderStyle: 'dashed',
+          borderColor: c.warning,
+        }}
+      />
+      <Txt style={{ flex: 1, color: c.textSoft }}>{name}</Txt>
+      <Txt style={{ fontWeight: '600' }}>{children}</Txt>
     </View>
   );
 }

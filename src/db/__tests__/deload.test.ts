@@ -1,6 +1,6 @@
 /// <reference types="node" />
 import { setRoutineMode } from '../cycle';
-import { currentDeload, endDeload, setDeloadEvery, startDeload } from '../deload';
+import { currentDeload, endDeload, resumeDeload, setDeloadEvery, startDeload } from '../deload';
 import { migrate } from '../migrations';
 import { getActiveRoutine } from '../routine';
 import { addSet, getPreviousSets } from '../session';
@@ -48,6 +48,16 @@ describe('descarga', () => {
     expect(first.effort).toEqual({ kind: 'reserva', min: 2, max: 3 });
     // El lunes siguiente ya terminó y la próxima queda a 6 semanas.
     expect((await loadWeekState(db, NEXT_MON))!.week.deload).toBeNull();
+  });
+
+  it('se puede deshacer el terminarla antes', async () => {
+    const { db, routine } = await setup();
+    await startDeload(db, routine, WED);
+    const was = (await currentDeload(db, WED))!;
+    await endDeload(db, WED);
+    expect(await currentDeload(db, WED)).toBeNull();
+    await resumeDeload(db, was);
+    expect(await currentDeload(db, WED)).toEqual(was);
   });
 
   it('baja las series de todos los días que quedan dentro, no solo las de hoy', async () => {

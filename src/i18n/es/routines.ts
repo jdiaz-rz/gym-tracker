@@ -75,6 +75,7 @@ export const routines = {
     whatLighter: 'Mitad de las series, un 10 % menos de peso y sin llegar al fallo.',
     until: (when: string) => `Hasta ${when}.`,
     end: 'Terminar la descarga',
+    ended: 'Terminaste la descarga.',
     start: 'Hacer una descarga ahora',
     startNote:
       'Una semana más suave para recuperarte: mitad de las series y sin llegar al fallo. La puedes terminar cuando quieras.',

@@ -10,6 +10,7 @@ import {
   type DeloadSettings as Settings,
   endDeload,
   getDeloadSettings,
+  resumeDeload,
   setDeloadEvery,
   setDeloadMode,
   startDeload,
@@ -22,6 +23,7 @@ import { relativeDay } from '@/domain/week';
 import { space, useTheme } from '@/theme';
 import { Button, Card, Txt } from '@/ui/primitives';
 import { Icon } from '@/ui/icon';
+import { UndoLine } from '@/ui/undo-line';
 import { LinkRow } from '@/ui/rows';
 import { Choice } from '@/ui/setting-rows';
 
@@ -30,8 +32,23 @@ export function DeloadBanner({ week, onChanged }: { week: Week; onChanged: () =>
   const t = useT();
   const k = t.routines.deload;
   const db = useSQLiteContext();
+  /** La que se acaba de terminar, por si fue sin querer. */
+  const [ended, setEnded] = useState<Week['deload']>(null);
   const d = week.deload;
-  if (!d) return null;
+  if (!d) {
+    if (!ended) return null;
+    return (
+      <UndoLine
+        style={{ marginTop: space.md }}
+        text={k.ended}
+        onUndo={async () => {
+          await resumeDeload(db, ended);
+          setEnded(null);
+          onChanged();
+        }}
+      />
+    );
+  }
   return (
     <Card style={{ marginTop: 18, padding: space.lg, gap: 14 }}>
       <View style={{ flexDirection: 'row', gap: 14 }}>
@@ -51,6 +68,7 @@ export function DeloadBanner({ week, onChanged }: { week: Week; onChanged: () =>
         kind="secondary"
         onPress={async () => {
           await endDeload(db, week.today);
+          setEnded(d);
           onChanged();
         }}
       />

@@ -85,6 +85,11 @@ export async function startDeload(db: SQLiteDatabase, routine: Routine, today: s
   await insert(db, routine, today);
 }
 
+/** Deshace `endDeload`: la descarga vuelve a quedar como estaba. */
+export async function resumeDeload(db: SQLiteDatabase, was: DeloadRow): Promise<void> {
+  await db.runAsync(`UPDATE deload SET end = ?, cycle_days = ? WHERE start = ?`, was.end, was.cycleDays, was.start);
+}
+
 /** Termina antes la descarga: hoy ya no es de descarga. Las semanas hasta la próxima cuentan igual desde su inicio. */
 export async function endDeload(db: SQLiteDatabase, today: string): Promise<void> {
   const row = await lastRow(db, today);

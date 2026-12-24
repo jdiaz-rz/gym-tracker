@@ -11,8 +11,9 @@ import { type CommitContext, type CommitWhat, commitToRoutine, loadItems, saveIt
 import { type Routine, isSavedDay } from '@/domain/routine';
 import { type TodayItem, itemOf, removeItem, updateItem } from '@/domain/today';
 import type { Week } from '@/db/week';
-import { contentWidth, space, useTheme } from '@/theme';
-import { Card, Txt, IconButton, SmallButton } from '@/ui/primitives';
+import { FocusPanelContext, contentWidth, radius, space, useTheme } from '@/theme';
+import { Icon } from '@/ui/icon';
+import { Txt, IconButton, SmallButton } from '@/ui/primitives';
 import { isOwn } from '@/ui/today-editor';
 
 export type Notice = { text: string; what?: CommitWhat };
@@ -120,30 +121,53 @@ export function TodayNoticeBanner({
   const c = useTheme();
   const t = useT();
   if (!notice) return null;
+  const { what } = notice;
   return (
-    <View style={[contentWidth, { position: 'absolute', top: space.sm, left: space.md, right: space.md }]}>
-      <Card
-        inset
-        style={{
-          padding: space.md,
-          gap: space.sm,
-          backgroundColor: c.surfaceRaised,
-          flexDirection: 'row',
-          alignItems: 'center',
-        }}>
-        <View style={{ flex: 1, gap: space.sm }}>
-          <Txt variant="small" style={{ fontWeight: '600' }}>
-            {notice.text}
-          </Txt>
-          {notice.what ? (
-            <View style={{ flexDirection: 'row', gap: space.sm }}>
-              <SmallButton title={t.today.notice.alsoRoutine} onPress={() => onRoutine(notice.what!)} accent />
-              <SmallButton title={t.today.notice.onlyToday} onPress={onClose} />
+    <View pointerEvents="box-none" style={{ position: 'absolute', top: space.sm, left: space.md, right: space.md }}>
+      <View
+        accessibilityLiveRegion="polite"
+        style={[
+          contentWidth,
+          {
+            borderRadius: radius.lg,
+            borderWidth: 1,
+            borderColor: '#3D3D3D',
+            backgroundColor: c.control,
+            shadowColor: '#000',
+            shadowOpacity: 0.6,
+            shadowRadius: 16,
+            elevation: 12,
+          },
+        ]}>
+        {what ? (
+          <View style={{ padding: space.lg }}>
+            <Txt variant="subheading">{notice.text.replace(/\.$/, '')}</Txt>
+            <Txt variant="small" muted style={{ marginTop: 3, marginBottom: 14 }}>
+              {t.today.notice.ifNothing}
+            </Txt>
+            <FocusPanelContext value>
+              <View style={{ flexDirection: 'row', gap: space.sm }}>
+                <View style={{ flex: 1.6 }}>
+                  <SmallButton title={t.today.notice.alsoRoutine} onPress={() => onRoutine(what)} accent />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <SmallButton title={t.today.notice.onlyToday} onPress={onClose} />
+                </View>
+              </View>
+            </FocusPanelContext>
+          </View>
+        ) : (
+          <View style={{ minHeight: 60, paddingLeft: space.lg, paddingRight: 6, flexDirection: 'row', gap: 10 }}>
+            <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: space.sm }}>
+              <Icon name="check" size={22} color={c.text} />
+              <Txt style={{ flex: 1, fontWeight: '600' }}>{notice.text}</Txt>
             </View>
-          ) : null}
-        </View>
-        {notice.what ? null : <IconButton icon="close" label={t.today.notice.close} onPress={onClose} />}
-      </Card>
+            <View style={{ justifyContent: 'center' }}>
+              <IconButton icon="close" label={t.today.notice.close} onPress={onClose} />
+            </View>
+          </View>
+        )}
+      </View>
     </View>
   );
 }

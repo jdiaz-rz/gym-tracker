@@ -99,7 +99,7 @@ export type UnsavedSet = {
 };
 
 /**
- * Lo que se avisa en Hoy de un ejercicio: series cambiadas y sin guardar (basta el peso, porque las repeticiones ya
+ * Lo que se avisa en Hoy de un ejercicio: series cambiadas y sin guardar (las repeticiones ya
  * vienen puestas) y correcciones de series guardadas. No avisa lo que ya no tiene lugar (se hizo con otra variante, o hoy son menos series).
  */
 export function unsavedSets(ex: ScheduledExercise, sets: LoggedSet[], drafts: SetDraft[]): UnsavedSet[] {
@@ -109,7 +109,8 @@ export function unsavedSets(ex: ScheduledExercise, sets: LoggedSet[], drafts: Se
       const mine = sets.filter((s) => belongsTo(s, ex) && s.exerciseId === draft.exerciseId);
       const p = positionOf(draft.key);
       const index = p ?? mine.findIndex((s) => s.id === draft.key);
-      const visible = p === null ? index >= 0 : p >= mine.length && p < ex.sets && draft.reps.trim() !== '';
+      const visible =
+        p === null ? index >= 0 : p >= mine.length && p < ex.sets && (draft.reps + draft.load).trim() !== '';
       return visible ? [{ draft, number: index + 1, values: draftValues(draft) }] : [];
     })
     .sort((a, b) => a.number - b.number);

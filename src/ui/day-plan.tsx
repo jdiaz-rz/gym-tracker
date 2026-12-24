@@ -81,15 +81,21 @@ export function DayPlan({
   day,
   progress,
   flags,
+  before,
   below,
+  after,
   onOpen = openCatalog,
 }: {
   day: RoutineDay;
   progress?: DayProgress;
   /** Avisos por molestias o indicaciones, por ejercicio. */
   flags?: Record<string, ExerciseFlag>;
-  /** Lo que va debajo de un ejercicio (p. ej. series sin guardar). */
+  /** Series que tenía cada ejercicio antes de la descarga. */
+  before?: Record<string, number>;
+  /** Lo que va debajo de un ejercicio (p. ej. series sin guardar): los dos quedan en un panel. */
   below?: (ex: ScheduledExercise) => ReactNode;
+  /** Una línea debajo del ejercicio, sin panel. */
+  after?: (ex: ScheduledExercise) => ReactNode;
   onOpen?: Open;
 }) {
   const blocks = toBlocks(day.exercises);
@@ -106,7 +112,9 @@ export function DayPlan({
           showRest={showRest}
           progress={progress}
           flags={flags}
+          before={before}
           below={below}
+          after={after}
           onOpen={onOpen}
         />
       ))}
@@ -123,7 +131,9 @@ function BlockCard({
   showRest,
   progress,
   flags,
+  before,
   below,
+  after,
   onOpen,
 }: {
   block: Block;
@@ -131,12 +141,15 @@ function BlockCard({
   showRest: boolean;
   progress?: DayProgress;
   flags?: Record<string, ExerciseFlag>;
+  before?: Record<string, number>;
   below?: (ex: ScheduledExercise) => ReactNode;
+  after?: (ex: ScheduledExercise) => ReactNode;
   onOpen: Open;
 }) {
   const c = useTheme();
   const t = useT();
   const last = block.items[block.items.length - 1];
+  const extras = block.items.map((ex) => below?.(ex) ?? null);
   const rows = block.items.map((ex, i) => (
     <View key={ex.id}>
       <ExerciseRow
@@ -146,11 +159,20 @@ function BlockCard({
         showRest={showRest && block.kind !== 'biserie'}
         progress={progress?.[ex.id]}
         flags={flags}
+        before={before?.[ex.id]}
         onOpen={onOpen}
       />
-      {below?.(ex)}
+      {extras[i]}
+      {after?.(ex)}
     </View>
   ));
+  if (block.kind !== 'biserie' && extras[0]) {
+    return (
+      <Card style={{ marginVertical: space.md, paddingTop: 2, paddingHorizontal: space.md, borderRadius: 20 }}>
+        {rows}
+      </Card>
+    );
+  }
   if (block.kind !== 'biserie') {
     return <View style={{ borderBottomWidth: 1, borderBottomColor: c.line, paddingVertical: 6 }}>{rows}</View>;
   }
@@ -174,6 +196,7 @@ function ExerciseRow({
   showRest,
   progress,
   flags,
+  before,
   onOpen,
 }: {
   ex: ScheduledExercise;
@@ -183,6 +206,7 @@ function ExerciseRow({
   showRest: boolean;
   progress?: { done: number; exerciseId: string };
   flags?: Record<string, ExerciseFlag>;
+  before?: number;
   onOpen: Open;
 }) {
   const c = useTheme();
@@ -196,7 +220,7 @@ function ExerciseRow({
   const title =
     ex.optionMode === 'elegir' && !started ? ex.options.map((o) => o.exerciseName).join(p.or) : current.exerciseName;
   const details = [formatEffort(ex.effort, t)];
-  if (showRest) details.push(p.rest(formatRestOf(ex, t)));
+  if (showRest) details.push(t.today.change.rest(formatRestOf(ex, t)));
 
   return (
     <Pressable
@@ -249,9 +273,14 @@ function ExerciseRow({
           </Txt>
         ) : null}
       </View>
-      <Txt variant="subheading" style={{ fontWeight: '500', color: complete ? c.dimmed : c.text }}>
-        {started ? t.common.countOf(progress?.done ?? 0, ex.sets) : formatSetsReps(ex)}
-      </Txt>
+      <View style={{ alignItems: 'flex-end' }}>
+        <Txt variant="subheading" style={{ fontWeight: '500', color: complete ? c.dimmed : c.text }}>
+          {started ? t.common.countOf(progress?.done ?? 0, ex.sets) : formatSetsReps(ex)}
+        </Txt>
+        {before && !started && before > ex.sets ? (
+          <Txt style={{ fontSize: 13, lineHeight: 18, color: '#8F8F8F' }}>{p.before(before)}</Txt>
+        ) : null}
+      </View>
     </Pressable>
   );
 }

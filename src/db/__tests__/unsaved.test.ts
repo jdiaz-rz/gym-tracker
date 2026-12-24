@@ -50,10 +50,12 @@ async function setup() {
 }
 
 describe('series escritas sin guardar', () => {
-  it('avisa si hay repeticiones escritas, pero no si solo cambió el peso', async () => {
+  it('avisa también si le faltan las repeticiones, pero no si quedó todo vacío', async () => {
     const { write, warned } = await setup();
-    await write(newKey(0), { reps: '' });
+    await write(newKey(0), { load: '', reps: '' });
     expect(await warned()).toEqual([]);
+    await write(newKey(0), { reps: '' });
+    expect(await warned()).toEqual([[1, undefined]]);
     await write(newKey(0));
     expect(await warned()).toEqual([[1, 8]]);
   });

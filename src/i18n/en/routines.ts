@@ -75,6 +75,7 @@ export const routines: Dict['routines'] = {
     what: 'Half the sets and not to failure.',
     whatLighter: 'Half the sets, 10% less weight and not to failure.',
     until: (when) => `Until ${when}.`,
+    ended: 'You ended the deload.',
     end: 'End the deload',
     start: 'Deload now',
     startNote: 'An easier week to recover: half the sets and not to failure. You can end it whenever you want.',

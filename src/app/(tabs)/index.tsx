@@ -6,6 +6,7 @@ import { ScrollView, View } from 'react-native';
 import { useT } from '@/i18n';
 import { type Week, dayAsPlanned, saveWeek } from '@/db/week';
 import { capitalize, longDate } from '@/domain/logging';
+import type { Routine } from '@/domain/routine';
 import { type Mark, missedDays, relativeDay, setMark } from '@/domain/week';
 import { contentWidth, space, useTheme } from '@/theme';
 import { BackupReminder } from '@/ui/backup-reminder';
@@ -20,7 +21,7 @@ import { RestDay } from '@/ui/rest-day';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { useRestTimer } from '@/ui/rest-timer';
 import { TodayHeader } from '@/ui/today-header';
-import { UnsavedSets, useUnsavedSets } from '@/ui/unsaved-sets';
+import { DiscardedSets, UnsavedSets, useUnsavedSets } from '@/ui/unsaved-sets';
 import { useBody } from '@/ui/use-body';
 import { useToday } from '@/ui/use-today';
 import { useWeek } from '@/ui/use-week';
@@ -37,7 +38,7 @@ export default function TodayScreen() {
   const week = state?.week;
   const day = week?.todayDay ?? null;
   const progress = useDayProgress(day);
-  const unsaved = useUnsavedSets(day, today);
+  const drafts = useUnsavedSets(day, today);
   const openSheet = (id: string) => router.push({ pathname: '/sesion/[id]', params: { id } });
   const { body, reload: reloadBody } = useBody(today);
   const [changing, setChanging] = useState(false);
@@ -129,10 +130,11 @@ export default function TodayScreen() {
                   day={day}
                   progress={progress}
                   flags={body?.flags}
+                  before={week.deload ? setsBefore(state.routine) : undefined}
                   below={(ex) =>
-                    unsaved[ex.id] ? (
+                    drafts.unsaved[ex.id]?.length ? (
                       <UnsavedSets
-                        items={unsaved[ex.id]}
+                        state={drafts}
                         day={day}
                         slotId={ex.id}
                         today={today}
@@ -142,6 +144,7 @@ export default function TodayScreen() {
                       />
                     ) : null
                   }
+                  after={(ex) => <DiscardedSets state={drafts} slotId={ex.id} />}
                   onOpen={(ex) => openSheet(ex.id)}
                 />
                 {started && !finished ? (
@@ -207,6 +210,10 @@ export default function TodayScreen() {
     </ScrollView>
   );
 }
+
+/** Las series de cada ejercicio en la rutina, sin descarga. */
+const setsBefore = (routine: Routine): Record<string, number> =>
+  Object.fromEntries(routine.days.flatMap((d) => d.exercises.map((e) => [e.id, e.sets])));
 
 /** El próximo día programado de esta semana (después de hoy) que falta por hacer. */
 function nextOf(week: Week) {

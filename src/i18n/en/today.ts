@@ -31,6 +31,7 @@ export const today: Dict['today'] = {
     trainToday: 'Train a day today',
   },
   plan: {
+    before: (n) => `was ${n}`,
     biserie: 'Superset, no rest between them',
     restAfterBiserie: (rest) => `Rest after the superset: ${rest}`,
     doneOf: (done, sets) => `${done} of ${sets} sets`,
@@ -81,6 +82,7 @@ export const today: Dict['today'] = {
     more: (what) => `More ${what.toLowerCase()}`,
   },
   notice: {
+    ifNothing: "If you don't tap anything, it stays for today only.",
     routineLikeToday: 'Your routine now matches today.',
     savedInRoutine: 'Also saved in your routine.',
     alsoRoutine: 'Also in my routine',

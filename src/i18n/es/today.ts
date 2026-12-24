@@ -29,6 +29,7 @@ export const today = {
     trainToday: 'Entrenar hoy un día',
   },
   plan: {
+    before: (n: number) => `antes ${n}`,
     biserie: 'Biserie, sin descanso entre ambos',
     restAfterBiserie: (rest: string) => `Descanso tras la biserie: ${rest}`,
     doneOf: (done: number, sets: number) => `${done} de ${sets} series`,
@@ -79,6 +80,7 @@ export const today = {
     more: (what: string) => `Más ${what.toLowerCase()}`,
   },
   notice: {
+    ifNothing: 'Si no tocas nada, queda solo hoy.',
     routineLikeToday: 'Tu rutina quedó como hoy.',
     savedInRoutine: 'Guardado también en tu rutina.',
     alsoRoutine: 'También en mi rutina',
