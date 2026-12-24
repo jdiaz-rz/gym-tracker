@@ -6,7 +6,7 @@ import { ScrollView, View } from 'react-native';
 import { useT } from '@/i18n';
 import { addExercise } from '@/db/catalog';
 import { type Muscle, MUSCLES, ZONES, zoneOf } from '@/domain/anatomy';
-import { EQUIPMENT, type Equipment, type ExerciseKind } from '@/domain/catalog';
+import { EQUIPMENT, type Equipment, type ExerciseKind, isMachine } from '@/domain/catalog';
 import { capitalize } from '@/domain/logging';
 import type { WeightUnit } from '@/domain/units';
 import { contentWidth, space, useTheme } from '@/theme';
@@ -116,7 +116,11 @@ export default function NewExerciseScreen() {
         />
       </View>
       <View style={{ marginTop: 14, marginRight: -space.md }}>
-        <UnitRow label={t.catalog.sheet.machineUses} value={unit} onChange={setUnit} />
+        <UnitRow
+          label={isMachine(equipment) ? t.catalog.sheet.machineUses : t.catalog.sheet.weightIn}
+          value={unit}
+          onChange={setUnit}
+        />
       </View>
 
       <Wide style={{ marginTop: 26 }}>

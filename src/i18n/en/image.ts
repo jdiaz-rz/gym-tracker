@@ -19,7 +19,6 @@ export const image: Dict['image'] = {
   shape: { title: 'Size', historia: 'Vertical', cuadrada: 'Square' },
   stats: { title: 'Data', km: 'Distance', time: 'Time' },
   hide: {
-    section: 'Privacy',
     title: 'Hide start and end',
     detail: (m) => `Removes ${m} meters at each end, so it does not show where you live. The distance stays the same.`,
     off: 'The image shows where you started and where you finished.',

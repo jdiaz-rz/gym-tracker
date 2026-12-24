@@ -18,7 +18,8 @@ export const session = {
     load: (unit: string) => `Carga (${unit})`,
     reps: 'Reps',
     pair: 'Biserie, cambiar a',
-    machine: 'Tu equipo',
+    machine: 'Tu máquina',
+    gear: 'Tu equipo',
     sheetOf: (name: string, equipment: string) => `Ficha de ${name} (${equipment.toLowerCase()})`,
   },
   entry: {
@@ -134,6 +135,7 @@ export const session = {
   },
   machine: {
     add: 'Agregar foto y ajustes',
+    addMachine: 'Agregar foto y ajustes de la máquina',
     seePhoto: 'Ver la foto de la máquina en grande',
     edit: 'Editar foto y ajustes',
     badSetting: 'Ese ajuste está vacío o ya existe.',

@@ -6,6 +6,7 @@ import { speedText } from '@/domain/outings';
 import type { OutingSport } from '@/domain/sports';
 import { useT } from '@/i18n';
 import { space, useTheme } from '@/theme';
+import { Amount } from '@/ui/amount';
 import { Card, Txt } from '@/ui/primitives';
 
 export function SplitRows({
@@ -44,15 +45,15 @@ export function SplitRows({
               <View
                 style={{
                   width: `${Math.max(6, (speed(s) / top) * 100)}%`,
-                  height: 12,
-                  borderRadius: 4,
+                  height: 10,
+                  borderRadius: 5,
                   backgroundColor: fastest ? c.accentBright : '#5A5A5A',
                 }}
               />
             </View>
-            <Txt numberOfLines={1} style={{ width: 98, textAlign: 'right', fontWeight: '600' }}>
-              {value}
-            </Txt>
+            <View style={{ width: 98, alignItems: 'flex-end' }}>
+              <Amount text={value} size={15} unitSize={13} />
+            </View>
           </View>
         );
       })}

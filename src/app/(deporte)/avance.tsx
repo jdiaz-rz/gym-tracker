@@ -108,6 +108,7 @@ function Weeks({ weeks, sport, goal }: { weeks: WeekTotals[]; sport: OutingSport
         }))}
         selected={at}
         goal={goal}
+        goalLabel={t.record.goal.mark}
         onSelect={(i) => setChosen(weeks[i].monday)}
         format={(v) => (sport.distance ? distanceText(v, t) : durationText(v))}
         from={dayMonth(weeks[0].monday, t)}

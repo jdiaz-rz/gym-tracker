@@ -62,6 +62,8 @@ Sale del tablero «App de entrenamiento: interfaz premium» de Julián. Todo va 
 - La ficha muestra el cuerpo con el músculo principal en rojo y los que ayudan en un rojo apagado.
 - Las variantes se eligen con botones y se ve una a la vez, en un solo panel con su récord, la última vez, la unidad, el aumento y la máquina en 3D.
 - En Nuevo ejercicio, el músculo se elige tocando un cuerpo grande o su nombre.
+- La foto de la máquina y sus ajustes van justo debajo del aumento mínimo, y el 3D al final, con sus botones dentro del mismo cuadro.
+- El aumento mínimo es una sola caja: − 2,5 kg +. Con dos variantes se elige en una barra partida; con más, en botones.
 - La foto tiene tres cuadros (otra, de la galería, eliminar) y los ajustes de la máquina van en renglones con − y +. Eliminar la foto pregunta antes.
 
 ### Ajustes
@@ -81,6 +83,12 @@ Sale del tablero «App de entrenamiento: interfaz premium» de Julián. Todo va 
 - Cada salida lleva su distancia en grande y el tiempo, el ritmo y la subida con su icono.
 - Las mejores marcas tienen su icono.
 - «Guardar salida» se enciende cuando hay distancia y tiempo; mientras tanto dice qué falta.
+- En Registrar, una tarjeta roja abre la grabación con GPS o vuelve a la salida en curso, con los kilómetros que lleva.
+- Antes de grabar se ve si el GPS está listo y un botón redondo de «Iniciar». Mientras graba, los kilómetros y el tiempo van enormes, y Pausar y Terminar son dos botones altos.
+- La meta de la semana se pone con − y + o con 10, 15, 20 o 30 km de un toque, y su línea lleva una bandera en la gráfica.
+- El detalle de una salida pone la distancia en grande, sin tarjeta, y el recorrido y su mapa en un panel.
+- La imagen para compartir lleva la distancia grande abajo y el resto más pequeño; en bici se le puede poner la subida.
+- El Historial tiene cuadros grandes o pequeños y «Ver año», con su propio calendario por meses y por años.
 
 ## En qué se aparta del diseño, y por qué
 
@@ -103,4 +111,11 @@ Sale del tablero «App de entrenamiento: interfaz premium» de Julián. Todo va 
 - **Máquina 3D:** es la de la app, no la imagen del tablero.
 - **Iconos propios:** subir, cerrar y agrandar no estaban en el tablero; se hicieron con el mismo trazo.
 - **Menú de deportes:** Running y Ciclismo salen ya activos, sin el botón «Agregar».
+- **Salida guardada:** el tablero muestra una ventana al terminar de grabar; la app abre directo el detalle de esa salida.
+- **La máquina o el equipo:** el tablero dice siempre «la máquina»; con barra o mancuernas la app dice «El peso está en» y «Agregar foto y ajustes».
+- **Fondo del 3D:** en el tablero tiene una luz suave debajo de la máquina; en la app es de un solo color.
+- **Lista de ejercicios:** el tablero no dice el músculo; la app lo dice solo cuando no se llama igual que la zona (en Piernas, por ejemplo).
+- **Reservas al anotar:** el tablero muestra siempre los números del 0 al 4; la app, solo si el ejercicio va con repeticiones en reserva.
+- **Perfil:** la app guarda la fecha de nacimiento completa.
+- **Propuestas sin hacer:** el tablero trae dos ideas, Progreso en dos partes y la ficha con dos páginas. Falta que Julián decida.
 - **Tema claro:** los colores están listos, pero todavía no se puede elegir.

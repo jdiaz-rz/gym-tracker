@@ -68,6 +68,7 @@ export const routines: Dict['routines'] = {
     inOrder: 'In order (cycle)',
   },
   deload: {
+    intro: 'An easier week to recover. You can end it whenever you want.',
     title: 'Deload week',
     titleCycle: 'Deload: one cycle round',
     what: 'Half the sets and not to failure.',

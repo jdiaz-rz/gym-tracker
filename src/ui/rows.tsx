@@ -115,11 +115,20 @@ export function LinkRow({
 }
 
 /** Renglón que se abre y muestra lo que lleva dentro. */
-export function Fold({ title, children }: { title: string; children: ReactNode }) {
+export function Fold({
+  title,
+  last,
+  children,
+}: {
+  title: string;
+  /** También con raya debajo. */
+  last?: boolean;
+  children: ReactNode;
+}) {
   const c = useTheme();
   const [open, setOpen] = useState(false);
   return (
-    <View style={{ borderTopWidth: 1, borderTopColor: c.line }}>
+    <View style={{ borderTopWidth: 1, borderBottomWidth: last ? 1 : 0, borderColor: c.line }}>
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}

@@ -37,6 +37,11 @@ export default function SettingsSectionScreen() {
       ]}>
       <Stack.Screen options={{ title: id ? t.settings.sections[id] : t.titles.settings }} />
       <ScreenTitle style={{ marginBottom: space.lg }}>{id ? t.settings.sections[id] : t.titles.settings}</ScreenTitle>
+      {id === 'descarga' ? (
+        <Txt muted style={{ marginTop: -space.xs, marginBottom: space.lg }}>
+          {t.routines.deload.intro}
+        </Txt>
+      ) : null}
       {Body ? <Body /> : <Txt muted>{t.settings.missing}</Txt>}
     </ScrollView>
   );

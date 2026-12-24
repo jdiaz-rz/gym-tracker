@@ -17,7 +17,6 @@ export const image = {
   shape: { title: 'Tamaño', historia: 'Vertical', cuadrada: 'Cuadrada' },
   stats: { title: 'Datos', km: 'Distancia', time: 'Tiempo' },
   hide: {
-    section: 'Privacidad',
     title: 'Ocultar inicio y final',
     detail: (m: number) => `Quita ${m} metros en cada punta, para no mostrar dónde vives. La distancia no cambia.`,
     off: 'La imagen muestra dónde empezaste y dónde terminaste.',

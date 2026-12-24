@@ -2,16 +2,16 @@
 import * as Location from 'expo-location';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useState } from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { getSplitAlerts, saveSplitAlerts } from '@/db/outings';
 import type { OutingSport, OutingSportId } from '@/domain/sports';
 import { startRecording } from '@/gps/recorder';
 import { useT } from '@/i18n';
-import { space } from '@/theme';
+import { space, useTheme } from '@/theme';
 import { Icon } from '@/ui/icon';
-import { Warning, Wide } from '@/ui/pieces';
-import { Button, ScreenTitle, Txt } from '@/ui/primitives';
+import { Warning } from '@/ui/pieces';
+import { ScreenTitle, Txt } from '@/ui/primitives';
 import { RowsCard, SettingRow } from '@/ui/setting-rows';
 
 /** Con este error o menos (metros) la distancia sale bien desde el primer momento. */
@@ -43,6 +43,7 @@ function useSignal(): number | null | undefined {
 }
 
 export function RecordStart({ sport }: { sport: OutingSport & { id: OutingSportId } }) {
+  const c = useTheme();
   const t = useT();
   const k = t.record;
   const db = useSQLiteContext();
@@ -70,12 +71,13 @@ export function RecordStart({ sport }: { sport: OutingSport & { id: OutingSportI
     }
     setBusy(false);
   };
+  const ready = !!error && error <= GOOD_ERROR;
   const signal =
     error === undefined
       ? k.signal.unknown
       : error === null
         ? k.signal.searching
-        : (error <= GOOD_ERROR ? k.signal.ready : k.signal.weak)(Math.max(1, Math.round(error)));
+        : (ready ? k.signal.ready : k.signal.weak)(Math.max(1, Math.round(error)));
 
   return (
     <>
@@ -88,7 +90,7 @@ export function RecordStart({ sport }: { sport: OutingSport & { id: OutingSportI
         </View>
       </View>
       <RowsCard>
-        <SettingRow icon="route" title={k.signal.title} detail={signal} />
+        <SettingRow icon="signal" title={k.signal.title} detail={signal} ready={ready} />
         <SettingRow
           icon="vibration"
           title={k.alerts.title(sport.splitM / 1000)}
@@ -100,15 +102,46 @@ export function RecordStart({ sport }: { sport: OutingSport & { id: OutingSportI
           }}
         />
       </RowsCard>
-      <Wide style={{ marginTop: space.xl, gap: space.md }}>
-        {problem ? <Warning>{problem}</Warning> : null}
-        <Button title={k.go} icon="play" disabled={busy} onPress={start} />
-      </Wide>
-      <View style={{ marginTop: space.xl, gap: space.sm }}>
-        <Txt>{k.screenOff}</Txt>
-        <Txt variant="small" muted>
-          {k.privacy}
-        </Txt>
+      {problem ? <Warning style={{ marginTop: space.lg }}>{problem}</Warning> : null}
+      <View style={{ flex: 1, minHeight: 232, alignItems: 'center', justifyContent: 'center' }}>
+        <View
+          style={{
+            padding: 10,
+            borderRadius: 93,
+            borderWidth: 1,
+            borderColor: '#4A1212',
+            backgroundColor: '#260A0A',
+          }}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ disabled: busy }}
+            disabled={busy}
+            onPress={start}
+            style={({ pressed }) => ({
+              width: 164,
+              height: 164,
+              borderRadius: 82,
+              backgroundColor: c.accent,
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: space.sm,
+              opacity: busy ? 0.5 : pressed ? 0.75 : 1,
+            })}>
+            <Icon name="go" size={38} color={c.onAccent} />
+            <Txt variant="heading" style={{ fontSize: 21, letterSpacing: 0, color: c.onAccent }}>
+              {k.go}
+            </Txt>
+          </Pressable>
+        </View>
+      </View>
+      <View style={{ flexDirection: 'row', gap: 14 }}>
+        <Icon name="lock" size={28} />
+        <View style={{ flex: 1, gap: 6 }}>
+          <Txt style={{ fontWeight: '600' }}>{k.screenOff}</Txt>
+          <Txt variant="small" muted>
+            {k.privacy}
+          </Txt>
+        </View>
       </View>
     </>
   );

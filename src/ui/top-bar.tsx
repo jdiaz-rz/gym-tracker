@@ -23,7 +23,11 @@ export function TopBar({ label, action, sport = 'gym' }: { label?: string; actio
         {label}
       </Txt>
       <View style={{ flexDirection: 'row' }}>
-        {action ? <IconButton icon={action.icon} label={action.label} onPress={action.onPress} /> : null}
+        {action ? (
+          <View style={{ marginRight: space.xs, borderRadius: touch / 2, backgroundColor: c.accent }}>
+            <IconButton icon={action.icon} label={action.label} color={c.onAccent} onPress={action.onPress} />
+          </View>
+        ) : null}
         <IconButton icon="settings" label={t.titles.settings} onPress={() => router.push('/ajustes')} />
       </View>
     </View>

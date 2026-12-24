@@ -7,12 +7,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useT } from '@/i18n';
 import { getWeekGoal, lastOutings, listOutings, saveWeekGoal } from '@/db/outings';
-import { type Outing, distanceText, totalsOf } from '@/domain/outings';
+import { type Outing, totalsOf } from '@/domain/outings';
 import { addDays, weekStartOf } from '@/domain/week';
 import { useRecording } from '@/gps/recorder';
 import { contentWidth, space, useTheme } from '@/theme';
 import { BackupReminder } from '@/ui/backup-reminder';
 import { useOutingSport } from '@/ui/current-sport';
+import { GpsCard } from '@/ui/gps-card';
 import { OutingList, WeekTotals } from '@/ui/outing-list';
 import { Wide } from '@/ui/pieces';
 import { Button, SectionLabel, Txt, ScreenTitle } from '@/ui/primitives';
@@ -61,18 +62,12 @@ export default function LogScreen() {
       <TopBar sport={sport.id} />
       <ScreenTitle style={{ marginTop: space.lg, marginBottom: space.xl }}>{t.sports.tabs.log}</ScreenTitle>
       <Wide style={{ gap: space.sm }}>
-        {recording ? (
-          <Button
-            title={t.record.back}
-            subtitle={`${t.sports.names[recording.rec.sport]}, ${distanceText(recording.live.meters, t)}`}
-            icon="route"
-            onPress={() => router.push('/grabar')}
-          />
-        ) : sport.gps ? (
-          <Button
-            title={t.record.start}
-            icon="route"
-            onPress={() => router.push({ pathname: '/grabar', params: { deporte: sport.id } })}
+        {recording || sport.gps ? (
+          <GpsCard
+            recording={recording ?? null}
+            onPress={() =>
+              recording ? router.push('/grabar') : router.push({ pathname: '/grabar', params: { deporte: sport.id } })
+            }
           />
         ) : null}
         <Button

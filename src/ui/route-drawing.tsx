@@ -10,16 +10,16 @@ import { type PathPoint, paintPath } from '@/domain/outing-path';
 import { useT } from '@/i18n';
 import { MAP } from '@/map/provider';
 import { useMapImage } from '@/map/use-map-image';
-import { radius, space, useTheme } from '@/theme';
+import { space, useTheme } from '@/theme';
 import { MapSwitch, MapTrouble } from '@/ui/map-parts';
 import { Card, Txt } from '@/ui/primitives';
 
-const HEIGHT = 280;
+const HEIGHT = 290;
 const PAD = { top: 20, right: 20, bottom: 20, left: 20 };
-const SLOW = '#8F8F8F';
-/** Encima del mapa, más vivos: las calles también son grises. */
-const SLOW_ON_MAP = '#D6D6D6';
-const FAST_ON_MAP = '#E03131';
+const SLOW = '#A3A3A3';
+/** Encima del mapa, casi blanco: las calles también son grises. */
+const SLOW_ON_MAP = '#F2F2F2';
+const FAST = '#E03131';
 
 export function RouteDrawing({ path }: { path: PathPoint[][] }) {
   const c = useTheme();
@@ -56,7 +56,7 @@ export function RouteDrawing({ path }: { path: PathPoint[][] }) {
         accessibilityRole="image"
         accessibilityLabel={k.label}
         onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
-        style={{ height: HEIGHT, borderRadius: radius.md, overflow: 'hidden' }}>
+        style={{ height: HEIGHT, borderRadius: 16, overflow: 'hidden', backgroundColor: '#101010' }}>
         {map.uri ? <Image source={{ uri: map.uri }} style={{ position: 'absolute', width, height: HEIGHT }} /> : null}
         {width > 0 ? (
           <Svg width={width} height={HEIGHT} style={{ position: 'absolute' }}>
@@ -69,8 +69,8 @@ export function RouteDrawing({ path }: { path: PathPoint[][] }) {
                     key={`${fast}${i}`}
                     points={text(l.points)}
                     fill="none"
-                    stroke={fast ? (map.uri ? FAST_ON_MAP : c.accentBright) : map.uri ? SLOW_ON_MAP : SLOW}
-                    strokeWidth={fast ? 5.5 : 3.5}
+                    stroke={fast ? FAST : map.uri ? SLOW_ON_MAP : SLOW}
+                    strokeWidth={fast ? 5.5 : 4}
                     strokeLinecap="round"
                     strokeLinejoin="round"
                   />
@@ -87,7 +87,7 @@ export function RouteDrawing({ path }: { path: PathPoint[][] }) {
         <Legend text={k.begin} style={{ borderRadius: 6, borderWidth: 2.5, borderColor: c.text }} />
         <Legend text={k.end} style={{ borderRadius: 6, backgroundColor: c.text }} />
         {hasFast ? (
-          <Legend text={k.fast} style={{ width: 18, height: 6, borderRadius: 3, backgroundColor: c.accentBright }} />
+          <Legend text={k.fast} style={{ width: 18, height: 6, borderRadius: 3, backgroundColor: FAST }} />
         ) : null}
       </View>
       {map.uri && MAP ? (
@@ -98,13 +98,17 @@ export function RouteDrawing({ path }: { path: PathPoint[][] }) {
         </Pressable>
       ) : null}
       <MapTrouble state={map.state} onRetry={() => setAttempt((n) => n + 1)} />
-      <MapSwitch
-        on={mapOn}
-        onChange={(on) => {
-          setMapOn(on);
-          saveMapOn(db, on);
-        }}
-      />
+      {MAP ? (
+        <View style={{ marginBottom: -space.md, borderTopWidth: 1, borderTopColor: c.border }}>
+          <MapSwitch
+            on={mapOn}
+            onChange={(on) => {
+              setMapOn(on);
+              saveMapOn(db, on);
+            }}
+          />
+        </View>
+      ) : null}
     </Card>
   );
 }

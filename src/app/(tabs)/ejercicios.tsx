@@ -89,7 +89,7 @@ export default function CatalogScreen() {
             {section.title}
           </Txt>
         )}
-        renderItem={({ item }) => (
+        renderItem={({ item, section }) => (
           <Pressable
             accessibilityRole="button"
             onPress={() => router.push({ pathname: '/ejercicio/[id]', params: { id: item.id } })}
@@ -105,7 +105,11 @@ export default function CatalogScreen() {
             <View style={{ flex: 1, gap: 2 }}>
               <Txt variant="subheading">{item.name}</Txt>
               <Txt variant="small" muted>
-                {t.labels.muscles[item.primaryMuscle]}, {k.variants(item.variantCount)}
+                {/* El músculo solo se dice si la zona no se llama igual. */}
+                {t.labels.muscles[item.primaryMuscle] === section.title
+                  ? ''
+                  : `${t.labels.muscles[item.primaryMuscle]}, `}
+                {k.variants(item.variantCount)}
                 {item.isCustom ? k.yours : ''}
               </Txt>
             </View>

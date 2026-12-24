@@ -39,7 +39,8 @@ export const sports: Dict['sports'] = {
       subida: 'Meters climbed go without decimals.',
     },
     save: 'Save outing',
-    remove: 'Delete outing',
+    saveEdit: 'Save changes',
+    remove: 'Delete this outing',
     removeAsk: "This outing is deleted and can't be recovered.",
     removeYes: 'Yes, delete',
   },
@@ -61,5 +62,6 @@ export const sports: Dict['sports'] = {
     see: (date) => `See outings on ${date}`,
     noneMonth: 'No outings this month.',
     wholeMonth: 'See the whole month',
+    withOuting: 'With an outing',
   },
 };

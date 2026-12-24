@@ -20,7 +20,8 @@ export const session: Dict['session'] = {
     load: (unit) => `Load (${unit})`,
     reps: 'Reps',
     pair: 'Superset, switch to',
-    machine: 'Your equipment',
+    machine: 'Your machine',
+    gear: 'Your equipment',
     sheetOf: (name, equipment) => `${name} details (${equipment.toLowerCase()})`,
   },
   entry: {
@@ -135,6 +136,7 @@ export const session: Dict['session'] = {
   },
   machine: {
     add: 'Add a photo and settings',
+    addMachine: 'Add a photo and settings of the machine',
     seePhoto: 'See the machine photo full size',
     edit: 'Edit photo and settings',
     badSetting: 'That setting is empty or already exists.',

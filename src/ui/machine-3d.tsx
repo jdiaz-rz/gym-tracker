@@ -21,7 +21,7 @@ import { getSetting, setSetting } from '@/db/settings';
 import type { MachineSetting } from '@/domain/machine';
 import { type Zone, ZONES } from '@/domain/figure-3d/skin';
 import { type Machine3D, PART_SETTING, type PartId, machine3D } from '@/domain/machine-3d';
-import { radius, space, useTheme } from '@/theme';
+import { space, useTheme } from '@/theme';
 import { MachineCard } from '@/ui/machine-card';
 import type { Target } from '@/ui/machine-scene';
 import { Button, CARD_BLEED, Chip, IconButton, Txt, SmallButton } from '@/ui/primitives';
@@ -32,7 +32,7 @@ import { Icon } from '@/ui/icon';
 // La parte pesada del 3D no se carga hasta que se muestra una máquina.
 const MachineScene = lazy(() => import('@/ui/machine-scene'));
 
-const HEIGHT = 260;
+const HEIGHT = 268;
 const SMALL_HEIGHT = 130;
 const START: Look = { yaw: -0.65, pitch: 0.28, zoom: 1 };
 /** Pequeña no se mueve, así que puede llenar más el cuadro. */
@@ -40,20 +40,29 @@ const START_SMALL: Look = { ...START, zoom: 1.15 };
 const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
 
 /** Foto y ajustes de la máquina con su 3D debajo, si tiene. */
-export function MachineBlock({ variantId, inSheet = false }: { variantId: string; inSheet?: boolean }) {
+export function MachineBlock({
+  variantId,
+  isMachine,
+  inSheet = false,
+}: {
+  variantId: string;
+  /** Una máquina, y no una barra o unas mancuernas: cambia cómo se la nombra. */
+  isMachine: boolean;
+  inSheet?: boolean;
+}) {
   const [info, setInfo] = useState<MachineInfo | null>(null);
   const k = useT().session.sheet;
   const machine = machine3D(variantId);
-  // Sin foto, el dibujo va primero y el renglón para ponerla queda debajo.
-  const photoFirst = !info || info.photo !== null;
+  // En la hoja, sin foto, el dibujo va primero y el renglón para ponerla queda debajo. En la ficha va siempre después.
+  const photoFirst = !inSheet || !info || info.photo !== null;
   return (
     <View style={{ gap: space.md, flexDirection: photoFirst ? 'column' : 'column-reverse' }}>
-      <MachineCard variantId={variantId} onInfo={setInfo} boxed={!inSheet} />
+      <MachineCard variantId={variantId} isMachine={isMachine} onInfo={setInfo} boxed={!inSheet} />
       {machine && info ? (
         <View>
           {photoFirst ? null : (
             <Txt accessibilityRole="header" variant="heading" style={{ marginBottom: space.md }}>
-              {k.machine}
+              {isMachine ? k.machine : k.gear}
             </Txt>
           )}
           <View style={{ marginHorizontal: inSheet ? -CARD_BLEED : 0 }}>
@@ -252,13 +261,12 @@ function Viewer({
     <View style={{ gap: space.md }}>
       <View
         style={{
-          height: big ? HEIGHT : SMALL_HEIGHT,
-          borderRadius: radius.lg - 2,
+          borderRadius: 20,
           overflow: 'hidden',
           backgroundColor: c.surfaceRaised,
         }}>
         {/* El borde redondo va en el de afuera: en Android este no recorta. */}
-        <GestureHandlerRootView style={{ flex: 1 }}>
+        <GestureHandlerRootView style={{ height: big ? HEIGHT : SMALL_HEIGHT }}>
           <GestureDetector gesture={gestures} touchAction="pan-y">
             <View
               style={{ flex: 1 }}
@@ -297,19 +305,18 @@ function Viewer({
             </Pressable>
           )}
         </GestureHandlerRootView>
-      </View>
-      {big ? (
-        <>
-          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+        {big ? (
+          <View
+            style={{ flexDirection: 'row', alignItems: 'center', paddingLeft: 10, paddingRight: 8, paddingBottom: 8 }}>
             <SmallButton icon="play" title={playing ? k.pause : k.play} light onPress={() => setPlaying((p) => !p)} />
             <View style={{ flex: 1 }} />
             <IconButton icon="resetView" label={k.reset} onPress={() => lookFrom(START)} />
             {canShrink ? <IconButton icon="shrink" label={k.shrink} onPress={shrink} /> : null}
             <IconButton icon="hide" label={k.hide} onPress={onHide} />
           </View>
-          {controls}
-        </>
-      ) : null}
+        ) : null}
+      </View>
+      {big ? controls : null}
     </View>
   );
 }

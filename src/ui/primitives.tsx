@@ -87,6 +87,7 @@ export function Button({
   kind = 'primary',
   icon,
   disabled,
+  tight,
   ...rest
 }: Omit<PressableProps, 'children'> & {
   title: string;
@@ -94,6 +95,8 @@ export function Button({
   /** `light` es la acción principal que no debe competir con la roja; `filled`, una de dos dentro de un panel. */
   kind?: 'primary' | 'secondary' | 'light' | 'filled';
   icon?: IconName;
+  /** Dos en la misma fila: con menos aire y la letra un poco más pequeña. */
+  tight?: boolean;
 }) {
   const c = useTheme();
   const primary = kind === 'primary';
@@ -123,11 +126,14 @@ export function Button({
           borderColor: fill ?? c.border,
           opacity: disabled && !off ? 0.4 : pressed ? 0.75 : 1,
         },
+        tight ? { minHeight: 58, paddingHorizontal: space.md, gap: space.sm } : null,
       ]}
       {...rest}>
-      {icon ? <Icon name={icon} size={22} color={ink} mono={big} /> : null}
+      {icon ? <Icon name={icon} size={22} color={ink} mono={primary} /> : null}
       <View style={{ flexShrink: 1, alignItems: 'center' }}>
-        <Txt variant={big ? 'subheading' : 'body'} style={{ color: ink, fontWeight: '600', textAlign: 'center' }}>
+        <Txt
+          variant={tight ? 'small' : big ? 'subheading' : 'body'}
+          style={{ color: ink, fontWeight: '600', textAlign: 'center' }}>
           {title}
         </Txt>
         {subtitle ? (
@@ -230,7 +236,7 @@ export function SmallButton({
           opacity: disabled ? 0.35 : pressed ? 0.7 : 1,
         },
       ]}>
-      {icon ? <Icon name={icon} size={20} color={ink} mono={fill !== null} /> : null}
+      {icon ? <Icon name={icon} size={20} color={ink} mono={accent} /> : null}
       <Txt variant="small" style={{ flexShrink: 1, fontWeight: '600', color: ink, textAlign: 'center' }}>
         {title}
       </Txt>
@@ -308,7 +314,7 @@ export function Segments<T extends string>({
 /** kg o lb. Con ancho fijo: suelto en una fila, Android lo estira y tapa lo de al lado. */
 export function UnitSegments({ value, onChange }: { value: WeightUnit; onChange: (unit: WeightUnit) => void }) {
   return (
-    <View style={{ width: 120 }}>
+    <View style={{ width: 96 }}>
       <Segments options={UNITS} value={value} onChange={onChange} />
     </View>
   );

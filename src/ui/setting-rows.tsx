@@ -5,7 +5,7 @@ import { Pressable, type StyleProp, View, type ViewStyle } from 'react-native';
 
 import { radius, space, useTheme } from '@/theme';
 import { Icon, type IconName } from '@/ui/icon';
-import { Card, Txt } from '@/ui/primitives';
+import { Card, CheckMark, Txt } from '@/ui/primitives';
 import { Switch } from '@/ui/rows';
 
 /** Un panel con sus renglones separados por una raya. */
@@ -28,12 +28,15 @@ export function SettingRow({
   title,
   detail,
   on,
+  ready,
   onPress,
 }: {
   icon?: IconName;
   title: string;
   detail: string;
   on?: boolean;
+  /** Con un visto a la derecha: ya está. */
+  ready?: boolean;
   onPress?: () => void;
 }) {
   const isSwitch = on !== undefined;
@@ -49,7 +52,13 @@ export function SettingRow({
     </>
   );
   const look = { minHeight: 74, paddingVertical: space.md, flexDirection: 'row', alignItems: 'center', gap: space.lg };
-  if (!onPress) return <View style={look as object}>{body}</View>;
+  if (!onPress)
+    return (
+      <View style={look as object}>
+        {body}
+        {ready ? <CheckMark on size={30} /> : null}
+      </View>
+    );
   return (
     <Pressable
       accessibilityRole={isSwitch ? 'switch' : 'button'}

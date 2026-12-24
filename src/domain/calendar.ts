@@ -34,6 +34,20 @@ export function scheduledDates(plan: PlannedDay[]): string[] {
   return plan.flatMap((p) => (p.date === null ? [] : [p.date]));
 }
 
+/** El calendario de un deporte por salidas entre dos fechas: solo hay días con salida y sin ella. */
+export function outingMarks(days: string[], from: string, to: string): Record<string, CalendarMark> {
+  const marks: Record<string, CalendarMark> = {};
+  for (let d = from; d <= to; d = addDays(d, 1)) marks[d] = 'descanso';
+  for (const d of days) marks[d] = 'completo';
+  return marks;
+}
+
+/** El mes de un texto AAAA-MM; null si no lo es. */
+export function readMonth(text: string | undefined): { year: number; month: number } | null {
+  const m = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(text ?? '');
+  return m ? { year: Number(m[1]), month: Number(m[2]) } : null;
+}
+
 /** Primer y último día del mes (`month` de 1 a 12). */
 export function monthRange(year: number, month: number): { from: string; to: string } {
   const from = `${year}-${String(month).padStart(2, '0')}-01`;

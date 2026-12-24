@@ -16,6 +16,9 @@ export const EQUIPMENT = {
 } as const;
 export type Equipment = keyof typeof EQUIPMENT;
 
+/** Las que son una máquina del gimnasio, y no una barra o unas mancuernas. */
+export const isMachine = (e: Equipment) => e === 'maquina' || e === 'polea' || e === 'smith';
+
 export type Exercise = {
   id: string;
   name: string;

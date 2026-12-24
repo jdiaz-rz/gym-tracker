@@ -76,6 +76,15 @@ export async function allOutings(db: SQLiteDatabase, sport: OutingSportId): Prom
   );
 }
 
+/** El día de la primera salida de un deporte. */
+export async function firstOutingDate(db: SQLiteDatabase, sport: OutingSportId): Promise<string | null> {
+  const row = await db.getFirstAsync<{ date: string | null }>(
+    'SELECT MIN(date) AS date FROM outing WHERE sport = ?',
+    sport,
+  );
+  return row?.date ?? null;
+}
+
 export async function getOuting(db: SQLiteDatabase, id: string): Promise<Outing | null> {
   const row = await db.getFirstAsync<OutingRow>(`SELECT ${COLUMNS} FROM outing WHERE id = ?`, id);
   return row && read(row);

@@ -2,7 +2,7 @@
 import { View } from 'react-native';
 
 import { useT } from '@/i18n';
-import { radius, space, useTheme } from '@/theme';
+import { FocusPanelContext, space, useTheme } from '@/theme';
 import { Txt, SmallButton } from '@/ui/primitives';
 
 export function Confirm({
@@ -19,12 +19,14 @@ export function Confirm({
   const c = useTheme();
   const t = useT();
   return (
-    <View style={{ padding: space.lg, borderRadius: radius.md, backgroundColor: c.panel, gap: 14 }}>
+    <View style={{ padding: space.lg, borderRadius: 18, backgroundColor: c.panel, gap: 14 }}>
       <Txt style={{ fontWeight: '600' }}>{text}</Txt>
-      <View style={{ flexDirection: 'row', gap: space.sm }}>
-        <SmallButton grow title={t.common.cancel} onPress={onNo} />
-        <SmallButton grow title={yes} accent onPress={onYes} />
-      </View>
+      <FocusPanelContext value={true}>
+        <View style={{ flexDirection: 'row', gap: space.sm }}>
+          <SmallButton grow title={t.common.cancel} onPress={onNo} />
+          <SmallButton grow title={yes} accent onPress={onYes} />
+        </View>
+      </FocusPanelContext>
     </View>
   );
 }

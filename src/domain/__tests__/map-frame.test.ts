@@ -1,5 +1,5 @@
 import { frameOf, hideEnds, placeIn } from '../map-frame';
-import { FIRST_LOOK, IMAGE_COLORS, mixColor, readLook, splitColor, statStarts } from '../outing-image';
+import { FIRST_LOOK, IMAGE_COLORS, imageText, mixColor, readLook, splitColor } from '../outing-image';
 import type { PathPoint } from '../outing-path';
 
 const pad = { top: 40, right: 30, bottom: 100, left: 30 };
@@ -70,17 +70,27 @@ describe('cómo se ve la imagen', () => {
     expect(readLook(JSON.stringify(look))).toEqual(look);
     for (const bad of [null, '', '{', 'null', '[1]', '{"lineColor":"rojo","back":"x","stats":null}'])
       expect(readLook(bad)).toEqual(FIRST_LOOK);
-    expect(readLook('{"stats":{"km":false}}').stats).toEqual({ km: false, speed: true, time: true });
+    expect(readLook('{"stats":{"km":false}}').stats).toEqual({ km: false, speed: true, time: true, climb: true });
   });
 
-  it('los datos no se montan, ni con los más largos', () => {
-    const values = ['142,20 km', '12:45 min/km', '1:52:08'];
-    const starts = statStarts(values, 308);
-    expect(starts[0]).toBe(0);
-    starts.forEach((at, i) => {
-      expect(at + values[i].length * 9.6).toBeLessThanOrEqual((starts[i + 1] ?? 308) + 0.01);
-    });
-    expect(statStarts([], 308)).toEqual([]);
+  it('los datos no se montan ni se salen, ni con los más largos', () => {
+    const values = ['12:45 min/km', '1:52:08', '1240 m'];
+    for (const shape of ['historia', 'cuadrada'] as const) {
+      const at = imageText(shape, '142,20 km', values);
+      const room = 360 - at.side;
+      at.starts.forEach((x, i) => {
+        expect(x + values[i].length * at.value * 0.6).toBeLessThanOrEqual((at.starts[i + 1] ?? room) + 0.01);
+      });
+      expect(at.side + '142,20'.length * at.big * 0.6 + at.unit).toBeLessThanOrEqual(room);
+      expect(at.bigY).toBeLessThan(at.labelY - at.label);
+      expect(at.labelY).toBeLessThan(at.valueY - at.value * 0.8);
+    }
+  });
+
+  it('sin datos, el recorrido tiene más sitio', () => {
+    const full = imageText('historia', '5,47 km', ['5:22 min/km', '29:21']);
+    expect(imageText('historia', null, ['29:21']).top).toBeGreaterThan(full.top);
+    expect(imageText('historia', null, []).starts).toEqual([]);
   });
 
   it('los colores van y vuelven por las barras', () => {

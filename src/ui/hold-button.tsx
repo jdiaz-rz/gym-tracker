@@ -4,17 +4,21 @@ import { Pressable, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { useTheme } from '@/theme';
+import { Icon, type IconName } from '@/ui/icon';
+import { BIG_BUTTON } from '@/ui/big-button';
 import { Txt } from '@/ui/primitives';
 
 const HOLD_MS = 900;
 
 export function HoldButton({
   title,
+  icon,
   hint,
   disabled,
   onDone,
 }: {
   title: string;
+  icon: IconName;
   /** Qué hacer, para el lector de pantalla. */
   hint: string;
   disabled?: boolean;
@@ -56,19 +60,12 @@ export function HoldButton({
       onPressIn={begin}
       onPressOut={stop}
       onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
-      style={{
-        flex: 1,
-        minHeight: 58,
-        borderRadius: 16,
-        overflow: 'hidden',
-        backgroundColor: c.accent,
-        justifyContent: 'center',
-        opacity: disabled ? 0.5 : 1,
-      }}>
+      style={[BIG_BUTTON, { backgroundColor: c.accent, opacity: disabled ? 0.5 : 1 }]}>
       <Animated.View style={[{ position: 'absolute', top: 0, bottom: 0, left: 0, overflow: 'hidden' }, fill]}>
-        <View style={{ width, height: '100%', backgroundColor: c.accentBright }} />
+        <View style={{ width, height: '100%', backgroundColor: '#C42A2A' }} />
       </Animated.View>
-      <Txt variant="subheading" style={{ color: c.onAccent, textAlign: 'center' }}>
+      <Icon name={icon} size={28} color={c.onAccent} />
+      <Txt variant="heading" style={{ fontSize: 19, letterSpacing: 0, color: c.onAccent }}>
         {title}
       </Txt>
     </Pressable>

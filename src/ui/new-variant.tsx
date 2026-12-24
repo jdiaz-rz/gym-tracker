@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { EQUIPMENT, type Equipment } from '@/domain/catalog';
+import { EQUIPMENT, type Equipment, isMachine } from '@/domain/catalog';
 import type { WeightUnit } from '@/domain/units';
 import { useT } from '@/i18n';
 import { space } from '@/theme';
@@ -45,7 +45,7 @@ export function NewVariantForm({
         ))}
       </View>
       <View style={{ marginVertical: space.lg }}>
-        <UnitRow label={k.machineUses} value={unit} onChange={setUnit} />
+        <UnitRow label={isMachine(equipment) ? k.machineUses : k.weightIn} value={unit} onChange={setUnit} />
       </View>
       <View style={{ flexDirection: 'row', gap: space.sm }}>
         <View style={{ flex: 1 }}>

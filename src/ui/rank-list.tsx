@@ -113,7 +113,7 @@ export function WorkSquare({ level }: { level: keyof typeof WORK_TONES }) {
 export function RankGuide({ note }: { note: string }) {
   const k = useT().ranks;
   return (
-    <Fold title={k.guide}>
+    <Fold last title={k.guide}>
       {[...RANKS].reverse().map((rank) => (
         <View key={rank} style={{ minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: space.md }}>
           <RankEmblem rank={rank} size={28} />

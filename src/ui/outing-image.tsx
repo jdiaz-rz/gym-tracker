@@ -1,9 +1,9 @@
 // La imagen de una salida para compartir: el fondo, la línea del recorrido y los datos. Lo que se ve es lo que sale.
 import type { Ref } from 'react';
 import { Platform, type TextStyle } from 'react-native';
-import Svg, { Defs, Image, LinearGradient, Polyline, Rect, Stop, Text } from 'react-native-svg';
+import Svg, { Defs, Image, LinearGradient, Polyline, Rect, Stop, TSpan, Text } from 'react-native-svg';
 
-import { statStarts } from '@/domain/outing-image';
+import { IMAGE_SIZES, type ImageShape, imageText } from '@/domain/outing-image';
 import { MAP } from '@/map/provider';
 import { FONT_FAMILY } from '@/theme';
 
@@ -18,19 +18,18 @@ function drawnType(weight: number, width: number) {
 
 export function OutingImage({
   ref,
-  width,
-  height,
+  shape,
   shownWidth,
   background,
   mapUri,
   lines,
   lineColor,
   textColor,
+  distance,
   stats,
 }: {
   ref: Ref<Svg>;
-  width: number;
-  height: number;
+  shape: ImageShape;
   /** El ancho en la pantalla. */
   shownWidth: number;
   /** Null deja el fondo transparente. */
@@ -39,19 +38,24 @@ export function OutingImage({
   lines: [number, number][][];
   lineColor: string;
   textColor: string;
+  /** «5,47 km», en grande; null si se quitó. */
+  distance: string | null;
   stats: { label: string; value: string }[];
 }) {
-  const starts = statStarts(
+  const { width, height } = IMAGE_SIZES[shape];
+  const at = imageText(
+    shape,
+    distance,
     stats.map((s) => s.value),
-    width - 2 * SIDE,
   );
-  const base = height - statsBottom(height);
+  const [amount, unit] = distance?.split(' ') ?? [];
+  const credit = shape === 'historia' ? 9.5 : 7.5;
   return (
     <Svg ref={ref} width={shownWidth} height={(shownWidth * height) / width} viewBox={`0 0 ${width} ${height}`}>
       <Defs>
         <LinearGradient id="shade" x1="0" y1="0" x2="0" y2="1">
           <Stop offset="0" stopColor="#0A0A0A" stopOpacity="0" />
-          <Stop offset="0.3" stopColor="#0A0A0A" stopOpacity="0.88" />
+          <Stop offset="0.65" stopColor="#0A0A0A" stopOpacity="0.96" />
           <Stop offset="1" stopColor="#0A0A0A" stopOpacity="0.96" />
         </LinearGradient>
       </Defs>
@@ -59,7 +63,7 @@ export function OutingImage({
       {mapUri ? (
         <>
           <Image href={{ uri: mapUri }} width={width} height={height} preserveAspectRatio="none" />
-          <Rect y={base - 90} width={width} height={height - base + 90} fill="url(#shade)" />
+          <Rect y={height * 0.42} width={width} height={height * 0.58} fill="url(#shade)" />
         </>
       ) : null}
       {lines.map((points, i) => (
@@ -68,30 +72,50 @@ export function OutingImage({
           points={points.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ')}
           fill="none"
           stroke={lineColor}
-          strokeWidth={4}
+          strokeWidth={shape === 'historia' ? 6.5 : 4.8}
           strokeLinecap="round"
           strokeLinejoin="round"
         />
       ))}
+      {amount ? (
+        <Text x={at.side - 2} y={at.bigY} fontSize={at.big} fill={textColor} {...drawnType(650, 116)}>
+          {amount}
+          <TSpan dx={at.unit * 0.3} fontSize={at.unit}>
+            {unit}
+          </TSpan>
+        </Text>
+      ) : null}
       {stats.map((s, i) => (
         <Text
           key={`l${s.label}`}
-          x={SIDE + starts[i]}
-          y={base - 22}
-          fontSize={10}
+          x={at.starts[i]}
+          y={at.labelY}
+          fontSize={at.label}
           fill={textColor}
           fillOpacity={0.75}
-          {...drawnType(500, 100)}>
+          {...drawnType(400, 100)}>
           {s.label}
         </Text>
       ))}
       {stats.map((s, i) => (
-        <Text key={`v${s.label}`} x={SIDE + starts[i]} y={base} fontSize={17} fill={textColor} {...drawnType(650, 108)}>
+        <Text
+          key={`v${s.label}`}
+          x={at.starts[i]}
+          y={at.valueY}
+          fontSize={at.value}
+          fill={textColor}
+          {...drawnType(600, 110)}>
           {s.value}
         </Text>
       ))}
       {mapUri && MAP ? (
-        <Text x={SIDE} y={height - 10} fontSize={7} fill="#FFFFFF" fillOpacity={0.6} {...drawnType(400, 100)}>
+        <Text
+          x={at.side}
+          y={height - credit * 1.4}
+          fontSize={credit}
+          fill="#FFFFFF"
+          fillOpacity={0.6}
+          {...drawnType(400, 100)}>
           {MAP.credit}
         </Text>
       ) : null}
@@ -99,13 +123,10 @@ export function OutingImage({
   );
 }
 
-const SIDE = 26;
-/** En una historia, abajo van los botones de la red social: los datos quedan más arriba. */
-const statsBottom = (height: number) => (height > 400 ? 92 : 30);
-
-/** Lo que queda libre para el recorrido. */
-export function routePad(height: number, withStats: boolean) {
-  const tall = height > 400;
-  const bottom = withStats ? statsBottom(height) + 56 : tall ? 90 : 36;
-  return { top: tall ? 90 : 34, right: 40, bottom, left: 40 };
+/** Lo que queda libre para el recorrido, encima de los datos. */
+export function routePad(shape: ImageShape, distance: string | null, values: string[]) {
+  const { height } = IMAGE_SIZES[shape];
+  const tall = shape === 'historia';
+  const bottom = height - imageText(shape, distance, values).top + (tall ? 40 : 18);
+  return { top: tall ? 64 : 24, right: 44, bottom, left: 44 };
 }

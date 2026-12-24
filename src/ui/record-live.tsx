@@ -13,11 +13,14 @@ import { outingSport } from '@/domain/sports';
 import { type RecorderState, endRecording, measureRecording, pauseRecording, resumeRecording } from '@/gps/recorder';
 import { useT } from '@/i18n';
 import { space, useTheme } from '@/theme';
+import { Amount, hugeSize } from '@/ui/amount';
+import { BigButton } from '@/ui/big-button';
 import { Confirm } from '@/ui/confirm';
+import { LiveDot } from '@/ui/gps-card';
 import { HoldButton } from '@/ui/hold-button';
 import { Icon } from '@/ui/icon';
-import { TextButton, Warning } from '@/ui/pieces';
-import { Button, Card, SectionLabel, Txt } from '@/ui/primitives';
+import { TextButton, Warning, Wide } from '@/ui/pieces';
+import { Button, SectionLabel, Txt } from '@/ui/primitives';
 import { SplitRows } from '@/ui/split-rows';
 import { Window } from '@/ui/window';
 
@@ -53,23 +56,22 @@ export function RecordLive({ recording }: { recording: RecorderState }) {
   const none = '—';
   // Siempre con dos decimales, para que el número no salte de ancho.
   const amount = (live.meters / 1000).toFixed(2).replace('.', t.common.decimal);
-  const stats = [
-    { label: k.time, text: durationText(sec) },
-    ...(sport.speed
-      ? [
-          {
-            label: k.now[sport.speed],
-            // Lo rápido que va en este momento, dicho como un kilómetro a ese paso.
-            text: mps ? speedText({ distanceM: 1000, durationSec: 1000 / mps }, sport, t) : none,
-          },
-          {
-            label: k.average[sport.speed],
-            text:
-              live.meters >= MIN_OUTING_M ? speedText({ distanceM: live.meters, durationSec: sec }, sport, t) : none,
-          },
-        ]
-      : []),
-  ];
+  const speeds = sport.speed
+    ? [
+        {
+          label: k.now[sport.speed],
+          // Lo rápido que va en este momento, dicho como un kilómetro a ese paso.
+          text: mps ? (speedText({ distanceM: 1000, durationSec: 1000 / mps }, sport, t) ?? none) : none,
+        },
+        {
+          label: k.average[sport.speed],
+          text:
+            live.meters >= MIN_OUTING_M
+              ? (speedText({ distanceM: live.meters, durationSec: sec }, sport, t) ?? none)
+              : none,
+        },
+      ]
+    : [];
   const signal = paused
     ? null
     : lastAt === null
@@ -105,64 +107,77 @@ export function RecordLive({ recording }: { recording: RecorderState }) {
   };
 
   return (
-    <View style={{ flex: 1, gap: space.lg }}>
+    <View style={{ flex: 1 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
-        <Icon name={sport.icon} size={40} />
-        <Txt accessibilityLiveRegion="polite" variant="heading" style={{ flex: 1 }}>
+        {paused ? (
+          <View style={{ width: 14, height: 14, borderRadius: 4, backgroundColor: c.warning }} />
+        ) : (
+          <LiveDot size={14} color="#E03131" />
+        )}
+        <Txt
+          accessibilityLiveRegion="polite"
+          variant="heading"
+          style={{ flex: 1, fontSize: 24, lineHeight: 30, color: paused ? c.warning : c.text }}>
           {paused ? k.paused : k.recording}
         </Txt>
+        <Icon name={sport.icon} size={46} />
       </View>
 
-      <Card style={{ padding: space.lg, gap: space.xl }}>
-        <View accessible accessibilityLabel={`${k.distance}: ${amount} km`}>
-          <Txt
-            variant="number"
-            numberOfLines={1}
-            adjustsFontSizeToFit
-            style={{ fontSize: 76, lineHeight: 84, letterSpacing: -2, color: paused ? c.textMuted : c.text }}>
-            {amount}
-            <Txt variant="number" style={{ fontSize: 28, lineHeight: 84, letterSpacing: 0, color: c.textMuted }}>
-              {' km'}
-            </Txt>
-          </Txt>
-        </View>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: space.md, rowGap: space.lg }}>
-          {stats.map((s, i) => (
-            <View key={s.label} accessible style={{ flexGrow: 1, flexBasis: i ? '40%' : '100%' }}>
+      <View accessible accessibilityLabel={`${k.distance}: ${amount} km`} style={{ marginTop: 20 }}>
+        <Amount
+          text={`${amount} km`}
+          size={hugeSize(amount, 100)}
+          unitSize={28}
+          strong
+          color={paused ? '#8F8F8F' : c.text}
+        />
+      </View>
+      <View accessible style={{ marginTop: space.sm, paddingTop: 14, borderTopWidth: 1, borderTopColor: c.border }}>
+        <Txt variant="small" muted>
+          {k.time}
+        </Txt>
+        <Amount text={durationText(sec)} size={56} unitSize={28} />
+      </View>
+      {speeds.length ? (
+        <View
+          style={{
+            marginTop: space.lg,
+            paddingTop: space.lg,
+            borderTopWidth: 1,
+            borderTopColor: c.border,
+            flexDirection: 'row',
+            gap: space.md,
+          }}>
+          {speeds.map((s) => (
+            <View key={s.label} accessible style={{ flex: 1, gap: 2 }}>
               <Txt variant="small" muted>
                 {s.label}
               </Txt>
-              <Txt
-                variant="number"
-                numberOfLines={1}
-                adjustsFontSizeToFit
-                style={i ? { fontSize: 22, lineHeight: 28, letterSpacing: 0 } : { fontSize: 44, lineHeight: 50 }}>
-                {s.text}
-              </Txt>
+              <Amount text={s.text} size={28} unitSize={14} />
             </View>
           ))}
         </View>
-      </Card>
-      {signal ? <Warning>{signal}</Warning> : null}
+      ) : null}
+      {signal ? <Warning style={{ marginTop: space.lg }}>{signal}</Warning> : null}
 
-      <View style={{ gap: space.md }}>
+      <View style={{ marginTop: space.xl, gap: space.md }}>
         <View style={{ flexDirection: 'row', gap: space.sm, marginHorizontal: -space.md }}>
-          <View style={{ flex: 1 }}>
-            <Button
-              title={paused ? k.resume : k.pause}
-              kind="light"
-              disabled={busy}
-              onPress={paused ? resumeRecording : pauseRecording}
-            />
-          </View>
-          <HoldButton title={k.finish} hint={k.hold} disabled={busy} onDone={finish} />
+          <BigButton
+            title={paused ? k.resume : k.pause}
+            icon={paused ? 'go' : 'pause'}
+            disabled={busy}
+            onPress={paused ? resumeRecording : pauseRecording}
+          />
+          <HoldButton title={k.finish} icon="stop" hint={k.hold} disabled={busy} onDone={finish} />
         </View>
         <Txt variant="small" muted style={{ textAlign: 'center' }}>
           {k.hold}
         </Txt>
         {problem ? <Warning>{problem}</Warning> : null}
         {asking === 'descartar' ? (
-          <Confirm text={k.discardAsk} yes={k.discardYes} onYes={discard} onNo={() => setAsking(null)} />
+          <Wide>
+            <Confirm text={k.discardAsk} yes={k.discardYes} onYes={discard} onNo={() => setAsking(null)} />
+          </Wide>
         ) : paused ? (
           <TextButton title={k.discard} onPress={() => setAsking('descartar')} />
         ) : null}
@@ -187,7 +202,7 @@ export function RecordLive({ recording }: { recording: RecorderState }) {
         <View style={{ marginTop: space.sm, gap: space.md }}>
           <Txt>{k.short.text}</Txt>
           <Button title={k.short.stay} onPress={() => setAsking(null)} />
-          <Button title={k.discard} kind="filled" onPress={discard} />
+          <Button title={k.discard} kind="secondary" onPress={discard} />
         </View>
       </Window>
     </View>

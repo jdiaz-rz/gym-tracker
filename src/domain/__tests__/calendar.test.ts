@@ -1,4 +1,14 @@
-import { markLabel, markOf, monthGrid, monthRange, shiftMonth, shownMarks, halfYearWeeks } from '../calendar';
+import {
+  halfYearWeeks,
+  markLabel,
+  markOf,
+  monthGrid,
+  monthRange,
+  outingMarks,
+  readMonth,
+  shiftMonth,
+  shownMarks,
+} from '../calendar';
 import { es } from '@/i18n/es';
 
 describe('markOf', () => {
@@ -66,5 +76,24 @@ describe('colores simples', () => {
     expect(shownMarks(marks, true)).toEqual({ a: 'completo', b: 'completo', c: 'descanso', d: 'descanso', e: 'vacio' });
     expect(markLabel('completo', true, es)).toBe('Entrenado');
     expect(markLabel('completo', false, es)).toBe('Completo');
+  });
+});
+
+describe('calendario de las salidas', () => {
+  it('cada día del periodo tiene salida o no la tiene', () => {
+    const marks = outingMarks(['2026-02-27', '2026-02-27', '2026-03-01'], '2026-02-26', '2026-03-02');
+    expect(marks).toEqual({
+      '2026-02-26': 'descanso',
+      '2026-02-27': 'completo',
+      '2026-02-28': 'descanso',
+      '2026-03-01': 'completo',
+      '2026-03-02': 'descanso',
+    });
+  });
+
+  it('lee el mes de la dirección y descarta lo que no lo es', () => {
+    expect(readMonth('2026-11')).toEqual({ year: 2026, month: 11 });
+    for (const bad of [undefined, '', '2026', '2026-13', '2026-00', '2026-1', '2026-11-02'])
+      expect(readMonth(bad)).toBeNull();
   });
 });

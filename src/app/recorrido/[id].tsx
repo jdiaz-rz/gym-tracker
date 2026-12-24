@@ -11,10 +11,10 @@ import { type Outing, distanceText, durationText, speedText } from '@/domain/out
 import { outingSport } from '@/domain/sports';
 import { useT } from '@/i18n';
 import { contentWidth, space, useTheme } from '@/theme';
+import { Amount, hugeSize } from '@/ui/amount';
 import { Icon, type IconName } from '@/ui/icon';
-import { BigAmount } from '@/ui/outing-list';
 import { Wide } from '@/ui/pieces';
-import { Button, Card, ScreenTitle, SectionLabel, Txt } from '@/ui/primitives';
+import { Button, ScreenTitle, SectionLabel, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { RouteDrawing } from '@/ui/route-drawing';
 import { SplitRows } from '@/ui/split-rows';
@@ -66,20 +66,18 @@ export default function RouteScreen() {
   }
   const { outing, path, climbFromGps } = data;
   const splits = splitsOf(path, sport.splitM);
-  const stats: { icon: IconName; label: string; text: string | null; note?: string }[] = [
+  const distance = distanceText(outing.distanceM ?? 0, t);
+  const speed = speedText(outing, sport, t);
+  const stats: { icon: IconName; label: string; text: string }[] = [
     { icon: 'rest', label: t.record.time, text: durationText(outing.durationSec) },
-    {
-      icon: 'pace',
-      label: sport.speed === 'ritmo' ? t.sports.form.pace : t.sports.form.speed,
-      text: speedText(outing, sport, t),
-    },
-    {
-      icon: 'climb',
-      label: k.climb,
-      text: outing.climbM === null ? null : `${outing.climbM} m`,
-      note: climbFromGps ? k.approx : undefined,
-    },
   ];
+  if (speed) {
+    const label = sport.speed === 'ritmo' ? t.sports.form.pace : t.sports.form.speed;
+    stats.push({ icon: 'pace', label, text: speed });
+  }
+  if (outing.climbM !== null) {
+    stats.push({ icon: 'climb', label: k.climb, text: k.meters(outing.climbM, climbFromGps) });
+  }
 
   return (
     <ScrollView
@@ -89,43 +87,46 @@ export default function RouteScreen() {
         { padding: space.xl, paddingTop: space.xs, paddingBottom: space.xxl + REST_BAR_SPACE },
       ]}>
       {header}
-      <ScreenTitle style={{ marginBottom: 18 }}>{capitalize(longDate(outing.date, t))}</ScreenTitle>
-      <Card style={{ padding: space.lg, gap: space.sm }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <BigAmount text={distanceText(outing.distanceM ?? 0, t)} />
-          <View accessible accessibilityRole="image" accessibilityLabel={t.sports.names[sport.id]}>
-            <Icon name={sport.icon} size={56} />
-          </View>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+        <ScreenTitle room={230} style={{ flex: 1 }}>
+          {capitalize(longDate(outing.date, t))}
+        </ScreenTitle>
+        <View accessible accessibilityRole="image" accessibilityLabel={t.sports.names[sport.id]}>
+          <Icon name={sport.icon} size={64} />
         </View>
-        {stats.map((s) =>
-          s.text ? (
-            <View
-              key={s.icon}
-              accessible
-              style={{
-                minHeight: 48,
-                borderTopWidth: 1,
-                borderTopColor: c.border,
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: space.md,
-              }}>
-              <Icon name={s.icon} size={24} />
-              <Txt style={{ flex: 1 }}>
+      </View>
+      <View style={{ marginTop: 14 }}>
+        <Amount text={distance} size={hugeSize(distance, 72)} unitSize={24} strong />
+      </View>
+      <View
+        style={{
+          marginTop: space.lg,
+          paddingTop: space.lg,
+          borderTopWidth: 1,
+          borderTopColor: c.border,
+          flexDirection: 'row',
+          flexWrap: 'wrap',
+          columnGap: space.lg,
+          rowGap: space.md,
+        }}>
+        {stats.map((s) => (
+          <View key={s.icon} accessible style={{ flexGrow: 1, flexBasis: stats.length > 2 ? 'auto' : '40%', gap: 4 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}>
+              <Icon name={s.icon} size={20} />
+              <Txt variant="small" muted>
                 {s.label}
-                {s.note ? <Txt variant="small" muted>{`  ${s.note}`}</Txt> : null}
               </Txt>
-              <Txt variant="subheading">{s.text}</Txt>
             </View>
-          ) : null,
-        )}
-      </Card>
+            <Amount text={s.text} size={stats.length > 2 ? 22 : 24} unitSize={13} />
+          </View>
+        ))}
+      </View>
 
       {path.length ? (
         <>
           <SectionLabel>{k.title}</SectionLabel>
           <RouteDrawing path={path} />
-          <Wide style={{ marginTop: space.md }}>
+          <Wide style={{ marginTop: space.sm }}>
             <Button
               title={t.image.create}
               icon="gallery"

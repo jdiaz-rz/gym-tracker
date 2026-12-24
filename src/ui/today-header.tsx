@@ -119,7 +119,7 @@ export function TodayHeader({
             <Txt variant="subheading" style={{ flex: 1, color: c.onAccent }}>
               {(done ? s.goOn : s.start)(nameToday(next, progress!))}
             </Txt>
-            <Icon name="play" color={c.onAccent} mono />
+            <Icon name="go" size={18} color={c.onAccent} />
           </Pressable>
         ) : finished ? (
           <View style={{ marginTop: 30, gap: 14 }}>

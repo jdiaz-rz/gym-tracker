@@ -1,7 +1,7 @@
 // La imagen de una salida para compartir: lo que se puede elegir, cómo se guarda y los colores. Funciones puras.
 export type ImageBack = 'mapa' | 'negro' | 'transparente';
 export type ImageShape = 'historia' | 'cuadrada';
-export type ImageStat = 'km' | 'speed' | 'time';
+export type ImageStat = 'km' | 'speed' | 'time' | 'climb';
 export type ImageLook = {
   back: ImageBack;
   shape: ImageShape;
@@ -17,16 +17,39 @@ export const IMAGE_SIZES: Record<ImageShape, { width: number; height: number }> 
 };
 export const IMAGE_SCALE = 3;
 
-/** Ancho de una cifra de los datos, y lo más que se separa un dato del siguiente. */
-const CHAR = 9.6;
-const MAX_GAP = 36;
+/** Las letras de la imagen: la distancia en grande y, debajo, los demás datos en una fila. */
+const TEXT: Record<
+  ImageShape,
+  { side: number; bottom: number; big: number; unit: number; label: number; value: number }
+> = {
+  historia: { side: 29, bottom: 49, big: 72, unit: 28, label: 16, value: 24 },
+  cuadrada: { side: 22, bottom: 24, big: 46, unit: 20, label: 12, value: 18 },
+};
+/** Lo que ocupa una letra, en partes de su tamaño, y lo que se separan los datos. */
+const CHAR = 0.6;
+const MAX_GAP = 1.35;
+const MIN_GAP = 0.6;
 
-/** Dónde empieza cada dato en una fila de `room` de ancho: cada uno ocupa lo que mide, para que no se monten. */
-export function statStarts(values: string[], room: number): number[] {
-  const widths = values.map((v) => v.length * CHAR);
-  const free = room - widths.reduce((a, b) => a + b, 0);
-  const gap = Math.min(MAX_GAP, Math.max(0, free / Math.max(1, values.length - 1)));
-  return widths.map((_, i) => widths.slice(0, i).reduce((a, b) => a + b + gap, 0));
+/** Tamaño y sitio de cada letra. Con datos largos se achican, para que no se monten ni se salgan. */
+export function imageText(shape: ImageShape, big: string | null, values: string[]) {
+  const { width, height } = IMAGE_SIZES[shape];
+  const s = TEXT[shape];
+  const room = width - 2 * s.side;
+  const chars = values.reduce((n, v) => n + v.length * CHAR, 0);
+  const gaps = Math.max(0, values.length - 1);
+  const value = Math.min(s.value, room / Math.max(1, chars + gaps * MIN_GAP));
+  const gap = gaps ? Math.min(MAX_GAP * value, (room - chars * value) / gaps) : 0;
+  const starts = values.map(
+    (_, i) => s.side + values.slice(0, i).reduce((x, v) => x + v.length * CHAR * value + gap, 0),
+  );
+  // Cada renglón se apoya en el de abajo.
+  const valueY = height - s.bottom;
+  const labelY = valueY - value * 1.12;
+  const bigY = values.length ? labelY - s.label * 2 : valueY;
+  const digits = big?.split(' ')[0].length ?? 0;
+  const bigSize = Math.min(s.big, (room - s.unit * 1.8) / Math.max(1, digits * CHAR));
+  const top = big ? bigY - bigSize * 0.75 : values.length ? labelY - s.label : height - s.bottom;
+  return { side: s.side, starts, value, valueY, label: s.label, labelY, big: bigSize, unit: s.unit, bigY, top };
 }
 
 export const IMAGE_COLORS = [
@@ -47,7 +70,7 @@ export const FIRST_LOOK: ImageLook = {
   shape: 'historia',
   textColor: '#FFFFFF',
   lineColor: '#E03131',
-  stats: { km: true, speed: true, time: true },
+  stats: { km: true, speed: true, time: true, climb: true },
 };
 
 const isColor = (v: unknown): v is string => typeof v === 'string' && /^#[0-9A-F]{6}$/i.test(v);
@@ -67,7 +90,7 @@ export function readLook(text: string | null): ImageLook {
     shape: saved.shape === 'cuadrada' ? 'cuadrada' : 'historia',
     textColor: isColor(saved.textColor) ? saved.textColor : FIRST_LOOK.textColor,
     lineColor: isColor(saved.lineColor) ? saved.lineColor : FIRST_LOOK.lineColor,
-    stats: { km: stat('km'), speed: stat('speed'), time: stat('time') },
+    stats: { km: stat('km'), speed: stat('speed'), time: stat('time'), climb: stat('climb') },
   };
 }
 

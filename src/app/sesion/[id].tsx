@@ -8,7 +8,7 @@ import { type DayProgress, type LogState, addSet, getDayProgress, loadLogState }
 import { settleDraft } from '@/db/set-draft';
 import { getSetting } from '@/db/settings';
 import { withRankUp } from '@/db/ranks';
-import { isAssisted } from '@/domain/catalog';
+import { isAssisted, isMachine } from '@/domain/catalog';
 import { localDate, summarizeSets } from '@/domain/logging';
 import { deloadExercise, deloadSuggestion } from '@/domain/deload';
 import { adjustSuggestion, adviceFor } from '@/domain/discomfort';
@@ -370,7 +370,7 @@ function LogSheet({ id, logro, subio }: SheetParams) {
         ) : null}
 
         <View style={{ marginTop: 30 }}>
-          <MachineBlock key={variant.id} variantId={variant.id} inSheet />
+          <MachineBlock key={variant.id} variantId={variant.id} isMachine={isMachine(variant.equipment)} inSheet />
           <LinkRow
             wide
             icon="discomfort"

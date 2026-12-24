@@ -3,11 +3,11 @@ import { type ReactNode, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import type { VariantHistory } from '@/db/session';
-import { EQUIPMENT, type Variant, isAssisted } from '@/domain/catalog';
+import { EQUIPMENT, type Variant, isAssisted, isMachine } from '@/domain/catalog';
 import { shortDate, summarizeSets } from '@/domain/logging';
 import { type WeightUnit, otherUnit } from '@/domain/units';
 import { useT } from '@/i18n';
-import { space, touch, useTheme } from '@/theme';
+import { radius, space, touch, useTheme } from '@/theme';
 import { CenteredInput } from '@/ui/centered-input';
 import { DeleteVariant } from '@/ui/delete-variant';
 import { Icon } from '@/ui/icon';
@@ -62,9 +62,9 @@ export function VariantCard({
       <HistoryLines history={history} unit={v.unit} assisted={isAssisted(v)} />
 
       <View style={{ gap: 10, paddingTop: 14, borderTopWidth: 1, borderTopColor: c.border }}>
-        <UnitRow label={k.machineUses} value={v.unit} onChange={onUnit} />
-        <Row oneLine label={`${k.minStep} (${v.unit})`}>
-          <StepField value={v.increment} onChange={onIncrement} />
+        <UnitRow label={isMachine(v.equipment) ? k.machineUses : k.weightIn} value={v.unit} onChange={onUnit} />
+        <Row oneLine label={k.minStep}>
+          <StepField value={v.increment} unit={v.unit} onChange={onIncrement} />
         </Row>
         {v.equipment === 'mancuernas' ? (
           <Row label={k.uses}>
@@ -80,7 +80,7 @@ export function VariantCard({
         ) : null}
       </View>
 
-      <MachineBlock variantId={v.id} />
+      <MachineBlock variantId={v.id} isMachine={isMachine(v.equipment)} />
       {onDeleted ? <DeleteVariant id={v.id} name={v.name} onDeleted={onDeleted} /> : null}
     </Card>
   );
@@ -123,22 +123,37 @@ export function UnitRow({
 const STEP = 0.5;
 
 /** De a cuánto sube el peso: con − y +, o escribiéndolo (hay placas de 1,25). */
-function StepField({ value, onChange }: { value: number; onChange: (n: number) => void }) {
+function StepField({ value, unit, onChange }: { value: number; unit: WeightUnit; onChange: (n: number) => void }) {
   const c = useTheme();
   const t = useT();
   const k = t.catalog.sheet;
   const shown = (n: number) => String(n).replace('.', t.common.decimal);
-  const [text, setText] = useState(shown(value));
+  // Al tocarlo queda solo el número; el resto del tiempo se lee con su unidad.
+  const [draft, setDraft] = useState<string | null>(null);
   const commit = () => {
-    const n = Number(text.replace(',', '.'));
+    const n = draft === null ? 0 : Number(draft.replace(',', '.'));
     if (Number.isFinite(n) && n > 0) onChange(n);
-    else setText(shown(value));
+    setDraft(null);
   };
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
+    <View
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        borderRadius: radius.md,
+        backgroundColor: c.surfaceRaised,
+      }}>
+      <IconButton
+        icon="remove"
+        size={20}
+        label={k.lowerStep}
+        disabled={value <= STEP}
+        onPress={() => onChange(Math.max(STEP, value - STEP))}
+      />
       <CenteredInput
-        value={text}
-        onChangeText={setText}
+        value={draft ?? `${shown(value)} ${unit}`}
+        onFocus={() => setDraft(shown(value))}
+        onChangeText={setDraft}
         onEndEditing={commit}
         onBlur={commit}
         keyboardType="decimal-pad"
@@ -146,18 +161,10 @@ function StepField({ value, onChange }: { value: number; onChange: (n: number) =
         accessibilityLabel={k.minStepA11y}
         style={[
           withTypeface({ fontSize: 17 }, 600),
-          { width: 60, minHeight: 48, padding: 0, paddingRight: space.sm, textAlign: 'right', color: c.text },
+          { width: 76, minHeight: 52, padding: 0, textAlign: 'center', color: c.text },
         ]}
       />
-      <IconButton
-        filled
-        icon="remove"
-        size={20}
-        label={k.lowerStep}
-        disabled={value <= STEP}
-        onPress={() => onChange(Math.max(STEP, value - STEP))}
-      />
-      <IconButton filled icon="add" size={20} label={k.raiseStep} onPress={() => onChange(value + STEP)} />
+      <IconButton icon="add" size={20} label={k.raiseStep} onPress={() => onChange(value + STEP)} />
     </View>
   );
 }

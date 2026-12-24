@@ -58,12 +58,27 @@ export default function ImageScreen() {
   const size = IMAGE_SIZES[look?.shape ?? 'historia'];
   const path = data ? (hidden ? hideEnds(data.path) : data.path) : [];
   const pieces = path.map((points) => ({ fast: false, points }));
-  const withStats = !!look && Object.values(look.stats).some(Boolean);
-  const frame = frameOf(path.flat(), size.width, size.height, routePad(size.height, withStats));
+  const outing = data?.outing;
+  const speed = outing && sport ? speedText(outing, sport, t) : null;
+  const speedLabel = sport?.speed === 'velocidad' ? t.sports.form.speed : t.sports.form.pace;
+  const distance = look?.stats.km && outing ? distanceText(outing.distanceM ?? 0, t) : null;
+  const stats = [
+    look?.stats.speed && speed ? { label: speedLabel, value: speed } : null,
+    look?.stats.time && outing ? { label: k.stats.time, value: durationText(outing.durationSec) } : null,
+    look?.stats.climb && outing && outing.climbM !== null
+      ? { label: t.record.route.climb, value: `${outing.climbM} m` }
+      : null,
+  ].filter((s) => s !== null);
+  const pad = routePad(
+    look?.shape ?? 'historia',
+    distance,
+    stats.map((s) => s.value),
+  );
+  const frame = frameOf(path.flat(), size.width, size.height, pad);
   const map = useMapImage(look?.back === 'mapa' ? frame : null, attempt);
 
   const header = <Stack.Screen options={{ title: t.record.route.title }} />;
-  if (!data || !look || !sport) {
+  if (!outing || !look || !sport) {
     return (
       <View style={{ flex: 1, backgroundColor: c.background, padding: space.xl }}>
         {header}
@@ -71,16 +86,6 @@ export default function ImageScreen() {
       </View>
     );
   }
-  const { outing } = data;
-  const speed = speedText(outing, sport, t);
-  const stats = [
-    look.stats.km ? { label: k.stats.km, value: distanceText(outing.distanceM ?? 0, t) } : null,
-    look.stats.speed && speed
-      ? { label: sport.speed === 'ritmo' ? t.sports.form.pace : t.sports.form.speed, value: speed }
-      : null,
-    look.stats.time ? { label: k.stats.time, value: durationText(outing.durationSec) } : null,
-  ].filter((s) => s !== null);
-
   const change = (next: ImageLook) => {
     setLook(next);
     setMessage(null);
@@ -105,7 +110,7 @@ export default function ImageScreen() {
   };
   // Con el mapa a medio cargar saldría sin fondo.
   const waiting = busy || map.state === 'loading';
-  const shownWidth = look.shape === 'historia' ? 210 : 290;
+  const shownWidth = look.shape === 'historia' ? 220 : 300;
 
   return (
     <ScrollView
@@ -120,21 +125,22 @@ export default function ImageScreen() {
         <View
           accessible
           accessibilityRole="image"
-          accessibilityLabel={`${k.preview}. ${stats.map((s) => `${s.label}: ${s.value}`).join(', ')}`}
-          style={{ borderRadius: 12, overflow: 'hidden', borderWidth: 1, borderColor: c.border }}>
+          accessibilityLabel={`${k.preview}. ${[distance, ...stats.map((s) => `${s.label}: ${s.value}`)].filter(Boolean).join(', ')}`}
+          style={{ borderRadius: 14, overflow: 'hidden', borderWidth: 1, borderColor: '#3A3A3A' }}>
           {look.back === 'transparente' ? (
             <Squares width={shownWidth} height={(shownWidth * size.height) / size.width} />
           ) : null}
           <View>
             <OutingImage
               ref={drawing}
-              {...size}
+              shape={look.shape}
               shownWidth={shownWidth}
               background={look.back === 'transparente' ? null : '#0A0A0A'}
               mapUri={map.uri}
               lines={frame ? placeIn(frame, pieces).map((l) => l.points) : []}
               lineColor={look.lineColor}
               textColor={look.textColor}
+              distance={distance}
               stats={stats}
             />
           </View>
@@ -148,19 +154,24 @@ export default function ImageScreen() {
         {frame ? null : <Warning>{k.hide.empty}</Warning>}
       </Card>
 
-      <Wide style={{ marginTop: space.md, gap: space.sm }}>
-        {CAN_SHARE_IMAGE ? (
-          <Button title={k.share} icon="export" disabled={waiting} onPress={() => send('share')} />
-        ) : null}
-        {CAN_SAVE_IMAGE ? (
-          <Button
-            title={CAN_SHARE_IMAGE ? k.save : k.download}
-            icon="import"
-            kind={CAN_SHARE_IMAGE ? 'secondary' : 'primary'}
-            disabled={waiting}
-            onPress={() => send('save')}
-          />
-        ) : null}
+      <Wide style={{ marginTop: space.sm, gap: space.sm }}>
+        <View style={{ flexDirection: 'row', gap: space.sm }}>
+          {CAN_SHARE_IMAGE ? (
+            <Button tight title={k.share} icon="share" disabled={waiting} onPress={() => send('share')} />
+          ) : null}
+          {CAN_SAVE_IMAGE ? (
+            <View style={{ flex: 1 }}>
+              <Button
+                tight={CAN_SHARE_IMAGE}
+                title={CAN_SHARE_IMAGE ? k.save : k.download}
+                icon="import"
+                kind={CAN_SHARE_IMAGE ? 'secondary' : 'primary'}
+                disabled={waiting}
+                onPress={() => send('save')}
+              />
+            </View>
+          ) : null}
+        </View>
         {message?.ok ? (
           <Txt accessibilityLiveRegion="polite" style={{ textAlign: 'center' }}>
             {message.text}
@@ -173,7 +184,8 @@ export default function ImageScreen() {
       <ImageLookEditor
         look={look}
         onChange={change}
-        speedLabel={sport.speed === 'ritmo' ? t.sports.form.pace : t.sports.form.speed}
+        speedLabel={speed ? speedLabel : null}
+        hasClimb={outing.climbM !== null}
         hidden={hidden}
         hiddenMeters={HIDDEN_END_M}
         onHidden={(on) => {

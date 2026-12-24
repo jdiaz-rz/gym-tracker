@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useT } from '@/i18n';
 import { type ExerciseRecord, type GoalView, listGoals, listRecords } from '@/db/progress';
 import type { Zone } from '@/domain/anatomy';
+import { readMonth } from '@/domain/calendar';
 import { groupByZone } from '@/domain/catalog';
 import { contentWidth, space, useTheme } from '@/theme';
 import { BodySection } from '@/ui/body-3d';
@@ -36,8 +37,7 @@ export default function ProgressScreen() {
   const [setup] = usePlates();
   // Al tocar un mes en la vista del año, el calendario abre ese mes (AAAA-MM).
   const { mes } = useLocalSearchParams<{ mes?: string }>();
-  const initial =
-    mes && /^\d{4}-\d{2}$/.test(mes) ? { year: Number(mes.slice(0, 4)), month: Number(mes.slice(5)) } : undefined;
+  const initial = readMonth(mes) ?? undefined;
 
   useFocusEffect(
     useCallback(() => {

@@ -41,7 +41,8 @@ export const sports = {
       subida: 'Los metros de subida van sin decimales.',
     },
     save: 'Guardar salida',
-    remove: 'Borrar salida',
+    saveEdit: 'Guardar cambios',
+    remove: 'Borrar esta salida',
     removeAsk: 'Se borra esta salida y no se puede recuperar.',
     removeYes: 'Sí, borrar',
   },
@@ -61,7 +62,8 @@ export const sports = {
   history: {
     calendar: 'Calendario',
     see: (date: string) => `Ver las salidas del ${date}`,
-    noneMonth: 'No hay salidas en este mes.',
+    noneMonth: 'No hay salidas este mes.',
     wholeMonth: 'Ver todo el mes',
+    withOuting: 'Con salida',
   },
 };

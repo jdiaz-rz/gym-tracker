@@ -33,6 +33,7 @@ export function RestControl({
   /** Tras guardar un descanso nuevo (solo hoy). */
   onChanged: (sec: number) => void;
 }) {
+  const c = useTheme();
   const t = useT();
   const r = t.session.rest;
   const rest = useRestTimer();
@@ -90,12 +91,14 @@ export function RestControl({
       <Txt variant="small" muted>
         {timer ? nextText(timer.next, t) : pair ? r.afterPair(usual) : routineEx ? r.routine(usual) : r.normal(usual)}
       </Txt>
-      <SwitchRow
-        title={r.auto}
-        detail={pair ? r.autoPair : r.autoOne}
-        value={rest.autostart}
-        onChange={rest.setAutostart}
-      />
+      <View style={{ marginBottom: -6, paddingTop: 6, borderTopWidth: 1, borderTopColor: c.border }}>
+        <SwitchRow
+          title={r.auto}
+          detail={pair ? r.autoPair : r.autoOne}
+          value={rest.autostart}
+          onChange={rest.setAutostart}
+        />
+      </View>
     </Card>
   );
 }

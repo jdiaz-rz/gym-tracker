@@ -23,7 +23,7 @@ import { BodyOfExercise } from '@/ui/body-mini';
 import { DeleteExercise } from '@/ui/delete-exercise';
 import { NewVariantForm } from '@/ui/new-variant';
 import { Wide } from '@/ui/pieces';
-import { Button, Chip, ScreenTitle, Txt } from '@/ui/primitives';
+import { Button, Chip, ScreenTitle, Txt, Segments } from '@/ui/primitives';
 import { RenameDialog } from '@/ui/rename-dialog';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { VariantCard } from '@/ui/variant-card';
@@ -119,7 +119,15 @@ export default function ExerciseScreen() {
       <Txt accessibilityRole="header" variant="heading" style={{ marginTop: space.lg, marginBottom: space.md }}>
         {k.variant}
       </Txt>
-      {variants.length > 1 ? (
+      {variants.length === 2 ? (
+        <View style={{ marginBottom: 14 }}>
+          <Segments
+            options={variants.map((v) => ({ value: v.id, label: v.name }))}
+            value={shown?.id ?? ''}
+            onChange={setChosen}
+          />
+        </View>
+      ) : variants.length > 2 ? (
         <View style={{ marginBottom: 14, flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
           {variants.map((v) => (
             <Chip key={v.id} label={v.name} selected={v.id === shown?.id} onPress={() => setChosen(v.id)} />

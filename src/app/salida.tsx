@@ -17,7 +17,7 @@ import { DayPicker } from '@/ui/discomfort-ui';
 import { LeaveDialog, useLeaveGuard } from '@/ui/leave-guard';
 import { BigNumberField } from '@/ui/fields';
 import { Icon } from '@/ui/icon';
-import { Wide } from '@/ui/pieces';
+import { TextButton, Wide } from '@/ui/pieces';
 import { Button, Card, SectionLabel, Txt, ScreenTitle, withTypeface } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 
@@ -208,15 +208,13 @@ export default function OutingScreen() {
             {problem}
           </Txt>
         ) : null}
-        <Button title={k.save} disabled={busy || !read.ok} onPress={save} />
-        {id && !removing ? (
-          <Button title={k.remove} icon="trash" kind="secondary" disabled={busy} onPress={() => setRemoving(true)} />
-        ) : null}
+        <Button title={id ? k.saveEdit : k.save} disabled={busy || !read.ok} onPress={save} />
+        {id && !removing ? <TextButton title={k.remove} onPress={() => setRemoving(true)} /> : null}
       </Wide>
       {removing ? (
-        <View style={{ marginTop: space.lg }}>
+        <Wide style={{ marginTop: space.md }}>
           <Confirm text={k.removeAsk} yes={k.removeYes} onYes={remove} onNo={() => setRemoving(false)} />
-        </View>
+        </Wide>
       ) : null}
 
       <LeaveDialog

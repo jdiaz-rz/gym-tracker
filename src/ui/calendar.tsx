@@ -217,12 +217,26 @@ export function Legend({ simple, flat }: { simple: boolean; flat?: boolean }) {
   );
 }
 
+/** El calendario de las salidas tiene un solo color. */
+export function OutingLegend() {
+  const t = useT();
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}>
+      <DayCell date="" mark="completo" today={false} size={14} />
+      <Txt variant="small" muted style={{ fontSize: 13 }}>
+        {t.sports.history.withOuting}
+      </Txt>
+    </View>
+  );
+}
+
 /** Lo que se ve, con una línea de detalle debajo y las flechas a los lados. */
 export function PeriodHeader({
   title,
   detail,
   big,
   labels,
+  last,
   onMove,
 }: {
   title: string;
@@ -230,6 +244,8 @@ export function PeriodHeader({
   big?: boolean;
   /** Las flechas, para el lector de pantalla: anterior y siguiente. */
   labels: [string, string];
+  /** No hay nada después: la flecha de siguiente queda apagada. */
+  last?: boolean;
   onMove: (delta: number) => void;
 }) {
   return (
@@ -243,7 +259,7 @@ export function PeriodHeader({
           {detail}
         </Txt>
       </View>
-      <IconButton icon="forward" label={labels[1]} onPress={() => onMove(1)} />
+      <IconButton icon="forward" label={labels[1]} disabled={last} onPress={() => onMove(1)} />
     </View>
   );
 }
@@ -257,11 +273,27 @@ export function MonthHeader({
   year: number;
   month: number;
   detail: string;
+  last?: boolean;
   onMove: (delta: number) => void;
 }) {
   const t = useT();
   const k = t.progress.calendar;
   return <PeriodHeader title={`${t.common.months[month - 1]} ${year}`} labels={[k.prevMonth, k.nextMonth]} {...rest} />;
+}
+
+/** El mes en cuadros grandes o pequeños. */
+export function SizeSegments({ dots, onChange }: { dots: boolean; onChange: (dots: boolean) => void }) {
+  const k = useT().progress.calendar;
+  return (
+    <Segments
+      options={[
+        { value: 'grande', label: k.big },
+        { value: 'pequeno', label: k.small },
+      ]}
+      value={dots ? 'pequeno' : 'grande'}
+      onChange={(v) => onChange(v === 'pequeno')}
+    />
+  );
 }
 
 /** El mes en Progreso: flechas, total de días, cuadros grandes o pequeños, colores simples y botón para ver el año. */
@@ -304,14 +336,7 @@ export function MonthCalendar({ initial }: { initial?: { year: number; month: nu
       </View>
       <Legend simple={prefs.simple} />
       <View style={{ marginTop: 18, marginBottom: space.xs }}>
-        <Segments
-          options={[
-            { value: 'grande', label: k.big },
-            { value: 'pequeno', label: k.small },
-          ]}
-          value={prefs.dots ? 'pequeno' : 'grande'}
-          onChange={(v) => prefs.chooseDots(v === 'pequeno')}
-        />
+        <SizeSegments dots={prefs.dots} onChange={prefs.chooseDots} />
       </View>
       <SwitchRow title={k.simple} value={prefs.simple} onChange={prefs.chooseSimple} />
       <LinkRow

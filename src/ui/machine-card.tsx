@@ -23,13 +23,15 @@ const PHOTO_HEIGHT = 180;
 
 export function MachineCard({
   variantId,
+  isMachine,
   onInfo,
   boxed,
 }: {
   variantId: string;
+  isMachine: boolean;
   /** Avisa lo guardado al cargar y con cada cambio (lo usa el 3D). */
   onInfo?: (info: MachineInfo) => void;
-  /** «Editar» y «Agregar» como botón dentro de un panel, no como renglón de la pantalla. */
+  /** Dentro de un panel: el renglón de agregar no se sale y «Editar» es un botón. */
   boxed?: boolean;
 }) {
   const t = useT();
@@ -71,10 +73,8 @@ export function MachineCard({
     info.photo !== null || info.note !== '' || info.settings.some((s) => s.custom || s.level !== null);
 
   if (!editing && !hasSomething) {
-    return boxed ? (
-      <Button kind="secondary" icon="photo" title={m.add} onPress={() => setEditing(true)} />
-    ) : (
-      <LinkRow wide icon="photo" title={m.add} onPress={() => setEditing(true)} />
+    return (
+      <LinkRow wide={!boxed} icon="photo" title={isMachine ? m.addMachine : m.add} onPress={() => setEditing(true)} />
     );
   }
 

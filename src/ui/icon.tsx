@@ -11,6 +11,51 @@ const EXTRA = {
   previous: [['path', { d: 'M15 5l-7 7 7 7' }]],
   close: [['path', { d: 'M6.7 6.7l10.6 10.6M17.3 6.7L6.7 17.3' }]],
   expand: [['path', { d: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5' }]],
+  /** Un triángulo lleno, para empezar o seguir. */
+  go: [['path', { fill: 'currentColor', stroke: 'none', d: 'M6 3l15 9L6 21z' }]],
+  /** Pausar y terminar una salida, la señal del GPS, el candado y el mapa: del tablero de Running. */
+  pause: [
+    ['circle', { cx: 12, cy: 12, r: 9 }],
+    ['path', { fill: 'currentColor', fillOpacity: 0.18, stroke: 'none', d: 'M12 3a9 9 0 0 1 0 18z' }],
+    ['path', { strokeWidth: 2.6, d: 'M9.250 8.250v7.500M14.750 8.250v7.500' }],
+  ],
+  stop: [
+    ['circle', { cx: 12, cy: 12, r: 9 }],
+    ['path', { fill: 'currentColor', fillOpacity: 0.18, stroke: 'none', d: 'M12 3a9 9 0 0 1 0 18z' }],
+    ['rect', { x: 8.25, y: 8.25, width: 7.5, height: 7.5, rx: 1, fill: 'currentColor', stroke: 'none' }],
+  ],
+  signal: [
+    ['path', { strokeWidth: 3, d: 'M4.500 20v-2.500M9.500 20v-6M14.500 20v-9.500' }],
+    ['path', { stroke: '#b32424', strokeWidth: 3, d: 'M19.500 20V6' }],
+  ],
+  lock: [
+    ['rect', { x: 4.75, y: 10.5, width: 14.5, height: 10, rx: 2 }],
+    ['path', { fill: 'currentColor', fillOpacity: 0.18, stroke: 'none', d: 'M12 10.500h7.250v10H12z' }],
+    ['path', { d: 'M8 10.500V8a4 4 0 0 1 8 0v2.500' }],
+    ['path', { fill: '#b32424', stroke: 'none', d: 'M12 12.750l1.900 1.100-.7 3.900h-2.400l-.7-3.900z' }],
+  ],
+  share: [
+    ['path', { d: 'M8.300 10.800l7-3.900M8.300 13.200l7 3.900' }],
+    ['circle', { cx: 6, cy: 12, r: 2.75 }],
+    ['circle', { cx: 17.75, cy: 5.5, r: 2.9, fill: 'currentColor', stroke: 'none' }],
+    ['circle', { cx: 17.75, cy: 18.5, r: 2.9, fill: 'currentColor', stroke: 'none' }],
+  ],
+  /** El tamaño de una imagen y sus colores. */
+  shape: [
+    ['rect', { x: 3.5, y: 3, width: 10, height: 18, rx: 1.5 }],
+    ['path', { fill: 'currentColor', fillOpacity: 0.18, stroke: 'none', d: 'M3.500 3h10v18h-10z' }],
+    ['rect', { x: 10.5, y: 10, width: 10, height: 10, rx: 1.5, fill: '#b32424', stroke: 'none' }],
+  ],
+  drop: [
+    ['path', { d: 'M12 3l5.600 8.200a6.750 6.750 0 1 1-11.200 0z' }],
+    ['path', { fill: '#b32424', stroke: 'none', d: 'M6.600 14.800h10.800a5.400 5.400 0 0 1-10.800 0z' }],
+  ],
+  map: [
+    ['path', { d: 'M3 6.500L9 4l6 2.500L21 4v13.500L15 20l-6-2.500L3 20z' }],
+    ['path', { fill: 'currentColor', fillOpacity: 0.18, stroke: 'none', d: 'M9 4l6 2.500V20l-6-2.500z' }],
+    ['path', { strokeWidth: 1.2, strokeOpacity: 0.62, d: 'M9 4v13.500M15 6.500V20' }],
+    ['path', { stroke: '#b32424', strokeWidth: 1.9, d: 'M5.500 15l3.500-4 6 3.500 3.500-5' }],
+  ],
   /** La copa: metas y récords. */
   cup: [
     ['path', { fill: '#b32424', stroke: 'none', d: 'M6.75 3H12v10.5H9.5L6.75 9z' }],
@@ -50,8 +95,8 @@ export function Icon({
   name: IconName;
   size?: number;
   color?: string;
-  /** Sin rojo: para fondos rojos y para lo que no está activo. */
-  mono?: boolean;
+  /** Sin rojo: para fondos rojos y para lo que no está activo. `macizo`: lo que era rojo, sin aclarar. */
+  mono?: boolean | 'macizo';
   /** Solo cuando el icono dice algo que no está escrito al lado. */
   accessibilityLabel?: string;
 }) {
@@ -75,14 +120,14 @@ export function Icon({
   );
 }
 
-function paint(props: Record<string, string | number>, ink: string, mono: boolean) {
+function paint(props: Record<string, string | number>, ink: string, mono: boolean | 'macizo') {
   const out: Record<string, string | number> = { ...props };
   for (const key of ['fill', 'stroke'] as const) {
     const value = out[key];
     if (value === 'currentColor') out[key] = ink;
     else if (mono && REDS.has(String(value))) {
       out[key] = ink;
-      if (key === 'fill') out.fillOpacity = 0.4;
+      if (key === 'fill' && mono !== 'macizo') out.fillOpacity = 0.4;
     }
   }
   return out;

@@ -5,39 +5,45 @@ import { View } from 'react-native';
 import type { ImageBack, ImageLook, ImageShape, ImageStat } from '@/domain/outing-image';
 import { useT } from '@/i18n';
 import { MAP } from '@/map/provider';
-import { space } from '@/theme';
+import { space, useTheme } from '@/theme';
 import { ColorChoice } from '@/ui/color-choice';
 import { useMapNote } from '@/ui/map-parts';
-import { Card, Chip, SectionLabel, Segments, Txt } from '@/ui/primitives';
-import { SwitchRow } from '@/ui/rows';
+import { Icon, type IconName } from '@/ui/icon';
+import { Card, Chip, Segments, Txt } from '@/ui/primitives';
+import { SettingRow } from '@/ui/setting-rows';
 
 const BACKS: ImageBack[] = MAP ? ['mapa', 'negro', 'transparente'] : ['negro', 'transparente'];
 const SHAPES: ImageShape[] = ['historia', 'cuadrada'];
-const STATS: ImageStat[] = ['km', 'speed', 'time'];
+const STATS: ImageStat[] = ['km', 'speed', 'time', 'climb'];
 
 export function ImageLookEditor({
   look,
   onChange,
   speedLabel,
+  hasClimb,
   hidden,
   hiddenMeters,
   onHidden,
 }: {
   look: ImageLook;
   onChange: (look: ImageLook) => void;
-  speedLabel: string;
+  /** «Ritmo» o «Velocidad»; null si la salida no lo tiene. */
+  speedLabel: string | null;
+  hasClimb: boolean;
   hidden: boolean;
   hiddenMeters: number;
   onHidden: (on: boolean) => void;
 }) {
-  const k = useT().image;
+  const { image: k, record } = useT();
+  const route = record.route;
   const note = useMapNote();
   const [part, setPart] = useState<'lineColor' | 'textColor'>('lineColor');
-  const panel = { padding: space.lg, gap: space.md };
+  const shown = STATS.filter((id) => (id === 'climb' ? hasClimb : id !== 'speed' || speedLabel !== null));
+  const nameOf = (id: ImageStat) => (id === 'speed' ? speedLabel! : id === 'climb' ? route.climb : k.stats[id]);
   return (
-    <>
-      <SectionLabel>{k.back.title}</SectionLabel>
-      <Card style={panel}>
+    <View style={{ marginTop: space.xl, gap: space.sm }}>
+      <Card style={PANEL}>
+        <PanelTitle icon="map" title={k.back.title} />
         <Segments
           options={BACKS.map((value) => ({ value, label: k.back[value] }))}
           value={look.back}
@@ -48,10 +54,17 @@ export function ImageLookEditor({
             {note}
           </Txt>
         ) : null}
+        <Line />
+        <PanelTitle icon="shape" title={k.shape.title} />
+        <Segments
+          options={SHAPES.map((value) => ({ value, label: k.shape[value] }))}
+          value={look.shape}
+          onChange={(shape) => onChange({ ...look, shape })}
+        />
       </Card>
 
-      <SectionLabel>{k.color.title}</SectionLabel>
-      <Card style={panel}>
+      <Card style={PANEL}>
+        <PanelTitle icon="drop" title={k.color.title} />
         <Segments
           options={[
             { value: 'lineColor', label: k.color.line },
@@ -63,38 +76,46 @@ export function ImageLookEditor({
         <ColorChoice key={part} value={look[part]} onChange={(hex) => onChange({ ...look, [part]: hex })} />
       </Card>
 
-      <SectionLabel>{k.stats.title}</SectionLabel>
-      <Card style={panel}>
+      <Card style={[PANEL, { paddingBottom: 6 }]}>
+        <PanelTitle title={k.stats.title} />
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-          {STATS.map((id) => (
+          {shown.map((id) => (
             <Chip
               key={id}
-              label={id === 'speed' ? speedLabel : k.stats[id]}
+              label={nameOf(id)}
               selected={look.stats[id]}
               onPress={() => onChange({ ...look, stats: { ...look.stats, [id]: !look.stats[id] } })}
             />
           ))}
         </View>
-      </Card>
-
-      <SectionLabel>{k.shape.title}</SectionLabel>
-      <Card style={panel}>
-        <Segments
-          options={SHAPES.map((value) => ({ value, label: k.shape[value] }))}
-          value={look.shape}
-          onChange={(shape) => onChange({ ...look, shape })}
-        />
-      </Card>
-
-      <SectionLabel>{k.hide.section}</SectionLabel>
-      <Card style={panel}>
-        <SwitchRow
+        <Line tight />
+        <SettingRow
+          icon="lock"
           title={k.hide.title}
           detail={hidden ? k.hide.detail(hiddenMeters) : k.hide.off}
-          value={hidden}
-          onChange={onHidden}
+          on={hidden}
+          onPress={() => onHidden(!hidden)}
         />
       </Card>
-    </>
+    </View>
   );
+}
+
+const PANEL = { paddingHorizontal: space.lg, paddingVertical: 18, gap: space.md } as const;
+
+function PanelTitle({ icon, title }: { icon?: IconName; title: string }) {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+      {icon ? <Icon name={icon} size={24} /> : null}
+      <Txt accessibilityRole="header" variant="subheading">
+        {title}
+      </Txt>
+    </View>
+  );
+}
+
+/** `tight`: lo que sigue ya trae su propio aire. */
+function Line({ tight }: { tight?: boolean }) {
+  const c = useTheme();
+  return <View style={{ height: 1, marginTop: 6, marginBottom: tight ? -space.md : 6, backgroundColor: c.border }} />;
 }

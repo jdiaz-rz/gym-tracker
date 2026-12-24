@@ -5,7 +5,7 @@ import { Pressable, View } from 'react-native';
 import { IMAGE_COLORS, mixColor, splitColor } from '@/domain/outing-image';
 import { useT } from '@/i18n';
 import { space, touch, useTheme } from '@/theme';
-import { TextButton } from '@/ui/pieces';
+import { Button } from '@/ui/primitives';
 import { SlideBar } from '@/ui/slide-bar';
 
 const RAINBOW = [0, 1, 2, 3, 4, 5, 6].map((n) => mixColor(n / 6, 0.55));
@@ -37,9 +37,9 @@ export function ColorChoice({ value, onChange }: { value: string; onChange: (hex
             style={{ width: '20%', height: touch, alignItems: 'center', justifyContent: 'center' }}>
             <View
               style={{
-                width: 42,
-                height: 42,
-                borderRadius: 21,
+                width: 44,
+                height: 44,
+                borderRadius: 22,
                 borderWidth: 2,
                 borderColor: o.hex === value ? c.text : 'transparent',
                 alignItems: 'center',
@@ -47,9 +47,9 @@ export function ColorChoice({ value, onChange }: { value: string; onChange: (hex
               }}>
               <View
                 style={{
-                  width: 32,
-                  height: 32,
-                  borderRadius: 16,
+                  width: 34,
+                  height: 34,
+                  borderRadius: 17,
                   backgroundColor: o.hex,
                   borderWidth: o.id === 'black' ? 1 : 0,
                   borderColor: c.textFaint,
@@ -78,7 +78,7 @@ export function ColorChoice({ value, onChange }: { value: string; onChange: (hex
           />
         </>
       ) : (
-        <TextButton small title={k.other} onPress={() => setOpen(true)} />
+        <Button kind="secondary" title={k.other} onPress={() => setOpen(true)} />
       )}
     </View>
   );

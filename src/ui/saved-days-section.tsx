@@ -13,7 +13,7 @@ import { space, useTheme } from '@/theme';
 import { BodyPair, musclesOf, useMuscleOf } from '@/ui/body-mini';
 import { Confirm } from '@/ui/confirm';
 import { daySummary } from '@/ui/day-plan';
-import { FloatPanel, MenuRow, Wide } from '@/ui/pieces';
+import { FloatPanel, MenuRow } from '@/ui/pieces';
 import { Button, Card, SectionLabel, Txt, SmallButton } from '@/ui/primitives';
 
 export function SavedDaysSection() {
@@ -90,17 +90,15 @@ export function SavedDaysSection() {
         </Txt>
       ) : null}
       {creating === null ? (
-        <Wide>
-          <Button
-            title={k.add}
-            icon="savedDay"
-            kind="secondary"
-            onPress={() => {
-              setNotice(null);
-              setCreating('menu');
-            }}
-          />
-        </Wide>
+        <Button
+          title={k.add}
+          icon="savedDay"
+          kind="secondary"
+          onPress={() => {
+            setNotice(null);
+            setCreating('menu');
+          }}
+        />
       ) : (
         <FloatPanel
           title={creating === 'menu' ? k.newTitle : creating === 'rutina' ? k.whichRoutine : k.whichDay(creating.name)}

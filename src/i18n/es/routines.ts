@@ -67,6 +67,7 @@ export const routines = {
     inOrder: 'En orden (ciclo)',
   },
   deload: {
+    intro: 'Una semana más suave para recuperarte. La puedes terminar cuando quieras.',
     title: 'Semana de descarga',
     titleCycle: 'Descarga: una vuelta del ciclo',
     what: 'Mitad de las series y sin llegar al fallo.',

@@ -2,6 +2,7 @@
 import { Pressable, View } from 'react-native';
 
 import { useTheme } from '@/theme';
+import { Icon } from '@/ui/icon';
 import { Txt } from '@/ui/primitives';
 
 const HEIGHT = 150;
@@ -19,6 +20,7 @@ export function WeekBars({
   from,
   to,
   goal = null,
+  goalLabel,
 }: {
   bars: Bar[];
   selected: number;
@@ -30,6 +32,8 @@ export function WeekBars({
   to: string;
   /** Se marca con una línea. */
   goal?: number | null;
+  /** Cómo se llama esa línea; va en su punta derecha. */
+  goalLabel?: string;
 }) {
   const c = useTheme();
   const max = Math.max(...bars.map((b) => b.value), goal ?? 0);
@@ -98,6 +102,27 @@ export function WeekBars({
                 backgroundColor: c.text,
               }}
             />
+          )}
+          {goalLabel === undefined || goal === null || max === 0 ? null : (
+            <View
+              pointerEvents="none"
+              style={{
+                position: 'absolute',
+                right: 0,
+                bottom: `${(goal / max) * 100}%`,
+                marginBottom: -12,
+                height: 24,
+                paddingLeft: 8,
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 5,
+                backgroundColor: c.surface,
+              }}>
+              <Icon name="goal" size={18} />
+              <Txt variant="small" style={{ fontSize: 13, fontWeight: '600' }}>
+                {goalLabel}
+              </Txt>
+            </View>
           )}
         </View>
       </View>
