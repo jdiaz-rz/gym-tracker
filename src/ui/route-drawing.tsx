@@ -1,22 +1,50 @@
-// Dibujo de un recorrido, sin mapa: el camino con el norte arriba, lo más rápido en rojo, el inicio y el final.
-import { useState } from 'react';
-import { View } from 'react-native';
+// Dibujo de un recorrido, con o sin mapa debajo: el camino con el norte arriba, lo más rápido en rojo, el inicio y el final.
+import { useSQLiteContext } from 'expo-sqlite';
+import { useEffect, useState } from 'react';
+import { Image, Linking, Pressable, View } from 'react-native';
 import Svg, { Circle, Polyline } from 'react-native-svg';
 
-import { type PathPoint, paintPath, projectPath } from '@/domain/outing-path';
+import { getMapOn, saveMapOn } from '@/db/outings';
+import { frameOf, placeIn } from '@/domain/map-frame';
+import { type PathPoint, paintPath } from '@/domain/outing-path';
 import { useT } from '@/i18n';
-import { space, useTheme } from '@/theme';
+import { MAP } from '@/map/provider';
+import { useMapImage } from '@/map/use-map-image';
+import { radius, space, useTheme } from '@/theme';
+import { MapSwitch, MapTrouble } from '@/ui/map-parts';
 import { Card, Txt } from '@/ui/primitives';
 
 const HEIGHT = 280;
-const PAD = 20;
+const PAD = { top: 20, right: 20, bottom: 20, left: 20 };
 const SLOW = '#8F8F8F';
+/** Encima del mapa, más vivos: las calles también son grises. */
+const SLOW_ON_MAP = '#D6D6D6';
+const FAST_ON_MAP = '#E03131';
 
 export function RouteDrawing({ path }: { path: PathPoint[][] }) {
   const c = useTheme();
   const k = useT().record.route;
   const [width, setWidth] = useState(0);
-  const lines = width > 0 ? projectPath(paintPath(path), width, HEIGHT, PAD) : [];
+  const db = useSQLiteContext();
+  const [mapOn, setMapOn] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    let alive = true;
+    if (MAP) getMapOn(db).then((on) => alive && setMapOn(on));
+    return () => {
+      alive = false;
+    };
+  }, [db]);
+
+  const pieces = paintPath(path);
+  const frame = frameOf(
+    pieces.flatMap((p) => p.points),
+    width,
+    HEIGHT,
+    PAD,
+  );
+  const map = useMapImage(mapOn ? frame : null, attempt);
+  const lines = frame ? placeIn(frame, pieces) : [];
   const begin = lines[0]?.points[0];
   const end = lines.at(-1)?.points.at(-1);
   const hasFast = lines.some((l) => l.fast);
@@ -28,9 +56,10 @@ export function RouteDrawing({ path }: { path: PathPoint[][] }) {
         accessibilityRole="image"
         accessibilityLabel={k.label}
         onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
-        style={{ height: HEIGHT }}>
+        style={{ height: HEIGHT, borderRadius: radius.md, overflow: 'hidden' }}>
+        {map.uri ? <Image source={{ uri: map.uri }} style={{ position: 'absolute', width, height: HEIGHT }} /> : null}
         {width > 0 ? (
-          <Svg width={width} height={HEIGHT}>
+          <Svg width={width} height={HEIGHT} style={{ position: 'absolute' }}>
             {/* Lo rápido va encima, para que en una pista no lo tape otra vuelta. */}
             {[false, true].flatMap((fast) =>
               lines
@@ -40,7 +69,7 @@ export function RouteDrawing({ path }: { path: PathPoint[][] }) {
                     key={`${fast}${i}`}
                     points={text(l.points)}
                     fill="none"
-                    stroke={fast ? c.accentBright : SLOW}
+                    stroke={fast ? (map.uri ? FAST_ON_MAP : c.accentBright) : map.uri ? SLOW_ON_MAP : SLOW}
                     strokeWidth={fast ? 5.5 : 3.5}
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -61,6 +90,21 @@ export function RouteDrawing({ path }: { path: PathPoint[][] }) {
           <Legend text={k.fast} style={{ width: 18, height: 6, borderRadius: 3, backgroundColor: c.accentBright }} />
         ) : null}
       </View>
+      {map.uri && MAP ? (
+        <Pressable accessibilityRole="link" onPress={() => Linking.openURL(MAP!.creditUrl)}>
+          <Txt variant="small" style={{ color: c.textFaint, fontSize: 11, lineHeight: 15 }}>
+            {MAP.credit}
+          </Txt>
+        </Pressable>
+      ) : null}
+      <MapTrouble state={map.state} onRetry={() => setAttempt((n) => n + 1)} />
+      <MapSwitch
+        on={mapOn}
+        onChange={(on) => {
+          setMapOn(on);
+          saveMapOn(db, on);
+        }}
+      />
     </Card>
   );
 }

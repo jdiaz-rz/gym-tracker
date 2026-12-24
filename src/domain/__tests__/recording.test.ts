@@ -1,5 +1,6 @@
 import { NEW_LIVE, addPoints, breakLive, lastSplitSec, rebuildLive, speedNow } from '../live-track';
-import { decodePath, encodePath, fitPath, paintPath, projectPath, splitsOf } from '../outing-path';
+import { decodePath, encodePath, fitPath, paintPath, splitsOf } from '../outing-path';
+import { frameOf, placeIn } from '../map-frame';
 import { type GpsPoint, type Recording, finishRecording, isPaused, movingMs, spansOf } from '../recording';
 import { climbMeters } from '../track';
 
@@ -177,7 +178,15 @@ describe('recorrido guardado', () => {
     expect(gap.length).toBeGreaterThanOrEqual(2);
   });
   it('cabe en el cuadro', () => {
-    const drawn = projectPath(paintPath(path), 300, 200, 16);
+    const pieces = paintPath(path);
+    const pad = { top: 16, right: 16, bottom: 16, left: 16 };
+    const frame = frameOf(
+      pieces.flatMap((p) => p.points),
+      300,
+      200,
+      pad,
+    )!;
+    const drawn = placeIn(frame, pieces);
     for (const [x, y] of drawn.flatMap((p) => p.points)) {
       expect(x).toBeGreaterThanOrEqual(15.9);
       expect(x).toBeLessThanOrEqual(284.1);
@@ -186,7 +195,7 @@ describe('recorrido guardado', () => {
     }
     // Hacia el norte: termina más arriba de donde empezó.
     expect(drawn.at(-1)!.points.at(-1)![1]).toBeLessThan(drawn[0].points[0][1]);
-    expect(projectPath([], 300, 200, 16)).toEqual([]);
+    expect(frameOf([], 300, 200, pad)).toBeNull();
   });
 });
 

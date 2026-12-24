@@ -2,6 +2,7 @@
 import * as Crypto from 'expo-crypto';
 import type { SQLiteDatabase } from 'expo-sqlite';
 
+import { FIRST_LOOK, type ImageLook, readLook } from '@/domain/outing-image';
 import { type PathPoint, decodePath, encodePath } from '@/domain/outing-path';
 import type { Outing, OutingValues } from '@/domain/outings';
 import type { Finished } from '@/domain/recording';
@@ -169,4 +170,24 @@ export async function getSplitAlerts(db: SQLiteDatabase): Promise<boolean> {
 
 export async function saveSplitAlerts(db: SQLiteDatabase, on: boolean): Promise<void> {
   await setSetting(db, 'outing_split_alerts', on ? '1' : '0');
+}
+
+/** Ver el mapa debajo del recorrido. Viene apagado: pedirlo le dice al proveedor qué zona se mira. */
+export async function getMapOn(db: SQLiteDatabase): Promise<boolean> {
+  return (await getSetting(db, 'outing_map')) === '1';
+}
+
+export async function saveMapOn(db: SQLiteDatabase, on: boolean): Promise<void> {
+  await setSetting(db, 'outing_map', on ? '1' : '0');
+}
+
+/** Cómo quiere la persona la imagen para compartir. La primera vez, con mapa solo si ya lo tenía prendido. */
+export async function getImageLook(db: SQLiteDatabase): Promise<ImageLook> {
+  const saved = await getSetting(db, 'outing_image');
+  if (saved) return readLook(saved);
+  return { ...FIRST_LOOK, back: (await getMapOn(db)) ? 'mapa' : 'negro' };
+}
+
+export async function saveImageLook(db: SQLiteDatabase, look: ImageLook): Promise<void> {
+  await setSetting(db, 'outing_image', JSON.stringify(look));
 }

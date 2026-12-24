@@ -141,38 +141,3 @@ export function paintPath(path: PathPoint[][]): Piece[] {
   }
   return pieces;
 }
-
-/** El recorrido en un cuadro de `width` × `height`, con el norte arriba y sin deformarlo. */
-export function projectPath(
-  pieces: Piece[],
-  width: number,
-  height: number,
-  pad: number,
-): { fast: boolean; points: [number, number][] }[] {
-  const all = pieces.flatMap((p) => p.points);
-  if (!all.length) return [];
-  const mid = (of: (p: { lat: number; lon: number }) => number) => {
-    let [min, max] = [Infinity, -Infinity];
-    for (const p of all) {
-      min = Math.min(min, of(p));
-      max = Math.max(max, of(p));
-    }
-    return { mid: (min + max) / 2, size: max - min };
-  };
-  const lat = mid((p) => p.lat);
-  const narrow = Math.cos((lat.mid * Math.PI) / 180);
-  const lon = mid((p) => p.lon * narrow);
-  // Un recorrido diminuto no se agranda hasta llenar el cuadro: se vería el error del GPS.
-  const smallest = 0.0005;
-  const scale = Math.min(
-    (width - 2 * pad) / Math.max(lon.size, smallest),
-    (height - 2 * pad) / Math.max(lat.size, smallest),
-  );
-  return pieces.map((piece) => ({
-    fast: piece.fast,
-    points: piece.points.map((p) => [
-      width / 2 + (p.lon * narrow - lon.mid) * scale,
-      height / 2 - (p.lat - lat.mid) * scale,
-    ]),
-  }));
-}

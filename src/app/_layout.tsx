@@ -51,6 +51,7 @@ export default function RootLayout() {
               <Stack.Screen name="salida" options={{ title: '' }} />
               <Stack.Screen name="grabar" options={{ title: '' }} />
               <Stack.Screen name="recorrido/[id]" options={{ title: '' }} />
+              <Stack.Screen name="imagen/[id]" options={{ title: '' }} />
               <Stack.Screen name="dia/[id]" options={{ title: '' }} />
               <Stack.Screen name="ejercicio/[id]" options={{ title: '' }} />
               <Stack.Screen name="sesion/[id]" options={{ title: '' }} />

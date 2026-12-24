@@ -56,7 +56,9 @@
         }
       ],
       "expo-task-manager",
-      "./plugins/keep-expo-gl"
+      "./plugins/keep-expo-gl",
+      "@maplibre/maplibre-react-native",
+      ["expo-font", { "android": { "fonts": ["./assets/fonts/Archivo.ttf"] } }]
     ],
     "experiments": {
       "typedRoutes": true,

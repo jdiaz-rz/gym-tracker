@@ -4,6 +4,7 @@ import { assisted } from './es/assisted';
 import { catalog } from './es/catalog';
 import { common, errors, labels, names } from './es/common';
 import { discomfort } from './es/discomfort';
+import { image } from './es/image';
 import { record } from './es/record';
 import { body3d } from './es/body3d';
 import { ranks } from './es/ranks';
@@ -31,6 +32,7 @@ export const es = {
   discomfort,
   assisted,
   added,
+  image,
   record,
   body3d,
   ranks,

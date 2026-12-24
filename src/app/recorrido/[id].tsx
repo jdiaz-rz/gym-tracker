@@ -125,6 +125,14 @@ export default function RouteScreen() {
         <>
           <SectionLabel>{k.title}</SectionLabel>
           <RouteDrawing path={path} />
+          <Wide style={{ marginTop: space.md }}>
+            <Button
+              title={t.image.create}
+              icon="gallery"
+              kind="light"
+              onPress={() => router.push({ pathname: '/imagen/[id]', params: { id } })}
+            />
+          </Wide>
         </>
       ) : null}
       {/* Un solo pedazo diría lo mismo que el promedio. */}

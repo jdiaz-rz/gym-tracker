@@ -270,6 +270,10 @@ Minutos por kilómetro. Es la medida de Running; la de Ciclismo es la velocidad 
 Tiempo de cada kilómetro de una salida con recorrido; en Ciclismo, de cada 5 km. El último puede quedar incompleto.
 _Evitar_: vuelta (es de las biseries)
 
+**Imagen de la salida**:
+Dibujo del recorrido con distancia, ritmo o velocidad y tiempo, para guardar o compartir. Puede ir sobre el mapa.
+_Evitar_: foto (es la de la máquina)
+
 **Meta de la semana**:
 Kilómetros que la persona se propone por semana en un deporte. Cada deporte tiene la suya. No es una meta de fuerza: no tiene fecha ni ejercicio.
 
