@@ -3,6 +3,7 @@ import type { Ref } from 'react';
 import { Platform, type TextStyle } from 'react-native';
 import Svg, { Defs, Image, LinearGradient, Polyline, Rect, Stop, Text } from 'react-native-svg';
 
+import { statStarts } from '@/domain/outing-image';
 import { MAP } from '@/map/provider';
 import { FONT_FAMILY } from '@/theme';
 
@@ -40,7 +41,10 @@ export function OutingImage({
   textColor: string;
   stats: { label: string; value: string }[];
 }) {
-  const column = (width - 2 * SIDE) / Math.max(1, stats.length);
+  const starts = statStarts(
+    stats.map((s) => s.value),
+    width - 2 * SIDE,
+  );
   const base = height - statsBottom(height);
   return (
     <Svg ref={ref} width={shownWidth} height={(shownWidth * height) / width} viewBox={`0 0 ${width} ${height}`}>
@@ -72,7 +76,7 @@ export function OutingImage({
       {stats.map((s, i) => (
         <Text
           key={`l${s.label}`}
-          x={SIDE + i * column}
+          x={SIDE + starts[i]}
           y={base - 22}
           fontSize={10}
           fill={textColor}
@@ -82,13 +86,7 @@ export function OutingImage({
         </Text>
       ))}
       {stats.map((s, i) => (
-        <Text
-          key={`v${s.label}`}
-          x={SIDE + i * column}
-          y={base}
-          fontSize={17}
-          fill={textColor}
-          {...drawnType(650, 108)}>
+        <Text key={`v${s.label}`} x={SIDE + starts[i]} y={base} fontSize={17} fill={textColor} {...drawnType(650, 108)}>
           {s.value}
         </Text>
       ))}

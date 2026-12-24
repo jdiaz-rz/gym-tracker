@@ -1,5 +1,5 @@
 import { frameOf, hideEnds, placeIn } from '../map-frame';
-import { FIRST_LOOK, IMAGE_COLORS, mixColor, readLook, splitColor } from '../outing-image';
+import { FIRST_LOOK, IMAGE_COLORS, mixColor, readLook, splitColor, statStarts } from '../outing-image';
 import type { PathPoint } from '../outing-path';
 
 const pad = { top: 40, right: 30, bottom: 100, left: 30 };
@@ -71,6 +71,16 @@ describe('cómo se ve la imagen', () => {
     for (const bad of [null, '', '{', 'null', '[1]', '{"lineColor":"rojo","back":"x","stats":null}'])
       expect(readLook(bad)).toEqual(FIRST_LOOK);
     expect(readLook('{"stats":{"km":false}}').stats).toEqual({ km: false, speed: true, time: true });
+  });
+
+  it('los datos no se montan, ni con los más largos', () => {
+    const values = ['142,20 km', '12:45 min/km', '1:52:08'];
+    const starts = statStarts(values, 308);
+    expect(starts[0]).toBe(0);
+    starts.forEach((at, i) => {
+      expect(at + values[i].length * 9.6).toBeLessThanOrEqual((starts[i + 1] ?? 308) + 0.01);
+    });
+    expect(statStarts([], 308)).toEqual([]);
   });
 
   it('los colores van y vuelven por las barras', () => {

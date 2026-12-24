@@ -17,6 +17,18 @@ export const IMAGE_SIZES: Record<ImageShape, { width: number; height: number }> 
 };
 export const IMAGE_SCALE = 3;
 
+/** Ancho de una cifra de los datos, y lo más que se separa un dato del siguiente. */
+const CHAR = 9.6;
+const MAX_GAP = 36;
+
+/** Dónde empieza cada dato en una fila de `room` de ancho: cada uno ocupa lo que mide, para que no se monten. */
+export function statStarts(values: string[], room: number): number[] {
+  const widths = values.map((v) => v.length * CHAR);
+  const free = room - widths.reduce((a, b) => a + b, 0);
+  const gap = Math.min(MAX_GAP, Math.max(0, free / Math.max(1, values.length - 1)));
+  return widths.map((_, i) => widths.slice(0, i).reduce((a, b) => a + b + gap, 0));
+}
+
 export const IMAGE_COLORS = [
   { id: 'white', hex: '#FFFFFF' },
   { id: 'gray', hex: '#A3A3A3' },
