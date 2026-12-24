@@ -2,7 +2,7 @@
 // En la ficha sale completa; en la hoja de hoy, pequeña y sin botones hasta que se toca. Cada sitio se apaga aparte.
 import { useFocusEffect, useIsFocused } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { lazy, useCallback, useRef, useState } from 'react';
+import { lazy, useCallback, useMemo, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import {
   GestureDetector,
@@ -14,13 +14,16 @@ import {
 } from 'react-native-gesture-handler';
 
 import { useT } from '@/i18n';
+import { workedBy } from '@/db/catalog-seed';
 import type { MachineInfo } from '@/db/machine';
 import { OPEN_3D_KEY, SHEET_3D_KEY } from '@/db/machine-3d';
 import { getSetting, setSetting } from '@/db/settings';
 import type { MachineSetting } from '@/domain/machine';
+import { type Zone, ZONES } from '@/domain/figure-3d/skin';
 import { type Machine3D, PART_SETTING, type PartId, machine3D } from '@/domain/machine-3d';
 import { radius, space, useTheme } from '@/theme';
 import { MachineCard } from '@/ui/machine-card';
+import type { Target } from '@/ui/machine-scene';
 import { Button, CARD_BLEED, Chip, IconButton, Txt, SmallButton } from '@/ui/primitives';
 import { SafeScene, closedBy3D } from '@/ui/safe-scene';
 import type { Look } from '@/ui/scene-parts';
@@ -54,7 +57,7 @@ export function MachineBlock({ variantId, inSheet = false }: { variantId: string
             </Txt>
           )}
           <View style={{ marginHorizontal: inSheet ? -CARD_BLEED : 0 }}>
-            <View3D machine={machine} info={info} inSheet={inSheet} />
+            <View3D variantId={variantId} machine={machine} info={info} inSheet={inSheet} />
           </View>
         </View>
       ) : null}
@@ -62,7 +65,9 @@ export function MachineBlock({ variantId, inSheet = false }: { variantId: string
   );
 }
 
-function View3D({ machine, info, inSheet }: { machine: Machine3D; info: MachineInfo; inSheet: boolean }) {
+type View3DProps = { variantId: string; machine: Machine3D; info: MachineInfo; inSheet: boolean };
+
+function View3D({ variantId, machine, info, inSheet }: View3DProps) {
   const db = useSQLiteContext();
   const k = useT().machine3d;
   const key = inSheet ? SHEET_3D_KEY : OPEN_3D_KEY;
@@ -91,6 +96,7 @@ function View3D({ machine, info, inSheet }: { machine: Machine3D; info: MachineI
   if (open ?? byItself) {
     return (
       <Viewer
+        variantId={variantId}
         machine={machine}
         settings={info.settings}
         canShrink={inSheet}
@@ -107,7 +113,12 @@ function View3D({ machine, info, inSheet }: { machine: Machine3D; info: MachineI
   }
   return (
     <View>
-      <Button kind="secondary" icon="cube" title={k.show} onPress={() => setOpen(true)} />
+      <Button
+        kind="secondary"
+        icon="cube"
+        title={machine.person ? k.showPerson : k.show}
+        onPress={() => setOpen(true)}
+      />
       {why ? (
         <Txt variant="small" muted style={{ marginTop: space.sm }}>
           {k[why]}
@@ -118,12 +129,14 @@ function View3D({ machine, info, inSheet }: { machine: Machine3D; info: MachineI
 }
 
 function Viewer({
+  variantId,
   machine,
   settings,
   canShrink,
   startBig,
   onHide,
 }: {
+  variantId: string;
   machine: Machine3D;
   settings: MachineSetting[];
   canShrink: boolean;
@@ -135,7 +148,8 @@ function Viewer({
   const focused = useIsFocused();
   // Empieza quieta: no distrae y casi no gasta batería.
   const [playing, setPlaying] = useState(false);
-  const [selected, setSelected] = useState<PartId | null>(null);
+  const [selected, setSelected] = useState<Target | null>(null);
+  const worked = useMemo(() => workedBy(variantId), [variantId]);
   const [big, setBig] = useState(startBig);
   const look = useRef<Look>({ ...(startBig ? START : START_SMALL) });
   const from = useRef<Look>({ ...START });
@@ -195,6 +209,15 @@ function Viewer({
     return tip ? `${k.parts[part].what} ${k.tips[tip]}` : k.parts[part].what;
   };
 
+  const { person } = machine;
+  const cues = person?.cues ?? {};
+  const part = selected && 'part' in selected ? selected.part : null;
+  const zone = selected && 'zone' in selected ? selected.zone : null;
+  const zoneText = (z: Zone) => {
+    const cue = cues[z];
+    return cue ? k.cues[cue] : '';
+  };
+
   const controls = (
     <>
       <Txt variant="small" muted>
@@ -205,13 +228,21 @@ function Viewer({
           <Chip
             key={p}
             label={nameOf(p)}
-            selected={selected === p}
-            onPress={() => setSelected(selected === p ? null : p)}
+            selected={part === p}
+            onPress={() => setSelected(part === p ? null : { part: p })}
+          />
+        ))}
+        {ZONES.filter((z) => cues[z]).map((z) => (
+          <Chip
+            key={z}
+            label={k.zones[z]}
+            selected={zone === z}
+            onPress={() => setSelected(zone === z ? null : { zone: z })}
           />
         ))}
       </View>
       <Txt variant="small" muted={!selected}>
-        {selected ? whatOf(selected) : k.note}
+        {part ? whatOf(part) : zone ? zoneText(zone) : person ? k.notePerson : k.note}
       </Txt>
     </>
   );
@@ -228,13 +259,18 @@ function Viewer({
         {/* El borde redondo va en el de afuera: en Android este no recorta. */}
         <GestureHandlerRootView style={{ flex: 1 }}>
           <GestureDetector gesture={gestures} touchAction="pan-y">
-            <View style={{ flex: 1 }} accessible accessibilityRole="image" accessibilityLabel={k.a11y}>
+            <View
+              style={{ flex: 1 }}
+              accessible
+              accessibilityRole="image"
+              accessibilityLabel={person ? k.a11yPerson : k.a11y}>
               {/* El dibujo no recibe toques: los maneja el gesto de arriba y así la pantalla se puede deslizar. */}
               <View style={{ flex: 1, pointerEvents: 'none' }}>
                 <SafeScene>
                   {(guard) => (
                     <MachineScene
                       machine={machine}
+                      worked={worked}
                       lookRef={look}
                       redrawRef={redraw}
                       playing={playing && focused}

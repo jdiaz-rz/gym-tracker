@@ -3,6 +3,7 @@ import { ARM_MODELS } from './arms';
 import { ASSISTED_MODELS } from './assisted';
 import { CABLE_MODELS } from './cable';
 import { CALF_MODELS } from './calf';
+import { FREE_MODELS } from '../free-3d';
 import { FLY_MODELS } from './fly';
 import { GLUTE_MODELS } from './glute';
 import { hackSquat } from './hack';
@@ -20,7 +21,7 @@ import { TORSO_MODELS } from './torso';
 import type { Machine3D } from './types';
 
 export { PART_SETTING, moved } from './types';
-export type { Cable, CableEnd, Finish, Machine3D, Motion, PartId, Piece, Vec3 } from './types';
+export type { Cable, CableEnd, Finish, Machine3D, Motion, PartId, Person, Piece, Vec3 } from './types';
 
 const MODELS: Record<string, Machine3D> = {
   'prensa.45': legPress45,
@@ -41,6 +42,7 @@ const MODELS: Record<string, Machine3D> = {
   ...GLUTE_MODELS,
   'encogimientos.maquina': shrug,
   'remo-t.maquina': tRow,
+  ...FREE_MODELS,
 };
 
 /** Modelo de una variante de fábrica, o null si no tiene (las que agrega cada persona). */

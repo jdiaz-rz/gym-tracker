@@ -71,7 +71,7 @@ export const en: Dict = {
     groups: {
       training: 'Training',
       calendar: 'Calendar',
-      machines3d: '3D machines',
+      machines3d: 'Exercises in 3D',
       language: 'Language',
       backup: 'Backup',
       tests: 'Tests',

@@ -70,7 +70,7 @@ export const es = {
     groups: {
       training: 'Entrenamiento',
       calendar: 'Calendario',
-      machines3d: 'Máquinas en 3D',
+      machines3d: 'Ejercicios en 3D',
       language: 'Idioma',
       backup: 'Copia de seguridad',
       tests: 'Pruebas',

@@ -127,6 +127,9 @@ const foot: Segment = {
   ],
 };
 
+/** Los tramos grandes, para la persona de los ejercicios (sus manos van cerradas). */
+export const LIMBS = { torso, arm, leg, head, foot };
+
 export const SEGMENTS: Segment[] = [
   torso,
   arm,

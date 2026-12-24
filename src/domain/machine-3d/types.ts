@@ -1,5 +1,7 @@
 // Cómo se describe una máquina en 3D: una lista de piezas sencillas (tubos, cojines, discos) y su movimiento.
 // Medidas en metros: x hacia adelante, y hacia arriba, z hacia los lados. Sin nada de 3D aquí: solo datos.
+import type { Pose } from '../figure-3d/rig';
+import type { Zone } from '../figure-3d/skin';
 import type { PresetSetting } from '../machine';
 
 export type Vec3 = readonly [number, number, number];
@@ -36,6 +38,10 @@ export const PARTS = [
   'rodillera',
   'cadera',
   'disco',
+  'barraLibre',
+  'mancuernas',
+  'bancoLibre',
+  'soportes',
 ] as const;
 export type PartId = (typeof PARTS)[number];
 
@@ -158,6 +164,29 @@ export type PartTip =
   | 'banco-espalda'
   | 'banco-pie';
 
+/** Lo que la persona lleva: con las dos manos (queda en la mitad y siempre derecho) o en una. */
+export type Held = { pieces: Piece[]; by: 'both' | 'left' | 'right' };
+
+/** Quien hace el ejercicio, cuando es con peso libre. */
+export type Person = {
+  /** Cómo está cuando el movimiento va en `k` (0 al empezar, 1 al final). */
+  pose: (k: number) => Pose;
+  held: Held[];
+  /** Partes del cuerpo que se pueden señalar y su consejo de postura. */
+  cues: Partial<Record<Zone, Cue>>;
+};
+
+export type Cue =
+  | 'codos-45'
+  | 'omoplatos'
+  | 'pies-firmes'
+  | 'codos-quietos'
+  | 'sin-balanceo'
+  | 'palmas-arriba'
+  | 'rodillas-punta'
+  | 'espalda-derecha'
+  | 'talones';
+
 export type Machine3D = {
   /** Lo que no se mueve. */
   fixed: Piece[];
@@ -165,6 +194,7 @@ export type Machine3D = {
   moving: Motion[];
   /** Se estiran solos entre sus dos puntas. */
   cables?: Cable[];
+  person?: Person;
   parts: PartId[];
   /** Cómo suele ir una parte en este ejercicio; se suma a su explicación. */
   tips?: Partial<Record<PartId, PartTip>>;

@@ -1,6 +1,7 @@
 // Textos de las máquinas en 3D.
+import type { Zone } from '@/domain/figure-3d/skin';
 import type { PartId } from '@/domain/machine-3d';
-import type { PartTip } from '@/domain/machine-3d/types';
+import type { Cue, PartTip } from '@/domain/machine-3d/types';
 
 const parts: Record<PartId, { name: string; what: string }> = {
   respaldo: { name: 'Respaldo', what: 'Donde apoyas la espalda. En algunas máquinas se puede inclinar o mover.' },
@@ -55,6 +56,13 @@ const parts: Record<PartId, { name: string; what: string }> = {
   apertura: {
     name: 'Apertura',
     what: 'Fija qué tan abiertas o cerradas empiezan las piernas. Ajústala antes de empezar la serie.',
+  },
+  barraLibre: { name: 'Barra', what: 'Agárrala pareja, con las dos manos a la misma distancia del centro.' },
+  mancuernas: { name: 'Mancuernas', what: 'Una en cada mano, del mismo peso. Se anota lo que pesa una sola.' },
+  bancoLibre: { name: 'Banco', what: 'Apóyate completo y revisa que no se mueva antes de cargar el peso.' },
+  soportes: {
+    name: 'Soportes',
+    what: 'Aquí descansa la barra. Ponlos a una altura en la que la saques casi sin subir los hombros.',
   },
 };
 
@@ -121,13 +129,42 @@ const tips: Record<PartTip, string> = {
   'banco-pie': 'Aquí va atrás y atravesado: apoya el empeine del pie de atrás.',
 };
 
+/** Partes del cuerpo que se señalan en los ejercicios con peso libre. */
+const zones: Record<Zone, string> = {
+  manos: 'Manos',
+  codos: 'Codos',
+  hombros: 'Hombros',
+  espalda: 'Espalda',
+  pelvis: 'Cadera',
+  rodillas: 'Rodillas',
+  pies: 'Pies',
+};
+
+const cues: Record<Cue, string> = {
+  'codos-45': 'Ni pegados al cuerpo ni abiertos del todo: a media distancia, para cuidar los hombros.',
+  omoplatos: 'Junta los omóplatos y déjalos apoyados en el banco durante toda la serie.',
+  'pies-firmes': 'Apoyados completos en el piso; te dan firmeza para empujar.',
+  'codos-quietos': 'Quietos al lado del cuerpo: solo se mueve el antebrazo.',
+  'sin-balanceo': 'Derecha y sin balancearte. Si te toca impulsarte, baja el peso.',
+  'palmas-arriba': 'Gíralas mientras subes, hasta que las palmas miren hacia arriba.',
+  'rodillas-punta': 'Van hacia donde apunta la punta del pie. Que no se vayan hacia adentro.',
+  'espalda-derecha': 'Firme y sin redondearla; se inclina un poco hacia adelante mientras bajas.',
+  talones: 'Un poco más abiertos que la cadera y con los talones siempre en el piso.',
+};
+
 export const machine3d = {
   show: 'Ver la máquina en 3D',
+  showPerson: 'Ver el ejercicio en 3D',
+  zones,
+  cues,
+  notePerson:
+    'Gírala con un dedo y acércala con dos. En rojo, los músculos que trabaja. Es una guía: ajusta la postura a tu cuerpo.',
+  a11yPerson: 'Dibujo en 3D de una persona haciendo el ejercicio',
   hide: 'Ocultar',
-  hidden: 'Ya no se abrirá sola. Puedes volver a activarla en Ajustes > Máquinas en 3D.',
+  hidden: 'Ya no se abrirá solo. Puedes volver a activarlo en Ajustes > Ejercicios en 3D.',
   closedApp:
-    'Parece que el 3D cerró la app la última vez, así que lo apagué. Tócalo para intentar de nuevo, o actívalo en Ajustes > Máquinas en 3D.',
-  enlarge: 'Agrandar la máquina en 3D',
+    'Parece que el 3D cerró la app la última vez, así que lo apagué. Tócalo para intentar de nuevo, o actívalo en Ajustes > Ejercicios en 3D.',
+  enlarge: 'Agrandar el 3D',
   shrink: 'Hacer pequeña',
   play: 'Ver movimiento',
   pause: 'Pausar',
@@ -141,10 +178,10 @@ export const machine3d = {
   a11y: 'Dibujo en 3D de la máquina',
   settings: {
     open: 'Mostrar en la ficha',
-    openHint: 'Aparece de una vez, quieta.',
+    openHint: 'Aparece de una vez, quieto.',
     sheet: 'Mostrar al anotar series',
-    sheetHint: 'Aparece pequeña. Si le pusiste foto a la máquina, se ve tu foto.',
+    sheetHint: 'Aparece pequeño. Si le pusiste foto a la máquina, se ve tu foto.',
     tapHint: 'Solo al tocar un botón.',
-    some: 'Están en 3D todas las máquinas y poleas que trae la app. En las que agregues tú no aparece nada.',
+    some: 'Están en 3D todas las máquinas y poleas que trae la app, y algunos ejercicios con peso libre. En las que agregues tú no aparece nada.',
   },
 };

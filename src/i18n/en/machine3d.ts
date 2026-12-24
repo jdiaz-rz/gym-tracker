@@ -3,17 +3,51 @@ import type { Dict } from '../es';
 
 export const machine3d: Dict['machine3d'] = {
   show: 'See the machine in 3D',
+  showPerson: 'See the exercise in 3D',
+  zones: {
+    manos: 'Hands',
+    codos: 'Elbows',
+    hombros: 'Shoulders',
+    espalda: 'Back',
+    pelvis: 'Hips',
+    rodillas: 'Knees',
+    pies: 'Feet',
+  },
+  cues: {
+    'codos-45': 'Not tucked against your body nor fully flared: halfway, to take care of your shoulders.',
+    omoplatos: 'Squeeze your shoulder blades together and keep them on the bench for the whole set.',
+    'pies-firmes': 'Flat on the floor; they give you a stable base to push from.',
+    'codos-quietos': 'Still, next to your body: only your forearms move.',
+    'sin-balanceo': 'Straight and without swinging. If you need momentum, lower the weight.',
+    'palmas-arriba': 'Turn them on the way up, until your palms face the ceiling.',
+    'rodillas-punta': 'They go where your toes point. Don’t let them cave in.',
+    'espalda-derecha': 'Tight and never rounded; it leans forward a little as you go down.',
+    talones: 'A bit wider than your hips, with your heels always on the floor.',
+  },
+  notePerson:
+    'Turn it with one finger and zoom with two. In red, the muscles it works. It’s a guide: adjust your posture to your body.',
+  a11yPerson: '3D drawing of a person doing the exercise',
   hide: 'Hide',
-  hidden: 'It won’t open by itself anymore. You can turn it back on in Settings > 3D machines.',
+  hidden: 'It won’t open by itself anymore. You can turn it back on in Settings > Exercises in 3D.',
   closedApp:
-    'It looks like the 3D closed the app last time, so I turned it off. Tap it to try again, or turn it on in Settings > 3D machines.',
-  enlarge: 'Enlarge the 3D machine',
+    'It looks like the 3D closed the app last time, so I turned it off. Tap it to try again, or turn it on in Settings > Exercises in 3D.',
+  enlarge: 'Enlarge the 3D',
   shrink: 'Make it small',
   play: 'See the movement',
   pause: 'Pause',
   reset: 'Back to the first view',
   partsTitle: 'Tap a part to find it:',
   parts: {
+    barraLibre: { name: 'Barbell', what: 'Grip it evenly, with both hands at the same distance from the center.' },
+    mancuernas: { name: 'Dumbbells', what: 'One in each hand, the same weight. Log what a single one weighs.' },
+    bancoLibre: {
+      name: 'Bench',
+      what: 'Rest your whole body on it and check that it doesn’t move before you load the weight.',
+    },
+    soportes: {
+      name: 'Rack',
+      what: 'The bar rests here. Set it at a height where you can take the bar out almost without raising your shoulders.',
+    },
     respaldo: { name: 'Backrest', what: 'Where your back rests. On some machines it reclines or moves.' },
     asiento: { name: 'Seat', what: 'Where your hips rest. On some machines you can move it.' },
     plataforma: {
@@ -145,6 +179,6 @@ export const machine3d: Dict['machine3d'] = {
     sheet: 'Show when logging sets',
     sheetHint: 'It appears small. If the machine has your photo, you see your photo.',
     tapHint: 'Only when you tap a button.',
-    some: 'All the machines and cable stations that come with the app are in 3D. The ones you add show nothing.',
+    some: 'All the machines and cable stations that come with the app are in 3D, plus some free-weight exercises. The ones you add show nothing.',
   },
 };

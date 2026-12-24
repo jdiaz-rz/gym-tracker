@@ -6,12 +6,12 @@ import { PRESET_SETTINGS } from '../machine';
 import { MODELED_VARIANTS, PART_SETTING, type Piece, machine3D, moved } from '../machine-3d';
 
 describe('máquinas en 3D', () => {
-  it('todas las máquinas, poleas y Smith de fábrica tienen modelo; lo demás no', () => {
+  it('todas las máquinas, poleas y Smith de fábrica tienen modelo; lo que agrega la persona no', () => {
     const missing = CATALOG_SEED.flatMap((e) => e.variants)
       .filter((v) => ['maquina', 'polea', 'smith'].includes(v.equipment) && !machine3D(v.id))
       .map((v) => v.id);
     expect(missing).toEqual([]);
-    expect(machine3D('press-banca.barra')).toBeNull();
+    expect(machine3D('mi-maquina')).toBeNull();
     expect(machine3D('constructor')).toBeNull();
   });
 
@@ -22,7 +22,8 @@ describe('máquinas en 3D', () => {
 
   it.each(MODELED_VARIANTS)('%s: cada parte que se puede tocar está dibujada y al revés', (id) => {
     const m = machine3D(id)!;
-    const drawn = new Set([...m.fixed, ...m.moving.flatMap((g) => g.pieces)].flatMap((p) => (p.part ? [p.part] : [])));
+    const groups = [...m.moving, ...(m.person?.held ?? [])];
+    const drawn = new Set([...m.fixed, ...groups.flatMap((g) => g.pieces)].flatMap((p) => (p.part ? [p.part] : [])));
     expect([...drawn].sort()).toEqual([...m.parts].sort());
   });
 

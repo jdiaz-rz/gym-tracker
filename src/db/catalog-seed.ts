@@ -640,3 +640,9 @@ export const CATALOG_SEED: SeedExercise[] = [
   ),
   ex('lenador-polea', 'Leñador en polea', 'oblicuos', ['abdomen'], A, [['polea', 'Polea', 'polea']], ['woodchopper']),
 ];
+
+/** Los músculos que trabaja una variante de fábrica; null si no es de fábrica. */
+export function workedBy(variantId: string): { main: Muscle; helpers: Muscle[] } | null {
+  const found = CATALOG_SEED.find((e) => e.variants.some((v) => v.id === variantId));
+  return found ? { main: found.primaryMuscle, helpers: found.secondaryMuscles } : null;
+}

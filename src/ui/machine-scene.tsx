@@ -14,8 +14,10 @@ import {
 } from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
+import type { Zone } from '@/domain/figure-3d/skin';
 import type { Cable, CableEnd, Finish, Machine3D, Motion, PartId, Piece } from '@/domain/machine-3d';
 import { moved } from '@/domain/machine-3d';
+import { PersonMesh, type Worked } from '@/ui/person-mesh';
 import { type Look, Redraw, guardRender, useSafeFrame } from '@/ui/scene-parts';
 
 const FOV = 32;
@@ -142,12 +144,15 @@ function Moving({
   machine,
   selected,
   playing,
+  progressRef,
   onDone,
   onFail,
 }: {
   machine: Machine3D;
   selected: PartId | null;
   playing: boolean;
+  /** Aquí deja en qué punto va, de 0 a 1, para que la persona lo siga. */
+  progressRef: RefObject<number>;
   onDone: () => void;
   onFail: (e: unknown) => void;
 }) {
@@ -161,6 +166,7 @@ function Moving({
     const ended = time.current >= REP_SECONDS * REPS;
     if (ended) time.current = 0;
     const k = (1 - Math.cos((time.current / REP_SECONDS) * 2 * Math.PI)) / 2;
+    progressRef.current = k;
     moving.forEach((motion, i) => {
       const group = groups.current[i];
       if (!group) return;
@@ -200,12 +206,16 @@ function Moving({
   );
 }
 
+/** Lo que se puede señalar: una parte del equipo o, con peso libre, del cuerpo. */
+export type Target = { part: PartId } | { zone: Zone };
+
 export type SceneProps = {
   machine: Machine3D;
+  worked: Worked | null;
   lookRef: RefObject<Look>;
   redrawRef: RefObject<() => void>;
   playing: boolean;
-  selected: PartId | null;
+  selected: Target | null;
   background: string;
   onDone: () => void;
   onDrawn: () => void;
@@ -214,6 +224,7 @@ export type SceneProps = {
 
 export default function MachineScene({
   machine,
+  worked,
   lookRef,
   redrawRef,
   playing,
@@ -223,6 +234,10 @@ export default function MachineScene({
   onDrawn,
   onFail,
 }: SceneProps) {
+  const progress = useRef(0);
+  const part = selected && 'part' in selected ? selected.part : null;
+  const zone = selected && 'zone' in selected ? selected.zone : null;
+  const { person } = machine;
   return (
     <Canvas
       flat
@@ -236,9 +251,28 @@ export default function MachineScene({
       <Rig machine={machine} lookRef={lookRef} onFail={onFail} />
       <Redraw redrawRef={redrawRef} />
       {machine.fixed.map((p, i) => (
-        <PieceMesh key={i} piece={p} selected={selected} />
+        <PieceMesh key={i} piece={p} selected={part} />
       ))}
-      <Moving machine={machine} selected={selected} playing={playing} onDone={onDone} onFail={onFail} />
+      <Moving
+        machine={machine}
+        selected={part}
+        playing={playing}
+        progressRef={progress}
+        onDone={onDone}
+        onFail={onFail}
+      />
+      {/* Va después de lo que se mueve: así en cada cuadro ya sabe en qué punto va. */}
+      {person ? (
+        <PersonMesh
+          person={person}
+          worked={worked}
+          zone={zone}
+          calm={selected !== null}
+          progressRef={progress}
+          onFail={onFail}>
+          {person.held.map(({ pieces }) => pieces.map((p, i) => <PieceMesh key={i} piece={p} selected={part} />))}
+        </PersonMesh>
+      ) : null}
     </Canvas>
   );
 }

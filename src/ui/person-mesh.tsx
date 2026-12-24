@@ -1,0 +1,175 @@
+/* eslint-disable react/no-unknown-property -- las etiquetas del 3D no son de HTML */
+// La persona de los ejercicios libres: su cuerpo, que se dobla en la tarjeta de video, y lo que lleva en las manos.
+import { type ReactNode, type RefObject, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  BufferGeometry,
+  Color,
+  Float32BufferAttribute,
+  type Group,
+  MeshStandardMaterial,
+  Quaternion,
+  Vector3,
+  Vector4,
+} from 'three';
+
+import type { Muscle } from '@/domain/anatomy';
+import { JOINT_COUNT, restAt, solve } from '@/domain/figure-3d/rig';
+import { type Skin, type Zone, personSkin } from '@/domain/figure-3d/skin';
+import { mix3 } from '@/domain/figure-3d/space';
+import type { Person, Vec3 } from '@/domain/machine-3d';
+import { useSafeFrame } from '@/ui/scene-parts';
+
+/** Los músculos que trabaja un ejercicio. */
+export type Worked = { main: Muscle; helpers: Muscle[] };
+
+const TONES = { main: '#D03A36', helper: '#8A4A48', other: '#777A82', piel: '#8B8E96', base: '#35363B' };
+const HIGHLIGHT = '#F0503F';
+/** Qué tan oscuro queda el surco entre músculos (1 = igual que el resto). */
+const GROOVE = 0.6;
+
+const bodyShader = `
+attribute float joint;
+attribute float follows;
+uniform vec3 restAt[${JOINT_COUNT}];
+uniform vec3 nowAt[${JOINT_COUNT}];
+uniform vec4 turnBefore[${JOINT_COUNT}];
+uniform vec4 turnAfter[${JOINT_COUNT}];
+vec3 spin(vec4 q, vec3 v) { return v + 2.0 * cross(q.xyz, cross(q.xyz, v) + q.w * v); }
+`;
+
+const zero3 = () => Array.from({ length: JOINT_COUNT }, () => new Vector3());
+const zero4 = () => Array.from({ length: JOINT_COUNT }, () => new Vector4());
+
+/** Material común con el doblez agregado: es la misma cuenta de `placed` en `figure-3d/rig.ts`. */
+function bodyMaterial() {
+  const uniforms = {
+    restAt: { value: zero3().map((v, i) => v.set(...restAt(i))) },
+    nowAt: { value: zero3() },
+    turnBefore: { value: zero4() },
+    turnAfter: { value: zero4() },
+  };
+  const material = new MeshStandardMaterial({ vertexColors: true, metalness: 0.05, roughness: 0.62 });
+  material.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, uniforms);
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', `#include <common>\n${bodyShader}`)
+      .replace(
+        '#include <beginnormal_vertex>',
+        `int j = int(joint + 0.5);
+        vec4 turn = normalize(mix(turnBefore[j], turnAfter[j], follows));
+        vec3 objectNormal = spin(turn, normal);`,
+      )
+      .replace('#include <begin_vertex>', 'vec3 transformed = nowAt[j] + spin(turn, position - restAt[j]);');
+  };
+  return { material, uniforms };
+}
+
+function paint(skin: Skin, worked: Worked | null, zone: Zone | null, calm: boolean): number[] {
+  const color = new Color();
+  const cache = new Map<string, readonly [number, number, number]>();
+  const rgb = (hex: string) => {
+    const known = cache.get(hex);
+    if (known) return known;
+    color.set(hex);
+    const made = [color.r, color.g, color.b] as const;
+    cache.set(hex, made);
+    return made;
+  };
+  const toneOf = (muscle: Skin['muscles'][number]) => {
+    if (muscle === 'base' || muscle === 'piel') return TONES[muscle];
+    // Con algo señalado, los músculos se apagan para que no se confundan con eso.
+    if (calm || !worked) return TONES.other;
+    return muscle === worked.main ? TONES.main : worked.helpers.includes(muscle) ? TONES.helper : TONES.other;
+  };
+  return skin.muscles.flatMap((muscle, i) => {
+    const lit = zone !== null && skin.zones[i] === zone && muscle !== 'base';
+    const deep = GROOVE + (1 - GROOVE) * Math.min(1, skin.shades[i] * 1.5);
+    return rgb(lit ? HIGHLIGHT : toneOf(muscle)).map((v) => v * deep);
+  });
+}
+
+const ALONG = new Vector3(0, 0, 1);
+
+export function PersonMesh({
+  person,
+  worked,
+  zone,
+  calm,
+  progressRef,
+  onFail,
+  children,
+}: {
+  person: Person;
+  worked: Worked | null;
+  zone: Zone | null;
+  /** Hay algo señalado. */
+  calm: boolean;
+  /** En qué punto va el movimiento, de 0 a 1. */
+  progressRef: RefObject<number>;
+  onFail: (e: unknown) => void;
+  /** Lo que lleva cada quien, en el orden de `person.held`. */
+  children: ReactNode[];
+}) {
+  const [{ material, uniforms }] = useState(bodyMaterial);
+  const groups = useRef<(Group | null)[]>([]);
+  const geometry = useMemo(() => {
+    const skin = personSkin();
+    const g = new BufferGeometry();
+    g.setAttribute('position', new Float32BufferAttribute(skin.points, 3));
+    g.setAttribute('joint', new Float32BufferAttribute(skin.joints, 1));
+    g.setAttribute('follows', new Float32BufferAttribute(skin.weights, 1));
+    // Sin puntos compartidos entre caras: así cada faceta se ve plana.
+    g.computeVertexNormals();
+    return g;
+  }, []);
+  const colors = useMemo(
+    () => new Float32BufferAttribute(paint(personSkin(), worked, zone, calm), 3),
+    [worked, zone, calm],
+  );
+  useEffect(
+    () => () => {
+      geometry.dispose();
+      material.dispose();
+    },
+    [geometry, material],
+  );
+
+  useSafeFrame(() => {
+    const frame = solve(person.pose(progressRef.current));
+    frame.at.forEach((p, i) => {
+      const [before, after] = [frame.before[i], frame.after[i]];
+      uniforms.nowAt.value[i].set(...p);
+      uniforms.turnBefore.value[i].set(...before);
+      uniforms.turnAfter.value[i].set(...after);
+      // Un mismo giro se puede escribir de dos maneras: se usa la más cercana, para no dar la vuelta larga.
+      if (uniforms.turnBefore.value[i].dot(uniforms.turnAfter.value[i]) < 0) uniforms.turnAfter.value[i].negate();
+    });
+    const [left, right] = frame.grips;
+    person.held.forEach(({ by }, i) => {
+      const group = groups.current[i];
+      if (!group) return;
+      const hand = by === 'right' ? right : left;
+      const at: Vec3 = by === 'both' ? mix3(left.at, right.at, 0.5) : hand.at;
+      group.position.set(...at);
+      if (by !== 'both')
+        group.quaternion.copy(new Quaternion().setFromUnitVectors(ALONG, new Vector3(...hand.along).normalize()));
+    });
+  }, onFail);
+
+  return (
+    <>
+      <mesh geometry={geometry} material={material} frustumCulled={false}>
+        <primitive attach="geometry-attributes-color" object={colors} />
+      </mesh>
+      {children.map((held, i) => (
+        <group
+          key={i}
+          ref={(g) => {
+            groups.current[i] = g;
+          }}>
+          {held}
+        </group>
+      ))}
+    </>
+  );
+}
