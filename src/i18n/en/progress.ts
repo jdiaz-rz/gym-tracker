@@ -13,13 +13,11 @@ export const progress: Dict['progress'] = {
     noRecords: 'When you log sets, your records by area will show up here.',
     noZoneRecords: 'No records in this area yet.',
     recordsNote: "The heaviest you've lifted in each exercise. Open it to also see your estimated strength.",
-    reps: (n) => `${n} reps`,
+    reps: (n) => (n === 1 ? '1 rep' : `${n} reps`),
     sessions: (n) => (n === 1 ? '1 session' : `${n} sessions`),
     otherVariants: (n) => `, ${n} more variant${n > 1 ? 's' : ''}`,
   },
   exercise: {
-    variant: 'Variant',
-    noSets: 'No sets logged for this exercise yet.',
     maxLoad: 'Top load',
     heaviestOn: (date) => `Heaviest, on ${date}`,
     estimate: 'Estimated strength',
@@ -37,6 +35,23 @@ export const progress: Dict['progress'] = {
     record: 'Record',
     trophyDays: 'The trophy marks the days you beat your record.',
     chart: 'Chart: tap a point to see that session',
+    pages: { ficha: 'Details', progreso: 'Progress' },
+    openProgress: 'See your progress with this variant',
+    up: (v) => `Up ${v}`,
+    down: (v) => `Down ${v}`,
+    same: 'Holding steady',
+    span: (days) => {
+      const weeks = Math.round(days / 7);
+      if (weeks < 1) return days === 1 ? 'In 1 day' : `In ${days} days`;
+      return weeks === 1 ? 'In 1 week' : `In ${weeks} weeks`;
+    },
+    ofWorking: ', in the heaviest weight you use each day.',
+    ofEstimate: ', in what you could lift once.',
+    ofReps: ', in the reps of your best set.',
+    lessHelp: (w) => `${w} less help`,
+    moreHelp: (w) => `${w} more help`,
+    ofHelp: ', in the help you use each day.',
+    nextTime: 'Next time',
   },
   goal: {
     months3: '3 months',

@@ -70,7 +70,10 @@ export default function DayHistoryScreen() {
             key={i}
             accessibilityRole="button"
             onPress={() =>
-              router.push({ pathname: '/progreso/[id]', params: { id: e.exerciseId, variante: e.variantId } })
+              router.push({
+                pathname: '/ejercicio/[id]',
+                params: { id: e.exerciseId, variante: e.variantId, pagina: 'progreso' },
+              })
             }
             style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}>
             <Card style={{ paddingVertical: 14, paddingHorizontal: space.lg, gap: 10 }}>

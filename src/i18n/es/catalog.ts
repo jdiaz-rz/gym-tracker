@@ -12,7 +12,6 @@ export const catalog = {
   sheet: {
     main: (muscle: string) => `Principal: ${muscle}`,
     also: (muscles: string) => `También: ${muscles}`,
-    variant: 'Variante',
     addVariant: 'Agregar variante (otra máquina, polea…)',
     addVariantTitle: 'Agregar variante',
     isDefault: 'Por defecto',
@@ -33,7 +32,6 @@ export const catalog = {
     equipment: 'Equipo',
     unit: 'Unidad de la máquina',
     noSets: 'Aún no hay series con esta variante.',
-    max: 'Máximo',
     last: 'Última vez',
   },
   rename: {

@@ -3,30 +3,16 @@ import { View } from 'react-native';
 
 import type { Dict } from '@/i18n/es';
 import { useT } from '@/i18n';
+import type { Advice } from '@/domain/advice';
 import { loadText } from '@/domain/logging';
-import { type Suggestion, bestEstimate, workingSets } from '@/domain/progression';
+import { bestEstimate, workingSets } from '@/domain/progression';
 import type { BodyScope } from '@/domain/records';
-import type { WeightUnit } from '@/domain/units';
 import { space, useTheme } from '@/theme';
 import { Icon } from '@/ui/icon';
 import { Button, Txt } from '@/ui/primitives';
 import { scopedText } from '@/ui/use-body-scope';
 
 type SetLike = { weightKg: number; reps: number };
-
-type Advice = {
-  suggestion: Suggestion;
-  unit: WeightUnit;
-  repsMin: number;
-  repsMax: number;
-  plannedSets: number;
-  /** La carga es de una mancuerna (par). */
-  perDumbbell: boolean;
-  /** Máquina asistida: la carga es ayuda, así que mejorar es bajarla. */
-  assisted: boolean;
-  /** La carga es lastre; `kg` es el peso del cuerpo que se le suma, o null si no se sabe. */
-  bodyweight?: { kg: number | null };
-};
 
 const inUnits =
   ({ unit, perDumbbell, bodyweight }: Advice, t: Dict) =>

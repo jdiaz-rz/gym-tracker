@@ -117,5 +117,6 @@ Sale del tablero «App de entrenamiento: interfaz premium» de Julián. Todo va 
 - **Lista de ejercicios:** el tablero no dice el músculo; la app lo dice solo cuando no se llama igual que la zona (en Piernas, por ejemplo).
 - **Reservas al anotar:** el tablero muestra siempre los números del 0 al 4; la app, solo si el ejercicio va con repeticiones en reserva.
 - **Perfil:** la app guarda la fecha de nacimiento completa.
-- **Propuestas sin hacer:** el tablero trae dos ideas, Progreso en dos partes y la ficha con dos páginas. Falta que Julián decida.
+- **Ficha con dos páginas:** hecha. «La próxima vez» sale solo si el ejercicio está en la rutina, y «Subiste…» no cuenta las semanas de descarga.
+- **Progreso en dos partes:** no se hace, porque Julián prefiere una sola página con el cuerpo primero. De esa propuesta queda por decidir la lista «Tus ejercicios» en lugar de Récords.
 - **Tema claro:** los colores están listos, pero todavía no se puede elegir.

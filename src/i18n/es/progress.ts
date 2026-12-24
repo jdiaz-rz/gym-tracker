@@ -11,13 +11,11 @@ export const progress = {
     noRecords: 'Cuando anotes series, aquí aparecerán tus récords por zona.',
     noZoneRecords: 'Todavía no tienes récords en esta zona.',
     recordsNote: 'Lo más pesado que has levantado en cada ejercicio. Al abrirlo ves también tu fuerza estimada.',
-    reps: (n: number) => `${n} reps`,
+    reps: (n: number) => (n === 1 ? '1 rep' : `${n} reps`),
     sessions: (n: number) => (n === 1 ? '1 sesión' : `${n} sesiones`),
     otherVariants: (n: number) => `, ${n} variante${n > 1 ? 's' : ''} más`,
   },
   exercise: {
-    variant: 'Variante',
-    noSets: 'Todavía no hay series anotadas con este ejercicio.',
     maxLoad: 'Carga máxima',
     heaviestOn: (date: string) => `Lo más pesado, el ${date}`,
     estimate: 'Fuerza estimada',
@@ -35,6 +33,23 @@ export const progress = {
     record: 'Récord',
     trophyDays: 'El trofeo marca los días en que superaste tu récord.',
     chart: 'Gráfica: toca un punto para ver esa sesión',
+    pages: { ficha: 'Ficha', progreso: 'Progreso' },
+    openProgress: 'Ver tu progreso con esta variante',
+    up: (v: string) => `Subiste ${v}`,
+    down: (v: string) => `Bajaste ${v}`,
+    same: 'Sigues igual',
+    span: (days: number) => {
+      const weeks = Math.round(days / 7);
+      if (weeks < 1) return days === 1 ? 'En 1 día' : `En ${days} días`;
+      return weeks === 1 ? 'En 1 semana' : `En ${weeks} semanas`;
+    },
+    ofWorking: ', en el peso más alto que usas cada día.',
+    ofEstimate: ', en lo que podrías levantar una vez.',
+    ofReps: ', en las repeticiones de tu mejor serie.',
+    lessHelp: (w: string) => `${w} menos de ayuda`,
+    moreHelp: (w: string) => `${w} más de ayuda`,
+    ofHelp: ', en la ayuda que usas cada día.',
+    nextTime: 'La próxima vez',
   },
   goal: {
     months3: '3 meses',

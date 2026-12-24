@@ -14,7 +14,6 @@ export const catalog: Dict['catalog'] = {
   sheet: {
     main: (muscle) => `Main: ${muscle}`,
     also: (muscles) => `Also: ${muscles}`,
-    variant: 'Variant',
     addVariant: 'Add variant (another machine, cable…)',
     addVariantTitle: 'Add variant',
     isDefault: 'Default',
@@ -35,7 +34,6 @@ export const catalog: Dict['catalog'] = {
     equipment: 'Equipment',
     unit: 'Machine unit',
     noSets: 'No sets with this variant yet.',
-    max: 'Top',
     last: 'Last time',
   },
   rename: {

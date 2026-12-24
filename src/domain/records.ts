@@ -101,6 +101,20 @@ export function sessionsOf(sets: HistSet[], rule: Rule = LOAD): SessionPoint[] {
   });
 }
 
+/** Días que mira «Subiste…»: unas 6 semanas. */
+const CHANGE_DAYS = 45;
+
+/** Cuánto cambió un valor entre la primera y la última sesión recientes, o null si no hay dos para comparar. */
+export function recentChange(
+  points: { date: string; value: number }[],
+  today: string,
+): { by: number; days: number } | null {
+  const recent = points.filter((p) => daysBetween(p.date, today) <= CHANGE_DAYS);
+  if (recent.length < 2) return null;
+  const [first, last] = [recent[0], recent[recent.length - 1]];
+  return { by: last.value - first.value, days: daysBetween(first.date, last.date) };
+}
+
 /**
  * ¿Esta serie es un nuevo récord? Supera la mejor serie (ver `beats`) de todo lo anterior (incluidas las series
  * de hoy ya anotadas). La primera sesión con una variante no cuenta: no hay nada que superar.

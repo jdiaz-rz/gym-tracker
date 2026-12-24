@@ -9,10 +9,9 @@ import { settleDraft } from '@/db/set-draft';
 import { getSetting } from '@/db/settings';
 import { withRankUp } from '@/db/ranks';
 import { isAssisted, isMachine } from '@/domain/catalog';
+import { adviseLoad } from '@/domain/advice';
 import { localDate, summarizeSets } from '@/domain/logging';
-import { deloadExercise, deloadSuggestion } from '@/domain/deload';
-import { adjustSuggestion, adviceFor } from '@/domain/discomfort';
-import { suggestLoad } from '@/domain/progression';
+import { deloadExercise } from '@/domain/deload';
 import { type HistSet, bestSet, bodyFor, isNewRecord, strengthOf } from '@/domain/records';
 import { type NextSet, PAIR_REST_SEC, nameToday, nextExercise, nextSet, pairTurn } from '@/domain/rest';
 import { formatReps, formatRest } from '@/domain/routine';
@@ -122,34 +121,11 @@ function LogSheet({ id, logro, subio }: SheetParams) {
     deload: deload !== null,
   };
   const flag = body.flags[exercise.id];
-  // En una máquina asistida más peso es más ayuda: progresar es bajarlo.
   const assisted = isAssisted(variant);
   // En dominadas y fondos se cuenta el cuerpo si se sabe cuánto pesa.
   const bodyKg = bodyFor(rule, date);
-  const bodyweight = variant.equipment === 'peso_corporal' ? { kg: bodyKg } : undefined;
-  const normal = deload
-    ? deloadSuggestion(previous, deload.mode, variant.increment, variant.unit, assisted)
-    : suggestLoad({
-        last: previous,
-        beforeLast,
-        repsMin: ex.repsMin,
-        repsMax: ex.repsMax,
-        plannedSets: ex.sets,
-        increment: variant.increment,
-        unit: variant.unit,
-        assisted,
-        bodyweight,
-      });
-  const suggestion = adjustSuggestion(normal, {
-    previous,
-    level: flag?.level ?? null,
-    capKg: flag?.cap?.maxKg ?? null,
-    increment: variant.increment,
-    unit: variant.unit,
-    assisted,
-  });
-  // Si lo mejor es no hacerlo hoy, no se sugiere un peso.
-  const avoid = flag?.stop != null || (flag?.level != null && adviceFor(flag.level) === 'evitar');
+  const advised = adviseLoad({ variant, scheduled: ex, previous, beforeLast, bodyKg, deload, flag });
+  const suggestion = advised?.advice.suggestion ?? null;
   // El peso sugerido se pone en las series de hoy mientras no haya ninguna anotada.
   const useSuggested = suggestion !== null && today.length === 0 && (prefill || acceptedFor === variant.id);
   const allInRoutine = weekState?.routine.days.flatMap((d) => d.exercises);
@@ -162,17 +138,8 @@ function LogSheet({ id, logro, subio }: SheetParams) {
   const pair = pairTurn(day.exercises, progress, ex.id);
   const brief = !!pair?.between && !repeats;
   const restEx = pair?.last ?? ex;
-  const advice = suggestion &&
-    !avoid && {
-      suggestion,
-      unit: variant.unit,
-      repsMin: ex.repsMin,
-      repsMax: ex.repsMax,
-      plannedSets: ex.sets,
-      perDumbbell: variant.dumbbellPair,
-      assisted,
-      bodyweight,
-    };
+  // Si lo mejor es no hacerlo hoy, no se sugiere un peso.
+  const advice = advised && !advised.avoid ? advised.advice : null;
   const loadHint = assisted
     ? t.assisted.loadHint
     : variant.equipment === 'peso_corporal'
@@ -381,7 +348,9 @@ function LogSheet({ id, logro, subio }: SheetParams) {
             wide
             icon="card"
             title={k.sheetOf(exercise.name, t.labels.equipment[variant.equipment])}
-            onPress={() => router.push({ pathname: '/ejercicio/[id]', params: { id: exercise.id } })}
+            onPress={() =>
+              router.push({ pathname: '/ejercicio/[id]', params: { id: exercise.id, variante: variant.id } })
+            }
           />
         </View>
       </ScrollView>

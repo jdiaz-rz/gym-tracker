@@ -84,15 +84,15 @@ export async function getExercise(
   db: SQLiteDatabase,
   id: string,
   withArchived = false,
-): Promise<{ exercise: Exercise; variants: Variant[] } | null> {
-  const row = await db.getFirstAsync<ExerciseRow>(`SELECT * FROM exercise WHERE id = ?`, id);
+): Promise<{ exercise: Exercise; variants: Variant[]; archived: boolean } | null> {
+  const row = await db.getFirstAsync<ExerciseRow & { archived: number }>(`SELECT * FROM exercise WHERE id = ?`, id);
   if (!row) return null;
   const variants = await db.getAllAsync<VariantRow>(
     `SELECT * FROM variant WHERE exercise_id = ? AND archived <= ? ORDER BY archived, sort_order, created_at`,
     id,
     withArchived ? 1 : 0,
   );
-  return { exercise: toExercise(row), variants: variants.map(toVariant) };
+  return { exercise: toExercise(row), variants: variants.map(toVariant), archived: row.archived === 1 };
 }
 
 export type NewVariant = { name: string; equipment: Equipment; unit: WeightUnit };

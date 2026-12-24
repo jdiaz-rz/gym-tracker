@@ -1,10 +1,8 @@
-import { Icon } from '@/ui/icon';
 import { Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 
-import { useT } from '@/i18n';
 import {
   addVariant,
   getExercise,
@@ -14,48 +12,85 @@ import {
   setVariantUnit,
 } from '@/db/catalog';
 import { originalExerciseName, originalVariantName } from '@/db/factory-names';
+import { listBodyWeights } from '@/db/profile';
+import { type GoalView, deloadDates, getVariantSets, listGoals } from '@/db/progress';
 import { renameExercise, renameVariant } from '@/db/rename';
-import { type VariantHistory, getVariantHistory } from '@/db/session';
+import { variantWarmups } from '@/db/warmup';
+import { adviseLoad } from '@/domain/advice';
 import { zoneOf } from '@/domain/anatomy';
 import { type Exercise, type Variant, isAssisted } from '@/domain/catalog';
+import { localDate } from '@/domain/logging';
+import type { BodyWeight } from '@/domain/profile';
+import { type HistSet, bodyFor, ruleFor, sessionsOf } from '@/domain/records';
+import type { WarmupSet } from '@/domain/warmup';
+import { useT } from '@/i18n';
 import { contentWidth, space, touch, useTheme } from '@/theme';
 import { BodyOfExercise } from '@/ui/body-mini';
 import { DeleteExercise } from '@/ui/delete-exercise';
+import { ExerciseProgress } from '@/ui/exercise-progress';
+import { Icon } from '@/ui/icon';
 import { NewVariantForm } from '@/ui/new-variant';
+import { PageTabs } from '@/ui/page-tabs';
 import { Wide } from '@/ui/pieces';
-import { Button, Chip, ScreenTitle, Txt, Segments } from '@/ui/primitives';
+import { Button, Chip, ScreenTitle, Segments, Txt } from '@/ui/primitives';
 import { RenameDialog } from '@/ui/rename-dialog';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
+import { useBody } from '@/ui/use-body';
+import { useWeek } from '@/ui/use-week';
 import { VariantCard } from '@/ui/variant-card';
 
+type Page = 'ficha' | 'progreso';
+
+type Data = {
+  exercise: Exercise;
+  /** Borrado, pero con series: solo se ve su progreso. */
+  archived: boolean;
+  /** Con las borradas que tienen series: su historial se sigue viendo. */
+  variants: Variant[];
+  sets: Record<string, HistSet[]>;
+  warmups: Record<string, WarmupSet[]>;
+  goals: GoalView[];
+  weights: BodyWeight[];
+  deloads: Set<string>;
+};
+
+// Un ejercicio en dos páginas: la ficha (su máquina y sus ajustes) y el progreso de la variante elegida. Desde la
+// pestaña Progreso y el historial se abre en la segunda (`pagina`).
 export default function ExerciseScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const params = useLocalSearchParams<{ id: string; variante?: string; pagina?: Page }>();
+  const { id } = params;
   const db = useSQLiteContext();
   const c = useTheme();
   const t = useT();
   const k = t.catalog.sheet;
-  const [data, setData] = useState<{
-    exercise: Exercise;
-    variants: Variant[];
-    history: Record<string, VariantHistory>;
-  } | null>(null);
+  const { state: weekState } = useWeek();
+  const { body } = useBody();
+  const [data, setData] = useState<Data | null>(null);
+  const [page, setPage] = useState<Page>(params.pagina === 'progreso' ? 'progreso' : 'ficha');
   const [adding, setAdding] = useState(false);
   const [renaming, setRenaming] = useState<'exercise' | 'variant' | null>(null);
   // Variante que se está viendo; sin elegir, la por defecto.
-  const [chosen, setChosen] = useState<string | null>(null);
+  const [chosen, setChosen] = useState<string | null>(params.variante ?? null);
 
   const load = useCallback(() => {
     (async () => {
-      const found = await getExercise(db, id);
+      const found = await getExercise(db, id, true);
       if (!found) return;
-      const entries = await Promise.all(
-        found.variants.map(async (v) => [v.id, await getVariantHistory(db, v.id)] as const),
-      );
-      setData({ ...found, history: Object.fromEntries(entries) });
+      const byVariant = async <T,>(read: (variantId: string) => Promise<T>) =>
+        Object.fromEntries(await Promise.all(found.variants.map(async (v) => [v.id, await read(v.id)] as const)));
+      const goals = await listGoals(db);
+      setData({
+        ...found,
+        sets: await byVariant((v) => getVariantSets(db, v)),
+        warmups: await byVariant((v) => variantWarmups(db, v)),
+        goals: goals.filter((g) => g.exercise.id === id),
+        weights: await listBodyWeights(db),
+        deloads: await deloadDates(db),
+      });
     })();
   }, [db, id]);
 
-  // Al volver de anotar series, el máximo y la última vez se actualizan.
+  // Al volver de anotar series, la última vez y la gráfica se actualizan.
   useFocusEffect(load);
 
   if (!data) {
@@ -66,12 +101,34 @@ export default function ExerciseScreen() {
     );
   }
 
-  const { exercise, variants, history } = data;
+  const { exercise, archived } = data;
+  const inProgress = archived || page === 'progreso';
+  const current = data.variants.filter((v) => !v.archived);
+  const variants = inProgress ? data.variants.filter((v) => !v.archived || data.sets[v.id].length > 0) : current;
+  const shown = variants.find((v) => v.id === chosen) ?? variants.find((v) => v.isDefault) ?? variants[0];
   const closeRename = () => {
     setRenaming(null);
     load();
   };
-  const shown = variants.find((v) => v.id === chosen) ?? variants.find((v) => v.isDefault) ?? variants[0];
+
+  // Lo que toca la próxima vez, con las repeticiones y series de la rutina. Las descargas no cuentan.
+  const adviceOf = (v: Variant) => {
+    const scheduled = weekState?.routine.days
+      .flatMap((d) => d.exercises)
+      .find((e) => e.options.some((o) => o.exerciseId === id));
+    if (!scheduled || !body || archived || v.archived) return null;
+    const sessions = sessionsOf(data.sets[v.id]).filter((s) => !data.deloads.has(s.date));
+    const advised = adviseLoad({
+      variant: v,
+      scheduled,
+      previous: sessions.at(-1)?.sets ?? [],
+      beforeLast: sessions.at(-2)?.sets ?? [],
+      bodyKg: bodyFor(ruleFor(v, id, data.weights), localDate(new Date())),
+      deload: weekState?.week.deload ?? null,
+      flag: body.flags[id],
+    });
+    return advised && !advised.avoid ? advised.advice : null;
+  };
 
   return (
     <ScrollView
@@ -88,22 +145,119 @@ export default function ExerciseScreen() {
           <Txt muted>
             {t.labels.zones[zoneOf(exercise.primaryMuscle)]}, {t.labels.kind[exercise.kind].toLowerCase()}
           </Txt>
-          <ScreenTitle room={184} style={{ marginTop: space.xs, marginBottom: space.md }}>
+          <ScreenTitle room={204} style={{ marginTop: space.xs, marginBottom: space.md }}>
             {exercise.name}
           </ScreenTitle>
-          <Txt style={{ color: c.textSoft }}>{k.main(t.labels.muscles[exercise.primaryMuscle])}</Txt>
+          <Txt variant="small" style={{ color: c.textSoft }}>
+            {k.main(t.labels.muscles[exercise.primaryMuscle])}
+          </Txt>
           {exercise.secondaryMuscles.length > 0 ? (
-            <Txt style={{ color: c.textSoft }}>
+            <Txt variant="small" style={{ color: c.textSoft }}>
               {k.also(exercise.secondaryMuscles.map((m) => t.labels.muscles[m]).join(', '))}
             </Txt>
           ) : null}
+        </View>
+        <BodyOfExercise small main={exercise.primaryMuscle} others={exercise.secondaryMuscles} />
+      </View>
+
+      {archived ? null : (
+        <PageTabs
+          options={(['ficha', 'progreso'] as const).map((p) => ({ value: p, label: t.progress.exercise.pages[p] }))}
+          value={page}
+          onChange={setPage}
+        />
+      )}
+
+      <View
+        style={{
+          marginTop: 18,
+          marginBottom: variants.length > 1 || inProgress ? 14 : 0,
+          flexDirection: 'row',
+          flexWrap: 'wrap',
+          gap: space.sm,
+        }}>
+        {variants.length === 2 ? (
+          <View style={{ flex: 1 }}>
+            <Segments
+              options={variants.map((v) => ({ value: v.id, label: v.name }))}
+              value={shown?.id ?? ''}
+              onChange={setChosen}
+            />
+          </View>
+        ) : variants.length > 2 ? (
+          variants.map((v) => (
+            <Chip key={v.id} label={v.name} selected={v.id === shown?.id} onPress={() => setChosen(v.id)} />
+          ))
+        ) : inProgress ? (
+          <Txt muted>{shown?.name}</Txt>
+        ) : null}
+      </View>
+
+      {inProgress ? (
+        shown ? (
+          <ExerciseProgress
+            exercise={exercise}
+            variant={shown}
+            sets={data.sets[shown.id]}
+            warmups={data.warmups[shown.id]}
+            goal={data.goals.find((g) => g.variant.id === shown.id)}
+            weights={data.weights}
+            deloads={data.deloads}
+            advice={adviceOf(shown)}
+          />
+        ) : null
+      ) : (
+        <>
+          {shown ? (
+            <VariantCard
+              key={`${shown.id}:${shown.increment}`}
+              variant={shown}
+              sets={data.sets[shown.id]}
+              onProgress={() => setPage('progreso')}
+              onRename={() => setRenaming('variant')}
+              onDeleted={shown.isCustom && current.length > 1 ? load : null}
+              onMakeDefault={async () => {
+                await setDefaultVariant(db, exercise.id, shown.id);
+                load();
+              }}
+              onUnit={async (unit) => {
+                await setVariantUnit(db, shown, unit);
+                load();
+              }}
+              onIncrement={async (inc) => {
+                await setVariantIncrement(db, shown.id, inc);
+                load();
+              }}
+              onPair={async (pair) => {
+                await setVariantDumbbellPair(db, shown.id, pair);
+                load();
+              }}
+            />
+          ) : null}
+          <View style={{ marginTop: space.sm }}>
+            {adding ? (
+              <NewVariantForm
+                onCancel={() => setAdding(false)}
+                onSave={async (input) => {
+                  setChosen(await addVariant(db, exercise.id, input));
+                  setAdding(false);
+                  load();
+                }}
+              />
+            ) : (
+              <Wide>
+                <Button kind="secondary" icon="add" title={k.addVariant} onPress={() => setAdding(true)} />
+              </Wide>
+            )}
+          </View>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t.catalog.rename.exerciseA11y}
             onPress={() => setRenaming('exercise')}
             style={({ pressed }) => ({
               minHeight: touch,
-              marginTop: space.sm,
+              marginTop: space.md,
+              alignSelf: 'flex-start',
               flexDirection: 'row',
               alignItems: 'center',
               gap: space.sm,
@@ -112,73 +266,9 @@ export default function ExerciseScreen() {
             <Icon name="edit" size={22} />
             <Txt style={{ fontWeight: '600' }}>{t.catalog.rename.change}</Txt>
           </Pressable>
-        </View>
-        <BodyOfExercise main={exercise.primaryMuscle} others={exercise.secondaryMuscles} />
-      </View>
-
-      <Txt accessibilityRole="header" variant="heading" style={{ marginTop: space.lg, marginBottom: space.md }}>
-        {k.variant}
-      </Txt>
-      {variants.length === 2 ? (
-        <View style={{ marginBottom: 14 }}>
-          <Segments
-            options={variants.map((v) => ({ value: v.id, label: v.name }))}
-            value={shown?.id ?? ''}
-            onChange={setChosen}
-          />
-        </View>
-      ) : variants.length > 2 ? (
-        <View style={{ marginBottom: 14, flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-          {variants.map((v) => (
-            <Chip key={v.id} label={v.name} selected={v.id === shown?.id} onPress={() => setChosen(v.id)} />
-          ))}
-        </View>
-      ) : null}
-      <View style={{ gap: space.md }}>
-        {(shown ? [shown] : []).map((v) => (
-          <VariantCard
-            key={`${v.id}:${v.increment}`}
-            variant={v}
-            history={history[v.id]}
-            onRename={() => setRenaming('variant')}
-            onDeleted={v.isCustom && variants.length > 1 ? load : null}
-            onMakeDefault={async () => {
-              await setDefaultVariant(db, exercise.id, v.id);
-              load();
-            }}
-            onUnit={async (unit) => {
-              await setVariantUnit(db, v, unit);
-              load();
-            }}
-            onIncrement={async (inc) => {
-              await setVariantIncrement(db, v.id, inc);
-              load();
-            }}
-            onPair={async (pair) => {
-              await setVariantDumbbellPair(db, v.id, pair);
-              load();
-            }}
-          />
-        ))}
-      </View>
-
-      <View style={{ marginTop: space.sm }}>
-        {adding ? (
-          <NewVariantForm
-            onCancel={() => setAdding(false)}
-            onSave={async (input) => {
-              setChosen(await addVariant(db, exercise.id, input));
-              setAdding(false);
-              load();
-            }}
-          />
-        ) : (
-          <Wide>
-            <Button kind="secondary" icon="add" title={k.addVariant} onPress={() => setAdding(true)} />
-          </Wide>
-        )}
-      </View>
-      {exercise.isCustom ? <DeleteExercise id={exercise.id} name={exercise.name} /> : null}
+          {exercise.isCustom ? <DeleteExercise id={exercise.id} name={exercise.name} /> : null}
+        </>
+      )}
 
       {renaming === 'exercise' ? (
         <RenameDialog

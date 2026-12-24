@@ -1,7 +1,7 @@
 /// <reference types="node" />
 import { migrate } from '../migrations';
 import { deleteGoal, getVariantSets, listGoals, listRecords, saveGoal } from '../progress';
-import { addSet, getVariantHistory, loadLogState } from '../session';
+import { addSet, loadLogState } from '../session';
 import { getActiveRoutine } from '../routine';
 import { openTestDatabase } from '../testing/node-sqlite';
 
@@ -106,7 +106,6 @@ describe('progreso', () => {
     await log('2026-12-10', 45, 12);
     const [record] = await listRecords(db);
     expect(record).toMatchObject({ assisted: true, added: false, heaviestKg: 30 });
-    expect((await getVariantHistory(db, variantId)).heaviest).toMatchObject({ weightKg: 30, reps: 8 });
 
     await saveGoal(db, { variantId, targetKg: 10, deadline: null }, '2026-12-20');
     let [view] = await listGoals(db);

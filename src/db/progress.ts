@@ -18,6 +18,12 @@ export async function getVariantSets(db: SQLiteDatabase, variantId: string): Pro
   );
 }
 
+/** Días de descarga: no dicen cuánto se progresó ni qué peso toca. */
+export async function deloadDates(db: SQLiteDatabase): Promise<Set<string>> {
+  const rows = await db.getAllAsync<{ date: string }>(`SELECT date FROM session WHERE deload = 1`);
+  return new Set(rows.map((r) => r.date));
+}
+
 /** Récord de un ejercicio en la variante que más se ha usado (más sesiones; empate: la más reciente). */
 export type ExerciseRecord = {
   exercise: Pick<Exercise, 'id' | 'name' | 'primaryMuscle'>;

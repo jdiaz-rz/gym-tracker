@@ -7,6 +7,7 @@ import {
   daysBetween,
   goalStatus,
   isNewRecord,
+  recentChange,
   recordIds,
   sessionsOf,
   topSet,
@@ -176,5 +177,24 @@ describe('dominadas y fondos con el propio peso', () => {
     expect(ruleFor(own, 'crunch', body.weights)).toEqual(unknown);
     expect(ruleFor({ ...own, id: 'dominadas.asistida', equipment: 'maquina' }, 'dominadas', [])).toEqual(HELP);
     expect(ruleFor({ ...own, equipment: 'barra' }, 'press-banca', body.weights)).toEqual(LOAD);
+  });
+});
+
+describe('cuánto cambió en las últimas semanas', () => {
+  const at = (date: string, value: number) => ({ date, value });
+
+  it('compara la primera y la última sesión recientes', () => {
+    const points = [at('2026-11-09', 65), at('2026-11-23', 67.5), at('2026-12-20', 72.5)];
+    expect(recentChange(points, TODAY)).toEqual({ by: 7.5, days: 41 });
+  });
+
+  it('no mira lo de hace más de 6 semanas', () => {
+    const points = [at('2026-06-01', 40), at('2026-12-06', 70), at('2026-12-20', 67.5)];
+    expect(recentChange(points, TODAY)).toEqual({ by: -2.5, days: 14 });
+  });
+
+  it('con una sola sesión reciente no dice nada', () => {
+    expect(recentChange([at('2026-06-01', 40), at('2026-12-20', 70)], TODAY)).toBeNull();
+    expect(recentChange([], TODAY)).toBeNull();
   });
 });

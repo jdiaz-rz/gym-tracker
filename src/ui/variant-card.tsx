@@ -2,21 +2,23 @@
 import { type ReactNode, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
-import type { VariantHistory } from '@/db/session';
 import { EQUIPMENT, type Variant, isAssisted, isMachine } from '@/domain/catalog';
 import { shortDate, summarizeSets } from '@/domain/logging';
-import { type WeightUnit, otherUnit } from '@/domain/units';
+import { type HistSet, ruleFor, sessionsOf } from '@/domain/records';
+import type { WeightUnit } from '@/domain/units';
 import { useT } from '@/i18n';
 import { radius, space, touch, useTheme } from '@/theme';
 import { CenteredInput } from '@/ui/centered-input';
 import { DeleteVariant } from '@/ui/delete-variant';
 import { Icon } from '@/ui/icon';
 import { MachineBlock } from '@/ui/machine-3d';
+import { TrendLine } from '@/ui/trend-line';
 import { Card, IconButton, Segments, Txt, UnitSegments, withTypeface } from '@/ui/primitives';
 
 export function VariantCard({
   variant: v,
-  history,
+  sets,
+  onProgress,
   onRename,
   onDeleted,
   onMakeDefault,
@@ -25,7 +27,9 @@ export function VariantCard({
   onPair,
 }: {
   variant: Variant;
-  history?: VariantHistory;
+  sets: HistSet[];
+  /** Abre la página de Progreso. */
+  onProgress: () => void;
   onRename: () => void;
   /** Después de borrarla, o null si no se puede borrar. */
   onDeleted: (() => void) | null;
@@ -59,9 +63,9 @@ export function VariantCard({
         </Pressable>
       </View>
 
-      <HistoryLines history={history} unit={v.unit} assisted={isAssisted(v)} />
+      <LastTime variant={v} sets={sets} onPress={onProgress} />
 
-      <View style={{ gap: 10, paddingTop: 14, borderTopWidth: 1, borderTopColor: c.border }}>
+      <View style={{ gap: 10 }}>
         <UnitRow label={isMachine(v.equipment) ? k.machineUses : k.weightIn} value={v.unit} onChange={onUnit} />
         <Row oneLine label={k.minStep}>
           <StepField value={v.increment} unit={v.unit} onChange={onIncrement} />
@@ -169,52 +173,45 @@ function StepField({ value, unit, onChange }: { value: number; unit: WeightUnit;
   );
 }
 
-/** Máximo y última vez de una variante, en su unidad y convertidos a la otra. */
-function HistoryLines({ history, unit, assisted }: { history?: VariantHistory; unit: WeightUnit; assisted: boolean }) {
+/** La última vez y cómo va subiendo; al tocarla se abre Progreso. */
+function LastTime({ variant, sets, onPress }: { variant: Variant; sets: HistSet[]; onPress: () => void }) {
   const c = useTheme();
   const t = useT();
-  if (!history) return null;
-  const { heaviest, last } = history;
-  if (!heaviest || last.length === 0) {
+  const sessions = sessionsOf(sets, ruleFor(variant, variant.exerciseId, []));
+  const last = sessions.at(-1);
+  if (!last) {
     return (
       <Txt variant="small" muted>
         {t.catalog.sheet.noSets}
       </Txt>
     );
   }
-  const other = otherUnit(unit);
-  const rows = [
-    { label: assisted ? t.assisted.least : t.catalog.sheet.max, sets: [heaviest], date: heaviest.date },
-    { label: t.catalog.sheet.last, sets: last, date: last[0].date },
-  ];
+  // Sin carga en ninguna serie, lo que mejora son las repeticiones.
+  const loaded = isAssisted(variant) || sets.some((s) => s.weightKg > 0);
+  const line = sessions.map((s) => (loaded ? s.workingKg : Math.max(...s.sets.map((x) => x.reps))));
   return (
-    <View style={{ marginBottom: -14 }}>
-      {rows.map((r) => (
-        <View key={r.label} style={{ paddingVertical: space.md, borderTopWidth: 1, borderTopColor: c.border }}>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: space.md }}>
-            <Txt variant="small" muted>
-              {r.label}
-            </Txt>
-            <Txt variant="small" muted>
-              {shortDate(r.date, t)}
-            </Txt>
-          </View>
-          <View
-            style={{
-              marginTop: 2,
-              flexDirection: 'row',
-              flexWrap: 'wrap',
-              alignItems: 'baseline',
-              justifyContent: 'space-between',
-              columnGap: space.md,
-            }}>
-            <Txt variant="subheading">{summarizeSets(r.sets, unit, t)}</Txt>
-            <Txt variant="small" muted>
-              {summarizeSets(r.sets, other, t)}
-            </Txt>
-          </View>
-        </View>
-      ))}
-    </View>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityHint={t.progress.exercise.openProgress}
+      onPress={onPress}
+      style={({ pressed }) => ({
+        paddingVertical: space.md,
+        paddingHorizontal: 14,
+        borderRadius: 16,
+        backgroundColor: c.surfaceRaised,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: space.md,
+        opacity: pressed ? 0.7 : 1,
+      })}>
+      <View style={{ flex: 1 }}>
+        <Txt variant="small" muted>
+          {t.catalog.sheet.last}, {shortDate(last.date, t)}
+        </Txt>
+        <Txt variant="subheading">{summarizeSets(last.sets, variant.unit, t)}</Txt>
+      </View>
+      <TrendLine values={line} />
+      <Icon name="forward" size={20} color={c.textMuted} />
+    </Pressable>
   );
 }

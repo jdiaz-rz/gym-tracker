@@ -10,7 +10,7 @@ import { type SetDraft, positionOf, unsavedSets } from '@/domain/set-draft';
 import { belongsTo } from '@/domain/today';
 import type { WarmupSet } from '@/domain/warmup';
 
-import { getExercise, isAssistedVariant } from './catalog';
+import { getExercise } from './catalog';
 import { listBodyWeights } from './profile';
 import { getVariantSets } from './progress';
 import { listDrafts } from './set-draft';
@@ -296,21 +296,4 @@ export async function getDayProgress(db: SQLiteDatabase, day: RoutineDay, date: 
     progress[ex.id] = { done: mine.length, exerciseId };
   }
   return progress;
-}
-
-export type VariantHistory = {
-  /** La serie con más carga, o con menos ayuda en máquina asistida (a igual carga, la de más repeticiones; a igualdad, la primera lograda). */
-  heaviest: LoggedSet | null;
-  /** Series de la sesión más reciente con esa variante, incluida la de hoy. */
-  last: LoggedSet[];
-};
-
-export async function getVariantHistory(db: SQLiteDatabase, variantId: string): Promise<VariantHistory> {
-  const order = (await isAssistedVariant(db, variantId)) ? 'ASC' : 'DESC';
-  const row = await db.getFirstAsync<SetRow>(
-    `${SELECT_SETS} WHERE st.variant_id = ? ORDER BY st.weight_kg ${order}, st.reps DESC, se.date ASC LIMIT 1`,
-    variantId,
-  );
-  const last = await getPreviousSets(db, variantId, '9999-12-31');
-  return { heaviest: row ? toSet(row) : null, last };
 }

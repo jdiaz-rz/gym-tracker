@@ -156,7 +156,12 @@ function RecordRow({ record: r }: { record: ExerciseRecord }) {
   return (
     <Pressable
       accessibilityRole="button"
-      onPress={() => router.push({ pathname: '/progreso/[id]', params: { id: r.exercise.id, variante: r.variant.id } })}
+      onPress={() =>
+        router.push({
+          pathname: '/ejercicio/[id]',
+          params: { id: r.exercise.id, variante: r.variant.id, pagina: 'progreso' },
+        })
+      }
       style={({ pressed }) => ({
         minHeight: 72,
         flexDirection: 'row',
