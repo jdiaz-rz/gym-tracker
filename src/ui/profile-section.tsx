@@ -233,6 +233,9 @@ export function ProfileSection() {
         {deleting ? (
           <Confirm
             text={k.confirmDelete}
+            loses={k.loses}
+            keeps={k.keeps}
+            note={k.deleteNote}
             yes={k.yesDelete}
             onYes={() => act(() => deleteProfile(db), k.deleted).then(() => setDeleting(false))}
             onNo={() => setDeleting(false)}

@@ -66,11 +66,14 @@ export const discomfort = {
     from: (since: string, ended: string) => `Del ${since} al ${ended}`,
     again: 'Volvió',
     remove: 'Borrar',
-    confirmRemove: '¿Borrarla del historial? No se puede deshacer.',
+    confirmRemove: '¿Borrarla del historial?',
+    removeNote: 'No se puede deshacer.',
     yesRemove: 'Sí, borrar',
     deleteAll: 'Borrar todo esto',
-    confirmDeleteAll:
-      '¿Borrar todas tus molestias y las indicaciones de profesionales? No se puede deshacer. Las copias que ya guardaste en un archivo no cambian: bórralas aparte si lo necesitas.',
+    confirmDeleteAll: '¿Borrar todo esto?',
+    losesAll: 'todas tus molestias y las indicaciones de profesionales.',
+    deleteAllNote:
+      'No se puede deshacer. Las copias que ya guardaste en un archivo no cambian: bórralas aparte si lo necesitas.',
     yesDeleteAll: 'Sí, borrar todo',
     privacy:
       'Se guarda solo en este celular, en las copias que hagas y, si la tienes activada, en la copia de Google de tu Android.',

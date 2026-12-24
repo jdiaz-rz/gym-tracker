@@ -14,6 +14,7 @@ export const catalog: Dict['catalog'] = {
   sheet: {
     main: (muscle) => `Main: ${muscle}`,
     also: (muscles) => `Also: ${muscles}`,
+    yours: 'You created it',
     addVariant: 'Add variant (another machine, cable…)',
     addVariantTitle: 'Add variant',
     isDefault: 'Default',
@@ -51,20 +52,18 @@ export const catalog: Dict['catalog'] = {
   },
   removeVariant: {
     button: 'Delete variant',
-    keepsHistory: (sets) =>
-      `It has ${sets === 1 ? '1 logged set' : `${sets} logged sets`}: you can’t choose it anymore, but your sets, records and goals stay in your history.`,
+    noMore: 'You can’t choose it anymore.',
     losesGoal: 'It has no logged sets: it’s deleted completely, with its goal.',
   },
   remove: {
     button: 'Delete exercise',
     confirm: (name) => `Delete “${name}”?`,
-    keepsHistory: (sets) =>
-      `It has ${sets === 1 ? '1 logged set' : `${sets} logged sets`}: it leaves the exercise list, but your sets, records and goals stay in your history.`,
+    loses: (days) =>
+      days
+        ? `the exercise from your list and from ${days === 1 ? '1 routine day' : `${days} routine days`}.`
+        : 'the exercise from your list.',
+    keepsHistory: (sets) => `${sets === 1 ? 'your set' : `your ${sets} sets`}, records and goals, in your history.`,
     noHistory: 'It has no logged sets: it’s deleted completely.',
-    inRoutines: (days) =>
-      days === 1
-        ? 'It’s in 1 routine day; it will be removed from it.'
-        : `It’s in ${days} routine days; it will be removed from them.`,
     yes: 'Yes, delete',
   },
   new: {

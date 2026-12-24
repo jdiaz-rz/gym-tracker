@@ -10,6 +10,7 @@ import { saveAsDay } from '@/db/saved-days';
 import { type Routine, type RoutineDay, WEEKDAYS, type Weekday } from '@/domain/routine';
 import { useT } from '@/i18n';
 import { space, useTheme } from '@/theme';
+import { Confirm } from '@/ui/confirm';
 import { musclesOf, useMuscleOf } from '@/ui/body-mini';
 import { EditDayRow } from '@/ui/edit-day-row';
 import { FocusBox, FocusPanel } from '@/ui/focus';
@@ -110,22 +111,18 @@ export function WeekEditor({
     }
     if (action.kind === 'quitar' && action.weekday === w) {
       return (
-        <View style={{ gap: space.sm }}>
-          <Txt variant="small">{k.confirmRemove(action.day.name)}</Txt>
-          <View style={{ flexDirection: 'row', gap: space.sm }}>
-            <SmallButton
-              title={k.yesRemove}
-              accent
-              disabled={busy}
-              onPress={async () => {
-                await removeDay(db, action.day.id);
-                setAction(null);
-                onChanged();
-              }}
-            />
-            <SmallButton title={t.common.cancel} onPress={() => setAction(null)} />
-          </View>
-        </View>
+        <Confirm
+          text={k.confirmRemove(action.day.name)}
+          note={k.removeNote}
+          yes={k.yesRemove}
+          busy={busy}
+          onYes={async () => {
+            await removeDay(db, action.day.id);
+            setAction(null);
+            onChanged();
+          }}
+          onNo={() => setAction(null)}
+        />
       );
     }
     if (action.kind === 'desde' && action.weekday === w) {

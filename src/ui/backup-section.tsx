@@ -4,12 +4,12 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 import { Platform, View } from 'react-native';
 
-import { getBackupStatus, getSnapshotDate, importData, schemaVersion, undoImport } from '@/db/backup';
-import { type Backup, backupSummary, parseBackup } from '@/domain/backup';
+import { currentSummary, getBackupStatus, getSnapshotDate, importData, schemaVersion, undoImport } from '@/db/backup';
+import { type Backup, type BackupSummary, backupSummary, parseBackup } from '@/domain/backup';
 import { localDate, shortDate } from '@/domain/logging';
 import { daysBetween } from '@/domain/records';
 import { useT } from '@/i18n';
-import { radius, space, useTheme } from '@/theme';
+import { FocusPanelContext, space, useTheme } from '@/theme';
 import {
   CAN_SAVE_TO_DEVICE,
   type ExportMode,
@@ -19,7 +19,9 @@ import {
   SAVES_TO_DOWNLOADS,
   savedFolder,
 } from '@/ui/backup-files';
+import { ImportPreview } from '@/ui/backup-import';
 import { Icon } from '@/ui/icon';
+import { TextButton } from '@/ui/pieces';
 import { Button, Card, Txt } from '@/ui/primitives';
 import { useRestTimer } from '@/ui/rest-timer';
 
@@ -41,6 +43,7 @@ export function BackupSection() {
   const [last, setLast] = useState<string | null>(null);
   const [snapshot, setSnapshot] = useState<string | null>(null);
   const [pending, setPending] = useState<Backup | null>(null);
+  const [now, setNow] = useState<BackupSummary | null>(null);
   const [message, setMessage] = useState<Message | null>(null);
   const [busy, setBusy] = useState(false);
   const [confirmUndo, setConfirmUndo] = useState(false);
@@ -96,7 +99,7 @@ export function BackupSection() {
     });
 
   /** En Android, "Exportar copia" abre las dos formas; en lo demás exporta directo. */
-  const onExportPress = () => (CAN_SAVE_TO_DEVICE ? setChoosing((v) => !v) : onExport('share'));
+  const onExportPress = () => (CAN_SAVE_TO_DEVICE ? setChoosing(true) : onExport('share'));
 
   const onPick = () =>
     run(async () => {
@@ -106,6 +109,7 @@ export function BackupSection() {
       const parsed = parseBackup(text, await schemaVersion(db), t);
       if (!parsed.ok) return setMessage({ text: parsed.error, warn: true });
       setMessage(null);
+      setNow(await currentSummary(db));
       setPending(parsed.backup);
     });
 
@@ -124,8 +128,6 @@ export function BackupSection() {
       if (await undoImport(db)) await afterReplace(b.undone);
     });
 
-  const summary = pending ? backupSummary(pending) : null;
-
   return (
     <Card style={{ padding: space.lg, gap: space.md }}>
       <View style={{ flexDirection: 'row', gap: 14, marginBottom: space.xs }}>
@@ -139,62 +141,56 @@ export function BackupSection() {
           </Txt>
         </View>
       </View>
-      <Button
-        title={choosing ? t.common.cancel : b.export}
-        icon={choosing ? undefined : 'export'}
-        kind={choosing ? 'secondary' : 'primary'}
-        disabled={busy}
-        onPress={onExportPress}
-      />
-      {choosing ? (
-        <View
-          style={{
-            backgroundColor: c.surfaceRaised,
-            borderRadius: radius.md,
-            padding: 14,
-            gap: space.sm,
-          }}>
-          <Txt style={{ fontWeight: '600' }}>{b.where}</Txt>
-          <Button
-            title={
-              SAVES_TO_DOWNLOADS
-                ? b.onDeviceIn(b.folders.Download)
-                : folder
-                  ? b.onDeviceIn(folderLabel(folder, t))
-                  : b.onDevice
-            }
-            disabled={busy}
-            onPress={() => onExport('device')}
-          />
-          <Button kind="secondary" title={b.share} disabled={busy} onPress={() => onExport('share')} />
-          <Txt variant="small" muted>
+      {pending && now ? (
+        <ImportPreview
+          date={localDate(new Date(pending.exportedAt))}
+          now={now}
+          copy={backupSummary(pending)}
+          busy={busy}
+          onReplace={onImport}
+          onCancel={() => setPending(null)}
+        />
+      ) : choosing ? (
+        <View style={{ padding: 14, borderRadius: 18, backgroundColor: c.panel }}>
+          <Txt variant="subheading">{b.where}</Txt>
+          <FocusPanelContext value={true}>
+            <View style={{ marginTop: space.md, gap: space.sm }}>
+              <Button icon="export" title={b.share} disabled={busy} onPress={() => onExport('share')} />
+              <Button
+                kind="secondary"
+                title={
+                  SAVES_TO_DOWNLOADS
+                    ? b.onDeviceIn(b.folders.Download)
+                    : folder
+                      ? b.onDeviceIn(folderLabel(folder, t))
+                      : b.onDevice
+                }
+                disabled={busy}
+                onPress={() => onExport('device')}
+              />
+              {folder ? (
+                <Button
+                  kind="secondary"
+                  title={b.changeFolder}
+                  disabled={busy}
+                  onPress={() => onExport('device', true)}
+                />
+              ) : null}
+            </View>
+          </FocusPanelContext>
+          <Txt variant="small" muted style={{ marginTop: space.md }}>
             {folder || SAVES_TO_DOWNLOADS ? b.folderHint : b.firstTime}
           </Txt>
-          {folder ? (
-            <Button kind="secondary" title={b.changeFolder} disabled={busy} onPress={() => onExport('device', true)} />
-          ) : null}
+          <View style={{ marginTop: space.xs, marginBottom: -space.sm }}>
+            <TextButton title={t.common.cancel} onPress={() => setChoosing(false)} />
+          </View>
         </View>
       ) : (
-        <Button kind="secondary" icon="import" title={b.import} disabled={busy} onPress={onPick} />
-      )}
-
-      {summary && pending ? (
-        <View style={{ borderTopWidth: 1, borderTopColor: c.border, paddingTop: space.md, gap: space.sm }}>
-          <Txt style={{ fontWeight: '600' }}>{b.copyOf(shortDate(localDate(new Date(pending.exportedAt)), t))}</Txt>
-          <Txt variant="small" muted>
-            {b.summary(summary.sets, summary.sessions)}
-            {summary.lastSession ? b.lastSession(shortDate(summary.lastSession, t)) : ''}
-            {summary.goals ? b.goals(summary.goals) : ''}
-            {summary.photos ? b.photos(summary.photos) : ''}
-            {summary.outings ? b.outings(summary.outings) : ''}.
-          </Txt>
-          <Txt variant="small" style={{ color: c.warning }}>
-            {b.replacesAll(web)}
-          </Txt>
-          <Button title={b.replace} disabled={busy} onPress={onImport} />
-          <Button kind="secondary" title={t.common.cancel} disabled={busy} onPress={() => setPending(null)} />
+        <View style={{ gap: space.sm }}>
+          <Button title={b.export} icon="export" disabled={busy} onPress={onExportPress} />
+          <Button kind="secondary" icon="import" title={b.import} disabled={busy} onPress={onPick} />
         </View>
-      ) : null}
+      )}
 
       {message ? (
         <Txt variant="small" style={{ color: message.warn ? c.warning : c.textMuted }} accessibilityLiveRegion="polite">
@@ -202,7 +198,7 @@ export function BackupSection() {
         </Txt>
       ) : null}
 
-      {snapshot ? (
+      {snapshot && !pending && !choosing ? (
         <Button
           kind="secondary"
           disabled={busy}

@@ -10,7 +10,7 @@ import { space, useTheme } from '@/theme';
 import { Confirm } from '@/ui/confirm';
 import { BigNumberField } from '@/ui/fields';
 import { Icon } from '@/ui/icon';
-import { Button, Card, SmallButton, Txt, UnitSegments } from '@/ui/primitives';
+import { Button, Card, SmallButton, Txt, UnitSegments, IconButton } from '@/ui/primitives';
 
 const SHOWN = 5;
 
@@ -82,14 +82,18 @@ export function WeightLog({
             return (
               <View key={e.date} style={{ borderTopWidth: i ? 1 : 0, borderTopColor: c.border, gap: space.sm }}>
                 <View style={{ minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: space.md }}>
-                  <Txt style={{ fontWeight: '600' }}>{w(e.kg)}</Txt>
+                  <Txt variant="subheading" style={{ minWidth: 76 }}>
+                    {w(e.kg)}
+                  </Txt>
                   <Txt variant="small" muted style={{ flex: 1 }}>
                     {/* El año solo si no es el de ahora: en un historial largo la fecha corta se repite. */}
                     {date}
                     {e.date.slice(0, 4) === today.slice(0, 4) ? '' : ` ${e.date.slice(0, 4)}`}
                   </Txt>
                   {removing === e.date ? null : (
-                    <SmallButton title={k.remove} label={k.removeA11y(date)} onPress={() => setRemoving(e.date)} />
+                    <View style={{ marginRight: -space.md }}>
+                      <IconButton icon="trash" label={k.removeA11y(date)} onPress={() => setRemoving(e.date)} />
+                    </View>
                   )}
                 </View>
                 {removing === e.date ? (

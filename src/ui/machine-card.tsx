@@ -192,7 +192,13 @@ export function MachineCard({
         ) : null}
       </View>
       {confirmRemove ? (
-        <Confirm text={m.confirmRemove} yes={m.removePhoto} onYes={removePhoto} onNo={() => setConfirmRemove(false)} />
+        <Confirm
+          text={m.confirmRemove}
+          note={m.removeNote}
+          yes={m.removePhoto}
+          onYes={removePhoto}
+          onNo={() => setConfirmRemove(false)}
+        />
       ) : null}
 
       <Txt variant="subheading" style={{ marginTop: 14 }}>

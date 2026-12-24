@@ -12,6 +12,7 @@ export const catalog = {
   sheet: {
     main: (muscle: string) => `Principal: ${muscle}`,
     also: (muscles: string) => `También: ${muscles}`,
+    yours: 'Lo creaste tú',
     addVariant: 'Agregar variante (otra máquina, polea…)',
     addVariantTitle: 'Agregar variante',
     isDefault: 'Por defecto',
@@ -49,20 +50,19 @@ export const catalog = {
   },
   removeVariant: {
     button: 'Borrar variante',
-    keepsHistory: (sets: number) =>
-      `Tiene ${sets === 1 ? '1 serie anotada' : `${sets} series anotadas`}: ya no la podrás elegir, pero tus series, récords y metas se conservan en el historial.`,
+    noMore: 'Ya no la podrás elegir.',
     losesGoal: 'No tiene series anotadas: se borra del todo, con su meta.',
   },
   remove: {
     button: 'Borrar ejercicio',
     confirm: (name: string) => `¿Borrar «${name}»?`,
+    loses: (days: number) =>
+      days
+        ? `el ejercicio de tu lista y de ${days === 1 ? '1 día' : `${days} días`} de rutina.`
+        : 'el ejercicio de tu lista.',
     keepsHistory: (sets: number) =>
-      `Tiene ${sets === 1 ? '1 serie anotada' : `${sets} series anotadas`}: sale de la lista de ejercicios, pero tus series, récords y metas se conservan en el historial.`,
+      `${sets === 1 ? 'tu serie' : `tus ${sets} series`}, récords y metas, en el historial.`,
     noHistory: 'No tiene series anotadas: se borra del todo.',
-    inRoutines: (days: number) =>
-      days === 1
-        ? 'Está en 1 día de rutina; se quitará de él.'
-        : `Está en ${days} días de rutina; se quitará de ellos.`,
     yes: 'Sí, borrar',
   },
   new: {

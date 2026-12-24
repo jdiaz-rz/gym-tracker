@@ -12,10 +12,11 @@ import { saveAsDay } from '@/db/saved-days';
 import { MAX_REST } from '@/domain/cycle';
 import type { Routine, RoutineDay } from '@/domain/routine';
 import { space } from '@/theme';
+import { Confirm } from '@/ui/confirm';
 import { musclesOf, useMuscleOf } from '@/ui/body-mini';
 import { EditDayRow } from '@/ui/edit-day-row';
 import { TextButton, Wide } from '@/ui/pieces';
-import { Button, Card, Txt, SmallButton } from '@/ui/primitives';
+import { Button, Card } from '@/ui/primitives';
 import { Tile } from '@/ui/rows';
 import { Stepper } from '@/ui/stepper';
 
@@ -83,18 +84,14 @@ export function CycleEditor({
                   setOpen(shown ? null : { kind: 'opciones', dayId: day.id });
                 }}>
                 {shown === 'quitar' ? (
-                  <View style={{ gap: space.md }}>
-                    <Txt>{k.confirmRemove(day.name)}</Txt>
-                    <View style={{ flexDirection: 'row', gap: space.sm }}>
-                      <SmallButton
-                        title={k.yesRemove}
-                        accent
-                        disabled={busy}
-                        onPress={() => run(() => removeDay(db, day.id))}
-                      />
-                      <SmallButton title={t.common.cancel} onPress={() => setOpen(null)} />
-                    </View>
-                  </View>
+                  <Confirm
+                    text={k.confirmRemove(day.name)}
+                    note={k.removeNote}
+                    yes={k.yesRemove}
+                    busy={busy}
+                    onYes={() => run(() => removeDay(db, day.id))}
+                    onNo={() => setOpen(null)}
+                  />
                 ) : (
                   <>
                     <View style={{ flexDirection: 'row', gap: space.sm }}>

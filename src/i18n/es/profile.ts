@@ -11,7 +11,6 @@ export const profile = {
   noWeights: 'Todavía no has anotado tu peso.',
   seeAll: (n: number) => `Ver los ${n}`,
   seeLess: 'Ver menos',
-  remove: 'Borrar',
   removeA11y: (date: string) => `Borrar el peso del ${date}`,
   confirmRemove: (weight: string, date: string) => `¿Borrar ${weight} del ${date}?`,
   yesRemove: 'Sí, borrar',
@@ -37,8 +36,11 @@ export const profile = {
   privacy:
     'Se guarda solo en este celular, en las copias que hagas y, si la tienes activada, en la copia de Google de tu Android.',
   deleteAll: 'Borrar mi perfil',
-  confirmDelete:
-    '¿Borrar tu objetivo, tu nivel, con quién te comparas, tu fecha de nacimiento y todo el historial de peso corporal? No se puede deshacer. Tus entrenamientos se conservan. Las copias que ya guardaste en un archivo no cambian: bórralas aparte si lo necesitas.',
+  confirmDelete: '¿Borrar tu perfil?',
+  loses: 'tu objetivo, tu nivel, con quién te comparas, tu fecha de nacimiento y todo tu peso corporal.',
+  keeps: 'tus entrenamientos.',
+  deleteNote:
+    'No se puede deshacer. Las copias que ya guardaste en un archivo no cambian: bórralas aparte si lo necesitas.',
   yesDelete: 'Sí, borrar mi perfil',
   deleted: 'Borraste tu perfil.',
   chartEdit: 'Anotar o corregir mi peso',

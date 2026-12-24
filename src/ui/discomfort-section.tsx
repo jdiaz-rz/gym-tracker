@@ -191,6 +191,7 @@ export function DiscomfortSection() {
               {removing === d.id ? (
                 <Confirm
                   text={s.confirmRemove}
+                  note={s.removeNote}
                   yes={s.yesRemove}
                   onYes={() => act(() => deleteDiscomfort(db, d.id)).then(() => setRemoving(null))}
                   onNo={() => setRemoving(null)}
@@ -211,6 +212,8 @@ export function DiscomfortSection() {
       {data.all.length + data.indications.length === 0 ? null : wiping ? (
         <Confirm
           text={s.confirmDeleteAll}
+          loses={s.losesAll}
+          note={s.deleteAllNote}
           yes={s.yesDeleteAll}
           onYes={() => act(() => deleteAllDiscomforts(db)).then(() => setWiping(false))}
           onNo={() => setWiping(false)}

@@ -213,7 +213,13 @@ export default function OutingScreen() {
       </Wide>
       {removing ? (
         <Wide style={{ marginTop: space.md }}>
-          <Confirm text={k.removeAsk} yes={k.removeYes} onYes={remove} onNo={() => setRemoving(false)} />
+          <Confirm
+            text={k.removeAsk}
+            note={k.removeNote}
+            yes={k.removeYes}
+            onYes={remove}
+            onNo={() => setRemoving(false)}
+          />
         </Wide>
       ) : null}
 

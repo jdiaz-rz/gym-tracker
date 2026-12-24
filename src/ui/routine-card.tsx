@@ -7,6 +7,7 @@ import type { From, RoutineSummary } from '@/db/routines';
 import type { Routine } from '@/domain/routine';
 import { useT } from '@/i18n';
 import { FocusPanelContext, radius, space, useTheme } from '@/theme';
+import { Confirm } from '@/ui/confirm';
 import { Button, Card, SmallButton, Txt } from '@/ui/primitives';
 import { RoutineWeek } from '@/ui/routine-week';
 import { Tile } from '@/ui/rows';
@@ -101,16 +102,15 @@ export function RoutineCard({
           </View>
         </Ask>
       ) : (
-        <Ask title={k.confirmDelete} note={k.deleteNote}>
-          <View style={{ flexDirection: 'row', gap: space.sm }}>
-            <Half>
-              <SmallButton title={t.common.cancel} onPress={() => onPanel(null)} />
-            </Half>
-            <Half>
-              <SmallButton title={k.delete} accent disabled={busy} onPress={onDelete} />
-            </Half>
-          </View>
-        </Ask>
+        <Confirm
+          text={k.confirmDelete(r.name)}
+          loses={k.loses}
+          keeps={k.keeps}
+          yes={k.yesDelete}
+          busy={busy}
+          onYes={onDelete}
+          onNo={() => onPanel(null)}
+        />
       )}
     </Card>
   );

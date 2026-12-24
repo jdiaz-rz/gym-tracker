@@ -13,7 +13,6 @@ export const profile: Dict['profile'] = {
   noWeights: 'You haven’t logged your weight yet.',
   seeAll: (n) => `See all ${n}`,
   seeLess: 'See fewer',
-  remove: 'Delete',
   removeA11y: (date) => `Delete the weight from ${date}`,
   confirmRemove: (weight, date) => `Delete ${weight} from ${date}?`,
   yesRemove: 'Yes, delete',
@@ -39,8 +38,11 @@ export const profile: Dict['profile'] = {
   privacy:
     'It’s stored only on this phone, in the backups you make and, if you have it turned on, in your Android’s Google backup.',
   deleteAll: 'Delete my profile',
-  confirmDelete:
-    'Delete your goal, your level, who you compare with, your date of birth and your whole body weight history? This can’t be undone. Your workouts are kept. Backups you already saved to a file don’t change: delete them separately if you need to.',
+  confirmDelete: 'Delete your profile?',
+  loses: 'your goal, your level, who you compare with, your date of birth and all your body weight.',
+  keeps: 'your workouts.',
+  deleteNote:
+    'This can’t be undone. Backups you already saved to a file don’t change: delete them separately if you need to.',
   yesDelete: 'Yes, delete my profile',
   deleted: 'You deleted your profile.',
   chartEdit: 'Log or correct my weight',

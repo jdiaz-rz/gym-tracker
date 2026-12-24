@@ -156,6 +156,11 @@ export default function ExerciseScreen() {
               {k.also(exercise.secondaryMuscles.map((m) => t.labels.muscles[m]).join(', '))}
             </Txt>
           ) : null}
+          {exercise.isCustom ? (
+            <Txt variant="small" style={{ color: c.textSoft }}>
+              {k.yours}
+            </Txt>
+          ) : null}
         </View>
         <BodyOfExercise small main={exercise.primaryMuscle} others={exercise.secondaryMuscles} />
       </View>

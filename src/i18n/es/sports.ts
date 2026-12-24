@@ -43,7 +43,8 @@ export const sports = {
     save: 'Guardar salida',
     saveEdit: 'Guardar cambios',
     remove: 'Borrar esta salida',
-    removeAsk: 'Se borra esta salida y no se puede recuperar.',
+    removeAsk: '¿Borrar esta salida?',
+    removeNote: 'No se puede recuperar.',
     removeYes: 'Sí, borrar',
   },
   progress: {

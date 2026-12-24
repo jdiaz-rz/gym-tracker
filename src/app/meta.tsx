@@ -16,6 +16,7 @@ import { LeaveDialog, useLeaveGuard } from '@/ui/leave-guard';
 import { BigStepField } from '@/ui/fields';
 import { Warning, Wide } from '@/ui/pieces';
 import { Button, Card, Chip, IconButton, SmallButton, Txt, ScreenTitle } from '@/ui/primitives';
+import { Confirm } from '@/ui/confirm';
 
 const QUICK = [
   { key: 'months3', months: 3 },
@@ -234,15 +235,20 @@ export default function GoalScreen() {
       <Wide style={{ marginTop: space.lg, gap: space.sm }}>
         <Button title={id ? k.saveChanges : k.create} disabled={!valid} onPress={save} />
         {id ? (
-          <Button
-            kind="secondary"
-            title={confirmDelete ? k.confirmDelete : k.delete}
-            onPress={async () => {
-              if (!confirmDelete) return setConfirmDelete(true);
-              await deleteGoal(db, id);
-              guard.leave(finish);
-            }}
-          />
+          confirmDelete ? (
+            <Confirm
+              text={k.confirmDelete}
+              keeps={k.keeps}
+              yes={k.yesDelete}
+              onYes={async () => {
+                await deleteGoal(db, id);
+                guard.leave(finish);
+              }}
+              onNo={() => setConfirmDelete(false)}
+            />
+          ) : (
+            <Button kind="secondary" title={k.delete} onPress={() => setConfirmDelete(true)} />
+          )
         ) : null}
       </Wide>
 

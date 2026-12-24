@@ -23,6 +23,9 @@ export const common = {
     incomplete: 'Falta algo por llenar para poder guardar. Si sales ahora, se pierde.',
   },
   delete: 'Borrar',
+  /** En las preguntas antes de borrar. */
+  loses: 'Se borra:',
+  keeps: 'Se conserva:',
   back: 'Volver',
   backTo: (screen: string) => `Volver a ${screen}`,
   done: 'Listo',

@@ -5,8 +5,8 @@ import { View } from 'react-native';
 
 import { type VariantUsage, deleteCustomVariant, variantUsage } from '@/db/variant-delete';
 import { useT } from '@/i18n';
-import { space } from '@/theme';
-import { Txt, SmallButton } from '@/ui/primitives';
+import { Confirm } from '@/ui/confirm';
+import { SmallButton } from '@/ui/primitives';
 
 export function DeleteVariant({ id, name, onDeleted }: { id: string; name: string; onDeleted: () => void }) {
   const t = useT();
@@ -23,24 +23,18 @@ export function DeleteVariant({ id, name, onDeleted }: { id: string; name: strin
     );
   }
   return (
-    <View style={{ gap: space.sm }}>
-      <Txt>{t.catalog.remove.confirm(name)}</Txt>
-      <Txt variant="small" muted>
-        {usage.sets ? k.keepsHistory(usage.sets) : usage.goals ? k.losesGoal : t.catalog.remove.noHistory}
-      </Txt>
-      <View style={{ flexDirection: 'row', gap: space.sm }}>
-        <SmallButton
-          title={t.catalog.remove.yes}
-          accent
-          disabled={busy}
-          onPress={async () => {
-            setBusy(true);
-            await deleteCustomVariant(db, id);
-            onDeleted();
-          }}
-        />
-        <SmallButton title={t.common.cancel} onPress={() => setUsage(null)} />
-      </View>
-    </View>
+    <Confirm
+      text={t.catalog.remove.confirm(name)}
+      keeps={usage.sets ? t.catalog.remove.keepsHistory(usage.sets) : undefined}
+      note={usage.sets ? k.noMore : usage.goals ? k.losesGoal : t.catalog.remove.noHistory}
+      yes={t.catalog.remove.yes}
+      busy={busy}
+      onYes={async () => {
+        setBusy(true);
+        await deleteCustomVariant(db, id);
+        onDeleted();
+      }}
+      onNo={() => setUsage(null)}
+    />
   );
 }

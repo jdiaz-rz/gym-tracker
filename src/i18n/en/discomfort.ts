@@ -62,11 +62,14 @@ export const discomfort: Dict['discomfort'] = {
     from: (since, ended) => `From ${since} to ${ended}`,
     again: 'It’s back',
     remove: 'Delete',
-    confirmRemove: 'Delete it from your history? This can’t be undone.',
+    confirmRemove: 'Delete it from your history?',
+    removeNote: 'This can’t be undone.',
     yesRemove: 'Yes, delete',
     deleteAll: 'Delete all of this',
-    confirmDeleteAll:
-      'Delete all your discomforts and the advice from professionals? This can’t be undone. Backups you already saved to a file don’t change: delete them separately if you need to.',
+    confirmDeleteAll: 'Delete all of this?',
+    losesAll: 'all your discomforts and the advice from professionals.',
+    deleteAllNote:
+      'This can’t be undone. Backups you already saved to a file don’t change: delete them separately if you need to.',
     yesDeleteAll: 'Yes, delete everything',
     privacy:
       'It’s stored only on this phone, in the backups you make and, if you have it turned on, in your Android’s Google backup.',

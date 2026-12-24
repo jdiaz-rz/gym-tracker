@@ -68,7 +68,9 @@ export function SavedDaysSection() {
           {confirm === d.id ? (
             <Confirm
               text={k.confirmDelete(d.name)}
-              yes={t.routines.list.delete}
+              loses={k.loses}
+              keeps={k.keeps}
+              yes={t.routines.list.yesDelete}
               onNo={() => setConfirm(null)}
               onYes={async () => {
                 await deleteSavedDay(db, d.id);

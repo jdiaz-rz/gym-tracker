@@ -89,15 +89,17 @@ export function parseBackup(text: string, currentSchema: number, t: Dict): Parse
   return { ok: true, backup: b as Backup };
 }
 
-/** Lo que trae una copia, para mostrarlo antes de importar. */
-export function backupSummary(b: Backup): {
+export type BackupSummary = {
   sets: number;
   sessions: number;
   goals: number;
   photos: number;
   outings: number;
   lastSession: string | null;
-} {
+};
+
+/** Lo que trae una copia, para mostrarlo antes de importar. */
+export function backupSummary(b: Backup): BackupSummary {
   const sessions = (b.tables.session ?? []).map((r) => String(r.date)).sort();
   return {
     sets: b.tables.exercise_set?.length ?? 0,

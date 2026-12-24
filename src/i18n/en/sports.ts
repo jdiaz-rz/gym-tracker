@@ -41,7 +41,8 @@ export const sports: Dict['sports'] = {
     save: 'Save outing',
     saveEdit: 'Save changes',
     remove: 'Delete this outing',
-    removeAsk: "This outing is deleted and can't be recovered.",
+    removeAsk: 'Delete this outing?',
+    removeNote: "It can't be recovered.",
     removeYes: 'Yes, delete',
   },
   progress: {

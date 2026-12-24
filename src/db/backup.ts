@@ -1,7 +1,15 @@
 // Copia de seguridad: exportar todo, importar reemplazando (con lo anterior guardado para deshacer) y el aviso.
 import type { SQLiteDatabase } from 'expo-sqlite';
 
-import { BACKUP_FORMAT, BACKUP_TABLES, BACKUP_VERSION, type Backup, type Row, shouldRemind } from '@/domain/backup';
+import {
+  BACKUP_FORMAT,
+  BACKUP_TABLES,
+  BACKUP_VERSION,
+  type Backup,
+  type BackupSummary,
+  type Row,
+  shouldRemind,
+} from '@/domain/backup';
 import { localDate } from '@/domain/logging';
 
 import { fixCatalog } from './catalog-fixes';
@@ -25,6 +33,16 @@ export async function exportData(db: SQLiteDatabase, nowIso: string): Promise<Ba
     exportedAt: nowIso,
     tables,
   };
+}
+
+/** Lo que hay ahora en la app, para compararlo con una copia antes de importarla. */
+export async function currentSummary(db: SQLiteDatabase): Promise<BackupSummary> {
+  const row = await db.getFirstAsync<BackupSummary>(
+    `SELECT (SELECT COUNT(*) FROM exercise_set) AS sets, (SELECT COUNT(*) FROM session) AS sessions,
+            (SELECT COUNT(*) FROM goal) AS goals, (SELECT COUNT(*) FROM variant_photo) AS photos,
+            (SELECT COUNT(*) FROM outing) AS outings, (SELECT MAX(date) FROM session) AS lastSession`,
+  );
+  return row!;
 }
 
 /** Anota que se hizo una copia (para "Última copia" y el aviso). */
@@ -132,7 +150,8 @@ export async function getBackupStatus(db: SQLiteDatabase, today: string): Promis
   };
 }
 
-/** "Ahora no": calla el aviso unos días. */
-export async function snoozeReminder(db: SQLiteDatabase, until: string): Promise<void> {
-  await setSetting(db, 'backup_snooze', until);
+/** "Ahora no": calla el aviso unos días. Con null, vuelve a salir. */
+export async function snoozeReminder(db: SQLiteDatabase, until: string | null): Promise<void> {
+  if (until) await setSetting(db, 'backup_snooze', until);
+  else await db.runAsync(`DELETE FROM setting WHERE key = 'backup_snooze'`);
 }

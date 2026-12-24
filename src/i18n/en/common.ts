@@ -16,6 +16,8 @@ export const common: Dict['common'] = {
     incomplete: "Something is still missing before you can save. If you leave now, it'll be lost.",
   },
   delete: 'Delete',
+  loses: 'Deleted:',
+  keeps: 'Kept:',
   back: 'Back',
   backTo: (screen: string) => `Back to ${screen}`,
   done: 'Done',
