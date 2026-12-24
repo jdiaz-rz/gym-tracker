@@ -10,6 +10,7 @@ import { loadText, shortDate, summarizeSets } from '@/domain/logging';
 import { type BodyWeight, movesWholeBody } from '@/domain/profile';
 import {
   type HistSet,
+  SAME,
   type SessionPoint,
   recentChange,
   recordIds,
@@ -18,6 +19,7 @@ import {
   topSet,
 } from '@/domain/records';
 import type { WarmupSet } from '@/domain/warmup';
+import { otherUnit } from '@/domain/units';
 import { useT } from '@/i18n';
 import { space, useTheme } from '@/theme';
 import { GoalBar } from '@/ui/goal-bar';
@@ -68,6 +70,9 @@ export function ExerciseProgress({
 
   const unit = variant.unit;
   const w = (kg: number) => `${loadText(kg, unit, t)} ${unit}`;
+  // Lo mismo en la otra unidad (kg o lb), para no hacer la cuenta en otra máquina.
+  const other = otherUnit(unit);
+  const inOther = (kg: number) => `${loadText(kg, other, t)} ${other}`;
 
   // Máquina asistida: la carga es ayuda; se grafica y se compara la menor.
   const assisted = isAssisted(variant);
@@ -107,7 +112,7 @@ export function ExerciseProgress({
   );
   const changeTitle = (by: number) => {
     const size = Math.abs(by);
-    if (size < 0.05) return k.same;
+    if (size < SAME) return k.same;
     const text = inReps ? t.progress.screen.reps(size) : w(size);
     if (assisted) return (by < 0 ? k.lessHelp : k.moreHelp)(text);
     return (by > 0 ? k.up : k.down)(text);
@@ -201,6 +206,11 @@ export function ExerciseProgress({
               <Txt variant="heading" style={DETAIL}>
                 {summarizeSets(picked.sets, unit, t)}
               </Txt>
+              {picked.sets.some((s) => s.weightKg > 0) ? (
+                <Txt variant="small" style={{ color: c.textSoft }}>
+                  {summarizeSets(picked.sets, other, t)}
+                </Txt>
+              ) : null}
             </View>
             {inReps ? null : (
               <View style={{ alignItems: 'flex-end' }}>
@@ -210,6 +220,11 @@ export function ExerciseProgress({
                 <Txt variant="heading" style={DETAIL}>
                   {w(valueOf(picked))}
                 </Txt>
+                {valueOf(picked) > 0 ? (
+                  <Txt variant="small" style={{ color: c.textSoft }}>
+                    {inOther(valueOf(picked))}
+                  </Txt>
+                ) : null}
               </View>
             )}
           </View>
@@ -240,6 +255,11 @@ export function ExerciseProgress({
           <Txt variant="heading" style={STAT}>
             {heaviestSet ? `${w(heaviestSet.weightKg + heaviestBody)} × ${heaviestSet.reps}` : '—'}
           </Txt>
+          {heaviestSet && heaviestSet.weightKg + heaviestBody > 0 ? (
+            <Txt variant="small" style={{ color: c.textSoft }}>
+              {`${inOther(heaviestSet.weightKg + heaviestBody)} × ${heaviestSet.reps}`}
+            </Txt>
+          ) : null}
           <Txt variant="small" muted>
             {heaviestSet ? (assisted ? a.leastOn : k.heaviestOn)(shortDate(heaviestSet.date, t)) : ''}
           </Txt>
@@ -251,6 +271,11 @@ export function ExerciseProgress({
           <Txt variant="heading" style={STAT}>
             {bestSession ? w(estimateOf(bestSession)) : t.progress.screen.reps(Math.max(...sets.map((s) => s.reps)))}
           </Txt>
+          {bestSession ? (
+            <Txt variant="small" style={{ color: c.textSoft }}>
+              {inOther(estimateOf(bestSession))}
+            </Txt>
+          ) : null}
           <Txt variant="small" muted>
             {bestSession ? k.recordOn(shortDate(bestSession.date, t)) : k.inOneSet}
           </Txt>

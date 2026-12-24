@@ -118,5 +118,6 @@ Sale del tablero «App de entrenamiento: interfaz premium» de Julián. Todo va 
 - **Reservas al anotar:** el tablero muestra siempre los números del 0 al 4; la app, solo si el ejercicio va con repeticiones en reserva.
 - **Perfil:** la app guarda la fecha de nacimiento completa.
 - **Ficha con dos páginas:** hecha. «La próxima vez» sale solo si el ejercicio está en la rutina, y «Subiste…» no cuenta las semanas de descarga.
-- **Progreso en dos partes:** no se hace, porque Julián prefiere una sola página con el cuerpo primero. De esa propuesta queda por decidir la lista «Tus ejercicios» en lugar de Récords.
+- **Progreso en dos partes:** no se hace, porque Julián prefiere una sola página con el cuerpo primero. De esa propuesta sí está la lista «Tus ejercicios», al final de Progreso en lugar de Récords. Un ejercicio con un solo día en 6 semanas dice «Sin comparar» y no entra en los números de arriba.
+- **Pesos en la otra unidad:** la ficha nueva no los trae; en la app salen en Progreso, en gris debajo de tus máximos y del día elegido en la gráfica.
 - **Tema claro:** los colores están listos, pero todavía no se puede elegir.

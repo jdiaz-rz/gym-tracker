@@ -3,6 +3,7 @@ import * as Crypto from 'expo-crypto';
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { type Exercise, type Variant, isAssisted } from '@/domain/catalog';
+import { workingSets } from '@/domain/progression';
 import { type Goal, type HistSet, topSet } from '@/domain/records';
 
 import { getExercise, getVariant, isAssistedVariant } from './catalog';
@@ -41,6 +42,10 @@ export type ExerciseRecord = {
   lastDate: string;
   /** Otras variantes del ejercicio con series. */
   otherVariants: number;
+  /** Alguna serie lleva carga o ayuda; si no, lo que mejora son las repeticiones. */
+  loaded: boolean;
+  /** El peso de trabajo de cada día (o las repeticiones, sin carga), en orden y sin las descargas si hay otros. */
+  days: { date: string; value: number }[];
 };
 
 type Row = {
@@ -53,14 +58,25 @@ type Row = {
   unit: Variant['unit'];
   dumbbell_pair: number;
   date: string;
+  deload: number;
   weight_kg: number;
   reps: number;
 };
 
+function valueByDay(rows: Row[], assisted: boolean, loaded: boolean): ExerciseRecord['days'] {
+  const normal = rows.filter((r) => r.deload === 0);
+  const byDate = new Map<string, Row[]>();
+  for (const r of normal.length ? normal : rows) byDate.set(r.date, [...(byDate.get(r.date) ?? []), r]);
+  return [...byDate.keys()].sort().map((date) => {
+    const sets = byDate.get(date)!.map((r) => ({ weightKg: r.weight_kg, reps: r.reps }));
+    return { date, value: loaded ? workingSets(sets, assisted)!.weightKg : Math.max(...sets.map((s) => s.reps)) };
+  });
+}
+
 export async function listRecords(db: SQLiteDatabase): Promise<ExerciseRecord[]> {
   const rows = await db.getAllAsync<Row>(
     `SELECT e.id AS exercise_id, e.name AS exercise_name, e.primary_muscle, v.id AS variant_id,
-            v.name AS variant_name, v.equipment, v.unit, v.dumbbell_pair, se.date, st.weight_kg, st.reps
+            v.name AS variant_name, v.equipment, v.unit, v.dumbbell_pair, se.date, se.deload, st.weight_kg, st.reps
      FROM exercise_set st
      JOIN session se ON se.id = st.session_id
      JOIN variant v ON v.id = st.variant_id
@@ -83,6 +99,7 @@ export async function listRecords(db: SQLiteDatabase): Promise<ExerciseRecord[]>
     const assisted = isAssisted({ id: r.variant_id, name: r.variant_name });
     const sets = main.rows.map((x) => ({ weightKg: x.weight_kg, reps: x.reps }));
     const top = topSet(sets, assisted);
+    const loaded = assisted || sets.some((s) => s.weightKg > 0);
     return {
       exercise: {
         id: r.exercise_id,
@@ -103,6 +120,8 @@ export async function listRecords(db: SQLiteDatabase): Promise<ExerciseRecord[]>
       sessions: main.sessions,
       lastDate: main.lastDate,
       otherVariants: variants.length - 1,
+      loaded,
+      days: valueByDay(main.rows, assisted, loaded),
     };
   });
 }

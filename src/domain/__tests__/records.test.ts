@@ -10,6 +10,7 @@ import {
   recentChange,
   recordIds,
   sessionsOf,
+  trendOf,
   topSet,
 } from '../records';
 
@@ -196,5 +197,23 @@ describe('cuánto cambió en las últimas semanas', () => {
   it('con una sola sesión reciente no dice nada', () => {
     expect(recentChange([at('2026-06-01', 40), at('2026-12-20', 70)], TODAY)).toBeNull();
     expect(recentChange([], TODAY)).toBeNull();
+  });
+});
+
+describe('hacia dónde va un ejercicio', () => {
+  const days = (...values: number[]) => values.map((value, i) => ({ date: `2026-12-0${i + 1}`, value }));
+
+  it('sube, sigue igual o baja', () => {
+    expect(trendOf(days(60, 62.5, 65), TODAY, false)).toEqual({ by: 5, way: 1, values: [60, 62.5, 65] });
+    expect(trendOf(days(60, 62.5, 60.01), TODAY, false)?.way).toBe(0);
+    expect(trendOf(days(60, 57.5), TODAY, false)).toMatchObject({ by: -2.5, way: -1 });
+  });
+
+  it('en una máquina asistida, menos ayuda es mejorar', () => {
+    expect(trendOf(days(40, 35), TODAY, true)).toMatchObject({ by: -5, way: 1 });
+  });
+
+  it('con un solo día no se puede comparar', () => {
+    expect(trendOf(days(60), TODAY, false)).toBeNull();
   });
 });

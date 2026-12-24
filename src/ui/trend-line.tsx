@@ -6,10 +6,11 @@ import { useTheme } from '@/theme';
 
 const SIZE = { width: 60, height: 28 };
 const PAD = 5;
-/** Con más puntos la línea se apelmaza. */
-const LAST = 8;
+/** Con más puntos la línea se apelmaza: son unas 6 semanas a dos o tres veces por semana. */
+const LAST = 16;
 
-export function TrendLine({ values }: { values: number[] }) {
+/** `way`: con 1 (mejora) la línea va en blanco y el punto en rojo; igual o bajando, apagados. */
+export function TrendLine({ values, way = 1 }: { values: number[]; way?: 1 | 0 | -1 }) {
   const c = useTheme();
   const shown = values.slice(-LAST);
   if (shown.length < 2) return null;
@@ -25,12 +26,12 @@ export function TrendLine({ values }: { values: number[] }) {
         <Polyline
           points={spots.map((p) => `${p.x},${p.y}`).join(' ')}
           fill="none"
-          stroke={c.text}
+          stroke={way === 1 ? c.text : c.textFaint}
           strokeWidth={2.2}
           strokeLinecap="round"
           strokeLinejoin="round"
         />
-        <Circle cx={end.x} cy={end.y} r={4} fill={c.accentBright} />
+        <Circle cx={end.x} cy={end.y} r={4} fill={way === 1 ? c.accentBright : way === 0 ? c.warning : c.textMuted} />
       </Svg>
     </View>
   );

@@ -104,15 +104,32 @@ export function sessionsOf(sets: HistSet[], rule: Rule = LOAD): SessionPoint[] {
 /** Días que mira «Subiste…»: unas 6 semanas. */
 const CHANGE_DAYS = 45;
 
+const recentOf = <T extends { date: string }>(points: T[], today: string) =>
+  points.filter((p) => daysBetween(p.date, today) <= CHANGE_DAYS);
+
 /** Cuánto cambió un valor entre la primera y la última sesión recientes, o null si no hay dos para comparar. */
 export function recentChange(
   points: { date: string; value: number }[],
   today: string,
 ): { by: number; days: number } | null {
-  const recent = points.filter((p) => daysBetween(p.date, today) <= CHANGE_DAYS);
+  const recent = recentOf(points, today);
   if (recent.length < 2) return null;
   const [first, last] = [recent[0], recent[recent.length - 1]];
   return { by: last.value - first.value, days: daysBetween(first.date, last.date) };
+}
+
+/** Menos que esto es el mismo peso, con el redondeo de pasar de libras a kilos. */
+export const SAME = 0.05;
+
+/** Hacia dónde va un ejercicio: 1 mejoró, 0 sigue igual, -1 bajó. En máquina asistida, menos ayuda es mejorar. */
+export type Trend = { by: number; way: 1 | 0 | -1; values: number[] };
+
+export function trendOf(points: { date: string; value: number }[], today: string, assisted: boolean): Trend | null {
+  const change = recentChange(points, today);
+  if (!change) return null;
+  const better = assisted ? -change.by : change.by;
+  const way = Math.abs(better) < SAME ? 0 : better > 0 ? 1 : -1;
+  return { by: change.by, way, values: recentOf(points, today).map((p) => p.value) };
 }
 
 /**

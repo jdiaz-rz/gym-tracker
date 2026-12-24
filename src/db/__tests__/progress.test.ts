@@ -44,6 +44,10 @@ describe('progreso', () => {
     expect(records[0].heaviestKg).toBe(80);
     expect(records[0].otherVariants).toBe(1);
     expect(records[0].sessions).toBe(2);
+    expect(records[0].days).toEqual([
+      { date: '2026-12-03', value: 75 },
+      { date: '2026-12-10', value: 80 },
+    ]);
   });
 
   it('metas: punto de partida, avance y borrar', async () => {
@@ -106,6 +110,8 @@ describe('progreso', () => {
     await log('2026-12-10', 45, 12);
     const [record] = await listRecords(db);
     expect(record).toMatchObject({ assisted: true, added: false, heaviestKg: 30 });
+    // De cada día, la menor ayuda.
+    expect(record.days.map((d) => d.value)).toEqual([40, 30]);
 
     await saveGoal(db, { variantId, targetKg: 10, deadline: null }, '2026-12-20');
     let [view] = await listGoals(db);
