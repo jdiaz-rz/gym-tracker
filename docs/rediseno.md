@@ -30,6 +30,17 @@ Sale del tablero «App de entrenamiento: interfaz premium» de Julián. Todo va 
 - El peso de la barra se elige en una ventana con el dibujo y − y +.
 - La primera vez que haces un ejercicio se proponen las repeticiones de tu rutina (antes siempre 10).
 
+- El descanso que corre va en grande arriba, con cuánto falta y el botón de saltarlo; al salir de la hoja sigue en la barra flotante, que se pone roja al final.
+- El calentamiento se ve por escalones y corregir una serie abre su panel en rojo.
+- Al terminar el entreno sale un resumen: duración, series, récords, rango nuevo y lo que quedó sin hacer.
+
+### Preguntas y copia de seguridad
+- Todas las preguntas antes de borrar son iguales: dicen qué se borra y qué se conserva.
+- Al importar una copia se compara lo que tienes ahora con lo que trae el archivo, antes de reemplazar.
+
+### Cambiar día
+- Correr la semana, saltar, sumar ejercicios y elegir el día del ciclo tienen su propia pantalla. Correr la semana muestra «Antes» y «Después».
+
 ### Semana
 - Los días van en una lista sin tarjetas, con dos cuerpos pequeños (frente y espalda) que muestran los músculos de cada uno. Hoy va en rojo.
 - La semana de descarga va arriba, en su propio panel, con el botón para terminarla.
@@ -47,7 +58,14 @@ Sale del tablero «App de entrenamiento: interfaz premium» de Julián. Todo va 
 - Turnar rutinas muestra las semanas de cada una en una barra y dice cuál toca ahora.
 - Elegir ejercicio tiene buscador y las zonas con cuerpos pequeños; el teclado ya no se abre solo.
 
+- Al usar otra rutina se elige desde cuándo, viendo los días de esta semana y de la próxima. Lo mismo al cambiar de día uno de la rutina activa.
+- «Copiar un ejemplo» deja ver los días de cada rutina antes de copiarla.
+- La rutina en orden sale numerada, con sus descansos entre medio.
+
 ### Progreso
+- La primera vez con un ejercicio dice «Este es tu punto de partida», sin comparar con nada.
+- En máquina asistida la gráfica muestra la ayuda que ya quitaste, y la meta puede ser «Sin ayuda».
+- Sin peso se cuentan las repeticiones, y con lastre una barra separa tu cuerpo del peso agregado.
 - El cuerpo y sus opciones van en un solo panel; debajo, la tarjeta del músculo con su rango, tu récord y tu meta.
 - En «Esta semana» siempre sale un músculo elegido, con los ejercicios que lo trabajaron y sus series.
 - «Todos los músculos» también se puede abrir en «Esta semana».
@@ -77,6 +95,7 @@ Sale del tablero «App de entrenamiento: interfaz premium» de Julián. Todo va 
 - La parte se elige tocando el cuerpo o su nombre. Una articulación sale como un punto ámbar en su lado.
 - El nivel, de 1 a 10, son diez cuadros que se llenan en ámbar.
 - «Borrar todo esto» es un botón ancho, al final.
+- Antes de guardar una indicación se ve cómo te va a avisar. El peso máximo se pone en grande, con − y +.
 
 ### Running y Ciclismo
 - La semana muestra la distancia en grande y siete cuadros con los días en que saliste.
@@ -120,4 +139,6 @@ Sale del tablero «App de entrenamiento: interfaz premium» de Julián. Todo va 
 - **Ficha con dos páginas:** hecha. «La próxima vez» sale solo si el ejercicio está en la rutina, y «Subiste…» no cuenta las semanas de descarga.
 - **Progreso en dos partes:** no se hace, porque Julián prefiere una sola página con el cuerpo primero. De esa propuesta sí está la lista «Tus ejercicios», al final de Progreso en lugar de Récords. Un ejercicio con un solo día en 6 semanas dice «Sin comparar» y no entra en los números de arriba.
 - **Pesos en la otra unidad:** la ficha nueva no los trae; en la app salen en Progreso, en gris debajo de tus máximos y del día elegido en la gráfica.
+- **Usar otra rutina el lunes:** el tablero muestra un aviso al confirmar; en la app no sale, porque la tarjeta de esa rutina ya lo dice.
+- **Bienvenida, nombre y logo:** están en el tablero y no se hicieron, porque Julián pidió dejarlos por ahora.
 - **Tema claro:** los colores están listos, pero todavía no se puede elegir.
