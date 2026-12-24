@@ -6,6 +6,7 @@ import { Pressable, ScrollView, View } from 'react-native';
 import { useT } from '@/i18n';
 import { type Week, borrowExercises, saveWeek } from '@/db/week';
 import { deloadDay } from '@/domain/deload';
+import { capitalize } from '@/domain/logging';
 import type { Routine } from '@/domain/routine';
 import type { Dict } from '@/i18n/es';
 import {
@@ -326,8 +327,4 @@ function describe(p: Week['plan'][number], week: Week, t: Dict): string {
 function finish() {
   if (router.canGoBack()) router.back();
   else router.replace('/');
-}
-
-function capitalize(s: string): string {
-  return s.charAt(0).toUpperCase() + s.slice(1);
 }

@@ -13,10 +13,10 @@ export const sports: Dict['sports'] = {
   tabs: { log: 'Log', history: 'History' },
   outings: (n) => (n === 1 ? '1 outing' : `${n} outings`),
   log: {
-    byHand: 'Log an outing',
+    byHand: 'Log by hand',
     week: 'This week',
     last: 'Latest outings',
-    none: "You don't have any outings yet. Log the first one with its distance and time.",
+    none: "You don't have any outings yet. Record the first one or log it by hand.",
   },
   form: {
     newTitle: 'Log outing',
@@ -44,7 +44,7 @@ export const sports: Dict['sports'] = {
     removeYes: 'Yes, delete',
   },
   progress: {
-    none: "Once you log outings, you'll see your distance per week and your best marks here.",
+    none: "Once you have outings, you'll see your distance per week and your best marks here.",
     weeklyDistance: 'Distance per week',
     weeklyTime: 'Time per week',
     weekOf: (date) => `Week of ${date}`,

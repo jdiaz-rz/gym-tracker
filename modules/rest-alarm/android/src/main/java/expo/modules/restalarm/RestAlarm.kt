@@ -18,6 +18,8 @@ import android.os.VibratorManager
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ProcessLifecycleOwner
 
 /** Los dos avisos de un descanso: se programan como alarmas de reloj, que Android no retrasa para ahorrar batería. */
 internal object RestAlarm {
@@ -25,13 +27,15 @@ internal object RestAlarm {
   const val END = 2
   private const val CHANNEL = "descanso"
   private const val NOTIFICATION_ID = 7301
+  private const val SPLIT_CHANNEL = "salidas"
+  private const val SPLIT_NOTIFICATION_ID = 7302
   private const val ACCENT = 0xFF761414.toInt()
 
-  fun createChannel(context: Context, name: String) {
+  fun createChannel(context: Context, name: String, id: String = CHANNEL) {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
     val manager = context.getSystemService(NotificationManager::class.java)
     // Vibramos nosotros: Android no deja vibrar a las notificaciones con el celular en silencio.
-    val channel = NotificationChannel(CHANNEL, name, NotificationManager.IMPORTANCE_HIGH).apply {
+    val channel = NotificationChannel(id, name, NotificationManager.IMPORTANCE_HIGH).apply {
       setSound(null, null)
       enableVibration(false)
       lockscreenVisibility = NotificationCompat.VISIBILITY_PUBLIC
@@ -69,15 +73,33 @@ internal object RestAlarm {
     NotificationManagerCompat.from(context).cancel(NOTIFICATION_ID)
   }
 
+  /** El aviso de un kilómetro: sale ya, con la app a la vista solo vibra. */
+  fun announce(context: Context, channelName: String, alert: RestAlert) {
+    vibrate(context, alert.pattern.map { it.toLong() }.toLongArray())
+    if (isInFront()) return
+    createChannel(context, channelName, SPLIT_CHANNEL)
+    notify(context, alert.title, alert.body, alert.url, SPLIT_CHANNEL, SPLIT_NOTIFICATION_ID)
+  }
+
+  fun isInFront(): Boolean =
+    ProcessLifecycleOwner.get().lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+
   /** El aviso final reemplaza al de "quedan 10 s", para no llenar la lista. */
-  fun notify(context: Context, title: String, body: String, url: String) {
+  fun notify(
+    context: Context,
+    title: String,
+    body: String,
+    url: String,
+    channel: String = CHANNEL,
+    id: Int = NOTIFICATION_ID
+  ) {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
       ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
     ) {
       return
     }
     val icon = context.resources.getIdentifier("ic_launcher_monochrome", "mipmap", context.packageName)
-    val notification = NotificationCompat.Builder(context, CHANNEL)
+    val notification = NotificationCompat.Builder(context, channel)
       .setSmallIcon(if (icon != 0) icon else context.applicationInfo.icon)
       .setColor(ACCENT)
       .setContentTitle(title)
@@ -88,7 +110,7 @@ internal object RestAlarm {
       .setContentIntent(openApp(context, url))
       .setAutoCancel(true)
       .build()
-    NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, notification)
+    NotificationManagerCompat.from(context).notify(id, notification)
   }
 
   /** Vibra como una alarma: también con el celular en silencio y con la app en segundo plano. */

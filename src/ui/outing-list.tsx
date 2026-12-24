@@ -1,5 +1,6 @@
 // Piezas de las salidas que comparten Registrar e Historial: la lista y la línea de totales.
 import { router } from 'expo-router';
+import type { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { useT } from '@/i18n';
@@ -11,6 +12,11 @@ import { weekDates, weekStartOf, weekdayOfDate } from '@/domain/week';
 import { space, touch, useTheme } from '@/theme';
 import { Card, Txt } from '@/ui/primitives';
 import { Icon, type IconName } from '@/ui/icon';
+
+/** Abre una salida: con GPS, su recorrido; a mano, sus datos para corregirlos. */
+export function openOuting({ id, hasPath }: Pick<Outing, 'id' | 'hasPath'>) {
+  router.push({ pathname: hasPath ? '/recorrido/[id]' : '/salida', params: { id } });
+}
 
 /** "2 salidas, 10,3 km, 54:20" */
 export function totalsText(outings: Outing[], sport: OutingSport, t: Dict): string {
@@ -37,7 +43,18 @@ export function BigAmount({ text }: { text: string }) {
 }
 
 /** Lo de la semana: la distancia (o el tiempo) en grande, y qué días se salió. */
-export function WeekTotals({ outings, sport, today }: { outings: Outing[]; sport: OutingSport; today: string }) {
+export function WeekTotals({
+  outings,
+  sport,
+  today,
+  children,
+}: {
+  outings: Outing[];
+  sport: OutingSport;
+  today: string;
+  /** Debajo de los días: la meta. */
+  children?: ReactNode;
+}) {
   const c = useTheme();
   const t = useT();
   const total = totalsOf(outings);
@@ -81,6 +98,7 @@ export function WeekTotals({ outings, sport, today }: { outings: Outing[]; sport
           );
         })}
       </View>
+      {children}
     </Card>
   );
 }
@@ -101,7 +119,7 @@ export function OutingList({ outings, sport }: { outings: Outing[]; sport: Outin
           <Pressable
             key={o.id}
             accessibilityRole="button"
-            onPress={() => router.push({ pathname: '/salida', params: { id: o.id } })}
+            onPress={() => openOuting(o)}
             style={({ pressed }) => ({
               minHeight: touch,
               paddingVertical: 14,

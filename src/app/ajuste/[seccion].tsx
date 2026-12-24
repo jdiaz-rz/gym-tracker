@@ -6,7 +6,6 @@ import { useT } from '@/i18n';
 import { contentWidth, space, useTheme } from '@/theme';
 import { DeloadSettings } from '@/ui/deload-ui';
 import { DiscomfortSection } from '@/ui/discomfort-section';
-import { GpsTestSection } from '@/ui/gps-test-section';
 import { PlateSettings } from '@/ui/plates';
 import { Txt, ScreenTitle } from '@/ui/primitives';
 import { ProfileSection } from '@/ui/profile-section';
@@ -19,7 +18,6 @@ const SECTIONS = {
   descanso: RestSettings,
   descarga: DeloadSettings,
   discos: PlateSettings,
-  'prueba-gps': GpsTestSection,
 } as const;
 
 type SectionId = keyof typeof SECTIONS;

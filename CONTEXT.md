@@ -261,14 +261,17 @@ Registro de una vez que se hizo un deporte distinto de Gym, con GPS o anotada a 
 _Evitar_: sesión, actividad, carrera
 
 **Recorrido**:
-Los puntos del GPS de una salida. Una salida anotada a mano no tiene.
+El camino de una salida que se grabó con el GPS, sin lo que se anduvo en pausa. Una salida anotada a mano no tiene.
 
 **Ritmo**:
 Minutos por kilómetro. Es la medida de Running; la de Ciclismo es la velocidad (km/h).
 
 **Parcial**:
-Tiempo de cada kilómetro de una salida.
+Tiempo de cada kilómetro de una salida con recorrido; en Ciclismo, de cada 5 km. El último puede quedar incompleto.
 _Evitar_: vuelta (es de las biseries)
+
+**Meta de la semana**:
+Kilómetros que la persona se propone por semana en un deporte. Cada deporte tiene la suya. No es una meta de fuerza: no tiene fecha ni ejercicio.
 
 **Marca**:
 La mejor salida de un deporte en algo: distancia, tiempo, subida o lo rápida que fue en una distancia o más. Lo rápido es el promedio de toda la salida.

@@ -2,7 +2,9 @@
 import * as Crypto from 'expo-crypto';
 import type { SQLiteDatabase } from 'expo-sqlite';
 
+import { type PathPoint, decodePath, encodePath } from '@/domain/outing-path';
 import type { Outing, OutingValues } from '@/domain/outings';
+import type { Finished } from '@/domain/recording';
 import { type OutingSportId, type SportId, parseSport } from '@/domain/sports';
 
 import { getSetting, setSetting } from './settings';
@@ -23,7 +25,22 @@ export async function createOutings(db: SQLiteDatabase): Promise<void> {
   `);
 }
 
-const COLUMNS = `id, sport, date, duration_sec AS durationSec, distance_m AS distanceM, climb_m AS climbM`;
+/** Migración 27. El recorrido de las salidas con GPS va aparte: las listas no lo cargan y se borra con su salida. */
+export async function createOutingTracks(db: SQLiteDatabase): Promise<void> {
+  await db.execAsync(`
+    CREATE TABLE outing_track (
+      outing_id TEXT PRIMARY KEY NOT NULL REFERENCES outing(id) ON DELETE CASCADE,
+      climb_m INTEGER,
+      path TEXT NOT NULL
+    );
+  `);
+}
+
+const COLUMNS = `id, sport, date, duration_sec AS durationSec, distance_m AS distanceM, climb_m AS climbM,
+  EXISTS (SELECT 1 FROM outing_track WHERE outing_id = outing.id) AS hasPath`;
+
+type OutingRow = Omit<Outing, 'hasPath'> & { hasPath: number };
+const read = (row: OutingRow): Outing => ({ ...row, hasPath: row.hasPath === 1 });
 
 /** Las salidas de un deporte entre dos fechas (incluidas), la más nueva primero. */
 export async function listOutings(
@@ -32,30 +49,35 @@ export async function listOutings(
   from: string,
   to: string,
 ): Promise<Outing[]> {
-  return db.getAllAsync<Outing>(
+  const rows = await db.getAllAsync<OutingRow>(
     `SELECT ${COLUMNS} FROM outing WHERE sport = ? AND date BETWEEN ? AND ? ORDER BY date DESC, created_at DESC`,
     sport,
     from,
     to,
   );
+  return rows.map(read);
 }
 
 /** Las últimas salidas de un deporte. */
 export async function lastOutings(db: SQLiteDatabase, sport: OutingSportId, limit: number): Promise<Outing[]> {
-  return db.getAllAsync<Outing>(
+  const rows = await db.getAllAsync<OutingRow>(
     `SELECT ${COLUMNS} FROM outing WHERE sport = ? ORDER BY date DESC, created_at DESC LIMIT ?`,
     sport,
     limit,
   );
+  return rows.map(read);
 }
 
 /** Todas las salidas de un deporte, para sus marcas. */
 export async function allOutings(db: SQLiteDatabase, sport: OutingSportId): Promise<Outing[]> {
-  return db.getAllAsync<Outing>(`SELECT ${COLUMNS} FROM outing WHERE sport = ? ORDER BY date`, sport);
+  return (await db.getAllAsync<OutingRow>(`SELECT ${COLUMNS} FROM outing WHERE sport = ? ORDER BY date`, sport)).map(
+    read,
+  );
 }
 
 export async function getOuting(db: SQLiteDatabase, id: string): Promise<Outing | null> {
-  return db.getFirstAsync<Outing>(`SELECT ${COLUMNS} FROM outing WHERE id = ?`, id);
+  const row = await db.getFirstAsync<OutingRow>(`SELECT ${COLUMNS} FROM outing WHERE id = ?`, id);
+  return row && read(row);
 }
 
 export async function addOuting(db: SQLiteDatabase, sport: OutingSportId, v: OutingValues): Promise<string> {
@@ -71,6 +93,38 @@ export async function addOuting(db: SQLiteDatabase, sport: OutingSportId, v: Out
     new Date().toISOString(),
   );
   return id;
+}
+
+/** Guarda una salida que se grabó con el GPS, con su recorrido. */
+export async function addRecordedOuting(
+  db: SQLiteDatabase,
+  sport: OutingSportId,
+  date: string,
+  { durationSec, distanceM, climbM, path }: Finished,
+): Promise<string> {
+  let id = '';
+  await db.withTransactionAsync(async () => {
+    id = await addOuting(db, sport, { date, durationSec, distanceM, climbM });
+    await db.runAsync(
+      `INSERT INTO outing_track (outing_id, climb_m, path) VALUES (?, ?, ?)`,
+      id,
+      climbM,
+      encodePath(path),
+    );
+  });
+  return id;
+}
+
+/** El recorrido de una salida y la subida que midió el GPS; null si se anotó a mano. */
+export async function getTrack(
+  db: SQLiteDatabase,
+  id: string,
+): Promise<{ climbM: number | null; path: PathPoint[][] } | null> {
+  const row = await db.getFirstAsync<{ climb_m: number | null; path: string }>(
+    `SELECT climb_m, path FROM outing_track WHERE outing_id = ?`,
+    id,
+  );
+  return row && { climbM: row.climb_m, path: decodePath(row.path) };
 }
 
 export async function updateOuting(db: SQLiteDatabase, id: string, v: OutingValues): Promise<void> {
@@ -95,4 +149,24 @@ export async function getSport(db: SQLiteDatabase): Promise<SportId> {
 
 export async function saveSport(db: SQLiteDatabase, sport: SportId): Promise<void> {
   await setSetting(db, 'sport', sport);
+}
+
+/** Metros por semana que se propuso la persona en un deporte, o null. */
+export async function getWeekGoal(db: SQLiteDatabase, sport: OutingSportId): Promise<number | null> {
+  const meters = Number(await getSetting(db, `outing_goal_${sport}`));
+  return meters > 0 ? meters : null;
+}
+
+/** Con null se quita. */
+export async function saveWeekGoal(db: SQLiteDatabase, sport: OutingSportId, meters: number | null): Promise<void> {
+  await setSetting(db, `outing_goal_${sport}`, String(meters ?? 0));
+}
+
+/** Avisar en cada parcial mientras se graba. Viene prendido. */
+export async function getSplitAlerts(db: SQLiteDatabase): Promise<boolean> {
+  return (await getSetting(db, 'outing_split_alerts')) !== '0';
+}
+
+export async function saveSplitAlerts(db: SQLiteDatabase, on: boolean): Promise<void> {
+  await setSetting(db, 'outing_split_alerts', on ? '1' : '0');
 }

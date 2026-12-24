@@ -1,4 +1,4 @@
-import { type TrackPoint, longestGapSec, medianAccuracy, metersBetween, trackMeters } from '../track';
+import { type TrackPoint, metersBetween, trackMeters } from '../track';
 
 const START = 1_000_000;
 /** Metros al norte del punto de partida → latitud. */
@@ -51,17 +51,5 @@ describe('recorrido', () => {
 
   it('sin puntos no falla', () => {
     expect(trackMeters([])).toBe(0);
-    expect(medianAccuracy([])).toBeNull();
-    expect(longestGapSec([], START, START + 60_000)).toBe(60);
-  });
-
-  it('el rato más largo sin puntos incluye el principio y el final', () => {
-    const points = [at(5, 0), at(6, 1), at(20, 2)];
-    expect(longestGapSec(points, START, START + 21_000)).toBe(14);
-    expect(longestGapSec(points, START, START + 60_000)).toBe(40);
-  });
-
-  it('el error típico no se deja llevar por un punto malo', () => {
-    expect(medianAccuracy([at(0, 0, 4), at(1, 0, 5), at(2, 0, 300), at(3, 0, null)])).toBe(5);
   });
 });

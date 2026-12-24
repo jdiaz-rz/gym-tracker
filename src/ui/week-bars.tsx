@@ -18,6 +18,7 @@ export function WeekBars({
   format,
   from,
   to,
+  goal = null,
 }: {
   bars: Bar[];
   selected: number;
@@ -27,9 +28,11 @@ export function WeekBars({
   /** Qué semanas son la primera y la última. */
   from: string;
   to: string;
+  /** Se marca con una línea. */
+  goal?: number | null;
 }) {
   const c = useTheme();
-  const max = Math.max(...bars.map((b) => b.value));
+  const max = Math.max(...bars.map((b) => b.value), goal ?? 0);
   const axis = (value: number, top: number) => (
     <Txt
       variant="small"
@@ -82,6 +85,20 @@ export function WeekBars({
               />
             </Pressable>
           ))}
+          {goal === null || max === 0 ? null : (
+            <View
+              pointerEvents="none"
+              style={{
+                position: 'absolute',
+                left: 0,
+                right: 0,
+                bottom: `${(goal / max) * 100}%`,
+                height: 2,
+                marginBottom: -1,
+                backgroundColor: c.text,
+              }}
+            />
+          )}
         </View>
       </View>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 6, marginLeft: GUTTER }}>

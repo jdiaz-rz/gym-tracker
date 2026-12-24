@@ -6,7 +6,7 @@ import { Pressable, ScrollView, View } from 'react-native';
 
 import { useT } from '@/i18n';
 import { type DayHistory, loadDayHistory } from '@/db/calendar';
-import { loadText } from '@/domain/logging';
+import { capitalize, loadText } from '@/domain/logging';
 import { contentWidth, space, useTheme } from '@/theme';
 import { TitleWithBody, useMuscleOf } from '@/ui/body-mini';
 import { Card, Txt } from '@/ui/primitives';
@@ -21,7 +21,7 @@ function longDate(date: string, locale: string): string {
     month: 'long',
     year: 'numeric',
   });
-  return text.charAt(0).toUpperCase() + text.slice(1);
+  return capitalize(text);
 }
 
 export default function DayHistoryScreen() {

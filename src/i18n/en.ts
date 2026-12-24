@@ -4,7 +4,7 @@ import { assisted } from './en/assisted';
 import { catalog } from './en/catalog';
 import { common, errors, labels, names } from './en/common';
 import { discomfort } from './en/discomfort';
-import { gps } from './en/gps';
+import { record } from './en/record';
 import { body3d } from './en/body3d';
 import { ranks } from './en/ranks';
 import { machine3d } from './en/machine3d';
@@ -32,7 +32,7 @@ export const en: Dict = {
   discomfort,
   assisted,
   added,
-  gps,
+  record,
   body3d,
   ranks,
   machine3d,
@@ -66,7 +66,6 @@ export const en: Dict = {
       descanso: 'Rest and alerts',
       descarga: 'Deload',
       discos: 'Bars and plates',
-      'prueba-gps': 'GPS test',
     },
     groups: {
       training: 'Training',
@@ -74,7 +73,6 @@ export const en: Dict = {
       machines3d: 'Exercises in 3D',
       language: 'Language',
       backup: 'Backup',
-      tests: 'Tests',
     },
     detail: {
       restAuto: (time) => `${time}, starts when you save a set`,

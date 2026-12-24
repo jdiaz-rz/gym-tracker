@@ -4,7 +4,7 @@ import { type SQLiteDatabase, SQLiteProvider } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
 
 // Se carga con la app para que el GPS pueda entregar puntos con la pantalla apagada.
-import '@/gps/gps-test';
+import '@/gps/recorder';
 import { migrate } from '@/db/migrations';
 import { getSport } from '@/db/outings';
 import { getSetting } from '@/db/settings';
@@ -49,6 +49,8 @@ export default function RootLayout() {
               <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
               <Stack.Screen name="(deporte)" options={{ headerShown: false }} />
               <Stack.Screen name="salida" options={{ title: '' }} />
+              <Stack.Screen name="grabar" options={{ title: '' }} />
+              <Stack.Screen name="recorrido/[id]" options={{ title: '' }} />
               <Stack.Screen name="dia/[id]" options={{ title: '' }} />
               <Stack.Screen name="ejercicio/[id]" options={{ title: '' }} />
               <Stack.Screen name="sesion/[id]" options={{ title: '' }} />

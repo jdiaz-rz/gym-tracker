@@ -4,7 +4,7 @@ import { assisted } from './es/assisted';
 import { catalog } from './es/catalog';
 import { common, errors, labels, names } from './es/common';
 import { discomfort } from './es/discomfort';
-import { gps } from './es/gps';
+import { record } from './es/record';
 import { body3d } from './es/body3d';
 import { ranks } from './es/ranks';
 import { machine3d } from './es/machine3d';
@@ -31,7 +31,7 @@ export const es = {
   discomfort,
   assisted,
   added,
-  gps,
+  record,
   body3d,
   ranks,
   machine3d,
@@ -65,7 +65,6 @@ export const es = {
       descanso: 'Descanso y avisos',
       descarga: 'Descarga',
       discos: 'Barras y discos',
-      'prueba-gps': 'Prueba del GPS',
     },
     groups: {
       training: 'Entrenamiento',
@@ -73,7 +72,6 @@ export const es = {
       machines3d: 'Ejercicios en 3D',
       language: 'Idioma',
       backup: 'Copia de seguridad',
-      tests: 'Pruebas',
     },
     detail: {
       restAuto: (time: string) => `${time}, empieza solo al guardar una serie`,

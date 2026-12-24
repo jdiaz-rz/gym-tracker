@@ -128,11 +128,6 @@ export default function SettingsScreen() {
 
       <SectionLabel>{k.groups.backup}</SectionLabel>
       <BackupSection />
-
-      <SectionLabel>{k.groups.tests}</SectionLabel>
-      <RowsCard>
-        <SettingRow icon="route" title={k.sections['prueba-gps']} detail={t.gps.detail} onPress={open('prueba-gps')} />
-      </RowsCard>
     </ScrollView>
   );
 }

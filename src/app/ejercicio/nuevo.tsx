@@ -7,6 +7,7 @@ import { useT } from '@/i18n';
 import { addExercise } from '@/db/catalog';
 import { type Muscle, MUSCLES, ZONES, zoneOf } from '@/domain/anatomy';
 import { EQUIPMENT, type Equipment, type ExerciseKind } from '@/domain/catalog';
+import { capitalize } from '@/domain/logging';
 import type { WeightUnit } from '@/domain/units';
 import { contentWidth, space, useTheme } from '@/theme';
 import { LeaveDialog, useLeaveGuard } from '@/ui/leave-guard';
@@ -15,8 +16,6 @@ import { Field } from '@/ui/fields';
 import { Wide } from '@/ui/pieces';
 import { Button, Chip, ScreenTitle, SectionLabel, Segments, Txt } from '@/ui/primitives';
 import { UnitRow } from '@/ui/variant-card';
-
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 export default function NewExerciseScreen() {
   const db = useSQLiteContext();
@@ -89,7 +88,10 @@ export default function NewExerciseScreen() {
       <SectionLabel>{k.kind}</SectionLabel>
       <Wide>
         <Segments
-          options={(['compuesto', 'aislamiento'] as const).map((x) => ({ value: x, label: cap(t.labels.kind[x]) }))}
+          options={(['compuesto', 'aislamiento'] as const).map((x) => ({
+            value: x,
+            label: capitalize(t.labels.kind[x]),
+          }))}
           value={kind}
           onChange={setKind}
         />

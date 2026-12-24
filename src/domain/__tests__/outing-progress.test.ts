@@ -12,6 +12,7 @@ const outing = (date: string, km: number | null, min: number, climbM: number | n
   distanceM: km === null ? null : km * 1000,
   durationSec: min * 60,
   climbM,
+  hasPath: false,
 });
 
 describe('distancia por semana', () => {

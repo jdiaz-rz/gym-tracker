@@ -9,6 +9,11 @@ export type TrackPoint = {
   accuracy: number | null;
 };
 
+/** Un punto bueno ya medido: dónde estaba de verdad y cuántos metros llevaba. */
+export type TrackStep = { at: number; lat: number; lon: number; m: number };
+
+type AltitudePoint = { at: number; altitude: number | null; altitudeError: number | null };
+
 /** Un punto con más error que esto (metros) no se usa para medir. */
 const MAX_ACCURACY = 40;
 /** Menos que esto (metros) puede ser el GPS temblando con la persona quieta. */
@@ -18,6 +23,18 @@ const MIN_MOVE = 5;
  * recorta las curvas; con este valor, caminar, correr e ir en bici quedan a ±5 % en recorridos simulados.
  */
 const AGILITY = 0.5;
+/** Lo mismo para la altura, que cambia mucho más despacio que el camino. */
+const CLIMB_AGILITY = 0.02;
+/** Una altura con más error que esto (metros) no se usa, y la que no dice su error se toma con este otro. */
+const MAX_ALTITUDE_ERROR = 20;
+const USUAL_ALTITUDE_ERROR = 8;
+/** Subir menos que esto (metros) puede ser el error de la altura. */
+const MIN_CLIMB = 6;
+/**
+ * El error de la altura dura varios segundos, así que muchos puntos seguidos no lo corrigen y pesan menos. Con estos
+ * valores, una hora en plano da unos 40 m de más y las lomas de 20 m quedan en cuatro quintos.
+ */
+const ALTITUDE_DOUBT = 3;
 /** Más rápido que esto (m/s, 126 km/h) es un salto del GPS, no alguien corriendo o en bici. */
 const MAX_SPEED = 35;
 const EARTH_RADIUS = 6_371_000;
@@ -32,10 +49,10 @@ export function metersBetween(a: Pick<TrackPoint, 'lat' | 'lon'>, b: Pick<TrackP
 }
 
 /**
- * Metros recorridos. Primero quita los puntos imprecisos y los saltos, y luego suaviza el camino: sumar los puntos tal
+ * El recorrido punto por punto. Primero quita los puntos imprecisos y los saltos, y luego suaviza el camino: sumar los puntos tal
  * cual cuenta también el zigzag del error (una caminata de 1 km daba 1,12). `points` va por hora.
  */
-export function trackMeters(points: TrackPoint[]): number {
+export function measureTrack(points: TrackPoint[]): TrackStep[] {
   const good: Measured[] = [];
   let last: TrackPoint | null = null;
   for (const p of points) {
@@ -47,19 +64,54 @@ export function trackMeters(points: TrackPoint[]): number {
     good.push({ ...p, accuracy: p.accuracy });
     last = p;
   }
-  if (good.length < 2) return 0;
+  if (good.length === 0) return [];
   // En metros desde el primer punto: a esta escala la Tierra es plana.
   const rad = Math.PI / 180;
   const east = EARTH_RADIUS * rad * Math.cos(good[0].lat * rad);
-  const x = smooth(good, (p) => (p.lon - good[0].lon) * east);
-  const y = smooth(good, (p) => (p.lat - good[0].lat) * EARTH_RADIUS * rad);
-  let total = 0;
+  const north = EARTH_RADIUS * rad;
+  const error = (p: Measured) => p.accuracy;
+  const x = smooth(good, (p) => (p.lon - good[0].lon) * east, error, AGILITY, 5);
+  const y = smooth(good, (p) => (p.lat - good[0].lat) * north, error, AGILITY, 5);
+  let m = 0;
   let from = 0;
-  for (let i = 1; i < good.length; i++) {
+  return good.map((p, i) => {
     const moved = Math.hypot(x[i] - x[from], y[i] - y[from]);
-    if (moved < MIN_MOVE) continue;
-    total += moved;
-    from = i;
+    if (moved >= MIN_MOVE) {
+      m += moved;
+      from = i;
+    }
+    return { at: p.at, lat: good[0].lat + y[i] / north, lon: good[0].lon + x[i] / east, m };
+  });
+}
+
+/** Metros recorridos. */
+export function trackMeters(points: TrackPoint[]): number {
+  return measureTrack(points).at(-1)?.m ?? 0;
+}
+
+/** Metros de subida (lo que se baja no resta), o null si el celular no dio la altura. Es aproximado. */
+export function climbMeters(points: AltitudePoint[]): number | null {
+  const good: { at: number; altitude: number; error: number }[] = [];
+  for (const p of points) {
+    const error = p.altitudeError ?? USUAL_ALTITUDE_ERROR;
+    if (p.altitude === null || error > MAX_ALTITUDE_ERROR || p.at <= (good.at(-1)?.at ?? -Infinity)) continue;
+    good.push({ at: p.at, altitude: p.altitude, error });
+  }
+  if (good.length < 2) return null;
+  let total = 0;
+  let low = Infinity;
+  for (const z of smooth(
+    good,
+    (p) => p.altitude,
+    (p) => p.error * ALTITUDE_DOUBT,
+    CLIMB_AGILITY,
+    0.5,
+  )) {
+    if (z < low) low = z;
+    else if (z - low >= MIN_CLIMB) {
+      total += z - low;
+      low = z;
+    }
   }
   return total;
 }
@@ -69,15 +121,22 @@ type Measured = TrackPoint & { accuracy: number };
 /**
  * Dónde estaba de verdad en cada momento, en un eje: filtro de Kalman con velocidad y repaso hacia atrás
  * (Rauch–Tung–Striebel). Cada punto pesa según su error y se apoya en los de antes y los de después.
+ * `agility`: cuánto puede cambiar la velocidad; `speed`: la velocidad que podría traer al empezar (m/s).
  */
-function smooth(points: Measured[], of: (p: Measured) => number): number[] {
+function smooth<P extends { at: number }>(
+  points: P[],
+  of: (p: P) => number,
+  error: (p: P) => number,
+  agility: number,
+  speed: number,
+): number[] {
   // Posición, velocidad y sus dudas (posición, cruzada, velocidad); `before` es lo previsto antes de mirar el punto.
   type Step = { x: number; v: number; a: number; b: number; c: number };
   const seen: (Step & { before: Step; dt: number })[] = [];
-  let now: Step = { x: of(points[0]), v: 0, a: points[0].accuracy ** 2, b: 0, c: 25 };
+  let now: Step = { x: of(points[0]), v: 0, a: error(points[0]) ** 2, b: 0, c: speed ** 2 };
   points.forEach((p, i) => {
     const dt = i ? (p.at - points[i - 1].at) / 1000 : 0;
-    const q = AGILITY ** 2;
+    const q = agility ** 2;
     const before: Step = {
       x: now.x + now.v * dt,
       v: now.v,
@@ -85,7 +144,7 @@ function smooth(points: Measured[], of: (p: Measured) => number): number[] {
       b: now.b + dt * now.c + (q * dt * dt) / 2,
       c: now.c + q * dt,
     };
-    const doubt = before.a + Math.max(1, p.accuracy) ** 2;
+    const doubt = before.a + Math.max(1, error(p)) ** 2;
     const [kx, kv] = [before.a / doubt, before.b / doubt];
     const miss = of(p) - before.x;
     now = {
@@ -111,16 +170,4 @@ function smooth(points: Measured[], of: (p: Measured) => number): number[] {
     out[i] = x;
   }
   return out;
-}
-
-/** El rato más largo sin puntos (segundos), contando desde que empezó y hasta que terminó. */
-export function longestGapSec(points: Pick<TrackPoint, 'at'>[], from: number, to: number): number {
-  const times = [from, ...points.map((p) => p.at), to];
-  return Math.max(0, ...times.slice(1).map((t, i) => t - times[i])) / 1000;
-}
-
-/** Error típico (la mitad de los puntos es mejor que esto), o null si ningún punto lo dice. */
-export function medianAccuracy(points: Pick<TrackPoint, 'accuracy'>[]): number | null {
-  const known = points.flatMap((p) => (p.accuracy === null ? [] : [p.accuracy])).sort((a, b) => a - b);
-  return known.length ? known[Math.floor(known.length / 2)] : null;
 }

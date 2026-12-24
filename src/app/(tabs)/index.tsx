@@ -5,7 +5,7 @@ import { ScrollView, View } from 'react-native';
 
 import { useT } from '@/i18n';
 import { type Week, dayAsPlanned, saveWeek } from '@/db/week';
-import { longDate } from '@/domain/logging';
+import { capitalize, longDate } from '@/domain/logging';
 import { type Mark, missedDays, relativeDay, setMark } from '@/domain/week';
 import { contentWidth, space, useTheme } from '@/theme';
 import { BackupReminder } from '@/ui/backup-reminder';
@@ -189,8 +189,4 @@ function nextOf(week: Week) {
   return week.plan
     .filter((p) => p.mark === 'normal' && p.date !== null && p.date > week.today && !week.done.has(p.dayId))
     .sort((a, b) => (a.date! < b.date! ? -1 : 1))[0];
-}
-
-function capitalize(s: string): string {
-  return s.charAt(0).toUpperCase() + s.slice(1);
 }

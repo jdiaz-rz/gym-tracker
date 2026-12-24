@@ -63,7 +63,7 @@ export function VariantCard({
 
       <View style={{ gap: 10, paddingTop: 14, borderTopWidth: 1, borderTopColor: c.border }}>
         <UnitRow label={k.machineUses} value={v.unit} onChange={onUnit} />
-        <Row label={`${k.minStep} (${v.unit})`}>
+        <Row oneLine label={`${k.minStep} (${v.unit})`}>
           <StepField value={v.increment} onChange={onIncrement} />
         </Row>
         {v.equipment === 'mancuernas' ? (
@@ -86,11 +86,18 @@ export function VariantCard({
   );
 }
 
-function Row({ label, children }: { label: string; children: ReactNode }) {
+/** `oneLine`: si no cabe, se parte el nombre y no baja lo de la derecha. */
+function Row({ label, oneLine, children }: { label: string; oneLine?: boolean; children: ReactNode }) {
   return (
     <View
-      style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
-      <Txt>{label}</Txt>
+      style={{
+        flexDirection: 'row',
+        flexWrap: oneLine ? 'nowrap' : 'wrap',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: 6,
+      }}>
+      <Txt style={{ flexShrink: 1 }}>{label}</Txt>
       {children}
     </View>
   );

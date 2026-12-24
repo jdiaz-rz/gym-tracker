@@ -15,10 +15,10 @@ export const sports = {
   tabs: { log: 'Registrar', history: 'Historial' },
   outings,
   log: {
-    byHand: 'Anotar una salida',
+    byHand: 'Anotar a mano',
     week: 'Esta semana',
     last: 'Últimas salidas',
-    none: 'Aún no tienes salidas. Anota la primera con su distancia y su tiempo.',
+    none: 'Aún no tienes salidas. Graba la primera o anótala a mano.',
   },
   form: {
     newTitle: 'Anotar salida',
@@ -46,7 +46,7 @@ export const sports = {
     removeYes: 'Sí, borrar',
   },
   progress: {
-    none: 'Cuando anotes salidas, aquí verás tu distancia por semana y tus mejores marcas.',
+    none: 'Cuando tengas salidas, aquí verás tu distancia por semana y tus mejores marcas.',
     weeklyDistance: 'Distancia por semana',
     weeklyTime: 'Tiempo por semana',
     weekOf: (date: string) => `Semana del ${date}`,

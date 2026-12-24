@@ -14,6 +14,8 @@ export type Outing = {
   distanceM: number | null;
   /** Metros de subida; null si no se anotaron. */
   climbM: number | null;
+  /** Se grabó con GPS: tiene recorrido. */
+  hasPath: boolean;
 };
 
 export type OutingValues = Pick<Outing, 'date' | 'durationSec' | 'distanceM' | 'climbM'>;

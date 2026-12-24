@@ -32,6 +32,10 @@ class RestAlarmModule : Module() {
       RestAlarm.schedule(context, RestAlarm.END, end)
     }
 
+    Function("announce") { channelName: String, alert: RestAlert ->
+      RestAlarm.announce(context, channelName, alert)
+    }
+
     Function("cancel") {
       RestAlarm.cancel(context)
     }

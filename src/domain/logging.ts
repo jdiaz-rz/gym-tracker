@@ -101,6 +101,9 @@ export function longDate(date: string, t: Dict): string {
   return new Date(y, m - 1, d).toLocaleDateString(t.common.locale, { weekday: 'long', day: 'numeric', month: 'long' });
 }
 
+/** Con mayúscula inicial: «miércoles» → «Miércoles». */
+export const capitalize = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
+
 /**
  * Flechas ▲▼: suma `delta` al número escrito; si el campo está vacío, parte del que se ve en gris
  * (`fallback`) o de 0. Nunca baja de `min`. Devuelve el texto con coma decimal.

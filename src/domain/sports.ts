@@ -17,6 +17,8 @@ export type OutingSport = {
   fastestOver: readonly number[];
   /** Mide metros de subida. */
   climb: boolean;
+  /** Cada cuántos metros hay un parcial y su aviso. */
+  splitM: number;
 };
 
 /** Los deportes que se anotan por salidas. Gym no está: tiene sus propias pantallas. */
@@ -30,6 +32,7 @@ export const OUTING_SPORTS = [
     // La media y la maratón van en 21 y 42 cerrados: a mano casi nadie escribe 21,0975.
     fastestOver: [1000, 5000, 10000, 21000, 42000],
     climb: false,
+    splitM: 1000,
   },
   {
     id: 'ciclismo',
@@ -39,6 +42,8 @@ export const OUTING_SPORTS = [
     speed: 'velocidad',
     fastestOver: [5000, 20000, 40000, 100000],
     climb: true,
+    // En bici un kilómetro se va en dos minutos: avisar en cada uno cansa.
+    splitM: 5000,
   },
 ] as const satisfies readonly OutingSport[];
 

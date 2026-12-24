@@ -1,5 +1,5 @@
 // Pestaña "Progreso" de un deporte: distancia (o tiempo) por semana y mejores marcas; cada marca abre su salida.
-import { router, useFocusEffect } from 'expo-router';
+import { useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useT } from '@/i18n';
 import type { Dict } from '@/i18n/es';
-import { allOutings } from '@/db/outings';
+import { allOutings, getWeekGoal } from '@/db/outings';
 import { dayMonth, shortDate } from '@/domain/logging';
 import { type Mark, type WeekTotals, bestMarks, weeklyTotals } from '@/domain/outing-progress';
 import { type Outing, distanceText, durationText, speedText } from '@/domain/outings';
@@ -20,7 +20,7 @@ import { TopBar } from '@/ui/top-bar';
 import { useToday } from '@/ui/use-today';
 import { WeekBars } from '@/ui/week-bars';
 import { Icon, type IconName } from '@/ui/icon';
-import { BigAmount } from '@/ui/outing-list';
+import { BigAmount, openOuting } from '@/ui/outing-list';
 
 export default function SportProgressScreen() {
   const sport = useOutingSport();
@@ -35,11 +35,16 @@ function Progress({ sport }: { sport: ReturnType<typeof useOutingSport> }) {
   const insets = useSafeAreaInsets();
   const today = useToday();
   const [outings, setOutings] = useState<Outing[] | null>(null);
+  const [goal, setGoal] = useState<number | null>(null);
 
   useFocusEffect(
     useCallback(() => {
       let alive = true;
-      allOutings(db, sport.id).then((list) => alive && setOutings(list));
+      Promise.all([allOutings(db, sport.id), getWeekGoal(db, sport.id)]).then(([list, meters]) => {
+        if (!alive) return;
+        setOutings(list);
+        setGoal(meters);
+      });
       return () => {
         alive = false;
       };
@@ -66,7 +71,7 @@ function Progress({ sport }: { sport: ReturnType<typeof useOutingSport> }) {
       ) : (
         <>
           <SectionLabel>{sport.distance ? k.weeklyDistance : k.weeklyTime}</SectionLabel>
-          <Weeks weeks={weeklyTotals(outings, today)} sport={sport} />
+          <Weeks weeks={weeklyTotals(outings, today)} sport={sport} goal={sport.distance ? goal : null} />
           <SectionLabel>{k.marks}</SectionLabel>
           <Marks marks={bestMarks(outings, sport)} sport={sport} />
         </>
@@ -75,7 +80,7 @@ function Progress({ sport }: { sport: ReturnType<typeof useOutingSport> }) {
   );
 }
 
-function Weeks({ weeks, sport }: { weeks: WeekTotals[]; sport: OutingSport }) {
+function Weeks({ weeks, sport, goal }: { weeks: WeekTotals[]; sport: OutingSport; goal: number | null }) {
   const t = useT();
   const k = t.sports.progress;
   // Se recuerda el lunes y no la posición: si cambia la semana, sigue elegida la misma.
@@ -102,11 +107,17 @@ function Weeks({ weeks, sport }: { weeks: WeekTotals[]; sport: OutingSport }) {
           label: `${name(i)}: ${main(w)}, ${t.sports.outings(w.count)}`,
         }))}
         selected={at}
+        goal={goal}
         onSelect={(i) => setChosen(weeks[i].monday)}
         format={(v) => (sport.distance ? distanceText(v, t) : durationText(v))}
         from={dayMonth(weeks[0].monday, t)}
         to={dayMonth(weeks.at(-1)!.monday, t)}
       />
+      {goal === null ? null : (
+        <Txt variant="small" muted>
+          {t.record.goal.line(distanceText(goal, t))}
+        </Txt>
+      )}
     </Card>
   );
 }
@@ -148,7 +159,7 @@ function Marks({ marks, sport }: { marks: Mark[]; sport: OutingSport }) {
             <Pressable
               key={name}
               accessibilityRole="button"
-              onPress={() => router.push({ pathname: '/salida', params: { id: m.outing.id } })}
+              onPress={() => openOuting(m.outing)}
               style={({ pressed }) => ({
                 minHeight: 72,
                 flexDirection: 'row',
