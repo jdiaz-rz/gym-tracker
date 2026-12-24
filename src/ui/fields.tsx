@@ -35,9 +35,10 @@ export function Field({
           strong ? withTypeface({ fontSize: 17 }, 600) : withTypeface({ fontSize: wide || dark ? 17 : 16 }),
           {
             color: c.text,
-            backgroundColor: dark ? '#0F0F0F' : strong ? c.panel : c.surfaceRaised,
-            minHeight: strong || wide || dark ? 56 : 52,
+            backgroundColor: dark ? '#0F0F0F' : strong || (wide && rest.multiline) ? c.panel : c.surfaceRaised,
+            minHeight: wide && rest.multiline ? 104 : strong || wide || dark ? 56 : 52,
             paddingVertical: rest.multiline ? 14 : 0,
+            textAlignVertical: rest.multiline ? 'top' : 'center',
           },
         ]}
         {...rest}
@@ -90,19 +91,22 @@ export function BigStepField({
   less,
   more,
   onStep,
+  plain,
   ...rest
 }: TextInputProps & {
   /** Lo que leen − y + en el lector de pantalla. */
   less: string;
   more: string;
   onStep: (sign: 1 | -1) => void;
+  /** Sin la raya de abajo. */
+  plain?: boolean;
 }) {
   const c = useTheme();
   return (
     <View
       style={{
-        paddingBottom: 10,
-        borderBottomWidth: 1,
+        paddingBottom: plain ? 0 : 10,
+        borderBottomWidth: plain ? 0 : 1,
         borderBottomColor: '#333333',
         flexDirection: 'row',
         alignItems: 'center',

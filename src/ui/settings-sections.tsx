@@ -69,15 +69,13 @@ export function Machine3DSettings() {
   const [sheet, toggleSheet] = useFlag(SHEET_3D_KEY);
   const s = useT().machine3d.settings;
   return (
-    <View>
-      <RowsCard>
-        <SettingRow title={s.open} detail={open ? s.openHint : s.tapHint} on={open} onPress={toggleOpen} />
-        <SettingRow title={s.sheet} detail={sheet ? s.sheetHint : s.tapHint} on={sheet} onPress={toggleSheet} />
-      </RowsCard>
-      <Txt variant="small" muted style={{ marginTop: space.md }}>
+    <RowsCard>
+      <SettingRow title={s.open} detail={open ? s.openHint : s.tapHint} on={open} onPress={toggleOpen} />
+      <SettingRow title={s.sheet} detail={sheet ? s.sheetHint : s.tapHint} on={sheet} onPress={toggleSheet} />
+      <Txt variant="small" muted style={{ paddingVertical: 14 }}>
         {s.some}
       </Txt>
-    </View>
+    </RowsCard>
   );
 }
 

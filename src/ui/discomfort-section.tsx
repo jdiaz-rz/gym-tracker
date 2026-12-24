@@ -174,32 +174,35 @@ export function DiscomfortSection() {
       </Card>
 
       {past.length ? (
-        <View style={{ flexDirection: 'row' }}>
-          <SmallButton
+        <Wide>
+          <Button
+            kind="secondary"
             title={showPast ? s.hideHistory : s.history(past.length)}
             onPress={() => setShowPast(!showPast)}
           />
-        </View>
+        </Wide>
       ) : null}
       {showPast
         ? past.map((d) => (
-            <Card key={d.id} style={{ padding: space.lg, gap: space.sm }}>
-              <Txt style={{ fontWeight: '600' }}>{k.part(d.part, d.side)}</Txt>
+            <Card key={d.id} style={{ padding: space.lg, gap: space.xs }}>
+              <Txt variant="subheading">{k.part(d.part, d.side)}</Txt>
               <Txt variant="small" muted>
                 {s.from(shortDate(d.since, t), shortDate(d.ended!, t))}
               </Txt>
               {removing === d.id ? (
-                <Confirm
-                  text={s.confirmRemove}
-                  note={s.removeNote}
-                  yes={s.yesRemove}
-                  onYes={() => act(() => deleteDiscomfort(db, d.id)).then(() => setRemoving(null))}
-                  onNo={() => setRemoving(null)}
-                />
+                <View style={{ marginTop: space.sm }}>
+                  <Confirm
+                    text={s.confirmRemove}
+                    note={s.removeNote}
+                    yes={s.yesRemove}
+                    onYes={() => act(() => deleteDiscomfort(db, d.id)).then(() => setRemoving(null))}
+                    onNo={() => setRemoving(null)}
+                  />
+                </View>
               ) : (
-                <View style={{ flexDirection: 'row', gap: space.sm }}>
-                  <SmallButton title={s.again} onPress={() => act(() => endDiscomfort(db, d.id, null))} />
-                  <SmallButton title={s.remove} onPress={() => setRemoving(d.id)} />
+                <View style={{ marginTop: space.sm, flexDirection: 'row', gap: space.sm }}>
+                  <SmallButton grow title={s.again} onPress={() => act(() => endDiscomfort(db, d.id, null))} />
+                  <SmallButton grow icon="trash" title={s.remove} onPress={() => setRemoving(d.id)} />
                 </View>
               )}
             </Card>

@@ -9,7 +9,7 @@ import { getExercise } from '@/db/catalog';
 import { type IndicationInput, addIndication } from '@/db/discomfort';
 import { MUSCLES, type Muscle } from '@/domain/anatomy';
 import type { Indication } from '@/domain/discomfort';
-import { localDate, parseLoad } from '@/domain/logging';
+import { loadText, localDate, parseLoad, stepText } from '@/domain/logging';
 import { type WeightUnit, toKg } from '@/domain/units';
 import { addDays } from '@/domain/week';
 import { contentWidth, space, useTheme } from '@/theme';
@@ -17,9 +17,13 @@ import { BodyPanel } from '@/ui/body-panel';
 import { DayPicker } from '@/ui/discomfort-ui';
 import { ExercisePicker } from '@/ui/exercise-picker';
 import { LeaveDialog, useLeaveGuard } from '@/ui/leave-guard';
-import { Field } from '@/ui/fields';
-import { Wide } from '@/ui/pieces';
-import { Button, Chip, SectionLabel, Txt, UnitSegments, ScreenTitle } from '@/ui/primitives';
+import { BigStepField, Field } from '@/ui/fields';
+import { Icon } from '@/ui/icon';
+import { Warning, Wide } from '@/ui/pieces';
+import { Button, Card, Chip, ScreenTitle, SectionLabel, Segments, SmallButton, Txt } from '@/ui/primitives';
+
+/** Lo que mueven − y +. */
+const STEP = 2.5;
 
 const KINDS: Indication['kind'][] = ['no_musculo', 'no_ejercicio', 'tope', 'nota'];
 
@@ -125,29 +129,57 @@ export default function IndicationScreen() {
       {kind === 'no_ejercicio' || kind === 'tope' ? (
         <>
           <SectionLabel>{k.whichExercise}</SectionLabel>
-          <Wide>
-            <Button kind="secondary" title={exercise?.name ?? k.choose} onPress={() => setPicking(true)} />
-          </Wide>
+          {exercise ? (
+            <Card
+              style={{
+                borderRadius: 16,
+                paddingVertical: 10,
+                paddingLeft: space.lg,
+                paddingRight: space.sm,
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: space.md,
+              }}>
+              <Txt variant="subheading" style={{ flex: 1 }}>
+                {exercise.name}
+              </Txt>
+              <SmallButton title={k.change} onPress={() => setPicking(true)} />
+            </Card>
+          ) : (
+            <Wide>
+              <Button kind="secondary" icon="search" title={k.choose} onPress={() => setPicking(true)} />
+            </Wide>
+          )}
         </>
       ) : null}
 
       {kind === 'tope' ? (
         <>
           <SectionLabel>{k.maxWeight}</SectionLabel>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-            <View style={{ flex: 1 }}>
-              <Field
-                value={weight}
-                onChangeText={setWeight}
-                keyboardType="decimal-pad"
-                accessibilityLabel={`${k.maxWeight} (${unit})`}
-              />
-            </View>
-            <UnitSegments value={unit} onChange={setUnit} />
-          </View>
-          <Txt variant="small" muted style={{ marginTop: space.sm }}>
-            {k.maxHint}
-          </Txt>
+          <Card style={{ paddingTop: 14, paddingBottom: space.lg, paddingHorizontal: space.lg, gap: space.md }}>
+            <BigStepField
+              plain
+              value={weight}
+              onChangeText={setWeight}
+              less={k.lessWeight}
+              more={k.moreWeight}
+              onStep={(sign) => setWeight(stepText(weight, null, sign * STEP, 0, t))}
+              keyboardType="decimal-pad"
+              placeholder="0"
+              accessibilityLabel={`${k.maxWeight} (${unit})`}
+            />
+            <Segments
+              options={[
+                { value: 'kg', label: 'kg' },
+                { value: 'lb', label: 'lb' },
+              ]}
+              value={unit}
+              onChange={setUnit}
+            />
+            <Txt variant="small" muted>
+              {k.maxHint}
+            </Txt>
+          </Card>
         </>
       ) : null}
 
@@ -180,6 +212,8 @@ export default function IndicationScreen() {
         onChange={setUntil}
       />
 
+      {input ? <Preview input={input} exercise={exercise?.name ?? ''} /> : null}
+
       <Wide style={{ marginTop: 26 }}>
         <Button title={k.save} disabled={!input || busy} onPress={save} />
       </Wide>
@@ -193,5 +227,39 @@ export default function IndicationScreen() {
         onStay={guard.stay}
       />
     </ScrollView>
+  );
+}
+
+/** Cómo se va a ver en Hoy y al anotar, antes de guardarla. */
+function Preview({ input, exercise }: { input: IndicationInput; exercise: string }) {
+  const t = useT();
+  const k = t.discomfort.indication;
+  const note = input.kind === 'nota';
+  return (
+    <Card style={{ marginTop: 22, padding: space.lg, gap: 10 }}>
+      <Txt variant="small" muted>
+        {note ? k.previewNote : k.preview}
+      </Txt>
+      {note ? (
+        <View style={{ flexDirection: 'row', gap: 14 }}>
+          <Icon name="indication" size={28} />
+          <View style={{ flex: 1 }}>
+            <Txt variant="small" muted>
+              {k.todayTitle}
+            </Txt>
+            <Txt style={{ fontWeight: '600' }}>{input.text.trim()}</Txt>
+          </View>
+        </View>
+      ) : (
+        <View style={{ gap: space.xs }}>
+          <Txt variant="subheading">
+            {input.kind === 'no_musculo' ? k.muscleExercises(t.labels.muscles[input.muscle]) : exercise}
+          </Txt>
+          <Warning>
+            {input.kind === 'tope' ? k.capLine(`${loadText(input.maxKg, input.unit, t)} ${input.unit}`) : k.stop}
+          </Warning>
+        </View>
+      )}
+    </Card>
   );
 }
