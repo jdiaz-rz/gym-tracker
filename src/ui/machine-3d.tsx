@@ -151,12 +151,13 @@ function Viewer({
   const [selected, setSelected] = useState<Target | null>(null);
   const worked = useMemo(() => workedBy(variantId), [variantId]);
   const [big, setBig] = useState(startBig);
-  const look = useRef<Look>({ ...(startBig ? START : START_SMALL) });
+  const yaw = machine.yaw ?? START.yaw;
+  const look = useRef<Look>({ ...(startBig ? START : START_SMALL), yaw });
   const from = useRef<Look>({ ...START });
   const redraw = useRef<() => void>(() => {});
 
   const lookFrom = (start: Look) => {
-    look.current = { ...start };
+    look.current = { ...start, yaw };
     redraw.current();
   };
   const enlarge = () => {

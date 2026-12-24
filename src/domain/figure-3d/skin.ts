@@ -1,11 +1,11 @@
 // La piel de la persona: el mismo cuerpo de Progreso, con las manos cerradas y cada punto amarrado a su articulación.
 import type { Muscle } from '../anatomy';
-import { LIMBS, PATCHES } from '../body-3d/figure';
+import { HAND, LIMBS, PATCHES } from '../body-3d/figure';
 import { type Mesh, type Segment, patchMesh, segmentMesh } from '../body-3d/mesh';
 import { type Joint, jointIndex } from './rig';
 
 /** Parte del cuerpo que se puede señalar en un ejercicio. */
-export const ZONES = ['manos', 'codos', 'hombros', 'espalda', 'pelvis', 'rodillas', 'pies'] as const;
+export const ZONES = ['cabeza', 'manos', 'codos', 'hombros', 'espalda', 'pelvis', 'rodillas', 'pies'] as const;
 export type Zone = (typeof ZONES)[number];
 
 export type Skin = {
@@ -31,7 +31,7 @@ const fist: Segment = {
     { y: 0.795, x: 0.333, z: 0.015, wide: 0.022, front: 0.032, back: 0.031 },
   ],
 };
-const thumb: Segment = {
+const closedThumb: Segment = {
   sides: 7,
   mirrored: true,
   plain: true,
@@ -42,6 +42,9 @@ const thumb: Segment = {
     { y: 0.806, x: 0.3, z: 0.04, wide: 0.005, front: 0.005, back: 0.005 },
   ],
 };
+
+const FIST = [fist, closedThumb];
+const isHand = (on: Segment) => FIST.includes(on) || HAND.includes(on);
 
 /** De 0 a 1 mientras `y` baja de `top` a `low`, sin quiebres. */
 function falling(y: number, top: number, low: number): number {
@@ -58,7 +61,7 @@ function follow(on: Segment, y: number, out: number): [Joint, number] {
     return y > 1.4 ? ['cuello', 1 - falling(y, 1.6, 1.53)] : ['cintura', 1 - falling(y, 1.18, 0.98)];
   if (on === LIMBS.head) return ['cuello', 1];
   if (on === LIMBS.foot) return ['tobillo', 1];
-  if (on === fist || on === thumb) return ['muneca', 1];
+  if (isHand(on)) return ['muneca', 1];
   if (on === LIMBS.arm) {
     if (y > 1.25) return ['hombro', 0.45 + 0.55 * falling(y, 1.49, 1.35)];
     return y > 1.03 ? ['codo', falling(y, 1.165, 1.065)] : ['muneca', falling(y, 1.03, 0.9)];
@@ -69,7 +72,8 @@ function follow(on: Segment, y: number, out: number): [Joint, number] {
 
 /** `x` hacia la izquierda de la persona y `z` hacia el frente, como se dibuja el cuerpo. */
 function zoneAt(on: Segment, y: number, z: number): Zone | null {
-  if (on === fist || on === thumb) return 'manos';
+  if (isHand(on)) return 'manos';
+  if (on === LIMBS.head) return 'cabeza';
   if (on === LIMBS.foot) return 'pies';
   if (on === LIMBS.arm) return Math.abs(y - 1.115) < 0.06 ? 'codos' : y > 1.33 ? 'hombros' : null;
   if (on === LIMBS.leg) return Math.abs(y - 0.47) < 0.065 ? 'rodillas' : null;
@@ -78,11 +82,12 @@ function zoneAt(on: Segment, y: number, z: number): Zone | null {
   return z < -0.03 && y < 1.5 ? 'espalda' : null;
 }
 
-let skin: Skin | undefined;
+const skins: { fist?: Skin; open?: Skin } = {};
 
-/** Se calcula una sola vez, la primera que se muestra. */
-export function personSkin(): Skin {
-  if (skin) return skin;
+/** Con las manos cerradas o abiertas. Se calcula una sola vez, la primera que se muestra. */
+export function personSkin(hands: 'fist' | 'open' = 'fist'): Skin {
+  const known = skins[hands];
+  if (known) return known;
   const out: Skin = { points: [], joints: [], weights: [], shades: [], muscles: [], zones: [] };
   const wear = (on: Segment, mesh: Mesh, muscle: Skin['muscles'][number]) => {
     mesh.shades.forEach((shade, i) => {
@@ -98,8 +103,8 @@ export function personSkin(): Skin {
     });
   };
   for (const s of [LIMBS.torso, LIMBS.arm, LIMBS.leg]) wear(s, segmentMesh(s), 'base');
-  for (const s of [LIMBS.head, LIMBS.foot, fist, thumb]) wear(s, segmentMesh(s), 'piel');
+  for (const s of [LIMBS.head, LIMBS.foot, ...(hands === 'open' ? HAND : FIST)]) wear(s, segmentMesh(s), 'piel');
   for (const p of PATCHES) wear(p.on, patchMesh(p), p.muscle ?? 'piel');
-  skin = out;
+  skins[hands] = out;
   return out;
 }

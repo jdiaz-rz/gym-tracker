@@ -6,9 +6,9 @@ import { PRESET_SETTINGS } from '../machine';
 import { MODELED_VARIANTS, PART_SETTING, type Piece, machine3D, moved } from '../machine-3d';
 
 describe('máquinas en 3D', () => {
-  it('todas las máquinas, poleas y Smith de fábrica tienen modelo; lo que agrega la persona no', () => {
+  it('todo lo que trae la app tiene modelo; lo que agrega la persona no', () => {
     const missing = CATALOG_SEED.flatMap((e) => e.variants)
-      .filter((v) => ['maquina', 'polea', 'smith'].includes(v.equipment) && !machine3D(v.id))
+      .filter((v) => !machine3D(v.id))
       .map((v) => v.id);
     expect(missing).toEqual([]);
     expect(machine3D('mi-maquina')).toBeNull();

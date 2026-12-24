@@ -42,6 +42,11 @@ export const PARTS = [
   'mancuernas',
   'bancoLibre',
   'soportes',
+  'discoLibre',
+  'barraFija',
+  'paralelas',
+  'apoyoBrazos',
+  'puntaFija',
 ] as const;
 export type PartId = (typeof PARTS)[number];
 
@@ -162,16 +167,28 @@ export type PartTip =
   | 'banco-inclinado'
   | 'banco-derecho'
   | 'banco-espalda'
-  | 'banco-pie';
+  | 'banco-pie'
+  | 'mancuernas-par'
+  | 'mancuerna-dos-manos'
+  | 'mancuerna-un-lado';
 
-/** Lo que la persona lleva: con las dos manos (queda en la mitad y siempre derecho) o en una. */
-export type Held = { pieces: Piece[]; by: 'both' | 'left' | 'right' };
+/**
+ * Lo que la persona lleva, dibujado a lo largo de z: en una mano (sigue su agarre) o entre las dos. Entre las dos queda
+ * derecho, salvo que siga los antebrazos o apunte a un punto fijo (`to`) o a una dirección (`along`).
+ */
+export type Held = {
+  pieces: Piece[];
+  by: 'both' | 'left' | 'right';
+  aim?: 'forearms' | { to: Vec3 } | { along: Vec3 };
+};
 
 /** Quien hace el ejercicio, cuando es con peso libre. */
 export type Person = {
   /** Cómo está cuando el movimiento va en `k` (0 al empezar, 1 al final). */
   pose: (k: number) => Pose;
   held: Held[];
+  /** Con las manos abiertas. */
+  openHands?: boolean;
   /** Partes del cuerpo que se pueden señalar y su consejo de postura. */
   cues: Partial<Record<Zone, Cue>>;
 };
@@ -185,7 +202,46 @@ export type Cue =
   | 'palmas-arriba'
   | 'rodillas-punta'
   | 'espalda-derecha'
-  | 'talones';
+  | 'talones'
+  | 'codos-cerca'
+  | 'codos-doblados'
+  | 'codos-juntos'
+  | 'codos-remo'
+  | 'codos-colgados'
+  | 'codos-apoyados'
+  | 'codos-debajo'
+  | 'codos-dominada'
+  | 'codos-goblet'
+  | 'codos-flexion'
+  | 'codos-estirados'
+  | 'codos-90'
+  | 'codos-costilla'
+  | 'torso-fondos'
+  | 'cuerpo-derecho'
+  | 'espalda-banco'
+  | 'espalda-plana'
+  | 'cadera-atras'
+  | 'cadera-sube'
+  | 'rodillas-suaves'
+  | 'rodilla-atras'
+  | 'rodillas-afuera'
+  | 'rodillas-90'
+  | 'rodilla-adelante'
+  | 'pies-zancada'
+  | 'pie-atras'
+  | 'pies-anchos'
+  | 'hombros-orejas'
+  | 'hombros-abajo'
+  | 'hombros-lados'
+  | 'hombros-frente'
+  | 'manos-hombros'
+  | 'manos-martillo'
+  | 'manos-abdomen'
+  | 'manos-cabeza'
+  | 'manos-dominada'
+  | 'espalda-despega'
+  | 'piernas-suben'
+  | 'mirada';
 
 export type Machine3D = {
   /** Lo que no se mueve. */
@@ -195,6 +251,8 @@ export type Machine3D = {
   /** Se estiran solos entre sus dos puntas. */
   cables?: Cable[];
   person?: Person;
+  /** Desde dónde se ve al abrir, en radianes, cuando lo que trabaja queda por detrás. */
+  yaw?: number;
   parts: PartId[];
   /** Cómo suele ir una parte en este ejercicio; se suma a su explicación. */
   tips?: Partial<Record<PartId, PartTip>>;

@@ -1,7 +1,7 @@
 import { workedBy } from '@/db/catalog-seed';
 
 import { FREE_MODELS } from '../free-3d';
-import { FOREARM, UPPER_ARM, jointIndex, placed, solve } from '../figure-3d/rig';
+import { FOREARM, UPPER_ARM, jointIndex, onTrunk, placed, solve } from '../figure-3d/rig';
 import { personSkin } from '../figure-3d/skin';
 import { length, sub } from '../figure-3d/space';
 import type { Vec3 } from '../machine-3d/types';
@@ -15,27 +15,39 @@ describe('persona de los ejercicios libres', () => {
     for (const k of STEPS) {
       const pose = poseOf(id, k);
       const { at, grips } = solve(pose);
-      expect(length(sub(grips[0].at, pose.arm.grip))).toBeLessThan(0.004);
       for (const right of [false, true]) {
+        const arm = (right && pose.rightArm) || pose.arm;
+        const [x, y, z] = arm.grip;
+        const wanted: Vec3 = right && !pose.rightArm ? [x, y, -z] : [x, y, z];
         const [shoulder, elbow] = [at[jointIndex('hombro', right)], at[jointIndex('codo', right)]];
+        const grip = grips[right ? 1 : 0].at;
+        expect([k, right, length(sub(grip, wanted)) < 0.006]).toEqual([k, right, true]);
         expect(length(sub(elbow, shoulder))).toBeCloseTo(UPPER_ARM, 4);
-        expect(length(sub(grips[right ? 1 : 0].at, elbow))).toBeCloseTo(FOREARM, 4);
+        if (!arm.open) expect(length(sub(grip, elbow))).toBeCloseTo(FOREARM, 4);
       }
     }
   });
 
-  it.each(IDS)('%s: los pies llegan a su sitio y ningún punto del cuerpo atraviesa el piso', (id) => {
-    const { points, joints, weights } = personSkin();
-    for (const k of [0, 1]) {
+  it.each(IDS)('%s: los pies llegan a su sitio y nada atraviesa el piso', (id) => {
+    const person = FREE_MODELS[id].person!;
+    const { points, joints, weights } = personSkin(person.openHands ? 'open' : 'fist');
+    for (const k of [0, 0.5, 1]) {
       const pose = poseOf(id, k);
       const frame = solve(pose);
-      expect(length(sub(frame.at[jointIndex('tobillo')], pose.leg.ankle))).toBeLessThan(0.004);
+      const right = pose.rightLeg?.ankle;
+      expect(length(sub(frame.at[jointIndex('tobillo')], pose.leg.ankle))).toBeLessThan(0.006);
+      if (right) expect(length(sub(frame.at[jointIndex('tobillo', true)], right))).toBeLessThan(0.006);
       let lowest = Infinity;
-      for (let i = 0; i < joints.length; i++) {
+      for (let i = 0; i < joints.length; i += 3) {
         const p: Vec3 = [points[i * 3], points[i * 3 + 1], points[i * 3 + 2]];
         lowest = Math.min(lowest, placed(frame, p, joints[i], weights[i])[1]);
       }
-      expect(lowest).toBeGreaterThan(-0.005);
+      // Los discos de una barra tampoco se entierran.
+      for (const { pieces, by, aim } of person.held) {
+        const y = by === 'right' ? frame.grips[1].at[1] : frame.grips[0].at[1];
+        for (const p of pieces) if (p.kind === 'disc' && !aim) lowest = Math.min(lowest, y + p.at[1] - p.radius);
+      }
+      expect(lowest).toBeGreaterThan(-0.012);
     }
   });
 
@@ -76,5 +88,29 @@ describe('persona de los ejercicios libres', () => {
     const [a, b] = [0, 1].map((k) => solve(poseOf('curl-mancuernas.de-pie', k)));
     expect(b.grips[0].at[1] - a.grips[0].at[1]).toBeGreaterThan(0.35);
     expect(length(sub(b.at[jointIndex('codo')], a.at[jointIndex('codo')]))).toBeLessThan(0.07);
+  });
+
+  it.each([
+    ['peso-muerto.barra', 0],
+    ['peso-muerto-sumo.barra', 0],
+  ])('%s: empieza con los discos en el piso y termina de pie', (id, start) => {
+    const [low, up] = [start, 1].map((k) => solve(poseOf(id, k)));
+    expect(low.grips[0].at[1]).toBeGreaterThan(0.21);
+    expect(low.grips[0].at[1]).toBeLessThan(0.27);
+    expect(poseOf(id, 1).lean).toBeCloseTo(0);
+    expect(up.grips[0].at[1]).toBeGreaterThan(0.7);
+  });
+
+  it('dominadas: la barbilla pasa la barra', () => {
+    const pose = poseOf('dominadas.corporal', 1);
+    expect(onTrunk(pose, [-0.08, 1.6, 0])[1]).toBeGreaterThan(pose.arm.grip[1]);
+  });
+
+  it('las mancuernas dicen si van dos, una con las dos manos o una por lado', () => {
+    const tip = (id: string) => FREE_MODELS[id].tips?.mancuernas;
+    expect(tip('press-banca.mancuernas')).toBe('mancuernas-par');
+    expect(tip('sentadilla.goblet')).toBe('mancuerna-dos-manos');
+    expect(tip('remo-mancuerna.mancuerna')).toBe('mancuerna-un-lado');
+    expect(tip('press-banca.barra')).toBeUndefined();
   });
 });

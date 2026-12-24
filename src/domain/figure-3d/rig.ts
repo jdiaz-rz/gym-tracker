@@ -34,6 +34,8 @@ export type Arm = {
   elbow: Vec3;
   /** Hacia dónde queda el pulgar, a lo largo de lo que se agarra. */
   thumb: Vec3;
+  /** Mano abierta y apoyada: hacia dónde van los dedos. Entonces `grip` es la muñeca. */
+  open?: Vec3;
 };
 export type Leg = {
   ankle: Vec3;
@@ -41,6 +43,8 @@ export type Leg = {
   knee: Vec3;
   /** Hacia dónde apunta la punta del pie. */
   toes: Vec3;
+  /** Hacia dónde mira el empeine; si no se dice, hacia arriba. */
+  instep?: Vec3;
 };
 
 export type Pose = {
@@ -64,8 +68,8 @@ export type Frame = {
   at: Vec3[];
   before: Quat[];
   after: Quat[];
-  /** Por mano (izquierda y derecha), su centro y la dirección de lo que agarra. */
-  grips: { at: Vec3; along: Vec3 }[];
+  /** Por mano (izquierda y derecha): su centro, la dirección de lo que agarra y la del antebrazo. */
+  grips: { at: Vec3; along: Vec3; forearm: Vec3 }[];
 };
 
 /** Lugar de una articulación en `Frame`: primero cintura y cuello, luego el lado izquierdo y el derecho. */
@@ -150,16 +154,17 @@ export function solve(pose: Pose): Frame {
       shoulder,
       grip,
       UPPER_ARM,
-      FOREARM,
+      arm.open ? FOREARM - PALM : FOREARM,
       armAt(arm.elbow),
     );
-    const thumb = across(armAt(arm.thumb), a.axis);
+    const fingers = arm.open ? unit(armAt(arm.open)) : a.axis;
+    const thumb = across(armAt(arm.thumb), fingers);
     const restAxis = unit(sub(sideOf('muneca'), sideOf('codo')));
-    const hand = turnBetween([restAxis, FRONT], [a.axis, thumb]);
+    const hand = turnBetween([restAxis, FRONT], [fingers, thumb]);
     put(shoulder, high, a.upper);
     put(a.bendAt, a.upper, a.lower);
     put(a.end, a.lower, hand);
-    frame.grips.push({ at: add(a.end, a.axis, PALM), along: thumb });
+    frame.grips.push({ at: add(a.end, a.axis, arm.open ? 0 : PALM), along: thumb, forearm: a.axis });
 
     const hip = add(hips, turned(low, sub(sideOf('cadera'), HIPS)));
     const l = limb(
@@ -175,7 +180,7 @@ export function solve(pose: Pose): Frame {
     put(l.bendAt, l.upper, l.lower);
     // El pie va derecho sobre su suela: la punta manda y lo demás se acomoda.
     const toes = unit(legAt(leg.toes));
-    const flat = across([0, 1, 0], toes);
+    const flat = across(leg.instep ? legAt(leg.instep) : [0, 1, 0], toes);
     put(l.end, l.lower, turnBetween([FRONT, [0, 1, 0]], [toes, flat]));
   }
   return frame;

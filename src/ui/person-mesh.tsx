@@ -7,7 +7,6 @@ import {
   Float32BufferAttribute,
   type Group,
   MeshStandardMaterial,
-  Quaternion,
   Vector3,
   Vector4,
 } from 'three';
@@ -15,7 +14,7 @@ import {
 import type { Muscle } from '@/domain/anatomy';
 import { JOINT_COUNT, restAt, solve } from '@/domain/figure-3d/rig';
 import { type Skin, type Zone, personSkin } from '@/domain/figure-3d/skin';
-import { mix3 } from '@/domain/figure-3d/space';
+import { mix3, sub } from '@/domain/figure-3d/space';
 import type { Person, Vec3 } from '@/domain/machine-3d';
 import { useSafeFrame } from '@/ui/scene-parts';
 
@@ -112,8 +111,8 @@ export function PersonMesh({
 }) {
   const [{ material, uniforms }] = useState(bodyMaterial);
   const groups = useRef<(Group | null)[]>([]);
+  const skin = personSkin(person.openHands ? 'open' : 'fist');
   const geometry = useMemo(() => {
-    const skin = personSkin();
     const g = new BufferGeometry();
     g.setAttribute('position', new Float32BufferAttribute(skin.points, 3));
     g.setAttribute('joint', new Float32BufferAttribute(skin.joints, 1));
@@ -121,10 +120,10 @@ export function PersonMesh({
     // Sin puntos compartidos entre caras: así cada faceta se ve plana.
     g.computeVertexNormals();
     return g;
-  }, []);
+  }, [skin]);
   const colors = useMemo(
-    () => new Float32BufferAttribute(paint(personSkin(), worked, zone, calm), 3),
-    [worked, zone, calm],
+    () => new Float32BufferAttribute(paint(skin, worked, zone, calm), 3),
+    [skin, worked, zone, calm],
   );
   useEffect(
     () => () => {
@@ -145,14 +144,23 @@ export function PersonMesh({
       if (uniforms.turnBefore.value[i].dot(uniforms.turnAfter.value[i]) < 0) uniforms.turnAfter.value[i].negate();
     });
     const [left, right] = frame.grips;
-    person.held.forEach(({ by }, i) => {
+    person.held.forEach(({ by, aim }, i) => {
       const group = groups.current[i];
       if (!group) return;
       const hand = by === 'right' ? right : left;
       const at: Vec3 = by === 'both' ? mix3(left.at, right.at, 0.5) : hand.at;
       group.position.set(...at);
-      if (by !== 'both')
-        group.quaternion.copy(new Quaternion().setFromUnitVectors(ALONG, new Vector3(...hand.along).normalize()));
+      const along: Vec3 | null =
+        aim === 'forearms'
+          ? mix3(left.forearm, right.forearm, 0.5)
+          : aim
+            ? 'to' in aim
+              ? sub(aim.to, at)
+              : aim.along
+            : by === 'both'
+              ? null
+              : hand.along;
+      if (along) group.quaternion.setFromUnitVectors(ALONG, new Vector3(...along).normalize());
     });
   }, onFail);
 

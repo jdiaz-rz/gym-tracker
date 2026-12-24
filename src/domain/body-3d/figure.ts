@@ -127,22 +127,20 @@ const foot: Segment = {
   ],
 };
 
-/** Los tramos grandes, para la persona de los ejercicios (sus manos van cerradas). */
-export const LIMBS = { torso, arm, leg, head, foot };
-
-export const SEGMENTS: Segment[] = [
-  torso,
-  arm,
-  leg,
-  head,
+/** La mano abierta. */
+export const HAND: Segment[] = [
   palm,
   thumb,
   finger(0.045, 0.805, 0.078, 0.0098),
   finger(0.025, 0.803, 0.09, 0.0102),
   finger(0.005, 0.804, 0.084, 0.0098),
   finger(-0.013, 0.808, 0.066, 0.0086),
-  foot,
 ];
+
+/** Los tramos grandes; con ellos y otra mano se arma la persona de los ejercicios. */
+export const LIMBS = { torso, arm, leg, head, foot };
+
+export const SEGMENTS: Segment[] = [...Object.values(LIMBS), ...HAND];
 
 const on =
   (segment: Segment) =>

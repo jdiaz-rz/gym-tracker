@@ -21,7 +21,7 @@ export const catalog: Dict['catalog'] = {
     other: 'Another variant',
     defaultVariant: 'Default variant',
     makeDefault: 'Use as default variant',
-    machineUses: 'The machine uses',
+    machineUses: 'The weight is in',
     minStep: 'Smallest step',
     minStepA11y: 'Smallest weight step',
     lowerStep: 'Lower the step',

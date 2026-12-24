@@ -19,7 +19,7 @@ export const catalog = {
     other: 'Otra variante',
     defaultVariant: 'Variante por defecto',
     makeDefault: 'Usar como variante por defecto',
-    machineUses: 'La máquina usa',
+    machineUses: 'El peso está en',
     minStep: 'Aumento mínimo',
     minStepA11y: 'Aumento mínimo de peso',
     lowerStep: 'Bajar el aumento',
