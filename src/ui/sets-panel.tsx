@@ -1,7 +1,7 @@
 // El panel para anotar en la hoja de un ejercicio: una serie a la vez en grande y, debajo, las demás de hoy.
 import { useSQLiteContext } from 'expo-sqlite';
 import { type ReactNode, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { type SetPlace, deleteSet, toWarmup, toWorkingSet, updateSet } from '@/db/session';
 import { deleteDraft, saveDraft, settleDraft } from '@/db/set-draft';
@@ -24,8 +24,10 @@ import { type WarmupSet, warmupLoad } from '@/domain/warmup';
 import { useT } from '@/i18n';
 import { space, useTheme } from '@/theme';
 import { BarLine, usePlates } from '@/ui/plates';
-import { Card, CheckMark, SmallButton, Txt } from '@/ui/primitives';
+import { Card, IconButton, SmallButton, Txt } from '@/ui/primitives';
 import { SetEntry, type SetItem, type SetValues } from '@/ui/set-entry';
+import { SetLine } from '@/ui/set-line';
+import { WarmupSteps, type WarmupStep } from '@/ui/warmup-steps';
 
 type Props = {
   variants: Variant[];
@@ -71,6 +73,7 @@ export function SetsPanel(props: Props) {
   const { date } = place;
   const { exerciseId } = variant;
   const db = useSQLiteContext();
+  const c = useTheme();
   const t = useT();
   const k = t.session.entry;
   /** La que se tocó en la lista; sin tocar ninguna, la que sigue. */
@@ -243,38 +246,52 @@ export function SetsPanel(props: Props) {
     ];
   };
 
-  return (
-    <Card style={{ marginTop: space.sm, paddingHorizontal: space.lg, paddingTop: space.lg, paddingBottom: space.md }}>
-      {active ? (
-        <SetEntry
-          key={active.key}
-          item={active}
-          title={titleOf(active)}
-          showRir={showRir}
-          note={notesOf(active)}
-          onType={(text) => type(active.key, active.variant, text)}
-          onSave={(v) => save(active, v)}
-          onClose={active === due ? undefined : () => setPicked(null)}>
-          {active.saved ? (
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, marginTop: space.sm }}>
-              <SmallButton icon="trash" title={k.remove} onPress={() => remove(active)} />
-              <SmallButton
-                title={active.warmup ? k.toSet : k.toWarmup}
-                disabled={active.typed !== null}
-                onPress={() => swap(active)}
-              />
-            </View>
-          ) : active.warmup ? (
-            <View style={{ flexDirection: 'row', marginTop: space.sm }}>
-              <SmallButton icon="remove" title={k.dropWarmup} onPress={dropWarmup} />
-            </View>
-          ) : null}
-        </SetEntry>
-      ) : (
-        props.finished
-      )}
+  /** Los pesos que van subiendo hasta la primera serie; nada si alguno no se sabe. */
+  const steps = (): WarmupStep[] => {
+    const loads = [...warmupItems, setItems[0]].map((i) => parseLoad((i.typed ?? i.initial).load));
+    if (loads.some((kg) => !kg)) return [];
+    return loads.map((kg, i) => ({
+      load: kg!,
+      text: `${String(kg).replace('.', t.common.decimal)} ${variant.unit}`,
+      label: i === warmupItems.length ? t.session.row.name(1) : t.session.warmup.short(i + 1),
+      kind: i === warmupItems.length ? 'serie' : warmupItems[i] === active ? 'actual' : 'calentamiento',
+    }));
+  };
 
-      <View style={{ marginTop: space.md }}>
+  const entry = active ? (
+    <SetEntry
+      key={active.key}
+      item={active}
+      title={active.saved ? null : titleOf(active)}
+      side={active.warmup && !active.saved ? t.session.warmup.noCount : undefined}
+      showRir={showRir}
+      note={notesOf(active)}
+      onType={(text) => type(active.key, active.variant, text)}
+      onSave={(v) => save(active, v)}
+      onClose={active === due ? undefined : () => setPicked(null)}
+      above={active.warmup && !active.saved ? <WarmupSteps steps={steps()} /> : null}>
+      {active.saved ? (
+        <View style={{ flexDirection: 'row', gap: space.sm, marginTop: space.sm }}>
+          <SmallButton icon="trash" title={k.remove} onPress={() => remove(active)} />
+          <SmallButton
+            grow
+            title={active.warmup ? k.toSet : k.toWarmup}
+            disabled={active.typed !== null}
+            onPress={() => swap(active)}
+          />
+        </View>
+      ) : active.warmup ? (
+        <View style={{ marginTop: space.sm }}>
+          <SmallButton icon="remove" title={k.dropWarmup} onPress={dropWarmup} />
+        </View>
+      ) : null}
+    </SetEntry>
+  ) : (
+    props.finished
+  );
+  const list = (
+    <>
+      <View style={active?.saved ? { opacity: 0.6 } : { marginTop: space.md }}>
         {items
           .filter((i) => i !== active)
           .map((i) => (
@@ -308,52 +325,39 @@ export function SetsPanel(props: Props) {
         <SmallButton icon="add" title={k.addWarmup} onPress={askWarmup} />
       </View>
       {setup && pendingSet ? <BarLine setup={setup} variant={variant} onChange={saveSetup} /> : null}
-    </Card>
+    </>
+  );
+  if (!active?.saved)
+    return (
+      <Card style={[PANEL, { paddingTop: space.lg }]}>
+        {entry}
+        {list}
+      </Card>
+    );
+
+  // Al corregir una guardada, ella va en rojo y las demás quedan aparte, apagadas.
+  const { load, reps: noted } = active.initial;
+  return (
+    <>
+      <Card style={{ marginTop: space.sm, backgroundColor: c.accent, padding: space.xs, paddingTop: 0 }}>
+        <View style={{ paddingVertical: 10, paddingLeft: space.md, flexDirection: 'row', alignItems: 'center' }}>
+          <View style={{ flex: 1 }}>
+            <Txt accessibilityRole="header" variant="heading" style={{ fontSize: 19, lineHeight: 24 }}>
+              {titleOf(active)}
+            </Txt>
+            <Txt variant="small" style={{ color: c.onAccentMuted }}>
+              {k.noted(`${load} ${active.variant.unit} × ${noted}`)}
+            </Txt>
+          </View>
+          <IconButton icon="close" label={k.close} onPress={() => setPicked(null)} />
+        </View>
+        <View style={{ padding: space.md, paddingTop: space.lg, borderRadius: 18, backgroundColor: '#1A1A1A' }}>
+          {entry}
+        </View>
+      </Card>
+      <Card style={[PANEL, { paddingTop: 0 }]}>{list}</Card>
+    </>
   );
 }
 
-/** Una de las otras series de hoy: tocarla la pone en grande para anotarla o corregirla. */
-function SetLine({ item, reps, onPress }: { item: SetItem; reps: string; onPress: () => void }) {
-  const c = useTheme();
-  const t = useT();
-  const k = t.session.entry;
-  const { saved, warmup, number, variant, typed, initial } = item;
-  const shown = typed ?? initial;
-  const written = saved || (typed !== null && typed.reps.trim() !== '');
-  const value = written
-    ? `${shown.load.trim() || '0'} ${variant.unit} × ${shown.reps.trim()}`
-    : warmup
-      ? ''
-      : k.repsRange(reps);
-  const rir = written && shown.rir.trim() ? k.rirShort(shown.rir.trim()) : '';
-  const name = warmup ? k.warmup(number) : t.session.row.name(number);
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`${name}. ${value}${rir}${typed && written ? `. ${k.notSaved}` : ''}`}
-      onPress={onPress}
-      style={({ pressed }) => ({
-        minHeight: 50,
-        borderTopWidth: 1,
-        borderTopColor: c.border,
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: space.md,
-        opacity: pressed ? 0.6 : 1,
-      })}>
-      <CheckMark on={saved} />
-      <View style={{ flex: 1 }}>
-        <Txt style={{ color: saved ? c.text : c.textMuted }}>{name}</Txt>
-        {typed && written ? (
-          <Txt variant="small" style={{ color: c.warning }}>
-            {k.notSaved}
-          </Txt>
-        ) : null}
-      </View>
-      <Txt style={{ fontWeight: saved ? '500' : '400', color: written ? c.text : c.textMuted }}>
-        {value}
-        {rir ? <Txt muted>{rir}</Txt> : null}
-      </Txt>
-    </Pressable>
-  );
-}
+const PANEL = { marginTop: space.sm, paddingHorizontal: space.lg, paddingBottom: space.md } as const;

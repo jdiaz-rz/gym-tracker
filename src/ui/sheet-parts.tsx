@@ -166,11 +166,11 @@ export function Finished({
 /** Avisa si el panel de descanso se está viendo, para que la barra flotante no lo repita. Va dentro del panel de la hoja. */
 export function useRestInView() {
   const { setPanelInView } = useRestTimer();
-  const at = useRef({ top: 0, height: 0, scroll: 0, screen: 0 });
+  const at = useRef({ top: 0, height: 0, scroll: 0, screen: 0, clock: [20, 80] });
   const tell = useCallback(() => {
-    const { top, height, scroll, screen } = at.current;
-    // Basta con que se vea el tiempo, que va arriba en el panel.
-    setPanelInView(height > 0 && top + 80 < scroll + screen && top + 20 > scroll);
+    const { top, height, scroll, screen, clock } = at.current;
+    // Basta con que se vea el tiempo.
+    setPanelInView(height > 0 && top + clock[1] < scroll + screen && top + clock[0] > scroll);
   }, [setPanelInView]);
   useFocusEffect(
     useCallback(() => {
@@ -190,9 +190,11 @@ export function useRestInView() {
         tell();
       },
     },
-    panel: (children: ReactNode) => (
+    /** `clock`: entre qué alturas del panel va el tiempo. */
+    panel: (children: ReactNode, clock = [20, 80]) => (
       <View
         onLayout={(e) => {
+          at.current.clock = clock;
           at.current.top = e.nativeEvent.layout.y;
           at.current.height = e.nativeEvent.layout.height;
           tell();

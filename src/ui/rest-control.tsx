@@ -1,4 +1,5 @@
-// En la hoja de un ejercicio: el descanso. Elegirlo (−/+ o escribiéndolo), empezarlo, verlo correr y encender el automático.
+// En la hoja de un ejercicio: el descanso. Elegirlo (−15/+15 o escribiéndolo), empezarlo y encender el automático.
+// Cuando corre, lo reemplaza el panel grande de arriba (rest-running).
 import { useState } from 'react';
 import { View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
@@ -8,9 +9,9 @@ import { type ScheduledExercise, formatRest, formatRestOf } from '@/domain/routi
 import { useT } from '@/i18n';
 import { font, radius, space, touch, useTheme } from '@/theme';
 import { CenteredInput } from '@/ui/centered-input';
-import { Button, Card, IconButton, Txt, withTypeface } from '@/ui/primitives';
+import { Button, Card, Txt, withTypeface } from '@/ui/primitives';
 import { SwitchRow } from '@/ui/rows';
-import { nextText } from '@/ui/rest-alerts';
+import { RestStep } from '@/ui/rest-parts';
 import { useRestTimer } from '@/ui/rest-timer';
 
 export function RestControl({
@@ -37,7 +38,6 @@ export function RestControl({
   const t = useT();
   const r = t.session.rest;
   const rest = useRestTimer();
-  const { timer, remaining } = rest;
   const sec = rest.restOf(ex);
   const set = async (value: number) => {
     const v = clampRest(value);
@@ -45,51 +45,31 @@ export function RestControl({
     await rest.setRest(ex.id, v);
     onChanged(v);
   };
-  const step = (delta: number) => (timer ? rest.adjust(delta) : set(sec + delta));
-  const done = timer !== null && remaining === 0;
-  const share = timer && timer.durationSec > 0 ? remaining / timer.durationSec : 1;
   const usual = routineEx ? formatRestOf(routineEx, t) : formatRest(ex.normalRestSec, t);
 
   return (
     <Card style={{ marginTop: space.sm, padding: space.lg, gap: space.md }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-        <Ring share={share} />
+        <Ring />
         <View style={{ flex: 1 }}>
           <Txt variant="small" muted>
-            {done ? r.done : timer ? r.running : r.title}
+            {r.title}
           </Txt>
-          {timer ? (
-            <Txt variant="number" accessibilityLabel={r.left(formatClock(remaining))}>
-              {formatClock(remaining)}
-            </Txt>
-          ) : (
-            <ClockField sec={sec} onChange={set} />
-          )}
+          <ClockField sec={sec} onChange={set} />
         </View>
-        {done ? null : (
-          <View style={{ flexDirection: 'row', gap: 6 }}>
-            <IconButton
-              filled
-              icon="remove"
-              label={timer ? r.minus : r.lessRest}
-              onPress={() => step(-REST_STEP_SEC)}
-            />
-            <IconButton filled icon="add" label={timer ? r.plus : r.moreRest} onPress={() => step(REST_STEP_SEC)} />
-          </View>
-        )}
+        <View style={{ flexDirection: 'row', gap: 6 }}>
+          <RestStep sign={-1} label={r.lessRest} size={STEP} onPress={() => set(sec - REST_STEP_SEC)} />
+          <RestStep sign={1} label={r.moreRest} size={STEP} onPress={() => set(sec + REST_STEP_SEC)} />
+        </View>
       </View>
-      {timer ? (
-        <Button kind="secondary" title={done ? r.close : r.stop} onPress={rest.stop} />
-      ) : (
-        <Button
-          kind="light"
-          icon="rest"
-          title={briefSec === null ? r.go : r.goBrief(formatClock(briefSec))}
-          onPress={onStart}
-        />
-      )}
+      <Button
+        kind="light"
+        icon="rest"
+        title={briefSec === null ? r.go : r.goBrief(formatClock(briefSec))}
+        onPress={onStart}
+      />
       <Txt variant="small" muted>
-        {timer ? nextText(timer.next, t) : pair ? r.afterPair(usual) : routineEx ? r.routine(usual) : r.normal(usual)}
+        {pair ? r.afterPair(usual) : routineEx ? r.routine(usual) : r.normal(usual)}
       </Txt>
       <View style={{ marginBottom: -6, paddingTop: 6, borderTopWidth: 1, borderTopColor: c.border }}>
         <SwitchRow
@@ -152,26 +132,14 @@ function ClockField({ sec, onChange }: { sec: number; onChange: (sec: number) =>
   );
 }
 
-const R = 27;
-const LENGTH = 2 * Math.PI * R;
+const STEP = { width: 56, height: 50 };
 
-/** El aro que se va vaciando. */
-function Ring({ share }: { share: number }) {
+/** El aro lleno: todavía no corre. */
+function Ring() {
   const c = useTheme();
   return (
     <Svg width={64} height={64} viewBox="0 0 64 64">
-      <Circle cx={32} cy={32} r={R} fill="none" stroke={c.control} strokeWidth={8} />
-      <Circle
-        cx={32}
-        cy={32}
-        r={R}
-        fill="none"
-        stroke={c.accentBright}
-        strokeWidth={8}
-        strokeDasharray={[LENGTH * share, LENGTH]}
-        opacity={share > 0 ? 1 : 0}
-        transform="rotate(-90 32 32)"
-      />
+      <Circle cx={32} cy={32} r={27} fill="none" stroke={c.accentBright} strokeWidth={8} />
       <Circle cx={32} cy={32} r={5} fill={c.switchOff} />
     </Svg>
   );

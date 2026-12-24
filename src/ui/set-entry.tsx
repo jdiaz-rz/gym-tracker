@@ -34,15 +34,20 @@ const RIR = ['0', '1', '2', '3', '4'];
 export function SetEntry({
   item,
   title,
+  side,
   showRir,
   note,
   onType,
   onSave,
   onClose,
+  above,
   children,
 }: {
   item: SetItem;
-  title: string;
+  /** null: ya lo dice el encabezado de afuera. */
+  title: string | null;
+  /** Al lado del título. */
+  side?: string;
   showRir: boolean;
   /** Discos por lado, peso sugerido u otra variante: una línea por cada una. */
   note: { icon?: IconName; text: string }[];
@@ -50,6 +55,8 @@ export function SetEntry({
   onSave: (v: SetValues) => void;
   /** Volver a la serie que toca; sin esto, ya es ella. */
   onClose?: () => void;
+  /** Entre el título y los números. */
+  above?: ReactNode;
   /** Botones extra debajo de Guardar. */
   children?: ReactNode;
 }) {
@@ -80,12 +87,20 @@ export function SetEntry({
 
   return (
     <View>
-      <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 36, marginBottom: space.xs }}>
-        <Txt accessibilityRole="header" variant="subheading" style={{ flex: 1 }}>
-          {title}
-        </Txt>
-        {onClose ? <IconButton icon="close" label={k.close} onPress={onClose} /> : null}
-      </View>
+      {title ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 36, marginBottom: space.xs }}>
+          <Txt accessibilityRole="header" variant="subheading" style={{ flex: 1 }}>
+            {title}
+          </Txt>
+          {side && !onClose ? (
+            <Txt variant="small" muted>
+              {side}
+            </Txt>
+          ) : null}
+          {onClose ? <IconButton icon="close" label={k.close} onPress={onClose} /> : null}
+        </View>
+      ) : null}
+      {above}
       <View style={{ flexDirection: 'row', gap: 20 }}>
         <BigNumber
           label={t.session.sheet.load(unit)}

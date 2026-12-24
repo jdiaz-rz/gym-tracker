@@ -29,6 +29,7 @@ export const session: Dict['session'] = {
     warmup: (n) => `Warm-up ${n}`,
     fix: (n) => `Fix set ${n}`,
     fixWarmup: (n) => `Fix warm-up ${n}`,
+    noted: (set) => `You logged ${set}`,
     save: (n) => `Save set ${n}`,
     saveWarmup: 'Save warm-up',
     saveChanges: 'Save changes',
@@ -64,6 +65,8 @@ export const session: Dict['session'] = {
   },
   warmup: {
     mark: 'W',
+    short: (n) => `Warm-up ${n}`,
+    noCount: 'Not counted in your sets',
     row: {
       load: (n, unit) => `Warm-up ${n} load in ${unit}`,
       loadWhat: (n, step) => `warm-up ${n} load (${step})`,
@@ -99,6 +102,10 @@ export const session: Dict['session'] = {
     title: 'Rest',
     done: 'Rest over',
     next: (name, n, of) => `Up next: ${name}, set ${n} of ${of}`,
+    nextLabel: 'Up next:',
+    nextSet: (n, of) => `set ${n} of ${of}`,
+    goOn: 'Continue',
+    openShort: 'Open',
     allDone: "You've done everything for today.",
     left: (clock) => `${clock} left`,
     running: 'Resting',

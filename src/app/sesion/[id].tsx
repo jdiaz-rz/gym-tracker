@@ -10,7 +10,7 @@ import { getSetting } from '@/db/settings';
 import { withRankUp } from '@/db/ranks';
 import { isAssisted, isMachine } from '@/domain/catalog';
 import { adviseLoad } from '@/domain/advice';
-import { localDate, summarizeSets } from '@/domain/logging';
+import { loadText, localDate, proposedLoadKg, summarizeSets } from '@/domain/logging';
 import { deloadExercise } from '@/domain/deload';
 import { type HistSet, bestSet, bodyFor, isNewRecord, strengthOf } from '@/domain/records';
 import { type NextSet, PAIR_REST_SEC, nameToday, nextExercise, nextSet, pairTurn } from '@/domain/rest';
@@ -25,6 +25,7 @@ import { LinkRow } from '@/ui/rows';
 import { RankUpCard, type RankUp, RecordCard, parseRankUp, type RecordNote, parseRecord } from '@/ui/record-card';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { RestControl } from '@/ui/rest-control';
+import { RestRunning } from '@/ui/rest-running';
 import { useRestTimer } from '@/ui/rest-timer';
 import type { SetValues } from '@/ui/set-entry';
 import { SetsPanel } from '@/ui/sets-panel';
@@ -164,9 +165,14 @@ function LogSheet({ id, logro, subio }: SheetParams) {
   const ofExercise = (n: RecordNote) => ({ ...n, what: `${exercise.name}, ${n.what.toLowerCase()}` });
   const achieved = parseRecord(logro);
 
+  /** Lleva a lo de arriba: el descanso que corre y la serie que toca. */
+  const toPanel = () => scroller.current?.scrollTo({ y: Math.max(0, panelTop.current - space.lg), animated: true });
   /** Descansa y deja dicho qué serie sigue: otra de este ejercicio, la de su pareja o la del siguiente. */
-  const beginRest = (next: NextSet | null, short: boolean) =>
-    next && rest.start(restEx, ex.id, next, short ? PAIR_REST_SEC : undefined);
+  const beginRest = (next: NextSet | null, short: boolean) => {
+    if (!next) return;
+    rest.start(restEx, ex.id, next, short ? PAIR_REST_SEC : undefined);
+    toPanel();
+  };
   const goTo = (to: string, params: Omit<SheetParams, 'id'> = {}) =>
     router.replace({ pathname: '/sesion/[id]', params: { id: to, ...params } });
 
@@ -198,6 +204,8 @@ function LogSheet({ id, logro, subio }: SheetParams) {
     });
   };
 
+  const nextKg = suggestion && today.length === 0 ? suggestion.weightKg : proposedLoadKg(previous, today, today.length);
+  const nextLoad = nextKg ? `${loadText(nextKg, variant.unit, t)} ${variant.unit}` : null;
   const following = nextExercise(day.exercises, progress, ex.id);
   const setToday = (sets: number) => changeToday({ sets }, t.today.change.setsToday(exercise.name, sets));
 
@@ -274,6 +282,7 @@ function LogSheet({ id, logro, subio }: SheetParams) {
         {ranked ? <RankUpCard {...ranked} /> : arrived ? <RankUpCard {...arrived} /> : null}
 
         <View onLayout={(e) => (panelTop.current = e.nativeEvent.layout.y)} />
+        {rest.timer ? inView.panel(<RestRunning here={ex.id} load={nextLoad} />, [90, 180]) : null}
         <SetsPanel
           key={`series-${exercise.id}`}
           variants={variants}
@@ -296,7 +305,7 @@ function LogSheet({ id, logro, subio }: SheetParams) {
           onSave={save}
           onChanged={reload}
           onPlanned={setToday}
-          onPick={() => scroller.current?.scrollTo({ y: Math.max(0, panelTop.current - space.lg), animated: true })}
+          onPick={toPanel}
           finished={
             <Finished
               pair={pair !== null && pair.turn === null}
@@ -307,6 +316,7 @@ function LogSheet({ id, logro, subio }: SheetParams) {
           }
         />
         {following &&
+          !rest.timer &&
           inView.panel(
             <RestControl
               ex={restEx}

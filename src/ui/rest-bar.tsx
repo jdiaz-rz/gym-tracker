@@ -13,13 +13,14 @@ import { nextText } from './rest-alerts';
 import { useOpenSheet, useRestJump } from './rest-jump';
 import { useRestTimer } from './rest-timer';
 import { Icon } from '@/ui/icon';
+import { NextLine, REST_ALERT, RestStep } from '@/ui/rest-parts';
 
 /** Alto de la pestaña inferior, para que la barra quede encima y no la tape. */
 const TAB_BAR = 56;
 /** Lo que ocupa la barra, con su separación. */
-export const REST_BAR_HEIGHT = 76;
+export const REST_BAR_HEIGHT = 104;
 /** Espacio que las pantallas dejan al final para que la barra no tape su último contenido. */
-export const REST_BAR_SPACE = 120;
+export const REST_BAR_SPACE = 136;
 
 export function RestBar() {
   const c = useTheme();
@@ -36,11 +37,21 @@ export function RestBar() {
   const warn = !done && remaining <= WARN_BEFORE_SEC;
   const progress = timer.durationSec > 0 ? remaining / timer.durationSec : 0;
   const bottom = insets.bottom + space.sm + (segments[0] === '(tabs)' ? TAB_BAR : 0);
-  // Últimos 10 s y final: toda la barra pasa al rojo de acento con texto blanco (el rojo oscuro
-  // no se lee como color de texto sobre negro, así que se usa de fondo).
+  // Últimos 10 s y final: toda la barra pasa a rojo con texto blanco.
   const alert = done || warn;
-  const fg = alert ? c.onAccent : c.text;
-  const fgMuted = alert ? c.onAccent : c.textMuted;
+  const soft = alert ? REST_ALERT.text : c.textMuted;
+  const open = () => openSheet(sheetOf(timer));
+  const spoken = `${done ? r.done : r.left(formatClock(remaining))}. ${nextText(timer.next, t)}`;
+  const close = (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={done ? r.close : r.skip}
+      onPress={stop}
+      hitSlop={4}
+      style={({ pressed }) => [styles.close, { opacity: pressed ? 0.6 : 1 }]}>
+      <Icon name="close" size={24} color={soft} />
+    </Pressable>
+  );
 
   return (
     <View pointerEvents="box-none" style={[styles.wrap, { bottom }]}>
@@ -49,96 +60,71 @@ export function RestBar() {
         style={[
           contentWidth,
           styles.bar,
-          { backgroundColor: alert ? c.accent : c.surfaceRaised, borderColor: alert ? c.accent : c.border },
+          {
+            backgroundColor: alert ? REST_ALERT.bar : c.surfaceRaised,
+            borderColor: alert ? REST_ALERT.border : '#333333',
+          },
         ]}>
-        <View style={[styles.track, { backgroundColor: alert ? 'rgba(0,0,0,0.35)' : c.border }]}>
+        <View style={[styles.track, { backgroundColor: alert ? REST_ALERT.track : '#262626' }]}>
           <View
             style={{
-              width: `${Math.round(progress * 100)}%`,
+              width: `${Math.min(100, Math.round(progress * 100))}%`,
               height: '100%',
-              backgroundColor: alert ? c.onAccent : c.accent,
+              backgroundColor: alert ? c.onAccent : c.accentBright,
             }}
           />
         </View>
-        <View style={styles.row}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`${done ? r.done : r.left(formatClock(remaining))}. ${nextText(timer.next, t)}`}
-            accessibilityHint={r.open}
-            onPress={() => openSheet(sheetOf(timer))}
-            style={({ pressed }) => [styles.open, { opacity: pressed ? 0.6 : 1 }]}>
-            <View style={{ flex: 1, minWidth: 0 }}>
-              <Txt variant="label" style={{ color: fgMuted }}>
-                {done ? r.done : r.title}
-              </Txt>
-              <Txt variant="small" numberOfLines={1} style={{ color: fgMuted, opacity: alert ? 0.85 : 1 }}>
-                {nextText(timer.next, t)}
-              </Txt>
+        {done ? (
+          <View style={styles.done}>
+            <Pressable accessibilityRole="button" accessibilityLabel={spoken} onPress={open} style={{ flex: 1 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+                <Icon name="check" size={22} color={c.onAccent} />
+                <Txt variant="subheading">{r.done}</Txt>
+              </View>
+              <View style={{ marginTop: 2 }}>
+                <NextLine next={timer.next} alert />
+              </View>
+            </Pressable>
+            {timer.next ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityHint={r.open}
+                onPress={open}
+                style={({ pressed }) => [styles.open, { backgroundColor: c.text, opacity: pressed ? 0.6 : 1 }]}>
+                <Txt style={{ fontWeight: '600', color: c.background }}>{r.openShort}</Txt>
+              </Pressable>
+            ) : null}
+            {close}
+          </View>
+        ) : (
+          <View style={styles.running}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={spoken}
+                accessibilityHint={r.open}
+                onPress={open}
+                style={({ pressed }) => [styles.time, { opacity: pressed ? 0.6 : 1 }]}>
+                <Icon name="rest" size={26} color={alert ? c.onAccent : c.accentBright} mono={alert} />
+                <Txt variant="number" style={{ fontSize: 32, lineHeight: 36, fontVariant: ['tabular-nums'] }}>
+                  {formatClock(remaining)}
+                </Txt>
+              </Pressable>
+              <RestStep sign={-1} label={r.minus} alert={alert} size={STEP} onPress={() => adjust(-REST_STEP_SEC)} />
+              <RestStep sign={1} label={r.plus} alert={alert} size={STEP} onPress={() => adjust(REST_STEP_SEC)} />
+              {close}
             </View>
-            <Txt
-              style={{
-                fontSize: 30,
-                lineHeight: 36,
-                fontWeight: '600',
-                color: fg,
-                fontVariant: ['tabular-nums'],
-              }}>
-              {formatClock(remaining)}
-            </Txt>
-          </Pressable>
-          {done ? null : (
-            <>
-              <Step
-                label={`−${REST_STEP_SEC}`}
-                a11y={r.minus}
-                onAccent={alert}
-                onPress={() => adjust(-REST_STEP_SEC)}
-              />
-              <Step label={`+${REST_STEP_SEC}`} a11y={r.plus} onAccent={alert} onPress={() => adjust(REST_STEP_SEC)} />
-            </>
-          )}
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={done ? r.close : r.skip}
-            onPress={stop}
-            style={({ pressed }) => [styles.close, { opacity: pressed ? 0.6 : 1 }]}>
-            <Icon name="close" size={22} color={fgMuted} />
-          </Pressable>
-        </View>
+            <Pressable accessible={false} onPress={open} style={{ marginTop: space.xs }}>
+              <NextLine next={timer.next} alert={alert} />
+            </Pressable>
+          </View>
+        )}
       </View>
     </View>
   );
 }
 
-function Step({
-  label,
-  a11y,
-  onAccent,
-  onPress,
-}: {
-  label: string;
-  a11y: string;
-  onAccent: boolean;
-  onPress: () => void;
-}) {
-  const c = useTheme();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={a11y}
-      onPress={onPress}
-      style={({ pressed }) => [
-        styles.step,
-        onAccent
-          ? { borderColor: 'rgba(255,255,255,0.45)', backgroundColor: pressed ? 'rgba(0,0,0,0.25)' : 'transparent' }
-          : { borderColor: c.border, backgroundColor: pressed ? c.border : c.surface },
-      ]}>
-      <Txt variant="small" style={{ fontWeight: '600', color: onAccent ? c.onAccent : c.text }}>
-        {label}
-      </Txt>
-    </Pressable>
-  );
-}
+const STEP = { width: 50, height: 44 };
 
 const styles = StyleSheet.create({
   wrap: { position: 'absolute', left: space.md, right: space.md },
@@ -147,28 +133,22 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
     overflow: 'hidden',
     shadowColor: '#000',
-    shadowOpacity: 0.4,
-    shadowRadius: 12,
-    elevation: 8,
+    shadowOpacity: 0.55,
+    shadowRadius: 14,
+    elevation: 10,
   },
-  track: { height: 3 },
-  row: {
+  track: { height: 4 },
+  running: { paddingTop: 10, paddingBottom: space.md, paddingLeft: space.lg, paddingRight: 14 },
+  time: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 },
+  done: {
+    paddingTop: space.md,
+    paddingBottom: 14,
+    paddingLeft: space.lg,
+    paddingRight: space.md,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: space.sm,
-    paddingLeft: space.lg,
-    paddingRight: space.xs,
-    paddingVertical: space.sm,
+    gap: space.md,
   },
-  open: { flex: 1, minWidth: 0, minHeight: touch, flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  step: {
-    minWidth: 44,
-    height: 40,
-    paddingHorizontal: space.sm,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  close: { width: touch, height: touch, alignItems: 'center', justifyContent: 'center' },
+  open: { minHeight: touch, paddingHorizontal: 18, borderRadius: radius.md, justifyContent: 'center' },
+  close: { width: 40, height: 44, marginRight: -6, alignItems: 'center', justifyContent: 'center' },
 });

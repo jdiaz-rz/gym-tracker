@@ -27,6 +27,7 @@ export const session = {
     warmup: (n: number) => `Calentamiento ${n}`,
     fix: (n: number) => `Corregir serie ${n}`,
     fixWarmup: (n: number) => `Corregir calentamiento ${n}`,
+    noted: (set: string) => `Anotaste ${set}`,
     save: (n: number) => `Guardar serie ${n}`,
     saveWarmup: 'Guardar calentamiento',
     saveChanges: 'Guardar cambios',
@@ -62,6 +63,8 @@ export const session = {
   },
   warmup: {
     mark: 'C',
+    short: (n: number) => `Calent. ${n}`,
+    noCount: 'No cuenta en tus series',
     row: {
       load: (n: number, unit: string) => `Carga del calentamiento ${n} en ${unit}`,
       loadWhat: (n: number, step: string) => `la carga del calentamiento ${n} (${step})`,
@@ -98,6 +101,10 @@ export const session = {
     title: 'Descanso',
     done: 'Descanso terminado',
     next: (name: string, n: number, of: number) => `Sigue: ${name}, serie ${n} de ${of}`,
+    nextLabel: 'Sigue:',
+    nextSet: (n: number, of: number) => `serie ${n} de ${of}`,
+    goOn: 'Seguir',
+    openShort: 'Abrir',
     allDone: 'Ya hiciste todo lo de hoy.',
     left: (clock: string) => `Faltan ${clock}`,
     running: 'Descansando',
