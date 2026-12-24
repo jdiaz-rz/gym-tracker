@@ -19,6 +19,8 @@ export const today: Dict['today'] = {
     list: "Today's exercises",
     editToday: 'Edit today',
     changeDay: 'Change day',
+    finish: 'Finish workout',
+    seeSummary: 'See the summary',
     skippedTitle: 'Day skipped',
     skippedText: (name) => `You skipped ${name} this week.`,
     undo: 'Undo',

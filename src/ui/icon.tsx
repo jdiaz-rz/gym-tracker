@@ -24,6 +24,12 @@ const EXTRA = {
     ['path', { fill: 'currentColor', fillOpacity: 0.18, stroke: 'none', d: 'M12 3a9 9 0 0 1 0 18z' }],
     ['rect', { x: 8.25, y: 8.25, width: 7.5, height: 7.5, rx: 1, fill: 'currentColor', stroke: 'none' }],
   ],
+  /** Terminar el entreno: el mismo de una salida, con el cuadro rojo. */
+  finish: [
+    ['circle', { cx: 12, cy: 12, r: 9 }],
+    ['path', { fill: 'currentColor', fillOpacity: 0.18, stroke: 'none', d: 'M12 3a9 9 0 0 1 0 18z' }],
+    ['rect', { x: 8.25, y: 8.25, width: 7.5, height: 7.5, rx: 1, fill: '#b32424', stroke: 'none' }],
+  ],
   signal: [
     ['path', { strokeWidth: 3, d: 'M4.500 20v-2.500M9.500 20v-6M14.500 20v-9.500' }],
     ['path', { stroke: '#b32424', strokeWidth: 3, d: 'M19.500 20V6' }],

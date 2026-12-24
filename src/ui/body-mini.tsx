@@ -206,7 +206,17 @@ const WINDOW = { width: 176, height: 236 };
 const BODY_WIDTH = 182;
 
 /** El cuerpo del encabezado de Hoy: de frente o de espalda, y de la mitad donde están los músculos del día. */
-export function BodyOfDay({ lit, short }: { lit: Set<Muscle>; /** Más pequeño y sin los pies. */ short?: boolean }) {
+export function BodyOfDay({
+  lit,
+  short,
+  legsTop = -148,
+}: {
+  lit: Set<Muscle>;
+  /** Más pequeño y sin los pies. */
+  short?: boolean;
+  /** Desde dónde se ve en un día de piernas. */
+  legsTop?: number;
+}) {
   if (!lit.size) {
     return (
       <View style={{ ...WINDOW, overflow: 'hidden', alignItems: 'center', paddingTop: 34, pointerEvents: 'none' }}>
@@ -222,7 +232,7 @@ export function BodyOfDay({ lit, short }: { lit: Set<Muscle>; /** Más pequeño 
   if (short) {
     return (
       <View style={{ ...WINDOW, height: 196, overflow: 'hidden', alignItems: 'center', pointerEvents: 'none' }}>
-        <View style={{ marginTop: legs ? -148 : 0 }}>
+        <View style={{ marginTop: legs ? legsTop : 0 }}>
           <BodyLit side={side} lit={lit} width={150} />
         </View>
       </View>

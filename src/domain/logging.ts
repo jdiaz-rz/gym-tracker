@@ -44,9 +44,10 @@ export function loadText(kg: number, unit: WeightUnit, t: Dict): string {
 
 /**
  * Resumen de una lista de series: agrupa las consecutivas con la misma carga.
- * 60, 60, 62.5 kg × 6, 6, 5 → "60 kg × 6, 6 · 62,5 kg × 5".
+ * 60, 60, 62.5 kg × 6, 6, 5 → "60 kg × 6, 6 · 62,5 kg × 5". Sin carga en ninguna, solo las repeticiones.
  */
 export function summarizeSets(sets: Pick<LoggedSet, 'weightKg' | 'reps'>[], unit: WeightUnit, t: Dict): string {
+  if (sets.length && sets.every((s) => s.weightKg === 0)) return t.common.reps(sets.map((s) => s.reps).join(', '));
   const groups: { load: string; reps: number[] }[] = [];
   for (const s of sets) {
     const load = loadText(s.weightKg, unit, t);

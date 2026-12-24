@@ -17,6 +17,8 @@ export const today = {
     list: 'Ejercicios de hoy',
     editToday: 'Editar hoy',
     changeDay: 'Cambiar día',
+    finish: 'Terminar entreno',
+    seeSummary: 'Ver el resumen',
     skippedTitle: 'Día saltado',
     skippedText: (name: string) => `Saltaste ${name} esta semana.`,
     undo: 'Deshacer',

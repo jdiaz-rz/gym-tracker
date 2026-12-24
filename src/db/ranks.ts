@@ -37,25 +37,50 @@ export type Ranks =
   | { person: Person; muscles: Record<Muscle, MuscleRank | null>; lifts: Record<string, RankedLift> }
   | { person: null; muscles: null };
 
-export async function loadRanks(db: SQLiteDatabase): Promise<Ranks> {
+/** Con quién se compara, o null si falta el sexo o el peso corporal. */
+async function loadPerson(db: SQLiteDatabase): Promise<Person | null> {
   const [{ sex, birthDate }, weights] = await Promise.all([getProfile(db), listBodyWeights(db)]);
-  if (sex === null || weights.length === 0) return { person: null, muscles: null };
-  const ids = Object.keys(RANK_LIFTS);
-  const marks = ids.map(() => '?').join(', ');
-  const sets = await db.getAllAsync<RankSet & { muscle: Muscle }>(
+  return sex === null || weights.length === 0 ? null : { sex, birthDate, weights };
+}
+
+const IDS = Object.keys(RANK_LIFTS);
+const MARKS = IDS.map(() => '?').join(', ');
+
+/** Las series que dan rango, sin las de descarga. */
+function rankSets(db: SQLiteDatabase): Promise<(RankSet & { muscle: Muscle })[]> {
+  return db.getAllAsync<RankSet & { muscle: Muscle }>(
     `SELECT DISTINCT st.variant_id AS variantId, se.date, st.weight_kg AS weightKg, st.reps, e.primary_muscle AS muscle
      FROM exercise_set st
      JOIN session se ON se.id = st.session_id
      JOIN exercise e ON e.id = st.exercise_id
-     WHERE se.deload = 0 AND st.variant_id IN (${marks})`,
-    ...ids,
+     WHERE se.deload = 0 AND st.variant_id IN (${MARKS})`,
+    ...IDS,
   );
+}
+
+/** Los rangos como estaban antes de entrenar esa fecha y como quedaron, o null si no hay con quién comparar. */
+export async function ranksAround(db: SQLiteDatabase, date: string) {
+  const person = await loadPerson(db);
+  if (!person) return null;
+  const sets = await rankSets(db);
+  const until = (ok: (d: string) => boolean) =>
+    muscleRanks(
+      sets.filter((s) => ok(s.date)),
+      person,
+    );
+  return { before: until((d) => d < date), after: until((d) => d <= date) };
+}
+
+export async function loadRanks(db: SQLiteDatabase): Promise<Ranks> {
+  const person = await loadPerson(db);
+  if (!person) return { person: null, muscles: null };
+  const sets = await rankSets(db);
   const rows = await db.getAllAsync<
     { id: string; variant: string; exerciseId: string; name: string } & Pick<RankedLift, 'unit' | 'increment'>
   >(
     `SELECT v.id, v.name AS variant, v.unit, v.increment, e.id AS exerciseId, e.name FROM variant v JOIN exercise e ON e.id = v.exercise_id
-     WHERE v.id IN (${marks})`,
-    ...ids,
+     WHERE v.id IN (${MARKS})`,
+    ...IDS,
   );
   const lifts = Object.fromEntries(
     rows.map((r) => [
@@ -68,6 +93,5 @@ export async function loadRanks(db: SQLiteDatabase): Promise<Ranks> {
       },
     ]),
   );
-  const person = { sex, birthDate, weights };
   return { person, muscles: muscleRanks(sets, person), lifts };
 }

@@ -15,6 +15,7 @@ import { progress } from './en/progress';
 import { routines } from './en/routines';
 import { session } from './en/session';
 import { sports } from './en/sports';
+import { summary } from './en/summary';
 import { today } from './en/today';
 import { week } from './en/week';
 import type { Dict } from './es';
@@ -40,6 +41,7 @@ export const en: Dict = {
   machine3d,
   plates,
   sports,
+  summary,
   catalog,
   dayEdit: {
     swapNoWeekday: (name) => `${name} is left without a weekday.`,

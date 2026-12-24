@@ -15,6 +15,7 @@ import { progress } from './es/progress';
 import { routines } from './es/routines';
 import { session } from './es/session';
 import { sports } from './es/sports';
+import { summary } from './es/summary';
 import { today } from './es/today';
 import { week } from './es/week';
 
@@ -39,6 +40,7 @@ export const es = {
   machine3d,
   plates,
   sports,
+  summary,
   catalog,
   dayEdit: {
     swapNoWeekday: (name: string) => `${name} queda sin día de la semana.`,

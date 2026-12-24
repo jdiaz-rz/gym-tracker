@@ -11,7 +11,7 @@ import { contentWidth, radius, space, useTheme } from '@/theme';
 import { BodyOfDay, musclesOf, useMuscleOf } from '@/ui/body-mini';
 import { commonRest } from '@/ui/day-plan';
 import { Icon } from '@/ui/icon';
-import { Txt } from '@/ui/primitives';
+import { Button, Txt } from '@/ui/primitives';
 import { TopBar } from '@/ui/top-bar';
 
 const NONE = new Set<Muscle>();
@@ -23,6 +23,7 @@ export function TodayHeader({
   day,
   progress,
   extras,
+  onSummary,
   onOpen,
 }: {
   dateLabel: string;
@@ -34,6 +35,7 @@ export function TodayHeader({
   progress: DayProgress | undefined;
   /** Ejercicios sumados de otro día. */
   extras: number;
+  onSummary: () => void;
   onOpen: (scheduledId: string) => void;
 }) {
   const c = useTheme();
@@ -129,6 +131,9 @@ export function TodayHeader({
               <Txt variant="subheading" style={{ flex: 1 }}>
                 {t.session.rest.allDone}
               </Txt>
+            </View>
+            <View style={{ marginTop: 2 }}>
+              <Button title={s.seeSummary} onPress={onSummary} />
             </View>
           </View>
         ) : null}

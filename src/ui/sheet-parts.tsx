@@ -151,11 +151,14 @@ export function Finished({
         {k.doneText(sets)}
         {next ? '' : ` ${t.session.rest.allDone}`}
       </Txt>
-      <Button
-        title={next ? k.goOn(next) : k.backToday}
-        icon={next ? 'forward' : undefined}
-        onPress={next ? onNext : () => router.dismissTo('/')}
-      />
+      {next ? (
+        <Button title={k.goOn(next)} icon="forward" onPress={onNext} />
+      ) : (
+        <View style={{ gap: space.sm }}>
+          <Button title={t.today.screen.seeSummary} onPress={() => router.push('/resumen')} />
+          <Button title={k.backToday} kind="secondary" onPress={() => router.dismissTo('/')} />
+        </View>
+      )}
     </View>
   );
 }

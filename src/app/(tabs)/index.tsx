@@ -18,6 +18,7 @@ import { Wide } from '@/ui/pieces';
 import { Button, Card, SectionLabel, Txt } from '@/ui/primitives';
 import { RestDay } from '@/ui/rest-day';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
+import { useRestTimer } from '@/ui/rest-timer';
 import { TodayHeader } from '@/ui/today-header';
 import { UnsavedSets, useUnsavedSets } from '@/ui/unsaved-sets';
 import { useBody } from '@/ui/use-body';
@@ -40,6 +41,7 @@ export default function TodayScreen() {
   const openSheet = (id: string) => router.push({ pathname: '/sesion/[id]', params: { id } });
   const { body, reload: reloadBody } = useBody(today);
   const [changing, setChanging] = useState(false);
+  const rest = useRestTimer();
   const cycle = week?.cycle ?? null;
 
   const changeDay = (paso: string, dia?: string) =>
@@ -49,6 +51,9 @@ export default function TodayScreen() {
     await saveWeek(db, week.weekStart, setMark(week.plan, dayId, m));
     reload();
   };
+  const done = day && progress ? day.exercises.map((e) => (progress[e.id]?.done ?? 0) / e.sets) : [];
+  const started = done.some((d) => d > 0);
+  const finished = started && done.every((d) => d >= 1);
   const missed = week ? missedDays(week.plan, week.done, week.today) : [];
   // Se muestra completo solo el más reciente; los anteriores se pueden saltar juntos.
   const latest = missed.at(-1);
@@ -89,6 +94,7 @@ export default function TodayScreen() {
         day={day}
         progress={progress}
         extras={week?.extras.length ?? 0}
+        onSummary={() => router.push('/resumen')}
         onOpen={openSheet}
       />
       <View style={[contentWidth, { paddingHorizontal: space.xl }]}>
@@ -138,7 +144,25 @@ export default function TodayScreen() {
                   }
                   onOpen={(ex) => openSheet(ex.id)}
                 />
-                <View style={{ marginTop: space.xl, flexDirection: 'row', gap: space.sm }}>
+                {started && !finished ? (
+                  <View style={{ marginTop: space.xl }}>
+                    <Button
+                      icon="finish"
+                      title={s.finish}
+                      kind="secondary"
+                      onPress={() => {
+                        rest.stop();
+                        router.push('/resumen');
+                      }}
+                    />
+                  </View>
+                ) : null}
+                <View
+                  style={{
+                    marginTop: started && !finished ? space.sm : space.xl,
+                    flexDirection: 'row',
+                    gap: space.sm,
+                  }}>
                   <View style={{ flex: 1 }}>
                     <Button title={s.editToday} kind="secondary" onPress={() => router.push('/editar-hoy')} />
                   </View>
