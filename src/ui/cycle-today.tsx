@@ -1,17 +1,16 @@
 // Hoy con una rutina en modo ciclo: aviso del día que quedó pendiente (con "Saltarlo"), el salto de hoy para
-// deshacerlo, el descanso con "Entrenar igual" y el panel para elegir otro día.
-import { router } from 'expo-router';
+// deshacerlo y el descanso con "Entrenar igual".
 import { useSQLiteContext } from 'expo-sqlite';
-import { View } from 'react-native';
 
 import { useT } from '@/i18n';
 import { chooseCycleDay, cycleDays, skipCycleDay, undoCycleSkip } from '@/db/cycle';
 import { type Week, dayAsPlanned } from '@/db/week';
 import type { Routine } from '@/domain/routine';
 import { relativeDay } from '@/domain/week';
-import { space, useTheme } from '@/theme';
-import { Button, Card, Txt, SmallButton } from '@/ui/primitives';
+import { FocusPanelContext, space, useTheme } from '@/theme';
+import { Button, Card, Txt } from '@/ui/primitives';
 import { RestDay } from '@/ui/rest-day';
+import { UndoLine } from '@/ui/undo-line';
 
 type Props = { week: Week; routine: Routine; onChanged: () => void };
 
@@ -27,35 +26,37 @@ export function CycleNotice({ week, routine, onChanged }: Props) {
   if (!cycle) return null;
   if (cycle.skippedToday) {
     return (
-      <View style={{ marginTop: space.md, flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-        <Txt variant="small" muted style={{ flexShrink: 1 }}>
-          {y.skipped(nameIn(routine, cycle.skippedToday))}
-        </Txt>
-        <SmallButton
-          title={t.today.screen.undo}
-          onPress={async () => {
-            await undoCycleSkip(db, week.today);
-            onChanged();
-          }}
-        />
-      </View>
+      <UndoLine
+        style={{ marginTop: space.md }}
+        text={y.skipped(nameIn(routine, cycle.skippedToday))}
+        onUndo={async () => {
+          await undoCycleSkip(db, week.today);
+          onChanged();
+        }}
+      />
     );
   }
   const now = cycle.now;
   if (now.kind !== 'dia' || !now.dueSince || week.hasSetsToday || week.todayDay?.id !== now.dayId) return null;
   return (
-    <Card style={{ marginTop: space.lg, padding: space.lg, gap: space.md }}>
+    <Card style={{ marginTop: space.md, padding: space.lg }}>
       <Txt variant="subheading" style={{ color: c.warning }}>
         {y.dueSince(relativeDay(now.dueSince, week.today, t))}
       </Txt>
-      <Button
-        title={y.skipIt}
-        kind="secondary"
-        onPress={async () => {
-          await skipCycleDay(db, week.today, now.dayId);
-          onChanged();
-        }}
-      />
+      <Txt variant="small" muted style={{ marginTop: space.xs, marginBottom: 14 }}>
+        {y.dueText(nameIn(routine, now.dayId))}
+      </Txt>
+      <FocusPanelContext value>
+        <Button
+          title={y.skipDay(nameIn(routine, now.dayId))}
+          icon="skip"
+          kind="secondary"
+          onPress={async () => {
+            await skipCycleDay(db, week.today, now.dayId);
+            onChanged();
+          }}
+        />
+      </FocusPanelContext>
     </Card>
   );
 }
@@ -69,10 +70,12 @@ export function CycleRest({ week, routine, onChanged }: Props) {
   if (now?.kind !== 'descanso') return null;
   const planned = routine.days.find((d) => d.id === now.nextDayId);
   const next = planned ? dayAsPlanned(week, planned) : null;
+  const days = cycleDays(routine);
   return (
     <RestDay
       when={y.after}
       next={next}
+      place={y.dayOf(days.findIndex((d) => d.id === now.nextDayId) + 1, days.length)}
       train={
         week.hasSetsToday || !next
           ? undefined
@@ -85,57 +88,5 @@ export function CycleRest({ week, routine, onChanged }: Props) {
             }
       }
     />
-  );
-}
-
-/** Elegir otro día del ciclo para hoy, saltar el de hoy o hacer un día guardado. */
-export function CycleChange({ week, routine, onChanged, onClose }: Props & { onClose: () => void }) {
-  const c = useTheme();
-  const t = useT();
-  const y = t.routines.cycle;
-  const db = useSQLiteContext();
-  const current = week.todayDay?.id;
-  const done = async (fn: () => Promise<void>) => {
-    await fn();
-    onClose();
-    onChanged();
-  };
-  return (
-    <Card style={{ marginTop: space.md, padding: space.lg, gap: space.sm }}>
-      <Txt variant="subheading">{y.changeTitle}</Txt>
-      <Txt variant="small" style={{ color: c.textFaint }}>
-        {y.changeNote}
-      </Txt>
-      {/* Con número: en un ciclo puede haber dos días con el mismo nombre. */}
-      {cycleDays(routine)
-        .map((d, i) => ({ ...d, n: i + 1 }))
-        .filter((d) => d.id !== current)
-        .map((d) => (
-          <Button
-            key={d.id}
-            kind="secondary"
-            title={`${d.n}. ${nameIn(routine, d.id)}`}
-            onPress={() => done(() => chooseCycleDay(db, week.today, d.id))}
-          />
-        ))}
-      <Button
-        kind="secondary"
-        title={y.savedDay}
-        onPress={() => {
-          onClose();
-          router.push({ pathname: '/usar-dia-guardado', params: { fecha: week.today } });
-        }}
-      />
-      {current && week.cycle?.now.kind === 'dia' && week.cycle.now.dayId === current ? (
-        <Button
-          kind="secondary"
-          title={y.skipToday}
-          onPress={() => done(() => skipCycleDay(db, week.today, current))}
-        />
-      ) : null}
-      <View style={{ flexDirection: 'row' }}>
-        <SmallButton title={t.common.cancel} onPress={onClose} />
-      </View>
-    </Card>
   );
 }

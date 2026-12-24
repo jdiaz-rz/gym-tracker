@@ -51,16 +51,26 @@ export const routines: Dict['routines'] = {
     up: 'Move up',
     down: 'Move down',
     addDay: 'Add day',
-    dueSince: (when) => `It was due ${when}.`,
-    skipIt: 'Skip it',
-    skipToday: 'Skip this day',
+    dueSince: (when) => `This was due ${when}`,
+    dueText: (name) => `Your routine goes in order: ${name} stays next until you do it or skip it.`,
+    skipDay: (name) => `Skip ${name}`,
+    isDue: 'This is the one up next',
+    nextIs: (rest) =>
+      rest === 0
+        ? 'Next comes'
+        : rest === 1
+          ? 'Next comes a rest day, and then'
+          : `Next come ${rest} rest days, and then`,
+    nextDay: (name, n) => `${name} (day ${n}).`,
+    dayOf: (n, of) => `Day ${n} of ${of}`,
+    doToday: (name) => `Do ${name} today`,
+    keepGoing: (name) => `Go on with ${name}`,
     skipped: (name) => `You skipped ${name}.`,
     restCount: (n, of) => `Rest ${n} of ${of}`,
     after: 'Next',
     trainAnyway: (name) => `Train anyway: ${name}`,
     changeTitle: 'Which day are you doing today?',
     changeNote: 'The cycle continues from the day you do.',
-    savedDay: 'A saved day',
     thisWeek: 'This week',
     nothingYet: 'You haven’t trained this week yet.',
     upcoming: 'Up next',

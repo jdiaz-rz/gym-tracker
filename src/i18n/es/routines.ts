@@ -50,16 +50,26 @@ export const routines = {
     up: 'Subir',
     down: 'Bajar',
     addDay: 'Agregar día',
-    dueSince: (when: string) => `Te tocaba ${when}.`,
-    skipIt: 'Saltarlo',
-    skipToday: 'Saltar este día',
+    dueSince: (when: string) => `Te tocaba ${when}`,
+    dueText: (name: string) => `Tu rutina va en orden: ${name} te sigue tocando hasta que lo hagas o lo saltes.`,
+    skipDay: (name: string) => `Saltar ${name}`,
+    isDue: 'Es el que te toca',
+    nextIs: (rest: number) =>
+      rest === 0
+        ? 'Después sigue'
+        : rest === 1
+          ? 'Después sigue un día de descanso, y luego'
+          : `Después siguen ${rest} días de descanso, y luego`,
+    nextDay: (name: string, n: number) => `${name} (día ${n}).`,
+    dayOf: (n: number, of: number) => `Día ${n} de ${of}`,
+    doToday: (name: string) => `Hacer ${name} hoy`,
+    keepGoing: (name: string) => `Seguir con ${name}`,
     skipped: (name: string) => `Saltaste ${name}.`,
     restCount: (n: number, of: number) => `Descanso ${n} de ${of}`,
     after: 'Después',
     trainAnyway: (name: string) => `Entrenar igual: ${name}`,
     changeTitle: '¿Qué día haces hoy?',
     changeNote: 'El ciclo sigue desde el día que hagas.',
-    savedDay: 'Un día guardado',
     thisWeek: 'Esta semana',
     nothingYet: 'Todavía no entrenas esta semana.',
     upcoming: 'Lo que sigue',

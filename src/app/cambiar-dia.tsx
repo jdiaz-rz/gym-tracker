@@ -1,38 +1,27 @@
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
 
 import { useT } from '@/i18n';
-import { type Week, borrowExercises, saveWeek } from '@/db/week';
-import { deloadDay } from '@/domain/deload';
-import { capitalize } from '@/domain/logging';
+import { type Week, saveWeek } from '@/db/week';
 import type { Routine } from '@/domain/routine';
-import type { Dict } from '@/i18n/es';
-import {
-  addDays,
-  borrowCandidates,
-  moveTo,
-  planChanges,
-  relativeDay,
-  setMark,
-  statusOf,
-  swapCandidates,
-  swapIntoToday,
-} from '@/domain/week';
-import { contentWidth, space, useTheme } from '@/theme';
-import { Button, Card, CheckMark, Txt, ScreenTitle } from '@/ui/primitives';
+import { borrowCandidates, statusOf, swapCandidates, swapIntoToday } from '@/domain/week';
 import { musclesOf, useMuscleOf } from '@/ui/body-mini';
+import { BorrowStep, describeDay } from '@/ui/change-borrow';
+import { CycleStep } from '@/ui/change-cycle';
+import { ChangePage, finishChange } from '@/ui/change-page';
+import { ShiftStep } from '@/ui/change-shift';
+import { SkipStep } from '@/ui/change-skip';
+import { daySummary } from '@/ui/day-plan';
 import { DayPick, OptionRow } from '@/ui/pieces';
 import { RowsCard } from '@/ui/setting-rows';
 import { useWeek } from '@/ui/use-week';
 
-type Step = 'menu' | 'intercambiar' | 'correr' | 'saltar' | 'sumar';
+type Step = 'menu' | 'ciclo' | 'intercambiar' | 'correr' | 'saltar' | 'sumar';
 
 // Cambios de la semana en curso: intercambiar, correr, saltar o sumar ejercicios de otro día.
 export default function ChangeDayScreen() {
   const params = useLocalSearchParams<{ paso?: Step; dia?: string }>();
-  const c = useTheme();
   const { state } = useWeek();
   const t = useT();
   const [step, setStep] = useState<Step>(params.paso ?? 'menu');
@@ -43,31 +32,28 @@ export default function ChangeDayScreen() {
     setDayId(d);
   };
 
+  const title = step === 'ciclo' ? t.routines.cycle.changeTitle : t.week.change.titles[step];
   return (
-    <ScrollView
-      style={{ flex: 1, backgroundColor: c.background }}
-      contentContainerStyle={[
-        contentWidth,
-        { padding: space.xl, paddingTop: space.xs, paddingBottom: space.xxl, gap: space.md },
-      ]}>
-      <Stack.Screen options={{ title: t.week.change.titles[step] }} />
-      <ScreenTitle>{t.week.change.titles[step]}</ScreenTitle>
+    <>
+      <Stack.Screen options={{ title }} />
       {!state ? (
-        <Txt muted>{state === null ? t.today.screen.noRoutine : t.today.screen.loading}</Txt>
+        <ChangePage title={title} text={state === null ? t.today.screen.noRoutine : t.today.screen.loading} />
       ) : step === 'menu' ? (
         <Menu week={state.week} go={go} />
+      ) : step === 'ciclo' ? (
+        <CycleStep {...state} />
       ) : step === 'intercambiar' ? (
         <SwapStep {...state} />
       ) : step === 'correr' ? (
         <ShiftStep {...state} dayId={dayId ?? state.week.todayDay?.id} />
       ) : step === 'saltar' ? (
-        <SkipStep {...state} />
+        <SkipStep {...state} onShift={() => go('correr', state.week.todayDay?.id)} onSwap={() => go('intercambiar')} />
       ) : dayId ? (
         <BorrowStep {...state} dayId={dayId} />
       ) : (
         <PickBorrowDay {...state} onPick={(d) => setDayId(d)} />
       )}
-    </ScrollView>
+    </>
   );
 }
 
@@ -77,8 +63,7 @@ function Menu({ week, go }: { week: Week; go: (s: Step, d?: string) => void }) {
   const canSwap = swapCandidates(week.plan, week.done, week.today).length > 0;
   const canBorrow = borrowCandidates(week.plan, week.done, week.today).length > 0;
   return (
-    <>
-      {locked ? <Txt muted>{k.locked}</Txt> : null}
+    <ChangePage title={k.titles.menu} text={locked ? k.locked : undefined}>
       <RowsCard style={{ marginTop: 10 }}>
         <OptionRow
           icon="swapDay"
@@ -112,7 +97,7 @@ function Menu({ week, go }: { week: Week; go: (s: Step, d?: string) => void }) {
           onPress={() => go('sumar')}
         />
       </RowsCard>
-    </>
+    </ChangePage>
   );
 }
 
@@ -123,8 +108,9 @@ function SwapStep({ routine, week }: { routine: Routine; week: Week }) {
   const candidates = swapCandidates(week.plan, week.done, week.today);
   const current = week.todayDay;
   return (
-    <>
-      <Txt muted>{current ? k.pickSwapMoves(current.name) : k.pickSwap}</Txt>
+    <ChangePage
+      title={k.titles.intercambiar}
+      text={candidates.length ? (current ? k.pickSwapMoves(current.name) : k.pickSwap) : k.noDaysLeft}>
       {candidates.length ? (
         <DaysCard
           routine={routine}
@@ -132,76 +118,11 @@ function SwapStep({ routine, week }: { routine: Routine; week: Week }) {
           days={candidates}
           onPick={async (id) => {
             await saveWeek(db, week.weekStart, swapIntoToday(week.plan, id, week.today));
-            finish();
+            finishChange();
           }}
         />
       ) : null}
-      {candidates.length === 0 ? <Txt muted>{k.noDaysLeft}</Txt> : null}
-    </>
-  );
-}
-
-function ShiftStep({ routine, week, dayId }: { routine: Routine; week: Week; dayId: string | undefined }) {
-  const db = useSQLiteContext();
-  const c = useTheme();
-  const t = useT();
-  const k = t.week.change;
-  const from = week.plan.find((p) => p.dayId === dayId);
-  if (!from || from.date === null) return <Txt muted>{k.cantShift}</Txt>;
-  // El día de hoy pasa a mañana; uno que quedó sin hacer pasa a hoy.
-  const target = from.date === week.today ? addDays(week.today, 1) : week.today;
-  const { plan, dropped } = moveTo(week.plan, from.dayId, target, week.weekStart);
-  const changes = planChanges(week.plan, plan).filter((ch) => ch.dayId !== dropped);
-  return (
-    <>
-      <Txt muted>{k.result}</Txt>
-      <Card>
-        {changes.map((ch, i) => (
-          <View
-            key={ch.dayId}
-            style={{
-              marginHorizontal: space.lg,
-              paddingVertical: space.md,
-              gap: 2,
-              borderTopWidth: i === 0 ? 0 : 1,
-              borderTopColor: c.border,
-            }}>
-            <Txt style={{ fontWeight: '600' }}>{nameOf(routine, ch.dayId)}</Txt>
-            <Txt variant="small" muted>
-              {ch.from.date ? capitalize(relativeDay(ch.from.date, week.today, t)) : k.noDate} →{' '}
-              {relativeDay(ch.to.date!, week.today, t)}
-            </Txt>
-          </View>
-        ))}
-      </Card>
-      {dropped ? <Txt style={{ color: c.warning }}>{k.dropped(nameOf(routine, dropped))}</Txt> : null}
-      <Button
-        title={k.shift}
-        onPress={async () => {
-          await saveWeek(db, week.weekStart, plan);
-          finish();
-        }}
-      />
-    </>
-  );
-}
-
-function SkipStep({ week }: { week: Week }) {
-  const db = useSQLiteContext();
-  const k = useT().week.change;
-  const day = week.todayDay;
-  if (!day) return <Txt muted>{k.nothingToSkip}</Txt>;
-  return (
-    <>
-      <Txt muted>{k.skipWill(day.name)}</Txt>
-      <Button
-        title={k.skip}
-        onPress={async () => {
-          await saveWeek(db, week.weekStart, setMark(week.plan, day.id, 'saltado'));
-          finish();
-        }}
-      />
-    </>
+    </ChangePage>
   );
 }
 
@@ -209,73 +130,9 @@ function PickBorrowDay({ routine, week, onPick }: { routine: Routine; week: Week
   const t = useT();
   const candidates = borrowCandidates(week.plan, week.done, week.today);
   return (
-    <>
-      <Txt muted>{t.week.change.borrowFrom}</Txt>
-      <DaysCard routine={routine} week={week} days={candidates} onPick={onPick} />
-    </>
-  );
-}
-
-function BorrowStep({ routine, week, dayId }: { routine: Routine; week: Week; dayId: string }) {
-  const db = useSQLiteContext();
-  const c = useTheme();
-  const found = routine.days.find((d) => d.id === dayId);
-  // Sumados a hoy también van con la descarga, si hay.
-  const day = found && week.deload ? deloadDay(found) : found;
-  const already = new Set(week.extras.map((e) => e.id));
-  const available = day?.exercises.filter((e) => !already.has(e.id)) ?? [];
-  const [picked, setPicked] = useState<string[]>([]);
-  const t = useT();
-  const k = t.week.change;
-  if (!day) return <Txt muted>{t.errors.dayMissing}</Txt>;
-  if (!week.todayDay) return <Txt muted>{k.nothingToAddTo}</Txt>;
-  const toggle = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
-  return (
-    <>
-      <Txt muted>{k.markBorrow(day.name)}</Txt>
-      <Card>
-        {available.map((e, i) => {
-          const on = picked.includes(e.id);
-          return (
-            <Pressable
-              key={e.id}
-              accessibilityRole="checkbox"
-              accessibilityLabel={e.options.map((o) => o.exerciseName).join(' / ')}
-              accessibilityState={{ checked: on }}
-              onPress={() => toggle(e.id)}
-              style={({ pressed }) => ({
-                minHeight: 62,
-                paddingHorizontal: space.lg,
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: space.md,
-                borderTopWidth: i === 0 ? 0 : 1,
-                borderTopColor: c.border,
-                opacity: pressed ? 0.6 : 1,
-              })}>
-              <CheckMark on={on} />
-              <View style={{ flex: 1 }}>
-                <Txt style={{ fontWeight: '600' }}>{e.options.map((o) => o.exerciseName).join(' / ')}</Txt>
-                <Txt variant="small" muted>
-                  {t.common.sets(e.sets)}
-                </Txt>
-              </View>
-            </Pressable>
-          );
-        })}
-      </Card>
-      {available.length === 0 ? <Txt muted>{k.allBorrowed}</Txt> : null}
-      <Button
-        title={k.addN(picked.length)}
-        disabled={picked.length === 0}
-        onPress={async () => {
-          // En el orden del día, no en el orden en que se marcaron.
-          const ordered = available.filter((e) => picked.includes(e.id)).map((e) => e.id);
-          await borrowExercises(db, week, dayId, ordered);
-          finish();
-        }}
-      />
-    </>
+    <ChangePage title={t.week.change.titles.sumar} text={t.week.change.borrowFrom}>
+      <DaysCard summary routine={routine} week={week} days={candidates} onPick={onPick} />
+    </ChangePage>
   );
 }
 
@@ -284,11 +141,14 @@ function DaysCard({
   routine,
   week,
   days,
+  summary,
   onPick,
 }: {
   routine: Routine;
   week: Week;
   days: Week['plan'];
+  /** Decir también cuántos ejercicios y series tiene. */
+  summary?: boolean;
   onPick: (dayId: string) => void;
 }) {
   const t = useT();
@@ -301,7 +161,9 @@ function DaysCard({
           <DayPick
             key={p.dayId}
             name={day?.name ?? ''}
-            detail={describe(p, week, t)}
+            detail={describeDay(p, week, t)}
+            warn={summary && statusOf(p, week.done, week.today) === 'sin_hacer'}
+            more={summary && day ? daySummary(day, t) : undefined}
             lit={day ? musclesOf(day, muscleOf) : new Set()}
             onPress={() => onPick(p.dayId)}
           />
@@ -309,22 +171,4 @@ function DaysCard({
       })}
     </RowsCard>
   );
-}
-
-function nameOf(routine: Routine, dayId: string): string {
-  return routine.days.find((d) => d.id === dayId)?.name ?? '';
-}
-
-/** "Mañana, pendiente", "El martes, sin hacer", "Saltado". */
-function describe(p: Week['plan'][number], week: Week, t: Dict): string {
-  const status = t.labels.dayStatus[statusOf(p, week.done, week.today)];
-  if (!p.date) return status;
-  const when = relativeDay(p.date, week.today, t);
-  return `${capitalize(when)}, ${status.toLowerCase()}`;
-}
-
-/** Vuelve a Hoy tras aplicar un cambio (aunque la pantalla se haya abierto directo, sin historial). */
-function finish() {
-  if (router.canGoBack()) router.back();
-  else router.replace('/');
 }

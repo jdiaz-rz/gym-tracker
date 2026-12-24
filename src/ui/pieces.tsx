@@ -139,12 +139,15 @@ export function OptionRow({
   title,
   text,
   note,
+  plain,
   disabled,
   onPress,
 }: {
   icon: IconName;
   title: string;
   text: string;
+  /** El icono suelto, sin su cuadro. */
+  plain?: boolean;
   note?: string;
   disabled?: boolean;
   onPress: () => void;
@@ -162,7 +165,13 @@ export function OptionRow({
         gap: space.lg,
         opacity: pressed ? 0.6 : 1,
       })}>
-      <IconBox icon={icon} dim={disabled} />
+      {plain ? (
+        <View style={{ alignSelf: 'center' }}>
+          <Icon name={icon} size={26} />
+        </View>
+      ) : (
+        <IconBox icon={icon} dim={disabled} />
+      )}
       <View style={{ flex: 1, gap: 3 }}>
         <Txt variant="subheading" style={disabled ? { color: c.textFaint } : null}>
           {title}
@@ -254,16 +263,22 @@ export function NumberBox({ n, on, size = 30 }: { n: number; /** En rojo. */ on:
 export function DayPick({
   name,
   detail,
+  warn,
+  more,
   lit,
   disabled,
   onPress,
 }: {
   name: string;
   detail: string;
+  /** `detail` en ámbar. */
+  warn?: boolean;
+  more?: string;
   lit: Set<Muscle>;
   disabled?: boolean;
   onPress: () => void;
 }) {
+  const c = useTheme();
   return (
     <Pressable
       accessibilityRole="button"
@@ -281,9 +296,14 @@ export function DayPick({
         <Txt variant="heading" style={{ fontSize: 19, lineHeight: 24 }}>
           {name}
         </Txt>
-        <Txt variant="small" muted>
+        <Txt variant="small" style={{ color: warn ? c.warning : c.textMuted }}>
           {detail}
         </Txt>
+        {more ? (
+          <Txt variant="small" muted>
+            {more}
+          </Txt>
+        ) : null}
       </View>
       <BodyPair lit={lit} />
       <Icon name="forward" size={20} color="#8F8F8F" />

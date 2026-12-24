@@ -1,6 +1,5 @@
 import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
 import { useT } from '@/i18n';
@@ -10,12 +9,11 @@ import type { Routine } from '@/domain/routine';
 import { type Mark, missedDays, relativeDay, setMark } from '@/domain/week';
 import { contentWidth, space, useTheme } from '@/theme';
 import { BackupReminder } from '@/ui/backup-reminder';
-import { CycleChange, CycleNotice, CycleRest } from '@/ui/cycle-today';
+import { CycleNotice, CycleRest } from '@/ui/cycle-today';
 import { DeloadBanner } from '@/ui/deload-ui';
 import { DiscomfortToday } from '@/ui/discomfort-today';
 import { DayPlan, useDayProgress } from '@/ui/day-plan';
 import { MissedDay } from '@/ui/missed-day';
-import { Wide } from '@/ui/pieces';
 import { Button, Card, SectionLabel, Txt } from '@/ui/primitives';
 import { RestDay } from '@/ui/rest-day';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
@@ -41,7 +39,6 @@ export default function TodayScreen() {
   const drafts = useUnsavedSets(day, today);
   const openSheet = (id: string) => router.push({ pathname: '/sesion/[id]', params: { id } });
   const { body, reload: reloadBody } = useBody(today);
-  const [changing, setChanging] = useState(false);
   const rest = useRestTimer();
   const cycle = week?.cycle ?? null;
 
@@ -77,12 +74,11 @@ export default function TodayScreen() {
   const next = week ? nextOf(week) : undefined;
   // Lo que se dice arriba cuando no hay entrenamiento.
   const idle = !week || day ? null : restToday ? s.restDay : week.skippedToday ? s.skippedTitle : s.restDay;
-  const idleText =
-    restToday && restToday.of > 1
-      ? `${s.restText}\n${t.routines.cycle.restCount(restToday.n, restToday.of)}`
-      : !restToday && week?.skippedToday
-        ? s.skippedText(week.skippedToday.name)
-        : s.restText;
+  const idleText = restToday
+    ? `${s.restText}\n${t.routines.cycle.restCount(restToday.n, restToday.of)}`
+    : !restToday && week?.skippedToday
+      ? s.skippedText(week.skippedToday.name)
+      : s.restText;
 
   return (
     <ScrollView
@@ -95,6 +91,11 @@ export default function TodayScreen() {
         day={day}
         progress={progress}
         extras={week?.extras.length ?? 0}
+        skipped={
+          idle && week?.skippedToday && !restToday
+            ? { day: week.skippedToday, onUndo: () => mark(week.skippedToday!.id, 'normal') }
+            : undefined
+        }
         onSummary={() => router.push('/resumen')}
         onOpen={openSheet}
       />
@@ -174,32 +175,22 @@ export default function TodayScreen() {
                       <Button
                         title={s.changeDay}
                         kind="secondary"
-                        onPress={() => (cycle ? setChanging((v) => !v) : changeDay('menu'))}
+                        onPress={() => changeDay(cycle ? 'ciclo' : 'menu')}
                       />
                     </View>
                   )}
                 </View>
-                {cycle && changing ? (
-                  <CycleChange
-                    week={week}
-                    routine={state.routine}
-                    onChanged={reload}
-                    onClose={() => setChanging(false)}
-                  />
-                ) : null}
               </>
             ) : cycle?.now.kind === 'descanso' ? (
               <CycleRest week={week} routine={state.routine} onChanged={reload} />
-            ) : week.skippedToday ? (
-              <Wide style={{ marginTop: space.md }}>
-                <Button title={s.undo} kind="secondary" onPress={() => mark(week.skippedToday!.id, 'normal')} />
-              </Wide>
             ) : (
               <RestDay
                 when={next ? capitalize(relativeDay(next.date!, week.today, t)) : ''}
                 next={(next && dayOf(next.dayId)) ?? null}
                 train={
-                  week.hasSetsToday ? undefined : { title: s.trainToday, onPress: () => changeDay('intercambiar') }
+                  week.hasSetsToday || week.skippedToday
+                    ? undefined
+                    : { title: s.trainToday, onPress: () => changeDay('intercambiar') }
                 }
               />
             )}

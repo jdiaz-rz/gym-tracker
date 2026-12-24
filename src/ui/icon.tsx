@@ -13,6 +13,11 @@ const EXTRA = {
   expand: [['path', { d: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5' }]],
   /** Un triángulo lleno, para empezar o seguir. */
   go: [['path', { fill: 'currentColor', stroke: 'none', d: 'M6 3l15 9L6 21z' }]],
+  /** Entrenar igual un día de descanso. */
+  play: [
+    ['circle', { cx: 12, cy: 12, r: 9.25 }],
+    ['path', { fill: '#b32424', stroke: '#b32424', d: 'M9.750 7.750v8.500l7-4.250z' }],
+  ],
   /** Pausar y terminar una salida, la señal del GPS, el candado y el mapa: del tablero de Running. */
   pause: [
     ['circle', { cx: 12, cy: 12, r: 9 }],

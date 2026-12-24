@@ -7,7 +7,7 @@ import type { Muscle } from '@/domain/anatomy';
 import { currentExercise, nameToday } from '@/domain/rest';
 import { type RoutineDay, formatRest } from '@/domain/routine';
 import { useT } from '@/i18n';
-import { contentWidth, radius, space, useTheme } from '@/theme';
+import { FocusPanelContext, contentWidth, radius, space, useTheme } from '@/theme';
 import { BodyOfDay, musclesOf, useMuscleOf } from '@/ui/body-mini';
 import { commonRest } from '@/ui/day-plan';
 import { Icon } from '@/ui/icon';
@@ -23,6 +23,7 @@ export function TodayHeader({
   day,
   progress,
   extras,
+  skipped,
   onSummary,
   onOpen,
 }: {
@@ -35,6 +36,8 @@ export function TodayHeader({
   progress: DayProgress | undefined;
   /** Ejercicios sumados de otro día. */
   extras: number;
+  /** El día que se saltó hoy: su cuerpo va apagado y se puede deshacer. */
+  skipped?: { day: RoutineDay; onUndo: () => void };
   onSummary: () => void;
   onOpen: (scheduledId: string) => void;
 }) {
@@ -44,7 +47,8 @@ export function TodayHeader({
   const insets = useSafeAreaInsets();
   const muscleOf = useMuscleOf();
   // En un descanso va el cuerpo sin nada encendido.
-  const lit = day ? musclesOf(day, muscleOf) : text ? NONE : null;
+  const shown = day ?? skipped?.day;
+  const lit = shown ? musclesOf(shown, muscleOf) : text ? NONE : null;
 
   const sets = day?.exercises.reduce((n, e) => n + e.sets, 0) ?? 0;
   const done = day?.exercises.reduce((n, e) => n + Math.min(e.sets, progress?.[e.id]?.done ?? 0), 0) ?? 0;
@@ -74,7 +78,7 @@ export function TodayHeader({
       }}>
       <View style={[contentWidth, { paddingHorizontal: space.xl }]}>
         {lit && (lit.size || !day) ? (
-          <View style={{ position: 'absolute', right: 0, top: 48 }}>
+          <View style={{ position: 'absolute', right: 0, top: 48, opacity: skipped ? 0.55 : 1 }}>
             <BodyOfDay lit={lit} short={finished} />
           </View>
         ) : null}
@@ -93,13 +97,21 @@ export function TodayHeader({
           <Txt
             style={{
               marginTop: space.lg,
-              marginBottom: text ? 44 : 0,
+              marginBottom: text ? (skipped ? 34 : 44) : 0,
               maxWidth: 210,
               color: c.textSoft,
               lineHeight: 23,
             }}>
             {lines.join('\n')}
           </Txt>
+        ) : null}
+        {skipped ? (
+          <FocusPanelContext value>
+            {/* Con fondo, para que el cuerpo no se vea a través. */}
+            <View style={{ borderRadius: radius.lg, backgroundColor: c.surface }}>
+              <Button kind="secondary" title={s.undo} onPress={skipped.onUndo} />
+            </View>
+          </FocusPanelContext>
         ) : null}
         {next ? (
           <Pressable
