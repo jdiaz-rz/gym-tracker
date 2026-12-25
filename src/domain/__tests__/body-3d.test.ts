@@ -2,9 +2,11 @@ import { MUSCLES } from '../anatomy';
 import { BODY_VIEW, bodyParts } from '../body-3d';
 import { PATCHES } from '../body-3d/figure';
 import { ringAt } from '../body-3d/mesh';
+import { HAIR, WOMAN } from '../body-3d/woman';
+import { SEXES } from '../profile';
 
-describe('cuerpo en 3D', () => {
-  const parts = bodyParts();
+describe.each(SEXES)('cuerpo en 3D (%s)', (sex) => {
+  const parts = bodyParts(sex);
 
   it('dibuja los 19 músculos de la app, una sola vez cada uno', () => {
     expect(
@@ -39,7 +41,7 @@ describe('cuerpo en 3D', () => {
   });
 
   it('los bordes de cada músculo van de arriba hacia abajo, dentro de su tramo y sin cruzarse', () => {
-    for (const { rows, on } of PATCHES) {
+    for (const { rows, on } of sex === 'mujer' ? [...WOMAN.patches, ...HAIR.patches] : PATCHES) {
       rows.forEach(([y, from, to], i) => {
         expect(from).toBeLessThan(to);
         if (i > 0) expect(y).toBeLessThan(rows[i - 1][0]);
@@ -48,7 +50,9 @@ describe('cuerpo en 3D', () => {
       });
     }
   });
+});
 
+describe('anillos', () => {
   it('un anillo entre dos alturas queda en el medio, y fuera del tramo se usa el del borde', () => {
     const segment = {
       sides: 8,

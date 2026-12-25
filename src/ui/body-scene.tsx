@@ -6,11 +6,13 @@ import { BufferGeometry, Color, Float32BufferAttribute, type Object3D, Raycaster
 
 import type { Muscle } from '@/domain/anatomy';
 import { BODY_VIEW, type BodyPart, bodyParts } from '@/domain/body-3d';
+import type { Sex } from '@/domain/profile';
 import { type Look, Redraw, guardRender, useSafeFrame } from '@/ui/scene-parts';
 
 const FOV = 24;
 const BASE = '#333333';
 const PLAIN = '#4A4A4A';
+const HAIR = '#969696';
 /** Qué tan oscuro queda el surco entre músculos (1 = igual que el resto). */
 const GROOVE = 0.62;
 
@@ -88,6 +90,7 @@ function Picker({ pickRef }: { pickRef: RefObject<Pick> }) {
 }
 
 export type BodySceneProps = {
+  sex: Sex;
   colors: Record<Muscle, string>;
   selected: Muscle | null;
   lookRef: RefObject<Look>;
@@ -99,6 +102,7 @@ export type BodySceneProps = {
 };
 
 export default function BodyScene({
+  sex,
   colors,
   selected,
   lookRef,
@@ -122,11 +126,11 @@ export default function BodyScene({
       <Rig lookRef={lookRef} onFail={onFail} />
       <Redraw redrawRef={redrawRef} />
       <Picker pickRef={pickRef} />
-      {bodyParts().map((part) => (
+      {bodyParts(sex).map((part) => (
         <Part
-          key={part.muscle ?? (part.base ? 'base' : 'resto')}
+          key={part.muscle ?? part.kind}
           part={part}
-          color={part.muscle ? colors[part.muscle] : part.base ? BASE : PLAIN}
+          color={part.muscle ? colors[part.muscle] : part.kind === 'base' ? BASE : part.kind === 'hair' ? HAIR : PLAIN}
           dim={selected !== null && part.muscle !== selected}
         />
       ))}

@@ -13,6 +13,7 @@ import { useT } from '@/i18n';
 import type { Muscle } from '@/domain/anatomy';
 import { space, useTheme } from '@/theme';
 import type { Pick } from '@/ui/body-scene';
+import { useFigureSex } from '@/ui/current-figure';
 import { SafeScene } from '@/ui/safe-scene';
 import type { Look } from '@/ui/scene-parts';
 import { SmallButton } from '@/ui/primitives';
@@ -38,6 +39,7 @@ export function BodyTurn({
 }) {
   const c = useTheme();
   const k = useT().body3d;
+  const sex = useFigureSex();
   const [back, setBack] = useState(false);
   const look = useRef<Look>({ ...FRONT });
   const from = useRef<Look>({ ...FRONT });
@@ -88,6 +90,7 @@ export function BodyTurn({
             <SafeScene>
               {(guard) => (
                 <BodyScene
+                  sex={sex}
                   colors={colors}
                   selected={selected}
                   lookRef={look}

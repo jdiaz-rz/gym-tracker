@@ -1,4 +1,4 @@
-// Cuál cuerpo en 2D se dibuja: el de mujer si en el perfil se compara con mujeres; si no, el de hombre.
+// Cuál cuerpo se dibuja, en 2D y en 3D: el de mujer si en el perfil se compara con mujeres; si no, el de hombre.
 // Se lee de la base al abrir la app y queda en memoria para todas las pantallas.
 import { useSyncExternalStore } from 'react';
 
