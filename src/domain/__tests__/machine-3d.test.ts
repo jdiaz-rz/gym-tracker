@@ -2,8 +2,11 @@ import { CATALOG_SEED } from '@/db/catalog-seed';
 import { en } from '@/i18n/en';
 import { es } from '@/i18n/es';
 
+import { jointIndex, placed, solve } from '../figure-3d/rig';
+import { personSkin } from '../figure-3d/skin';
+import { FREE_MODELS } from '../free-3d';
 import { PRESET_SETTINGS } from '../machine';
-import { MODELED_VARIANTS, PART_SETTING, type Piece, machine3D, moved } from '../machine-3d';
+import { MODELED_VARIANTS, PART_SETTING, type Piece, type Vec3, machine3D, moved } from '../machine-3d';
 
 describe('máquinas en 3D', () => {
   it('todo lo que trae la app tiene modelo; lo que agrega la persona no', () => {
@@ -76,7 +79,7 @@ describe('máquinas en 3D', () => {
     near(hands('press-pecho-sentado.maquina'), [0.4, 0.05]);
     near(hands('press-inclinado.maquina'), [0.34, 0.24]);
     near(hands('press-declinado.maquina'), [0.38, -0.15]);
-    near(hands('press-militar.maquina'), [0, 0.45]);
+    near(hands('press-militar.maquina'), [0, 0.52]);
   });
 
   it('extensión y curl: el rodillo gira alrededor de la rodilla hacia donde va el pie', () => {
@@ -229,6 +232,25 @@ describe('máquinas en 3D', () => {
       expect(low).toBeGreaterThan(0.225); // radio de los discos
     },
   );
+
+  const RIDDEN = MODELED_VARIANTS.filter((id) => machine3D(id)!.person && !(id in FREE_MODELS));
+
+  it.each(RIDDEN)('%s: la persona alcanza manijas y rodillo en todo el recorrido, sin enterrarse en el piso', (id) => {
+    const person = machine3D(id)!.person!;
+    const { points, joints, weights } = personSkin(person.openHands ? 'open' : 'fist');
+    for (const k of [0, 0.25, 0.5, 0.75, 1]) {
+      const pose = person.pose(k);
+      const frame = solve(pose);
+      const far = (a: Vec3, b: Vec3) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+      expect([k, far(frame.grips[0].at, pose.arm.grip) < 0.006]).toEqual([k, true]);
+      expect([k, far(frame.at[jointIndex('tobillo')], pose.leg.ankle) < 0.006]).toEqual([k, true]);
+      const heights = joints.map(
+        (j, i) => placed(frame, [points[i * 3], points[i * 3 + 1], points[i * 3 + 2]], j, weights[i])[1],
+      );
+      expect(heights.reduce((low, y) => Math.min(low, y))).toBeGreaterThan(-0.012);
+    }
+    expect(Object.keys(person.cues).length).toBeGreaterThan(1);
+  });
 
   it('las partes con ajuste usan los nombres de los ajustes de la máquina', () => {
     for (const name of Object.values(PART_SETTING)) expect(PRESET_SETTINGS).toContain(name);

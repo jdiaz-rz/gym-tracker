@@ -238,6 +238,8 @@ export default function MachineScene({
   const part = selected && 'part' in selected ? selected.part : null;
   const zone = selected && 'zone' in selected ? selected.zone : null;
   const { person } = machine;
+  // Lo que lleva en las manos se ve bien; el resto lo puede tapar.
+  const covers = part !== null && !person?.held.some(({ pieces }) => pieces.some((p) => p.part === part));
   return (
     <Canvas
       flat
@@ -268,6 +270,7 @@ export default function MachineScene({
           worked={worked}
           zone={zone}
           calm={selected !== null}
+          faint={covers}
           progressRef={progress}
           onFail={onFail}>
           {person.held.map(({ pieces }) => pieces.map((p, i) => <PieceMesh key={i} piece={p} selected={part} />))}

@@ -53,6 +53,11 @@ export const machine3d: Dict['machine3d'] = {
     'manos-dominada': 'A bit wider than your shoulders, with your palms facing forward.',
     'espalda-despega': 'Lift only your shoulder blades, curling up. Your lower back stays on the floor.',
     'piernas-suben': 'Raise them without swinging. If it’s too hard, bend your knees.',
+    'codos-costilla-abajo': 'Drive them down to your ribs. Pull with them, not with your hands.',
+    'pecho-arriba': 'Chest up and lean back just a little. Don’t swing to help yourself.',
+    'rodilla-eje': 'Right in line with the pivot. If it’s off, move the backrest.',
+    'espalda-respaldo': 'Against the backrest the whole set, without lifting your hips off the seat.',
+    'manos-agarraderas': 'Hold the sides so your hips don’t lift.',
     mirada: 'In line with your back, without bending your neck.',
     'codos-45': 'Not tucked against your body nor fully flared: halfway, to take care of your shoulders.',
     omoplatos: 'Squeeze your shoulder blades together and keep them on the bench for the whole set.',
@@ -66,6 +71,8 @@ export const machine3d: Dict['machine3d'] = {
   },
   notePerson:
     'Turn it with one finger and zoom with two. In red, the muscles it works. It’s a guide: adjust your posture to your body.',
+  noteRider:
+    'Turn it with one finger and zoom with two. In red, the muscles it works. The one at your gym may be different.',
   a11yPerson: '3D drawing of a person doing the exercise',
   hide: 'Hide',
   hidden: 'It won’t open by itself anymore. You can turn it back on in Settings > Exercises in 3D.',

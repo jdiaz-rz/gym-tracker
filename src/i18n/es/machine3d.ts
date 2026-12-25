@@ -197,6 +197,11 @@ const cues: Record<Cue, string> = {
   'manos-dominada': 'Un poco más abiertas que los hombros, con las palmas hacia el frente.',
   'espalda-despega': 'Despega solo los omóplatos, enrollándote. La cintura se queda en el piso.',
   'piernas-suben': 'Súbelas sin impulso. Si es muy difícil, dobla las rodillas.',
+  'codos-costilla-abajo': 'Llévalos hacia abajo, a las costillas. Jala con ellos, no con las manos.',
+  'pecho-arriba': 'Saca el pecho y échate apenas hacia atrás. Sin balancearte para ayudarte.',
+  'rodilla-eje': 'Justo en línea con el eje. Si queda corrida, mueve el respaldo.',
+  'espalda-respaldo': 'Pegada al respaldo toda la serie, sin despegar la cadera del asiento.',
+  'manos-agarraderas': 'Sujétate de los lados para que la cadera no se levante.',
   mirada: 'En línea con la espalda, sin doblar el cuello.',
   'codos-45': 'Ni pegados al cuerpo ni abiertos del todo: a media distancia, para cuidar los hombros.',
   omoplatos: 'Junta los omóplatos y déjalos apoyados en el banco durante toda la serie.',
@@ -216,6 +221,8 @@ export const machine3d = {
   cues,
   notePerson:
     'Gírala con un dedo y acércala con dos. En rojo, los músculos que trabaja. Es una guía: ajusta la postura a tu cuerpo.',
+  noteRider:
+    'Gírala con un dedo y acércala con dos. En rojo, los músculos que trabaja. La de tu gimnasio puede ser distinta.',
   a11yPerson: 'Dibujo en 3D de una persona haciendo el ejercicio',
   hide: 'Ocultar',
   hidden: 'Ya no se abrirá solo. Puedes volver a activarlo en Ajustes > Ejercicios en 3D.',

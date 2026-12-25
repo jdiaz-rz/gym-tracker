@@ -259,7 +259,15 @@ function Viewer({
         ))}
       </ScrollView>
       <Txt variant="small" muted={!selected}>
-        {part ? whatOf(part) : zone ? zoneText(zone) : person ? k.notePerson : k.note}
+        {part
+          ? whatOf(part)
+          : zone
+            ? zoneText(zone)
+            : !person
+              ? k.note
+              : machine.moving.length
+                ? k.noteRider
+                : k.notePerson}
       </Txt>
     </>
   );

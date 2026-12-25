@@ -182,7 +182,7 @@ export type Held = {
   aim?: 'forearms' | { to: Vec3 } | { along: Vec3 };
 };
 
-/** Quien hace el ejercicio, cuando es con peso libre. */
+/** Quien hace el ejercicio. En una máquina `held` va vacío: lo que agarra es de ella. */
 export type Person = {
   /** Cómo está cuando el movimiento va en `k` (0 al empezar, 1 al final). */
   pose: (k: number) => Pose;
@@ -241,7 +241,12 @@ export type Cue =
   | 'manos-dominada'
   | 'espalda-despega'
   | 'piernas-suben'
-  | 'mirada';
+  | 'mirada'
+  | 'codos-costilla-abajo'
+  | 'pecho-arriba'
+  | 'rodilla-eje'
+  | 'espalda-respaldo'
+  | 'manos-agarraderas';
 
 export type Machine3D = {
   /** Lo que no se mueve. */

@@ -1,8 +1,10 @@
 // Extensión de cuádriceps y curl femoral (sentado y acostado): una palanca gira a la altura de la rodilla y el
 // rodillo empuja el tobillo por delante (extensión) o por detrás (curl).
-import { beam, facing, sideGrips, tube } from './gear';
+import { SHIN, THIGH } from '../figure-3d/rig';
+import { type At, beam, facing, sideGrips, tube } from './gear';
 import { type Lever, type Point, lever } from './lever';
-import { type Machine3D, type PartTip, type Piece, both } from './types';
+import { SEAT_GAP, riding, shinTo } from './rider';
+import { type Machine3D, type Motion, type PartTip, type Person, type Piece, both } from './types';
 
 /** Del eje al tobillo, y el rodillo corrido hacia delante de la pierna (1, extensión) o hacia atrás. */
 const shin = (from: number, to: number, front: 1 | -1) =>
@@ -13,9 +15,10 @@ function seated(move: ReturnType<typeof shin>, roller: PartTip, thighPad: boolea
   const at = facing(0.42, -1);
   const seat = 0.6;
   const knee: Point = [0.88, seat + 0.06];
-  const hip = 0.4;
+  const hip = thighPad ? 0.4 : 0.44;
   const under = seat - 0.12;
   const work = lever({ at, joint: knee, ...move });
+  const turning = work.moving[0];
   const holder: Piece[] = [
     ...both((k) => tube(at(0.68, under + 0.02, 0.24 * k), at(0.74, seat + 0.21, 0.24 * k), 0.034, 'steel', 'muslera')),
     tube(at(0.74, seat + 0.21, -0.25), at(0.74, seat + 0.21, 0.25), 0.028, 'steel', 'muslera'),
@@ -55,6 +58,7 @@ function seated(move: ReturnType<typeof shin>, roller: PartTip, thighPad: boolea
       ...sideGrips(at, hip + 0.06, seat + 0.05, under),
       ...(thighPad ? holder : []),
     ],
+    person: thighPad ? undefined : extender(turning, at, knee, move.from, seat + SEAT_GAP),
     parts: [
       'rodillo',
       'eje',
@@ -68,6 +72,23 @@ function seated(move: ReturnType<typeof shin>, roller: PartTip, thighPad: boolea
     tips: { rodillo: roller, eje: 'eje-rodilla', respaldo: 'respaldo-rodilla' },
     center: [0, 0.75, 0],
     radius: 1.2,
+  };
+}
+
+/** Sentado con la rodilla en línea con el eje y las manos en las agarraderas. */
+function extender(lever: Motion, at: At, [f, y]: Point, from: number, hipY: number): Person {
+  const angle = (from * Math.PI) / 180;
+  const knee = at(f, y, 0.11);
+  const foot = riding(lever, at(f + Math.cos(angle) * SHIN, y + Math.sin(angle) * SHIN, 0.11));
+  const body = { hips: at(f - Math.sqrt(THIGH ** 2 - (hipY - y) ** 2), hipY), lean: -0.15 };
+  return {
+    pose: (k) => ({
+      ...body,
+      leg: shinTo(knee, foot(k)),
+      arm: { grip: at(0.46, 0.65, 0.27), elbow: [1, 0, 0.4], thumb: [-1, 0, 0] },
+    }),
+    held: [],
+    cues: { rodillas: 'rodilla-eje', espalda: 'espalda-respaldo', manos: 'manos-agarraderas' },
   };
 }
 

@@ -7,6 +7,7 @@ import {
   Float32BufferAttribute,
   type Group,
   MeshStandardMaterial,
+  type MeshStandardMaterialParameters,
   Vector3,
   Vector4,
 } from 'three';
@@ -39,16 +40,18 @@ vec3 spin(vec4 q, vec3 v) { return v + 2.0 * cross(q.xyz, cross(q.xyz, v) + q.w 
 const zero3 = () => Array.from({ length: JOINT_COUNT }, () => new Vector3());
 const zero4 = () => Array.from({ length: JOINT_COUNT }, () => new Vector4());
 
-/** Material común con el doblez agregado: es la misma cuenta de `placed` en `figure-3d/rig.ts`. */
-function bodyMaterial() {
+/** Qué tanto se ve la persona cuando se señala una parte que ella tapa. */
+const GHOST = 0.2;
+
+/** Materiales comunes con el doblez agregado: es la misma cuenta de `placed` en `figure-3d/rig.ts`. */
+function bodyMaterials() {
   const uniforms = {
     restAt: { value: zero3().map((v, i) => v.set(...restAt(i))) },
     nowAt: { value: zero3() },
     turnBefore: { value: zero4() },
     turnAfter: { value: zero4() },
   };
-  const material = new MeshStandardMaterial({ vertexColors: true, metalness: 0.05, roughness: 0.62 });
-  material.onBeforeCompile = (shader) => {
+  const bends = (shader: { uniforms: object; vertexShader: string }) => {
     Object.assign(shader.uniforms, uniforms);
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>\n${bodyShader}`)
@@ -60,7 +63,19 @@ function bodyMaterial() {
       )
       .replace('#include <begin_vertex>', 'vec3 transformed = nowAt[j] + spin(turn, position - restAt[j]);');
   };
-  return { material, uniforms };
+  const look = { vertexColors: true, metalness: 0.05, roughness: 0.62 };
+  const made = (more: MeshStandardMaterialParameters) => {
+    const material = new MeshStandardMaterial({ ...look, ...more });
+    material.onBeforeCompile = bends;
+    return material;
+  };
+  return {
+    solid: made({}),
+    ghost: made({ transparent: true, opacity: GHOST }),
+    // Va antes que la transparente y no se ve: así solo se nota la piel de afuera, no lo que hay debajo.
+    mask: made({ transparent: true, colorWrite: false }),
+    uniforms,
+  };
 }
 
 function paint(skin: Skin, worked: Worked | null, zone: Zone | null, calm: boolean): number[] {
@@ -94,6 +109,7 @@ export function PersonMesh({
   worked,
   zone,
   calm,
+  faint,
   progressRef,
   onFail,
   children,
@@ -103,13 +119,15 @@ export function PersonMesh({
   zone: Zone | null;
   /** Hay algo señalado. */
   calm: boolean;
+  /** Casi transparente, para ver la parte señalada. */
+  faint: boolean;
   /** En qué punto va el movimiento, de 0 a 1. */
   progressRef: RefObject<number>;
   onFail: (e: unknown) => void;
   /** Lo que lleva cada quien, en el orden de `person.held`. */
   children: ReactNode[];
 }) {
-  const [{ material, uniforms }] = useState(bodyMaterial);
+  const [{ solid, ghost, mask, uniforms }] = useState(bodyMaterials);
   const groups = useRef<(Group | null)[]>([]);
   const skin = personSkin(person.openHands ? 'open' : 'fist');
   const geometry = useMemo(() => {
@@ -128,9 +146,9 @@ export function PersonMesh({
   useEffect(
     () => () => {
       geometry.dispose();
-      material.dispose();
+      for (const m of [solid, ghost, mask]) m.dispose();
     },
-    [geometry, material],
+    [geometry, solid, ghost, mask],
   );
 
   useSafeFrame(() => {
@@ -166,7 +184,8 @@ export function PersonMesh({
 
   return (
     <>
-      <mesh geometry={geometry} material={material} frustumCulled={false}>
+      {faint ? <mesh geometry={geometry} material={mask} renderOrder={1} frustumCulled={false} /> : null}
+      <mesh geometry={geometry} material={faint ? ghost : solid} renderOrder={2} frustumCulled={false}>
         <primitive attach="geometry-attributes-color" object={colors} />
       </mesh>
       {children.map((held, i) => (

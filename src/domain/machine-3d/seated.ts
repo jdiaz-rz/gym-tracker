@@ -1,15 +1,18 @@
 // Máquinas de cable en las que se trabaja sentado: jalón al pecho y remo.
+import { mix } from '../figure-3d/space';
 import { type Grip, STACK, beam, facing, hitch, tower, tube, wheel } from './gear';
-import { type Machine3D, both } from './types';
+import { SEAT_GAP, handle, riding } from './rider';
+import { type Machine3D, type Motion, type Person, type Vec3, both } from './types';
 
 function pulldown(grip: Grip): Machine3D {
-  const at = facing(0.45, -1);
+  // Se mira hacia las placas.
+  const at = facing(-0.45, 1);
   const top = 2.2;
   /** Rueda de adelante, justo encima de quien se sienta. */
   const front = 0.72;
   const { moving, cables } = hitch(
     at,
-    { grip, start: [front + 0.02, 1.85, 0], end: [front + 0.08, 1.15, 0] },
+    { grip, start: [front + 0.02, 1.78, 0], end: [front + 0.08, 1.15, 0] },
     [front, 2.07, 0],
     top,
     0,
@@ -36,11 +39,35 @@ function pulldown(grip: Grip): Machine3D {
       { kind: 'block', at: at(0.88, 0.46), size: [0.36, 0.08, 0.36], round: 0.035, finish: 'pad', part: 'asiento' },
     ],
     moving,
+    person: puller(moving[0], at(0.93, 0.5 + SEAT_GAP), grip === 'triangulo'),
     cables: [...cables, { from: { at: at(STACK, 2.15) }, to: { at: at(front, 2.13) } }],
     parts: ['agarre', 'rodillo', 'asiento', 'placas', 'pasador'],
     tips: { rodillo: 'rodillo-muslos' },
-    center: [0.1, 1.1, 0],
+    // Desde atrás: ahí se ve la espalda.
+    yaw: 0.65,
+    center: [-0.1, 1.1, 0],
     radius: 1.47,
+  };
+}
+
+/** Sentado con los muslos bajo el rodillo; al jalar se echa apenas hacia atrás. */
+function puller(grip: Motion, hips: Vec3, facingPalms: boolean): Person {
+  const hand = riding(grip, handle(grip, 'agarre'));
+  return {
+    pose: (k) => {
+      const body = { hips, lean: mix(-0.02, -0.2, k), shrug: mix(0.05, 0, k) };
+      return {
+        ...body,
+        leg: { ankle: [hips[0] - 0.4, 0.085, 0.15], knee: [-0.6, 1, 0.05], toes: [-1, 0, 0.15] },
+        arm: {
+          grip: hand(k),
+          elbow: facingPalms ? [0.5, -1, 0.4] : [0.15, -1, 0.5],
+          thumb: facingPalms ? [1, 0, 0] : [0, 0, -1],
+        },
+      };
+    },
+    held: [],
+    cues: { codos: 'codos-costilla-abajo', espalda: 'pecho-arriba', hombros: 'hombros-abajo' },
   };
 }
 

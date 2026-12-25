@@ -2,7 +2,8 @@
 // son la misma máquina; cambian el respaldo, dónde empiezan las manos y hacia dónde empujan.
 import { STACK, adjustableSeat, beam, facing, stackLift, tower, tube } from './gear';
 import { type Point, arc } from './lever';
-import { type Machine3D, type PartTip, type Piece, both } from './types';
+import { BACK_GAP, SEAT_GAP, feetAhead, handle, riding } from './rider';
+import { type Cue, type Machine3D, type Motion, type PartTip, type Person, type Piece, type Vec3, both } from './types';
 
 type Press = {
   /** Cuánto se inclina el respaldo hacia atrás, en radianes, y dónde queda la cadera. */
@@ -15,6 +16,8 @@ type Press = {
   arm: number;
   pivot: 'arriba' | 'abajo';
   seatTip: PartTip;
+  /** Consejo para los codos. */
+  elbows?: Cue;
 };
 
 const TOP = 2.05;
@@ -22,7 +25,7 @@ const POST = 0.12;
 /** Separación de los brazos: pasan por fuera de los hombros. */
 const SIDE = 0.4;
 
-function press({ recline, hip, start, end, arm, pivot, seatTip }: Press): Machine3D {
+function press({ recline, hip, start, end, arm, pivot, seatTip, elbows = 'codos-45' }: Press): Machine3D {
   const at = facing(0.35, -1);
   // El eje queda a la misma distancia del comienzo y del final.
   const {
@@ -67,9 +70,15 @@ function press({ recline, hip, start, end, arm, pivot, seatTip }: Press): Machin
     ...both((k) => tube(at(...beyond(0.02), SIDE * k), at(...beyond(0.17), SIDE * k), 0.042, 'pad', 'manijas')),
   ];
   const stack = stackLift(at, 0.36, TOP, 1);
+  const lift: Motion = { pieces: arms, travel: [0, 0, 0], turn: { pivot: at(pf, py), angle: -angle } };
   return {
     fixed,
-    moving: [{ pieces: arms, travel: [0, 0, 0], turn: { pivot: at(pf, py), angle: -angle } }, stack.motion],
+    moving: [lift, stack.motion],
+    person: pusher(lift, recline, elbows, (off) => {
+      // La espalda va pegada al respaldo, y la cadera a la altura que da el asiento.
+      const d = (0.54 + SEAT_GAP - 0.56 + Math.sin(recline) * off) / Math.cos(recline);
+      return at(...back(d, off));
+    }),
     cables: [
       stack.cable,
       { from: { at: at(STACK, TOP - 0.05) }, to: { at: at(0.04, TOP - 0.05) } },
@@ -77,8 +86,23 @@ function press({ recline, hip, start, end, arm, pivot, seatTip }: Press): Machin
     ],
     parts: ['manijas', 'asiento', 'respaldo', 'placas', 'pasador'],
     tips: { asiento: seatTip, manijas: 'manijas-empujar' },
-    center: [0, 1.02, 0],
-    radius: 1.4,
+    center: [-0.04, 0.98, 0],
+    radius: 1.45,
+  };
+}
+
+/** Sentado contra el respaldo, con las manos en las manijas. */
+function pusher(arms: Motion, recline: number, elbows: Cue, hipsAt: (off: number) => Vec3): Person {
+  const body = { hips: hipsAt(-0.045 - BACK_GAP), lean: -recline - 0.03 };
+  const hand = riding(arms, handle(arms, 'manijas'));
+  return {
+    pose: (k) => ({
+      ...body,
+      leg: feetAhead(body),
+      arm: { grip: hand(k), elbow: [0.5, -0.6, 0.8], thumb: [0, 0, -1] },
+    }),
+    held: [],
+    cues: { codos: elbows, espalda: 'espalda-respaldo', pies: 'pies-firmes' },
   };
 }
 
@@ -116,10 +140,11 @@ export const PRESS_MODELS: Record<string, Machine3D> = {
   'press-militar.maquina': press({
     recline: 0.12,
     hip: 0.52,
-    start: [0.62, 1.17],
-    end: [0.62, 1.62],
+    start: [0.62, 1.22],
+    end: [0.62, 1.74],
     arm: 0.68,
     pivot: 'arriba',
     seatTip: 'asiento-hombros',
+    elbows: 'codos-debajo',
   }),
 };
