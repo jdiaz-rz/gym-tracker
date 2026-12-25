@@ -22,6 +22,7 @@ type Bench = {
   top: Vec3;
   low: Vec3;
   elbow?: Vec3;
+  manos?: Cue;
   codos?: Cue;
   tips: Machine3D['tips'];
   center: Vec3;
@@ -29,7 +30,17 @@ type Bench = {
 };
 
 /** Empujar el peso desde el pecho. */
-export function press({ body, fixed, held, top, low, elbow = [-0.55, -1, 0.15], codos, ...view }: Bench): Machine3D {
+export function press({
+  body,
+  fixed,
+  held,
+  top,
+  low,
+  elbow = [-0.55, -1, 0.15],
+  manos,
+  codos,
+  ...view
+}: Bench): Machine3D {
   const [x, y] = shoulderOf(body);
   const at = ([a, b, z]: Vec3): Vec3 => [x + a, y + b, z];
   return {
@@ -38,7 +49,7 @@ export function press({ body, fixed, held, top, low, elbow = [-0.55, -1, 0.15], 
     person: {
       pose: (k) => ({ ...body, arm: { grip: mix3(at(top), at(low), k), elbow, thumb: IN } }),
       held,
-      cues: { codos: codos ?? 'codos-45', espalda: 'omoplatos', pies: 'pies-firmes' },
+      cues: { manos: manos ?? 'manos-empuje', codos: codos ?? 'codos-45', espalda: 'omoplatos', pies: 'pies-firmes' },
     },
     parts: held === dumbbells ? ['mancuernas', 'bancoLibre'] : ['barraLibre', 'discos', 'bancoLibre', 'soportes'],
     ...view,
@@ -68,6 +79,7 @@ export const closeGripPress = press({
   top: [-0.01, 0.605, 0.2],
   low: [-0.17, 0.165, 0.2],
   elbow: [-1, -0.7, 0.12],
+  manos: 'manos-cerrado',
   codos: 'codos-cerca',
   tips: barTo('barra-cerrado'),
 });

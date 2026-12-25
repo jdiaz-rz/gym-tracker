@@ -69,7 +69,12 @@ function puller(grip: Motion, hips: Vec3, facingPalms: boolean): Person {
       };
     },
     held: [],
-    cues: { codos: 'codos-costilla-abajo', espalda: 'pecho-arriba', hombros: 'hombros-abajo' },
+    cues: {
+      ...(facingPalms ? {} : { manos: 'manos-dominada' }),
+      codos: 'codos-costilla-abajo',
+      espalda: 'pecho-arriba',
+      hombros: 'hombros-abajo',
+    },
   };
 }
 

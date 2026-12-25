@@ -102,7 +102,7 @@ function pusher(arms: Motion, recline: number, elbows: Cue, hipsAt: (off: number
       arm: { grip: hand(k), elbow: [0.5, -0.6, 0.8], thumb: [0, 0, -1] },
     }),
     held: [],
-    cues: { codos: elbows, espalda: 'espalda-respaldo', pies: 'pies-firmes' },
+    cues: { manos: 'manos-frente', codos: elbows, espalda: 'espalda-respaldo', pies: 'pies-firmes' },
   };
 }
 

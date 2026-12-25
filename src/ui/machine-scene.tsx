@@ -14,9 +14,12 @@ import {
 } from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
+import { BUILDS, solve } from '@/domain/figure-3d/rig';
 import type { Zone } from '@/domain/figure-3d/skin';
-import type { Cable, CableEnd, Finish, Machine3D, Motion, PartId, Piece } from '@/domain/machine-3d';
-import { moved } from '@/domain/machine-3d';
+import { mix, mix3 } from '@/domain/figure-3d/space';
+import type { Cable, CableEnd, Finish, Machine3D, Motion, PartId, Person, Piece, Vec3 } from '@/domain/machine-3d';
+import { moved, workingHand } from '@/domain/machine-3d';
+import type { Sex } from '@/domain/profile';
 import { useFigureSex } from '@/ui/current-figure';
 import { PersonMesh, type Worked } from '@/ui/person-mesh';
 import { type Look, Redraw, guardRender, useSafeFrame } from '@/ui/scene-parts';
@@ -102,21 +105,57 @@ function PieceMesh({ piece, selected }: { piece: Piece; selected: PartId | null 
   );
 }
 
+/** Cuánto se ve alrededor de la mano cuando se señala, en metros. */
+const NEAR_HAND = 0.24;
+
+/** Dónde está la mano que se mira de cerca: la que trabaja o, si son las dos, la más cercana a la cámara. */
+function handAt(person: Person, sex: Sex, k: number, yaw: number): Vec3 {
+  const { pose, turn = 0 } = person;
+  const spots = solve(pose(k), BUILDS[sex]).grips.map(({ at: [x, y, z] }): Vec3 => [
+    x * Math.cos(turn) + z * Math.sin(turn),
+    y,
+    z * Math.cos(turn) - x * Math.sin(turn),
+  ]);
+  const only = workingHand(person);
+  if (only !== null) return spots[only];
+  const near = ([x, , z]: Vec3) => x * Math.sin(yaw) + z * Math.cos(yaw);
+  return near(spots[1]) > near(spots[0]) ? spots[1] : spots[0];
+}
+
+/** La cámara. Al señalar las manos se acerca despacio a una de ellas, para que se vea cómo agarra. */
 function Rig({
   machine,
+  sex,
+  onHand,
+  progressRef,
   lookRef,
   onFail,
 }: {
   machine: Machine3D;
+  sex: Sex;
+  onHand: boolean;
+  progressRef: RefObject<number>;
   lookRef: RefObject<Look>;
   onFail: (e: unknown) => void;
 }) {
-  useSafeFrame(({ camera, size }) => {
+  // De 0 (se ve todo) a 1 (junto a la mano).
+  const closer = useRef(onHand ? 1 : 0);
+  useSafeFrame(({ camera, size, invalidate }, delta) => {
     const { yaw, pitch, zoom } = lookRef.current;
     const half = Math.tan(((FOV / 2) * Math.PI) / 180);
+    const goal = onHand ? 1 : 0;
+    closer.current += (goal - closer.current) * Math.min(1, Math.min(delta, 0.04) * 7);
+    if (Math.abs(goal - closer.current) < 0.004) closer.current = goal;
+    else invalidate();
+    const k = closer.current;
+    const center =
+      k > 0 && machine.person
+        ? mix3(machine.center, handAt(machine.person, sex, progressRef.current, yaw), k)
+        : machine.center;
+    const radius = mix(machine.radius, NEAR_HAND, k);
     // Que quepa a lo alto y a lo ancho.
-    const distance = machine.radius / Math.sin(Math.atan(half * Math.min(1, size.width / size.height))) / zoom;
-    const [x, y, z] = machine.center;
+    const distance = radius / Math.sin(Math.atan(half * Math.min(1, size.width / size.height))) / zoom;
+    const [x, y, z] = center;
     camera.position.set(
       x + distance * Math.sin(yaw) * Math.cos(pitch),
       y + distance * Math.sin(pitch),
@@ -253,7 +292,14 @@ export default function MachineScene({
       <hemisphereLight args={['#FFFFFF', '#3A3A40', 1.5]} />
       <directionalLight position={[-3, 5, 4]} intensity={2.1} />
       <directionalLight position={[4, 2.5, -4]} intensity={1.1} />
-      <Rig machine={machine} lookRef={lookRef} onFail={onFail} />
+      <Rig
+        machine={machine}
+        sex={sex}
+        onHand={zone === 'manos'}
+        progressRef={progress}
+        lookRef={lookRef}
+        onFail={onFail}
+      />
       <Redraw redrawRef={redrawRef} />
       {machine.fixed.map((p, i) => (
         <PieceMesh key={i} piece={p} selected={part} />

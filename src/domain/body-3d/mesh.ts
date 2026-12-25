@@ -17,11 +17,11 @@ export type Segment = {
 export type Row = readonly [y: number, from: number, to: number];
 export type Patch = { muscle: Muscle | null; on: Segment; rows: Row[]; /** Cuánto sobresale. */ height: number };
 
-type Point = [number, number, number];
+export type Point = [number, number, number];
 
 /** Nueve números por triángulo (tres puntos) y la sombra de cada punto: 0 en el surco, 1 en lo más alto. */
 export type Mesh = { triangles: number[]; shades: number[] };
-const emptyMesh = (): Mesh => ({ triangles: [], shades: [] });
+export const emptyMesh = (): Mesh => ({ triangles: [], shades: [] });
 export const joined = (meshes: Mesh[]): Mesh => ({
   triangles: meshes.flatMap((m) => m.triangles),
   shades: meshes.flatMap((m) => m.shades),
@@ -30,7 +30,7 @@ export const joined = (meshes: Mesh[]): Mesh => ({
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 
 /** Curva suave que pasa por `b` y `c`, con sus vecinos `a` y `d` (Catmull-Rom). */
-const smooth = (a: number, b: number, c: number, d: number, k: number) =>
+export const smooth = (a: number, b: number, c: number, d: number, k: number) =>
   b + (k / 2) * (c - a + k * (2 * a - 5 * b + 4 * c - d + k * (3 * (b - c) + d - a)));
 
 /** El valor de `of` a una altura, siguiendo la curva por filas que van de arriba hacia abajo. */
@@ -67,7 +67,7 @@ function skin(segment: Segment, y: number, degrees: number, out: number): Point 
 }
 
 /** Agrega un triángulo mirando hacia afuera de `core`; los que no tienen área se saltan. */
-function face(out: Mesh, core: Point, points: [Point, Point, Point], shades: [number, number, number]) {
+export function face(out: Mesh, core: Point, points: [Point, Point, Point], shades: [number, number, number]) {
   const [a, b, c] = points;
   const [ux, uy, uz] = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
   const [vx, vy, vz] = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
@@ -97,7 +97,7 @@ function weave(out: Mesh, segment: Segment, grid: Point[][], shade: (i: number, 
 }
 
 /** Suma el otro lado del cuerpo: el mismo dibujo con la x al revés (y las caras volteadas para que miren afuera). */
-function withMirror(mesh: Mesh): Mesh {
+export function withMirror(mesh: Mesh): Mesh {
   const other = emptyMesh();
   for (let t = 0; t < mesh.shades.length; t += 3)
     for (const v of [t, t + 2, t + 1]) {

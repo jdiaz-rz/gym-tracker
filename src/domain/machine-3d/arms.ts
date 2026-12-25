@@ -76,7 +76,12 @@ function pulldown(): Machine3D {
         };
       },
       held: [],
-      cues: { codos: 'codos-costilla-abajo', espalda: 'pecho-arriba', hombros: 'hombros-abajo' },
+      cues: {
+        manos: 'manos-dominada',
+        codos: 'codos-costilla-abajo',
+        espalda: 'pecho-arriba',
+        hombros: 'hombros-abajo',
+      },
     };
   });
 }

@@ -22,6 +22,9 @@ _Evitar_: modelo (se confunde con la marca y modelo del equipo)
 **Ejercicio en 3D**:
 Dibujo de una persona haciendo un ejercicio, con peso libre o en una máquina, con los músculos que trabaja en rojo y consejos de postura al tocar una parte del cuerpo. Es una guía, no una medida de la técnica de nadie.
 
+**Agarre**:
+Cómo quedan las manos en lo que sostienen: prono (pulgares uno hacia el otro), supino (pulgares hacia afuera), neutro (palmas enfrentadas), semiprono y semisupino (barra EZ) o de neutro a supino. No se nombra donde las manos solo sostienen el cuerpo.
+
 **Parte de la máquina**:
 Zona que se puede señalar en la máquina en 3D (respaldo, asiento, plataforma, discos, seguros, rodillo, apoyapiés, altura de la polea, agarre, manijas, placas, pasador, barra, ganchos, topes, banco, escalón, eje, sujetamuslos, camilla, agarraderas, hombreras, apoyo del pecho, almohadillas, apertura, apoyo de brazos, apoyo de rodillas, apoyo de la cadera, disco). Algunas corresponden a un ajuste de la máquina.
 

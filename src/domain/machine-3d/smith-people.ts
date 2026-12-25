@@ -15,6 +15,7 @@ function press(
   hands: number,
   [from, to]: readonly [number, number],
   elbow: Vec3,
+  manos: Cue,
   codos: Cue,
 ): Lifter & { hip: number } {
   const body = onBench(hip, rise);
@@ -27,15 +28,15 @@ function press(
     person: {
       pose: (k) => ({ ...body, arm: { grip: [0, bar(k), hands], elbow, thumb: IN } }),
       held: [],
-      cues: { codos, espalda: rise > 1 ? 'espalda-banco' : 'omoplatos', pies: 'pies-firmes' },
+      cues: { manos, codos, espalda: rise > 1 ? 'espalda-banco' : 'omoplatos', pies: 'pies-firmes' },
     },
   };
 }
 
-export const flat = press(-0.51, 0, 0.36, [0.545, 0.165], [-0.55, -1, 0.15], 'codos-45');
-export const close = press(-0.51, 0, 0.2, [0.58, 0.165], [-1, -0.7, 0.12], 'codos-cerca');
-export const incline = press(-0.35, 0.6, 0.36, [0.565, 0.14], [-0.35, -1, 0.15], 'codos-45');
-export const overhead = press(0.16, 1.4, 0.34, [0.07, 0.55], [-0.3, -1, 0.4], 'codos-debajo');
+export const flat = press(-0.51, 0, 0.36, [0.545, 0.165], [-0.55, -1, 0.15], 'manos-empuje', 'codos-45');
+export const close = press(-0.51, 0, 0.2, [0.58, 0.165], [-1, -0.7, 0.12], 'manos-cerrado', 'codos-cerca');
+export const incline = press(-0.35, 0.6, 0.36, [0.565, 0.14], [-0.35, -1, 0.15], 'manos-empuje', 'codos-45');
+export const overhead = press(0.16, 1.4, 0.34, [0.07, 0.55], [-0.3, -1, 0.4], 'manos-dominada', 'codos-debajo');
 
 /** Dónde va la barra en la espalda: sobre los trapecios, no sobre el cuello. */
 const ON_BACK: Vec3 = [0.128, 1.462, 0];

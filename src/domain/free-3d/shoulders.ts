@@ -26,7 +26,7 @@ export const barbellOverhead: Machine3D = {
       },
     }),
     held: [{ pieces: barbell, by: 'both' }],
-    cues: { codos: 'codos-debajo', espalda: 'cuerpo-derecho', pies: 'pies-firmes' },
+    cues: { manos: 'manos-dominada', codos: 'codos-debajo', espalda: 'cuerpo-derecho', pies: 'pies-firmes' },
   },
   parts: ['barraLibre', 'discos'],
   tips: { barraLibre: 'barra-cara' },
@@ -53,7 +53,7 @@ export const dumbbellOverhead: Machine3D = {
   person: {
     ...seated.person!,
     pose: (k) => seated.person!.pose(1 - k),
-    cues: { codos: 'codos-debajo', espalda: 'espalda-banco', pies: 'pies-firmes' },
+    cues: { manos: 'manos-frente', codos: 'codos-debajo', espalda: 'espalda-banco', pies: 'pies-firmes' },
   },
 };
 

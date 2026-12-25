@@ -43,7 +43,7 @@ export const BUILDS: Record<Sex, Build> = {
 };
 const HIPS: Vec3 = [0, 0.9, 0];
 /** De la muñeca al centro de la mano cerrada, que es por donde pasa la barra. */
-const PALM = 0.055;
+export const PALM = 0.055;
 
 export const UPPER_ARM = length(sub(REST.codo, REST.hombro));
 export const FOREARM = length(sub(REST.muneca, REST.codo)) + PALM;

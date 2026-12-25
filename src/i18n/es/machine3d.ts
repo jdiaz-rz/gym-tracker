@@ -1,6 +1,6 @@
 // Textos de las máquinas en 3D.
 import type { Zone } from '@/domain/figure-3d/skin';
-import type { PartId } from '@/domain/machine-3d';
+import type { Grip, PartId } from '@/domain/machine-3d';
 import type { Cue, PartTip } from '@/domain/machine-3d/types';
 
 const parts: Record<PartId, { name: string; what: string }> = {
@@ -191,7 +191,10 @@ const cues: Record<Cue, string> = {
   'hombros-lados': 'Sube solo hasta que los brazos queden a su altura.',
   'hombros-frente': 'Sube al frente solo hasta que los brazos queden a su altura.',
   'manos-hombros': 'Al ancho de los hombros, con las palmas hacia arriba.',
-  'manos-martillo': 'Con las palmas mirándose todo el tiempo, como con un martillo.',
+  'manos-martillo': 'Mantenlas así todo el tiempo, como si sostuvieras un martillo.',
+  'manos-empuje': 'Palmas hacia los pies y el pulgar cerrado, no por el mismo lado de los dedos.',
+  'manos-frente': 'Palmas hacia el frente y la muñeca derecha, sin doblarla hacia atrás.',
+  'manos-cerrado': 'Al ancho de los hombros. Más juntas, cargas de más las muñecas.',
   'manos-abdomen': 'Jala hacia el abdomen, no hacia el pecho alto.',
   'manos-cabeza': 'A los lados de la cabeza, sin jalar el cuello.',
   'manos-dominada': 'Un poco más abiertas que los hombros, con las palmas hacia el frente.',
@@ -238,7 +241,34 @@ const cues: Record<Cue, string> = {
   talones: 'Un poco más abiertos que la cadera y con los talones siempre en el piso.',
 };
 
+/** Cómo se llama el agarre y cómo se reconoce, con las dos manos o con una. */
+const grips: Record<Grip, { name: string; both: string; one: string }> = {
+  prono: {
+    name: 'Agarre prono',
+    both: 'Los pulgares apuntan uno hacia el otro.',
+    one: 'El pulgar apunta hacia adentro.',
+  },
+  supino: { name: 'Agarre supino', both: 'Los pulgares apuntan hacia afuera.', one: 'El pulgar apunta hacia afuera.' },
+  neutro: { name: 'Agarre neutro', both: 'Las palmas se miran entre sí.', one: 'La palma mira hacia tu cuerpo.' },
+  semiprono: {
+    name: 'Agarre semiprono',
+    both: 'Los pulgares van hacia adentro, un poco inclinados por la curva de la barra.',
+    one: 'El pulgar va hacia adentro, un poco inclinado.',
+  },
+  semisupino: {
+    name: 'Agarre semisupino',
+    both: 'Los pulgares van hacia afuera, un poco inclinados por la curva de la barra.',
+    one: 'El pulgar va hacia afuera, un poco inclinado.',
+  },
+  'neutro-supino': {
+    name: 'De neutro a supino',
+    both: 'Empiezas con las palmas mirándose.',
+    one: 'Empiezas con la palma hacia tu cuerpo.',
+  },
+};
+
 export const machine3d = {
+  grips,
   show: 'Ver la máquina en 3D',
   showPerson: 'Ver el ejercicio en 3D',
   zones,

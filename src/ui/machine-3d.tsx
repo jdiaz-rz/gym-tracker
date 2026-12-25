@@ -20,7 +20,7 @@ import { OPEN_3D_KEY, SHEET_3D_KEY } from '@/db/machine-3d';
 import { getSetting, setSetting } from '@/db/settings';
 import type { MachineSetting } from '@/domain/machine';
 import { type Zone, ZONES } from '@/domain/figure-3d/skin';
-import { type Machine3D, PART_SETTING, type PartId, machine3D } from '@/domain/machine-3d';
+import { type Machine3D, PART_SETTING, type PartId, gripOf, machine3D } from '@/domain/machine-3d';
 import { space, useTheme } from '@/theme';
 import { MachineCard } from '@/ui/machine-card';
 import type { Target } from '@/ui/machine-scene';
@@ -226,12 +226,26 @@ function Viewer({
   const edge = canShrink ? space.md : space.lg;
   const { person } = machine;
   const cues = person?.cues ?? {};
+  const grip = person ? gripOf(like, person) : null;
   const part = selected && 'part' in selected ? selected.part : null;
   const zone = selected && 'zone' in selected ? selected.zone : null;
   const zoneText = (z: Zone) => {
     const cue = cues[z];
-    return cue ? k.cues[cue] : '';
+    const how = z === 'manos' && grip ? k.grips[grip.grip][grip.oneHand ? 'one' : 'both'] : '';
+    return [how, cue ? k.cues[cue] : ''].filter(Boolean).join(' ');
   };
+
+  const zoneChips = (zones: readonly Zone[]) =>
+    zones
+      .filter((z) => cues[z] || (z === 'manos' && grip))
+      .map((z) => (
+        <Chip
+          key={z}
+          label={k.zones[z]}
+          selected={zone === z}
+          onPress={() => setSelected(zone === z ? null : { zone: z })}
+        />
+      ));
 
   const controls = (
     <>
@@ -244,6 +258,8 @@ function Viewer({
         showsHorizontalScrollIndicator={false}
         style={{ marginHorizontal: -edge, flexGrow: 0 }}
         contentContainerStyle={{ paddingHorizontal: edge, gap: space.sm }}>
+        {/* Las manos van de primeras: es lo que más se pregunta y así se ven sin deslizar. */}
+        {zoneChips(['manos'])}
         {machine.parts.map((p) => (
           <Chip
             key={p}
@@ -252,16 +268,12 @@ function Viewer({
             onPress={() => setSelected(part === p ? null : { part: p })}
           />
         ))}
-        {ZONES.filter((z) => cues[z]).map((z) => (
-          <Chip
-            key={z}
-            label={k.zones[z]}
-            selected={zone === z}
-            onPress={() => setSelected(zone === z ? null : { zone: z })}
-          />
-        ))}
+        {zoneChips(ZONES.filter((z) => z !== 'manos'))}
       </ScrollView>
       <Txt variant="small" muted={!selected}>
+        {zone === 'manos' && grip ? (
+          <Txt variant="small" style={{ fontWeight: '600' }}>{`${k.grips[grip.grip].name}. `}</Txt>
+        ) : null}
         {part
           ? whatOf(part)
           : zone

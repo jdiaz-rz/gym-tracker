@@ -2,6 +2,26 @@
 import type { Dict } from '../es';
 
 export const machine3d: Dict['machine3d'] = {
+  grips: {
+    prono: { name: 'Overhand (pronated) grip', both: 'Thumbs point towards each other.', one: 'Thumb points inwards.' },
+    supino: { name: 'Underhand (supinated) grip', both: 'Thumbs point outwards.', one: 'Thumb points outwards.' },
+    neutro: { name: 'Neutral grip', both: 'Palms face each other.', one: 'Palm faces your body.' },
+    semiprono: {
+      name: 'Semi-pronated grip',
+      both: 'Thumbs go inwards, slightly tilted by the curve of the bar.',
+      one: 'Thumb goes inwards, slightly tilted.',
+    },
+    semisupino: {
+      name: 'Semi-supinated grip',
+      both: 'Thumbs go outwards, slightly tilted by the curve of the bar.',
+      one: 'Thumb goes outwards, slightly tilted.',
+    },
+    'neutro-supino': {
+      name: 'From neutral to underhand',
+      both: 'Start with your palms facing each other.',
+      one: 'Start with your palm facing your body.',
+    },
+  },
   show: 'See the machine in 3D',
   showPerson: 'See the exercise in 3D',
   zones: {
@@ -47,7 +67,10 @@ export const machine3d: Dict['machine3d'] = {
     'hombros-lados': 'Raise only until your arms are level with them.',
     'hombros-frente': 'Raise forward only until your arms are level with them.',
     'manos-hombros': 'Shoulder-width apart, with your palms up.',
-    'manos-martillo': 'With your palms facing each other all the time, like holding a hammer.',
+    'manos-martillo': 'Keep them like this the whole time, as if holding a hammer.',
+    'manos-empuje': 'Palms towards your feet and thumb wrapped around, not on the same side as your fingers.',
+    'manos-frente': 'Palms facing forward and wrists straight, not bent back.',
+    'manos-cerrado': 'Shoulder-width apart. Any closer overloads your wrists.',
     'manos-abdomen': 'Pull toward your abdomen, not your upper chest.',
     'manos-cabeza': 'At the sides of your head, without pulling on your neck.',
     'manos-dominada': 'A bit wider than your shoulders, with your palms facing forward.',

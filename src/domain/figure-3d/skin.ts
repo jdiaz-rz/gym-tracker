@@ -1,10 +1,11 @@
 // La piel de la persona: el mismo cuerpo de Progreso, con las manos cerradas y cada punto amarrado a su articulación.
 import type { Muscle } from '../anatomy';
 import { HAND, LIMBS, PATCHES } from '../body-3d/figure';
-import { type Mesh, type Patch, type Segment, patchMesh, segmentMesh } from '../body-3d/mesh';
+import { type Mesh, type Patch, type Segment, patchMesh, ringAt, segmentMesh } from '../body-3d/mesh';
 import { HAIR, moved, womanLimbs } from '../body-3d/woman';
 import type { Sex } from '../profile';
-import { type Joint, NARROWER, jointIndex } from './rig';
+import { gripMesh } from './hand';
+import { BUILDS, type Joint, NARROWER, jointIndex } from './rig';
 
 /** Parte del cuerpo que se puede señalar en un ejercicio. */
 export const ZONES = ['cabeza', 'manos', 'codos', 'hombros', 'espalda', 'pelvis', 'rodillas', 'pies'] as const;
@@ -21,49 +22,39 @@ export type Skin = {
   zones: (Zone | null)[];
 };
 
-const fist: Segment = {
-  sides: 12,
-  mirrored: true,
-  plain: true,
-  rings: [
-    { y: 0.905, x: 0.32, z: 0.012, wide: 0.021, front: 0.026, back: 0.025 },
-    { y: 0.875, x: 0.326, z: 0.014, wide: 0.03, front: 0.038, back: 0.036 },
-    { y: 0.845, x: 0.331, z: 0.015, wide: 0.036, front: 0.044, back: 0.043 },
-    { y: 0.815, x: 0.333, z: 0.015, wide: 0.034, front: 0.043, back: 0.042 },
-    { y: 0.795, x: 0.333, z: 0.015, wide: 0.022, front: 0.032, back: 0.031 },
-  ],
-};
-const closedThumb: Segment = {
-  sides: 7,
-  mirrored: true,
-  plain: true,
-  rings: [
-    { y: 0.885, x: 0.31, z: 0.036, wide: 0.012, front: 0.014, back: 0.014 },
-    { y: 0.85, x: 0.297, z: 0.048, wide: 0.014, front: 0.013, back: 0.014 },
-    { y: 0.82, x: 0.296, z: 0.044, wide: 0.012, front: 0.011, back: 0.012 },
-    { y: 0.806, x: 0.3, z: 0.04, wide: 0.005, front: 0.005, back: 0.005 },
-  ],
-};
-
 type Limb = keyof typeof LIMBS | 'hand';
 type Form = {
   limbs: typeof LIMBS;
   patches: Patch[];
-  hands: Record<'fist' | 'open', Segment[]>;
+  /** La mano abierta y el tamaño de la que agarra. */
+  open: Segment[];
+  handSize: number;
   hair?: typeof HAIR;
 };
 
-/** La mano más pequeña, alrededor del centro de lo que agarra. */
+/** La mano abierta más pequeña, alrededor de su centro. */
 const GRIP = [0.333, 0.836] as const;
 const smaller = (s: Segment) => moved(s, 0.9, GRIP, [GRIP[0] - NARROWER, GRIP[1]]);
 const FORMS: Record<Sex, () => Form> = {
-  hombre: () => ({ limbs: LIMBS, patches: PATCHES, hands: { fist: [fist, closedThumb], open: HAND } }),
+  hombre: () => ({ limbs: LIMBS, patches: PATCHES, open: HAND, handSize: 1 }),
   mujer: () => ({
     ...womanLimbs(NARROWER),
-    hands: { fist: [fist, closedThumb].map(smaller), open: HAND.map(smaller) },
+    open: HAND.map(smaller),
+    handSize: 0.9,
     hair: HAIR,
   }),
 };
+
+/** La piel de la muñeca: tapa el fondo oscuro entre el antebrazo y la mano, y se pierde debajo de los músculos. */
+function wristMesh(arm: Segment): Mesh {
+  const ring = (y: number, out: number) => {
+    const r = ringAt(arm, y);
+    return { ...r, wide: r.wide + out, front: r.front + out, back: r.back + out };
+  };
+  const rings = [ring(1.02, 0.0005), ring(0.99, 0.002), ring(0.95, 0.003), ring(0.915, 0.003), ring(0.88, 0.002)];
+  const mesh = segmentMesh({ ...arm, plain: true, rings });
+  return { ...mesh, shades: mesh.shades.map((_, i) => falling(mesh.triangles[i * 3 + 1], 1.02, 0.94)) };
+}
 
 /** De 0 a 1 mientras `y` baja de `top` a `low`, sin quiebres. */
 function falling(y: number, top: number, low: number): number {
@@ -106,7 +97,7 @@ const skins = new Map<string, Skin>();
 export function personSkin(hands: 'fist' | 'open' = 'fist', sex: Sex = 'hombre'): Skin {
   const known = skins.get(sex + hands);
   if (known) return known;
-  const { limbs, patches, hair, hands: made } = FORMS[sex]();
+  const { limbs, patches, hair, open, handSize } = FORMS[sex]();
   const out: Skin = { points: [], joints: [], weights: [], shades: [], muscles: [], zones: [] };
   const wear = (on: Limb, mesh: Mesh, muscle: Skin['muscles'][number]) => {
     mesh.shades.forEach((shade, i) => {
@@ -123,7 +114,9 @@ export function personSkin(hands: 'fist' | 'open' = 'fist', sex: Sex = 'hombre')
   };
   for (const name of ['torso', 'arm', 'leg'] as const) wear(name, segmentMesh(limbs[name]), 'base');
   for (const name of ['head', 'foot'] as const) wear(name, segmentMesh(limbs[name]), 'piel');
-  for (const s of made[hands]) wear('hand', segmentMesh(s), 'piel');
+  if (hands === 'open') for (const s of open) wear('hand', segmentMesh(s), 'piel');
+  else wear('hand', gripMesh(BUILDS[sex], handSize), 'piel');
+  wear('arm', wristMesh(limbs.arm), 'piel');
   const nameOf = (on: Segment) => (on === limbs.torso ? 'torso' : on === limbs.arm ? 'arm' : 'leg');
   for (const p of patches) wear(nameOf(p.on), patchMesh(p), p.muscle ?? 'piel');
   for (const p of hair?.patches ?? []) wear('head', patchMesh(p), 'pelo');
