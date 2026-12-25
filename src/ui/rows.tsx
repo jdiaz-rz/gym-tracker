@@ -68,6 +68,7 @@ export function LinkRow({
   title,
   detail,
   strong,
+  panel,
   plain,
   wide,
   onPress,
@@ -77,6 +78,8 @@ export function LinkRow({
   detail?: string;
   /** Con el texto grueso y la flecha a la derecha. */
   strong?: boolean;
+  /** Dentro de un panel: `abre` otra cosa, con una flecha tenue a la derecha, o `hace` algo ahí mismo. */
+  panel?: 'abre' | 'hace';
   /** Sin la raya de arriba. */
   plain?: boolean;
   /** Con la raya tan ancha como los paneles. */
@@ -89,12 +92,12 @@ export function LinkRow({
       accessibilityRole="button"
       onPress={onPress}
       style={({ pressed }) => ({
-        minHeight: 58,
+        minHeight: panel ? 60 : 58,
         marginHorizontal: wide ? -space.md : 0,
         paddingHorizontal: wide ? space.md : 0,
         paddingVertical: space.sm,
         borderTopWidth: plain ? 0 : 1,
-        borderTopColor: c.line,
+        borderTopColor: panel ? c.border : c.line,
         flexDirection: 'row',
         alignItems: 'center',
         gap: 14,
@@ -102,7 +105,7 @@ export function LinkRow({
       })}>
       {icon ? <Icon name={icon} size={26} /> : null}
       <View style={{ flex: 1 }}>
-        <Txt style={strong ? { fontWeight: '600' } : null}>{title}</Txt>
+        <Txt style={strong ? { fontWeight: '600' } : panel ? { fontWeight: '500' } : null}>{title}</Txt>
         {detail ? (
           <Txt variant="small" muted>
             {detail}
@@ -110,6 +113,7 @@ export function LinkRow({
         ) : null}
       </View>
       {strong ? <Icon name="forward" size={22} /> : null}
+      {panel === 'abre' ? <Icon name="forward" size={20} color={c.tone('#8F8F8F')} /> : null}
     </Pressable>
   );
 }

@@ -76,6 +76,7 @@ export const machine3d: Dict['machine3d'] = {
   play: 'See the movement',
   pause: 'Pause',
   reset: 'Back to the first view',
+  tabs: { drawing: '3D drawing', photo: 'Your photo', settings: 'Photo and settings' },
   partsTitle: 'Tap a part to find it:',
   parts: {
     discoLibre: { name: 'Plate', what: 'Hold it by the sides, with both hands at the same height.' },
@@ -241,6 +242,10 @@ export const machine3d: Dict['machine3d'] = {
     none: 'Remove the drawing',
     sameMuscle: (muscle) => `For ${muscle.toLowerCase()}`,
     others: 'All the others',
+    now: 'Now',
+    usual: (variant) => `${variant}, the usual one`,
+    chosen: (variant) => `${variant}, you chose it`,
+    search: 'Search (e.g. press, curl)',
     notFound: 'There’s no drawing with that name.',
   },
   settings: {

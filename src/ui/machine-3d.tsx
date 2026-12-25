@@ -3,7 +3,7 @@
 import { useFocusEffect, useIsFocused } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { lazy, useCallback, useMemo, useRef, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 import {
   GestureDetector,
   GestureHandlerRootView,
@@ -39,28 +39,26 @@ const START: Look = { yaw: -0.65, pitch: 0.28, zoom: 1 };
 const START_SMALL: Look = { ...START, zoom: 1.15 };
 const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
 
-/** Foto y ajustes de la máquina con su 3D debajo, si tiene. */
+/** En la hoja de hoy: la foto y los ajustes de la máquina con su 3D. En la ficha los junta `MachinePanel`. */
 export function MachineBlock({
   variantId,
   like,
   isMachine,
-  inSheet = false,
 }: {
   variantId: string;
   /** La variante de fábrica a la que se parece: de ahí sale el dibujo. */
   like: string;
   /** Una máquina, y no una barra o unas mancuernas: cambia cómo se la nombra. */
   isMachine: boolean;
-  inSheet?: boolean;
 }) {
   const [info, setInfo] = useState<MachineInfo | null>(null);
   const k = useT().session.sheet;
   const machine = machine3D(like);
-  // En la hoja, sin foto, el dibujo va primero y el renglón para ponerla queda debajo. En la ficha va siempre después.
-  const photoFirst = !inSheet || !info || info.photo !== null;
+  // Sin foto, el dibujo va primero y el renglón para ponerla queda debajo.
+  const photoFirst = !info || info.photo !== null;
   return (
     <View style={{ gap: space.md, flexDirection: photoFirst ? 'column' : 'column-reverse' }}>
-      <MachineCard variantId={variantId} isMachine={isMachine} onInfo={setInfo} boxed={!inSheet} />
+      <MachineCard variantId={variantId} isMachine={isMachine} onInfo={setInfo} />
       {machine && info ? (
         <View>
           {photoFirst ? null : (
@@ -68,8 +66,8 @@ export function MachineBlock({
               {isMachine ? k.machine : k.gear}
             </Txt>
           )}
-          <View style={{ marginHorizontal: inSheet ? -CARD_BLEED : 0 }}>
-            <View3D key={like} like={like} machine={machine} info={info} inSheet={inSheet} />
+          <View style={{ marginHorizontal: -CARD_BLEED }}>
+            <View3D key={like} like={like} machine={machine} info={info} inSheet />
           </View>
         </View>
       ) : null}
@@ -79,7 +77,7 @@ export function MachineBlock({
 
 type View3DProps = { like: string; machine: Machine3D; info: MachineInfo; inSheet: boolean };
 
-function View3D({ like, machine, info, inSheet }: View3DProps) {
+export function View3D({ like, machine, info, inSheet }: View3DProps) {
   const db = useSQLiteContext();
   const k = useT().machine3d;
   const key = inSheet ? SHEET_3D_KEY : OPEN_3D_KEY;
@@ -222,6 +220,7 @@ function Viewer({
     return tip ? `${k.parts[part].what} ${k.tips[tip]}` : k.parts[part].what;
   };
 
+  const edge = canShrink ? space.md : space.lg;
   const { person } = machine;
   const cues = person?.cues ?? {};
   const part = selected && 'part' in selected ? selected.part : null;
@@ -236,7 +235,12 @@ function Viewer({
       <Txt variant="small" muted>
         {k.partsTitle}
       </Txt>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+      {/* En una sola fila que se desliza y llega hasta el borde del panel. */}
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={{ marginHorizontal: -edge, flexGrow: 0 }}
+        contentContainerStyle={{ paddingHorizontal: edge, gap: space.sm }}>
         {machine.parts.map((p) => (
           <Chip
             key={p}
@@ -253,7 +257,7 @@ function Viewer({
             onPress={() => setSelected(zone === z ? null : { zone: z })}
           />
         ))}
-      </View>
+      </ScrollView>
       <Txt variant="small" muted={!selected}>
         {part ? whatOf(part) : zone ? zoneText(zone) : person ? k.notePerson : k.note}
       </Txt>

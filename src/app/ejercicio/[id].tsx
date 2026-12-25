@@ -27,7 +27,7 @@ import type { WarmupSet } from '@/domain/warmup';
 import { useT } from '@/i18n';
 import { contentWidth, space, touch, useTheme } from '@/theme';
 import { BodyOfExercise } from '@/ui/body-mini';
-import { DeleteExercise } from '@/ui/delete-exercise';
+import { CustomExerciseButtons } from '@/ui/delete-exercise';
 import { ExerciseProgress } from '@/ui/exercise-progress';
 import { Icon } from '@/ui/icon';
 import { NewVariantForm } from '@/ui/new-variant';
@@ -179,19 +179,19 @@ export default function ExerciseScreen() {
       <View
         style={{
           marginTop: 18,
-          marginBottom: variants.length > 1 || inProgress ? 14 : 0,
+          marginBottom: variants.length > 1 || inProgress ? space.sm : 0,
           flexDirection: 'row',
           flexWrap: 'wrap',
           gap: space.sm,
         }}>
         {variants.length === 2 ? (
-          <View style={{ flex: 1 }}>
+          <Wide style={{ flex: 1 }}>
             <Segments
               options={variants.map((v) => ({ value: v.id, label: v.name }))}
               value={shown?.id ?? ''}
               onChange={setChosen}
             />
-          </View>
+          </Wide>
         ) : variants.length > 2 ? (
           variants.map((v) => (
             <Chip key={v.id} label={v.name} selected={v.id === shown?.id} onPress={() => setChosen(v.id)} />
@@ -218,7 +218,7 @@ export default function ExerciseScreen() {
         <>
           {shown ? (
             <VariantCard
-              key={`${shown.id}:${shown.increment}`}
+              key={shown.id}
               variant={shown}
               sets={data.sets[shown.id]}
               onProgress={() => setPage('progreso')}
@@ -266,23 +266,26 @@ export default function ExerciseScreen() {
               </Wide>
             )}
           </View>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t.catalog.rename.exerciseA11y}
-            onPress={() => setRenaming('exercise')}
-            style={({ pressed }) => ({
-              minHeight: touch,
-              marginTop: space.md,
-              alignSelf: 'flex-start',
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: space.sm,
-              opacity: pressed ? 0.6 : 1,
-            })}>
-            <Icon name="edit" size={22} />
-            <Txt style={{ fontWeight: '600' }}>{t.catalog.rename.change}</Txt>
-          </Pressable>
-          {exercise.isCustom ? <DeleteExercise id={exercise.id} name={exercise.name} /> : null}
+          {exercise.isCustom ? (
+            <CustomExerciseButtons id={exercise.id} name={exercise.name} onRename={() => setRenaming('exercise')} />
+          ) : (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t.catalog.rename.exerciseA11y}
+              onPress={() => setRenaming('exercise')}
+              style={({ pressed }) => ({
+                minHeight: touch,
+                marginTop: space.sm,
+                alignSelf: 'flex-start',
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: space.sm,
+                opacity: pressed ? 0.6 : 1,
+              })}>
+              <Icon name="edit" size={22} />
+              <Txt style={{ fontWeight: '600' }}>{t.catalog.rename.change}</Txt>
+            </Pressable>
+          )}
         </>
       )}
 

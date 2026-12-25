@@ -1,7 +1,8 @@
-// "Borrar ejercicio" al final de la ficha de un ejercicio propio, con confirmación.
+// Al final de la ficha de un ejercicio propio: cambiarle el nombre o borrarlo, con su confirmación.
 import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useState } from 'react';
+import { View } from 'react-native';
 
 import { useT } from '@/i18n';
 import { type ExerciseUsage, deleteCustomExercise, exerciseUsage } from '@/db/exercise-delete';
@@ -11,8 +12,8 @@ import { Confirm } from '@/ui/confirm';
 import { Wide } from '@/ui/pieces';
 import { Button } from '@/ui/primitives';
 
-export function DeleteExercise({ id, name }: { id: string; name: string }) {
-  const k = useT().catalog.remove;
+export function CustomExerciseButtons({ id, name, onRename }: { id: string; name: string; onRename: () => void }) {
+  const { remove: k, rename } = useT().catalog;
   const db = useSQLiteContext();
   const [usage, setUsage] = useState<ExerciseUsage | null>(null);
   const [busy, setBusy] = useState(false);
@@ -21,6 +22,7 @@ export function DeleteExercise({ id, name }: { id: string; name: string }) {
     <Wide style={{ marginTop: space.sm }}>
       {usage ? (
         <Confirm
+          loose
           text={k.confirm(name)}
           loses={usage.sets || usage.days ? k.loses(usage.days) : undefined}
           keeps={usage.sets ? k.keepsHistory(usage.sets) : undefined}
@@ -36,12 +38,20 @@ export function DeleteExercise({ id, name }: { id: string; name: string }) {
           onNo={() => setUsage(null)}
         />
       ) : (
-        <Button
-          kind="secondary"
-          icon="trash"
-          title={k.button}
-          onPress={async () => setUsage(await exerciseUsage(db, id))}
-        />
+        <View style={{ flexDirection: 'row', gap: space.sm }}>
+          <View style={{ flex: 1 }}>
+            <Button tight kind="secondary" icon="edit" title={rename.change} onPress={onRename} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Button
+              tight
+              kind="secondary"
+              icon="trash"
+              title={k.button}
+              onPress={async () => setUsage(await exerciseUsage(db, id))}
+            />
+          </View>
+        </View>
       )}
     </Wide>
   );

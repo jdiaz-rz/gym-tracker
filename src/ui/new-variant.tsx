@@ -12,7 +12,7 @@ import { Field } from '@/ui/fields';
 import { FloatPanel } from '@/ui/pieces';
 import { Button, Chip, Txt } from '@/ui/primitives';
 import { useBodyUnit } from '@/ui/use-body-unit';
-import { UnitRow } from '@/ui/variant-card';
+import { UnitRow } from '@/ui/variant-data';
 
 export function NewVariantForm({
   variants,

@@ -226,6 +226,7 @@ export const machine3d = {
   play: 'Ver movimiento',
   pause: 'Pausar',
   reset: 'Volver a la vista inicial',
+  tabs: { drawing: 'Dibujo en 3D', photo: 'Tu foto', settings: 'Foto y ajustes' },
   partsTitle: 'Toca una parte para ubicarla',
   parts,
   tips,
@@ -244,6 +245,10 @@ export const machine3d = {
     none: 'Quitar el dibujo',
     sameMuscle: (muscle: string) => `Para ${muscle.toLowerCase()}`,
     others: 'Los demás',
+    now: 'Ahora',
+    usual: (variant: string) => `${variant}, el de siempre`,
+    chosen: (variant: string) => `${variant}, lo elegiste tú`,
+    search: 'Buscar (ej. prensa, curl)',
     notFound: 'No hay un dibujo con ese nombre.',
   },
   settings: {

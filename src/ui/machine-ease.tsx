@@ -2,8 +2,8 @@
 // y en la hoja de hoy, con cuánto empezar al cambiar de variante.
 import { useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useCallback, useState } from 'react';
-import { View } from 'react-native';
+import { type ReactNode, useCallback, useState } from 'react';
+import { Pressable, View } from 'react-native';
 
 import { type LiftVariant, loadEases, setVariantEase } from '@/db/machine-ease';
 import { isMachine } from '@/domain/catalog';
@@ -26,8 +26,9 @@ import { fromKg, toKg } from '@/domain/units';
 import { useT } from '@/i18n';
 import type { Dict } from '@/i18n/es';
 import { space, useTheme } from '@/theme';
-import { ShortField } from '@/ui/fields';
-import { Button, SmallButton, Txt } from '@/ui/primitives';
+import { CenteredInput } from '@/ui/centered-input';
+import { Icon } from '@/ui/icon';
+import { Button, Txt, withTypeface } from '@/ui/primitives';
 
 type Data = Awaited<ReturnType<typeof loadEases>>;
 
@@ -138,57 +139,125 @@ export function EaseSection({ variantId, version }: { variantId: string; version
               ? k.sibling(weeks)
               : (kg === null ? k.toMeasure : k.typical)(nameOf(other, v)) + (twin ? ` ${k.orTwin}` : '');
   const counts = ease?.trusted && !MACHINE_ONLY.includes(v.muscle);
+  // A la izquierda, la serie que se conoce; a la derecha, a cuánto equivale. «?» lo que todavía no se sabe.
+  const load = (weightKg: number, x: LiftVariant) => `${loadText(weightKg, x.unit, t)} ${x.unit}`;
+  const extra = other ? (movesBody(other.lift) ? k.withBody : other.dumbbellPair ? k.eachHand : '') : '';
+  const there = other ? nameOf(other, v) + extra : '';
+  const right = own ? (kg === null || !other ? null : load(rounded(kg, other), other)) : null;
+  const sides: [Side, Side] =
+    theirs && other
+      ? [
+          { value: load(theirs.weightKg, other), name: k.on(there) },
+          { value: start === null ? null : load(rounded(start, v), v), name: k.here },
+        ]
+      : [
+          { value: own ? load(own.weightKg, v) : null, name: k.here },
+          { value: right, name: there.charAt(0).toUpperCase() + there.slice(1) },
+        ];
+  const spoken =
+    own && other && kg !== null
+      ? equalText(own.weightKg, v, kg, other, t)
+      : theirs && other && start !== null
+        ? k.equalThere(weightOf(theirs.weightKg, other, t), weightOf(rounded(start, v), v, t), nameOf(other, v))
+        : k.notYet;
+  const editing = canFix && draft !== null && set && from && to ? to : null;
   return (
-    <View style={{ gap: 6, borderTopWidth: 1, borderTopColor: c.border, paddingTop: 14 }}>
-      <Txt variant="small" muted>
-        {k.title}
-      </Txt>
-      {own && other && kg !== null ? (
-        <Txt style={{ fontWeight: '600' }}>{equalText(own.weightKg, v, kg, other, t)}</Txt>
-      ) : theirs && other && start !== null ? (
-        <Txt style={{ fontWeight: '600' }}>
-          {k.equalThere(weightOf(theirs.weightKg, other, t), weightOf(rounded(start, v), v, t), nameOf(other, v))}
+    <View style={{ borderTopWidth: 1, borderTopColor: c.border, paddingTop: 6 }}>
+      <View style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+        <Txt accessibilityRole="header" style={{ flex: 1, fontWeight: '600' }}>
+          {k.title}
+        </Txt>
+        {canFix && draft === null ? (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => setDraft(start === null || !to ? '' : loadText(rounded(start, to), to.unit, t))}
+            style={({ pressed }) => ({
+              minHeight: 44,
+              marginRight: -10,
+              paddingHorizontal: 10,
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 7,
+              opacity: pressed ? 0.6 : 1,
+            })}>
+            <Icon name="edit" size={20} />
+            <Txt variant="small" style={{ fontWeight: '600' }}>
+              {known ? k.fix : k.tell}
+            </Txt>
+          </Pressable>
+        ) : null}
+      </View>
+      {editing && set && from ? (
+        <Txt style={{ marginBottom: 10 }}>
+          {own
+            ? k.fixQuestion(weightOf(set.weightKg, from, t), nameOf(editing, from))
+            : k.fixHere(weightOf(set.weightKg, from, t), nameOf(from, editing))}
+          {movesBody(editing.lift) ? ` ${k.fixBody}` : ''}
         </Txt>
       ) : null}
-      <Txt variant="small" muted>
-        {counts ? `${note} ${k.ranks}` : note}
-      </Txt>
-      {canFix && draft === null ? (
-        <View style={{ flexDirection: 'row', gap: space.sm, marginTop: 4 }}>
-          <SmallButton
-            title={known ? k.fix : k.tell}
-            onPress={() => setDraft(start === null || !to ? '' : loadText(rounded(start, to), to.unit, t))}
-          />
-          {manual ? <SmallButton title={k.auto} onPress={() => save(null)} /> : null}
-        </View>
+      {other ? (
+        <Compare
+          sides={sides}
+          label={spoken}
+          field={
+            editing ? (
+              <View style={{ marginTop: -6, marginLeft: -8, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                <CenteredInput
+                  value={draft ?? ''}
+                  onChangeText={setDraft}
+                  keyboardType="decimal-pad"
+                  selectTextOnFocus
+                  autoFocus
+                  accessibilityLabel={k.fix}
+                  style={[
+                    withTypeface({ fontSize: 24, letterSpacing: -0.5 }, 600, 118),
+                    {
+                      width: 84,
+                      height: 44,
+                      paddingVertical: 0,
+                      paddingHorizontal: space.sm,
+                      borderRadius: space.md,
+                      borderWidth: 1.5,
+                      borderColor: c.accentBright,
+                      backgroundColor: c.tone('#0F0F0F'),
+                      color: c.text,
+                    },
+                  ]}
+                />
+                <Txt muted>{editing.unit}</Txt>
+              </View>
+            ) : null
+          }
+        />
       ) : null}
-      {canFix && draft !== null && set && from && to ? (
-        <View style={{ gap: 10, marginTop: 4 }}>
-          <Txt>
-            {own
-              ? k.fixQuestion(weightOf(set.weightKg, from, t), nameOf(to, from))
-              : k.fixHere(weightOf(set.weightKg, from, t), nameOf(from, to))}
-            {movesBody(to.lift) ? ` ${k.fixBody}` : ''}
+      {editing ? null : (
+        <Txt variant="small" muted style={{ marginTop: other ? 10 : 0 }}>
+          {counts ? `${note} ${k.ranks}` : note}
+        </Txt>
+      )}
+      {canFix && manual && draft === null ? (
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => save(null)}
+          style={({ pressed }) => ({
+            minHeight: 44,
+            marginBottom: -8,
+            alignSelf: 'flex-start',
+            justifyContent: 'center',
+            opacity: pressed ? 0.6 : 1,
+          })}>
+          <Txt variant="small" style={{ fontWeight: '600', textDecorationLine: 'underline' }}>
+            {k.auto}
           </Txt>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-            <ShortField
-              value={draft}
-              onChangeText={setDraft}
-              keyboardType="decimal-pad"
-              selectTextOnFocus
-              autoFocus
-              accessibilityLabel={k.fix}
-              style={{ width: 96 }}
-            />
-            <Txt muted>{to.unit}</Txt>
+        </Pressable>
+      ) : null}
+      {editing ? (
+        <View style={{ marginTop: space.md, flexDirection: 'row', gap: space.sm }}>
+          <View style={{ flex: 1 }}>
+            <Button tight kind="secondary" title={t.common.cancel} onPress={() => setDraft(null)} />
           </View>
-          <View style={{ flexDirection: 'row', gap: space.sm }}>
-            <View style={{ flex: 1 }}>
-              <Button kind="secondary" title={t.common.cancel} onPress={() => setDraft(null)} />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Button title={t.common.save} disabled={factor === null} onPress={() => save(factor)} />
-            </View>
+          <View style={{ flex: 1.4 }}>
+            <Button tight title={t.common.save} disabled={factor === null} onPress={() => save(factor)} />
           </View>
         </View>
       ) : null}
@@ -196,8 +265,54 @@ export function EaseSection({ variantId, version }: { variantId: string; version
   );
 }
 
+type Side = { value: string | null; name: string };
+
+/** «40 kg aquí ≈ 57,5 kg en press inclinado», en grande. `field` va en lugar del segundo número al corregirlo. */
+function Compare({ sides, label, field }: { sides: [Side, Side]; label: string; field: ReactNode }) {
+  const c = useTheme();
+  const side = ({ value, name }: Side, instead: ReactNode) => (
+    <>
+      {instead ?? (
+        <Txt
+          numberOfLines={1}
+          variant="number"
+          // Con una cifra más, un poco más pequeño para que quepa en una línea.
+          style={{
+            fontSize: (value?.length ?? 0) > 7 ? 21 : 27,
+            lineHeight: 31,
+            color: value ? c.text : c.tone('#6B6B6B'),
+          }}>
+          {value ?? '?'}
+        </Txt>
+      )}
+      <Txt variant="small" muted style={{ marginTop: 3 }}>
+        {name}
+      </Txt>
+    </>
+  );
+  return (
+    <View
+      accessible={!field}
+      accessibilityLabel={field ? undefined : label}
+      style={{
+        marginTop: 2,
+        padding: 14,
+        borderRadius: 16,
+        backgroundColor: c.panel,
+        flexDirection: 'row',
+        gap: space.md,
+      }}>
+      <View style={{ flex: 1 }}>{side(sides[0], null)}</View>
+      <View style={{ paddingTop: 3 }}>
+        <Icon name="about" size={26} />
+      </View>
+      <View style={{ flex: 1.15 }}>{side(sides[1], field)}</View>
+    </View>
+  );
+}
+
 function hintText(hint: Hint, v: LiftVariant, data: Data, t: Dict): string {
-  if (hint.kind === 'nueva') return t.ease.first;
+  if (hint.kind === 'nueva') return t.ease.firstMore;
   const other = data.variants.find((x) => x.id === hint.other.id)!;
   if (hint.kind === 'igual') return equalText(hint.set.weightKg, v, hint.kg, other, t);
   const reps = ` × ${hint.set.reps}`;
@@ -217,9 +332,18 @@ export function EaseHint({ variantId, version }: { variantId: string; version: n
   const v = data?.variants.find((x) => x.id === variantId);
   const hint = data && v ? hintFor(v, data) : null;
   if (!data || !v || !hint) return null;
+  const isNew = hint.kind === 'nueva';
   return (
-    <Txt variant="small" style={{ color: c.textSoft, marginTop: space.sm }}>
-      {hintText(hint, v, data, t)}
-    </Txt>
+    <View style={{ marginTop: 10, flexDirection: 'row', gap: 10 }}>
+      <Icon name="about" size={20} mono={isNew} color={isNew ? c.tone('#8F8F8F') : undefined} />
+      <Txt variant="small" style={{ flex: 1, color: c.textSoft }}>
+        {isNew ? (
+          <Txt variant="small" style={{ fontWeight: '600' }}>
+            {t.ease.first}{' '}
+          </Txt>
+        ) : null}
+        {hintText(hint, v, data, t)}
+      </Txt>
+    </View>
   );
 }

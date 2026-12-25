@@ -356,7 +356,6 @@ function LogSheet({ id, logro, subio }: SheetParams) {
             variantId={variant.id}
             like={drawingOf(variant)}
             isMachine={isMachine(variant.equipment)}
-            inSheet
           />
           <LinkRow
             wide

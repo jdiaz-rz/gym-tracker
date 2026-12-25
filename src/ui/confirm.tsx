@@ -13,6 +13,7 @@ export function Confirm({
   note,
   yes,
   busy,
+  loose,
   onYes,
   onNo,
 }: {
@@ -24,6 +25,8 @@ export function Confirm({
   note?: string;
   yes: string;
   busy?: boolean;
+  /** Suelta en la pantalla y no dentro de un panel. */
+  loose?: boolean;
   onYes: () => void;
   onNo: () => void;
 }) {
@@ -38,7 +41,7 @@ export function Confirm({
     </View>
   );
   return (
-    <View style={{ padding: space.lg, borderRadius: 18, backgroundColor: c.panel }}>
+    <View style={{ padding: space.lg, borderRadius: 18, backgroundColor: loose ? c.surface : c.panel }}>
       <Txt variant="subheading">{text}</Txt>
       {loses || keeps ? (
         <View style={{ marginTop: space.md, gap: space.sm }}>

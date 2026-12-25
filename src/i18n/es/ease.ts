@@ -9,6 +9,12 @@ export const ease = {
     `${here} aquí son como mover ${there} en ${name}, contando tu cuerpo`,
   equalThere: (there: string, here: string, name: string) => `${there} en ${name} son como ${here} aquí`,
   each: (load: string) => `${load} en cada mano`,
+  here: 'Aquí',
+  on: (name: string) => `En ${name}`,
+  /** Van después del nombre del otro ejercicio, en el cuadro que compara los dos. */
+  eachHand: ', en cada mano',
+  withBody: ', contando tu cuerpo',
+  notYet: 'Todavía sin medir',
   measured: (n: number) => `Medido con ${weeks(n)}. Se ajusta solo cada semana que hagas los dos.`,
   similar: (n: number) =>
     `Aproximado, con ${weeks(n)}: es otro movimiento del mismo músculo. Mejora cada semana que hagas los dos.`,
@@ -31,9 +37,11 @@ export const ease = {
   start: (from: string, set: string, here: string) =>
     `Con lo que hiciste en ${from} (${set}), aquí serían unos ${here}.`,
   rough: 'Es aproximado: empieza con menos.',
-  first: 'Primera vez en esta máquina: empieza suave. Cuando uses las dos en las mismas 4 semanas, se comparan solas.',
+  first: 'Primera vez en esta máquina: empieza suave.',
+  firstMore: 'Cuando uses las dos en las mismas 4 semanas, se comparan solas.',
   brand: 'Marca',
   brandExample: 'Ej. Technogym',
+  optional: '(opcional)',
   brandOptional: 'Marca (opcional)',
   copyFrom: 'Copiar de',
   copyNone: 'Ninguna',

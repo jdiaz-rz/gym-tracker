@@ -78,9 +78,9 @@ Sale del tablero «App de entrenamiento: interfaz premium» de Julián. Todo va 
 ### Ejercicios
 - Las zonas se eligen con siete cuerpos pequeños en vez de botones de texto, y el buscador lleva su lupa.
 - La ficha muestra el cuerpo con el músculo principal en rojo y los que ayudan en un rojo apagado.
-- Las variantes se eligen con botones y se ve una a la vez, en un solo panel con su récord, la última vez, la unidad, el aumento y la máquina en 3D.
+- Las variantes se eligen con botones y se ve una a la vez, en tres paneles: su última vez y cuánto cuesta el peso ahí; su dibujo en 3D y la foto; y sus datos (unidad, aumento, marca), cerrados con un resumen.
 - En Nuevo ejercicio, el músculo se elige tocando un cuerpo grande o su nombre.
-- La foto de la máquina y sus ajustes van justo debajo del aumento mínimo, y el 3D al final, con sus botones dentro del mismo cuadro.
+- Debajo del 3D van dos renglones con flecha: agregar la foto con sus ajustes y cambiar el dibujo. Con foto, el panel tiene dos páginas, «Dibujo en 3D» y «Tu foto», y abre en la foto.
 - El aumento mínimo es una sola caja: − 2,5 kg +. Con dos variantes se elige en una barra partida; con más, en botones.
 - La foto tiene tres cuadros (otra, de la galería, eliminar) y los ajustes de la máquina van en renglones con − y +. Eliminar la foto pregunta antes.
 
@@ -145,5 +145,6 @@ Sale del tablero «App de entrenamiento: interfaz premium» de Julián. Todo va 
 - **Animación al abrir:** se salta tocándola, y no sale si el celular tiene las animaciones apagadas ni al entrar desde un aviso.
 - **Mapa de mujer:** sale en todo lo que es 2D cuando en el perfil se elige «Con mujeres». El tablero pinta el hombro y la espalda de una pieza; en la app el hombro lateral y la espalda media se tocan aparte, como en el de hombre. El de 3D no está en el tablero: son los mismos músculos con las proporciones de ese dibujo. La persona de los ejercicios en 3D sigue siendo una sola.
 - **Tema claro:** está en toda la app y se elige en Ajustes, «Apariencia»; mientras no se elija, la app sigue oscura. Lo que el tablero no trae se decidió así: la pantalla de arranque de Android siempre es oscura; la imagen de un recorrido que se comparte no cambia con el tema; el anillo de «Iniciar» va en rojo suave y la escala de una molestia en ámbar claro; al elegir un músculo en 3D, los demás se aclaran en vez de oscurecerse; ver una foto sigue siendo sobre negro.
-- **Cuánto cuesta el peso, marca y copiar variante:** no están en el tablero. En la ficha van debajo de «Aumento mínimo», con los mismos renglones y botones; en la hoja de hoy es una línea debajo de las variantes; y al agregar una variante se elige primero de cuál copiar.
-- **Elegir el dibujo 3D:** no está en el tablero. En la ficha es un botón pequeño debajo del 3D (o «Elegir un dibujo en 3D» si no tiene), y abre una lista con buscador, primero los del mismo músculo.
+- **Datos de la máquina:** el tablero los muestra abiertos en unas fichas y cerrados en otras; en la app se abren solos mientras no haya series con esa variante. El resumen de las mancuernas dice también si son una o dos.
+- **Elegir el dibujo 3D:** cada renglón dice la variante («Agarre en V») y no solo el equipo. Con un dibujo elegido a mano, los ejercicios de la app muestran «Volver al dibujo de siempre» y los propios, «Quitar el dibujo». Con el 3D apagado en Ajustes sale el icono del equipo.
+- **Ajustes sin foto:** la segunda página se llama «Foto y ajustes» y el panel abre en el dibujo.

@@ -25,12 +25,15 @@ export function MachineCard({
   variantId,
   isMachine,
   onInfo,
+  onEditing,
   boxed,
 }: {
   variantId: string;
   isMachine: boolean;
   /** Avisa lo guardado al cargar y con cada cambio (lo usa el 3D). */
   onInfo?: (info: MachineInfo) => void;
+  /** Avisa cuando se empieza y se termina de editar. */
+  onEditing?: (on: boolean) => void;
   /** Dentro de un panel: el renglón de agregar no se sale y «Editar» es un botón. */
   boxed?: boolean;
 }) {
@@ -68,13 +71,23 @@ export function MachineCard({
 
   if (!info) return null;
   const reload = () => setVersion((v) => v + 1);
+  const edit = (on: boolean) => {
+    setEditing(on);
+    onEditing?.(on);
+  };
   const summary = settingsSummary(info.settings, t);
   const hasSomething =
     info.photo !== null || info.note !== '' || info.settings.some((s) => s.custom || s.level !== null);
 
   if (!editing && !hasSomething) {
     return (
-      <LinkRow wide={!boxed} icon="photo" title={isMachine ? m.addMachine : m.add} onPress={() => setEditing(true)} />
+      <LinkRow
+        wide={!boxed}
+        panel={boxed ? 'abre' : undefined}
+        icon="photo"
+        title={isMachine ? m.addMachine : m.add}
+        onPress={() => edit(true)}
+      />
     );
   }
 
@@ -112,9 +125,9 @@ export function MachineCard({
         {summary ? <Txt style={{ fontWeight: '600' }}>{summary}</Txt> : null}
         {info.note ? <Txt style={{ color: c.textSoft }}>{info.note}</Txt> : null}
         {boxed ? (
-          <Button kind="secondary" icon="edit" title={m.edit} onPress={() => setEditing(true)} />
+          <Button kind="secondary" icon="edit" title={m.edit} onPress={() => edit(true)} />
         ) : (
-          <LinkRow wide icon="edit" title={m.edit} onPress={() => setEditing(true)} />
+          <LinkRow wide icon="edit" title={m.edit} onPress={() => edit(true)} />
         )}
       </View>
     );
@@ -172,7 +185,7 @@ export function MachineCard({
       await saveNote();
       setAdding(null);
       setConfirmRemove(false);
-      setEditing(false);
+      edit(false);
     });
 
   return (

@@ -11,7 +11,6 @@ import { matchesSearch } from '@/domain/catalog';
 import type { PairChoice } from '@/domain/day-draft';
 import { space, useTheme } from '@/theme';
 import { SearchField } from '@/ui/fields';
-import { Icon } from '@/ui/icon';
 import { Wide } from '@/ui/pieces';
 import { Card, ScreenTitle, Txt } from '@/ui/primitives';
 import { ZonePicker } from '@/ui/zone-picker';
@@ -95,20 +94,17 @@ export function PickRow({
   first,
   name,
   detail,
-  selected,
   onPress,
 }: {
   first: boolean;
   name: string;
   detail?: string;
-  selected?: boolean;
   onPress: () => void;
 }) {
   const c = useTheme();
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={{ selected }}
       onPress={onPress}
       style={({ pressed }) => ({
         minHeight: 64,
@@ -129,7 +125,6 @@ export function PickRow({
           {detail}
         </Txt>
       ) : null}
-      {selected ? <Icon name="check" size={20} /> : null}
     </Pressable>
   );
 }

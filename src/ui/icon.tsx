@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
 import { useTheme } from '@/theme';
+import { EQUIPMENT_SHAPES } from '@/ui/equipment-shapes';
 import { ICON_SHAPES } from '@/ui/icon-shapes';
 
 /** Los pocos que usa la app y no están en el tablero, con el mismo trazo. */
@@ -87,8 +88,20 @@ const EXTRA = {
       },
     ],
   ],
+  /** Más o menos igual: cuánto cuesta el peso en otra máquina. */
+  about: [
+    [
+      'path',
+      {
+        stroke: '#b32424',
+        strokeWidth: 2.4,
+        strokeLinecap: 'round',
+        d: 'M4 9.5c2.7-3 5.3-3 8 0s5.3 3 8 0M4 16c2.7-3 5.3-3 8 0s5.3 3 8 0',
+      },
+    ],
+  ],
 } as const;
-const SHAPES = { ...ICON_SHAPES, ...EXTRA };
+const SHAPES = { ...ICON_SHAPES, ...EXTRA, ...EQUIPMENT_SHAPES };
 
 export type IconName = keyof typeof SHAPES;
 
