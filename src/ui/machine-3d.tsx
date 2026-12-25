@@ -36,8 +36,8 @@ const MachineScene = lazy(() => import('@/ui/machine-scene'));
 const HEIGHT = 268;
 const SMALL_HEIGHT = 130;
 const START: Look = { yaw: -0.65, pitch: 0.28, zoom: 1 };
-/** Pequeña no se mueve, así que puede llenar más el cuadro. */
-const START_SMALL: Look = { ...START, zoom: 1.15 };
+/** Pequeña: un poco más lejos, para que la persona quepa de la cabeza a los pies. */
+const START_SMALL: Look = { ...START, zoom: 0.98 };
 const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
 
 /** En la hoja de hoy: la foto y los ajustes de la máquina con su 3D. En la ficha los junta `MachinePanel`. */
