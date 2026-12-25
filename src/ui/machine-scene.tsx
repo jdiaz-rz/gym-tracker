@@ -184,6 +184,7 @@ function Moving({
   machine,
   selected,
   playing,
+  start,
   progressRef,
   onDone,
   onFail,
@@ -191,6 +192,7 @@ function Moving({
   machine: Machine3D;
   selected: PartId | null;
   playing: boolean;
+  start: number;
   /** Aquí deja en qué punto va, de 0 a 1, para que la persona lo siga. */
   progressRef: RefObject<number>;
   onDone: () => void;
@@ -199,7 +201,7 @@ function Moving({
   const { moving, cables = [] } = machine;
   const groups = useRef<(Group | null)[]>([]);
   const lines = useRef<(Mesh | null)[]>([]);
-  const time = useRef(0);
+  const time = useRef((Math.acos(1 - 2 * start) / (2 * Math.PI)) * REP_SECONDS);
   useSafeFrame((_, delta) => {
     // En un celular lento va a su ritmo real; solo se recorta un tirón largo.
     if (playing) time.current += Math.min(delta, 0.4);
@@ -256,8 +258,11 @@ export type SceneProps = {
   lookRef: RefObject<Look>;
   redrawRef: RefObject<() => void>;
   playing: boolean;
+  /** En qué punto de la repetición empieza, de 0 a 1. */
+  start?: number;
   selected: Target | null;
-  background: string;
+  /** En null queda transparente. */
+  background: string | null;
   onDone: () => void;
   onDrawn: () => void;
   onFail: (e: unknown) => void;
@@ -269,6 +274,7 @@ export default function MachineScene({
   lookRef,
   redrawRef,
   playing,
+  start = 0,
   selected,
   background,
   onDone,
@@ -288,7 +294,7 @@ export default function MachineScene({
       frameloop={playing ? 'always' : 'demand'}
       camera={{ fov: FOV, near: 0.1, far: 40 }}
       onCreated={(state) => guardRender(state, onDrawn, onFail)}>
-      <color attach="background" args={[background]} />
+      {background ? <color attach="background" args={[background]} /> : null}
       <hemisphereLight args={['#FFFFFF', '#3A3A40', 1.5]} />
       <directionalLight position={[-3, 5, 4]} intensity={2.1} />
       <directionalLight position={[4, 2.5, -4]} intensity={1.1} />
@@ -308,6 +314,7 @@ export default function MachineScene({
         machine={machine}
         selected={part}
         playing={playing}
+        start={start}
         progressRef={progress}
         onDone={onDone}
         onFail={onFail}

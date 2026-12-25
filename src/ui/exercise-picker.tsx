@@ -10,6 +10,7 @@ import { type Zone, zoneOf } from '@/domain/anatomy';
 import { matchesSearch } from '@/domain/catalog';
 import type { PairChoice } from '@/domain/day-draft';
 import { space, useTheme } from '@/theme';
+import { ExercisePicture } from '@/ui/exercise-picture';
 import { SearchField } from '@/ui/fields';
 import { Wide } from '@/ui/pieces';
 import { Card, ScreenTitle, Txt } from '@/ui/primitives';
@@ -61,7 +62,13 @@ export function ExercisePicker({
           </Txt>
           <Card>
             {inDay.map((p, i) => (
-              <PickRow key={p.id} first={i === 0} name={p.name} onPress={() => pair.onPick(p)} />
+              <PickRow
+                key={p.id}
+                first={i === 0}
+                name={p.name}
+                picture={all.find((e) => p.exerciseIds.includes(e.id))?.picture}
+                onPress={() => pair.onPick(p)}
+              />
             ))}
           </Card>
           <Txt variant="small" muted style={{ marginTop: space.sm }}>
@@ -76,6 +83,7 @@ export function ExercisePicker({
             first={i === 0}
             name={e.name}
             detail={t.labels.muscles[e.primaryMuscle]}
+            picture={e.picture}
             onPress={() => onPick({ id: e.id, name: e.name })}
           />
         ))}
@@ -89,16 +97,18 @@ export function ExercisePicker({
   );
 }
 
-/** Un renglón para elegir: el nombre, y a la derecha lo que lo distingue. */
-export function PickRow({
+/** Un renglón para elegir: el nombre, lo que lo distingue y su figura. */
+function PickRow({
   first,
   name,
   detail,
+  picture,
   onPress,
 }: {
   first: boolean;
   name: string;
   detail?: string;
+  picture?: ExerciseSummary['picture'];
   onPress: () => void;
 }) {
   const c = useTheme();
@@ -117,14 +127,15 @@ export function PickRow({
         borderTopColor: c.border,
         opacity: pressed ? 0.6 : 1,
       })}>
-      <Txt variant="subheading" style={{ flex: 1 }}>
-        {name}
-      </Txt>
-      {detail ? (
-        <Txt variant="small" muted style={{ maxWidth: '45%', textAlign: 'right' }}>
-          {detail}
-        </Txt>
-      ) : null}
+      <View style={{ flex: 1, gap: 2 }}>
+        <Txt variant="subheading">{name}</Txt>
+        {detail ? (
+          <Txt variant="small" muted>
+            {detail}
+          </Txt>
+        ) : null}
+      </View>
+      {picture ? <ExercisePicture of={picture} /> : null}
     </Pressable>
   );
 }

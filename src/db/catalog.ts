@@ -76,14 +76,35 @@ function toVariant(r: VariantRow): Variant {
   };
 }
 
-export type ExerciseSummary = Exercise & { variantCount: number };
+export type ExerciseSummary = Exercise & {
+  variantCount: number;
+  /** De dónde sale su figura en las listas: la variante por defecto. */
+  picture: Pick<Variant, 'like' | 'drawing' | 'equipment'>;
+};
 
 export async function listExercises(db: SQLiteDatabase): Promise<ExerciseSummary[]> {
-  const rows = await db.getAllAsync<ExerciseRow & { variant_count: number }>(
-    `SELECT e.*, (SELECT COUNT(*) FROM variant v WHERE v.exercise_id = e.id AND v.archived = 0) AS variant_count
-     FROM exercise e WHERE e.archived = 0`,
-  );
-  return rows.map((r) => ({ ...toExercise(r), variantCount: r.variant_count }));
+  const [rows, variants] = await Promise.all([
+    db.getAllAsync<ExerciseRow>(`SELECT * FROM exercise WHERE archived = 0`),
+    db.getAllAsync<Pick<VariantRow, 'id' | 'exercise_id' | 'equipment' | 'like_id' | 'drawing_id'>>(
+      `SELECT id, exercise_id, equipment, like_id, drawing_id FROM variant WHERE archived = 0
+       ORDER BY is_default DESC, sort_order, created_at`,
+    ),
+  ]);
+  const byExercise = new Map<string, typeof variants>();
+  for (const v of variants) byExercise.set(v.exercise_id, [...(byExercise.get(v.exercise_id) ?? []), v]);
+  return rows.map((r) => {
+    const own = byExercise.get(r.id) ?? [];
+    const v = own.at(0);
+    return {
+      ...toExercise(r),
+      variantCount: own.length,
+      picture: {
+        like: v?.like_id ?? v?.id ?? '',
+        drawing: v?.drawing_id ?? null,
+        equipment: v?.equipment ?? 'peso_corporal',
+      },
+    };
+  });
 }
 
 /** `withArchived` trae también las variantes borradas que tienen series, al final de la lista. */

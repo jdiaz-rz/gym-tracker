@@ -4,6 +4,8 @@ export type ImageShape = 'historia' | 'cuadrada';
 export type ImageStat = 'km' | 'speed' | 'time' | 'climb';
 export type ImageLook = {
   back: ImageBack;
+  /** Con el mapa de fondo, que sea el claro. */
+  lightMap: boolean;
   shape: ImageShape;
   textColor: string;
   lineColor: string;
@@ -67,11 +69,25 @@ export const IMAGE_COLORS = [
 
 export const FIRST_LOOK: ImageLook = {
   back: 'negro',
+  lightMap: false,
   shape: 'historia',
   textColor: '#FFFFFF',
   lineColor: '#E03131',
   stats: { km: true, speed: true, time: true, climb: true },
 };
+
+const [WHITE, BLACK] = ['#FFFFFF', '#111111'];
+export const onLightMap = (look: ImageLook): boolean => look.back === 'mapa' && look.lightMap;
+
+/** Cambia el fondo. Si pasa de oscuro a claro o al revés, el blanco y el negro se cambian entre sí para que se lean. */
+export function changeBack(look: ImageLook, change: Partial<Pick<ImageLook, 'back' | 'lightMap'>>): ImageLook {
+  const next = { ...look, ...change };
+  const light = onLightMap(next);
+  if (light === onLightMap(look)) return next;
+  const [from, to] = light ? [WHITE, BLACK] : [BLACK, WHITE];
+  const turn = (hex: string) => (hex.toUpperCase() === from ? to : hex);
+  return { ...next, textColor: turn(next.textColor), lineColor: turn(next.lineColor) };
+}
 
 const isColor = (v: unknown): v is string => typeof v === 'string' && /^#[0-9A-F]{6}$/i.test(v);
 
@@ -87,6 +103,7 @@ export function readLook(text: string | null): ImageLook {
   const stat = (id: ImageStat) => saved.stats?.[id] !== false;
   return {
     back: saved.back === 'mapa' || saved.back === 'transparente' ? saved.back : 'negro',
+    lightMap: saved.lightMap === true,
     shape: saved.shape === 'cuadrada' ? 'cuadrada' : 'historia',
     textColor: isColor(saved.textColor) ? saved.textColor : FIRST_LOOK.textColor,
     lineColor: isColor(saved.lineColor) ? saved.lineColor : FIRST_LOOK.lineColor,

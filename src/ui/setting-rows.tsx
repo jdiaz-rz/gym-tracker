@@ -29,6 +29,7 @@ export function SettingRow({
   detail,
   on,
   ready,
+  tight,
   onPress,
 }: {
   icon?: IconName;
@@ -37,6 +38,8 @@ export function SettingRow({
   on?: boolean;
   /** Con un visto a la derecha: ya está. */
   ready?: boolean;
+  /** Más bajo, para dejarle espacio a otra cosa. */
+  tight?: boolean;
   onPress?: () => void;
 }) {
   const isSwitch = on !== undefined;
@@ -53,7 +56,13 @@ export function SettingRow({
       </View>
     </>
   );
-  const look = { minHeight: 74, paddingVertical: space.md, flexDirection: 'row', alignItems: 'center', gap: space.lg };
+  const look = {
+    minHeight: tight ? 54 : 74,
+    paddingVertical: tight ? space.sm : space.md,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.lg,
+  };
   if (!onPress)
     return (
       <View style={look as object}>

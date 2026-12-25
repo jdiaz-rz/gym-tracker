@@ -1,18 +1,17 @@
 // El recorrido en grande, en un mapa que se mueve y se acerca. Sin las calles funciona igual, y sin internet.
-import { useSQLiteContext } from 'expo-sqlite';
 import { type ComponentType, type ReactNode, useEffect, useState } from 'react';
 import { ActivityIndicator, AppState, Linking, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { getMapOn, saveMapOn } from '@/db/outings';
 import { type Frame, type Place, frameOf } from '@/domain/map-frame';
 import type { Piece } from '@/domain/outing-path';
 import { useT } from '@/i18n';
 import { type MapStyle, loadStyle, plainStyle } from '@/map/map-style';
 import { MAP } from '@/map/provider';
+import { useMapChoices } from '@/map/use-map-choices';
 import type { MapMark, RouteMapProps } from '@/map/route-layers';
 import { contentWidth, space, useTheme } from '@/theme';
-import { MapSwitch, MapTrouble } from '@/ui/map-parts';
+import { MapSwitches, MapTrouble } from '@/ui/map-parts';
 import { Warning } from '@/ui/pieces';
 import { SmallButton, Txt } from '@/ui/primitives';
 
@@ -73,9 +72,9 @@ export function BigMap({
   const t = useT();
   const k = t.record.map;
   const insets = useSafeAreaInsets();
-  const db = useSQLiteContext();
   const [size, setSize] = useState({ width: 0, height: 0 });
-  const [on, setOn] = useState(false);
+  const choices = useMapChoices();
+  const m = choices.colors;
   const [attempt, setAttempt] = useState(0);
   const [moved, setMoved] = useState(false);
   // Al usarla y no al abrir la app: en Expo Go esta pieza no existe, y ahí solo falla esta pantalla.
@@ -83,7 +82,6 @@ export function BigMap({
   const shown = useShown();
   useEffect(() => {
     let alive = true;
-    if (MAP) getMapOn(db).then((value) => alive && setOn(value));
     import('@/map/route-map').then(
       (m) => alive && setPiece({ Map: m.default }),
       () => alive && setPiece({ Map: null }),
@@ -91,8 +89,8 @@ export function BigMap({
     return () => {
       alive = false;
     };
-  }, [db]);
-  const streets = useStreets(on, c.light, attempt);
+  }, []);
+  const streets = useStreets(choices.on, m.light, attempt);
 
   const whole = frameOf(
     pieces.flatMap((p) => p.points),
@@ -108,7 +106,7 @@ export function BigMap({
       <View
         onLayout={(e) => setSize({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height })}
         accessibilityLabel={k.label}
-        style={{ flex: 1, minHeight: 200, overflow: 'hidden', backgroundColor: c.tone('#101010') }}>
+        style={{ flex: 1, minHeight: 200, overflow: 'hidden', backgroundColor: m.tone('#101010') }}>
         {piece && !RouteMap ? <Warning style={{ margin: space.xl }}>{k.broken}</Warning> : null}
         {!piece ? <ActivityIndicator style={{ flex: 1 }} color={c.textMuted} /> : null}
         {RouteMap && shown && start && size.width > 0 ? (
@@ -118,10 +116,10 @@ export function BigMap({
             tail={tail}
             marks={marks}
             colors={{
-              line: c.tone(streets.state === 'ready' ? '#F2F2F2' : '#A3A3A3'),
-              fast: c.tone('#E03131'),
-              ink: c.text,
-              ground: c.surface,
+              line: m.tone(streets.state === 'ready' ? '#F2F2F2' : '#A3A3A3'),
+              fast: m.tone('#E03131'),
+              ink: m.text,
+              ground: m.surface,
             }}
             start={start}
             target={target}
@@ -151,14 +149,7 @@ export function BigMap({
           {children}
           <MapTrouble state={streets.state} onRetry={() => setAttempt((n) => n + 1)} />
         </View>
-        <MapSwitch
-          on={on}
-          big={follow ? 'live' : 'saved'}
-          onChange={(value) => {
-            setOn(value);
-            saveMapOn(db, value);
-          }}
-        />
+        <MapSwitches choices={choices} big={follow ? 'live' : 'saved'} />
       </View>
     </View>
   );

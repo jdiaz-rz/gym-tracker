@@ -68,6 +68,16 @@ const EXTRA = {
     ['path', { strokeWidth: 1.2, strokeOpacity: 0.62, d: 'M9 4v13.500M15 6.500V20' }],
     ['path', { stroke: '#b32424', strokeWidth: 1.9, d: 'M5.500 15l3.500-4 6 3.500 3.500-5' }],
   ],
+  /** Un sol: el mapa claro. */
+  light: [
+    ['circle', { cx: 12, cy: 12, r: 4.25 }],
+    ['path', { fill: '#b32424', stroke: 'none', d: 'M12 7.750a4.250 4.250 0 0 1 0 8.500z' }],
+    ['path', { d: 'M12 2.500v2.250M12 19.250v2.250M2.500 12h2.250M19.250 12h2.250' }],
+    [
+      'path',
+      { d: 'M5.300 5.300l1.600 1.600M17.100 17.100l1.600 1.600M5.300 18.700l1.600-1.600M17.100 6.900l1.600-1.600' },
+    ],
+  ],
   /** La copa: metas y récords. */
   cup: [
     ['path', { fill: '#b32424', stroke: 'none', d: 'M6.75 3H12v10.5H9.5L6.75 9z' }],

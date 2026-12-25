@@ -186,6 +186,18 @@ export async function getMapOn(db: SQLiteDatabase): Promise<boolean> {
   return (await getSetting(db, 'outing_map')) === '1';
 }
 
+/** `light` en null: el mapa va como la app. */
+export type MapChoices = { on: boolean; light: boolean | null };
+
+export async function getMapChoices(db: SQLiteDatabase): Promise<MapChoices> {
+  const [on, light] = await Promise.all([getMapOn(db), getSetting(db, 'outing_map_light')]);
+  return { on, light: light === '1' ? true : light === '0' ? false : null };
+}
+
+export async function saveMapLight(db: SQLiteDatabase, light: boolean): Promise<void> {
+  await setSetting(db, 'outing_map_light', light ? '1' : '0');
+}
+
 export async function saveMapOn(db: SQLiteDatabase, on: boolean): Promise<void> {
   await setSetting(db, 'outing_map', on ? '1' : '0');
 }

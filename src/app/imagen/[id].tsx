@@ -7,7 +7,7 @@ import type Svg from 'react-native-svg';
 
 import { getImageLook, getOuting, getTrack, saveImageLook } from '@/db/outings';
 import { HIDDEN_END_M, frameOf, hideEnds, placeIn } from '@/domain/map-frame';
-import { IMAGE_SCALE, IMAGE_SIZES, type ImageLook } from '@/domain/outing-image';
+import { IMAGE_SCALE, IMAGE_SIZES, type ImageLook, onLightMap } from '@/domain/outing-image';
 import { type PathPoint, fitPath } from '@/domain/outing-path';
 import { type Outing, distanceText, durationText, speedText } from '@/domain/outings';
 import { outingSport } from '@/domain/sports';
@@ -75,7 +75,7 @@ export default function ImageScreen() {
     stats.map((s) => s.value),
   );
   const frame = frameOf(path.flat(), size.width, size.height, pad);
-  const map = useMapImage(look?.back === 'mapa' ? frame : null, attempt);
+  const map = useMapImage(look?.back === 'mapa' ? frame : null, attempt, look?.lightMap);
 
   const header = <Stack.Screen options={{ title: t.record.route.title }} />;
   if (!outing || !look || !sport) {
@@ -135,8 +135,9 @@ export default function ImageScreen() {
               ref={drawing}
               shape={look.shape}
               shownWidth={shownWidth}
-              background={look.back === 'transparente' ? null : '#0A0A0A'}
+              background={look.back === 'transparente' ? null : onLightMap(look) ? '#F9F9F9' : '#0A0A0A'}
               mapUri={map.uri}
+              lightMap={onLightMap(look)}
               lines={frame ? placeIn(frame, pieces).map((l) => l.points) : []}
               lineColor={look.lineColor}
               textColor={look.textColor}

@@ -1,5 +1,5 @@
 import { frameOf, hideEnds, placeIn } from '../map-frame';
-import { FIRST_LOOK, IMAGE_COLORS, imageText, mixColor, readLook, splitColor } from '../outing-image';
+import { FIRST_LOOK, IMAGE_COLORS, changeBack, imageText, mixColor, readLook, splitColor } from '../outing-image';
 import type { PathPoint } from '../outing-path';
 
 const pad = { top: 40, right: 30, bottom: 100, left: 30 };
@@ -102,5 +102,22 @@ describe('cómo se ve la imagen', () => {
       expect(back.light).toBeCloseTo(0.6, 1);
     }
     for (const c of IMAGE_COLORS) expect(splitColor(c.hex).light).toBeLessThanOrEqual(1);
+  });
+});
+
+describe('el mapa claro en la imagen', () => {
+  const dark = { ...FIRST_LOOK, back: 'mapa' as const };
+
+  it('el blanco y el negro se cambian entre sí para que se lean, y los demás colores se quedan', () => {
+    const light = changeBack(dark, { lightMap: true });
+    expect(light).toMatchObject({ lightMap: true, textColor: '#111111', lineColor: '#E03131' });
+    expect(changeBack(light, { lightMap: false })).toEqual(dark);
+    // En negro la letra negra no se vería; al volver al mapa, sigue siendo el claro.
+    const black = changeBack(light, { back: 'negro' });
+    expect(black.textColor).toBe('#FFFFFF');
+    expect(changeBack(black, { back: 'mapa' })).toEqual(light);
+  });
+  it('sin pasar de oscuro a claro no toca los colores', () => {
+    expect(changeBack({ ...dark, textColor: '#111111' }, { back: 'transparente' }).textColor).toBe('#111111');
   });
 });

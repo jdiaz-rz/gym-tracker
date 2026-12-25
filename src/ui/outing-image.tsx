@@ -22,6 +22,7 @@ export function OutingImage({
   shownWidth,
   background,
   mapUri,
+  lightMap,
   lines,
   lineColor,
   textColor,
@@ -35,6 +36,7 @@ export function OutingImage({
   /** Null deja el fondo transparente. */
   background: string | null;
   mapUri: string | null;
+  lightMap: boolean;
   lines: [number, number][][];
   lineColor: string;
   textColor: string;
@@ -49,14 +51,15 @@ export function OutingImage({
     stats.map((s) => s.value),
   );
   const [amount, unit] = distance?.split(' ') ?? [];
+  const shade = lightMap ? '#F9F9F9' : '#0A0A0A';
   const credit = shape === 'historia' ? 9.5 : 7.5;
   return (
     <Svg ref={ref} width={shownWidth} height={(shownWidth * height) / width} viewBox={`0 0 ${width} ${height}`}>
       <Defs>
         <LinearGradient id="shade" x1="0" y1="0" x2="0" y2="1">
-          <Stop offset="0" stopColor="#0A0A0A" stopOpacity="0" />
-          <Stop offset="0.65" stopColor="#0A0A0A" stopOpacity="0.96" />
-          <Stop offset="1" stopColor="#0A0A0A" stopOpacity="0.96" />
+          <Stop offset="0" stopColor={shade} stopOpacity="0" />
+          <Stop offset="0.65" stopColor={shade} stopOpacity="0.96" />
+          <Stop offset="1" stopColor={shade} stopOpacity="0.96" />
         </LinearGradient>
       </Defs>
       {background ? <Rect width={width} height={height} fill={background} /> : null}
@@ -113,7 +116,7 @@ export function OutingImage({
           x={at.side}
           y={height - credit * 1.4}
           fontSize={credit}
-          fill="#FFFFFF"
+          fill={lightMap ? '#111111' : '#FFFFFF'}
           fillOpacity={0.6}
           {...drawnType(400, 100)}>
           {MAP.credit}

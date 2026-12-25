@@ -3,6 +3,7 @@ import { View } from 'react-native';
 
 import { useLang, useT } from '@/i18n';
 import { MAP } from '@/map/provider';
+import type { useMapChoices } from '@/map/use-map-choices';
 import type { MapImage } from '@/map/use-map-image';
 import { radius, space, useTheme } from '@/theme';
 import { Warning } from '@/ui/pieces';
@@ -16,27 +17,33 @@ export function useMapNote(live = false): string {
   return MAP ? (live ? k.detailLive : k.detail)(MAP.name, MAP.where[lang]) : '';
 }
 
-export function MapSwitch({
-  on,
+/** Ver las calles y, con ellas, si el mapa va claro. */
+export function MapSwitches({
+  choices: { on, light, setOn, setLight },
   big,
-  onChange,
 }: {
-  on: boolean;
+  choices: ReturnType<typeof useMapChoices>;
   /** Debajo del mapa en grande: una vez prendido no repite la nota, para dejarle espacio. */
   big?: 'saved' | 'live';
-  onChange: (on: boolean) => void;
 }) {
   const k = useT().image.map;
   const note = useMapNote(big === 'live');
-  return MAP ? (
-    <SettingRow
-      icon="map"
-      title={big ? k.streets : k.title}
-      detail={big && on ? undefined : note}
-      on={on}
-      onPress={() => onChange(!on)}
-    />
-  ) : null;
+  if (!MAP) return null;
+  return (
+    <>
+      <SettingRow
+        icon="map"
+        title={big ? k.streets : k.title}
+        detail={big && on ? undefined : note}
+        tight={!!big && on}
+        on={on}
+        onPress={() => setOn(!on)}
+      />
+      {on ? (
+        <SettingRow icon="light" title={k.light} tight={!!big} on={light} onPress={() => setLight(!light)} />
+      ) : null}
+    </>
+  );
 }
 
 export function MapTrouble({ state, onRetry }: { state: MapImage['state']; onRetry: () => void }) {

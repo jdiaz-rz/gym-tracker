@@ -64,6 +64,7 @@
     "lint": "expo lint",
     "test": "jest",
     "icons": "node scripts/generate-icons.js",
+    "pictures": "node scripts/exercise-pictures/make.mjs",
     "apk": "node scripts/build-apk.js"
   },
   "private": true,

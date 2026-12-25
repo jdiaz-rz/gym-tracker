@@ -5,6 +5,7 @@ export const image: Dict['image'] = {
   map: {
     title: 'Show the map',
     streets: 'Show the streets',
+    light: 'Light map',
     detail: (name, where) =>
       `The background comes from ${name} (${where}). Your route is not sent, but they can tell which area you look at.`,
     detailLive: (name, where) =>

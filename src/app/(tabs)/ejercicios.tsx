@@ -9,6 +9,7 @@ import { type ExerciseSummary, listExercises } from '@/db/catalog';
 import { type Zone, isMuscle, zoneOf } from '@/domain/anatomy';
 import { groupByZone, matchesSearch } from '@/domain/catalog';
 import { contentWidth, space, useTheme } from '@/theme';
+import { ExercisePicture } from '@/ui/exercise-picture';
 import { SearchField } from '@/ui/fields';
 import { ScreenTitle, SmallButton, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
@@ -95,11 +96,12 @@ export default function CatalogScreen() {
             onPress={() => router.push({ pathname: '/ejercicio/[id]', params: { id: item.id } })}
             style={({ pressed }) => ({
               minHeight: 72,
-              paddingVertical: space.md,
+              paddingVertical: space.sm,
               borderBottomWidth: 1,
               borderBottomColor: c.line,
               flexDirection: 'row',
               alignItems: 'center',
+              gap: space.md,
               opacity: pressed ? 0.6 : 1,
             })}>
             <View style={{ flex: 1, gap: 2 }}>
@@ -113,6 +115,7 @@ export default function CatalogScreen() {
                 {item.isCustom ? k.yours : ''}
               </Txt>
             </View>
+            <ExercisePicture of={item.picture} />
             <Icon name="forward" size={20} color={c.textFaint} />
           </Pressable>
         )}

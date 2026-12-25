@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import type { ImageBack, ImageLook, ImageShape, ImageStat } from '@/domain/outing-image';
+import { type ImageBack, type ImageLook, type ImageShape, type ImageStat, changeBack } from '@/domain/outing-image';
 import { useT } from '@/i18n';
 import { MAP } from '@/map/provider';
 import { space, useTheme } from '@/theme';
@@ -47,12 +47,21 @@ export function ImageLookEditor({
         <Segments
           options={BACKS.map((value) => ({ value, label: k.back[value] }))}
           value={look.back}
-          onChange={(back) => onChange({ ...look, back })}
+          onChange={(back) => onChange(changeBack(look, { back }))}
         />
         {look.back === 'mapa' ? (
-          <Txt variant="small" muted>
-            {note}
-          </Txt>
+          <>
+            <Txt variant="small" muted>
+              {note}
+            </Txt>
+            <SettingRow
+              icon="light"
+              title={k.map.light}
+              tight
+              on={look.lightMap}
+              onPress={() => onChange(changeBack(look, { lightMap: !look.lightMap }))}
+            />
+          </>
         ) : null}
         <Line />
         <PanelTitle icon="shape" title={k.shape.title} />
