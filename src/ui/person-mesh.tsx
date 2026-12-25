@@ -13,16 +13,24 @@ import {
 } from 'three';
 
 import type { Muscle } from '@/domain/anatomy';
-import { JOINT_COUNT, restAt, solve } from '@/domain/figure-3d/rig';
+import { BUILDS, type Build, JOINT_COUNT, restAt, solve } from '@/domain/figure-3d/rig';
 import { type Skin, type Zone, personSkin } from '@/domain/figure-3d/skin';
 import { mix3, sub } from '@/domain/figure-3d/space';
 import type { Person, Vec3 } from '@/domain/machine-3d';
+import type { Sex } from '@/domain/profile';
 import { useSafeFrame } from '@/ui/scene-parts';
 
 /** Los músculos que trabaja un ejercicio. */
 export type Worked = { main: Muscle; helpers: Muscle[] };
 
-const TONES = { main: '#D03A36', helper: '#8A4A48', other: '#777A82', piel: '#8B8E96', base: '#35363B' };
+const TONES = {
+  main: '#D03A36',
+  helper: '#8A4A48',
+  other: '#777A82',
+  piel: '#8B8E96',
+  base: '#35363B',
+  pelo: '#54565E',
+};
 const HIGHLIGHT = '#F0503F';
 /** Qué tan oscuro queda el surco entre músculos (1 = igual que el resto). */
 const GROOVE = 0.6;
@@ -44,9 +52,9 @@ const zero4 = () => Array.from({ length: JOINT_COUNT }, () => new Vector4());
 const GHOST = 0.2;
 
 /** Materiales comunes con el doblez agregado: es la misma cuenta de `placed` en `figure-3d/rig.ts`. */
-function bodyMaterials() {
+function bodyMaterials(build: Build) {
   const uniforms = {
-    restAt: { value: zero3().map((v, i) => v.set(...restAt(i))) },
+    restAt: { value: zero3().map((v, i) => v.set(...restAt(i, build))) },
     nowAt: { value: zero3() },
     turnBefore: { value: zero4() },
     turnAfter: { value: zero4() },
@@ -90,7 +98,7 @@ function paint(skin: Skin, worked: Worked | null, zone: Zone | null, calm: boole
     return made;
   };
   const toneOf = (muscle: Skin['muscles'][number]) => {
-    if (muscle === 'base' || muscle === 'piel') return TONES[muscle];
+    if (muscle === 'base' || muscle === 'piel' || muscle === 'pelo') return TONES[muscle];
     // Con algo señalado, los músculos se apagan para que no se confundan con eso.
     if (calm || !worked) return TONES.other;
     return muscle === worked.main ? TONES.main : worked.helpers.includes(muscle) ? TONES.helper : TONES.other;
@@ -105,6 +113,7 @@ function paint(skin: Skin, worked: Worked | null, zone: Zone | null, calm: boole
 const ALONG = new Vector3(0, 0, 1);
 
 export function PersonMesh({
+  sex,
   person,
   worked,
   zone,
@@ -114,6 +123,8 @@ export function PersonMesh({
   onFail,
   children,
 }: {
+  /** De cuál cuerpo es; si cambia, se vuelve a montar. */
+  sex: Sex;
   person: Person;
   worked: Worked | null;
   zone: Zone | null;
@@ -127,9 +138,9 @@ export function PersonMesh({
   /** Lo que lleva cada quien, en el orden de `person.held`. */
   children: ReactNode[];
 }) {
-  const [{ solid, ghost, mask, uniforms }] = useState(bodyMaterials);
+  const [{ solid, ghost, mask, uniforms }] = useState(() => bodyMaterials(BUILDS[sex]));
   const groups = useRef<(Group | null)[]>([]);
-  const skin = personSkin(person.openHands ? 'open' : 'fist');
+  const skin = personSkin(person.openHands ? 'open' : 'fist', sex);
   const geometry = useMemo(() => {
     const g = new BufferGeometry();
     g.setAttribute('position', new Float32BufferAttribute(skin.points, 3));
@@ -152,7 +163,7 @@ export function PersonMesh({
   );
 
   useSafeFrame(() => {
-    const frame = solve(person.pose(progressRef.current));
+    const frame = solve(person.pose(progressRef.current), BUILDS[sex]);
     frame.at.forEach((p, i) => {
       const [before, after] = [frame.before[i], frame.after[i]];
       uniforms.nowAt.value[i].set(...p);

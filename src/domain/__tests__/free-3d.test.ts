@@ -1,20 +1,23 @@
 import { workedBy } from '@/db/catalog-seed';
 
 import { FREE_MODELS } from '../free-3d';
-import { FOREARM, UPPER_ARM, jointIndex, onTrunk, placed, solve } from '../figure-3d/rig';
+import { BUILDS, FOREARM, NARROWER, UPPER_ARM, jointIndex, onTrunk, placed, solve } from '../figure-3d/rig';
 import { personSkin } from '../figure-3d/skin';
 import { length, sub } from '../figure-3d/space';
 import type { Vec3 } from '../machine-3d/types';
+import type { Sex } from '../profile';
 
 const IDS = Object.keys(FREE_MODELS);
+const SEXES: Sex[] = ['hombre', 'mujer'];
+const IDS_BY_SEX = IDS.flatMap((id) => SEXES.map((sex) => [id, sex] as const));
 const STEPS = [0, 0.25, 0.5, 0.75, 1];
 const poseOf = (id: string, k: number) => FREE_MODELS[id].person!.pose(k);
 
 describe('persona de los ejercicios libres', () => {
-  it.each(IDS)('%s: las manos llegan a lo que agarran, sin estirar los huesos', (id) => {
+  it.each(IDS_BY_SEX)('%s, %s: las manos llegan a lo que agarran, sin estirar los huesos', (id, sex) => {
     for (const k of STEPS) {
       const pose = poseOf(id, k);
-      const { at, grips } = solve(pose);
+      const { at, grips } = solve(pose, BUILDS[sex]);
       for (const right of [false, true]) {
         const arm = (right && pose.rightArm) || pose.arm;
         const [x, y, z] = arm.grip;
@@ -28,17 +31,19 @@ describe('persona de los ejercicios libres', () => {
     }
   });
 
-  it.each(IDS)('%s: los pies llegan a su sitio y nada atraviesa el piso', (id) => {
+  it.each(IDS_BY_SEX)('%s, %s: los pies llegan a su sitio y nada atraviesa el piso', (id, sex) => {
     const person = FREE_MODELS[id].person!;
-    const { points, joints, weights } = personSkin(person.openHands ? 'open' : 'fist');
+    const { points, joints, weights, muscles } = personSkin(person.openHands ? 'open' : 'fist', sex);
     for (const k of [0, 0.5, 1]) {
       const pose = poseOf(id, k);
-      const frame = solve(pose);
+      const frame = solve(pose, BUILDS[sex]);
       const right = pose.rightLeg?.ankle;
       expect(length(sub(frame.at[jointIndex('tobillo')], pose.leg.ankle))).toBeLessThan(0.006);
       if (right) expect(length(sub(frame.at[jointIndex('tobillo', true)], right))).toBeLessThan(0.006);
       let lowest = Infinity;
       for (let i = 0; i < joints.length; i += 3) {
+        // El pelo suelto sí se aplasta contra el piso al acostarse.
+        if (muscles[i] === 'pelo') continue;
         const p: Vec3 = [points[i * 3], points[i * 3 + 1], points[i * 3 + 2]];
         lowest = Math.min(lowest, placed(frame, p, joints[i], weights[i])[1]);
       }
@@ -56,14 +61,18 @@ describe('persona de los ejercicios libres', () => {
     expect(Object.keys(FREE_MODELS[id].person!.cues).length).toBeGreaterThan(1);
   });
 
-  it('de pie y sin moverse, cada punto queda donde se dibujó', () => {
-    const { points, joints, weights } = personSkin();
-    const frame = solve({
-      hips: [0, 0.9, 0],
-      lean: 0,
-      arm: { grip: [-0.015, 0.836, 0.333], elbow: [1, 0, 0], thumb: [-1, 0, 0] },
-      leg: { ankle: [0, 0.085, 0.111], knee: [-1, 0, 0], toes: [-1, 0, 0] },
-    });
+  it.each(SEXES)('%s: de pie y sin moverse, cada punto queda donde se dibujó', (sex) => {
+    const { points, joints, weights } = personSkin('fist', sex);
+    const side = 0.333 - (sex === 'mujer' ? NARROWER : 0);
+    const frame = solve(
+      {
+        hips: [0, 0.9, 0],
+        lean: 0,
+        arm: { grip: [-0.015, 0.836, side], elbow: [1, 0, 0], thumb: [-1, 0, 0] },
+        leg: { ankle: [0, 0.085, 0.111], knee: [-1, 0, 0], toes: [-1, 0, 0] },
+      },
+      BUILDS[sex],
+    );
     for (let i = 0; i < joints.length; i += 97) {
       const p: Vec3 = [points[i * 3], points[i * 3 + 1], points[i * 3 + 2]];
       expect(length(sub(placed(frame, p, joints[i], weights[i]), p))).toBeLessThan(0.02);

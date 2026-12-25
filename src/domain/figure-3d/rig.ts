@@ -1,6 +1,7 @@
 // La persona de los ejercicios libres: un esqueleto de 14 articulaciones. Cada ejercicio dice dónde van la cadera, las
 // manos y los pies, y de ahí se calculan codos y rodillas. Mira hacia -x (el frente de las máquinas); su izquierda es +z.
 import type { Vec3 } from '../machine-3d/types';
+import type { Sex } from '../profile';
 import {
   type Quat,
   across,
@@ -30,6 +31,15 @@ export const REST: Record<Joint, Vec3> = {
   cadera: [0, 0.9, 0.1],
   rodilla: [0, 0.47, 0.107],
   tobillo: [0, 0.085, 0.111],
+};
+export type Build = Record<Joint, Vec3>;
+/** Cuánto más adentro van los hombros, y con ellos los brazos, en el cuerpo de mujer. */
+export const NARROWER = 0.046;
+const inward = ([x, y, z]: Vec3): Vec3 => [x, y, z - NARROWER];
+/** Las alturas y los largos son los mismos en los dos cuerpos: así las posturas y las máquinas sirven para ambos. */
+export const BUILDS: Record<Sex, Build> = {
+  hombre: REST,
+  mujer: { ...REST, hombro: inward(REST.hombro), codo: inward(REST.codo), muneca: inward(REST.muneca) },
 };
 const HIPS: Vec3 = [0, 0.9, 0];
 /** De la muñeca al centro de la mano cerrada, que es por donde pasa la barra. */
@@ -81,6 +91,7 @@ export type Pose = {
 
 /** Cómo queda la persona: por articulación, dónde está y el giro de lo que tiene antes y después. */
 export type Frame = {
+  build: Build;
   at: Vec3[];
   before: Quat[];
   after: Quat[];
@@ -144,11 +155,18 @@ function limb(
 const FRONT: Vec3 = [-1, 0, 0];
 const BACK: Vec3 = [1, 0, 0];
 
+/** Si al brazo estirado le falta un poco para llegar, el hombro se adelanta lo que falta. */
+function reaching(shoulder: Vec3, grip: Vec3, forearm: number): Vec3 {
+  const line = sub(grip, shoulder);
+  return add(shoulder, unit(line), Math.max(0, length(line) - (UPPER_ARM + forearm) * 0.9995));
+}
+
 /** Coloca cada articulación para una pose. */
-export function solve(pose: Pose): Frame {
+export function solve(pose: Pose, build: Build = REST): Frame {
   const { hips, nod = 0 } = pose;
   const [low, high] = [leaning(pose.lean), chest(pose)];
   const frame: Frame = {
+    build,
     at: [onTrunk(pose, add(REST.cintura, [0, -(pose.shrug ?? 0), 0])), onTrunk({ ...pose, shrug: 0 }, REST.cuello)],
     before: [low, high],
     after: [high, chest(pose, nod)],
@@ -161,14 +179,14 @@ export function solve(pose: Pose): Frame {
   };
   for (const right of [false, true]) {
     const own = (v: Vec3) => (right ? flip(v) : v);
-    const sideOf = (joint: Joint) => own(REST[joint]);
+    const sideOf = (joint: Joint) => own(build[joint]);
     // El lado derecho con lo suyo ya viene en su sitio; si no, es el reflejo del izquierdo.
     const [arm, leg] = [(right && pose.rightArm) || pose.arm, (right && pose.rightLeg) || pose.leg];
     const armAt = right && !pose.rightArm ? flip : (v: Vec3) => v;
     const legAt = right && !pose.rightLeg ? flip : (v: Vec3) => v;
 
-    const shoulder = onTrunk(pose, sideOf('hombro'));
     const grip = armAt(arm.grip);
+    const shoulder = reaching(onTrunk(pose, sideOf('hombro')), grip, arm.open ? FOREARM - PALM : FOREARM);
     const a = limb(
       [sideOf('hombro'), sideOf('codo'), sideOf('muneca')],
       BACK,
@@ -224,13 +242,13 @@ const slerpWeight = (q: Quat, r: Quat, k: number): Quat => {
 
 /** Dónde queda un punto del cuerpo: gira alrededor de su articulación, `weight` entre lo de antes (0) y lo de después (1).
  * El dibujo hace esta misma cuenta en la tarjeta de video. */
-export function placed({ at, before, after }: Frame, point: Vec3, index: number, weight: number): Vec3 {
-  return add(at[index], turned(slerpWeight(before[index], after[index], weight), sub(point, restAt(index))));
+export function placed({ at, before, after, build }: Frame, point: Vec3, index: number, weight: number): Vec3 {
+  return add(at[index], turned(slerpWeight(before[index], after[index], weight), sub(point, restAt(index, build))));
 }
 
 /** Dónde está de pie la articulación de un lugar de `Frame`. */
-export function restAt(index: number): Vec3 {
+export function restAt(index: number, build: Build = REST): Vec3 {
   const right = index >= JOINTS.length;
-  const p = REST[JOINTS[right ? index - 6 : index]];
+  const p = build[JOINTS[right ? index - 6 : index]];
   return right ? flip(p) : p;
 }

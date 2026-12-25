@@ -17,6 +17,7 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import type { Zone } from '@/domain/figure-3d/skin';
 import type { Cable, CableEnd, Finish, Machine3D, Motion, PartId, Piece } from '@/domain/machine-3d';
 import { moved } from '@/domain/machine-3d';
+import { useFigureSex } from '@/ui/current-figure';
 import { PersonMesh, type Worked } from '@/ui/person-mesh';
 import { type Look, Redraw, guardRender, useSafeFrame } from '@/ui/scene-parts';
 
@@ -239,6 +240,7 @@ export default function MachineScene({
   const part = selected && 'part' in selected ? selected.part : null;
   const zone = selected && 'zone' in selected ? selected.zone : null;
   const { person } = machine;
+  const sex = useFigureSex();
   // Lo que lleva en las manos se ve bien; el resto lo puede tapar.
   const covers = part !== null && !person?.held.some(({ pieces }) => pieces.some((p) => p.part === part));
   return (
@@ -267,6 +269,8 @@ export default function MachineScene({
       {/* Va después de lo que se mueve: así en cada cuadro ya sabe en qué punto va. */}
       {person ? (
         <PersonMesh
+          key={sex}
+          sex={sex}
           person={person}
           worked={worked}
           zone={zone}

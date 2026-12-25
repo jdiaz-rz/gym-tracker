@@ -62,7 +62,7 @@ const leg = sized(LIMBS.leg, [
 ]);
 
 /** Achica un tramo alrededor de un punto y lo lleva a otro. */
-const moved = (
+export const moved = (
   segment: Segment,
   k: number,
   from: readonly [number, number],
@@ -133,12 +133,17 @@ const RELIEF: Partial<Record<Muscle, number>> = {
 };
 const REST = 0.74;
 
-const muscles = patchesOn({ torso, arm, leg }).map((patch): Patch => {
+const musclesOn = (limbs: Record<'torso' | 'arm' | 'leg', Segment>) =>
+  patchesOn(limbs).map((patch): Patch => ({
+    ...patch,
+    height: patch.height * ((patch.muscle && RELIEF[patch.muscle]) ?? REST),
+  }));
+
+const muscles = musclesOn({ torso, arm, leg }).map((patch): Patch => {
   const [on, heights] = RAISED.get(patch.on)!;
   return {
     ...patch,
     on,
-    height: patch.height * ((patch.muscle && RELIEF[patch.muscle]) ?? REST),
     rows: patch.rows.map(([y, from, to]) => [raised(heights, y), from, to]),
   };
 });
@@ -185,3 +190,20 @@ export const WOMAN: { segments: Segment[]; patches: Patch[] } = {
   ],
   patches: muscles,
 };
+
+/** Los tramos con las alturas y el centro de los de él, para el esqueleto de los ejercicios. `inward`: cuánto más
+ * adentro van los brazos. */
+export function womanLimbs(inward: number): { limbs: typeof LIMBS; patches: Patch[] } {
+  const centered = (segment: Segment, his: Segment, shift = 0): Segment => ({
+    ...segment,
+    rings: segment.rings.map((r, i) => ({ ...r, x: (his.rings[i].x ?? 0) - shift })),
+  });
+  const limbs = {
+    torso,
+    arm: centered(arm, LIMBS.arm, inward),
+    leg: centered(leg, LIMBS.leg),
+    head,
+    foot: moved(LIMBS.foot, 0.87, [0.111, 0], [0.111, 0]),
+  };
+  return { limbs, patches: musclesOn(limbs) };
+}

@@ -1,8 +1,10 @@
 // La piel de la persona: el mismo cuerpo de Progreso, con las manos cerradas y cada punto amarrado a su articulación.
 import type { Muscle } from '../anatomy';
 import { HAND, LIMBS, PATCHES } from '../body-3d/figure';
-import { type Mesh, type Segment, patchMesh, segmentMesh } from '../body-3d/mesh';
-import { type Joint, jointIndex } from './rig';
+import { type Mesh, type Patch, type Segment, patchMesh, segmentMesh } from '../body-3d/mesh';
+import { HAIR, moved, womanLimbs } from '../body-3d/woman';
+import type { Sex } from '../profile';
+import { type Joint, NARROWER, jointIndex } from './rig';
 
 /** Parte del cuerpo que se puede señalar en un ejercicio. */
 export const ZONES = ['cabeza', 'manos', 'codos', 'hombros', 'espalda', 'pelvis', 'rodillas', 'pies'] as const;
@@ -15,7 +17,7 @@ export type Skin = {
   joints: number[];
   weights: number[];
   shades: number[];
-  muscles: (Muscle | 'base' | 'piel')[];
+  muscles: (Muscle | 'base' | 'piel' | 'pelo')[];
   zones: (Zone | null)[];
 };
 
@@ -43,8 +45,25 @@ const closedThumb: Segment = {
   ],
 };
 
-const FIST = [fist, closedThumb];
-const isHand = (on: Segment) => FIST.includes(on) || HAND.includes(on);
+type Limb = keyof typeof LIMBS | 'hand';
+type Form = {
+  limbs: typeof LIMBS;
+  patches: Patch[];
+  hands: Record<'fist' | 'open', Segment[]>;
+  hair?: typeof HAIR;
+};
+
+/** La mano más pequeña, alrededor del centro de lo que agarra. */
+const GRIP = [0.333, 0.836] as const;
+const smaller = (s: Segment) => moved(s, 0.9, GRIP, [GRIP[0] - NARROWER, GRIP[1]]);
+const FORMS: Record<Sex, () => Form> = {
+  hombre: () => ({ limbs: LIMBS, patches: PATCHES, hands: { fist: [fist, closedThumb], open: HAND } }),
+  mujer: () => ({
+    ...womanLimbs(NARROWER),
+    hands: { fist: [fist, closedThumb].map(smaller), open: HAND.map(smaller) },
+    hair: HAIR,
+  }),
+};
 
 /** De 0 a 1 mientras `y` baja de `top` a `low`, sin quiebres. */
 function falling(y: number, top: number, low: number): number {
@@ -53,16 +72,15 @@ function falling(y: number, top: number, low: number): number {
 }
 
 /** A qué articulación sigue un punto de un tramo, según su altura y qué tan afuera está. */
-function follow(on: Segment, y: number, out: number): [Joint, number] {
+function follow(on: Limb, y: number, out: number): [Joint, number] {
   // El borde del pecho y de la espalda acompaña un poco al brazo; la parte de arriba del hombro no lo sigue del todo.
-  if (on === LIMBS.torso && y > 1.3 && y < 1.5 && out > 0.1)
+  if (on === 'torso' && y > 1.3 && y < 1.5 && out > 0.1)
     return ['hombro', 0.35 * (1 - falling(out, 0.19, 0.1)) * (1 - falling(y, 1.36, 1.3)) * falling(y, 1.5, 1.47)];
-  if (on === LIMBS.torso)
-    return y > 1.4 ? ['cuello', 1 - falling(y, 1.6, 1.53)] : ['cintura', 1 - falling(y, 1.18, 0.98)];
-  if (on === LIMBS.head) return ['cuello', 1];
-  if (on === LIMBS.foot) return ['tobillo', 1];
-  if (isHand(on)) return ['muneca', 1];
-  if (on === LIMBS.arm) {
+  if (on === 'torso') return y > 1.4 ? ['cuello', 1 - falling(y, 1.6, 1.53)] : ['cintura', 1 - falling(y, 1.18, 0.98)];
+  if (on === 'head') return ['cuello', 1];
+  if (on === 'foot') return ['tobillo', 1];
+  if (on === 'hand') return ['muneca', 1];
+  if (on === 'arm') {
     if (y > 1.25) return ['hombro', 0.45 + 0.55 * falling(y, 1.49, 1.35)];
     return y > 1.03 ? ['codo', falling(y, 1.165, 1.065)] : ['muneca', falling(y, 1.03, 0.9)];
   }
@@ -71,25 +89,26 @@ function follow(on: Segment, y: number, out: number): [Joint, number] {
 }
 
 /** `x` hacia la izquierda de la persona y `z` hacia el frente, como se dibuja el cuerpo. */
-function zoneAt(on: Segment, y: number, z: number): Zone | null {
-  if (isHand(on)) return 'manos';
-  if (on === LIMBS.head) return 'cabeza';
-  if (on === LIMBS.foot) return 'pies';
-  if (on === LIMBS.arm) return Math.abs(y - 1.115) < 0.06 ? 'codos' : y > 1.33 ? 'hombros' : null;
-  if (on === LIMBS.leg) return Math.abs(y - 0.47) < 0.065 ? 'rodillas' : null;
-  if (on !== LIMBS.torso) return null;
+function zoneAt(on: Limb, y: number, z: number): Zone | null {
+  if (on === 'hand') return 'manos';
+  if (on === 'head') return 'cabeza';
+  if (on === 'foot') return 'pies';
+  if (on === 'arm') return Math.abs(y - 1.115) < 0.06 ? 'codos' : y > 1.33 ? 'hombros' : null;
+  if (on === 'leg') return Math.abs(y - 0.47) < 0.065 ? 'rodillas' : null;
+  if (on !== 'torso') return null;
   if (y < 1.03 && y > 0.78) return 'pelvis';
   return z < -0.03 && y < 1.5 ? 'espalda' : null;
 }
 
-const skins: { fist?: Skin; open?: Skin } = {};
+const skins = new Map<string, Skin>();
 
-/** Con las manos cerradas o abiertas. Se calcula una sola vez, la primera que se muestra. */
-export function personSkin(hands: 'fist' | 'open' = 'fist'): Skin {
-  const known = skins[hands];
+/** La de cada cuerpo, con las manos cerradas o abiertas. Se calcula una sola vez, la primera que se muestra. */
+export function personSkin(hands: 'fist' | 'open' = 'fist', sex: Sex = 'hombre'): Skin {
+  const known = skins.get(sex + hands);
   if (known) return known;
+  const { limbs, patches, hair, hands: made } = FORMS[sex]();
   const out: Skin = { points: [], joints: [], weights: [], shades: [], muscles: [], zones: [] };
-  const wear = (on: Segment, mesh: Mesh, muscle: Skin['muscles'][number]) => {
+  const wear = (on: Limb, mesh: Mesh, muscle: Skin['muscles'][number]) => {
     mesh.shades.forEach((shade, i) => {
       const [x, y, z] = mesh.triangles.slice(i * 3, i * 3 + 3);
       const [joint, weight] = follow(on, y, Math.abs(x));
@@ -102,9 +121,13 @@ export function personSkin(hands: 'fist' | 'open' = 'fist'): Skin {
       out.zones.push(zoneAt(on, y, z));
     });
   };
-  for (const s of [LIMBS.torso, LIMBS.arm, LIMBS.leg]) wear(s, segmentMesh(s), 'base');
-  for (const s of [LIMBS.head, LIMBS.foot, ...(hands === 'open' ? HAND : FIST)]) wear(s, segmentMesh(s), 'piel');
-  for (const p of PATCHES) wear(p.on, patchMesh(p), p.muscle ?? 'piel');
-  skins[hands] = out;
+  for (const name of ['torso', 'arm', 'leg'] as const) wear(name, segmentMesh(limbs[name]), 'base');
+  for (const name of ['head', 'foot'] as const) wear(name, segmentMesh(limbs[name]), 'piel');
+  for (const s of made[hands]) wear('hand', segmentMesh(s), 'piel');
+  const nameOf = (on: Segment) => (on === limbs.torso ? 'torso' : on === limbs.arm ? 'arm' : 'leg');
+  for (const p of patches) wear(nameOf(p.on), patchMesh(p), p.muscle ?? 'piel');
+  for (const p of hair?.patches ?? []) wear('head', patchMesh(p), 'pelo');
+  for (const s of hair?.segments ?? []) wear('head', segmentMesh(s), 'pelo');
+  skins.set(sex + hands, out);
   return out;
 }
