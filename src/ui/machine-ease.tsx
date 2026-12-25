@@ -57,12 +57,15 @@ const weightOf = (kg: number, v: LiftVariant, t: Dict) => {
   return v.dumbbellPair ? t.ease.each(load) : load;
 };
 
+/** Solo la primera letra: «remo en T», «máquina Smith». */
+const lower = (name: string) => name.charAt(0).toLowerCase() + name.slice(1);
+
 /** «press de banca (barra)», o solo «máquina 2» si es del mismo ejercicio. */
 const nameOf = (v: LiftVariant, from: LiftVariant) => {
   const own = v.brand ? `${v.variantName} (${v.brand})` : v.variantName;
   if (v.exerciseId === from.exerciseId && isMachine(v.equipment)) return own;
-  const same = v.exerciseName.toLowerCase();
-  return movesBody(v.lift) ? same : `${same} (${v.variantName.toLowerCase()})`;
+  const same = lower(v.exerciseName);
+  return movesBody(v.lift) ? same : `${same} (${lower(v.variantName)})`;
 };
 
 const equalText = (hereKg: number, here: LiftVariant, thereKg: number, there: LiftVariant, t: Dict) =>
@@ -130,16 +133,18 @@ export function EaseSection({ variantId, version }: { variantId: string; version
     : manual
       ? k.manual
       : !known
-        ? k.unknown(nameOf(other, v))
+        ? k.unknown(nameOf(other, v), canFix)
         : ease?.how === 'libre'
           ? k.measured(weeks)
           : ease?.how === 'parecido'
             ? k.similar(weeks)
             : ease?.how === 'hermana' || !free
               ? k.sibling(weeks)
-              : (kg === null ? k.toMeasure : k.typical)(nameOf(other, v)) + (twin ? ` ${k.orTwin}` : '');
+              : kg === null
+                ? k.toMeasure(nameOf(other, v), twin !== null)
+                : k.typical(nameOf(other, v)) + (twin ? ` ${k.orTwin}` : '');
   const counts = ease?.trusted && !MACHINE_ONLY.includes(v.muscle);
-  // A la izquierda, la serie que se conoce; a la derecha, a cuánto equivale. «?» lo que todavía no se sabe.
+  // A la izquierda, la serie que se conoce; a la derecha, a cuánto equivale.
   const load = (weightKg: number, x: LiftVariant) => `${loadText(weightKg, x.unit, t)} ${x.unit}`;
   const extra = other ? (movesBody(other.lift) ? k.withBody : other.dumbbellPair ? k.eachHand : '') : '';
   const there = other ? nameOf(other, v) + extra : '';
@@ -159,7 +164,9 @@ export function EaseSection({ variantId, version }: { variantId: string; version
       ? equalText(own.weightKg, v, kg, other, t)
       : theirs && other && start !== null
         ? k.equalThere(weightOf(theirs.weightKg, other, t), weightOf(rounded(start, v), v, t), nameOf(other, v))
-        : k.notYet;
+        : undefined;
+  // Con una de las dos sin saber no hay qué comparar: basta con decir cómo se mide.
+  const comparable = sides.every((s) => s.value !== null);
   const editing = canFix && draft !== null && set && from && to ? to : null;
   return (
     <View style={{ borderTopWidth: 1, borderTopColor: c.border, paddingTop: 6 }}>
@@ -195,7 +202,7 @@ export function EaseSection({ variantId, version }: { variantId: string; version
           {movesBody(editing.lift) ? ` ${k.fixBody}` : ''}
         </Txt>
       ) : null}
-      {other ? (
+      {comparable || editing ? (
         <Compare
           sides={sides}
           label={spoken}
@@ -231,7 +238,7 @@ export function EaseSection({ variantId, version }: { variantId: string; version
         />
       ) : null}
       {editing ? null : (
-        <Txt variant="small" muted style={{ marginTop: other ? 10 : 0 }}>
+        <Txt variant="small" muted style={{ marginTop: comparable ? 10 : 0 }}>
           {counts ? `${note} ${k.ranks}` : note}
         </Txt>
       )}
@@ -268,7 +275,7 @@ export function EaseSection({ variantId, version }: { variantId: string; version
 type Side = { value: string | null; name: string };
 
 /** «40 kg aquí ≈ 57,5 kg en press inclinado», en grande. `field` va en lugar del segundo número al corregirlo. */
-function Compare({ sides, label, field }: { sides: [Side, Side]; label: string; field: ReactNode }) {
+function Compare({ sides, label, field }: { sides: [Side, Side]; label?: string; field: ReactNode }) {
   const c = useTheme();
   const side = ({ value, name }: Side, instead: ReactNode) => (
     <>
@@ -280,9 +287,8 @@ function Compare({ sides, label, field }: { sides: [Side, Side]; label: string; 
           style={{
             fontSize: (value?.length ?? 0) > 7 ? 21 : 27,
             lineHeight: 31,
-            color: value ? c.text : c.tone('#6B6B6B'),
           }}>
-          {value ?? '?'}
+          {value}
         </Txt>
       )}
       <Txt variant="small" muted style={{ marginTop: 3 }}>

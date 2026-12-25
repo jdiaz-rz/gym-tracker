@@ -13,19 +13,19 @@ export const ease: typeof es = {
   on: (name) => `On ${name}`,
   eachHand: ', in each hand',
   withBody: ', counting your body',
-  notYet: 'Not measured yet',
   measured: (n) => `Measured with ${weeks(n)}. It adjusts by itself every week you do both.`,
   similar: (n) =>
     `Approximate, with ${weeks(n)}: it’s another movement for the same muscle. It improves every week you do both.`,
   sibling: (n) => `Compared with the other one, with ${weeks(n)}. It adjusts by itself every week you use both.`,
-  unknown: (name) =>
-    `We don’t know yet how it compares with ${name}. Use both within the same 4 weeks and they get compared, or tell us yourself.`,
+  unknown: (name, canTell) =>
+    `To measure it, also use ${name} within the same 4 weeks${canTell ? ', or tell us yourself' : ''}.`,
   tell: 'I’ll say it',
   fixHere: (there, name) => `How much would you load here so it costs the same as ${there} on ${name}?`,
   manual: 'You set this.',
   typical: (name) =>
     `That’s usual for this kind of machine, not yours. To measure it, also do free weights, like ${name}, within the same 4 weeks.`,
-  toMeasure: (name) => `To measure it, also do free weights, like ${name}, within the same 4 weeks.`,
+  toMeasure: (name, twin) =>
+    `To measure it, also do free weights, like ${name}${twin ? ', or use the other machine' : ''}, within the same 4 weeks.`,
   orTwin: 'Using the other machine works too.',
   alone: 'If you use another machine for this exercise, add it as a variant and they get compared by themselves.',
   ranks: 'It counts for your rank like free weights.',

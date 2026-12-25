@@ -288,7 +288,7 @@ export function AllLifts({ lifts }: { lifts: DayLift[] }) {
               style={{ minHeight: 52, paddingVertical: 6, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
               <Txt style={{ flex: 1, color: c.textSoft }}>{l.exerciseName}</Txt>
               <Txt style={{ maxWidth: '55%', fontWeight: '600', textAlign: 'right' }}>
-                {summarizeSets(l.sets, l.unit, t).split(' · ').join('\n')}
+                {summarizeSets(l.sets, l.unit, t)}
               </Txt>
             </View>
           ))}

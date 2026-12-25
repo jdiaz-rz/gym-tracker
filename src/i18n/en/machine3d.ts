@@ -124,7 +124,7 @@ export const machine3d: Dict['machine3d'] = {
   hide: 'Hide',
   hidden: 'It won’t open by itself anymore. You can turn it back on in Settings > Exercises in 3D.',
   closedApp:
-    'It looks like the 3D closed the app last time, so I turned it off. Tap it to try again, or turn it on in Settings > Exercises in 3D.',
+    'The 3D was turned off because the app closed while showing it. Tap it to try again, or turn it on in Settings > Exercises in 3D.',
   enlarge: 'Enlarge the 3D',
   shrink: 'Make it small',
   play: 'See the movement',

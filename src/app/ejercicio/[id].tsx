@@ -68,6 +68,8 @@ export default function ExerciseScreen() {
   const { state: weekState } = useWeek();
   const { body } = useBody();
   const [data, setData] = useState<Data | null>(null);
+  /** Se borró, o el enlace es viejo. */
+  const [missing, setMissing] = useState(false);
   const [page, setPage] = useState<Page>(params.pagina === 'progreso' ? 'progreso' : 'ficha');
   const [version, setVersion] = useState(0);
   const [adding, setAdding] = useState(false);
@@ -78,7 +80,7 @@ export default function ExerciseScreen() {
   const load = useCallback(() => {
     (async () => {
       const found = await getExercise(db, id, true);
-      if (!found) return;
+      if (!found) return setMissing(true);
       const byVariant = async <T,>(read: (variantId: string) => Promise<T>) =>
         Object.fromEntries(await Promise.all(found.variants.map(async (v) => [v.id, await read(v.id)] as const)));
       const goals = await listGoals(db);
@@ -100,7 +102,7 @@ export default function ExerciseScreen() {
   if (!data) {
     return (
       <View style={{ flex: 1, backgroundColor: c.background, padding: space.xl }}>
-        <Txt muted>{t.today.screen.loading}</Txt>
+        <Txt muted>{missing ? k.missing : t.today.screen.loading}</Txt>
       </View>
     );
   }

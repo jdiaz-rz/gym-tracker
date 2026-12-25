@@ -6,7 +6,7 @@ import { Pressable, ScrollView, View } from 'react-native';
 
 import { useT } from '@/i18n';
 import { type DayHistory, loadDayHistory } from '@/db/calendar';
-import { capitalize, loadText } from '@/domain/logging';
+import { capitalize, summarizeSets } from '@/domain/logging';
 import { contentWidth, space, useTheme } from '@/theme';
 import { TitleWithBody, useMuscleOf } from '@/ui/body-mini';
 import { Card, Txt } from '@/ui/primitives';
@@ -63,8 +63,7 @@ export default function DayHistoryScreen() {
       />
       {day?.exercises.length === 0 ? <Txt muted>{k.noSets}</Txt> : null}
       {day?.exercises.map((e, i) => {
-        const text = (s: { weightKg: number; reps: number }) =>
-          `${loadText(s.weightKg, e.unit, t)} ${e.unit} × ${s.reps}`;
+        const text = (s: { weightKg: number; reps: number }) => summarizeSets([s], e.unit, t);
         return (
           <Pressable
             key={i}
@@ -119,10 +118,10 @@ export default function DayHistoryScreen() {
 
 type Box = { id: string; text: string; note: string; /** No cuenta. */ quiet: boolean };
 
-/** Las series en cuadros, de a tres por fila (de a dos si llevan números largos). */
+/** Las series en cuadros, de a tres por fila (de a dos desde «32,5 kg × 12», que ya no cabe). */
 function SetBoxes({ sets }: { sets: Box[] }) {
   const c = useTheme();
-  const columns = sets.some((s) => s.text.length > 12) ? 2 : 3;
+  const columns = sets.some((s) => s.text.length > 11) ? 2 : 3;
   const rows = Array.from({ length: Math.ceil(sets.length / columns) }, (_, i) =>
     sets.slice(i * columns, (i + 1) * columns),
   );

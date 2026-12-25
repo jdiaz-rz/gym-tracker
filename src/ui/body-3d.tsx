@@ -21,7 +21,7 @@ import { RankCard, WorkCard } from '@/ui/muscle-card';
 import { Button, Card, Segments, Txt } from '@/ui/primitives';
 import { RANK_TONES, useRankColors } from '@/ui/rank-colors';
 import { RankGuide, RankList, WorkList, WorkSquare } from '@/ui/rank-list';
-import { closedBy3D } from '@/ui/safe-scene';
+import { closedBy3D } from '@/ui/guard-3d';
 import { Icon } from '@/ui/icon';
 
 const HEIGHT = 420;

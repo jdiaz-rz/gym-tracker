@@ -12,7 +12,7 @@ export const body3d: Dict['body3d'] = {
   seeFront: 'See front',
   levels: { 0: 'None', 1: '1 to 4 sets', 2: '5 to 9', 3: '10 or more' },
   show: 'See your body in 3D',
-  closedApp: 'We turned it off because the app closed while showing a 3D drawing. You can try again.',
+  closedApp: 'The 3D was turned off because the app closed while showing it. You can try again.',
   lastDays: 'Sets from the last 7 days.',
   sets: (direct, support) =>
     direct + support === 0

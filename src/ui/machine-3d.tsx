@@ -26,7 +26,8 @@ import { MachineCard } from '@/ui/machine-card';
 import type { Target } from '@/ui/machine-scene';
 import { Button, CARD_BLEED, Chip, IconButton, Txt, SmallButton } from '@/ui/primitives';
 import { useShowing } from '@/ui/pages';
-import { SafeScene, closedBy3D } from '@/ui/safe-scene';
+import { closedBy3D } from '@/ui/guard-3d';
+import { SafeScene } from '@/ui/safe-scene';
 import type { Look } from '@/ui/scene-parts';
 import { Icon } from '@/ui/icon';
 

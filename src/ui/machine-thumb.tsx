@@ -11,7 +11,8 @@ import { machine3D } from '@/domain/machine-3d';
 import { useTheme } from '@/theme';
 import { equipmentIcon } from '@/ui/equipment-shapes';
 import { Icon } from '@/ui/icon';
-import { SafeScene, closedBy3D } from '@/ui/safe-scene';
+import { closedBy3D } from '@/ui/guard-3d';
+import { SafeScene } from '@/ui/safe-scene';
 import type { Look } from '@/ui/scene-parts';
 
 const MachineScene = lazy(() => import('@/ui/machine-scene'));

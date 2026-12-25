@@ -11,11 +11,15 @@ import { type Trend, trendOf } from '@/domain/records';
 import { useT } from '@/i18n';
 import { space, useTheme } from '@/theme';
 import { BodyPair } from '@/ui/body-mini';
+import { Icon } from '@/ui/icon';
 import { Txt } from '@/ui/primitives';
 import { TrendLine } from '@/ui/trend-line';
 import { ZonePicker } from '@/ui/zone-picker';
 
 type Item = { record: ExerciseRecord; trend: Trend | null };
+
+/** Sin filtrar se ven los que más cambiaron; el resto, al pedirlo. */
+const FIRST = 5;
 
 const WAYS = [1, 0, -1] as const;
 
@@ -30,6 +34,7 @@ export function YourExercises({ records, today }: { records: ExerciseRecord[]; t
   const k = t.progress.yours;
   const [zone, setZone] = useState<Zone | null>(null);
   const [way, setWay] = useState<Trend['way'] | null>(null);
+  const [all, setAll] = useState(false);
   if (!records.length) {
     return (
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 18 }}>
@@ -44,7 +49,8 @@ export function YourExercises({ records, today }: { records: ExerciseRecord[]; t
     .filter((r) => zone === null || zoneOf(r.exercise.primaryMuscle) === zone)
     .map((record) => ({ record, trend: trendOf(record.days, today, record.assisted) }))
     .sort(byChange);
-  const shown = inZone.filter((i) => way === null || i.trend?.way === way);
+  const found = inZone.filter((i) => way === null || i.trend?.way === way);
+  const shown = all || zone !== null || way !== null ? found : found.slice(0, FIRST);
   return (
     <>
       <Txt variant="small" muted style={{ marginTop: -space.sm, marginBottom: 14 }}>
@@ -67,12 +73,33 @@ export function YourExercises({ records, today }: { records: ExerciseRecord[]; t
       {shown.map((i) => (
         <Row key={i.record.exercise.id} {...i} />
       ))}
+      {shown.length < found.length ? <SeeAll title={k.seeAll(found.length)} onPress={() => setAll(true)} /> : null}
       {shown.length ? null : (
         <Txt muted style={{ marginTop: 18 }}>
           {k.empty}
         </Txt>
       )}
     </>
+  );
+}
+
+function SeeAll({ title, onPress }: { title: string; onPress: () => void }) {
+  const c = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={({ pressed }) => ({
+        minHeight: 56,
+        flexDirection: 'row',
+        alignItems: 'center',
+        borderBottomWidth: 1,
+        borderBottomColor: c.line,
+        opacity: pressed ? 0.6 : 1,
+      })}>
+      <Txt style={{ flex: 1, fontWeight: '600' }}>{title}</Txt>
+      <Icon name="down" size={22} />
+    </Pressable>
   );
 }
 

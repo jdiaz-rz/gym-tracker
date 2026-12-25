@@ -51,7 +51,7 @@ export function ExerciseHistory({
                 <Txt style={{ fontWeight: '600' }}>{summarizeSets(s.sets, unit, t)}</Txt>
                 {warm.length ? (
                   <Txt variant="small" muted>
-                    {t.progress.day.warmup}: {summarizeSets(warm, unit, t)}
+                    {t.progress.day.warmup}: {summarizeSets(warm, unit, t).split('\n').join(', ')}
                   </Txt>
                 ) : null}
               </View>

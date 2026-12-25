@@ -33,14 +33,26 @@ type Props = {
 export function RankCard({ muscle, records, goals, ranks, today, onExercises }: Props) {
   const t = useT();
   const k = t.ranks;
+  const goal = goals.find((g) => g.exercise.primaryMuscle === muscle);
+  const isGoal = (r: ExerciseRecord) => (r.exercise.id === goal?.exercise.id ? 1 : 0);
+  // El del ejercicio de la meta; sin meta, el del que más se hace.
   const main = records
     .filter((r) => r.exercise.primaryMuscle === muscle)
-    .sort((a, b) => b.sessions - a.sessions || b.lastDate.localeCompare(a.lastDate))[0];
-  const goal = goals.find((g) => g.exercise.primaryMuscle === muscle);
+    .sort((a, b) => isGoal(b) - isGoal(a) || b.sessions - a.sessions || b.lastDate.localeCompare(a.lastDate))[0];
+  // La lista trae la variante que más se hace; si la meta es con otra, se dice lo más pesado con esa.
+  const other =
+    goal && main?.variant.id !== goal.variant.id && goal.currentKg > 0 && !isAssisted(goal.variant) ? goal : null;
   return (
     <Panel>
       <RankPart muscle={muscle} ranks={ranks} today={today} />
-      {main ? (
+      {other ? (
+        <Line
+          label={k.record}
+          name={other.exercise.name}
+          detail={other.variant.name}
+          value={`${loadText(other.currentKg, other.variant.unit, t)} ${other.variant.unit}`}
+        />
+      ) : main ? (
         <Line
           label={k.record}
           name={main.exercise.name}

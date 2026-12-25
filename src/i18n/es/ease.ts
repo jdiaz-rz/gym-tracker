@@ -14,19 +14,19 @@ export const ease = {
   /** Van después del nombre del otro ejercicio, en el cuadro que compara los dos. */
   eachHand: ', en cada mano',
   withBody: ', contando tu cuerpo',
-  notYet: 'Todavía sin medir',
   measured: (n: number) => `Medido con ${weeks(n)}. Se ajusta solo cada semana que hagas los dos.`,
   similar: (n: number) =>
     `Aproximado, con ${weeks(n)}: es otro movimiento del mismo músculo. Mejora cada semana que hagas los dos.`,
   sibling: (n: number) => `Comparada con la otra, con ${weeks(n)}. Se ajusta sola cada semana que uses las dos.`,
-  unknown: (name: string) =>
-    `Todavía no se sabe cuánto cuesta frente a ${name}. Úsalas en las mismas 4 semanas y se comparan solas, o dilo tú.`,
+  unknown: (name: string, canTell: boolean) =>
+    `Para medirla, usa también ${name} en las mismas 4 semanas${canTell ? ', o dilo tú' : ''}.`,
   tell: 'Decirlo yo',
   fixHere: (there: string, name: string) => `¿Cuánto pondrías aquí para que cueste lo mismo que ${there} en ${name}?`,
   manual: 'Lo pusiste tú.',
   typical: (name: string) =>
     `Es lo normal en este tipo de máquina, no la tuya. Para medirla, haz también peso libre, como ${name}, en las mismas 4 semanas.`,
-  toMeasure: (name: string) => `Para medirla, haz también peso libre, como ${name}, en las mismas 4 semanas.`,
+  toMeasure: (name: string, twin: boolean) =>
+    `Para medirla, haz también peso libre, como ${name}${twin ? ', o usa la otra máquina' : ''}, en las mismas 4 semanas.`,
   orTwin: 'También sirve usar la otra máquina.',
   alone: 'Si usas otra máquina para este ejercicio, agrégala como variante y se comparan solas.',
   ranks: 'Cuenta para tu rango como el peso libre.',

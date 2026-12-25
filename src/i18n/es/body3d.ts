@@ -12,7 +12,7 @@ export const body3d = {
   seeFront: 'Ver frente',
   levels: { 0: 'Nada', 1: '1 a 4 series', 2: '5 a 9', 3: '10 o más' } as Record<WorkLevel, string>,
   show: 'Ver tu cuerpo en 3D',
-  closedApp: 'Lo apagamos porque la app se cerró al mostrar un dibujo en 3D. Puedes volver a intentarlo.',
+  closedApp: 'El 3D quedó apagado porque la app se cerró al mostrarlo. Puedes volver a intentarlo.',
   lastDays: 'Series de los últimos 7 días.',
   sets: (direct: number, support: number) =>
     direct + support === 0

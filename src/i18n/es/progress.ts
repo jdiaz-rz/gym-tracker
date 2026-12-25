@@ -16,6 +16,7 @@ export const progress = {
     note: 'Lo que cambió tu peso de trabajo en las últimas 6 semanas.',
     none: 'Cuando anotes series, aquí verás cuánto subes en cada ejercicio.',
     empty: 'Aquí no hay ejercicios. Toca otra vez la zona o el número para ver todos.',
+    seeAll: (n: number) => `Ver los ${n}`,
     up: (n: number): string => (n === 1 ? 'Subió' : 'Subieron'),
     same: (n: number): string => (n === 1 ? 'Sigue igual' : 'Siguen igual'),
     down: (n: number): string => (n === 1 ? 'Bajó' : 'Bajaron'),

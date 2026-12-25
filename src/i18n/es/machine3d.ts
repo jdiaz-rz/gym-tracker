@@ -281,7 +281,7 @@ export const machine3d = {
   hide: 'Ocultar',
   hidden: 'Ya no se abrirá solo. Puedes volver a activarlo en Ajustes > Ejercicios en 3D.',
   closedApp:
-    'Parece que el 3D cerró la app la última vez, así que lo apagué. Tócalo para intentar de nuevo, o actívalo en Ajustes > Ejercicios en 3D.',
+    'El 3D quedó apagado porque la app se cerró al mostrarlo. Tócalo para volver a intentarlo, o actívalo en Ajustes > Ejercicios en 3D.',
   enlarge: 'Agrandar el 3D',
   shrink: 'Hacer pequeña',
   play: 'Ver movimiento',

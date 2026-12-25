@@ -61,7 +61,7 @@ export function NewVariantForm({
   };
 
   return (
-    <FloatPanel title={k.addVariantTitle}>
+    <FloatPanel title={k.addVariant}>
       <Txt variant="label" muted style={{ marginTop: 14, marginBottom: space.sm }}>
         {t.ease.copyFrom}
       </Txt>

@@ -18,6 +18,7 @@ export const progress: Dict['progress'] = {
     note: 'How your working weight changed in the last 6 weeks.',
     none: 'When you log sets, you’ll see here how much you go up in each exercise.',
     empty: 'No exercises here. Tap the area or the number again to see them all.',
+    seeAll: (n) => `See all ${n}`,
     up: () => 'Up',
     same: () => 'Same',
     down: () => 'Down',

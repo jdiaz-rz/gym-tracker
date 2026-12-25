@@ -27,13 +27,17 @@ export default function DrawingScreen() {
   const k = t.machine3d.choice;
   const [data, setData] = useState<Data | null>(null);
   const [query, setQuery] = useState('');
+  const [missing, setMissing] = useState(false);
 
   useEffect(() => {
     let alive = true;
     (async () => {
       const variant = await getVariant(db, variante);
       const found = variant && (await getExercise(db, variant.exerciseId));
-      if (!variant || !found) return;
+      if (!variant || !found) {
+        if (alive) setMissing(true);
+        return;
+      }
       const { exercise } = found;
       const near = { exerciseId: exercise.id, muscle: exercise.primaryMuscle, equipment: variant.equipment };
       const drawings = await listDrawings(db, near);
@@ -120,7 +124,7 @@ export default function DrawingScreen() {
         </>
       ) : (
         <Txt muted style={{ marginTop: space.lg }}>
-          {t.today.screen.loading}
+          {missing ? t.catalog.sheet.missing : t.today.screen.loading}
         </Txt>
       )}
     </ScrollView>

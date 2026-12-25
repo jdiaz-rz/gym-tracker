@@ -38,7 +38,18 @@ describe('anotar series', () => {
       { weightKg: 60, reps: 6 },
       { weightKg: 62.5, reps: 5 },
     ];
-    expect(summarizeSets(sets, 'kg', es)).toBe('60 kg × 6, 6 · 62,5 kg × 5');
+    expect(summarizeSets(sets, 'kg', es)).toBe('60 kg × 6, 6\n62,5 kg × 5');
+    // Fondos: con lastre y después sin él.
+    expect(
+      summarizeSets(
+        [
+          { weightKg: 5, reps: 8 },
+          { weightKg: 0, reps: 9 },
+        ],
+        'kg',
+        es,
+      ),
+    ).toBe('5 kg × 8\n9 reps');
   });
 
   it('propone la carga de la misma serie de la vez anterior, o la de su última serie', () => {

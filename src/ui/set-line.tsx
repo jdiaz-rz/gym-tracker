@@ -1,6 +1,7 @@
 // Una de las otras series de hoy: tocarla la pone en grande para anotarla o corregirla.
 import { Pressable, View } from 'react-native';
 
+import { setText } from '@/domain/logging';
 import { useT } from '@/i18n';
 import { space, useTheme } from '@/theme';
 import { CheckMark, Txt } from '@/ui/primitives';
@@ -14,7 +15,7 @@ export function SetLine({ item, reps, onPress }: { item: SetItem; reps: string; 
   const shown = typed ?? initial;
   const written = saved || (typed !== null && typed.reps.trim() !== '');
   const value = written
-    ? `${shown.load.trim() || '0'} ${variant.unit} × ${shown.reps.trim()}`
+    ? setText(shown.load.trim(), variant.unit, shown.reps.trim(), t)
     : warmup
       ? ''
       : k.repsRange(reps);

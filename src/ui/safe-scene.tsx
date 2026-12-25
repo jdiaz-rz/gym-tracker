@@ -1,33 +1,12 @@
 // El dibujo en 3D con su seguro: un error al dibujar muestra un aviso, y si cierra la app, no la vuelve a cerrar.
-import { type SQLiteDatabase, useSQLiteContext } from 'expo-sqlite';
+import { useSQLiteContext } from 'expo-sqlite';
 import { Component, type ReactNode, Suspense, useEffect, useState } from 'react';
 import { View } from 'react-native';
 
 import { useT } from '@/i18n';
-import { markLoading3D, recoverFrom3D } from '@/db/machine-3d';
 import { space } from '@/theme';
+import { settle3D, watch3D } from '@/ui/guard-3d';
 import { Txt } from '@/ui/primitives';
-
-/** Lo que se espera después de dibujar o de cerrar el 3D para dar por hecho que todo salió bien. */
-const SETTLE_MS = 1500;
-let settling: ReturnType<typeof setTimeout> | undefined;
-
-async function watch(db: SQLiteDatabase): Promise<void> {
-  clearTimeout(settling);
-  await markLoading3D(db, true);
-}
-
-function settle(db: SQLiteDatabase): void {
-  clearTimeout(settling);
-  settling = setTimeout(() => void markLoading3D(db, false).catch(() => {}), SETTLE_MS);
-}
-
-let recovery: Promise<boolean> | undefined;
-/** Se mira una sola vez por cada vez que se abre la app, antes de mostrar el primer 3D. */
-export function closedBy3D(db: SQLiteDatabase): Promise<boolean> {
-  recovery ??= recoverFrom3D(db).catch(() => false);
-  return recovery;
-}
 
 const messageOf = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
@@ -59,15 +38,15 @@ export function SafeScene({ children }: { children: (guard: Guard) => ReactNode 
   useEffect(() => {
     let alive = true;
     // Primero queda anotado que se va a cargar; así se sabe si la app se cerró en este punto.
-    watch(db).then(
+    watch3D(db).then(
       () => alive && setReady(true),
       (e) => alive && setFailure(messageOf(e)),
     );
     return () => {
       alive = false;
       // Al cerrarse también puede fallar: se vigila un momento más.
-      watch(db).then(
-        () => settle(db),
+      watch3D(db).then(
+        () => settle3D(db),
         () => {},
       );
     };
@@ -88,7 +67,7 @@ export function SafeScene({ children }: { children: (guard: Guard) => ReactNode 
   if (!ready) return null;
   return (
     <Boundary onFail={fail}>
-      <Suspense fallback={null}>{children({ onDrawn: () => settle(db), onFail: fail })}</Suspense>
+      <Suspense fallback={null}>{children({ onDrawn: () => settle3D(db), onFail: fail })}</Suspense>
     </Boundary>
   );
 }

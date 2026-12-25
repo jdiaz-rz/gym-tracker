@@ -7,7 +7,7 @@ import { type SetPlace, deleteSet, toWarmup, toWorkingSet, updateSet } from '@/d
 import { deleteDraft, saveDraft, settleDraft } from '@/db/set-draft';
 import { addWarmup, deleteWarmup, updateWarmup } from '@/db/warmup';
 import { type Variant, isAssisted } from '@/domain/catalog';
-import { type LoggedSet, loadText, parseLoad, proposedLoadKg } from '@/domain/logging';
+import { type LoggedSet, loadText, parseLoad, proposedLoadKg, setText } from '@/domain/logging';
 import { barOf, loadingText, platesFor } from '@/domain/plates';
 import type { Suggestion } from '@/domain/progression';
 import {
@@ -347,7 +347,7 @@ export function SetsPanel(props: Props) {
                 {titleOf(active)}
               </Txt>
               <Txt variant="small" style={{ color: c.onAccentMuted }}>
-                {k.noted(`${load} ${active.variant.unit} × ${noted}`)}
+                {k.noted(setText(load, active.variant.unit, noted, t))}
               </Txt>
             </View>
             <IconButton icon="close" label={k.close} onPress={() => setPicked(null)} />
