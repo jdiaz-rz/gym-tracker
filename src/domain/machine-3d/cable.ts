@@ -1,6 +1,7 @@
 // Polea de una columna y cruce de poleas. Es la misma columna siempre: cambian la altura de la polea,
 // el agarre y hacia dónde se jala, según el ejercicio.
 import { type At, STACK, beam, facing, tower, tube, wheel } from './gear';
+import { solve } from '../figure-3d/rig';
 import * as people from './cable-people';
 import type { Puller } from './cable-people';
 import { hold } from './hold';
@@ -29,6 +30,12 @@ function column({ height: h }: Pulley, puller: Puller, dir: 1 | -1, first: numbe
     const [x, y, z] = puller.hand(k);
     return seen([x, y, dir === 1 ? -z : z]);
   };
+  /** El puño izquierdo, con el lado hacia afuera; el derecho es su reflejo. */
+  const fist = (k: number) => {
+    const { along: thumb, forearm } = solve(puller.person.pose(k)).grips[0];
+    const flat = ([x, y, z]: Vec3): Vec3 => [x * Math.cos(turn) * dir, y, z];
+    return { thumb: flat(thumb), forearm: flat(forearm) };
+  };
   const along = puller.along && seen(puller.along).map((v, i) => v - seen([0, 0, 0])[i]);
   const fixed: Piece[] = [
     ...tower(at, TOP),
@@ -50,7 +57,13 @@ function column({ height: h }: Pulley, puller: Puller, dir: 1 | -1, first: numbe
   ];
   const { moving, cables } = hold(
     at,
-    { grip: puller.grip, center: hand, half: puller.half, along: along && [along[0], along[1], along[2]] },
+    {
+      grip: puller.grip,
+      center: hand,
+      half: puller.half,
+      along: along && [along[0], along[1], along[2]],
+      fist: puller.grip === 'cuerda' ? fist : undefined,
+    },
     [WHEEL, h, 0],
     TOP,
     first,
