@@ -10,6 +10,7 @@ import { LeaveDialog, useLeaveGuard } from '@/ui/leave-guard';
 import { Field } from '@/ui/fields';
 import { FloatPanel } from '@/ui/pieces';
 import { Button, Chip, Txt } from '@/ui/primitives';
+import { useBodyUnit } from '@/ui/use-body-unit';
 import { UnitRow } from '@/ui/variant-card';
 
 export function NewVariantForm({
@@ -23,7 +24,9 @@ export function NewVariantForm({
   const k = t.catalog.sheet;
   const [name, setName] = useState('');
   const [equipment, setEquipment] = useState<Equipment>('maquina');
-  const [unit, setUnit] = useState<WeightUnit>('kg');
+  const usual = useBodyUnit();
+  const [chosen, setUnit] = useState<WeightUnit | null>(null);
+  const unit = chosen ?? usual;
   const [busy, setBusy] = useState(false);
   const guard = useLeaveGuard(name.trim() !== '');
   const save = async () => {

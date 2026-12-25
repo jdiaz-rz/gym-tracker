@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useT } from '@/i18n';
 import { useTheme } from '@/theme';
 import { currentSport } from '@/ui/current-sport';
+import { welcomePending } from '@/ui/first-time';
 import { StatusShade, tabBarOptions, tabOptions } from '@/ui/tab-options';
 
 // Hoy queda en el centro y es donde abre la app; a la izquierda lo de planear, a la derecha lo de ver.
@@ -18,6 +19,8 @@ export default function TabsLayout() {
   const path = usePathname();
   // La app abre en el último deporte que se usó; solo al abrir, no al volver a Gym desde el menú.
   const [elsewhere] = useState(() => path === '/' && currentSport() !== 'gym');
+  const [firstTime] = useState(welcomePending);
+  if (firstTime) return <Redirect href="/bienvenida" />;
   if (elsewhere) return <Redirect href="/registrar" />;
   return (
     <Tabs

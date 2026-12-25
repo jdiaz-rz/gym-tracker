@@ -15,6 +15,11 @@ export function cleanDayName(name: string): string {
   return rest || name;
 }
 
+/** Nombre de una rutina de ejemplo sin sus días («Torso/Pierna – 4 días» → «Torso/Pierna»), cuando ya van al lado. */
+export function withoutDays(name: string): string {
+  return name.replace(/\s*[–-]\s*\d+\s+\p{L}+$/u, '');
+}
+
 /** Rutina oculta que guarda los días guardados (días sueltos, sin día de la semana). */
 export const SAVED_ROUTINE_ID = 'dias-guardados';
 

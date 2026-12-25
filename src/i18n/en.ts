@@ -18,6 +18,7 @@ import { sports } from './en/sports';
 import { summary } from './en/summary';
 import { today } from './en/today';
 import { week } from './en/week';
+import { welcome } from './en/welcome';
 import type { Dict } from './es';
 
 export const en: Dict = {
@@ -28,6 +29,7 @@ export const en: Dict = {
   today,
   session,
   week,
+  welcome,
   routines,
   progress,
   profile,

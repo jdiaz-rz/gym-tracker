@@ -18,6 +18,7 @@ import { sports } from './es/sports';
 import { summary } from './es/summary';
 import { today } from './es/today';
 import { week } from './es/week';
+import { welcome } from './es/welcome';
 
 export const es = {
   common,
@@ -42,6 +43,7 @@ export const es = {
   sports,
   summary,
   catalog,
+  welcome,
   dayEdit: {
     swapNoWeekday: (name: string) => `${name} queda sin día de la semana.`,
     swapTo: (name: string, to: string) => `${name} pasa ${to}.`,

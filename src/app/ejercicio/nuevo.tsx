@@ -15,6 +15,7 @@ import { BodyPanel } from '@/ui/body-panel';
 import { Field } from '@/ui/fields';
 import { Wide } from '@/ui/pieces';
 import { Button, Chip, ScreenTitle, SectionLabel, Segments, Txt } from '@/ui/primitives';
+import { useBodyUnit } from '@/ui/use-body-unit';
 import { UnitRow } from '@/ui/variant-card';
 
 export default function NewExerciseScreen() {
@@ -29,7 +30,9 @@ export default function NewExerciseScreen() {
   const [kind, setKind] = useState<ExerciseKind>('aislamiento');
   const [equipment, setEquipment] = useState<Equipment>('maquina');
   const [variantName, setVariantName] = useState('');
-  const [unit, setUnit] = useState<WeightUnit>('kg');
+  const usual = useBodyUnit();
+  const [chosen, setUnit] = useState<WeightUnit | null>(null);
+  const unit = chosen ?? usual;
   const [saving, setSaving] = useState(false);
 
   const changed =
@@ -38,7 +41,7 @@ export default function NewExerciseScreen() {
     variantName.trim() !== '' ||
     kind !== 'aislamiento' ||
     equipment !== 'maquina' ||
-    unit !== 'kg';
+    unit !== usual;
   const guard = useLeaveGuard(changed);
   const canSave = name.trim().length > 0 && muscle !== null && !saving;
 

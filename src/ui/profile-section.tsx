@@ -2,7 +2,7 @@
 import { useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { Linking, Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { type Dict } from '@/i18n/es';
 import { useT } from '@/i18n';
@@ -14,35 +14,22 @@ import {
   logBodyWeight,
   setBirthDate,
   setBodyUnit,
-  setGoal,
-  setLevel,
-  setSex,
 } from '@/db/profile';
 import { loadText, localDate } from '@/domain/logging';
 import {
   type BodyWeight,
   type DateText,
-  GOALS,
-  LEVELS,
   type Profile,
-  SEXES,
   dateText,
   parseBirthDate,
   parseBodyWeight,
 } from '@/domain/profile';
-import { BirthDateFields } from '@/ui/birth-date';
-import { space, touch, useTheme } from '@/theme';
-import { CompareChoice } from '@/ui/compare-choice';
+import { space } from '@/theme';
 import { Confirm } from '@/ui/confirm';
 import { LeaveDialog, useLeaveGuard } from '@/ui/leave-guard';
-import { Icon, type IconName } from '@/ui/icon';
-import { Button, Card, Segments, Txt } from '@/ui/primitives';
-import { Choice } from '@/ui/setting-rows';
+import { Button, Txt } from '@/ui/primitives';
+import { CompareCard, GoalCard } from '@/ui/profile-cards';
 import { WeightLog } from '@/ui/weight-log';
-
-const GOAL_ICONS: Record<(typeof GOALS)[number], IconName> = { fuerza: 'plates', musculo: 'muscle', forma: 'fit' };
-/** Crédito que pide la licencia de los datos de los rangos. */
-const RANK_SOURCE = 'https://fitnessvolt.com/strength-standards/';
 
 /** Resumen de una línea para la lista de Ajustes: "72 kg, Ganar músculo, Intermedio". */
 export function profileDetail(p: Profile | null, t: Dict): string {
@@ -57,7 +44,6 @@ export function profileDetail(p: Profile | null, t: Dict): string {
 }
 
 export function ProfileSection() {
-  const c = useTheme();
   const t = useT();
   const k = t.profile;
   const db = useSQLiteContext();
@@ -150,84 +136,20 @@ export function ProfileSection() {
         onRemove={(date) => act(() => deleteBodyWeight(db, date))}
       />
 
-      <Card style={{ padding: space.lg, gap: space.md }}>
-        <Txt variant="subheading">{k.goal}</Txt>
-        <View style={{ flexDirection: 'row', gap: space.sm }}>
-          {GOALS.map((g) => (
-            <View key={g} style={{ flex: 1 }}>
-              <Choice
-                minHeight={104}
-                selected={profile.goal === g}
-                onPress={() => act(() => setGoal(db, profile.goal === g ? null : g))}>
-                {(ink) => (
-                  <>
-                    <Icon name={GOAL_ICONS[g]} size={30} color={ink.text} />
-                    <Txt variant="small" style={{ fontWeight: '600', color: ink.text }}>
-                      {k.goals[g]}
-                    </Txt>
-                  </>
-                )}
-              </Choice>
-            </View>
-          ))}
-        </View>
-        <Txt variant="subheading" style={{ marginTop: space.md }}>
-          {k.level}
-        </Txt>
-        <Segments
-          options={LEVELS.map((l) => ({ value: l, label: k.levels[l] }))}
-          value={profile.level}
-          onChange={(l) => act(() => setLevel(db, profile.level === l ? null : l))}
-        />
-        <Txt variant="small" muted>
-          {k.usedInAi}
-        </Txt>
-      </Card>
+      <GoalCard profile={profile} act={act} />
 
-      <Card style={{ padding: space.lg, gap: space.md }}>
-        <View style={{ gap: space.xs }}>
-          <Txt variant="subheading">{k.compare}</Txt>
-          <Txt variant="small" muted>
-            {k.compareWhy}
-          </Txt>
-        </View>
-        <View style={{ flexDirection: 'row', gap: space.sm }}>
-          {SEXES.map((s) => (
-            <CompareChoice
-              key={s}
-              sex={s}
-              label={k.sexes[s]}
-              selected={profile.sex === s}
-              onPress={() => act(() => setSex(db, profile.sex === s ? null : s))}
-            />
-          ))}
-        </View>
-        <View style={{ borderTopWidth: 1, borderTopColor: c.border, paddingTop: space.lg, gap: space.md }}>
-          <Txt variant="subheading">{k.birthDate}</Txt>
-          <BirthDateFields
-            value={birthShown}
-            onChange={(v) => {
-              setBirth(v);
-              setBirthNotice(null);
-            }}
-            onSubmit={saveBirth}
-          />
-        </View>
-        {birthChanged ? <Button title={k.saveDate} onPress={saveBirth} /> : null}
-        {birthNotice ? (
-          <Txt
-            variant="small"
-            accessibilityLiveRegion="polite"
-            style={{ color: birthNotice.bad ? c.warning : c.textMuted }}>
-            {birthNotice.text}
-          </Txt>
-        ) : null}
-        <Pressable accessibilityRole="link" onPress={() => Linking.openURL(RANK_SOURCE)} style={{ minHeight: touch }}>
-          <Txt muted style={{ fontSize: 13, lineHeight: 18, textDecorationLine: 'underline' }}>
-            {t.ranks.source}
-          </Txt>
-        </Pressable>
-      </Card>
+      <CompareCard
+        profile={profile}
+        act={act}
+        birth={birthShown}
+        onBirth={(v) => {
+          setBirth(v);
+          setBirthNotice(null);
+        }}
+        onSubmit={saveBirth}
+        notice={birthNotice}
+        onSave={birthChanged ? saveBirth : undefined}
+      />
 
       <View style={{ marginTop: space.sm, marginHorizontal: deleting ? 0 : -space.md }}>
         {deleting ? (
