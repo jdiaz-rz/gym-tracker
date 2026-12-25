@@ -111,9 +111,9 @@ export function backupSummary(b: Backup): BackupSummary {
   };
 }
 
-/** Nombre del archivo: gym-copia-2026-12-20.json */
+/** Nombre del archivo: fortka-copia-2026-12-20.json */
 export function backupFileName(date: string): string {
-  return `${BACKUP_FORMAT}-${date}.json`;
+  return `fortka-copia-${date}.json`;
 }
 
 export const REMIND_AFTER_DAYS = 14;

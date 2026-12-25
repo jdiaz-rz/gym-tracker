@@ -99,7 +99,7 @@ export default function ImageScreen() {
       const png = await svgToPng(drawing.current, size.width * IMAGE_SCALE, size.height * IMAGE_SCALE);
       if (how === 'share') await shareImage(png);
       else {
-        await saveImage(`gym-${sport.id}-${outing.date}.png`, png);
+        await saveImage(`fortka-${sport.id}-${outing.date}.png`, png);
         setMessage({ ok: true, text: CAN_SHARE_IMAGE ? k.saved : k.downloaded });
       }
     } catch (e) {

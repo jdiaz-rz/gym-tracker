@@ -27,7 +27,7 @@ describe('archivo de copia', () => {
         outings: 0,
         lastSession: '2026-12-14',
       });
-    expect(backupFileName('2026-12-20')).toBe('gym-copia-2026-12-20.json');
+    expect(backupFileName('2026-12-20')).toBe('fortka-copia-2026-12-20.json');
   });
 
   it('rechaza archivos que no son copias, dañados o de una versión más nueva', () => {

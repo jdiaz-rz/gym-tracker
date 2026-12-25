@@ -6,7 +6,7 @@ type DownloadsModule = {
   available: boolean;
   /** Guarda el texto y devuelve el nombre con el que quedó: si ya había uno igual, Android le agrega «(1)». */
   save(name: string, mimeType: string, text: string): Promise<string>;
-  /** Guarda un PNG (base64 sin prefijo) en la galería, en la carpeta Gym. */
+  /** Guarda un PNG (base64 sin prefijo) en la galería, en la carpeta Fortka. */
   saveImage(name: string, base64: string): Promise<string>;
 };
 

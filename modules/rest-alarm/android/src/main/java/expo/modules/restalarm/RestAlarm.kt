@@ -98,9 +98,8 @@ internal object RestAlarm {
     ) {
       return
     }
-    val icon = context.resources.getIdentifier("ic_launcher_monochrome", "mipmap", context.packageName)
     val notification = NotificationCompat.Builder(context, channel)
-      .setSmallIcon(if (icon != 0) icon else context.applicationInfo.icon)
+      .setSmallIcon(R.drawable.rest_alarm_logo)
       .setColor(ACCENT)
       .setContentTitle(title)
       .setContentText(body)

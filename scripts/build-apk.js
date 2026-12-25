@@ -49,7 +49,7 @@ for (const name of ['GLView', 'GLContext'])
     throw new Error(`El APK quedó sin la pieza ${name} del 3D: revisa plugins/keep-expo-gl.js`);
 
 const { version } = require('../app.json').expo;
-const out = path.join(root, 'apk', `gym-${version}.apk`);
+const out = path.join(root, 'apk', `fortka-${version}.apk`);
 fs.mkdirSync(path.dirname(out), { recursive: true });
 fs.copyFileSync(path.join(outputs, 'apk/release/app-release.apk'), out);
 console.log(`\nListo: ${out} (${(fs.statSync(out).size / 1048576).toFixed(0)} MB)`);

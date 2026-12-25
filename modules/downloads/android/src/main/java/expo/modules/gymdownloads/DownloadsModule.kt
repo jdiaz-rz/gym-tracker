@@ -38,7 +38,7 @@ class DownloadsModule : Module() {
       if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) throw IOException("Android 10+")
       save(
         MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
-        "${Environment.DIRECTORY_PICTURES}/Gym",
+        "${Environment.DIRECTORY_PICTURES}/Fortka",
         name,
         "image/png",
         Base64.decode(base64, Base64.DEFAULT)

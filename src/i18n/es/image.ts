@@ -45,7 +45,7 @@ export const image = {
   save: 'Guardar en el celular',
   download: 'Descargar',
   share: 'Compartir',
-  saved: 'Guardada en tu galería, en la carpeta Gym.',
+  saved: 'Guardada en tu galería, en la carpeta Fortka.',
   downloaded: 'Imagen descargada.',
   failed: (why: string) => `No se pudo crear la imagen: ${why}`,
 };

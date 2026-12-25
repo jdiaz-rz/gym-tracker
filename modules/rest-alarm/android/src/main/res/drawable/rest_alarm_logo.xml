@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- El logo de un solo color (LOGO_MONO en src/ui/logo-shapes.ts) para los avisos. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+  android:width="24dp"
+  android:height="24dp"
+  android:viewportWidth="100"
+  android:viewportHeight="100">
+  <path
+    android:fillColor="#FFFFFFFF"
+    android:pathData="M50 2.8L7.4 37.3L20.2 73.9L28.4 44.6L50 25.8L71.6 44.6L79.8 73.9L92.6 37.3ZM50 31.8L32.7 46.8L33.7 86.8L41.1 60L50 52.9L58.9 60L66.3 86.8L67.3 46.8ZM50 58.9L43.5 68.1L50 97.6L56.5 68.1Z" />
+</vector>

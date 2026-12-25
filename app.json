@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Gym",
+    "name": "Fortka",
     "slug": "gym",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -52,7 +52,7 @@
           "locationWhenInUsePermission": "La app usa tu ubicación para medir tus salidas.",
           "motionUsagePermission": false,
           "isAndroidForegroundServiceEnabled": true,
-          "androidForegroundServiceIcon": "./assets/images/android-icon-monochrome.png"
+          "androidForegroundServiceIcon": "./assets/images/notification-icon.png"
         }
       ],
       "expo-task-manager",

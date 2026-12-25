@@ -47,7 +47,7 @@ export const image: Dict['image'] = {
   save: 'Save to phone',
   download: 'Download',
   share: 'Share',
-  saved: 'Saved to your gallery, in the Gym folder.',
+  saved: 'Saved to your gallery, in the Fortka folder.',
   downloaded: 'Image downloaded.',
   failed: (why) => `The image could not be created: ${why}`,
 };

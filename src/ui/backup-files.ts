@@ -2,7 +2,7 @@
 // - Android: guardar directo en Descargas (`modules/downloads`) o compartir (Drive, WhatsApp…). Importar abre el
 //   selector del sistema en Descargas, con Drive y demás ubicaciones en su menú (☰).
 // - Expo Go y Android 9 o anterior no pueden escribir en Descargas: la primera vez se da permiso sobre Documentos y
-//   la app crea ahí la carpeta Gym; después guarda ahí directo.
+//   la app crea ahí la carpeta Fortka; después guarda ahí directo.
 // - iPhone: compartir (incluye "Guardar en Archivos"). Navegador: se descarga.
 import * as DocumentPicker from 'expo-document-picker';
 import { Directory, File, Paths } from 'expo-file-system';
@@ -31,12 +31,12 @@ const STORAGE_URI = 'content://com.android.externalstorage.documents/document/pr
 const DOCUMENTS_URI = `${STORAGE_URI}Documents`;
 const DOWNLOADS_URI = `${STORAGE_URI}Download`;
 const JSON_MIME = 'application/json';
-const APP_FOLDER = 'Gym';
+const APP_FOLDER = 'Fortka';
 const FOLDER_KEY = 'backup_folder';
 
 const isCancel = (e: unknown) => e instanceof Error && /cancel/i.test(e.message);
 
-/** Nombre legible de una carpeta elegida ("Documentos/Gym"). */
+/** Nombre legible de una carpeta elegida ("Documentos/Fortka"). */
 export function folderLabel(uri: string, t: Dict): string {
   const decoded = decodeURIComponent(uri);
   const path = decoded.slice(decoded.lastIndexOf(':') + 1);
@@ -57,7 +57,7 @@ export async function savedFolder(db: SQLiteDatabase): Promise<string | null> {
 }
 
 /**
- * Pide permiso sobre una carpeta (abre en Documentos), usa o crea dentro la carpeta Gym y la recuerda.
+ * Pide permiso sobre una carpeta (abre en Documentos), usa o crea dentro la carpeta Fortka y la recuerda.
  * null si se canceló.
  */
 async function chooseFolder(db: SQLiteDatabase): Promise<Directory | null> {
