@@ -7,7 +7,7 @@ import { View } from 'react-native';
 import { getBackupStatus, snoozeReminder } from '@/db/backup';
 import { SNOOZE_DAYS } from '@/domain/backup';
 import { addDays, weekdayOfDate } from '@/domain/week';
-import { FocusPanelContext, space, touch, useTheme } from '@/theme';
+import { ZoneContext, space, touch, useTheme } from '@/theme';
 import { exportBackup } from '@/ui/backup-files';
 import { useT } from '@/i18n';
 import { daysAgo } from '@/ui/backup-section';
@@ -108,7 +108,7 @@ export function BackupReminder() {
           {error}
         </Txt>
       ) : null}
-      <FocusPanelContext value={true}>
+      <ZoneContext value="panel">
         <View style={{ flexDirection: 'row', gap: space.sm }}>
           <SmallButton
             grow
@@ -133,7 +133,7 @@ export function BackupReminder() {
             }}
           />
         </View>
-      </FocusPanelContext>
+      </ZoneContext>
     </Card>
   );
 }

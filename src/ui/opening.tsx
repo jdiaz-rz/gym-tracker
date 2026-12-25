@@ -167,6 +167,8 @@ function Level({ level, now }: Now & { level: number }) {
 const GLASS = { x: -4, y: 477, width: 398, height: 76 };
 
 function Glass({ now }: Now) {
+  const c = useTheme();
+  const line = c.tone('#FFFFFF');
   const whole = useAnimatedStyle(() => ({ opacity: now.get() < BREAK ? valueAt(GLASS_IN, now.get()) : 0 }));
   const cracked = useAnimatedStyle(() => ({ opacity: now.get() >= HIT && now.get() < BREAK ? 1 : 0 }));
   const { x, y, width, height } = GLASS;
@@ -177,24 +179,24 @@ function Glass({ now }: Now) {
         <Svg width={width} height={height} viewBox={`${x} ${y} ${width} ${height}`}>
           <Defs>
             <LinearGradient id="openingGlass" x1={0} y1={0} x2={0} y2={1}>
-              <Stop offset={0} stopColor="#FFFFFF" stopOpacity={0.26} />
-              <Stop offset={0.5} stopColor="#FFFFFF" stopOpacity={0.09} />
-              <Stop offset={1} stopColor="#FFFFFF" stopOpacity={0.15} />
+              <Stop offset={0} stopColor={line} stopOpacity={0.26} />
+              <Stop offset={0.5} stopColor={line} stopOpacity={0.09} />
+              <Stop offset={1} stopColor={line} stopOpacity={0.15} />
             </LinearGradient>
           </Defs>
           <Rect x={-4} y={478} width={398} height={74} fill="url(#openingGlass)" />
           <Path
             d="M40 552L92 478H128L76 552ZM92 552L144 478H152L100 552ZM268 552L320 478H372L320 552Z"
-            fill="#FFFFFF"
+            fill={c.light ? '#686868' : '#FFFFFF'}
             fillOpacity={0.09}
           />
-          <Path d="M-4 478H394" stroke="#FFFFFF" strokeOpacity={0.7} strokeWidth={1.5} />
-          <Path d="M-4 552H394" stroke="#FFFFFF" strokeOpacity={0.45} strokeWidth={1.5} />
+          <Path d="M-4 478H394" stroke={line} strokeOpacity={0.7} strokeWidth={1.5} />
+          <Path d="M-4 552H394" stroke={line} strokeOpacity={0.45} strokeWidth={1.5} />
         </Svg>
       </Animated.View>
       <Animated.View style={[place, cracked]}>
         <Svg width={width} height={height} viewBox={`${x} ${y} ${width} ${height}`}>
-          <Path d={CRACKS} fill="none" stroke="#FFFFFF" strokeOpacity={0.8} />
+          <Path d={CRACKS} fill="none" stroke={line} strokeOpacity={0.8} />
         </Svg>
       </Animated.View>
     </>
@@ -202,6 +204,8 @@ function Glass({ now }: Now) {
 }
 
 function Piece({ shard, now }: Now & { shard: Shard }) {
+  const c = useTheme();
+  const line = c.tone('#FFFFFF');
   const [d, fill, opacity, flight] = shard;
   const box = boxOf(d);
   const flying = useAnimatedStyle(() => {
@@ -216,9 +220,9 @@ function Piece({ shard, now }: Now & { shard: Shard }) {
       <Svg width={box.width} height={box.height} viewBox={`${box.x} ${box.y} ${box.width} ${box.height}`}>
         <Path
           d={d}
-          fill={fill}
+          fill={c.light && fill === '#FFFFFF' ? '#686868' : fill}
           fillOpacity={opacity}
-          stroke="#FFFFFF"
+          stroke={line}
           strokeOpacity={0.5}
           strokeWidth={0.8}
           strokeLinejoin="round"
@@ -229,6 +233,7 @@ function Piece({ shard, now }: Now & { shard: Shard }) {
 }
 
 function Flash({ now }: Now) {
+  const c = useTheme();
   const shining = useAnimatedStyle(() => ({
     opacity: valueAt(FLASH_TRACKS.opacity, now.get()),
     transform: [{ scale: valueAt(FLASH_TRACKS.scale, now.get()) }],
@@ -238,7 +243,7 @@ function Flash({ now }: Now) {
       <Svg width={240} height={140}>
         <Defs>
           <RadialGradient id="openingFlash">
-            <Stop offset={0} stopColor="#FFFFFF" />
+            <Stop offset={0} stopColor={c.light ? '#E8483F' : '#FFFFFF'} />
             <Stop offset={0.3} stopColor="#FF8A80" stopOpacity={0.7} />
             <Stop offset={1} stopColor="#B32424" stopOpacity={0} />
           </RadialGradient>

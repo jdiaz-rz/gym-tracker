@@ -39,7 +39,7 @@ export function ZonePicker({
               flex: 1,
               paddingVertical: 10,
               borderRadius: 14,
-              backgroundColor: on ? c.surfaceRaised : 'transparent',
+              backgroundColor: on ? c.tone('#1C1C1C') : 'transparent',
               alignItems: 'center',
               gap: space.sm,
               opacity: pressed ? 0.7 : 1,
@@ -49,7 +49,12 @@ export function ZonePicker({
               numberOfLines={1}
               adjustsFontSizeToFit
               maxFontSizeMultiplier={1.1}
-              style={{ fontSize: 11.5, lineHeight: 16, fontWeight: '500', color: on ? c.onAccent : c.textMuted }}>
+              style={{
+                fontSize: 11.5,
+                lineHeight: 16,
+                fontWeight: '500',
+                color: on ? c.tone('#FFFFFF') : c.textMuted,
+              }}>
               {z ? t.labels.zones[z] : t.catalog.list.all}
             </Txt>
           </Pressable>

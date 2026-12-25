@@ -2,13 +2,13 @@
 import { Pressable, View } from 'react-native';
 
 import { MUSCLES, type Muscle } from '@/domain/anatomy';
-import { type Work, levelOf } from '@/domain/muscle-work';
+import { type Work, levelOf, type WorkLevel } from '@/domain/muscle-work';
 import { rankSource } from '@/domain/rank-lifts';
 import { BEATS, type MuscleRank, RANKS, beatsOf } from '@/domain/ranks';
 import { useT } from '@/i18n';
 import { space, useTheme } from '@/theme';
 import { Txt } from '@/ui/primitives';
-import { RANK_TEXT, WORK_TONES } from '@/ui/rank-colors';
+import { useRankColors } from '@/ui/rank-colors';
 import { RankEmblem } from '@/ui/rank-emblem';
 import { Fold } from '@/ui/rows';
 
@@ -22,6 +22,7 @@ type Props = { ranks: Record<Muscle, MuscleRank | null>; onSelect: (muscle: Musc
 
 export function RankList({ ranks, onSelect }: Props) {
   const c = useTheme();
+  const ranked = useRankColors();
   const t = useT();
   const k = t.ranks;
   const rows = [...ROWS].sort((a, b) => (ranks[b.muscle]?.score ?? -1) - (ranks[a.muscle]?.score ?? -1));
@@ -50,7 +51,7 @@ export function RankList({ ranks, onSelect }: Props) {
                 </Txt>
               ) : null}
             </View>
-            <Txt style={{ fontWeight: '500', color: now ? RANK_TEXT[now.rank] : c.textMuted }}>
+            <Txt style={{ fontWeight: '500', color: now ? ranked.text[now.rank] : c.textMuted }}>
               {now ? k.names[now.rank] : k.none}
             </Txt>
             <Txt variant="small" muted style={{ width: 22, textAlign: 'right' }}>
@@ -95,29 +96,32 @@ export function WorkList({ work, onSelect }: { work: Record<Muscle, Work>; onSel
 }
 
 /** El cuadrito con el color de las series de la semana. */
-export function WorkSquare({ level }: { level: keyof typeof WORK_TONES }) {
+export function WorkSquare({ level }: { level: WorkLevel }) {
+  const c = useTheme();
+  const ranked = useRankColors();
   return (
     <View
       style={{
         width: 14,
         height: 14,
         borderRadius: 4,
-        backgroundColor: WORK_TONES[level].base,
+        backgroundColor: (level === 0 ? ranked.none : ranked.work[level]).base,
         borderWidth: level === 0 ? 1 : 0,
-        borderColor: '#5A5A5A',
+        borderColor: c.tone('#5A5A5A'),
       }}
     />
   );
 }
 
 export function RankGuide({ note }: { note: string }) {
+  const ranked = useRankColors();
   const k = useT().ranks;
   return (
     <Fold last title={k.guide}>
       {[...RANKS].reverse().map((rank) => (
         <View key={rank} style={{ minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: space.md }}>
           <RankEmblem rank={rank} size={28} />
-          <Txt style={{ flex: 1, fontWeight: '600', color: RANK_TEXT[rank] }}>{k.names[rank]}</Txt>
+          <Txt style={{ flex: 1, fontWeight: '600', color: ranked.text[rank] }}>{k.names[rank]}</Txt>
           <Txt variant="small" muted>
             {rank === 'hierro' ? k.atStart : k.over(BEATS[RANKS.indexOf(rank)])}
           </Txt>

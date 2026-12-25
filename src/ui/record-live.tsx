@@ -112,7 +112,7 @@ export function RecordLive({ recording }: { recording: RecorderState }) {
         {paused ? (
           <View style={{ width: 14, height: 14, borderRadius: 4, backgroundColor: c.warning }} />
         ) : (
-          <LiveDot size={14} color="#E03131" />
+          <LiveDot size={14} color={c.tone('#E03131')} />
         )}
         <Txt
           accessibilityLiveRegion="polite"
@@ -129,7 +129,7 @@ export function RecordLive({ recording }: { recording: RecorderState }) {
           size={hugeSize(amount, 100)}
           unitSize={28}
           strong
-          color={paused ? '#8F8F8F' : c.text}
+          color={paused ? c.tone('#8F8F8F') : c.text}
         />
       </View>
       <View accessible style={{ marginTop: space.sm, paddingTop: 14, borderTopWidth: 1, borderTopColor: c.border }}>

@@ -9,14 +9,12 @@ import { MUSCLES, type Muscle, zoneOf } from '@/domain/anatomy';
 import { FLAT_VIEW, type FlatSide } from '@/domain/body-2d';
 import type { Spot } from '@/domain/body-spots';
 import { type RoutineDay, proposedOption } from '@/domain/routine';
-import { space } from '@/theme';
+import { space, useTheme } from '@/theme';
 import { FlatDrawing, Hair, MIRROR, Spots } from '@/ui/body-flat';
+import { LIT, OFF, SOFT, SPOT, type SpotTone } from '@/ui/body-tones';
 import { useFigure } from '@/ui/current-figure';
 import { ScreenTitle, Txt } from '@/ui/primitives';
 import type { Tones } from '@/ui/rank-colors';
-
-export const LIT: Tones = { base: '#9C1C1C', light: '#BC3535', shade: '#6E1212' };
-export const OFF: Tones = { base: '#2E2E2E', light: '#3D3D3D', shade: '#232323' };
 
 type MuscleOf = Map<string, Muscle>;
 
@@ -41,14 +39,14 @@ export function musclesOf(day: RoutineDay, muscleOf: MuscleOf | null): Set<Muscl
 type LitProps = { side: FlatSide; lit: Set<Muscle>; soft?: Set<Muscle>; width: number };
 
 function BodyLit({ side, lit, soft, width }: LitProps) {
+  const scheme = useTheme().light ? 'light' : 'dark';
   const { x, y, width: w, height: h } = FLAT_VIEW;
-  const colors = Object.fromEntries(MUSCLES.map((m) => [m, lit.has(m) ? LIT : soft?.has(m) ? SOFT : OFF])) as Record<
-    Muscle,
-    Tones
-  >;
+  const colors = Object.fromEntries(
+    MUSCLES.map((m) => [m, lit.has(m) ? LIT : soft?.has(m) ? SOFT[scheme] : OFF[scheme]]),
+  ) as Record<Muscle, Tones>;
   return (
     <Svg width={width} height={(width * h) / w} viewBox={`${x} ${y} ${w} ${h}`}>
-      <FlatDrawing drawing={side} colors={colors} plain={OFF} selected={null} />
+      <FlatDrawing drawing={side} colors={colors} plain={OFF[scheme]} selected={null} />
     </Svg>
   );
 }
@@ -68,7 +66,7 @@ function BodySpot({
   spots?: Spot[];
 }) {
   const { x, y, width: w, height: h } = FLAT_VIEW;
-  const { on, off } = SPOT[tone];
+  const { on, off } = SPOT[tone][useTheme().light ? 'light' : 'dark'];
   const shape = (inLit: boolean) =>
     side
       .filter((p) => !p.hair && (p.muscle !== null && lit.has(p.muscle)) === inLit)
@@ -95,20 +93,6 @@ function BodySpot({
   );
 }
 
-const SPOT = {
-  normal: { on: '#B32424', off: '#3A3A3A' },
-  /** Sobre el renglón rojo de hoy. */
-  onRed: { on: '#FFFFFF', off: '#5A0E0E' },
-  /** Una rutina que no es la activa. */
-  quiet: { on: '#8F2020', off: '#333333' },
-  /** Un día de descanso: apenas se ve. */
-  rest: { on: '#1F1F1F', off: '#1F1F1F' },
-  /** Las zonas de Ejercicios: la elegida y las demás. */
-  chosen: { on: '#B32424', off: '#333333' },
-  plain: { on: '#7A7A7A', off: '#2C2C2C' },
-} as const;
-type SpotTone = keyof typeof SPOT;
-
 /** Un solo lado. */
 export function BodyFigure({
   lit,
@@ -130,7 +114,6 @@ export function BodyFigure({
 }
 
 const SHEET = { width: 112, height: 168 };
-const SOFT: Tones = { base: '#5C2A2A', light: '#703636', shade: '#431D1D' };
 
 /** El de la ficha de un ejercicio: la mitad donde está su músculo, y los que ayudan en un rojo apagado. */
 export function BodyOfExercise({ main, others, small }: { main: Muscle; others: Muscle[]; small?: boolean }) {

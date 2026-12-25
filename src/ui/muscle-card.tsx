@@ -16,7 +16,7 @@ import { fromKg, toKg } from '@/domain/units';
 import { useT } from '@/i18n';
 import { space, useTheme } from '@/theme';
 import { Button, Card, Txt } from '@/ui/primitives';
-import { RANK_TEXT, RANK_TONES } from '@/ui/rank-colors';
+import { RANK_TONES, useRankColors } from '@/ui/rank-colors';
 import { RankEmblem } from '@/ui/rank-emblem';
 import { RankHistory } from '@/ui/rank-history';
 import { bestText } from '@/ui/record-text';
@@ -128,6 +128,7 @@ function Half({ title, label, onPress }: { title: string; label?: string; onPres
 
 function RankPart({ muscle, ranks, today }: Pick<Props, 'muscle' | 'ranks' | 'today'>) {
   const c = useTheme();
+  const ranked = useRankColors();
   const t = useT();
   const k = t.ranks;
   const source = rankSource(muscle);
@@ -160,7 +161,7 @@ function RankPart({ muscle, ranks, today }: Pick<Props, 'muscle' | 'ranks' | 'to
           </Txt>
           <Txt
             variant="number"
-            style={{ fontSize: 28, lineHeight: 32, letterSpacing: -0.5, color: now ? RANK_TEXT[now.rank] : c.text }}>
+            style={{ fontSize: 28, lineHeight: 32, letterSpacing: -0.5, color: now ? ranked.text[now.rank] : c.text }}>
             {now ? k.names[now.rank] : k.none}
           </Txt>
           {phrase ? (

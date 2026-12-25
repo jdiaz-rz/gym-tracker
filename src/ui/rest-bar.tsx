@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useT } from '@/i18n';
 import { REST_STEP_SEC, WARN_BEFORE_SEC, formatClock, sheetOf } from '@/domain/rest';
-import { contentWidth, radius, space, touch, useTheme } from '@/theme';
+import { ZoneContext, contentWidth, radius, space, touch, useTheme } from '@/theme';
 import { Txt } from '@/ui/primitives';
 
 import { nextText } from './rest-alerts';
@@ -55,71 +55,73 @@ export function RestBar() {
 
   return (
     <View pointerEvents="box-none" style={[styles.wrap, { bottom }]}>
-      <View
-        accessibilityLiveRegion="polite"
-        style={[
-          contentWidth,
-          styles.bar,
-          {
-            backgroundColor: alert ? REST_ALERT.bar : c.surfaceRaised,
-            borderColor: alert ? REST_ALERT.border : '#333333',
-          },
-        ]}>
-        <View style={[styles.track, { backgroundColor: alert ? REST_ALERT.track : '#262626' }]}>
-          <View
-            style={{
-              width: `${Math.min(100, Math.round(progress * 100))}%`,
-              height: '100%',
-              backgroundColor: alert ? c.onAccent : c.accentBright,
-            }}
-          />
-        </View>
-        {done ? (
-          <View style={styles.done}>
-            <Pressable accessibilityRole="button" accessibilityLabel={spoken} onPress={open} style={{ flex: 1 }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-                <Icon name="check" size={22} color={c.onAccent} />
-                <Txt variant="subheading">{r.done}</Txt>
-              </View>
-              <View style={{ marginTop: 2 }}>
-                <NextLine next={timer.next} alert />
-              </View>
-            </Pressable>
-            {timer.next ? (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityHint={r.open}
-                onPress={open}
-                style={({ pressed }) => [styles.open, { backgroundColor: c.text, opacity: pressed ? 0.6 : 1 }]}>
-                <Txt style={{ fontWeight: '600', color: c.background }}>{r.openShort}</Txt>
-              </Pressable>
-            ) : null}
-            {close}
+      <ZoneContext value={alert ? 'red' : 'page'}>
+        <View
+          accessibilityLiveRegion="polite"
+          style={[
+            contentWidth,
+            styles.bar,
+            {
+              backgroundColor: alert ? REST_ALERT.bar : c.floating,
+              borderColor: alert ? REST_ALERT.border : c.tone('#333333'),
+            },
+          ]}>
+          <View style={[styles.track, { backgroundColor: alert ? REST_ALERT.track : c.tone('#262626') }]}>
+            <View
+              style={{
+                width: `${Math.min(100, Math.round(progress * 100))}%`,
+                height: '100%',
+                backgroundColor: alert ? c.onAccent : c.accentBright,
+              }}
+            />
           </View>
-        ) : (
-          <View style={styles.running}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={spoken}
-                accessibilityHint={r.open}
-                onPress={open}
-                style={({ pressed }) => [styles.time, { opacity: pressed ? 0.6 : 1 }]}>
-                <Icon name="rest" size={26} color={alert ? c.onAccent : c.accentBright} mono={alert} />
-                <Txt variant="number" style={{ fontSize: 32, lineHeight: 36, fontVariant: ['tabular-nums'] }}>
-                  {formatClock(remaining)}
-                </Txt>
+          {done ? (
+            <View style={styles.done}>
+              <Pressable accessibilityRole="button" accessibilityLabel={spoken} onPress={open} style={{ flex: 1 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+                  <Icon name="check" size={22} color={c.onAccent} />
+                  <Txt variant="subheading">{r.done}</Txt>
+                </View>
+                <View style={{ marginTop: 2 }}>
+                  <NextLine next={timer.next} alert />
+                </View>
               </Pressable>
-              <RestStep sign={-1} label={r.minus} alert={alert} size={STEP} onPress={() => adjust(-REST_STEP_SEC)} />
-              <RestStep sign={1} label={r.plus} alert={alert} size={STEP} onPress={() => adjust(REST_STEP_SEC)} />
+              {timer.next ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityHint={r.open}
+                  onPress={open}
+                  style={({ pressed }) => [styles.open, { backgroundColor: '#F2F2F2', opacity: pressed ? 0.6 : 1 }]}>
+                  <Txt style={{ fontWeight: '600', color: '#0A0A0A' }}>{r.openShort}</Txt>
+                </Pressable>
+              ) : null}
               {close}
             </View>
-            <Pressable accessible={false} onPress={open} style={{ marginTop: space.xs }}>
-              <NextLine next={timer.next} alert={alert} />
-            </Pressable>
-          </View>
-        )}
-      </View>
+          ) : (
+            <View style={styles.running}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={spoken}
+                  accessibilityHint={r.open}
+                  onPress={open}
+                  style={({ pressed }) => [styles.time, { opacity: pressed ? 0.6 : 1 }]}>
+                  <Icon name="rest" size={26} color={alert ? c.onAccent : c.accentBright} mono={alert} />
+                  <Txt variant="number" style={{ fontSize: 32, lineHeight: 36, fontVariant: ['tabular-nums'] }}>
+                    {formatClock(remaining)}
+                  </Txt>
+                </Pressable>
+                <RestStep sign={-1} label={r.minus} alert={alert} size={STEP} onPress={() => adjust(-REST_STEP_SEC)} />
+                <RestStep sign={1} label={r.plus} alert={alert} size={STEP} onPress={() => adjust(REST_STEP_SEC)} />
+                {close}
+              </View>
+              <Pressable accessible={false} onPress={open} style={{ marginTop: space.xs }}>
+                <NextLine next={timer.next} alert={alert} />
+              </Pressable>
+            </View>
+          )}
+        </View>
+      </ZoneContext>
     </View>
   );
 }

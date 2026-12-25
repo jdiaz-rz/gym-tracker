@@ -73,6 +73,11 @@ export const en: Dict = {
       descarga: 'Deload',
       discos: 'Bars and plates',
     },
+    theme: {
+      title: 'Appearance',
+      names: { auto: 'Automatic', claro: 'Light', oscuro: 'Dark' },
+      hint: 'Automatic uses your phone’s theme.',
+    },
     groups: {
       training: 'Training',
       calendar: 'Calendar',

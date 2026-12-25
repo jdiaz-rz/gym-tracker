@@ -39,7 +39,9 @@ export function RestStep({
         justifyContent: 'center',
         opacity: pressed ? 0.6 : 1,
       })}>
-      <Txt variant={size.width > 60 ? 'subheading' : 'body'} style={{ fontWeight: '600', color: c.onAccent }}>
+      <Txt
+        variant={size.width > 60 ? 'subheading' : 'body'}
+        style={{ fontWeight: '600', color: alert ? c.onAccent : c.tone('#FFFFFF') }}>
         {`${sign < 0 ? '−' : '+'}${REST_STEP_SEC}`}
       </Txt>
     </Pressable>
@@ -78,7 +80,7 @@ export function NextLine({
   return (
     <Txt variant="small" style={style}>
       {r.nextLabel}{' '}
-      <Txt variant="small" style={{ fontWeight: '600', color: c.onAccent }}>
+      <Txt variant="small" style={{ fontWeight: '600', color: alert ? c.onAccent : c.tone('#FFFFFF') }}>
         {what.filter(Boolean).join(', ')}
       </Txt>
     </Txt>

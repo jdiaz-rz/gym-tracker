@@ -152,7 +152,7 @@ export function OutingList({ outings, sport }: { outings: Outing[]; sport: Outin
                 )}
               </View>
             </View>
-            <Icon name="forward" size={20} color="#8F8F8F" />
+            <Icon name="forward" size={20} color={c.tone('#8F8F8F')} />
           </Pressable>
         );
       })}

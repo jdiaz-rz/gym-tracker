@@ -151,7 +151,7 @@ export default function SummaryScreen() {
           {big ? <RankUpPanel news={big} by={how(big)} /> : null}
           {sets && !records.length ? (
             <Card style={{ paddingVertical: 18, paddingHorizontal: space.lg, flexDirection: 'row', gap: 14 }}>
-              <Icon name="cup" size={32} color="#8F8F8F" mono />
+              <Icon name="cup" size={32} color={c.tone('#8F8F8F')} mono />
               <View style={{ flex: 1, gap: space.xs }}>
                 <Txt variant="subheading">{s.noRecords}</Txt>
                 <Txt variant="small" muted>

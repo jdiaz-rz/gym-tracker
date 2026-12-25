@@ -51,7 +51,8 @@ export function ColorChoice({ value, onChange }: { value: string; onChange: (hex
                   height: 34,
                   borderRadius: 17,
                   backgroundColor: o.hex,
-                  borderWidth: o.id === 'black' ? 1 : 0,
+                  // El que se confunde con la tarjeta lleva borde.
+                  borderWidth: o.id === (c.light ? 'white' : 'black') ? 1 : 0,
                   borderColor: c.textFaint,
                 }}
               />

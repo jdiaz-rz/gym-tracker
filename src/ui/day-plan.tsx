@@ -278,7 +278,7 @@ function ExerciseRow({
           {started ? t.common.countOf(progress?.done ?? 0, ex.sets) : formatSetsReps(ex)}
         </Txt>
         {before && !started && before > ex.sets ? (
-          <Txt style={{ fontSize: 13, lineHeight: 18, color: '#8F8F8F' }}>{p.before(before)}</Txt>
+          <Txt style={{ fontSize: 13, lineHeight: 18, color: c.tone('#8F8F8F') }}>{p.before(before)}</Txt>
         ) : null}
       </View>
     </Pressable>

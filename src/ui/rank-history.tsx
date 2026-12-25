@@ -9,13 +9,14 @@ import { useT } from '@/i18n';
 import { space, useTheme } from '@/theme';
 import { Icon } from '@/ui/icon';
 import { Txt } from '@/ui/primitives';
-import { RANK_TEXT } from '@/ui/rank-colors';
+import { useRankColors } from '@/ui/rank-colors';
 import { RankEmblem } from '@/ui/rank-emblem';
 
 type Props = { reached: MuscleRank['reached']; lifts: Record<string, RankedLift>; today: string };
 
 export function RankHistory({ reached, lifts, today }: Props) {
   const c = useTheme();
+  const ranked = useRankColors();
   const t = useT();
   const k = t.ranks;
   const [open, setOpen] = useState(false);
@@ -34,7 +35,7 @@ export function RankHistory({ reached, lifts, today }: Props) {
           <Txt variant="small" muted>
             {k.highest}
           </Txt>
-          <Txt style={{ fontWeight: '600', color: RANK_TEXT[highest.rank] }}>{k.names[highest.rank]}</Txt>
+          <Txt style={{ fontWeight: '600', color: ranked.text[highest.rank] }}>{k.names[highest.rank]}</Txt>
         </View>
         <Txt variant="small" muted>
           {fullDayMonth(highest.best.date, today, t)}
@@ -56,7 +57,7 @@ export function RankHistory({ reached, lifts, today }: Props) {
               <View key={rank} style={{ ...row, minHeight: 52 }}>
                 <RankEmblem rank={rank} size={28} />
                 <View style={{ flex: 1 }}>
-                  <Txt style={{ fontWeight: '600', color: RANK_TEXT[rank] }}>{k.names[rank]}</Txt>
+                  <Txt style={{ fontWeight: '600', color: ranked.text[rank] }}>{k.names[rank]}</Txt>
                   <Txt variant="small" muted>
                     {`${exerciseName} (${variantName.toLowerCase()}), ${what}`}
                   </Txt>

@@ -6,14 +6,12 @@ import type { From } from '@/db/routines';
 import { type Routine, WEEKDAYS } from '@/domain/routine';
 import { addDays, weekStartOf, weekdayOfDate } from '@/domain/week';
 import { useT } from '@/i18n';
-import { FocusPanelContext, radius, space, useTheme } from '@/theme';
+import { ZoneContext, radius, space, useTheme } from '@/theme';
 import { TextButton } from '@/ui/pieces';
 import { Button, Segments, Txt } from '@/ui/primitives';
 
 /** Día del mes en que empieza la próxima semana. */
 export const nextMondayDay = (today: string) => Number(addDays(weekStartOf(today), 7).slice(8));
-
-const NOW = '#5A5A5A';
 
 export function RoutineWhen({
   current,
@@ -50,7 +48,7 @@ export function RoutineWhen({
       <Txt accessibilityRole="header" variant="subheading" style={{ marginBottom: space.md }}>
         {k.when}
       </Txt>
-      <FocusPanelContext value>
+      <ZoneContext value="panel">
         <Segments
           options={[
             { value: 'proximo_lunes', label: k.onNextMonday },
@@ -77,7 +75,7 @@ export function RoutineWhen({
                       <DayCell
                         key={w}
                         letter={t.common.weekdayInitials[i]}
-                        color={on ? (isNew ? c.accentBright : NOW) : '#161616'}
+                        color={on ? (isNew ? c.accentBright : c.tone('#5A5A5A')) : c.tone('#161616')}
                         on={on}
                         height={30}
                       />
@@ -87,7 +85,7 @@ export function RoutineWhen({
               </View>
             ))}
             <View style={{ marginTop: space.xs, flexDirection: 'row', gap: 14 }}>
-              <Legend color={NOW} text={k.theOneNow} />
+              <Legend color={c.tone('#5A5A5A')} text={k.theOneNow} />
               <Legend color={c.accentBright} text={k.theNewOne} />
             </View>
           </View>
@@ -108,13 +106,14 @@ export function RoutineWhen({
           />
           <TextButton title={t.common.cancel} onPress={onCancel} />
         </View>
-      </FocusPanelContext>
+      </ZoneContext>
     </View>
   );
 }
 
 /** Un día de la semana en una tira: su letra, encendida si se entrena. */
 export function DayCell({ letter, color, on, height }: { letter: string; color: string; on: boolean; height: number }) {
+  const c = useTheme();
   return (
     <View
       style={{
@@ -125,7 +124,10 @@ export function DayCell({ letter, color, on, height }: { letter: string; color: 
         alignItems: 'center',
         justifyContent: 'center',
       }}>
-      <Txt style={{ fontSize: 13, lineHeight: 17, fontWeight: '600', color: on ? '#FFFFFF' : '#7A7A7A' }}>{letter}</Txt>
+      <Txt
+        style={{ fontSize: 13, lineHeight: 17, fontWeight: '600', color: on ? c.tone('#FFFFFF') : c.tone('#7A7A7A') }}>
+        {letter}
+      </Txt>
     </View>
   );
 }

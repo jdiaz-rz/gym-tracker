@@ -106,7 +106,8 @@ export function LevelPicker({
                 style={({ pressed }) => ({
                   height: 60,
                   borderRadius: radius.md,
-                  backgroundColor: n === value ? c.warning : value !== null && n < value ? '#4A3A1A' : c.surfaceRaised,
+                  backgroundColor:
+                    n === value ? c.warning : value !== null && n < value ? c.tone('#4A3A1A') : c.surfaceRaised,
                   alignItems: 'center',
                   justifyContent: 'center',
                   opacity: pressed ? 0.75 : 1,

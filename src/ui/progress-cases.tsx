@@ -24,7 +24,9 @@ export function StartPoint({ value, date }: { value: string; date: string }) {
         </Txt>
       </View>
       <View style={{ height: 78, marginTop: space.xs }} accessibilityElementsHidden>
-        <View style={{ position: 'absolute', left: 22, top: 12, bottom: 0, width: 1, backgroundColor: '#6B6B6B' }} />
+        <View
+          style={{ position: 'absolute', left: 22, top: 12, bottom: 0, width: 1, backgroundColor: c.tone('#6B6B6B') }}
+        />
         <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 1, backgroundColor: c.border }} />
         <Svg width="100%" height={24}>
           <Line
@@ -32,7 +34,7 @@ export function StartPoint({ value, date }: { value: string; date: string }) {
             x2="86%"
             y1={12}
             y2={12}
-            stroke="#7A7A7A"
+            stroke={c.tone('#7A7A7A')}
             strokeWidth={2.2}
             strokeDasharray="2 7"
             strokeLinecap="round"
@@ -102,11 +104,11 @@ export function HelpChart({
                   x2={width}
                   y1={TOP + (i * (FLOOR - TOP)) / 4}
                   y2={TOP + (i * (FLOOR - TOP)) / 4}
-                  stroke="#262626"
+                  stroke={c.tone('#262626')}
                 />
               ))}
               <Path d={`M${x(0)} ${TOP}L${line}L${end} ${TOP}Z`} fill={c.accent} fillOpacity={0.75} />
-              <Path d={`M${x(0)} ${FLOOR}L${line}L${end} ${FLOOR}Z`} fill="#242424" />
+              <Path d={`M${x(0)} ${FLOOR}L${line}L${end} ${FLOOR}Z`} fill={c.tone('#242424')} />
               <Line x1={0} x2={width} y1={FLOOR} y2={FLOOR} stroke={c.text} strokeWidth={1.5} strokeDasharray="4 4" />
               <Line x1={x(selected)} x2={x(selected)} y1={0} y2={FLOOR} stroke={c.textFaint} />
               <Path d={`M${line}`} fill="none" stroke={c.text} strokeWidth={2.2} strokeLinejoin="round" />
@@ -135,7 +137,7 @@ export function HelpChart({
       </View>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: space.lg, marginTop: space.md }}>
         <Mark color={c.accent} text={a.removed} />
-        <Mark color="#4A4A4A" text={a.remaining} />
+        <Mark color={c.tone('#4A4A4A')} text={a.remaining} />
       </View>
     </View>
   );
@@ -168,7 +170,7 @@ export function BodyShare({
   return (
     <View style={{ gap: space.sm }}>
       <View style={{ flexDirection: 'row', gap: 3, height: 14 }}>
-        <View style={{ flex: bodyKg, borderRadius: 7, backgroundColor: '#5A5A5A' }} />
+        <View style={{ flex: bodyKg, borderRadius: 7, backgroundColor: c.tone('#5A5A5A') }} />
         {addedKg > 0 ? (
           <View style={{ flex: Math.max(addedKg, bodyKg / 50), borderRadius: 7, backgroundColor: c.accentBright }} />
         ) : null}

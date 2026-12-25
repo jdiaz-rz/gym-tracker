@@ -1,15 +1,26 @@
-// Tokens de diseño, tomados del tablero de Julián: fondo casi negro, texto claro y un solo acento rojo.
+// Tokens de diseño, tomados de los tableros de Julián («Tema claro» trae las parejas de cada color): fondo casi negro
+// o gris claro, y un solo acento rojo, que es igual en los dos.
 // El rojo se reserva a superficies, bordes e iconos (no tiene contraste suficiente como texto);
 // las alertas usan ámbar para no confundirse con él.
 import { createContext, useContext } from 'react';
 import type { TextStyle } from 'react-native';
 
+import { LIGHT_TONES, type Tone } from './light-tones';
+import { useIsLight } from './scheme';
+
 export type Palette = {
+  light: boolean;
+  /** Un color suelto: se escribe el del oscuro y en el claro sale su pareja. */
+  tone: (dark: Tone) => string;
   background: string;
   /** Paneles: tarjetas y encabezados. */
   surface: string;
-  /** Fondo de los grupos de opciones y de lo que flota. */
+  /** Fondo de lo que se elige dentro de un panel. */
   surfaceRaised: string;
+  /** Lo que flota encima de la pantalla. */
+  floating: string;
+  /** Un campo para escribir. */
+  field: string;
   /** El panel de adentro de lo que se está editando. */
   panel: string;
   /** Botones dentro de un panel (− y +). */
@@ -33,13 +44,19 @@ export type Palette = {
   warning: string;
   switchOn: string;
   switchOff: string;
+  /** Lo que tapa la pantalla detrás de una ventana. */
+  veil: string;
 };
 
 export const palettes: Record<'dark' | 'light', Palette> = {
   dark: {
+    light: false,
+    tone: (dark) => dark,
     background: '#0A0A0A',
     surface: '#141414',
     surfaceRaised: '#1C1C1C',
+    floating: '#1C1C1C',
+    field: '#1C1C1C',
     panel: '#1F1F1F',
     control: '#242424',
     border: '#2A2A2A',
@@ -56,27 +73,33 @@ export const palettes: Record<'dark' | 'light', Palette> = {
     warning: '#D9A441',
     switchOn: '#8A1818',
     switchOff: '#3A3A3A',
+    veil: 'rgba(6,6,6,0.82)',
   },
   light: {
-    background: '#F5F5F5',
+    light: true,
+    tone: (dark) => LIGHT_TONES[dark],
+    background: '#F0F0F0',
     surface: '#FFFFFF',
-    surfaceRaised: '#EDEDED',
+    surfaceRaised: '#E3E3E3',
+    floating: '#FFFFFF',
+    field: '#FFFFFF',
     panel: '#F2F2F2',
     control: '#E4E4E4',
     border: '#D6D6D6',
     line: '#E2E2E2',
-    text: '#0A0A0A',
+    text: '#0F0F0F',
     textSoft: '#333333',
-    textMuted: '#525252',
-    textFaint: '#6B6B6B',
+    textMuted: '#585858',
+    textFaint: '#686868',
     dimmed: '#4A4A4A',
     accent: '#761414',
     accentBright: '#B32424',
     onAccent: '#FFFFFF',
     onAccentMuted: '#F0D2D2',
-    warning: '#9A6B00',
+    warning: '#8F5A00',
     switchOn: '#8A1818',
     switchOff: '#B8B8B8',
+    veil: 'rgba(20,20,20,0.49)',
   },
 };
 
@@ -116,11 +139,26 @@ export const font = {
   label: { fontSize: 14, lineHeight: 19, weight: 500 },
 } as const satisfies Record<string, FontToken>;
 
-/** Dentro del panel de lo que se está editando, que es más claro: los botones suben de tono y las opciones bajan. */
-const focusDark: Palette = { ...palettes.dark, control: '#303030', border: '#3D3D3D', surfaceRaised: '#111111' };
-export const FocusPanelContext = createContext(false);
+/**
+ * Dónde está dibujado algo. `card`: en una tarjeta, que en el claro es blanca y no gris como el fondo. `panel`: dentro de lo que se está editando, donde los botones suben de tono y las opciones
+ * bajan. `red`: encima del rojo, que es igual en los dos temas y por eso usa siempre los colores del oscuro.
+ */
+export type Zone = 'page' | 'card' | 'panel' | 'red';
+export const ZoneContext = createContext<Zone>('page');
 
-/** Paleta activa. Fija en oscuro hasta que exista la preferencia de tema en ajustes. */
+const cards: typeof palettes = {
+  dark: palettes.dark,
+  light: { ...palettes.light, surfaceRaised: '#E9E9E9', field: '#F2F2F2' },
+};
+
+const panels: typeof palettes = {
+  dark: { ...palettes.dark, control: '#303030', border: '#3D3D3D', surfaceRaised: '#111111' },
+  light: { ...palettes.light, control: '#DADADA', border: '#C6C6C6', surfaceRaised: '#FCFCFC' },
+};
+
+/** Los colores de aquí: según el tema elegido y dónde se está dibujando. */
 export function useTheme(): Palette {
-  return useContext(FocusPanelContext) ? focusDark : palettes.dark;
+  const zone = useContext(ZoneContext);
+  const scheme = useIsLight() && zone !== 'red' ? 'light' : 'dark';
+  return (zone === 'panel' ? panels : zone === 'card' ? cards : palettes)[scheme];
 }

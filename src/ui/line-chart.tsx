@@ -81,7 +81,7 @@ export function LineChart({
             {width > 0 ? (
               <Svg width={width} height={HEIGHT}>
                 {RULES.map((r) => (
-                  <Line key={r} x1={0} x2={width} y1={r} y2={r} stroke="#262626" strokeWidth={1} />
+                  <Line key={r} x1={0} x2={width} y1={r} y2={r} stroke={c.tone('#262626')} strokeWidth={1} />
                 ))}
                 {points.length > 1 ? (
                   <Path

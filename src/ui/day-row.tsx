@@ -33,7 +33,7 @@ export function DayRow({
         alignItems: 'center',
         gap: space.sm,
         borderBottomWidth: last ? 0 : 1,
-        borderBottomColor: onRed ? '#333333' : c.border,
+        borderBottomColor: onRed ? c.tone('#333333') : c.border,
       }}>
       {weekday ? (
         <Txt variant="small" muted style={{ width: 36 }}>

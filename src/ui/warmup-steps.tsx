@@ -27,7 +27,7 @@ export function WarmupSteps({ steps }: { steps: WarmupStep[] }) {
               paddingBottom: 7,
               borderRadius: 10,
               borderWidth: s.kind === 'serie' ? 1 : 0,
-              borderColor: '#4A4A4A',
+              borderColor: c.tone('#4A4A4A'),
               backgroundColor: s.kind === 'actual' ? c.accent : s.kind === 'serie' ? 'transparent' : c.panel,
               alignItems: 'center',
               justifyContent: 'flex-end',

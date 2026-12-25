@@ -86,6 +86,7 @@ Sale del tablero «App de entrenamiento: interfaz premium» de Julián. Todo va 
 
 ### Ajustes
 - Perfil y Molestias van arriba, en dos cuadros grandes.
+- «Apariencia» deja elegir el tema: automático (el del celular), claro u oscuro.
 - Lo que solo se prende o apaga (peso sugerido, cambios de hoy, calendario, máquinas en 3D) y el idioma se cambian ahí mismo, sin entrar a otra pantalla. La copia de seguridad también está ahí.
 - «Descanso» y «Avisos» son un solo apartado.
 - Los discos de tu gimnasio se marcan tocando los discos dibujados.
@@ -143,4 +144,4 @@ Sale del tablero «App de entrenamiento: interfaz premium» de Julián. Todo va 
 - **Bienvenida:** «Empezar el lunes» abre Hoy y no Semana, donde los días de esta semana salen tachados. Si se empieza hoy a mitad de semana, el primer día cae hoy y los demás siguen en los días de entreno que quedan. Al armar una rutina propia desde ahí, esa queda elegida.
 - **Animación al abrir:** se salta tocándola, y no sale si el celular tiene las animaciones apagadas ni al entrar desde un aviso.
 - **Mapa de mujer:** sale en todo lo que es 2D cuando en el perfil se elige «Con mujeres». El tablero pinta el hombro y la espalda de una pieza; en la app el hombro lateral y la espalda media se tocan aparte, como en el de hombre. El de 3D no está en el tablero: son los mismos músculos con las proporciones de ese dibujo. La persona de los ejercicios en 3D sigue siendo una sola.
-- **Tema claro:** los colores están listos, pero todavía no se puede elegir.
+- **Tema claro:** está en toda la app y se elige en Ajustes, «Apariencia»; mientras no se elija, la app sigue oscura. Lo que el tablero no trae se decidió así: la pantalla de arranque de Android siempre es oscura; la imagen de un recorrido que se comparte no cambia con el tema; el anillo de «Iniciar» va en rojo suave y la escala de una molestia en ámbar claro; al elegir un músculo en 3D, los demás se aclaran en vez de oscurecerse; ver una foto sigue siendo sobre negro.

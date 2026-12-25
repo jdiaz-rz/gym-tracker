@@ -47,7 +47,7 @@ export function SplitRows({
                   width: `${Math.max(6, (speed(s) / top) * 100)}%`,
                   height: 10,
                   borderRadius: 5,
-                  backgroundColor: fastest ? c.accentBright : '#5A5A5A',
+                  backgroundColor: fastest ? c.accentBright : c.tone('#5A5A5A'),
                 }}
               />
             </View>

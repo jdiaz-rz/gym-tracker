@@ -126,7 +126,7 @@ export default function ImageScreen() {
           accessible
           accessibilityRole="image"
           accessibilityLabel={`${k.preview}. ${[distance, ...stats.map((s) => `${s.label}: ${s.value}`)].filter(Boolean).join(', ')}`}
-          style={{ borderRadius: 14, overflow: 'hidden', borderWidth: 1, borderColor: '#3A3A3A' }}>
+          style={{ borderRadius: 14, overflow: 'hidden', borderWidth: 1, borderColor: c.tone('#3A3A3A') }}>
           {look.back === 'transparente' ? (
             <Squares width={shownWidth} height={(shownWidth * size.height) / size.width} />
           ) : null}

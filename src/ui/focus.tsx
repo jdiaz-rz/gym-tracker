@@ -2,7 +2,7 @@
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
-import { FocusPanelContext, radius, space, useTheme } from '@/theme';
+import { ZoneContext, radius, space, useTheme } from '@/theme';
 
 /** Colores de un renglón según si es el abierto o si hay otro abierto. */
 export function useRowColors(on: boolean, otherOpen: boolean) {
@@ -46,7 +46,7 @@ export function FocusPanel({
         backgroundColor: c.panel,
         gap,
       }}>
-      <FocusPanelContext value={true}>{children}</FocusPanelContext>
+      <ZoneContext value="panel">{children}</ZoneContext>
     </View>
   );
 }

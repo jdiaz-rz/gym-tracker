@@ -2,7 +2,7 @@
 import { View } from 'react-native';
 
 import { useT } from '@/i18n';
-import { FocusPanelContext, space, useTheme } from '@/theme';
+import { ZoneContext, space, useTheme } from '@/theme';
 import { Icon } from '@/ui/icon';
 import { Txt, SmallButton } from '@/ui/primitives';
 
@@ -51,12 +51,12 @@ export function Confirm({
           {note}
         </Txt>
       ) : null}
-      <FocusPanelContext value={true}>
+      <ZoneContext value="panel">
         <View style={{ marginTop: space.lg, flexDirection: 'row', gap: space.sm }}>
           <SmallButton grow title={t.common.cancel} onPress={onNo} />
           <SmallButton grow title={yes} accent disabled={busy} onPress={onYes} />
         </View>
-      </FocusPanelContext>
+      </ZoneContext>
     </View>
   );
 }

@@ -7,7 +7,7 @@ import { chooseCycleDay, cycleDays, skipCycleDay, undoCycleSkip } from '@/db/cyc
 import { type Week, dayAsPlanned } from '@/db/week';
 import type { Routine } from '@/domain/routine';
 import { relativeDay } from '@/domain/week';
-import { FocusPanelContext, space, useTheme } from '@/theme';
+import { ZoneContext, space, useTheme } from '@/theme';
 import { Button, Card, Txt } from '@/ui/primitives';
 import { RestDay } from '@/ui/rest-day';
 import { UndoLine } from '@/ui/undo-line';
@@ -46,7 +46,7 @@ export function CycleNotice({ week, routine, onChanged }: Props) {
       <Txt variant="small" muted style={{ marginTop: space.xs, marginBottom: 14 }}>
         {y.dueText(nameIn(routine, now.dayId))}
       </Txt>
-      <FocusPanelContext value>
+      <ZoneContext value="panel">
         <Button
           title={y.skipDay(nameIn(routine, now.dayId))}
           icon="skip"
@@ -56,7 +56,7 @@ export function CycleNotice({ week, routine, onChanged }: Props) {
             onChanged();
           }}
         />
-      </FocusPanelContext>
+      </ZoneContext>
     </Card>
   );
 }

@@ -64,7 +64,7 @@ export function LeaveDialog({
     return (
       <Modal visible={visible} transparent animationType="fade" onRequestClose={onStay}>
         <ScrollView
-          style={{ flex: 1, backgroundColor: 'rgba(6,6,6,0.82)' }}
+          style={{ flex: 1, backgroundColor: c.veil }}
           contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: space.md }}>
           <View style={contentWidth} accessibilityViewIsModal>
             {children}

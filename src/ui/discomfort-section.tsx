@@ -30,6 +30,9 @@ import { Button, Card, Txt, SmallButton } from '@/ui/primitives';
 
 type Data = { all: Discomfort[]; indications: Indication[]; body: Body };
 
+/** «Cuándo no esperar» llama la atención igual en los dos temas. */
+const URGENT = { back: '#D9A441', ink: '#0A0A0A' };
+
 export function DiscomfortSection() {
   const sex = useFigureSex();
   const c = useTheme();
@@ -164,14 +167,14 @@ export function DiscomfortSection() {
         <Button kind="secondary" title={k.indication.add} icon="add" onPress={() => router.push('/indicacion')} />
       </Card>
 
-      <Card style={{ padding: space.lg, backgroundColor: c.warning, flexDirection: 'row', gap: 14 }}>
-        <Icon name="urgent" size={28} color={c.background} mono />
+      <Card style={{ padding: space.lg, backgroundColor: URGENT.back, flexDirection: 'row', gap: 14 }}>
+        <Icon name="urgent" size={28} color={URGENT.ink} mono />
         <View style={{ flex: 1, gap: 6 }}>
-          <Txt variant="subheading" style={{ fontSize: 19, lineHeight: 24, color: c.background }}>
+          <Txt variant="subheading" style={{ fontSize: 19, lineHeight: 24, color: URGENT.ink }}>
             {s.urgentTitle}
           </Txt>
-          <Txt style={{ color: c.background, fontWeight: '500' }}>{s.urgent}</Txt>
-          <Txt style={{ color: c.background, fontWeight: '700' }}>{s.emergency}</Txt>
+          <Txt style={{ color: URGENT.ink, fontWeight: '500' }}>{s.urgent}</Txt>
+          <Txt style={{ color: URGENT.ink, fontWeight: '700' }}>{s.emergency}</Txt>
         </View>
       </Card>
 

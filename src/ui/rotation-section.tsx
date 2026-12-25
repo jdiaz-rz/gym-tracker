@@ -184,7 +184,13 @@ function Turns({ rotation, today, name }: { rotation: Rotation; today: string; n
         {next ? (
           <View style={{ flex: weeks(next.routineId), minWidth: 130, gap: 10 }}>
             <View
-              style={{ height: 10, borderRadius: 5, borderWidth: 1.5, borderStyle: 'dashed', borderColor: '#6B6B6B' }}
+              style={{
+                height: 10,
+                borderRadius: 5,
+                borderWidth: 1.5,
+                borderStyle: 'dashed',
+                borderColor: c.tone('#6B6B6B'),
+              }}
             />
             <Txt variant="small" muted>
               {k.from(Number(next.from.slice(8)))}

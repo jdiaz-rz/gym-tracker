@@ -80,7 +80,7 @@ export default function ExamplesScreen() {
                         key={w}
                         letter={t.common.weekdayInitials[i]}
                         on={train}
-                        color={train ? '#5A1A1A' : '#1C1C1C'}
+                        color={train ? c.tone('#5A1A1A') : c.tone('#1C1C1C')}
                         height={26}
                       />
                     );

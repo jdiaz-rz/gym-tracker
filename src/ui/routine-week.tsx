@@ -128,7 +128,7 @@ function CycleColumns({ routine, now }: { routine: Routine; now: CycleToday | nu
                     minHeight: 120,
                     borderWidth: 1,
                     borderStyle: 'dashed',
-                    borderColor: on ? c.accentBright : '#3D3D3D',
+                    borderColor: on ? c.accentBright : c.tone('#3D3D3D'),
                     borderRadius: radius.sm + 2,
                     alignItems: 'center',
                     justifyContent: 'center',

@@ -46,7 +46,7 @@ src/
 ├── domain/   Reglas puras, sin pantallas ni base de datos (unidades, músculos y zonas, búsqueda). Con pruebas.
 ├── db/       Base de datos local: migraciones, catálogo inicial y acceso a datos.
 ├── ui/       Componentes visuales reutilizables.
-├── theme/    Colores y medidas (escala de negros con acento rojo oscuro).
+├── theme/    Colores y medidas de los temas oscuro y claro, con acento rojo oscuro.
 └── app/      Pantallas (Expo Router).
 ```
 

@@ -61,7 +61,7 @@ function WarmupMark() {
         width: 24,
         height: 24,
         borderWidth: 1.5,
-        borderColor: '#6B6B6B',
+        borderColor: c.tone('#6B6B6B'),
         borderRadius: 7,
         alignItems: 'center',
         justifyContent: 'center',

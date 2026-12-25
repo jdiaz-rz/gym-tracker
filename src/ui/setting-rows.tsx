@@ -104,7 +104,7 @@ export function Choice({
         justifyContent: center ? 'center' : 'space-between',
         opacity: pressed ? 0.75 : 1,
       })}>
-      {children(selected ? { text: c.background, soft: '#4A4A4A' } : { text: c.text, soft: c.textMuted })}
+      {children(selected ? { text: c.background, soft: c.tone('#4A4A4A') } : { text: c.text, soft: c.textMuted })}
     </Pressable>
   );
 }

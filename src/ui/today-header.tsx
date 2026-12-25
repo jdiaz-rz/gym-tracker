@@ -7,7 +7,7 @@ import type { Muscle } from '@/domain/anatomy';
 import { currentExercise, nameToday } from '@/domain/rest';
 import { type RoutineDay, formatRest } from '@/domain/routine';
 import { useT } from '@/i18n';
-import { FocusPanelContext, contentWidth, radius, space, useTheme } from '@/theme';
+import { ZoneContext, contentWidth, radius, space, useTheme } from '@/theme';
 import { BodyOfDay, musclesOf, useMuscleOf } from '@/ui/body-mini';
 import { commonRest } from '@/ui/day-plan';
 import { Icon } from '@/ui/icon';
@@ -82,7 +82,10 @@ export function TodayHeader({
             <BodyOfDay lit={lit} short={finished} />
           </View>
         ) : null}
-        <TopBar label={dateLabel} />
+        {/* El encabezado es una tarjeta más, aunque llegue de lado a lado. */}
+        <ZoneContext value="card">
+          <TopBar label={dateLabel} />
+        </ZoneContext>
         <Txt
           accessibilityRole="header"
           variant="hero"
@@ -106,12 +109,12 @@ export function TodayHeader({
           </Txt>
         ) : null}
         {skipped ? (
-          <FocusPanelContext value>
+          <ZoneContext value="panel">
             {/* Con fondo, para que el cuerpo no se vea a través. */}
             <View style={{ borderRadius: radius.lg, backgroundColor: c.surface }}>
               <Button kind="secondary" title={s.undo} onPress={skipped.onUndo} />
             </View>
-          </FocusPanelContext>
+          </ZoneContext>
         ) : null}
         {next ? (
           <Pressable

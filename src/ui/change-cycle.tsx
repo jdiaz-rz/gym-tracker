@@ -58,7 +58,7 @@ export function CycleStep({ routine, week }: { routine: Routine; week: Week }) {
                 {i + 1}
               </Txt>
               <View style={{ flex: 1 }}>
-                <Txt variant="heading" style={{ fontSize: 19, lineHeight: 24 }}>
+                <Txt variant="heading" style={{ fontSize: 19, lineHeight: 24, color: on ? c.onAccent : c.text }}>
                   {day.name}
                 </Txt>
                 <Txt variant="small" style={{ color: on ? c.onAccentMuted : c.textMuted }}>

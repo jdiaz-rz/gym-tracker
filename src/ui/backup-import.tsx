@@ -4,7 +4,7 @@ import { Platform, View } from 'react-native';
 import type { BackupSummary } from '@/domain/backup';
 import { shortDate } from '@/domain/logging';
 import { useT } from '@/i18n';
-import { FocusPanelContext, radius, space, useTheme } from '@/theme';
+import { ZoneContext, radius, space, useTheme } from '@/theme';
 import { Warning } from '@/ui/pieces';
 import { Button, Txt } from '@/ui/primitives';
 
@@ -40,7 +40,7 @@ export function ImportPreview({
         borderRadius: radius.md,
         backgroundColor: isCopy ? c.border : c.surface,
       }}>
-      <Txt variant="small" style={{ fontWeight: '600', color: isCopy ? c.onAccent : c.textMuted }}>
+      <Txt variant="small" style={{ fontWeight: '600', color: isCopy ? c.tone('#FFFFFF') : c.textMuted }}>
         {title}
       </Txt>
       {kinds.map((k) => (
@@ -66,12 +66,12 @@ export function ImportPreview({
         {column(b.theCopy, copy, true)}
       </View>
       <Warning>{b.replacesAll(Platform.OS === 'web')}</Warning>
-      <FocusPanelContext value={true}>
+      <ZoneContext value="panel">
         <View style={{ marginTop: 14, gap: space.sm }}>
           <Button title={b.replace} disabled={busy} onPress={onReplace} />
           <Button kind="secondary" title={t.common.cancel} disabled={busy} onPress={onCancel} />
         </View>
-      </FocusPanelContext>
+      </ZoneContext>
     </View>
   );
 }

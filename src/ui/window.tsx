@@ -2,7 +2,7 @@
 import type { ReactNode } from 'react';
 import { Modal, ScrollView, View } from 'react-native';
 
-import { contentWidth, space } from '@/theme';
+import { contentWidth, space, useTheme } from '@/theme';
 import { FloatPanel } from '@/ui/pieces';
 
 export function Window({
@@ -17,10 +17,11 @@ export function Window({
   onClose: () => void;
   children: ReactNode;
 }) {
+  const c = useTheme();
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <ScrollView
-        style={{ flex: 1, backgroundColor: 'rgba(6,6,6,0.82)' }}
+        style={{ flex: 1, backgroundColor: c.veil }}
         // Arriba, para que el teclado no la tape.
         contentContainerStyle={{ paddingHorizontal: space.md, paddingTop: 96, paddingBottom: space.xl }}
         keyboardShouldPersistTaps="handled">

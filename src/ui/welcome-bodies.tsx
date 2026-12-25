@@ -8,17 +8,9 @@ import { MUSCLES, type Muscle } from '@/domain/anatomy';
 import { FLAT_FRONT, FLAT_VIEW } from '@/domain/body-2d';
 import { useTheme } from '@/theme';
 import { FlatDrawing } from '@/ui/body-flat';
+import { WELCOME } from '@/ui/body-tones';
 import { useOpened } from '@/ui/first-time';
 import type { Tones } from '@/ui/rank-colors';
-
-const YESTERDAY = {
-  muscle: { base: '#3D3D3D', light: '#565656', shade: '#2B2B2B' },
-  plain: { base: '#262626', light: '#363636', shade: '#1B1B1B' },
-};
-const TODAY = {
-  muscle: { base: '#A81F1F', light: '#B33C3C', shade: '#761616' },
-  plain: { base: '#343434', light: '#4E4E4E', shade: '#242424' },
-};
 
 function Figure({ width, tones }: { width: number; tones: { muscle: Tones; plain: Tones } }) {
   const { x, y, width: w, height: h } = FLAT_VIEW;
@@ -49,6 +41,7 @@ function Fade({ id, from, to, opacity = 1 }: { id: string; from: number; to: num
 /** `floor`: a qué altura de la pantalla (0 a 1) empieza la frase. Ahí los cuerpos ya se están borrando. */
 export function WelcomeBodies({ width, top, floor }: { width: number; top: number; floor: number }) {
   const opened = useOpened();
+  const tones = WELCOME[useTheme().light ? 'light' : 'dark'];
   const p = useSharedValue(0);
   useEffect(() => {
     if (opened) p.set(withDelay(250, withTiming(1, { duration: 1000, easing: Easing.bezier(0.2, 0.75, 0.2, 1) })));
@@ -69,12 +62,12 @@ export function WelcomeBodies({ width, top, floor }: { width: number; top: numbe
       style={[StyleSheet.absoluteFill, { overflow: 'hidden', pointerEvents: 'none' }]}>
       <View style={{ position: 'absolute', left: (width - 390 * s) / 2, top, width: 390 * s }}>
         <View style={{ position: 'absolute', left: -46 * s, top: 128 * s, height: 520 * s, overflow: 'hidden' }}>
-          <Figure width={232 * s} tones={YESTERDAY} />
+          <Figure width={232 * s} tones={tones.yesterday} />
           <Fade id="welcomeYesterday" from={0.3} to={0.62} opacity={0.9} />
         </View>
         <Animated.View
           style={[{ position: 'absolute', left: 104 * s, top: 72 * s, transformOrigin: 'top left' }, arriving]}>
-          <Figure width={318 * s} tones={TODAY} />
+          <Figure width={318 * s} tones={tones.today} />
         </Animated.View>
       </View>
       <Fade id="welcomeFloor" from={floor - 0.15} to={floor + 0.06} />

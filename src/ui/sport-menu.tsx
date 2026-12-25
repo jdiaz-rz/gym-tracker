@@ -65,7 +65,7 @@ export function SportMenu({ current }: { current: SportId }) {
           height: 44,
           paddingHorizontal: space.sm,
           borderRadius: radius.md,
-          backgroundColor: c.surfaceRaised,
+          backgroundColor: c.field,
           flexDirection: 'row',
           alignItems: 'center',
           gap: 3,
@@ -80,7 +80,7 @@ export function SportMenu({ current }: { current: SportId }) {
             accessibilityRole="button"
             accessibilityLabel={t.sports.menu.close}
             onPress={() => setOpen(false)}
-            style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: 'rgba(6,6,6,0.78)' }}
+            style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: c.veil }}
           />
           <View
             style={[contentWidth, { marginTop: insets.top + space.md, paddingHorizontal: space.md }]}
@@ -93,8 +93,8 @@ export function SportMenu({ current }: { current: SportId }) {
                 gap: space.sm,
                 borderRadius: 24,
                 borderWidth: 1,
-                borderColor: '#333333',
-                backgroundColor: c.surfaceRaised,
+                borderColor: c.tone('#333333'),
+                backgroundColor: c.floating,
               }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', paddingLeft: space.md }}>
                 <Txt accessibilityRole="header" variant="heading" style={{ flex: 1 }}>
@@ -116,7 +116,7 @@ export function SportMenu({ current }: { current: SportId }) {
                       paddingHorizontal: space.lg,
                       paddingVertical: space.md,
                       borderRadius: 18,
-                      backgroundColor: on ? c.accent : '#262626',
+                      backgroundColor: on ? c.accent : c.light ? c.panel : c.tone('#262626'),
                       flexDirection: 'row',
                       alignItems: 'center',
                       gap: space.lg,
@@ -136,7 +136,7 @@ export function SportMenu({ current }: { current: SportId }) {
                     {on ? (
                       <Icon name="check" color={c.onAccent} mono />
                     ) : (
-                      <Icon name="forward" size={20} color="#8F8F8F" />
+                      <Icon name="forward" size={20} color={c.tone('#8F8F8F')} />
                     )}
                   </Pressable>
                 );

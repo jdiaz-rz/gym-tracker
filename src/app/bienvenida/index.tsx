@@ -18,8 +18,6 @@ import { Button, Txt } from '@/ui/primitives';
 import { useRestTimer } from '@/ui/rest-timer';
 import { WelcomeBodies } from '@/ui/welcome-bodies';
 
-const QUIET = '#7D7D7D';
-
 export default function WelcomeScreen() {
   const c = useTheme();
   const t = useT();
@@ -78,7 +76,7 @@ export default function WelcomeScreen() {
             <Txt variant="title" maxFontSizeMultiplier={1} style={headline}>
               {k.headline[0]}
             </Txt>
-            <Txt variant="title" maxFontSizeMultiplier={1} style={[headline, { color: QUIET }]}>
+            <Txt variant="title" maxFontSizeMultiplier={1} style={[headline, { color: c.tone('#7D7D7D') }]}>
               {k.headline[1]}
             </Txt>
           </View>

@@ -109,8 +109,8 @@ export function RecordStart({ sport }: { sport: OutingSport & { id: OutingSportI
             padding: 10,
             borderRadius: 93,
             borderWidth: 1,
-            borderColor: '#4A1212',
-            backgroundColor: '#260A0A',
+            borderColor: c.tone('#4A1212'),
+            backgroundColor: c.tone('#260A0A'),
           }}>
           <Pressable
             accessibilityRole="button"

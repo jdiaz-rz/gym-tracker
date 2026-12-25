@@ -60,7 +60,7 @@ export function WeekBars({
             borderTopWidth: 1,
             borderBottomWidth: 1,
             borderTopColor: c.border,
-            borderBottomColor: '#4A4A4A',
+            borderBottomColor: c.tone('#4A4A4A'),
             gap: 5,
           }}>
           {bars.map((b, i) => (
@@ -84,7 +84,7 @@ export function WeekBars({
                   height: b.value > 0 ? `${Math.max(4, (b.value / max) * 100)}%` : 3,
                   borderTopLeftRadius: 5,
                   borderTopRightRadius: 5,
-                  backgroundColor: i === selected ? c.accentBright : '#5A5A5A',
+                  backgroundColor: i === selected ? c.accentBright : c.tone('#5A5A5A'),
                 }}
               />
             </Pressable>

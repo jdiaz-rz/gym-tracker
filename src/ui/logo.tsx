@@ -3,6 +3,8 @@ import { useId } from 'react';
 import { View } from 'react-native';
 import Svg, { Defs, G, LinearGradient, Path, Stop } from 'react-native-svg';
 
+import { useTheme } from '@/theme';
+import { LIGHT_TONES } from '@/theme/light-tones';
 import { LOGO, LOGO_SMALL, type Face } from '@/ui/logo-shapes';
 import { Txt } from '@/ui/primitives';
 
@@ -10,13 +12,17 @@ export const APP_NAME = 'Fortka';
 
 /** Las caras de un nivel, cada una con su degradado. `id` no se puede repetir en la pantalla. */
 export function LogoFaces({ faces, id }: { faces: readonly Face[]; id: string }) {
+  // En el tema claro los grises se cambian por su pareja; los rojos son iguales.
+  const { light } = useTheme();
+  const pairs: Record<string, string | undefined> = LIGHT_TONES;
+  const shown = (hex: string) => (light && pairs[hex.toUpperCase()]) || hex;
   return (
     <>
       <Defs>
         {faces.map((f, i) => (
           <LinearGradient key={f.d} id={`${id}${i}`} x1={0} y1={f.from} x2={0} y2={f.to} gradientUnits="userSpaceOnUse">
-            <Stop offset={0} stopColor={f.colors[0]} />
-            <Stop offset={1} stopColor={f.colors[1]} />
+            <Stop offset={0} stopColor={shown(f.colors[0])} />
+            <Stop offset={1} stopColor={shown(f.colors[1])} />
           </LinearGradient>
         ))}
       </Defs>

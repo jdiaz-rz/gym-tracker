@@ -57,7 +57,7 @@ export function Switch({ on }: { on: boolean }) {
         backgroundColor: on ? c.switchOn : c.switchOff,
         alignItems: on ? 'flex-end' : 'flex-start',
       }}>
-      <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: c.text }} />
+      <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: c.light ? c.onAccent : c.text }} />
     </View>
   );
 }

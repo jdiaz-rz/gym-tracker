@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { Pressable, type StyleProp, View, type ViewStyle } from 'react-native';
 
 import type { Muscle } from '@/domain/anatomy';
-import { FocusPanelContext, radius, space, touch, useTheme } from '@/theme';
+import { ZoneContext, radius, space, touch, useTheme } from '@/theme';
 import { BodyPair } from '@/ui/body-mini';
 import { Icon, type IconName } from '@/ui/icon';
 import { Card, CARD_BLEED, IconButton, Txt } from '@/ui/primitives';
@@ -19,7 +19,7 @@ export function LevelBar({ level, style }: { level: number; style?: StyleProp<Vi
       {LEVELS.map((i) => (
         <View
           key={i}
-          style={{ flex: 1, height: 8, borderRadius: 2, backgroundColor: i < level ? c.warning : '#333333' }}
+          style={{ flex: 1, height: 8, borderRadius: 2, backgroundColor: i < level ? c.warning : c.tone('#333333') }}
         />
       ))}
     </View>
@@ -73,7 +73,7 @@ export function FloatPanel({
     <Card
       inset={inset}
       style={[
-        { padding: space.lg, backgroundColor: c.surfaceRaised, borderWidth: 1, borderColor: '#333333' },
+        { padding: space.lg, backgroundColor: c.floating, borderWidth: 1, borderColor: c.tone('#333333') },
         big ? { paddingTop: 22, borderRadius: 24 } : null,
         style,
       ]}>
@@ -90,7 +90,7 @@ export function FloatPanel({
           </View>
         ) : null}
       </View>
-      <FocusPanelContext value={true}>{children}</FocusPanelContext>
+      <ZoneContext value="panel">{children}</ZoneContext>
     </Card>
   );
 }
@@ -187,7 +187,7 @@ export function OptionRow({
       </View>
       {disabled ? null : (
         <View style={{ alignSelf: 'center' }}>
-          <Icon name="forward" size={20} color="#8F8F8F" />
+          <Icon name="forward" size={20} color={c.tone('#8F8F8F')} />
         </View>
       )}
     </Pressable>
@@ -224,7 +224,7 @@ export function MenuRow({
         minHeight: 60,
         paddingVertical: detail ? space.md : 6,
         borderTopWidth: first ? 0 : 1,
-        borderTopColor: '#2A2A2A',
+        borderTopColor: c.tone('#2A2A2A'),
         flexDirection: 'row',
         alignItems: 'center',
         gap: space.lg,
@@ -239,7 +239,7 @@ export function MenuRow({
           </Txt>
         ) : null}
       </View>
-      {end === 'forward' ? <Icon name={end} size={20} color="#8F8F8F" /> : <Icon name={end} size={24} />}
+      {end === 'forward' ? <Icon name={end} size={20} color={c.tone('#8F8F8F')} /> : <Icon name={end} size={24} />}
     </Pressable>
   );
 }
@@ -253,11 +253,19 @@ export function NumberBox({ n, on, size = 30 }: { n: number; /** En rojo. */ on:
         width: size,
         height: size,
         borderRadius: Math.round(size / 3),
-        backgroundColor: on ? c.accent : '#2A2A2A',
+        backgroundColor: on ? c.accent : c.tone('#2A2A2A'),
         alignItems: 'center',
         justifyContent: 'center',
       }}>
-      <Txt style={{ fontSize: size / 2, lineHeight: size / 2 + 5, fontWeight: '600', color: c.onAccent }}>{n}</Txt>
+      <Txt
+        style={{
+          fontSize: size / 2,
+          lineHeight: size / 2 + 5,
+          fontWeight: '600',
+          color: on ? c.onAccent : c.tone('#FFFFFF'),
+        }}>
+        {n}
+      </Txt>
     </View>
   );
 }
@@ -309,7 +317,7 @@ export function DayPick({
         ) : null}
       </View>
       <BodyPair lit={lit} />
-      <Icon name="forward" size={20} color="#8F8F8F" />
+      <Icon name="forward" size={20} color={c.tone('#8F8F8F')} />
     </Pressable>
   );
 }

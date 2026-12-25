@@ -3,8 +3,8 @@ import type { Frame } from '@/domain/map-frame';
 
 import { loadStyle } from './map-style';
 
-export async function drawMap(frame: Frame): Promise<string> {
-  const style = await loadStyle();
+export async function drawMap(frame: Frame, light: boolean): Promise<string> {
+  const style = await loadStyle(light);
   // Al usarlo y no al abrir la app: en Expo Go esta pieza no existe, y ahí solo falla el mapa.
   const { StaticMapImageManager } = await import('@maplibre/maplibre-react-native');
   return StaticMapImageManager.createImage({

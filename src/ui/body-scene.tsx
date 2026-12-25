@@ -10,20 +10,23 @@ import type { Sex } from '@/domain/profile';
 import { type Look, Redraw, guardRender, useSafeFrame } from '@/ui/scene-parts';
 
 const FOV = 24;
-const BASE = '#333333';
-const PLAIN = '#4A4A4A';
-const HAIR = '#969696';
+/** Lo que no es músculo. */
+const DARK = { base: '#333333', rest: '#4A4A4A', hair: '#969696' };
+const LIGHT: typeof DARK = { base: '#A0A0A0', rest: '#C0C0C0', hair: '#8A8A8A' };
 /** Qué tan oscuro queda el surco entre músculos (1 = igual que el resto). */
 const GROOVE = 0.62;
 
 /** Qué músculo hay en un punto del cuadro (de 0 a 1, desde arriba a la izquierda). */
 export type Pick = (x: number, y: number) => Muscle | null;
 
-/** Al elegir un músculo, él conserva su color (es su rango) y lo demás se oscurece. */
-const DIMMED = 0.3;
+/** Al elegir un músculo, él conserva su color (es su rango) y lo demás se acerca al fondo. */
+const DIMMED = 0.7;
 
-function Part({ part, color, dim }: { part: BodyPart; color: string; dim: boolean }) {
-  const shown = useMemo(() => new Color(color).multiplyScalar(dim ? DIMMED : 1), [color, dim]);
+function Part({ part, color, dim, light }: { part: BodyPart; color: string; dim: boolean; light: boolean }) {
+  const shown = useMemo(
+    () => new Color(color).lerp(new Color(light ? '#FFFFFF' : '#000000'), dim ? DIMMED : 0),
+    [color, dim, light],
+  );
   const geometry = useMemo(() => {
     const g = new BufferGeometry();
     g.setAttribute('position', new Float32BufferAttribute(part.triangles, 3));
@@ -97,6 +100,7 @@ export type BodySceneProps = {
   redrawRef: RefObject<() => void>;
   pickRef: RefObject<Pick>;
   background: string;
+  light: boolean;
   onDrawn: () => void;
   onFail: (e: unknown) => void;
 };
@@ -109,9 +113,11 @@ export default function BodyScene({
   redrawRef,
   pickRef,
   background,
+  light,
   onDrawn,
   onFail,
 }: BodySceneProps) {
+  const gray = light ? LIGHT : DARK;
   return (
     <Canvas
       flat
@@ -130,7 +136,8 @@ export default function BodyScene({
         <Part
           key={part.muscle ?? part.kind}
           part={part}
-          color={part.muscle ? colors[part.muscle] : part.kind === 'base' ? BASE : part.kind === 'hair' ? HAIR : PLAIN}
+          color={part.muscle ? colors[part.muscle] : part.kind === 'muscle' ? gray.rest : gray[part.kind]}
+          light={light}
           dim={selected !== null && part.muscle !== selected}
         />
       ))}

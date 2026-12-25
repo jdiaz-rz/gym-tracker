@@ -2,6 +2,7 @@
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
+import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import {
@@ -19,7 +20,7 @@ import { useT } from '@/i18n';
 import { getExercise, getVariant } from '@/db/catalog';
 import { getMachineInfo } from '@/db/machine';
 import { settingsSummary } from '@/domain/machine';
-import { space } from '@/theme';
+import { ZoneContext, space } from '@/theme';
 import { IconButton, Txt } from '@/ui/primitives';
 
 const MAX_ZOOM = 5;
@@ -107,51 +108,55 @@ export default function PhotoScreen() {
   }));
 
   return (
-    <GestureHandlerRootView
-      style={{ flex: 1, backgroundColor: '#000', paddingTop: insets.top, paddingBottom: insets.bottom }}>
-      <View
-        style={{
-          paddingVertical: space.lg,
-          paddingHorizontal: 14,
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: 8,
-        }}>
-        <IconButton
-          icon="close"
-          size={26}
-          label={t.session.machine.closePhoto}
-          onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
-        />
-        <Txt variant="subheading" style={{ flex: 1 }} numberOfLines={2}>
-          {title}
-        </Txt>
-      </View>
-
-      <GestureDetector gesture={gestures}>
-        <View style={{ flex: 1, overflow: 'hidden' }} onLayout={(e) => setSize(e.nativeEvent.layout)}>
-          <Animated.View style={[{ flex: 1 }, imageStyle]}>
-            {photo ? (
-              <Image
-                source={{ uri: photo }}
-                style={{ flex: 1 }}
-                contentFit="contain"
-                accessibilityLabel={t.session.machine.photoOf(title)}
-              />
-            ) : null}
-          </Animated.View>
-        </View>
-      </GestureDetector>
-
-      {note ? (
-        <ScrollView
-          style={{ flexGrow: 0, maxHeight: '30%' }}
-          contentContainerStyle={{ padding: space.xl, paddingBottom: space.xxl }}>
-          <Txt variant="subheading" style={{ fontWeight: '400' }}>
-            {note}
+    // Sobre negro también en el tema claro.
+    <ZoneContext value="red">
+      <StatusBar style="light" />
+      <GestureHandlerRootView
+        style={{ flex: 1, backgroundColor: '#000', paddingTop: insets.top, paddingBottom: insets.bottom }}>
+        <View
+          style={{
+            paddingVertical: space.lg,
+            paddingHorizontal: 14,
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 8,
+          }}>
+          <IconButton
+            icon="close"
+            size={26}
+            label={t.session.machine.closePhoto}
+            onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+          />
+          <Txt variant="subheading" style={{ flex: 1 }} numberOfLines={2}>
+            {title}
           </Txt>
-        </ScrollView>
-      ) : null}
-    </GestureHandlerRootView>
+        </View>
+
+        <GestureDetector gesture={gestures}>
+          <View style={{ flex: 1, overflow: 'hidden' }} onLayout={(e) => setSize(e.nativeEvent.layout)}>
+            <Animated.View style={[{ flex: 1 }, imageStyle]}>
+              {photo ? (
+                <Image
+                  source={{ uri: photo }}
+                  style={{ flex: 1 }}
+                  contentFit="contain"
+                  accessibilityLabel={t.session.machine.photoOf(title)}
+                />
+              ) : null}
+            </Animated.View>
+          </View>
+        </GestureDetector>
+
+        {note ? (
+          <ScrollView
+            style={{ flexGrow: 0, maxHeight: '30%' }}
+            contentContainerStyle={{ padding: space.xl, paddingBottom: space.xxl }}>
+            <Txt variant="subheading" style={{ fontWeight: '400' }}>
+              {note}
+            </Txt>
+          </ScrollView>
+        ) : null}
+      </GestureHandlerRootView>
+    </ZoneContext>
   );
 }

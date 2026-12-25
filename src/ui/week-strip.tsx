@@ -34,7 +34,7 @@ export function WeekStrip({
         const day = planned && routine.days.find((d) => d.id === planned.dayId);
         const red = !!planned && !!moved?.has(planned.dayId);
         const isToday = date === week.today;
-        const strong = isToday || red ? c.onAccent : c.textMuted;
+        const strong = red ? c.onAccent : isToday ? c.tone('#FFFFFF') : c.textMuted;
         return (
           <View
             key={date}
@@ -58,7 +58,9 @@ export function WeekStrip({
             </View>
             <View style={{ height: 18, justifyContent: 'center' }}>
               {isToday ? (
-                <Txt style={{ fontSize: 13, lineHeight: 17, fontWeight: '600' }}>{capitalize(t.common.today)}</Txt>
+                <Txt style={{ fontSize: 13, lineHeight: 17, fontWeight: '600', color: strong }}>
+                  {capitalize(t.common.today)}
+                </Txt>
               ) : planned && week.done.has(planned.dayId) ? (
                 <Icon name="check" size={16} color={c.textMuted} mono />
               ) : null}

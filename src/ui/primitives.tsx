@@ -13,7 +13,7 @@ import {
 } from 'react-native';
 
 import type { WeightUnit } from '@/domain/units';
-import { font, radius, space, touch, typeface, useTheme } from '@/theme';
+import { ZoneContext, font, radius, space, touch, typeface, useTheme } from '@/theme';
 import { Icon, type IconName } from '@/ui/icon';
 
 type TxtVariant = keyof typeof font;
@@ -67,6 +67,7 @@ export const CARD_BLEED = space.md;
 export function Card({
   inset,
   style,
+  children,
   ...rest
 }: ViewProps & { /** Dentro de otro panel o de una fila. */ inset?: boolean }) {
   const c = useTheme();
@@ -76,8 +77,9 @@ export function Card({
         { backgroundColor: c.surface, borderRadius: radius.lg, marginHorizontal: inset ? 0 : -CARD_BLEED },
         style,
       ]}
-      {...rest}
-    />
+      {...rest}>
+      <ZoneContext value="card">{children}</ZoneContext>
+    </View>
   );
 }
 
@@ -104,7 +106,7 @@ export function Button({
   // La principal sin nada que guardar se apaga en su propio rojo, para que se siga leyendo.
   const off = primary && disabled;
   const fill = off
-    ? '#2B0D0D'
+    ? c.tone('#2B0D0D')
     : primary
       ? c.accent
       : kind === 'light'
@@ -112,7 +114,7 @@ export function Button({
         : kind === 'filled'
           ? c.surfaceRaised
           : null;
-  const ink = off ? '#B59A9A' : primary ? c.onAccent : kind === 'light' ? c.background : c.text;
+  const ink = off ? c.tone('#B59A9A') : primary ? c.onAccent : kind === 'light' ? c.background : c.text;
   return (
     <Pressable
       accessibilityRole="button"
@@ -335,7 +337,7 @@ export function CheckMark({ on, size = 24 }: { on: boolean; size?: number }) {
         height: size,
         borderRadius: size / 2,
         borderWidth: 1,
-        borderColor: on ? c.accent : '#4A4A4A',
+        borderColor: on ? c.accent : c.tone('#4A4A4A'),
         backgroundColor: on ? c.accent : 'transparent',
         alignItems: 'center',
         justifyContent: 'center',

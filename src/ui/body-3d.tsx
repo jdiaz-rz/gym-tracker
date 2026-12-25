@@ -19,14 +19,12 @@ import { BodyFlat } from '@/ui/body-flat';
 import { BodyTurn } from '@/ui/body-turn';
 import { RankCard, WorkCard } from '@/ui/muscle-card';
 import { Button, Card, Segments, Txt } from '@/ui/primitives';
-import { NO_RANK_TONES, RANK_TONES, WORK_TONES } from '@/ui/rank-colors';
+import { RANK_TONES, useRankColors } from '@/ui/rank-colors';
 import { RankGuide, RankList, WorkList, WorkSquare } from '@/ui/rank-list';
 import { closedBy3D } from '@/ui/safe-scene';
 import { Icon } from '@/ui/icon';
 
 const HEIGHT = 420;
-/** En 3D lo que no tiene color va más claro, para que se vea la forma. */
-const PLAIN_3D = '#5A5A5A';
 const LEVELS: WorkLevel[] = [0, 1, 2, 3];
 
 /** Versiones del cuerpo: plano, como en el diseño de Julián, o en 3D. */
@@ -54,6 +52,10 @@ export function BodySection({ records, goals, today }: Props) {
   const db = useSQLiteContext();
   const t = useT();
   const k = t.body3d;
+  const c = useTheme();
+  const ranked = useRankColors();
+  // En 3D lo que no tiene color va distinto que en 2D, para que se vea la forma.
+  const plain3D = c.light ? '#D8D8D8' : '#5A5A5A';
   const [state, setState] = useState<State | null>(null);
   const [selected, setSelected] = useState<Muscle | null>(null);
   useFocusEffect(
@@ -83,7 +85,10 @@ export function BodySection({ records, goals, today }: Props) {
   const byMuscle = <T,>(of: (m: Muscle) => T) =>
     Object.fromEntries(MUSCLES.map((m) => [m, of(m)])) as Record<Muscle, T>;
   const tones = (m: Muscle) => {
-    if (week) return levelOf(work[m]) === 0 ? null : WORK_TONES[levelOf(work[m])];
+    if (week) {
+      const level = levelOf(work[m]);
+      return level === 0 ? null : ranked.work[level];
+    }
     const now = ranks.muscles?.[m];
     return now ? RANK_TONES[now.rank] : null;
   };
@@ -120,15 +125,15 @@ export function BodySection({ records, goals, today }: Props) {
           <View style={{ height: HEIGHT, marginTop: space.md, overflow: 'hidden' }}>
             {view === 'plano' ? (
               <BodyFlat
-                colors={byMuscle((m) => tones(m) ?? NO_RANK_TONES)}
-                plain={NO_RANK_TONES}
+                colors={byMuscle((m) => tones(m) ?? ranked.none)}
+                plain={ranked.none}
                 selected={shown}
                 onSelect={select}
                 label={week ? k.a11y : t.ranks.a11y}
               />
             ) : (
               <BodyTurn
-                colors={byMuscle((m) => tones(m)?.base ?? PLAIN_3D)}
+                colors={byMuscle((m) => tones(m)?.base ?? plain3D)}
                 selected={selected}
                 onSelect={select}
                 label={week ? k.a11y : t.ranks.a11y}

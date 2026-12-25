@@ -11,7 +11,7 @@ import { type CommitContext, type CommitWhat, commitToRoutine, loadItems, saveIt
 import { type Routine, isSavedDay } from '@/domain/routine';
 import { type TodayItem, itemOf, removeItem, updateItem } from '@/domain/today';
 import type { Week } from '@/db/week';
-import { FocusPanelContext, contentWidth, radius, space, useTheme } from '@/theme';
+import { ZoneContext, contentWidth, radius, space, useTheme } from '@/theme';
 import { Icon } from '@/ui/icon';
 import { Txt, IconButton, SmallButton } from '@/ui/primitives';
 import { isOwn } from '@/ui/today-editor';
@@ -131,10 +131,10 @@ export function TodayNoticeBanner({
           {
             borderRadius: radius.lg,
             borderWidth: 1,
-            borderColor: '#3D3D3D',
-            backgroundColor: c.control,
+            borderColor: c.tone('#3D3D3D'),
+            backgroundColor: c.light ? c.floating : c.control,
             shadowColor: '#000',
-            shadowOpacity: 0.6,
+            shadowOpacity: c.light ? 0.2 : 0.6,
             shadowRadius: 16,
             elevation: 12,
           },
@@ -145,7 +145,7 @@ export function TodayNoticeBanner({
             <Txt variant="small" muted style={{ marginTop: 3, marginBottom: 14 }}>
               {t.today.notice.ifNothing}
             </Txt>
-            <FocusPanelContext value>
+            <ZoneContext value="panel">
               <View style={{ flexDirection: 'row', gap: space.sm }}>
                 <View style={{ flex: 1.6 }}>
                   <SmallButton title={t.today.notice.alsoRoutine} onPress={() => onRoutine(what)} accent />
@@ -154,7 +154,7 @@ export function TodayNoticeBanner({
                   <SmallButton title={t.today.notice.onlyToday} onPress={onClose} />
                 </View>
               </View>
-            </FocusPanelContext>
+            </ZoneContext>
           </View>
         ) : (
           <View style={{ minHeight: 60, paddingLeft: space.lg, paddingRight: 6, flexDirection: 'row', gap: 10 }}>

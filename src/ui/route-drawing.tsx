@@ -16,14 +16,11 @@ import { Card, Txt } from '@/ui/primitives';
 
 const HEIGHT = 290;
 const PAD = { top: 20, right: 20, bottom: 20, left: 20 };
-const SLOW = '#A3A3A3';
-/** Encima del mapa, casi blanco: las calles también son grises. */
-const SLOW_ON_MAP = '#F2F2F2';
-const FAST = '#E03131';
 
 export function RouteDrawing({ path }: { path: PathPoint[][] }) {
   const c = useTheme();
   const k = useT().record.route;
+  const fastColor = c.tone('#E03131');
   const [width, setWidth] = useState(0);
   const db = useSQLiteContext();
   const [mapOn, setMapOn] = useState(false);
@@ -43,7 +40,7 @@ export function RouteDrawing({ path }: { path: PathPoint[][] }) {
     HEIGHT,
     PAD,
   );
-  const map = useMapImage(mapOn ? frame : null, attempt);
+  const map = useMapImage(mapOn ? frame : null, attempt, c.light);
   const lines = frame ? placeIn(frame, pieces) : [];
   const begin = lines[0]?.points[0];
   const end = lines.at(-1)?.points.at(-1);
@@ -56,11 +53,11 @@ export function RouteDrawing({ path }: { path: PathPoint[][] }) {
         accessibilityRole="image"
         accessibilityLabel={k.label}
         onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
-        style={{ height: HEIGHT, borderRadius: 16, overflow: 'hidden', backgroundColor: '#101010' }}>
+        style={{ height: HEIGHT, borderRadius: 16, overflow: 'hidden', backgroundColor: c.tone('#101010') }}>
         {map.uri ? <Image source={{ uri: map.uri }} style={{ position: 'absolute', width, height: HEIGHT }} /> : null}
         {width > 0 ? (
           <Svg width={width} height={HEIGHT} style={{ position: 'absolute' }}>
-            {/* Lo rápido va encima, para que en una pista no lo tape otra vuelta. */}
+            {/* Sobre el mapa, lo demás resalta más: las calles también son grises. Lo rápido va encima, para que en una pista no lo tape otra vuelta. */}
             {[false, true].flatMap((fast) =>
               lines
                 .filter((l) => l.fast === fast)
@@ -69,7 +66,7 @@ export function RouteDrawing({ path }: { path: PathPoint[][] }) {
                     key={`${fast}${i}`}
                     points={text(l.points)}
                     fill="none"
-                    stroke={fast ? FAST : map.uri ? SLOW_ON_MAP : SLOW}
+                    stroke={fast ? fastColor : c.tone(map.uri ? '#F2F2F2' : '#A3A3A3')}
                     strokeWidth={fast ? 5.5 : 4}
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -87,7 +84,7 @@ export function RouteDrawing({ path }: { path: PathPoint[][] }) {
         <Legend text={k.begin} style={{ borderRadius: 6, borderWidth: 2.5, borderColor: c.text }} />
         <Legend text={k.end} style={{ borderRadius: 6, backgroundColor: c.text }} />
         {hasFast ? (
-          <Legend text={k.fast} style={{ width: 18, height: 6, borderRadius: 3, backgroundColor: FAST }} />
+          <Legend text={k.fast} style={{ width: 18, height: 6, borderRadius: 3, backgroundColor: fastColor }} />
         ) : null}
       </View>
       {map.uri && MAP ? (

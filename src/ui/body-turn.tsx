@@ -97,6 +97,7 @@ export function BodyTurn({
                   redrawRef={redraw}
                   pickRef={pick}
                   background={c.surface}
+                  light={c.light}
                   {...guard}
                 />
               )}

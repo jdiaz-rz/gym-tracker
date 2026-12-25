@@ -72,6 +72,11 @@ export const es = {
       descarga: 'Descarga',
       discos: 'Barras y discos',
     },
+    theme: {
+      title: 'Apariencia',
+      names: { auto: 'Automático', claro: 'Claro', oscuro: 'Oscuro' },
+      hint: 'Automático usa el tema de tu celular.',
+    },
     groups: {
       training: 'Entrenamiento',
       calendar: 'Calendario',

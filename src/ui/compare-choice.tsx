@@ -8,16 +8,16 @@ import { FIGURES } from '@/domain/figures-2d';
 import type { Sex } from '@/domain/profile';
 import { space, useTheme } from '@/theme';
 import { FlatDrawing } from '@/ui/body-flat';
+import { COMPARE } from '@/ui/body-tones';
 import { Txt } from '@/ui/primitives';
 import type { Tones } from '@/ui/rank-colors';
 
-const GRAY: Tones = { base: '#4A4A4A', light: '#626262', shade: '#343434' };
-const ALL_GRAY = Object.fromEntries(MUSCLES.map((m) => [m, GRAY])) as Record<Muscle, Tones>;
-
 function FigureDrawing({ side }: { side: FlatSide }) {
+  const gray = COMPARE[useTheme().light ? 'light' : 'dark'];
+  const colors = Object.fromEntries(MUSCLES.map((m) => [m, gray])) as Record<Muscle, Tones>;
   return (
     <Svg width={50} height={140} viewBox="26 2 148 414">
-      <FlatDrawing drawing={side} colors={ALL_GRAY} plain={GRAY} selected={null} />
+      <FlatDrawing drawing={side} colors={colors} plain={gray} selected={null} />
     </Svg>
   );
 }
@@ -46,8 +46,8 @@ export function CompareChoice({
         paddingHorizontal: space.sm,
         borderRadius: 16,
         borderWidth: 2,
-        borderColor: selected ? c.text : c.surfaceRaised,
-        backgroundColor: c.surfaceRaised,
+        borderColor: selected ? c.text : c.panel,
+        backgroundColor: c.panel,
         alignItems: 'center',
         gap: space.md,
         opacity: pressed ? 0.75 : 1,

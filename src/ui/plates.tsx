@@ -123,7 +123,7 @@ function BarDialog({
         <Rect x={252} y={16} width={70} height={12} rx={4} fill={c.textMuted} />
         <Rect x={74} y={9} width={8} height={26} rx={2} fill={c.accentBright} />
         <Rect x={244} y={9} width={8} height={26} rx={2} fill={c.accentBright} />
-        <Rect x={82} y={19} width={162} height={6} fill="#6B6B6B" />
+        <Rect x={82} y={19} width={162} height={6} fill={c.tone('#6B6B6B')} />
       </Svg>
       <Txt variant="small" muted style={{ marginBottom: 6 }}>
         {k.weight(variant.unit)}
@@ -143,7 +143,7 @@ function BarDialog({
               height: 60,
               paddingHorizontal: space.lg,
               borderRadius: radius.md,
-              backgroundColor: '#0F0F0F',
+              backgroundColor: c.tone('#0F0F0F'),
               color: c.text,
             },
           ]}
@@ -158,7 +158,7 @@ function BarDialog({
               width: 60,
               height: 60,
               borderRadius: radius.md,
-              backgroundColor: '#2A2A2A',
+              backgroundColor: c.tone('#2A2A2A'),
               alignItems: 'center',
               justifyContent: 'center',
               opacity: pressed ? 0.6 : 1,
@@ -274,7 +274,7 @@ function PlateButton({
         borderRadius: size / 2,
         borderWidth: 1.5,
         borderStyle: on ? 'solid' : 'dashed',
-        borderColor: on ? '#8F2222' : '#5A5A5A',
+        borderColor: on ? '#8F2222' : c.tone('#5A5A5A'),
         backgroundColor: on ? c.accent : 'transparent',
         alignItems: 'center',
         justifyContent: 'center',

@@ -223,7 +223,7 @@ function BigNumber({
         onSubmitEditing={onSubmit}
         keyboardType={keyboardType}
         placeholder={placeholder}
-        placeholderTextColor="#4A4A4A"
+        placeholderTextColor={c.tone('#4A4A4A')}
         accessibilityLabel={a11y}
         selectTextOnFocus
         style={withTypeface(
@@ -231,7 +231,7 @@ function BigNumber({
             height: 70,
             marginBottom: space.sm,
             padding: 0,
-            color: c.onAccent,
+            color: c.tone('#FFFFFF'),
             fontSize,
             letterSpacing: -0.02 * fontSize,
           },

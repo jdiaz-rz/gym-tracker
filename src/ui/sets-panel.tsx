@@ -22,7 +22,7 @@ import {
 } from '@/domain/set-draft';
 import { type WarmupSet, warmupLoad } from '@/domain/warmup';
 import { useT } from '@/i18n';
-import { space, useTheme } from '@/theme';
+import { ZoneContext, space, useTheme } from '@/theme';
 import { BarLine, usePlates } from '@/ui/plates';
 import { Card, IconButton, SmallButton, Txt } from '@/ui/primitives';
 import { SetEntry, type SetItem, type SetValues } from '@/ui/set-entry';
@@ -340,18 +340,20 @@ export function SetsPanel(props: Props) {
   return (
     <>
       <Card style={{ marginTop: space.sm, backgroundColor: c.accent, padding: space.xs, paddingTop: 0 }}>
-        <View style={{ paddingVertical: 10, paddingLeft: space.md, flexDirection: 'row', alignItems: 'center' }}>
-          <View style={{ flex: 1 }}>
-            <Txt accessibilityRole="header" variant="heading" style={{ fontSize: 19, lineHeight: 24 }}>
-              {titleOf(active)}
-            </Txt>
-            <Txt variant="small" style={{ color: c.onAccentMuted }}>
-              {k.noted(`${load} ${active.variant.unit} × ${noted}`)}
-            </Txt>
+        <ZoneContext value="red">
+          <View style={{ paddingVertical: 10, paddingLeft: space.md, flexDirection: 'row', alignItems: 'center' }}>
+            <View style={{ flex: 1 }}>
+              <Txt accessibilityRole="header" variant="heading" style={{ fontSize: 19, lineHeight: 24 }}>
+                {titleOf(active)}
+              </Txt>
+              <Txt variant="small" style={{ color: c.onAccentMuted }}>
+                {k.noted(`${load} ${active.variant.unit} × ${noted}`)}
+              </Txt>
+            </View>
+            <IconButton icon="close" label={k.close} onPress={() => setPicked(null)} />
           </View>
-          <IconButton icon="close" label={k.close} onPress={() => setPicked(null)} />
-        </View>
-        <View style={{ padding: space.md, paddingTop: space.lg, borderRadius: 18, backgroundColor: '#1A1A1A' }}>
+        </ZoneContext>
+        <View style={{ padding: space.md, paddingTop: space.lg, borderRadius: 18, backgroundColor: c.tone('#1A1A1A') }}>
           {entry}
         </View>
       </Card>

@@ -114,6 +114,7 @@ export function Hair({ pieces, color, flat }: { pieces: FlatPiece[]; color: stri
 }
 
 function Half({ drawing, colors, plain, selected }: Drawing) {
+  const c = useTheme();
   const body = drawing.filter((p) => !p.hair);
   return (
     <>
@@ -130,7 +131,7 @@ function Half({ drawing, colors, plain, selected }: Drawing) {
       <Hair pieces={drawing.filter((p) => p.hair === 'half')} color={plain.base} />
       {body.map(({ muscle, d }) =>
         muscle !== null && muscle === selected ? (
-          <Path key={d} d={d} fill="none" stroke="#FFFFFF" strokeWidth={2} strokeLinejoin="round" />
+          <Path key={d} d={d} fill="none" stroke={c.tone('#FFFFFF')} strokeWidth={2} strokeLinejoin="round" />
         ) : null,
       )}
     </>

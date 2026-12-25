@@ -35,7 +35,11 @@ export function Field({
           strong ? withTypeface({ fontSize: 17 }, 600) : withTypeface({ fontSize: wide || dark ? 17 : 16 }),
           {
             color: c.text,
-            backgroundColor: dark ? '#0F0F0F' : strong || (wide && rest.multiline) ? c.panel : c.surfaceRaised,
+            backgroundColor: dark
+              ? c.tone('#0F0F0F')
+              : (strong || (wide && rest.multiline)) && !c.light
+                ? c.panel
+                : c.field,
             minHeight: wide && rest.multiline ? 104 : strong || wide || dark ? 56 : 52,
             paddingVertical: rest.multiline ? 14 : 0,
             textAlignVertical: rest.multiline ? 'top' : 'center',
@@ -74,10 +78,10 @@ export function BigNumberField(props: TextInputProps) {
   const c = useTheme();
   return (
     <CenteredInput
-      placeholderTextColor="#5A5A5A"
+      placeholderTextColor={c.tone('#5A5A5A')}
       style={[
         withTypeface({ fontSize: 56, letterSpacing: -1.1 }, 600, 118),
-        { height: 80, padding: 0, borderBottomWidth: 1, borderBottomColor: '#4A4A4A', color: c.text },
+        { height: 80, padding: 0, borderBottomWidth: 1, borderBottomColor: c.tone('#4A4A4A'), color: c.text },
       ]}
       {...props}
     />
@@ -107,7 +111,7 @@ export function BigStepField({
       style={{
         paddingBottom: plain ? 0 : 10,
         borderBottomWidth: plain ? 0 : 1,
-        borderBottomColor: '#333333',
+        borderBottomColor: c.tone('#333333'),
         flexDirection: 'row',
         alignItems: 'center',
         gap: space.md,
@@ -139,7 +143,7 @@ export function SearchField(props: TextInputProps) {
         minHeight: 54,
         paddingHorizontal: space.lg,
         borderRadius: 16,
-        backgroundColor: c.surfaceRaised,
+        backgroundColor: c.field,
         flexDirection: 'row',
         alignItems: 'center',
         gap: space.md,

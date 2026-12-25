@@ -10,7 +10,7 @@ import { type Backup, type BackupSummary, backupSummary, parseBackup } from '@/d
 import { localDate, shortDate } from '@/domain/logging';
 import { daysBetween } from '@/domain/records';
 import { useT } from '@/i18n';
-import { FocusPanelContext, space, useTheme } from '@/theme';
+import { ZoneContext, space, useTheme } from '@/theme';
 import {
   CAN_SAVE_TO_DEVICE,
   type ExportMode,
@@ -156,7 +156,7 @@ export function BackupSection() {
       ) : choosing ? (
         <View style={{ padding: 14, borderRadius: 18, backgroundColor: c.panel }}>
           <Txt variant="subheading">{b.where}</Txt>
-          <FocusPanelContext value={true}>
+          <ZoneContext value="panel">
             <View style={{ marginTop: space.md, gap: space.sm }}>
               <Button icon="export" title={b.share} disabled={busy} onPress={() => onExport('share')} />
               <Button
@@ -180,7 +180,7 @@ export function BackupSection() {
                 />
               ) : null}
             </View>
-          </FocusPanelContext>
+          </ZoneContext>
           <Txt variant="small" muted style={{ marginTop: space.md }}>
             {folder || SAVES_TO_DOWNLOADS ? b.folderHint : b.firstTime}
           </Txt>

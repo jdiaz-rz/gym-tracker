@@ -31,8 +31,8 @@ export function useFlatColors(): Record<CalendarMark, string> {
   const c = useTheme();
   return {
     completo: c.accent,
-    en_parte: '#4A2424',
-    saltado: '#4A4A4A',
+    en_parte: c.tone('#4A2424'),
+    saltado: c.tone('#4A4A4A'),
     descanso: c.control,
     vacio: c.surface,
   };
@@ -81,9 +81,16 @@ export function DayCell({
         justifyContent: 'center',
       }}>
       {mark === 'en_parte' ? (
-        // En parte: medio cuadrito en rojo.
+        // En parte: el rojo solo llena lo de abajo.
         <View
-          style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '50%', backgroundColor: c.accent }}
+          style={{
+            position: 'absolute',
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: c.light ? '30%' : '50%',
+            backgroundColor: c.accent,
+          }}
         />
       ) : null}
       {mark === 'saltado' ? (
@@ -92,7 +99,7 @@ export function DayCell({
             position: 'absolute',
             width: '150%',
             height: small ? 1 : 2,
-            backgroundColor: '#6B6B6B',
+            backgroundColor: c.tone('#6B6B6B'),
             transform: [{ rotate: '-45deg' }],
           }}
         />
@@ -101,7 +108,12 @@ export function DayCell({
         <Txt
           variant="small"
           style={{
-            color: today || (mark !== 'descanso' && mark !== 'vacio') ? c.onAccent : c.textMuted,
+            color:
+              mark === 'completo'
+                ? c.onAccent
+                : today || trained(mark) || mark === 'saltado'
+                  ? c.tone('#FFFFFF')
+                  : c.textMuted,
             fontWeight: today ? '700' : '400',
           }}>
           {Number(date.slice(8))}

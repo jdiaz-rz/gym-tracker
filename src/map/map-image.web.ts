@@ -5,8 +5,8 @@ import type { Frame } from '@/domain/map-frame';
 
 import { loadStyle } from './map-style';
 
-export async function drawMap(frame: Frame): Promise<string> {
-  const [style, { default: maplibre }] = await Promise.all([loadStyle(), import('maplibre-gl')]);
+export async function drawMap(frame: Frame, light: boolean): Promise<string> {
+  const [style, { default: maplibre }] = await Promise.all([loadStyle(light), import('maplibre-gl')]);
   const box = document.createElement('div');
   box.style.cssText = `position:fixed;left:-9999px;top:0;width:${frame.width}px;height:${frame.height}px`;
   document.body.appendChild(box);

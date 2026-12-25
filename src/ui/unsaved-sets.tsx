@@ -9,7 +9,7 @@ import { loadUnsaved, saveUnsaved } from '@/db/unsaved';
 import type { RoutineDay } from '@/domain/routine';
 import { type UnsavedSet, positionOf } from '@/domain/set-draft';
 import { useT } from '@/i18n';
-import { FocusPanelContext, space, useTheme } from '@/theme';
+import { ZoneContext, space, useTheme } from '@/theme';
 import { NAME_LEFT } from '@/ui/day-plan';
 import { SmallButton, Txt } from '@/ui/primitives';
 import { UndoLine } from '@/ui/undo-line';
@@ -104,7 +104,7 @@ export function UnsavedSets({
           {written(i)}
         </Row>
       ))}
-      <FocusPanelContext value>
+      <ZoneContext value="panel">
         <View style={{ marginTop: 10, flexDirection: 'row', gap: space.sm }}>
           <SmallButton
             grow
@@ -122,7 +122,7 @@ export function UnsavedSets({
           />
           <SmallButton grow title={k.discard} disabled={busy} onPress={() => run(() => state.discard(slotId))} />
         </View>
-      </FocusPanelContext>
+      </ZoneContext>
     </View>
   );
 }

@@ -3,10 +3,12 @@ import { View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import type { Rank } from '@/domain/ranks';
+import { useTheme } from '@/theme';
 import { RANK_EMBLEMS } from '@/ui/rank-emblems';
 
 /** Va siempre junto al nombre del rango: por eso no se lee en voz alta. */
 export function RankEmblem({ rank, size }: { rank: Rank | null; size: number }) {
+  const c = useTheme();
   if (rank === null) {
     const side = Math.round(size * 0.65);
     return (
@@ -17,7 +19,7 @@ export function RankEmblem({ rank, size }: { rank: Rank | null; size: number }) 
             height: side,
             borderWidth: 1.5,
             borderStyle: 'dashed',
-            borderColor: '#5A5A5A',
+            borderColor: c.tone('#5A5A5A'),
             borderRadius: side * 0.27,
           }}
         />

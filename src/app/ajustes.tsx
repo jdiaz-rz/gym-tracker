@@ -25,6 +25,7 @@ import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { useRestTimer } from '@/ui/rest-timer';
 import { RowsCard, SettingRow } from '@/ui/setting-rows';
 import { CalendarSettings, LanguageSettings, Machine3DSettings, useFlag } from '@/ui/settings-sections';
+import { ThemeSettings } from '@/ui/theme-settings';
 
 type Status = { deload: DeloadSettings; profile: Profile; body: Body; plates: PlateSetup };
 
@@ -116,6 +117,9 @@ export default function SettingsScreen() {
           onPress={toggleAsk}
         />
       </RowsCard>
+
+      <SectionLabel>{k.theme.title}</SectionLabel>
+      <ThemeSettings />
 
       <SectionLabel>{k.groups.calendar}</SectionLabel>
       <CalendarSettings />

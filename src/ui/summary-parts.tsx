@@ -10,7 +10,7 @@ import type { Dict } from '@/i18n/es';
 import { space, useTheme } from '@/theme';
 import { Icon } from '@/ui/icon';
 import { Card, Txt } from '@/ui/primitives';
-import { RANK_TEXT, RANK_TONES } from '@/ui/rank-colors';
+import { RANK_TONES, useRankColors } from '@/ui/rank-colors';
 import { RankEmblem } from '@/ui/rank-emblem';
 
 const openProgress = (lift: DayLift) =>
@@ -104,8 +104,9 @@ const leftOf = (news: RankNews, t: Dict) =>
 
 /** Subió de rango: es lo más grande del resumen. */
 export function RankUpPanel({ news, by }: { news: RankNews; /** Con qué ejercicio. */ by: string }) {
+  const ranked = useRankColors();
   const t = useT();
-  const color = RANK_TEXT[news.rank];
+  const color = ranked.text[news.rank];
   return (
     <Card
       style={{
@@ -146,6 +147,7 @@ export function RankUpPanel({ news, by }: { news: RankNews; /** Con qué ejercic
 
 /** Un rango en un renglón: el que sigue igual, el primero o los demás que subieron. */
 export function RankPanel({ news }: { news: RankNews }) {
+  const ranked = useRankColors();
   const t = useT();
   const s = t.summary;
   const what = { subio: s.up, primero: s.first, igual: s.still, bajo: s.now }[news.kind];
@@ -159,7 +161,7 @@ export function RankPanel({ news }: { news: RankNews }) {
         </Txt>
         <Txt variant="heading" style={{ fontSize: 19, lineHeight: 24 }}>
           {what}
-          <Txt variant="heading" style={{ fontSize: 19, lineHeight: 24, color: RANK_TEXT[news.rank] }}>
+          <Txt variant="heading" style={{ fontSize: 19, lineHeight: 24, color: ranked.text[news.rank] }}>
             {t.ranks.names[news.rank]}
           </Txt>
         </Txt>
@@ -220,13 +222,14 @@ export function LeftRow({
   first: boolean;
   onPress: () => void;
 }) {
+  const c = useTheme();
   return (
     <Row first={first} minHeight={58} onPress={onPress}>
       <Txt style={{ flex: 1, fontWeight: '600' }}>{name}</Txt>
       <Txt variant="small" muted>
         {detail}
       </Txt>
-      <Icon name="forward" size={20} color="#8F8F8F" />
+      <Icon name="forward" size={20} color={c.tone('#8F8F8F')} />
     </Row>
   );
 }

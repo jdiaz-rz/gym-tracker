@@ -48,7 +48,7 @@ export function tabOptions(title: string, icon: IconName, c: Palette): Options {
   return {
     title,
     tabBarIcon: ({ focused }) => (
-      <Icon name={icon} size={26} mono={!focused} color={focused ? c.onAccent : c.textFaint} />
+      <Icon name={icon} size={26} mono={!focused} color={focused ? c.tone('#FFFFFF') : c.textFaint} />
     ),
     tabBarLabel: ({ focused }) => (
       <Txt
@@ -59,7 +59,7 @@ export function tabOptions(title: string, icon: IconName, c: Palette): Options {
           fontSize: 12,
           lineHeight: 16,
           fontWeight: focused ? '600' : '400',
-          color: focused ? c.onAccent : c.textFaint,
+          color: focused ? c.tone('#FFFFFF') : c.textFaint,
         }}>
         {title}
       </Txt>

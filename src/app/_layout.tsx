@@ -1,4 +1,4 @@
-import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import { loadAsync } from 'expo-font';
 import { type SQLiteDatabase, SQLiteProvider } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
@@ -9,6 +9,7 @@ import { migrate } from '@/db/migrations';
 import { needsWelcome } from '@/db/welcome';
 import { useT } from '@/i18n';
 import { FONT_FAMILY, useTheme } from '@/theme';
+import { recallScheme } from '@/theme/remember';
 import { setWelcome } from '@/ui/first-time';
 import { KeyboardSpace } from '@/ui/keyboard-space';
 import { loadChoices } from '@/ui/load-choices';
@@ -17,7 +18,9 @@ import { RestBar } from '@/ui/rest-bar';
 import { RestTimerProvider } from '@/ui/rest-timer';
 import { ScreenHeader } from '@/ui/screen-header';
 
-/** Prepara la base y la letra, y mira el idioma, el último deporte y si toca la bienvenida antes de mostrar la primera pantalla. */
+recallScheme();
+
+/** Prepara la base y la letra, y mira el idioma, el tema, el último deporte y si toca la bienvenida antes de mostrar la primera pantalla. */
 async function init(db: SQLiteDatabase) {
   await Promise.all([migrate(db), loadAsync({ [FONT_FAMILY]: require('../../assets/fonts/Archivo.ttf') })]);
   await loadChoices(db);
@@ -27,10 +30,11 @@ async function init(db: SQLiteDatabase) {
 export default function RootLayout() {
   const c = useTheme();
   const t = useT();
+  const base = c.light ? DefaultTheme : DarkTheme;
   const navTheme = {
-    ...DarkTheme,
+    ...base,
     colors: {
-      ...DarkTheme.colors,
+      ...base.colors,
       primary: c.accent,
       background: c.background,
       card: c.background,
@@ -45,7 +49,7 @@ export default function RootLayout() {
       <SQLiteProvider databaseName="gym.db" onInit={init}>
         <RestTimerProvider>
           <ThemeProvider value={navTheme}>
-            <StatusBar style="light" />
+            <StatusBar style={c.light ? 'dark' : 'light'} />
             <KeyboardSpace>
               <Stack screenOptions={{ header: (props) => <ScreenHeader {...props} /> }}>
                 <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
