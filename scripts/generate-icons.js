@@ -34,10 +34,10 @@ function svg({ size, background = null, rounded = false, scale = 1, logo = '' })
 const OUTPUTS = [
   // iOS y Android sin íconos adaptables: cuadrado lleno; el sistema recorta las esquinas.
   ['icon.png', { size: 1024, background: BACKGROUND, scale: 0.75, logo: faces(LOGO) }],
-  // Android adaptable: el logo debe quedar dentro del círculo seguro (61 % central).
-  ['android-icon-foreground.png', { size: 512, scale: 0.64, logo: faces(LOGO) }],
+  // Android adaptable: el logo va dentro del círculo seguro (61 % central) y con aire alrededor.
+  ['android-icon-foreground.png', { size: 512, scale: 0.51, logo: faces(LOGO) }],
   ['android-icon-background.png', { size: 512, background: BACKGROUND }],
-  ['android-icon-monochrome.png', { size: 432, scale: 0.64, logo: mono }],
+  ['android-icon-monochrome.png', { size: 432, scale: 0.51, logo: mono }],
   // El aviso fijo de una salida con GPS. El del descanso va dibujado en modules/rest-alarm.
   ['notification-icon.png', { size: 192, scale: 0.94, logo: mono }],
   // Android siempre pone algo al abrir: va vacío, para que la animación empiece en negro (`src/ui/opening.tsx`).
