@@ -7,11 +7,16 @@ export const ease: typeof es = {
   title: 'What weight costs here',
   equal: (here, there, name) => `${here} here is like ${there} on ${name}`,
   equalBody: (here, there, name) => `${here} here is like moving ${there} on ${name}, counting your body`,
+  equalThere: (there, here, name) => `${there} on ${name} is like ${here} here`,
   each: (load) => `${load} in each hand`,
   measured: (n) => `Measured with ${weeks(n)}. It adjusts by itself every week you do both.`,
   similar: (n) =>
     `Approximate, with ${weeks(n)}: it’s another movement for the same muscle. It improves every week you do both.`,
   sibling: (n) => `Compared with the other one, with ${weeks(n)}. It adjusts by itself every week you use both.`,
+  unknown: (name) =>
+    `We don’t know yet how it compares with ${name}. Use both within the same 4 weeks and they get compared, or tell us yourself.`,
+  tell: 'I’ll say it',
+  fixHere: (there, name) => `How much would you load here so it costs the same as ${there} on ${name}?`,
   manual: 'You set this.',
   typical: (name) =>
     `That’s usual for this kind of machine, not yours. To measure it, also do free weights, like ${name}, within the same 4 weeks.`,

@@ -14,6 +14,8 @@ export type EaseVariant = {
   lift: string;
   /** Lo que puso la persona a mano, o null si se mide sola. */
   manual: number | null;
+  /** Borrada pero con series: cuenta, pero no se propone. */
+  archived?: boolean;
 };
 
 export type EaseHow = 'mano' | 'libre' | 'parecido' | 'hermana' | 'tipica';
@@ -230,6 +232,35 @@ export function factorFor(set: RankSet, v: EaseVariant, to: EaseVariant, kg: num
   return own / kgAt(placeOf(kg * perRep, there), here);
 }
 
+/** Como `factorFor`, pero la serie es de `from` y `kg` es lo que costaría lo mismo en `v`. */
+export function factorInto(set: RankSet, from: EaseVariant, v: EaseVariant, kg: number, known: Known): number | null {
+  const own = strength({ ...set, lift: from.lift }, known.person);
+  const there = rankSteps(from.lift, known.person, set.date, known.eases[from.id]?.factor ?? 1);
+  const here = rankSteps(v.lift, known.person, set.date);
+  if (!there || !here || kg <= 0 || own <= 0) return null;
+  const perRep = own / totalKg(set, from, known.person);
+  return (kg * perRep) / kgAt(placeOf(own, there), here);
+}
+
+/** La otra máquina igual del mismo ejercicio con que conviene compararla: la ya comparada, la de fábrica o la usada. */
+export function twinOf(v: EaseVariant, known: Known): EaseVariant | null {
+  const score = (o: EaseVariant) =>
+    (known.eases[v.id]?.against === o.id || known.eases[o.id]?.against === v.id ? 8 : 0) +
+    (o.manual !== null ? 4 : 0) +
+    (o.id === o.lift ? 2 : 0) +
+    (known.sets.some((s) => s.variantId === o.id) ? 1 : 0);
+  return known.variants
+    .filter((o) => o.id !== v.id && o.exerciseId === v.exerciseId && o.lift === v.lift && !o.archived)
+    .reduce<EaseVariant | null>((top, o) => (!top || score(o) > score(top) ? o : top), null);
+}
+
+/**
+ * Entre dos máquinas sin peso libre, ¿ya se sabe cuánto cuesta una frente a la otra? Las dos sin medir valen lo mismo
+ * para la cuenta, pero eso no quiere decir que cuesten igual.
+ */
+export const twinsKnown = (v: EaseVariant, o: EaseVariant, known: Known): boolean =>
+  known.eases[v.id]?.against === o.id || known.eases[o.id]?.against === v.id || v.manual !== null || o.manual !== null;
+
 export type Hint =
   /** Se midió: esta carga aquí es como aquella allá. */
   | { kind: 'igual'; set: RankSet; other: EaseVariant; kg: number }
@@ -251,14 +282,19 @@ export function hintFor(v: EaseVariant, known: Known): Hint | null {
   if (rest && !movesBody(v.lift) && (!own || rest.set.date > own.date)) {
     const { other, set } = rest;
     // De otra máquina igual que todavía no se ha medido no se sabe nada, aunque la primera sí esté medida.
-    const linked = known.eases[v.id]?.against === other.id || known.eases[other.id]?.against === v.id;
+    const linked =
+      known.eases[v.id]?.against === other.id ||
+      known.eases[other.id]?.against === v.id ||
+      (v.lift === other.lift && !referenceFor(v, known.variants) && twinsKnown(v, other, known));
     const alike = v.lift === other.lift && how(v) === 'tipica' && !linked;
     const kg = alike && v.lift in RANK_LIFTS ? null : sameEffort(set, v, known);
     const rough = !linked && (how(v) === 'tipica' || how(other) === 'tipica');
     if (kg !== null) return { kind: 'empezar', set, other, kg, rough };
     return own || !known.eases[v.id] ? null : { kind: 'nueva' };
   }
-  const other = known.variants.find((o) => o.id === known.eases[v.id]?.against);
+  const twin = v.lift in RANK_LIFTS && !referenceFor(v, known.variants) ? twinOf(v, known) : null;
+  const against = known.eases[v.id]?.against;
+  const other = known.variants.find((o) => o.id === against) ?? (twin && twinsKnown(v, twin, known) ? twin : null);
   const kg = own && other ? sameEffort(own, other, known) : null;
   return own && other && kg !== null ? { kind: 'igual', set: own, other, kg } : null;
 }

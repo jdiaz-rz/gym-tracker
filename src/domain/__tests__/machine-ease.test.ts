@@ -5,6 +5,7 @@ import {
   type Ease,
   type EaseVariant,
   factorFor,
+  factorInto,
   hintFor,
   lastBest,
   machineEases,
@@ -94,6 +95,25 @@ describe('cuánto cuesta el peso en una máquina', () => {
         k.eases,
       ).abductores;
     expect(ranks([sets[1]])?.score).toBeCloseTo(ranks([sets[0]])!.score);
+  });
+
+  it('sin peso libre, cuadrar dos máquinas a mano ajusta la copia y no la de fábrica', () => {
+    const other = copy('dura', 'abductor.maquina');
+    const easy = set('abductor.maquina', '2026-12-14', 50, 12);
+    const before = know([easy], [other]);
+    expect(hintFor(other, before)).toEqual({ kind: 'nueva' });
+    // «50 kg de la primera me cuestan como 30 aquí», sin haberla usado.
+    const manual = factorInto(easy, get('abductor.maquina'), other, 30, before)!;
+    expect(manual).toBeCloseTo(0.6);
+    const fixed = copy('dura', 'abductor.maquina', manual);
+    const k = know([easy], [fixed]);
+    expect(k.eases['abductor.maquina'].factor).toBe(1);
+    expect(hintFor(fixed, k)).toMatchObject({ kind: 'empezar', rough: false });
+    expect(sameEffort(easy, fixed, k)).toBeCloseTo(30);
+    expect(hintFor(get('abductor.maquina'), k)).toMatchObject({ kind: 'igual', other: { id: 'dura' } });
+    // Con el rango, 30 kg en la dura valen lo mismo que 50 en la otra.
+    const score = (s: RankSet) => muscleRanks([{ ...s, muscle: 'abductores' }], him, k.eases).abductores!.score;
+    expect(score(set('dura', '2026-12-20', 30, 12, 'abductor.maquina'))).toBeCloseTo(score(easy));
   });
 
   it('la que se compara con una ya medida también queda medida', () => {

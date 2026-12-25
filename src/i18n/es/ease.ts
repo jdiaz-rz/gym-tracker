@@ -7,11 +7,16 @@ export const ease = {
   /** Dominadas y fondos: lo que se mueve en total. */
   equalBody: (here: string, there: string, name: string) =>
     `${here} aquí son como mover ${there} en ${name}, contando tu cuerpo`,
+  equalThere: (there: string, here: string, name: string) => `${there} en ${name} son como ${here} aquí`,
   each: (load: string) => `${load} en cada mano`,
   measured: (n: number) => `Medido con ${weeks(n)}. Se ajusta solo cada semana que hagas los dos.`,
   similar: (n: number) =>
     `Aproximado, con ${weeks(n)}: es otro movimiento del mismo músculo. Mejora cada semana que hagas los dos.`,
   sibling: (n: number) => `Comparada con la otra, con ${weeks(n)}. Se ajusta sola cada semana que uses las dos.`,
+  unknown: (name: string) =>
+    `Todavía no se sabe cuánto cuesta frente a ${name}. Úsalas en las mismas 4 semanas y se comparan solas, o dilo tú.`,
+  tell: 'Decirlo yo',
+  fixHere: (there: string, name: string) => `¿Cuánto pondrías aquí para que cueste lo mismo que ${there} en ${name}?`,
   manual: 'Lo pusiste tú.',
   typical: (name: string) =>
     `Es lo normal en este tipo de máquina, no la tuya. Para medirla, haz también peso libre, como ${name}, en las mismas 4 semanas.`,

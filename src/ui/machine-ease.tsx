@@ -7,8 +7,19 @@ import { View } from 'react-native';
 
 import { type LiftVariant, loadEases, setVariantEase } from '@/db/machine-ease';
 import { isMachine } from '@/domain/catalog';
-import { type Hint, factorFor, hintFor, lastBest, machineEases, referenceFor, sameEffort } from '@/domain/machine-ease';
-import { MACHINE_ONLY } from '@/domain/rank-lifts';
+import {
+  type Hint,
+  factorFor,
+  factorInto,
+  hintFor,
+  lastBest,
+  machineEases,
+  referenceFor,
+  sameEffort,
+  twinOf,
+  twinsKnown,
+} from '@/domain/machine-ease';
+import { MACHINE_ONLY, RANK_LIFTS } from '@/domain/rank-lifts';
 import { movesBody } from '@/domain/ranks';
 import { loadText } from '@/domain/logging';
 import { fromKg, toKg } from '@/domain/units';
@@ -71,8 +82,10 @@ export function EaseSection({ variantId, version }: { variantId: string; version
   const data = useEases(version + changed);
   const v = data?.variants.find((x) => x.id === variantId);
   if (!data || !v) return null;
-  const find = (id: string | null | undefined) => data.variants.find((x) => x.id === id) ?? null;
   const ease = data.eases[v.id];
+  const find = (id: string | null) => data.variants.find((x) => x.id === id) ?? null;
+  const free = find(referenceFor(v, data.variants)?.id ?? null);
+  const twin = find(twinOf(v, data)?.id ?? null);
   // Corregida a mano se sigue mostrando contra lo mismo que cuando se mide sola.
   const against =
     ease?.how === 'mano'
@@ -82,34 +95,48 @@ export function EaseSection({ variantId, version }: { variantId: string; version
           data.person,
         )[v.id].against
       : ease?.against;
-  const free = referenceFor(v, data.variants);
-  const sibling = data.variants.find((x) => x.exerciseId === v.exerciseId && data.eases[x.id]?.against === v.id);
-  const other = find(against) ?? find(free?.id) ?? sibling ?? null;
+  const other = find(against ?? null) ?? free ?? twin;
+  // Sin peso libre con que medirla, la de fábrica es la de partida: lo que se corrige es siempre la otra.
+  const target = !free && other && v.id === v.lift ? other : v;
+  const manual = target.manual !== null;
+  const known = !other || free || other.lift !== v.lift || twinsKnown(v, other, data);
   const own = lastBest(v.id, data.sets, data.person);
-  const kg = own && other ? sameEffort(own, other, data) : null;
-  const how = ease?.how === 'tipica' && !free && sibling ? 'hermana' : (ease?.how ?? 'tipica');
-  const twin = data.variants.some((x) => x.id !== v.id && x.exerciseId === v.exerciseId && x.lift === v.lift);
-  const weeks = ease?.weeks || (sibling ? data.eases[sibling.id].weeks : 0);
+  const kg = own && other && known ? sameEffort(own, other, data) : null;
+  // Para decirlo a mano sirve una serie de cualquiera de las dos.
+  const theirs = !own && !free && other ? lastBest(other.id, data.sets, data.person) : null;
+  const set = own ?? theirs;
+  const [from, to] = own ? [v, other] : [other, v];
+  const typed = Number((draft ?? '').replace(',', '.'));
+  const typedKg = to && Number.isFinite(typed) ? toKg(typed, to.unit) : 0;
+  const factor =
+    set && from && to
+      ? target.id === from.id
+        ? factorFor(set, from, to, typedKg, data)
+        : factorInto(set, from, to, typedKg, data)
+      : null;
+  const start = set && from && to && known ? sameEffort(set, to, data) : null;
+  const canFix = set !== null && other !== null && v.lift in RANK_LIFTS && (!free || kg !== null);
 
-  const save = async (factor: number | null) => {
-    await setVariantEase(db, v.id, factor);
+  const save = async (value: number | null) => {
+    await setVariantEase(db, target.id, value);
     setDraft(null);
     setChanged((n) => n + 1);
   };
-  const typed = Number((draft ?? '').replace(',', '.'));
-  const factor =
-    own && other && Number.isFinite(typed) ? factorFor(own, v, other, toKg(typed, other.unit), data) : null;
 
+  const weeks = ease?.weeks || (other && data.eases[other.id]?.weeks) || 0;
   const note = !other
     ? k.alone
-    : how === 'tipica'
-      ? (kg === null ? k.toMeasure : k.typical)(nameOf(other, v)) + (twin ? ` ${k.orTwin}` : '')
-      : {
-          mano: k.manual,
-          libre: k.measured(weeks),
-          parecido: k.similar(weeks),
-          hermana: k.sibling(weeks),
-        }[how];
+    : manual
+      ? k.manual
+      : !known
+        ? k.unknown(nameOf(other, v))
+        : ease?.how === 'libre'
+          ? k.measured(weeks)
+          : ease?.how === 'parecido'
+            ? k.similar(weeks)
+            : ease?.how === 'hermana' || !free
+              ? k.sibling(weeks)
+              : (kg === null ? k.toMeasure : k.typical)(nameOf(other, v)) + (twin ? ` ${k.orTwin}` : '');
   const counts = ease?.trusted && !MACHINE_ONLY.includes(v.muscle);
   return (
     <View style={{ gap: 6, borderTopWidth: 1, borderTopColor: c.border, paddingTop: 14 }}>
@@ -118,44 +145,52 @@ export function EaseSection({ variantId, version }: { variantId: string; version
       </Txt>
       {own && other && kg !== null ? (
         <Txt style={{ fontWeight: '600' }}>{equalText(own.weightKg, v, kg, other, t)}</Txt>
+      ) : theirs && other && start !== null ? (
+        <Txt style={{ fontWeight: '600' }}>
+          {k.equalThere(weightOf(theirs.weightKg, other, t), weightOf(rounded(start, v), v, t), nameOf(other, v))}
+        </Txt>
       ) : null}
       <Txt variant="small" muted>
         {counts ? `${note} ${k.ranks}` : note}
       </Txt>
-      {own && other && kg !== null && free ? (
-        draft === null ? (
-          <View style={{ flexDirection: 'row', gap: space.sm, marginTop: 4 }}>
-            <SmallButton title={k.fix} onPress={() => setDraft(loadText(rounded(kg, other), other.unit, t))} />
-            {how === 'mano' ? <SmallButton title={k.auto} onPress={() => save(null)} /> : null}
+      {canFix && draft === null ? (
+        <View style={{ flexDirection: 'row', gap: space.sm, marginTop: 4 }}>
+          <SmallButton
+            title={known ? k.fix : k.tell}
+            onPress={() => setDraft(start === null || !to ? '' : loadText(rounded(start, to), to.unit, t))}
+          />
+          {manual ? <SmallButton title={k.auto} onPress={() => save(null)} /> : null}
+        </View>
+      ) : null}
+      {canFix && draft !== null && set && from && to ? (
+        <View style={{ gap: 10, marginTop: 4 }}>
+          <Txt>
+            {own
+              ? k.fixQuestion(weightOf(set.weightKg, from, t), nameOf(to, from))
+              : k.fixHere(weightOf(set.weightKg, from, t), nameOf(from, to))}
+            {movesBody(to.lift) ? ` ${k.fixBody}` : ''}
+          </Txt>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+            <ShortField
+              value={draft}
+              onChangeText={setDraft}
+              keyboardType="decimal-pad"
+              selectTextOnFocus
+              autoFocus
+              accessibilityLabel={k.fix}
+              style={{ width: 96 }}
+            />
+            <Txt muted>{to.unit}</Txt>
           </View>
-        ) : (
-          <View style={{ gap: 10, marginTop: 4 }}>
-            <Txt>
-              {k.fixQuestion(weightOf(own.weightKg, v, t), nameOf(other, v))}
-              {movesBody(other.lift) ? ` ${k.fixBody}` : ''}
-            </Txt>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-              <ShortField
-                value={draft}
-                onChangeText={setDraft}
-                keyboardType="decimal-pad"
-                selectTextOnFocus
-                autoFocus
-                accessibilityLabel={k.fix}
-                style={{ width: 96 }}
-              />
-              <Txt muted>{other.unit}</Txt>
+          <View style={{ flexDirection: 'row', gap: space.sm }}>
+            <View style={{ flex: 1 }}>
+              <Button kind="secondary" title={t.common.cancel} onPress={() => setDraft(null)} />
             </View>
-            <View style={{ flexDirection: 'row', gap: space.sm }}>
-              <View style={{ flex: 1 }}>
-                <Button kind="secondary" title={t.common.cancel} onPress={() => setDraft(null)} />
-              </View>
-              <View style={{ flex: 1 }}>
-                <Button title={t.common.save} disabled={factor === null} onPress={() => save(factor)} />
-              </View>
+            <View style={{ flex: 1 }}>
+              <Button title={t.common.save} disabled={factor === null} onPress={() => save(factor)} />
             </View>
           </View>
-        )
+        </View>
       ) : null}
     </View>
   );

@@ -74,6 +74,7 @@ type Row = {
   increment: number;
   equipment: Equipment;
   dumbbell_pair: number;
+  archived: number;
 };
 
 export type LiftSet = RankSet & { muscle: Muscle; lift: string };
@@ -84,7 +85,7 @@ export async function loadLifts(db: SQLiteDatabase): Promise<Lifts> {
   const [rows, sets] = await Promise.all([
     db.getAllAsync<Row>(
       `SELECT v.id, v.exercise_id, v.like_id, v.name, e.name AS exercise_name, e.primary_muscle AS muscle, v.brand, v.ease,
-              v.unit, v.increment, v.equipment, v.dumbbell_pair
+              v.unit, v.increment, v.equipment, v.dumbbell_pair, v.archived
        FROM variant v JOIN exercise e ON e.id = v.exercise_id`,
     ),
     db.getAllAsync<RankSet & { muscle: Muscle }>(
@@ -108,6 +109,7 @@ export async function loadLifts(db: SQLiteDatabase): Promise<Lifts> {
       increment: r.increment,
       equipment: r.equipment,
       dumbbellPair: r.dumbbell_pair === 1,
+      archived: r.archived === 1,
     }));
   const lift = new Map(variants.map((v) => [v.id, v.lift]));
   return {

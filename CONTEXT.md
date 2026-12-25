@@ -26,7 +26,7 @@ Dibujo de una persona haciendo un ejercicio con peso libre, con los músculos qu
 Zona que se puede señalar en la máquina en 3D (respaldo, asiento, plataforma, discos, seguros, rodillo, apoyapiés, altura de la polea, agarre, manijas, placas, pasador, barra, ganchos, topes, banco, escalón, eje, sujetamuslos, camilla, agarraderas, hombreras, apoyo del pecho, almohadillas, apertura, apoyo de brazos, apoyo de rodillas, apoyo de la cadera, disco). Algunas corresponden a un ajuste de la máquina.
 
 **Medida de la máquina**:
-Cuánto cuesta el mismo peso en esa máquina: «80 kg aquí son como 60 kg con barra». Se saca de las series de la persona, comparando la mejor de cada semana con la mejor de peso libre hecha a menos de 4 semanas (el mismo movimiento o, si no hay, otro del mismo músculo, y entonces es aproximada), y se corrige con las últimas 6 semanas comparadas. La que no tiene peso libre cerca se compara con otra máquina del mismo ejercicio. También se puede poner a mano. Las asistidas no se miden.
+Cuánto cuesta el mismo peso en esa máquina: «80 kg aquí son como 60 kg con barra». Se saca de las series de la persona, comparando la mejor de cada semana con la mejor de peso libre hecha a menos de 4 semanas (el mismo movimiento o, si no hay, otro del mismo músculo, y entonces es aproximada), y se corrige con las últimas 6 semanas comparadas. La que no tiene peso libre cerca se compara con otra máquina del mismo ejercicio. También se puede poner a mano, incluso sin haber usado la segunda. En los músculos sin peso libre (abductores, aductores y abdomen) la de partida es la de fábrica y lo que se ajusta es la otra. Las asistidas no se miden.
 _Evitar_: calibración, factor, equivalencia
 
 **Ajustes de la máquina**:
