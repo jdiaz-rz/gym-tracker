@@ -8,7 +8,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { type DaySummary, loadSummary } from '@/db/summary';
 import type { Muscle } from '@/domain/anatomy';
 import { capitalize, longDate } from '@/domain/logging';
-import { RANK_LIFTS } from '@/domain/rank-lifts';
 import { nameToday } from '@/domain/rest';
 import { formatSetsReps } from '@/domain/routine';
 import { type RankNews, closestToRecord, recordOf, volumeKg } from '@/domain/summary';
@@ -66,7 +65,7 @@ export default function SummaryScreen() {
     const { variantId, date } = news.now.best;
     const lift = date === today ? lifts.find((l) => l.variantId === variantId) : undefined;
     const muscle = t.labels.muscles[news.muscle];
-    if (!lift || !RANK_LIFTS[variantId]) return muscle;
+    if (!lift) return muscle;
     const name = lift.exerciseName;
     const isRecord = records.some((r) => r.lift === lift);
     return (isRecord ? s.byRecord : s.by)(muscle.toLowerCase(), name);

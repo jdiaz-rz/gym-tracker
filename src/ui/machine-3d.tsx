@@ -42,17 +42,20 @@ const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(mi
 /** Foto y ajustes de la máquina con su 3D debajo, si tiene. */
 export function MachineBlock({
   variantId,
+  like,
   isMachine,
   inSheet = false,
 }: {
   variantId: string;
+  /** La variante de fábrica a la que se parece: de ahí sale el dibujo. */
+  like: string;
   /** Una máquina, y no una barra o unas mancuernas: cambia cómo se la nombra. */
   isMachine: boolean;
   inSheet?: boolean;
 }) {
   const [info, setInfo] = useState<MachineInfo | null>(null);
   const k = useT().session.sheet;
-  const machine = machine3D(variantId);
+  const machine = machine3D(like);
   // En la hoja, sin foto, el dibujo va primero y el renglón para ponerla queda debajo. En la ficha va siempre después.
   const photoFirst = !inSheet || !info || info.photo !== null;
   return (
@@ -66,7 +69,7 @@ export function MachineBlock({
             </Txt>
           )}
           <View style={{ marginHorizontal: inSheet ? -CARD_BLEED : 0 }}>
-            <View3D variantId={variantId} machine={machine} info={info} inSheet={inSheet} />
+            <View3D like={like} machine={machine} info={info} inSheet={inSheet} />
           </View>
         </View>
       ) : null}
@@ -74,9 +77,9 @@ export function MachineBlock({
   );
 }
 
-type View3DProps = { variantId: string; machine: Machine3D; info: MachineInfo; inSheet: boolean };
+type View3DProps = { like: string; machine: Machine3D; info: MachineInfo; inSheet: boolean };
 
-function View3D({ variantId, machine, info, inSheet }: View3DProps) {
+function View3D({ like, machine, info, inSheet }: View3DProps) {
   const db = useSQLiteContext();
   const k = useT().machine3d;
   const key = inSheet ? SHEET_3D_KEY : OPEN_3D_KEY;
@@ -105,7 +108,7 @@ function View3D({ variantId, machine, info, inSheet }: View3DProps) {
   if (open ?? byItself) {
     return (
       <Viewer
-        variantId={variantId}
+        like={like}
         machine={machine}
         settings={info.settings}
         canShrink={inSheet}
@@ -138,14 +141,14 @@ function View3D({ variantId, machine, info, inSheet }: View3DProps) {
 }
 
 function Viewer({
-  variantId,
+  like,
   machine,
   settings,
   canShrink,
   startBig,
   onHide,
 }: {
-  variantId: string;
+  like: string;
   machine: Machine3D;
   settings: MachineSetting[];
   canShrink: boolean;
@@ -158,7 +161,7 @@ function Viewer({
   // Empieza quieta: no distrae y casi no gasta batería.
   const [playing, setPlaying] = useState(false);
   const [selected, setSelected] = useState<Target | null>(null);
-  const worked = useMemo(() => workedBy(variantId), [variantId]);
+  const worked = useMemo(() => workedBy(like), [like]);
   const [big, setBig] = useState(startBig);
   const yaw = machine.yaw ?? START.yaw;
   const look = useRef<Look>({ ...(startBig ? START : START_SMALL), yaw });

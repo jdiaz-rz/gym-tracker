@@ -10,7 +10,7 @@ import type { Muscle } from '@/domain/anatomy';
 import { isAssisted } from '@/domain/catalog';
 import { loadText } from '@/domain/logging';
 import type { Work } from '@/domain/muscle-work';
-import { MACHINE_ONLY, RANK_LIFTS, rankSource } from '@/domain/rank-lifts';
+import { MACHINE_ONLY, rankSource } from '@/domain/rank-lifts';
 import { BEATS, type MuscleRank, RANKS, atTop, beatsOf, nextStep } from '@/domain/ranks';
 import { fromKg, toKg } from '@/domain/units';
 import { useT } from '@/i18n';
@@ -135,7 +135,7 @@ function RankPart({ muscle, ranks, today }: Pick<Props, 'muscle' | 'ranks' | 'to
   const now = ranks.muscles?.[muscle] ?? null;
   const level = now ? RANKS.indexOf(now.rank) : 0;
   const next = now && !atTop(now) ? RANKS[level + 1] : null;
-  const from = now && RANK_LIFTS[now.best.variantId].source;
+  const from = now?.source;
   const phrase =
     now &&
     (next
@@ -149,6 +149,7 @@ function RankPart({ muscle, ranks, today }: Pick<Props, 'muscle' | 'ranks' | 'to
   const examples = k.examples[source] ?? '';
   if (ranks.person && !now) notes.push(only ? k.noRankMachine(examples) : k.noRank(examples));
   if (from === 'estimado') notes.push(k.estimated);
+  if (from === 'medida') notes.push(k.measured);
   if (from === 'maquina') notes.push(only ? k.machineOnly : k.machine(examples));
   if (now) notes.push(from === 'maquina' ? k.recent : k.recentFree);
   return (

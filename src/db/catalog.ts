@@ -13,6 +13,7 @@ import {
 } from '@/domain/catalog';
 import type { WeightUnit } from '@/domain/units';
 
+import { linkVariants } from './machine-ease';
 import { exerciseName, searchNames, variantName } from './factory-names';
 
 type ExerciseRow = {
@@ -37,6 +38,8 @@ type VariantRow = {
   is_custom: number;
   archived: number;
   dumbbell_pair: number;
+  brand: string | null;
+  like_id: string | null;
 };
 
 const split = (s: string) => (s ? s.split('|') : []);
@@ -66,6 +69,8 @@ function toVariant(r: VariantRow): Variant {
     isCustom: r.is_custom === 1,
     archived: r.archived === 1,
     dumbbellPair: r.dumbbell_pair === 1,
+    brand: r.brand,
+    like: r.like_id ?? r.id,
   };
 }
 
@@ -95,7 +100,14 @@ export async function getExercise(
   return { exercise: toExercise(row), variants: variants.map(toVariant), archived: row.archived === 1 };
 }
 
-export type NewVariant = { name: string; equipment: Equipment; unit: WeightUnit };
+export type NewVariant = {
+  name: string;
+  equipment: Equipment;
+  unit: WeightUnit;
+  brand?: string;
+  /** Variante de la que se copia: con el mismo equipo, también su dibujo en 3D, su aumento y con qué se compara. */
+  copyOf?: string;
+};
 
 export type NewExercise = {
   name: string;
@@ -139,20 +151,26 @@ async function insertVariant(
   now: string,
 ): Promise<string> {
   const id = Crypto.randomUUID();
+  const source = v.copyOf ? await getVariant(db, v.copyOf) : null;
+  const copied = source?.exerciseId === exerciseId && source.equipment === v.equipment ? source : null;
   await db.runAsync(
-    `INSERT INTO variant (id, exercise_id, name, equipment, unit, increment, is_default, is_custom, sort_order, created_at, dumbbell_pair)
-     VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?)`,
+    `INSERT INTO variant (id, exercise_id, name, equipment, unit, increment, is_default, is_custom, sort_order, created_at,
+       dumbbell_pair, brand, like_id)
+     VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, ?)`,
     id,
     exerciseId,
     v.name.trim(),
     v.equipment,
     v.unit,
-    defaultIncrement(v.equipment, v.unit),
+    copied?.unit === v.unit ? copied.increment : defaultIncrement(v.equipment, v.unit),
     isDefault ? 1 : 0,
     sortOrder,
     now,
-    v.equipment === 'mancuernas' ? 1 : 0,
+    (copied ? copied.dumbbellPair : v.equipment === 'mancuernas') ? 1 : 0,
+    v.brand?.trim() || null,
+    copied?.like ?? null,
   );
+  await linkVariants(db);
   return id;
 }
 

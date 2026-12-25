@@ -33,17 +33,18 @@ export const ranks: Dict['ranks'] = {
   estimated:
     'Approximate: there’s no data from other people for that exercise, so it’s worked out from a similar barbell one.',
   machine: (exercises) =>
-    `Approximate: machine weight changes with the brand, so it stops at Gold. To be measured better, log free weights (${exercises}): from then on the rank comes only from them and may change.`,
+    `Approximate: machine weight changes with the brand, so it stops at Gold. To be measured better, also log free weights (${exercises}): with both within the same 4 weeks, the machine gets measured and counts the same.`,
+  measured: 'It comes from a machine already compared with free weights: its page shows what weight costs there.',
   machineOnly:
     'Approximate: this muscle is only measured with machines or cables, and their weight changes with the brand.',
-  machineTop: (rank) => `With machines, ${rank} is the highest.`,
+  machineTop: (rank) => `With a machine that isn’t measured, ${rank} is the highest.`,
   recent:
     'It comes from your last 2 weeks training this muscle, not counting deload weeks. If you lose strength, it goes down.',
   recentFree:
-    'It comes from your last 2 weeks of this muscle with free weights, not counting deload weeks. If you lose strength, it goes down.',
+    'It comes from your last 2 weeks of this muscle with free weights or measured machines, not counting deload weeks. If you lose strength, it goes down.',
   joined: (muscle) => `Joined to ${muscle}: they share the rank.`,
   noRank: (exercises) =>
-    `No rank yet. The fairest one comes from free weights: ${exercises}. With a machine or cable it’s approximate and stops at Gold.`,
+    `No rank yet. The fairest one comes from free weights: ${exercises}. With a machine or cable it’s approximate and stops at Gold until you measure it with free weights.`,
   noRankMachine: (exercises) => `No rank yet. It comes from ${exercises}, and it’s approximate.`,
   highest: 'Your highest rank',
   reached: 'When you reached each one',

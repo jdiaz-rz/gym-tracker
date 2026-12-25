@@ -9,7 +9,7 @@ Movimiento con identidad propia (p. ej. curl predicador), independiente del equi
 _Evitar_: movimiento, actividad
 
 **Variante**:
-Forma concreta de hacer un ejercicio con un equipo o máquina determinados (barra, mancuernas, polea, máquina…); solo cambia el equipo, nunca el agarre ni la posición. Define la unidad de carga y el incremento mínimo. El historial y las comparaciones se hacen siempre dentro de una misma variante.
+Forma concreta de hacer un ejercicio con un equipo o máquina determinados (barra, mancuernas, polea, máquina…); solo cambia el equipo, nunca el agarre ni la posición. Define la unidad de carga y el incremento mínimo. El historial y los récords se hacen siempre dentro de una misma variante. Dos máquinas del mismo ejercicio son dos variantes: la segunda se puede copiar de la primera (trae el equipo, la unidad, el aumento y el dibujo, no la foto ni los ajustes) y cada una puede llevar su **marca**.
 _Evitar_: versión, máquina (cuando se habla del ejercicio)
 
 **Foto de la máquina**:
@@ -24,6 +24,10 @@ Dibujo de una persona haciendo un ejercicio con peso libre, con los músculos qu
 
 **Parte de la máquina**:
 Zona que se puede señalar en la máquina en 3D (respaldo, asiento, plataforma, discos, seguros, rodillo, apoyapiés, altura de la polea, agarre, manijas, placas, pasador, barra, ganchos, topes, banco, escalón, eje, sujetamuslos, camilla, agarraderas, hombreras, apoyo del pecho, almohadillas, apertura, apoyo de brazos, apoyo de rodillas, apoyo de la cadera, disco). Algunas corresponden a un ajuste de la máquina.
+
+**Medida de la máquina**:
+Cuánto cuesta el mismo peso en esa máquina: «80 kg aquí son como 60 kg con barra». Se saca de las series de la persona, comparando la mejor de cada semana con la mejor de peso libre hecha a menos de 4 semanas (el mismo movimiento o, si no hay, otro del mismo músculo, y entonces es aproximada), y se corrige con las últimas 6 semanas comparadas. La que no tiene peso libre cerca se compara con otra máquina del mismo ejercicio. También se puede poner a mano. Las asistidas no se miden.
+_Evitar_: calibración, factor, equivalencia
 
 **Ajustes de la máquina**:
 Niveles con número de cómo se deja la máquina en una variante: asiento, respaldo, rodillo/almohadilla, altura de polea o soporte, y los que agregue la persona. Cada uno puede quedar vacío. Va con una nota libre para lo demás.
@@ -207,7 +211,7 @@ Carga que se quiere levantar de verdad (al menos 1 repetición) en una variante,
 _Evitar_: objetivo (es otra cosa: ver Perfil)
 
 **Rango**:
-Qué tan fuerte es un músculo frente a otra gente del mismo sexo, peso y edad: hierro, bronce, plata, oro, esmeralda, diamante y rubí. Sale de la mejor serie de las dos últimas semanas en que se entrenó ese músculo, sin contar las de descarga: si alguna vez lo hizo con peso libre cuentan solo esas series; si no, las de máquina o polea, que no pasan de oro salvo en los músculos que no tienen con qué hacerlo libre (abdomen, abductores y aductores). Por eso puede bajar; dejar de entrenar no lo cambia. El **rango más alto** es el mejor al que llegó ese músculo, con la fecha, aunque después haya bajado. Los músculos pequeños (antebrazo, pantorrilla y oblicuos) toman el de uno más grande. Es aproximado en máquinas y en ejercicios sin datos propios.
+Qué tan fuerte es un músculo frente a otra gente del mismo sexo, peso y edad: hierro, bronce, plata, oro, esmeralda, diamante y rubí. Sale de la mejor serie de las dos últimas semanas en que se entrenó ese músculo, sin contar las de descarga: si alguna vez lo hizo con peso libre cuentan solo esas series y las de máquinas ya medidas contra peso libre; si no, las de máquina o polea, que no pasan de oro salvo en los músculos que no tienen con qué hacerlo libre (abdomen, abductores y aductores). Por eso puede bajar; dejar de entrenar no lo cambia. El **rango más alto** es el mejor al que llegó ese músculo, con la fecha, aunque después haya bajado. Los músculos pequeños (antebrazo, pantorrilla y oblicuos) toman el de uno más grande. Es aproximado en máquinas y en ejercicios sin datos propios.
 _Evitar_: nivel (es lo que la persona dice de sí misma en el Perfil), liga
 
 ## Perfil

@@ -10,8 +10,10 @@ import { useT } from '@/i18n';
 import { radius, space, touch, useTheme } from '@/theme';
 import { CenteredInput } from '@/ui/centered-input';
 import { DeleteVariant } from '@/ui/delete-variant';
+import { ShortField } from '@/ui/fields';
 import { Icon } from '@/ui/icon';
 import { MachineBlock } from '@/ui/machine-3d';
+import { EaseSection } from '@/ui/machine-ease';
 import { TrendLine } from '@/ui/trend-line';
 import { Card, IconButton, Segments, Txt, UnitSegments, withTypeface } from '@/ui/primitives';
 
@@ -25,6 +27,8 @@ export function VariantCard({
   onUnit,
   onIncrement,
   onPair,
+  onBrand,
+  version,
 }: {
   variant: Variant;
   sets: HistSet[];
@@ -37,6 +41,9 @@ export function VariantCard({
   onUnit: (u: WeightUnit) => void;
   onIncrement: (n: number) => void;
   onPair: (pair: boolean) => void;
+  onBrand: (brand: string) => void;
+  /** Cambia cada vez que se vuelve a leer el ejercicio. */
+  version: number;
 }) {
   const c = useTheme();
   const t = useT();
@@ -82,9 +89,12 @@ export function VariantCard({
             />
           </Row>
         ) : null}
+        {isMachine(v.equipment) ? <BrandRow value={v.brand ?? ''} onChange={onBrand} /> : null}
       </View>
 
-      <MachineBlock variantId={v.id} isMachine={isMachine(v.equipment)} />
+      {isMachine(v.equipment) && !isAssisted(v) ? <EaseSection variantId={v.id} version={version} /> : null}
+
+      <MachineBlock variantId={v.id} like={v.like} isMachine={isMachine(v.equipment)} />
       {onDeleted ? <DeleteVariant id={v.id} name={v.name} onDeleted={onDeleted} /> : null}
     </Card>
   );
@@ -120,6 +130,27 @@ export function UnitRow({
   return (
     <Row label={label}>
       <UnitSegments value={value} onChange={onChange} />
+    </Row>
+  );
+}
+
+/** Se guarda mientras se escribe, como la nota de la máquina. */
+function BrandRow({ value, onChange }: { value: string; onChange: (brand: string) => void }) {
+  const k = useT().ease;
+  const [text, setText] = useState(value);
+  return (
+    <Row oneLine label={k.brand}>
+      <ShortField
+        value={text}
+        onChangeText={(b) => {
+          setText(b);
+          onChange(b);
+        }}
+        placeholder={k.brandExample}
+        maxLength={30}
+        accessibilityLabel={k.brand}
+        style={{ width: 176 }}
+      />
     </Row>
   );
 }

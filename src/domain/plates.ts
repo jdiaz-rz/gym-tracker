@@ -63,10 +63,10 @@ export function parseSetup(text: string | null): PlateSetup {
  */
 export function barOf(
   setup: PlateSetup,
-  v: Pick<Variant, 'id' | 'equipment' | 'unit'>,
+  v: Pick<Variant, 'id' | 'equipment' | 'unit'> & { like?: string },
 ): number | 'preguntar' | 'oculto' | null {
   const kind = BAR_KINDS.find((k) => k === v.equipment);
-  if (!kind || v.id.endsWith('.landmine')) return null;
+  if (!kind || (v.like ?? v.id).endsWith('.landmine')) return null;
   const own = setup.own[v.id];
   if (own === 'oculto') return own;
   if (own !== undefined) return Math.round(fromKg(own, v.unit) * 100) / 100;

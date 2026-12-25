@@ -45,7 +45,20 @@ export type Variant = {
   isCustom: boolean;
   /** Una mancuerna en cada mano: la carga anotada es la de una y el total se muestra aparte. */
   dumbbellPair: boolean;
+  /** Marca de la máquina, si la escribió. */
+  brand: string | null;
+  /** La variante de fábrica de la que se copió o a la que se parece; si no, ella misma. De ahí salen su 3D y su rango. */
+  like: string;
 };
+
+/** «Máquina» → «Máquina 2», o el número que siga libre. */
+export function copyName(name: string, taken: string[]): string {
+  const used = new Set(taken.map((x) => normalize(x)));
+  const stem = name.replace(/\s+\d+$/, '');
+  let n = 2;
+  while (used.has(normalize(`${stem} ${n}`))) n += 1;
+  return `${stem} ${n}`;
+}
 
 /**
  * ¿Es una máquina asistida (dominadas o fondos con ayuda)? Ahí más peso es más ayuda: mejorar es usar menos.

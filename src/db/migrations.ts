@@ -7,6 +7,7 @@ import { NO_OWN_REST, fixRestRanges } from './rest';
 import { storeRoutineTextsInSpanish } from './factory-names';
 import { ARNOLD_SPLIT, type SeedRoutine } from './routine-seed';
 import { createSetDrafts } from './set-draft';
+import { addMachineEase } from './machine-ease';
 import { createOutingTracks, createOutings } from './outings';
 import { addTodayPairs } from './today';
 import { createWarmupSets } from './warmup';
@@ -361,6 +362,7 @@ const MIGRATIONS: Migration[] = [
       ALTER TABLE goal_new RENAME TO goal;
     `);
   },
+  addMachineEase, // 29
 ];
 
 async function insertRoutineSeed(db: SQLiteDatabase, r: SeedRoutine) {

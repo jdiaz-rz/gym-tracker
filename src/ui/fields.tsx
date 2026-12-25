@@ -52,7 +52,7 @@ export function Field({
 }
 
 /** Campo corto dentro de un renglón, con el número a la derecha. */
-export function ShortField(props: TextInputProps) {
+export function ShortField({ style, ...props }: TextInputProps) {
   const c = useTheme();
   return (
     <CenteredInput
@@ -67,6 +67,7 @@ export function ShortField(props: TextInputProps) {
           color: c.text,
           textAlign: 'right',
         },
+        style,
       ]}
       {...props}
     />

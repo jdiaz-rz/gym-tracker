@@ -12,6 +12,7 @@ import {
   setVariantUnit,
 } from '@/db/catalog';
 import { originalExerciseName, originalVariantName } from '@/db/factory-names';
+import { setVariantBrand } from '@/db/machine-ease';
 import { listBodyWeights } from '@/db/profile';
 import { type GoalView, deloadDates, getVariantSets, listGoals } from '@/db/progress';
 import { renameExercise, renameVariant } from '@/db/rename';
@@ -67,6 +68,7 @@ export default function ExerciseScreen() {
   const { body } = useBody();
   const [data, setData] = useState<Data | null>(null);
   const [page, setPage] = useState<Page>(params.pagina === 'progreso' ? 'progreso' : 'ficha');
+  const [version, setVersion] = useState(0);
   const [adding, setAdding] = useState(false);
   const [renaming, setRenaming] = useState<'exercise' | 'variant' | null>(null);
   // Variante que se está viendo; sin elegir, la por defecto.
@@ -87,6 +89,7 @@ export default function ExerciseScreen() {
         weights: await listBodyWeights(db),
         deloads: await deloadDates(db),
       });
+      setVersion((n) => n + 1);
     })();
   }, [db, id]);
 
@@ -237,11 +240,19 @@ export default function ExerciseScreen() {
                 await setVariantDumbbellPair(db, shown.id, pair);
                 load();
               }}
+              onBrand={(brand) => {
+                // Sin volver a leer todo: se guarda con cada letra.
+                setData({ ...data, variants: data.variants.map((v) => (v.id === shown.id ? { ...v, brand } : v)) });
+                setVariantBrand(db, shown.id, brand);
+              }}
+              version={version}
             />
           ) : null}
           <View style={{ marginTop: space.sm }}>
             {adding ? (
               <NewVariantForm
+                variants={current}
+                current={shown}
                 onCancel={() => setAdding(false)}
                 onSave={async (input) => {
                   setChosen(await addVariant(db, exercise.id, input));

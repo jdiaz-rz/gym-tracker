@@ -14,6 +14,8 @@ const variant: Variant = {
   photoUri: null,
   isCustom: false,
   dumbbellPair: false,
+  brand: null,
+  like: 'press-banca.barra',
 };
 const sets = (weightKg: number, ...reps: number[]) => reps.map((r) => ({ weightKg, reps: r }));
 const flag = (level: number): ExerciseFlag => ({ discomforts: [], level, stop: null, partial: null, cap: null });

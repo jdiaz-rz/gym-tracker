@@ -14,6 +14,7 @@ import { localDate } from '@/domain/logging';
 
 import { fixCatalog } from './catalog-fixes';
 import { storeRoutineTextsInSpanish } from './factory-names';
+import { linkVariants } from './machine-ease';
 import { fixRestRanges } from './rest';
 import { getSetting, setSetting } from './settings';
 
@@ -82,6 +83,7 @@ export async function importData(db: SQLiteDatabase, backup: Backup, nowIso: str
     await replaceAll(db, backup);
     // Una copia de una versión vieja trae el catálogo y las rutinas de antes.
     await fixCatalog(db);
+    await linkVariants(db);
     await fixRestRanges(db);
     await storeRoutineTextsInSpanish(db);
     await db.runAsync(

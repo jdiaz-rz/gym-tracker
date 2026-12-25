@@ -20,6 +20,7 @@ import { contentWidth, space, useTheme } from '@/theme';
 import { BodyTotal } from '@/ui/body-total';
 import { DiscomfortCard } from '@/ui/discomfort-card';
 import { MachineBlock } from '@/ui/machine-3d';
+import { EaseHint } from '@/ui/machine-ease';
 import { ScreenTitle, Txt } from '@/ui/primitives';
 import { LinkRow } from '@/ui/rows';
 import { RankUpCard, type RankUp, RecordCard, parseRankUp, type RecordNote, parseRecord } from '@/ui/record-card';
@@ -273,6 +274,7 @@ function LogSheet({ id, logro, subio }: SheetParams) {
           value={variant.id}
           onChange={(variantId) => setPick({ exerciseId: exercise.id, variantId })}
         />
+        {flag || deload ? null : <EaseHint variantId={variant.id} version={version} />}
 
         {record && record.variantId === variant.id ? (
           <RecordCard note={recordNote(record.now, record.before)} />
@@ -347,7 +349,13 @@ function LogSheet({ id, logro, subio }: SheetParams) {
         ) : null}
 
         <View style={{ marginTop: 30 }}>
-          <MachineBlock key={variant.id} variantId={variant.id} isMachine={isMachine(variant.equipment)} inSheet />
+          <MachineBlock
+            key={variant.id}
+            variantId={variant.id}
+            like={variant.like}
+            isMachine={isMachine(variant.equipment)}
+            inSheet
+          />
           <LinkRow
             wide
             icon="discomfort"
