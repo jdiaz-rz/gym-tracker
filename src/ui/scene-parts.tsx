@@ -16,12 +16,20 @@ export function useSafeFrame(step: (state: RootState, delta: number) => void, on
   });
 }
 
+const SETTLE_MS = [50, 150, 400, 900];
+
 /** Entrega la función que pide dibujar de nuevo cuando la escena está quieta. */
 export function Redraw({ redrawRef }: { redrawRef: RefObject<() => void> }) {
   const invalidate = useThree((s) => s.invalidate);
   useEffect(() => {
     redrawRef.current = () => invalidate();
   }, [invalidate, redrawRef]);
+  // Al cambiar de tamaño, Android acomoda la superficie un poco después: lo pintado antes queda corrido.
+  const { width, height } = useThree((s) => s.size);
+  useEffect(() => {
+    const timers = SETTLE_MS.map((ms) => setTimeout(() => invalidate(), ms));
+    return () => timers.forEach(clearTimeout);
+  }, [width, height, invalidate]);
   return null;
 }
 

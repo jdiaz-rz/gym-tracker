@@ -88,6 +88,8 @@ function Page({ place, children }: { place: number; children: ReactNode }) {
   }));
   return (
     <View
+      // Sin esto, Android quita y pone el contenedor en cada cambio y vuelve a pintar todos los dibujos (400 ms).
+      collapsable={false}
       style={shown ? null : HIDDEN}
       aria-hidden={!shown}
       accessibilityElementsHidden={!shown}
