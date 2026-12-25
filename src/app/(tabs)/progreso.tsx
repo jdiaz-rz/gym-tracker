@@ -14,6 +14,7 @@ import { MonthCalendar } from '@/ui/calendar';
 import { GoalBar, drawingOf } from '@/ui/goal-bar';
 import { usePlates } from '@/ui/plates';
 import { PageTabs } from '@/ui/page-tabs';
+import { Pages } from '@/ui/pages';
 import { Wide } from '@/ui/pieces';
 import { Button, SectionLabel, Txt, ScreenTitle } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
@@ -50,6 +51,44 @@ export default function ProgressScreen() {
     }, [db]),
   );
 
+  const gains = !data ? (
+    <Txt muted style={{ marginTop: space.xl }}>
+      {t.today.screen.loading}
+    </Txt>
+  ) : (
+    <>
+      <SectionLabel>{k.goals}</SectionLabel>
+      {data.goals.map((g, i) => (
+        <GoalBar
+          key={g.goal.id}
+          first={i === 0}
+          view={g}
+          today={today}
+          setup={setup}
+          onPress={() => router.push({ pathname: '/meta', params: { id: g.goal.id } })}
+        />
+      ))}
+      {data.goals.some((g) => g.goal.deadline && g.currentKg < g.goal.targetKg && !drawingOf(g, setup)) ? (
+        <Txt variant="small" muted>
+          {k.paceMark}
+        </Txt>
+      ) : null}
+      {data.goals.length === 0 ? <Txt muted>{k.noGoals}</Txt> : null}
+      {data.goals.length ? (
+        <View style={{ marginTop: space.xs }}>
+          <Button kind="secondary" icon="add" title={k.newGoal} onPress={() => router.push('/meta')} />
+        </View>
+      ) : (
+        <Wide style={{ marginTop: 14 }}>
+          <Button icon="add" title={k.newGoal} onPress={() => router.push('/meta')} />
+        </Wide>
+      )}
+
+      <SectionLabel>{t.progress.yours.title}</SectionLabel>
+      <YourExercises records={data.records} today={today} />
+    </>
+  );
+
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: c.background }}
@@ -66,52 +105,30 @@ export default function ProgressScreen() {
         onChange={(p) => router.setParams({ pagina: p })}
       />
 
-      {page === 'cuerpo' ? (
-        <View style={{ marginTop: 14 }}>
-          <BodySection records={data?.records ?? []} goals={data?.goals ?? []} today={today} />
-        </View>
-      ) : page === 'calendario' ? (
-        <View style={{ marginTop: 14 }}>
-          <MonthCalendar key={mes ?? 'hoy'} initial={initial} />
-          <BodyWeightChart />
-        </View>
-      ) : !data ? (
-        <Txt muted style={{ marginTop: space.xl }}>
-          {t.today.screen.loading}
-        </Txt>
-      ) : (
-        <>
-          <SectionLabel>{k.goals}</SectionLabel>
-          {data.goals.map((g, i) => (
-            <GoalBar
-              key={g.goal.id}
-              first={i === 0}
-              view={g}
-              today={today}
-              setup={setup}
-              onPress={() => router.push({ pathname: '/meta', params: { id: g.goal.id } })}
-            />
-          ))}
-          {data.goals.some((g) => g.goal.deadline && g.currentKg < g.goal.targetKg && !drawingOf(g, setup)) ? (
-            <Txt variant="small" muted>
-              {k.paceMark}
-            </Txt>
-          ) : null}
-          {data.goals.length === 0 ? <Txt muted>{k.noGoals}</Txt> : null}
-          {data.goals.length ? (
-            <View style={{ marginTop: space.xs }}>
-              <Button kind="secondary" icon="add" title={k.newGoal} onPress={() => router.push('/meta')} />
-            </View>
-          ) : (
-            <Wide style={{ marginTop: 14 }}>
-              <Button icon="add" title={k.newGoal} onPress={() => router.push('/meta')} />
-            </Wide>
-          )}
-
-          <SectionLabel>{t.progress.yours.title}</SectionLabel>
-          <YourExercises records={data.records} today={today} />
-        </>
-      )}
+      <Pages<Page>
+        value={page}
+        pages={[
+          {
+            value: 'cuerpo',
+            content: (
+              <View style={{ marginTop: 14 }}>
+                <BodySection records={data?.records ?? []} goals={data?.goals ?? []} today={today} />
+              </View>
+            ),
+          },
+          {
+            value: 'calendario',
+            early: true,
+            content: (
+              <View style={{ marginTop: 14 }}>
+                <MonthCalendar key={mes ?? 'hoy'} initial={initial} />
+                <BodyWeightChart />
+              </View>
+            ),
+          },
+          { value: 'avance', early: true, content: gains },
+        ]}
+      />
     </ScrollView>
   );
 }

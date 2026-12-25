@@ -25,6 +25,7 @@ import { space, useTheme } from '@/theme';
 import { MachineCard } from '@/ui/machine-card';
 import type { Target } from '@/ui/machine-scene';
 import { Button, CARD_BLEED, Chip, IconButton, Txt, SmallButton } from '@/ui/primitives';
+import { useShowing } from '@/ui/pages';
 import { SafeScene, closedBy3D } from '@/ui/safe-scene';
 import type { Look } from '@/ui/scene-parts';
 import { Icon } from '@/ui/icon';
@@ -155,7 +156,11 @@ function Viewer({
 }) {
   const c = useTheme();
   const k = useT().machine3d;
-  const focused = useIsFocused();
+  const showing = useShowing();
+  const focused = useIsFocused() && showing;
+  // En una página escondida no se arma hasta que la vean.
+  const [seen, setSeen] = useState(showing);
+  if (showing && !seen) setSeen(true);
   // Empieza quieta: no distrae y casi no gasta batería.
   const [playing, setPlaying] = useState(false);
   const [selected, setSelected] = useState<Target | null>(null);
@@ -305,21 +310,23 @@ function Viewer({
               accessibilityLabel={person ? k.a11yPerson : k.a11y}>
               {/* El dibujo no recibe toques: los maneja el gesto de arriba y así la pantalla se puede deslizar. */}
               <View style={{ flex: 1, pointerEvents: 'none' }}>
-                <SafeScene>
-                  {(guard) => (
-                    <MachineScene
-                      machine={machine}
-                      worked={worked}
-                      lookRef={look}
-                      redrawRef={redraw}
-                      playing={playing && focused}
-                      selected={selected}
-                      background={c.surfaceRaised}
-                      onDone={() => setPlaying(false)}
-                      {...guard}
-                    />
-                  )}
-                </SafeScene>
+                {seen ? (
+                  <SafeScene>
+                    {(guard) => (
+                      <MachineScene
+                        machine={machine}
+                        worked={worked}
+                        lookRef={look}
+                        redrawRef={redraw}
+                        playing={playing && focused}
+                        selected={selected}
+                        background={c.surfaceRaised}
+                        onDone={() => setPlaying(false)}
+                        {...guard}
+                      />
+                    )}
+                  </SafeScene>
+                ) : null}
               </View>
             </View>
           </GestureDetector>

@@ -32,6 +32,7 @@ import { ExerciseProgress } from '@/ui/exercise-progress';
 import { Icon } from '@/ui/icon';
 import { NewVariantForm } from '@/ui/new-variant';
 import { PageTabs } from '@/ui/page-tabs';
+import { Pages } from '@/ui/pages';
 import { Wide } from '@/ui/pieces';
 import { Button, Chip, ScreenTitle, Segments, Txt } from '@/ui/primitives';
 import { RenameDialog } from '@/ui/rename-dialog';
@@ -133,6 +134,95 @@ export default function ExerciseScreen() {
     return advised && !advised.avoid ? advised.advice : null;
   };
 
+  // Las dos páginas quedan armadas, y en la ficha no van las variantes borradas.
+  const shownCard = current.find((v) => v.id === shown?.id) ?? current.find((v) => v.isDefault) ?? current[0];
+  const sheet = (
+    <>
+      {shownCard ? (
+        <VariantCard
+          key={shownCard.id}
+          variant={shownCard}
+          sets={data.sets[shownCard.id]}
+          onProgress={() => setPage('progreso')}
+          onRename={() => setRenaming('variant')}
+          onDeleted={shownCard.isCustom && current.length > 1 ? load : null}
+          onMakeDefault={async () => {
+            await setDefaultVariant(db, exercise.id, shownCard.id);
+            load();
+          }}
+          onUnit={async (unit) => {
+            await setVariantUnit(db, shownCard, unit);
+            load();
+          }}
+          onIncrement={async (inc) => {
+            await setVariantIncrement(db, shownCard.id, inc);
+            load();
+          }}
+          onPair={async (pair) => {
+            await setVariantDumbbellPair(db, shownCard.id, pair);
+            load();
+          }}
+          onBrand={(brand) => {
+            // Sin volver a leer todo: se guarda con cada letra.
+            setData({ ...data, variants: data.variants.map((v) => (v.id === shownCard.id ? { ...v, brand } : v)) });
+            setVariantBrand(db, shownCard.id, brand);
+          }}
+          version={version}
+        />
+      ) : null}
+      <View style={{ marginTop: space.sm }}>
+        {adding ? (
+          <NewVariantForm
+            variants={current}
+            current={shownCard}
+            onCancel={() => setAdding(false)}
+            onSave={async (input) => {
+              setChosen(await addVariant(db, exercise.id, input));
+              setAdding(false);
+              load();
+            }}
+          />
+        ) : (
+          <Wide>
+            <Button kind="secondary" icon="add" title={k.addVariant} onPress={() => setAdding(true)} />
+          </Wide>
+        )}
+      </View>
+      {exercise.isCustom ? (
+        <CustomExerciseButtons id={exercise.id} name={exercise.name} onRename={() => setRenaming('exercise')} />
+      ) : (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t.catalog.rename.exerciseA11y}
+          onPress={() => setRenaming('exercise')}
+          style={({ pressed }) => ({
+            minHeight: touch,
+            marginTop: space.sm,
+            alignSelf: 'flex-start',
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: space.sm,
+            opacity: pressed ? 0.6 : 1,
+          })}>
+          <Icon name="edit" size={22} />
+          <Txt style={{ fontWeight: '600' }}>{t.catalog.rename.change}</Txt>
+        </Pressable>
+      )}
+    </>
+  );
+  const progress = shown ? (
+    <ExerciseProgress
+      exercise={exercise}
+      variant={shown}
+      sets={data.sets[shown.id]}
+      warmups={data.warmups[shown.id]}
+      goal={data.goals.find((g) => g.variant.id === shown.id)}
+      weights={data.weights}
+      deloads={data.deloads}
+      advice={adviceOf(shown)}
+    />
+  ) : null;
+
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: c.background }}
@@ -201,93 +291,13 @@ export default function ExerciseScreen() {
         ) : null}
       </View>
 
-      {inProgress ? (
-        shown ? (
-          <ExerciseProgress
-            exercise={exercise}
-            variant={shown}
-            sets={data.sets[shown.id]}
-            warmups={data.warmups[shown.id]}
-            goal={data.goals.find((g) => g.variant.id === shown.id)}
-            weights={data.weights}
-            deloads={data.deloads}
-            advice={adviceOf(shown)}
-          />
-        ) : null
-      ) : (
-        <>
-          {shown ? (
-            <VariantCard
-              key={shown.id}
-              variant={shown}
-              sets={data.sets[shown.id]}
-              onProgress={() => setPage('progreso')}
-              onRename={() => setRenaming('variant')}
-              onDeleted={shown.isCustom && current.length > 1 ? load : null}
-              onMakeDefault={async () => {
-                await setDefaultVariant(db, exercise.id, shown.id);
-                load();
-              }}
-              onUnit={async (unit) => {
-                await setVariantUnit(db, shown, unit);
-                load();
-              }}
-              onIncrement={async (inc) => {
-                await setVariantIncrement(db, shown.id, inc);
-                load();
-              }}
-              onPair={async (pair) => {
-                await setVariantDumbbellPair(db, shown.id, pair);
-                load();
-              }}
-              onBrand={(brand) => {
-                // Sin volver a leer todo: se guarda con cada letra.
-                setData({ ...data, variants: data.variants.map((v) => (v.id === shown.id ? { ...v, brand } : v)) });
-                setVariantBrand(db, shown.id, brand);
-              }}
-              version={version}
-            />
-          ) : null}
-          <View style={{ marginTop: space.sm }}>
-            {adding ? (
-              <NewVariantForm
-                variants={current}
-                current={shown}
-                onCancel={() => setAdding(false)}
-                onSave={async (input) => {
-                  setChosen(await addVariant(db, exercise.id, input));
-                  setAdding(false);
-                  load();
-                }}
-              />
-            ) : (
-              <Wide>
-                <Button kind="secondary" icon="add" title={k.addVariant} onPress={() => setAdding(true)} />
-              </Wide>
-            )}
-          </View>
-          {exercise.isCustom ? (
-            <CustomExerciseButtons id={exercise.id} name={exercise.name} onRename={() => setRenaming('exercise')} />
-          ) : (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t.catalog.rename.exerciseA11y}
-              onPress={() => setRenaming('exercise')}
-              style={({ pressed }) => ({
-                minHeight: touch,
-                marginTop: space.sm,
-                alignSelf: 'flex-start',
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: space.sm,
-                opacity: pressed ? 0.6 : 1,
-              })}>
-              <Icon name="edit" size={22} />
-              <Txt style={{ fontWeight: '600' }}>{t.catalog.rename.change}</Txt>
-            </Pressable>
-          )}
-        </>
-      )}
+      <Pages<Page>
+        value={inProgress ? 'progreso' : 'ficha'}
+        pages={[
+          ...(archived ? [] : [{ value: 'ficha' as const, content: sheet }]),
+          { value: 'progreso', early: true, content: progress },
+        ]}
+      />
 
       {renaming === 'exercise' ? (
         <RenameDialog
