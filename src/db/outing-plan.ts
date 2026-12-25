@@ -1,6 +1,7 @@
 // Plan de salidas de cada deporte y lo que cambia solo una semana. Las reglas están en domain/outing-plan.
 import type { SQLiteDatabase } from 'expo-sqlite';
 
+import { type AdviceState, NO_ADVICE, type PlanAdvice } from '@/domain/outing-advice';
 import {
   type OutingKind,
   type PlanChange,
@@ -82,30 +83,57 @@ export async function savePlanned(
   v: PlanValues,
   today: string,
 ): Promise<void> {
-  const week = weekStartOf(today);
+  await db.withTransactionAsync(() => put(db, sport, weekday, v, today));
+}
+
+/** Lo mismo para varios días a la vez. */
+export async function savePlannedDays(
+  db: SQLiteDatabase,
+  sport: OutingSportId,
+  days: (PlanValues & { weekday: Weekday })[],
+  today: string,
+): Promise<void> {
   await db.withTransactionAsync(async () => {
-    await db.runAsync(
-      `INSERT INTO outing_plan (sport, weekday, kind, distance_m, duration_sec, since) VALUES (?, ?, ?, ?, ?, ?)
-       ON CONFLICT (sport, weekday) DO UPDATE SET
-         kind = excluded.kind, distance_m = excluded.distance_m, duration_sec = excluded.duration_sec`,
-      sport,
-      weekday,
-      v.kind,
-      v.distanceM,
-      v.durationSec,
-      today,
-    );
-    await db.runAsync(
-      `UPDATE outing_plan_change SET kind = NULL, distance_m = NULL, duration_sec = NULL
-       WHERE sport = ? AND week_start = ? AND weekday = ?`,
-      sport,
-      week,
-      weekday,
-    );
-    const plan = await getOutingPlan(db, sport);
-    if (collides(weekOutings(plan, await getPlanChanges(db, sport, today), [], today)))
-      await db.runAsync(`UPDATE outing_plan_change SET date = NULL WHERE sport = ? AND week_start = ?`, sport, week);
+    for (const d of days) await put(db, sport, d.weekday, d, today);
   });
+}
+
+/** Cambia el plan entero por otro. */
+export async function replacePlan(
+  db: SQLiteDatabase,
+  sport: OutingSportId,
+  days: (PlanValues & { weekday: Weekday })[],
+  today: string,
+): Promise<void> {
+  await db.withTransactionAsync(async () => {
+    await db.runAsync(`DELETE FROM outing_plan WHERE sport = ?`, sport);
+    for (const d of days) await put(db, sport, d.weekday, d, today);
+  });
+}
+
+async function put(db: SQLiteDatabase, sport: OutingSportId, weekday: Weekday, v: PlanValues, today: string) {
+  const week = weekStartOf(today);
+  await db.runAsync(
+    `INSERT INTO outing_plan (sport, weekday, kind, distance_m, duration_sec, since) VALUES (?, ?, ?, ?, ?, ?)
+     ON CONFLICT (sport, weekday) DO UPDATE SET
+       kind = excluded.kind, distance_m = excluded.distance_m, duration_sec = excluded.duration_sec`,
+    sport,
+    weekday,
+    v.kind,
+    v.distanceM,
+    v.durationSec,
+    today,
+  );
+  await db.runAsync(
+    `UPDATE outing_plan_change SET kind = NULL, distance_m = NULL, duration_sec = NULL
+     WHERE sport = ? AND week_start = ? AND weekday = ?`,
+    sport,
+    week,
+    weekday,
+  );
+  const plan = await getOutingPlan(db, sport);
+  if (collides(weekOutings(plan, await getPlanChanges(db, sport, today), [], today)))
+    await db.runAsync(`UPDATE outing_plan_change SET date = NULL WHERE sport = ? AND week_start = ?`, sport, week);
 }
 
 export async function removePlanned(db: SQLiteDatabase, sport: OutingSportId, weekday: Weekday): Promise<void> {
@@ -136,6 +164,18 @@ export async function changeThisWeek(
   );
 }
 
+/** Cuánto toca en varios días, solo esta semana. */
+export async function setThisWeek(
+  db: SQLiteDatabase,
+  sport: OutingSportId,
+  days: { weekday: Weekday; to: PlanValues }[],
+  today: string,
+): Promise<void> {
+  await db.withTransactionAsync(async () => {
+    for (const d of days) await changeThisWeek(db, sport, d.weekday, today, { values: d.to });
+  });
+}
+
 /** Salta (o recupera) varias salidas de esta semana a la vez. */
 export async function skipThisWeek(
   db: SQLiteDatabase,
@@ -160,4 +200,43 @@ export async function getApart(db: SQLiteDatabase, sport: OutingSportId, today: 
 export async function addApart(db: SQLiteDatabase, sport: OutingSportId, id: string, today: string): Promise<void> {
   const ids = await getApart(db, sport, today);
   await setSetting(db, apartKey(sport), [weekStartOf(today), ...ids, id].join(' '));
+}
+
+const adviceKey = (sport: OutingSportId) => `outing_advice_${sport}`;
+
+/** Qué sugerencias del plan ya se respondieron. */
+export async function getAdviceState(db: SQLiteDatabase, sport: OutingSportId): Promise<AdviceState> {
+  const saved = await getSetting(db, adviceKey(sport));
+  return saved ? { ...NO_ADVICE, ...(JSON.parse(saved) as Partial<AdviceState>) } : NO_ADVICE;
+}
+
+/** Aplica una sugerencia, o la deja pasar; en los dos casos no se vuelve a hacer. */
+export async function answerAdvice(
+  db: SQLiteDatabase,
+  sport: OutingSportId,
+  advice: PlanAdvice,
+  accepted: boolean,
+  lastDate: string | null,
+  today: string,
+): Promise<void> {
+  if (accepted && advice.kind === 'suave') await setThisWeek(db, sport, advice.days, today);
+  else if (accepted)
+    await savePlannedDays(
+      db,
+      sport,
+      advice.days.map((d) => ({ ...d.to, weekday: d.weekday })),
+      today,
+    );
+  const monday = weekStartOf(today);
+  const before = await getAdviceState(db, sport);
+  await setSetting(
+    db,
+    adviceKey(sport),
+    JSON.stringify({
+      week: monday,
+      // Al volver de una pausa se empieza a contar otra vez.
+      soft: advice.kind === 'subir' ? before.soft : monday,
+      back: advice.kind === 'volver' ? lastDate : before.back,
+    } satisfies AdviceState),
+  );
 }

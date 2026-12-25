@@ -15,6 +15,7 @@ import { useOutingSport } from '@/ui/current-sport';
 import { GpsCard } from '@/ui/gps-card';
 import { OutingList, WeekTotals } from '@/ui/outing-list';
 import { Wide } from '@/ui/pieces';
+import { AdviceCard } from '@/ui/plan-advice';
 import { LooseOuting, PlanToday, PlanWeek } from '@/ui/plan-week';
 import { Button, SectionLabel, Txt, ScreenTitle } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
@@ -48,6 +49,7 @@ export default function LogScreen() {
       {shown?.hasPlan ? (
         <View style={{ marginBottom: space.sm, gap: space.sm }}>
           <PlanToday planned={shown.planned} today={today} />
+          <AdviceCard key={shown.advice?.kind} week={shown} today={today} onChanged={reload} />
           <LooseOuting week={shown} today={today} onChanged={reload} />
         </View>
       ) : null}

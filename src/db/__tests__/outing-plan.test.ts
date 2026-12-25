@@ -5,11 +5,14 @@ import { exportData, importData } from '../backup';
 import { migrate } from '../migrations';
 import {
   addApart,
+  answerAdvice,
   changeThisWeek,
+  getAdviceState,
   getApart,
   getOutingPlan,
   getPlanChanges,
   removePlanned,
+  replacePlan,
   savePlanned,
   skipThisWeek,
 } from '../outing-plan';
@@ -97,5 +100,39 @@ describe('plan de salidas', () => {
     await importData(other, copy, '2026-12-24T11:00:00Z');
     expect(await getOutingPlan(other, 'ciclismo')).toMatchObject([forty]);
     expect(await getPlanChanges(other, 'ciclismo', TODAY)).toMatchObject([{ weekday: 7, skipped: true }]);
+  });
+});
+
+describe('sugerencias del plan', () => {
+  const up = { kind: 'subir', days: [{ weekday: 4, from: five, to: { ...five, distanceM: 5500 } }] } as const;
+  const advice = (kind: 'subir' | 'suave' | 'volver') => ({ kind, days: [...up.days] });
+
+  it('subir cambia el plan; suave, solo la semana; decir que no, nada', async () => {
+    const db = await fresh();
+    await savePlanned(db, 'running', 4, five, TODAY);
+    await answerAdvice(db, 'running', advice('subir'), false, null, TODAY);
+    expect(await getOutingPlan(db, 'running')).toMatchObject([five]);
+    await answerAdvice(db, 'running', advice('suave'), true, null, TODAY);
+    expect(await getOutingPlan(db, 'running')).toMatchObject([five]);
+    expect(await getPlanChanges(db, 'running', TODAY)).toMatchObject([{ values: { distanceM: 5500 } }]);
+    await answerAdvice(db, 'running', advice('subir'), true, null, TODAY);
+    expect(await getOutingPlan(db, 'running')).toMatchObject([{ distanceM: 5500, since: TODAY }]);
+  });
+
+  it('recuerda qué se respondió', async () => {
+    const db = await fresh();
+    expect(await getAdviceState(db, 'running')).toEqual({ week: null, soft: null, back: null });
+    await answerAdvice(db, 'running', advice('volver'), false, '2026-12-05', TODAY);
+    await answerAdvice(db, 'running', advice('subir'), false, '2026-12-05', NEXT);
+    expect(await getAdviceState(db, 'running')).toEqual({ week: '2026-12-28', soft: '2026-12-21', back: '2026-12-05' });
+  });
+
+  it('usar un plan propuesto reemplaza el que había', async () => {
+    const db = await fresh();
+    await savePlanned(db, 'running', 4, five, TODAY);
+    await savePlanned(db, 'ciclismo', 1, five, TODAY);
+    await replacePlan(db, 'running', [{ weekday: 2, ...forty }], NEXT);
+    expect(await getOutingPlan(db, 'running')).toEqual([{ weekday: 2, ...forty, since: NEXT }]);
+    expect(await getOutingPlan(db, 'ciclismo')).toHaveLength(1);
   });
 });

@@ -4,17 +4,21 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 
-import { getOutingPlan, removePlanned, savePlanned } from '@/db/outing-plan';
+import { getOutingPlan, removePlanned, replacePlan, savePlanned } from '@/db/outing-plan';
 import { getActiveRoutine } from '@/db/routine';
+import { legDaysOf } from '@/domain/outing-advice';
 import { distanceText } from '@/domain/outings';
 import { type PlannedOuting, planDistance, whatText } from '@/domain/outing-plan';
 import { type Routine, WEEKDAYS, type Weekday } from '@/domain/routine';
 import { outingSport } from '@/domain/sports';
 import { useT } from '@/i18n';
 import { contentWidth, space, useTheme } from '@/theme';
+import { useMuscleOf } from '@/ui/body-mini';
 import { Icon } from '@/ui/icon';
+import { Wide } from '@/ui/pieces';
+import { PlanPropose } from '@/ui/plan-propose';
 import { PlanWindow } from '@/ui/plan-window';
-import { Card, ScreenTitle, Txt } from '@/ui/primitives';
+import { Button, Card, ScreenTitle, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { useToday } from '@/ui/use-today';
 
@@ -28,6 +32,8 @@ export default function PlanScreen() {
   const sport = outingSport(deporte) ?? outingSport('running')!;
   const [plan, setPlan] = useState<PlannedOuting[] | null>(null);
   const [routine, setRoutine] = useState<Routine | null>(null);
+  const muscleOf = useMuscleOf();
+  const [proposing, setProposing] = useState(false);
   const [open, setOpen] = useState<Weekday | null>(null);
 
   const load = useCallback(() => getOutingPlan(db, sport.id).then(setPlan), [db, sport.id]);
@@ -65,7 +71,13 @@ export default function PlanScreen() {
       </Txt>
       {plan ? (
         <>
-          <Card style={{ marginTop: space.xl, paddingHorizontal: space.lg }}>
+          {plan.length ? null : (
+            <Card style={{ marginTop: space.xl, padding: space.lg, gap: space.md }}>
+              <Txt variant="subheading">{k.propose.ask}</Txt>
+              <Button title={k.propose.open} icon="goal" onPress={() => setProposing(true)} />
+            </Card>
+          )}
+          <Card style={{ marginTop: plan.length ? space.xl : space.sm, paddingHorizontal: space.lg }}>
             {WEEKDAYS.map((w, i) => {
               const planned = on(w);
               const gym = gymOn(w);
@@ -107,6 +119,11 @@ export default function PlanScreen() {
               {meters === null ? k.totalCount(plan.length) : k.total(distanceText(meters, t), plan.length)}
             </Txt>
           ) : null}
+          {plan.length ? (
+            <Wide style={{ marginTop: space.lg }}>
+              <Button kind="secondary" title={k.propose.another} icon="goal" onPress={() => setProposing(true)} />
+            </Wide>
+          ) : null}
           {cyclic ? (
             <Txt variant="small" muted style={{ marginTop: space.md }}>
               {k.gymCycle}
@@ -118,6 +135,19 @@ export default function PlanScreen() {
           {t.today.screen.loading}
         </Txt>
       )}
+      {proposing && plan ? (
+        <PlanPropose
+          sport={sport}
+          today={today}
+          legDays={legDaysOf(routine, muscleOf)}
+          replaces={plan.length > 0}
+          onUse={(days) => {
+            setProposing(false);
+            replacePlan(db, sport.id, days, today).then(load);
+          }}
+          onClose={() => setProposing(false)}
+        />
+      ) : null}
       {open ? (
         <PlanWindow
           sport={sport}

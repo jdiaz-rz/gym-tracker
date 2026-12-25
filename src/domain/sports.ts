@@ -19,6 +19,10 @@ export type OutingSport = {
   climb: boolean;
   /** Distancias a un toque al planear, en km. */
   planKm: readonly number[];
+  /** En cuántos metros se redondea lo que propone la app. */
+  planStepM: number;
+  /** Al subir, ninguna salida pasa mucho a la más larga del último mes: corriendo, ahí es donde más se lesiona la gente. */
+  guardLongest: boolean;
   /** Cada cuántos metros hay un parcial y su aviso. */
   splitM: number;
 };
@@ -35,6 +39,8 @@ export const OUTING_SPORTS = [
     fastestOver: [1000, 5000, 10000, 21000, 42000],
     climb: false,
     planKm: [3, 5, 8, 10],
+    planStepM: 500,
+    guardLongest: true,
     splitM: 1000,
   },
   {
@@ -46,6 +52,8 @@ export const OUTING_SPORTS = [
     fastestOver: [5000, 20000, 40000, 100000],
     climb: true,
     planKm: [10, 20, 30, 50],
+    planStepM: 1000,
+    guardLongest: false,
     // En bici un kilómetro se va en dos minutos: avisar en cada uno cansa.
     splitM: 5000,
   },

@@ -292,6 +292,13 @@ _Evitar_: plan (solo), rutina de running
 Lo que toca un día de la semana según el plan: el tipo (suave, larga o rápida) y cuánto, en kilómetros o en minutos. Como mucho una por día. Moverla, saltarla o cambiarla vale solo esa semana. Queda hecha sola con lo que se salga ese día, desde el 80 % de lo planeado; con menos, quedó corta. No se corre sola: si pasa el día, queda sin hacer.
 _Evitar_: entrenamiento, sesión
 
+**Plan propuesto**:
+Plan de salidas que arma la app según las últimas 4 semanas o, si no hay salidas, según lo que la persona dice que aguanta. No vale hasta que se acepta.
+
+**Semana suave**:
+Semana con las salidas más cortas, que se sugiere después de tres seguidas saliendo. Solo cambia esa semana. No es la descarga, que es del gimnasio.
+_Evitar_: descarga, recuperación
+
 **Salida aparte**:
 Una salida que la persona dijo que no era ninguna de las planeadas de esa semana.
 
