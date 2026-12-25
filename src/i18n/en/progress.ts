@@ -4,6 +4,7 @@ import type { Dict } from '../es';
 export const progress: Dict['progress'] = {
   screen: {
     title: 'Progress',
+    pages: { cuerpo: 'Body', calendario: 'Calendar', avance: 'Gains' },
     calendar: 'Calendar',
     goals: 'Goals',
     paceMark: 'The white tick shows where you should be today to make it on time.',

@@ -127,7 +127,10 @@ export function RankGuide({ note }: { note: string }) {
           </Txt>
         </View>
       ))}
-      <Txt variant="small" muted style={{ marginTop: space.sm }}>
+      <Txt variant="small" muted style={{ marginTop: space.sm, marginBottom: space.sm }}>
+        {k.recent}
+      </Txt>
+      <Txt variant="small" muted>
         {note}
       </Txt>
     </Fold>

@@ -14,6 +14,8 @@ export function PageTabs<T extends string>({
   onChange: (value: T) => void;
 }) {
   const c = useTheme();
+  // Con tres, más juntas para que quepan en un celular angosto.
+  const tight = options.length > 2;
   return (
     <View
       accessibilityRole="tablist"
@@ -22,7 +24,7 @@ export function PageTabs<T extends string>({
         marginHorizontal: -space.xl,
         paddingHorizontal: space.xl,
         flexDirection: 'row',
-        gap: 28,
+        gap: tight ? 18 : 28,
         borderBottomWidth: 1,
         borderBottomColor: c.border,
       }}>
@@ -35,6 +37,7 @@ export function PageTabs<T extends string>({
             accessibilityState={{ selected: on }}
             onPress={() => onChange(o.value)}
             style={{
+              flexShrink: 1,
               minHeight: 48,
               paddingHorizontal: 2,
               justifyContent: 'center',
@@ -42,7 +45,7 @@ export function PageTabs<T extends string>({
               borderBottomWidth: 3,
               borderBottomColor: on ? c.accentBright : 'transparent',
             }}>
-            <Txt variant="heading" muted={!on} style={{ fontSize: 18, lineHeight: 24 }}>
+            <Txt variant="heading" muted={!on} numberOfLines={1} style={{ fontSize: tight ? 17 : 18, lineHeight: 24 }}>
               {o.label}
             </Txt>
           </Pressable>

@@ -4,7 +4,6 @@ import type { Dict } from '../es';
 const sets = (n: number) => (n === 1 ? '1 set' : `${n} sets`);
 
 export const body3d: Dict['body3d'] = {
-  title: 'Your body',
   hint: 'Sets from the last 7 days. Turn it with your finger and tap a muscle to see the details.',
   hintFlat: 'Sets from the last 7 days. Tap a muscle to see the details.',
   views: { plano: '2D', dibujo: '3D' },

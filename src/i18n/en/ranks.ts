@@ -39,9 +39,7 @@ export const ranks: Dict['ranks'] = {
     'Approximate: this muscle is only measured with machines or cables, and their weight changes with the brand.',
   machineTop: (rank) => `With a machine that isn’t measured, ${rank} is the highest.`,
   recent:
-    'It comes from your last 2 weeks training this muscle, not counting deload weeks. If you lose strength, it goes down.',
-  recentFree:
-    'It comes from your last 2 weeks of this muscle with free weights or measured machines, not counting deload weeks. If you lose strength, it goes down.',
+    'Each rank comes from your last 2 weeks training that muscle, not counting deload weeks. If you lose strength, it goes down. When there are free weights or measured machines, only those count.',
   joined: (muscle) => `Joined to ${muscle}: they share the rank.`,
   noRank: (exercises) =>
     `No rank yet. The fairest one comes from free weights: ${exercises}. With a machine or cable it’s approximate and stops at Gold until you measure it with free weights.`,

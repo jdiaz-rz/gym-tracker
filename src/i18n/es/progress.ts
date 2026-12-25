@@ -2,6 +2,7 @@
 export const progress = {
   screen: {
     title: 'Progreso',
+    pages: { cuerpo: 'Cuerpo', calendario: 'Calendario', avance: 'Avance' },
     calendar: 'Calendario',
     goals: 'Metas',
     paceMark: 'La rayita blanca marca dónde deberías ir hoy para llegar a tiempo.',

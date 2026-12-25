@@ -4,7 +4,6 @@ import type { WorkLevel } from '@/domain/muscle-work';
 const series = (n: number) => (n === 1 ? '1 serie' : `${n} series`);
 
 export const body3d = {
-  title: 'Tu cuerpo',
   hint: 'Series de los últimos 7 días. Gíralo con el dedo y toca un músculo para ver el detalle.',
   hintFlat: 'Series de los últimos 7 días. Toca un músculo para ver el detalle.',
   views: { plano: '2D', dibujo: '3D' },

@@ -151,7 +151,6 @@ function RankPart({ muscle, ranks, today }: Pick<Props, 'muscle' | 'ranks' | 'to
   if (from === 'estimado') notes.push(k.estimated);
   if (from === 'medida') notes.push(k.measured);
   if (from === 'maquina') notes.push(only ? k.machineOnly : k.machine(examples));
-  if (now) notes.push(from === 'maquina' ? k.recent : k.recentFree);
   return (
     <View style={{ gap: 14 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>

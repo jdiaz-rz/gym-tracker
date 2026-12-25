@@ -36,7 +36,7 @@ export default function OutingYearScreen() {
         load={load}
         firstDate={firstDate}
         legend={() => <OutingLegend />}
-        onMonth={(mes) => router.navigate({ pathname: '/salidas', params: { mes } })}
+        onMonth={(mes) => router.dismissTo({ pathname: '/salidas', params: { mes } })}
       />
     </>
   );

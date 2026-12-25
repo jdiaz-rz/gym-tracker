@@ -37,7 +37,7 @@ export default function YearScreen() {
         shown={(marks) => shownMarks(marks, prefs.simple)}
         legend={(flat) => <Legend simple={prefs.simple} flat={flat} />}
         options={<SwitchRow title={k.simple} value={prefs.simple} onChange={prefs.chooseSimple} />}
-        onMonth={(mes) => router.navigate({ pathname: '/progreso', params: { mes } })}
+        onMonth={(mes) => router.dismissTo({ pathname: '/progreso', params: { mes, pagina: 'calendario' } })}
       />
     </>
   );

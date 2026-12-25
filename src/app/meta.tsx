@@ -25,7 +25,7 @@ const QUICK = [
 ] as const;
 
 /** Vuelve atrás; si se abrió la pantalla directamente (sin pantalla anterior), va a Progreso. */
-const finish = () => (router.canGoBack() ? router.back() : router.replace('/progreso'));
+const finish = () => (router.canGoBack() ? router.back() : router.replace('/progreso?pagina=avance'));
 
 function longDate(date: string, locale: string): string {
   const [y, m, d] = date.split('-').map(Number);

@@ -13,6 +13,7 @@ import { BodyWeightChart } from '@/ui/body-weight-chart';
 import { MonthCalendar } from '@/ui/calendar';
 import { GoalBar, drawingOf } from '@/ui/goal-bar';
 import { usePlates } from '@/ui/plates';
+import { PageTabs } from '@/ui/page-tabs';
 import { Wide } from '@/ui/pieces';
 import { Button, SectionLabel, Txt, ScreenTitle } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
@@ -20,7 +21,11 @@ import { TopBar } from '@/ui/top-bar';
 import { useToday } from '@/ui/use-today';
 import { YourExercises } from '@/ui/your-exercises';
 
-// Pantalla "Progreso": el cuerpo en 3D arriba, calendario de entrenamientos, metas y cuánto cambió cada ejercicio, que abre su gráfica e historial.
+const PAGES = ['cuerpo', 'calendario', 'avance'] as const;
+type Page = (typeof PAGES)[number];
+
+// Pestaña «Progreso» en tres páginas: el cuerpo con sus rangos; el calendario con el peso corporal; y las metas con
+// cuánto cambió cada ejercicio. La página va en la dirección (`pagina`), para que otras pantallas abran la suya.
 export default function ProgressScreen() {
   const c = useTheme();
   const db = useSQLiteContext();
@@ -31,7 +36,8 @@ export default function ProgressScreen() {
   const today = useToday();
   const [setup] = usePlates();
   // Al tocar un mes en la vista del año, el calendario abre ese mes (AAAA-MM).
-  const { mes } = useLocalSearchParams<{ mes?: string }>();
+  const { mes, pagina } = useLocalSearchParams<{ mes?: string; pagina?: string }>();
+  const page = PAGES.find((p) => p === pagina) ?? 'cuerpo';
   const initial = readMonth(mes) ?? undefined;
 
   useFocusEffect(
@@ -54,13 +60,22 @@ export default function ProgressScreen() {
       <TopBar />
       <ScreenTitle style={{ marginTop: space.lg }}>{k.title}</ScreenTitle>
 
-      <SectionLabel>{t.body3d.title}</SectionLabel>
-      <BodySection records={data?.records ?? []} goals={data?.goals ?? []} today={today} />
+      <PageTabs<Page>
+        options={PAGES.map((p) => ({ value: p, label: k.pages[p] }))}
+        value={page}
+        onChange={(p) => router.setParams({ pagina: p })}
+      />
 
-      <SectionLabel>{k.calendar}</SectionLabel>
-      <MonthCalendar key={mes ?? 'hoy'} initial={initial} />
-
-      {!data ? (
+      {page === 'cuerpo' ? (
+        <View style={{ marginTop: 14 }}>
+          <BodySection records={data?.records ?? []} goals={data?.goals ?? []} today={today} />
+        </View>
+      ) : page === 'calendario' ? (
+        <View style={{ marginTop: 14 }}>
+          <MonthCalendar key={mes ?? 'hoy'} initial={initial} />
+          <BodyWeightChart />
+        </View>
+      ) : !data ? (
         <Txt muted style={{ marginTop: space.xl }}>
           {t.today.screen.loading}
         </Txt>
@@ -92,8 +107,6 @@ export default function ProgressScreen() {
               <Button icon="add" title={k.newGoal} onPress={() => router.push('/meta')} />
             </Wide>
           )}
-
-          <BodyWeightChart />
 
           <SectionLabel>{t.progress.yours.title}</SectionLabel>
           <YourExercises records={data.records} today={today} />
