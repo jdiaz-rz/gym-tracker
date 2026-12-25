@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { parseLoad } from '@/domain/logging';
+import type { PlanGoal } from '@/domain/outing-plan';
 import { MAX_KM, distanceText } from '@/domain/outings';
 import { useT } from '@/i18n';
 import { space, useTheme } from '@/theme';
@@ -33,16 +34,7 @@ export function WeekGoal({
         <Button kind="secondary" title={k.set} icon="goal" onPress={() => setOpen(true)} />
       ) : (
         <View style={{ paddingTop: space.lg, borderTopWidth: 1, borderTopColor: c.border, gap: 10 }}>
-          <View style={{ height: 10, borderRadius: 5, backgroundColor: c.border, overflow: 'hidden' }}>
-            <View
-              style={{
-                width: `${Math.min(100, (doneM / goalM) * 100)}%`,
-                height: '100%',
-                borderRadius: 5,
-                backgroundColor: c.accentBright,
-              }}
-            />
-          </View>
+          <Bar part={doneM / goalM} />
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md }}>
             <Txt style={{ flexShrink: 1, fontWeight: '600' }}>
               {doneM >= goalM ? k.done(goal) : k.left(distanceText(goalM - doneM, t), goal)}
@@ -62,6 +54,42 @@ export function WeekGoal({
         />
       ) : null}
     </>
+  );
+}
+
+function Bar({ part }: { part: number }) {
+  const c = useTheme();
+  return (
+    <View style={{ height: 10, borderRadius: 5, backgroundColor: c.border, overflow: 'hidden' }}>
+      <View
+        style={{
+          width: `${Math.min(100, part * 100)}%`,
+          height: '100%',
+          borderRadius: 5,
+          backgroundColor: c.accentBright,
+        }}
+      />
+    </View>
+  );
+}
+
+/** La meta que sale del plan de salidas: no se pone a mano. */
+export function PlanGoalBar({ by, done, goal }: PlanGoal) {
+  const c = useTheme();
+  const t = useT();
+  const k = t.plan.goal;
+  const total = distanceText(goal, t);
+  return (
+    <View style={{ paddingTop: space.lg, borderTopWidth: 1, borderTopColor: c.border, gap: 10 }}>
+      <Bar part={done / goal} />
+      <Txt style={{ fontWeight: '600' }}>
+        {by === 'salidas'
+          ? k.count(done, goal)
+          : done >= goal
+            ? k.done(total)
+            : k.left(distanceText(goal - done, t), total)}
+      </Txt>
+    </View>
   );
 }
 

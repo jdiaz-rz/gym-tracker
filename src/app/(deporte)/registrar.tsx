@@ -1,14 +1,13 @@
 // Pestaña "Registrar" de un deporte: anotar una salida, cómo va la semana y las últimas salidas.
-import { router, useFocusEffect } from 'expo-router';
+import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useCallback, useState } from 'react';
-import { ScrollView } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useT } from '@/i18n';
-import { getWeekGoal, lastOutings, listOutings, saveWeekGoal } from '@/db/outings';
-import { type Outing, totalsOf } from '@/domain/outings';
-import { addDays, weekStartOf } from '@/domain/week';
+import { saveWeekGoal } from '@/db/outings';
+import { isOpen, planGoal, whatText } from '@/domain/outing-plan';
+import { totalsOf } from '@/domain/outings';
 import { useRecording } from '@/gps/recorder';
 import { contentWidth, space, useTheme } from '@/theme';
 import { BackupReminder } from '@/ui/backup-reminder';
@@ -16,13 +15,13 @@ import { useOutingSport } from '@/ui/current-sport';
 import { GpsCard } from '@/ui/gps-card';
 import { OutingList, WeekTotals } from '@/ui/outing-list';
 import { Wide } from '@/ui/pieces';
+import { LooseOuting, PlanToday, PlanWeek } from '@/ui/plan-week';
 import { Button, SectionLabel, Txt, ScreenTitle } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { TopBar } from '@/ui/top-bar';
+import { useOutingWeek } from '@/ui/use-outing-week';
 import { useToday } from '@/ui/use-today';
-import { WeekGoal } from '@/ui/week-goal';
-
-const LAST = 5;
+import { PlanGoalBar, WeekGoal } from '@/ui/week-goal';
 
 export default function LogScreen() {
   const c = useTheme();
@@ -32,25 +31,10 @@ export default function LogScreen() {
   const insets = useSafeAreaInsets();
   const today = useToday();
   const sport = useOutingSport();
-  const [data, setData] = useState<{ sport: string; week: Outing[]; last: Outing[]; goal: number | null } | null>(null);
   const recording = useRecording();
-
-  useFocusEffect(
-    useCallback(() => {
-      let alive = true;
-      const monday = weekStartOf(today);
-      Promise.all([
-        listOutings(db, sport.id, monday, addDays(monday, 6)),
-        lastOutings(db, sport.id, LAST),
-        getWeekGoal(db, sport.id),
-      ]).then(([week, last, goal]) => alive && setData({ sport: sport.id, week, last, goal }));
-      return () => {
-        alive = false;
-      };
-    }, [db, sport.id, today]),
-  );
-  // Al cambiar de deporte no se muestran ni un momento las salidas del otro.
-  const shown = data?.sport === sport.id ? data : null;
+  const { shown, reload } = useOutingWeek(sport.id, today);
+  const goal = shown && planGoal(shown.planned, shown.outings);
+  const due = new Map(shown?.planned.filter(isOpen).map((w) => [w.date, whatText(w.values, t)]));
 
   return (
     <ScrollView
@@ -61,6 +45,12 @@ export default function LogScreen() {
       ]}>
       <TopBar sport={sport.id} />
       <ScreenTitle style={{ marginTop: space.lg, marginBottom: space.xl }}>{t.sports.tabs.log}</ScreenTitle>
+      {shown?.hasPlan ? (
+        <View style={{ marginBottom: space.sm, gap: space.sm }}>
+          <PlanToday planned={shown.planned} today={today} />
+          <LooseOuting week={shown} today={today} onChanged={reload} />
+        </View>
+      ) : null}
       <Wide style={{ gap: space.sm }}>
         {recording || sport.gps ? (
           <GpsCard
@@ -85,18 +75,31 @@ export default function LogScreen() {
       ) : (
         <>
           <SectionLabel>{k.week}</SectionLabel>
-          <WeekTotals outings={shown.week} sport={sport} today={today}>
-            {sport.distance ? (
+          <WeekTotals outings={shown.outings} sport={sport} today={today} planned={due}>
+            {shown.hasPlan ? (
+              goal && <PlanGoalBar {...goal} />
+            ) : sport.distance ? (
               <WeekGoal
-                doneM={totalsOf(shown.week).distanceM}
+                doneM={totalsOf(shown.outings).distanceM}
                 goalM={shown.goal}
-                onSave={(goal) => {
-                  setData({ ...shown, goal });
-                  saveWeekGoal(db, sport.id, goal);
-                }}
+                onSave={(meters) => saveWeekGoal(db, sport.id, meters).then(reload)}
               />
             ) : null}
           </WeekTotals>
+          <View style={{ marginTop: space.sm }}>
+            {shown.hasPlan ? (
+              <PlanWeek week={shown} sport={sport} today={today} onChanged={reload} />
+            ) : (
+              <Wide>
+                <Button
+                  kind="secondary"
+                  title={t.plan.make}
+                  icon="week"
+                  onPress={() => router.push({ pathname: '/plan', params: { deporte: sport.id } })}
+                />
+              </Wide>
+            )}
+          </View>
           <SectionLabel>{k.last}</SectionLabel>
           {shown.last.length ? <OutingList outings={shown.last} sport={sport} /> : <Txt muted>{k.none}</Txt>}
         </>

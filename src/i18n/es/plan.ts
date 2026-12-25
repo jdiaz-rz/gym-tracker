@@ -1,0 +1,73 @@
+// Textos del plan de salidas: armarlo, lo que toca hoy y los cambios de la semana.
+import type { OutingKind, PlanStatus } from '@/domain/outing-plan';
+
+export const plan = {
+  title: 'Plan de salidas',
+  intro: 'Se repite todas las semanas. Toca un día para poner una salida o cambiarla.',
+  make: 'Armar plan de la semana',
+  edit: 'Editar plan',
+  editNote: 'Vale para todas las semanas.',
+  kinds: { suave: 'Suave', larga: 'Larga', rapida: 'Rápida' } as Record<OutingKind, string>,
+  kindNotes: {
+    suave: 'A un ritmo en el que puedas conversar.',
+    larga: 'La más larga de tu semana, sin prisa.',
+    rapida: 'Más rápido de lo normal, con unos minutos suaves al empezar y al terminar.',
+  } as Record<OutingKind, string>,
+  /** "Suave, 5 km" */
+  what: (kind: string, amount: string) => `${kind}, ${amount}`,
+  part: (done: string, planned: string) => `${done} de ${planned}`,
+  free: 'Sin salida',
+  gym: (day: string) => `Gimnasio: ${day}`,
+  gymCycle: 'Tu rutina del gimnasio va en orden, sin días fijos. Por eso aquí no sale qué toca cada día.',
+  total: (amount: string, n: number) => `${amount} por semana en ${n === 1 ? '1 salida' : `${n} salidas`}`,
+  totalCount: (n: number) => (n === 1 ? '1 salida por semana' : `${n} salidas por semana`),
+  form: {
+    kind: 'Tipo de salida',
+    by: { km: 'Kilómetros', min: 'Minutos' },
+    less: { km: 'Un kilómetro menos', min: 'Cinco minutos menos' },
+    more: { km: 'Un kilómetro más', min: 'Cinco minutos más' },
+    invalid: {
+      km: 'Escribe los kilómetros, por ejemplo 5.',
+      min: 'Escribe los minutos sin decimales, por ejemplo 40.',
+    },
+    remove: 'Quitar del plan',
+  },
+  today: 'Hoy',
+  todayFree: 'Hoy no toca salida',
+  next: (day: string, what: string) => `Sigue ${day}: ${what}`,
+  noneLeft: 'No te quedan salidas esta semana.',
+  status: {
+    pendiente: 'Pendiente',
+    hecha: 'Hecha',
+    corta: 'Quedó corta',
+    sin_hacer: 'Sin hacer',
+    saltada: 'Saltada',
+  } as Record<PlanStatus, string>,
+  moved: (day: string) => `Era del ${day.toLowerCase()}`,
+  edited: 'Cambiada esta semana',
+  options: (what: string) => `Cambiar ${what}`,
+  change: {
+    note: 'Solo esta semana. Tu plan no cambia.',
+    move: 'Hacerla otro día',
+    noDays: 'No quedan días libres esta semana.',
+    back: (day: string) => `Volver al ${day.toLowerCase()}`,
+    amount: 'Cambiar cuánto o el tipo',
+    original: 'Volver a lo que dice el plan',
+    skip: 'Saltar esta salida',
+    unskip: 'Ya no saltarla',
+  },
+  loose: {
+    title: (day: string, amount: string) => `Saliste ${day}: ${amount}`,
+    ask: '¿Cuál de tu plan era?',
+    apart: 'Ninguna, fue aparte',
+  },
+  skipWeek: 'Saltar lo que queda de la semana',
+  skipWeekAsk: '¿Saltar lo que queda de esta semana?',
+  skipWeekNote: 'El lunes tu plan sigue igual.',
+  skipWeekYes: 'Sí, saltar',
+  goal: {
+    left: (left: string, goal: string) => `Te faltan ${left} de ${goal}`,
+    done: (goal: string) => `Cumpliste los ${goal} de tu plan`,
+    count: (done: number, goal: number) => `${done} de ${goal} salidas del plan`,
+  },
+};

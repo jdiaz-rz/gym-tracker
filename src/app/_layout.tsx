@@ -56,6 +56,7 @@ export default function RootLayout() {
                 <Stack.Screen name="(deporte)" options={{ headerShown: false }} />
                 <Stack.Screen name="bienvenida" options={{ headerShown: false }} />
                 <Stack.Screen name="salida" options={{ title: '' }} />
+                <Stack.Screen name="plan" options={{ title: t.plan.title }} />
                 <Stack.Screen name="grabar" options={{ title: '' }} />
                 <Stack.Screen name="recorrido/[id]" options={{ title: '' }} />
                 <Stack.Screen name="imagen/[id]" options={{ title: '' }} />

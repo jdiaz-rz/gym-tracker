@@ -7,8 +7,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useT } from '@/i18n';
 import type { Dict } from '@/i18n/es';
+import { getOutingPlan } from '@/db/outing-plan';
 import { allOutings, getWeekGoal } from '@/db/outings';
 import { dayMonth, shortDate } from '@/domain/logging';
+import { planDistance } from '@/domain/outing-plan';
 import { type Mark, type WeekTotals, bestMarks, weeklyTotals } from '@/domain/outing-progress';
 import { type Outing, distanceText, durationText, speedText } from '@/domain/outings';
 import type { OutingSport } from '@/domain/sports';
@@ -40,11 +42,14 @@ function Progress({ sport }: { sport: ReturnType<typeof useOutingSport> }) {
   useFocusEffect(
     useCallback(() => {
       let alive = true;
-      Promise.all([allOutings(db, sport.id), getWeekGoal(db, sport.id)]).then(([list, meters]) => {
-        if (!alive) return;
-        setOutings(list);
-        setGoal(meters);
-      });
+      Promise.all([allOutings(db, sport.id), getWeekGoal(db, sport.id), getOutingPlan(db, sport.id)]).then(
+        ([list, meters, plan]) => {
+          if (!alive) return;
+          setOutings(list);
+          // Con plan, la meta es lo que suma el plan.
+          setGoal(plan.length ? planDistance(plan) : meters);
+        },
+      );
       return () => {
         alive = false;
       };

@@ -47,11 +47,14 @@ export function WeekTotals({
   outings,
   sport,
   today,
+  planned,
   children,
 }: {
   outings: Outing[];
   sport: OutingSport;
   today: string;
+  /** Fechas con una salida del plan por hacer, y cuál. */
+  planned?: ReadonlyMap<string, string>;
   /** Debajo de los días: la meta. */
   children?: ReactNode;
 }) {
@@ -72,11 +75,12 @@ export function WeekTotals({
       <View style={{ flexDirection: 'row', gap: 6 }}>
         {weekDates(weekStartOf(today)).map((date) => {
           const done = outings.some((o) => o.date === date);
+          const due = done ? undefined : planned?.get(date);
           return (
             <View
               key={date}
               accessible
-              accessibilityLabel={`${longDate(date, t)}: ${t.sports.outings(outings.filter((o) => o.date === date).length)}`}
+              accessibilityLabel={`${longDate(date, t)}: ${due ?? t.sports.outings(outings.filter((o) => o.date === date).length)}`}
               style={{ flex: 1, alignItems: 'center', gap: 5 }}>
               <View
                 style={{
@@ -90,6 +94,11 @@ export function WeekTotals({
                   justifyContent: 'center',
                 }}>
                 {done ? <Icon name="check" size={17} color={c.onAccent} mono /> : null}
+                {due ? (
+                  <View
+                    style={{ width: 10, height: 10, borderRadius: 5, borderWidth: 2, borderColor: c.accentBright }}
+                  />
+                ) : null}
               </View>
               <Txt variant="small" muted style={{ fontSize: 13 }}>
                 {t.common.weekdaysShort[weekdayOfDate(date)][0]}

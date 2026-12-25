@@ -15,6 +15,7 @@ import { profile } from './en/profile';
 import { progress } from './en/progress';
 import { routines } from './en/routines';
 import { session } from './en/session';
+import { plan } from './en/plan';
 import { sports } from './en/sports';
 import { summary } from './en/summary';
 import { today } from './en/today';
@@ -43,6 +44,7 @@ export const en: Dict = {
   ranks,
   machine3d,
   plates,
+  plan,
   sports,
   summary,
   catalog,

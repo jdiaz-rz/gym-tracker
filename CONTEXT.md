@@ -282,7 +282,18 @@ Dibujo del recorrido con distancia, ritmo o velocidad y tiempo, para guardar o c
 _Evitar_: foto (es la de la máquina)
 
 **Meta de la semana**:
-Kilómetros que la persona se propone por semana en un deporte. Cada deporte tiene la suya. No es una meta de fuerza: no tiene fecha ni ejercicio.
+Kilómetros que la persona se propone por semana en un deporte. Cada deporte tiene la suya. Con un plan de salidas es lo que suma el plan (o, si alguna va por minutos, cuántas salidas tiene), y saltar una no la baja. No es una meta de fuerza: no tiene fecha ni ejercicio.
+
+**Plan de salidas**:
+Las salidas planeadas de una semana en un deporte, que se repite hasta que se cambie. Cada deporte tiene el suyo. No es una rutina: no tiene ejercicios y no se mezcla con el gimnasio.
+_Evitar_: plan (solo), rutina de running
+
+**Salida planeada**:
+Lo que toca un día de la semana según el plan: el tipo (suave, larga o rápida) y cuánto, en kilómetros o en minutos. Como mucho una por día. Moverla, saltarla o cambiarla vale solo esa semana. Queda hecha sola con lo que se salga ese día, desde el 80 % de lo planeado; con menos, quedó corta. No se corre sola: si pasa el día, queda sin hacer.
+_Evitar_: entrenamiento, sesión
+
+**Salida aparte**:
+Una salida que la persona dijo que no era ninguna de las planeadas de esa semana.
 
 **Marca**:
 La mejor salida de un deporte en algo: distancia, tiempo, subida o lo rápida que fue en una distancia o más. Lo rápido es el promedio de toda la salida.

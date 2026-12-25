@@ -33,6 +33,8 @@ export const BACKUP_TABLES = [
   'goal',
   'outing',
   'outing_track',
+  'outing_plan',
+  'outing_plan_change',
 ] as const;
 export type BackupTable = (typeof BACKUP_TABLES)[number];
 

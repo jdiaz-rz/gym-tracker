@@ -15,6 +15,7 @@ import { profile } from './es/profile';
 import { progress } from './es/progress';
 import { routines } from './es/routines';
 import { session } from './es/session';
+import { plan } from './es/plan';
 import { sports } from './es/sports';
 import { summary } from './es/summary';
 import { today } from './es/today';
@@ -41,6 +42,7 @@ export const es = {
   ranks,
   machine3d,
   plates,
+  plan,
   sports,
   summary,
   catalog,

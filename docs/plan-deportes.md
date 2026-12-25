@@ -21,6 +21,16 @@ Acordado con Julián el 2026-12-22. Va antes de la V3, para que las cuentas y la
 3. Registro con GPS, detalle con recorrido y kilómetros, y meta de la semana. **Hecho el 2026-12-23** (probado en la web con una salida simulada; falta una real en el celular).
 4. Progreso: distancia por semana y mejores marcas. **Hecho el 2026-12-22**, antes que el paso 3 porque no depende del GPS (falta probarlo en el celular).
 
+## Plan de salidas
+
+Acordado con Julián el 2026-12-25. Uno para Running y otro para Ciclismo; el gimnasio no cambia.
+
+1. A mano: días, tipo y km o minutos, se repite cada semana; qué toca en el gimnasio al escoger el día; lo de hoy y la semana en Registrar; mover, saltar o cambiar solo esta semana; la meta sale de sumar el plan. **Hecho el 2026-12-25** (probado en la web).
+2. Ayuda de la app: propone un plan según las últimas 4 semanas (si no hay salidas, pregunta cuánto aguanta hoy) y sugiere subir hasta 10 % si se cumplió la semana, con una más suave cada cuarta. En Running ninguna salida pasa en más de 10 % a la más larga de los últimos 30 días ([estudio con 5.200 corredores](https://pmc.ncbi.nlm.nih.gov/articles/PMC12421110)). Tras dos semanas o más sin salir, propone volver más suave. Nada cambia sin permiso.
+3. Avisos: recordatorio opcional, apagado al principio, a la hora que se elija; mientras se graba, «3,2 de 5 km» y un aviso al llegar.
+
+No incluye: intervalos, planes para una carrera con fecha ni voz. No se preguntan ni se guardan lesiones o enfermedades.
+
 ## Para después
 
-Mapa que se pueda mover y acercar, mapa mientras se graba, plan semanal, pausa automática, voz en cada kilómetro y traer salidas del reloj (Health Connect, V3).
+Mapa que se pueda mover y acercar, mapa mientras se graba, pausa automática, voz en cada kilómetro y traer salidas del reloj (Health Connect, V3).
