@@ -4,7 +4,10 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
+import { dueToday } from '@/db/outing-plan';
 import { getSplitAlerts, saveSplitAlerts } from '@/db/outings';
+import { localDate } from '@/domain/logging';
+import { type PlanValues, whatText } from '@/domain/outing-plan';
 import type { OutingSport, OutingSportId } from '@/domain/sports';
 import { startRecording } from '@/gps/recorder';
 import { useT } from '@/i18n';
@@ -49,22 +52,25 @@ export function RecordStart({ sport }: { sport: OutingSport & { id: OutingSportI
   const db = useSQLiteContext();
   const error = useSignal();
   const [alerts, setAlerts] = useState(true);
+  /** Lo que toca hoy según el plan. */
+  const [due, setDue] = useState<PlanValues | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     let alive = true;
     getSplitAlerts(db).then((on) => alive && setAlerts(on));
+    dueToday(db, sport.id, localDate(new Date())).then((v) => alive && setDue(v));
     return () => {
       alive = false;
     };
-  }, [db]);
+  }, [db, sport.id]);
 
   const start = async () => {
     setBusy(true);
     setProblem(null);
     try {
-      const why = await startRecording(sport.id, alerts);
+      const why = await startRecording(sport.id, alerts, due);
       if (why) setProblem(k.problems[why]);
     } catch (e) {
       setProblem(k.problems.error(e instanceof Error ? e.message : String(e)));
@@ -90,6 +96,7 @@ export function RecordStart({ sport }: { sport: OutingSport & { id: OutingSportI
         </View>
       </View>
       <RowsCard>
+        {due ? <SettingRow icon="goal" title={t.plan.live.due(whatText(due, t))} detail={t.plan.live.notice} /> : null}
         <SettingRow icon="signal" title={k.signal.title} detail={signal} ready={ready} />
         <SettingRow
           icon="vibration"

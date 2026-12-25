@@ -10,10 +10,12 @@ import {
   collides,
   weekOutings,
 } from '@/domain/outing-plan';
+import { type Clock, clockCode, readClock } from '@/domain/outing-reminder';
 import type { Weekday } from '@/domain/routine';
 import type { OutingSportId } from '@/domain/sports';
 import { weekStartOf } from '@/domain/week';
 
+import { listOutings } from './outings';
 import { getSetting, setSetting } from './settings';
 
 /** Migración 31. Una salida por día de la semana; la segunda tabla guarda solo lo que se aparta del plan. */
@@ -200,6 +202,28 @@ export async function getApart(db: SQLiteDatabase, sport: OutingSportId, today: 
 export async function addApart(db: SQLiteDatabase, sport: OutingSportId, id: string, today: string): Promise<void> {
   const ids = await getApart(db, sport, today);
   await setSetting(db, apartKey(sport), [weekStartOf(today), ...ids, id].join(' '));
+}
+
+const reminderKey = (sport: OutingSportId) => `outing_reminder_${sport}`;
+
+/** A qué hora se recuerdan las salidas de un deporte; null si está apagado, como viene. */
+export async function getReminder(db: SQLiteDatabase, sport: OutingSportId): Promise<Clock | null> {
+  return readClock(await getSetting(db, reminderKey(sport)));
+}
+
+export async function saveReminder(db: SQLiteDatabase, sport: OutingSportId, at: Clock | null): Promise<void> {
+  await setSetting(db, reminderKey(sport), at ? clockCode(at) : '');
+}
+
+/** Cuánto toca hoy, si está por hacer: con eso se avisa mientras se graba. */
+export async function dueToday(db: SQLiteDatabase, sport: OutingSportId, today: string): Promise<PlanValues | null> {
+  const [plan, changes, outings] = await Promise.all([
+    getOutingPlan(db, sport),
+    getPlanChanges(db, sport, today),
+    listOutings(db, sport, today, today),
+  ]);
+  const due = weekOutings(plan, changes, outings, today).find((w) => w.date === today);
+  return due?.status === 'pendiente' ? due.values : null;
 }
 
 const adviceKey = (sport: OutingSportId) => `outing_advice_${sport}`;

@@ -56,6 +56,7 @@
         }
       ],
       "expo-task-manager",
+      ["expo-notifications", { "icon": "./assets/images/notification-icon.png", "color": "#761414" }],
       "./plugins/keep-expo-gl",
       "@maplibre/maplibre-react-native",
       ["expo-font", { "android": { "fonts": ["./assets/fonts/Archivo.ttf"] } }]

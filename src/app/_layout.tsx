@@ -14,6 +14,7 @@ import { setWelcome } from '@/ui/first-time';
 import { KeyboardSpace } from '@/ui/keyboard-space';
 import { loadChoices } from '@/ui/load-choices';
 import { Opening } from '@/ui/opening';
+import { useReminders } from '@/ui/plan-reminders';
 import { RestBar } from '@/ui/rest-bar';
 import { RestTimerProvider } from '@/ui/rest-timer';
 import { ScreenHeader } from '@/ui/screen-header';
@@ -25,6 +26,12 @@ async function init(db: SQLiteDatabase) {
   await Promise.all([migrate(db), loadAsync({ [FONT_FAMILY]: require('../../assets/fonts/Archivo.ttf') })]);
   await loadChoices(db);
   setWelcome(await needsWelcome(db));
+}
+
+/** Necesita la base y la navegación: por eso va adentro. */
+function Reminders() {
+  useReminders();
+  return null;
 }
 
 export default function RootLayout() {
@@ -88,6 +95,7 @@ export default function RootLayout() {
               </Stack>
             </KeyboardSpace>
             <RestBar />
+            <Reminders />
           </ThemeProvider>
         </RestTimerProvider>
       </SQLiteProvider>

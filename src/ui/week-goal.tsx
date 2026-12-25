@@ -57,7 +57,8 @@ export function WeekGoal({
   );
 }
 
-function Bar({ part }: { part: number }) {
+/** Cuánto va, de 0 a 1. */
+export function Bar({ part }: { part: number }) {
   const c = useTheme();
   return (
     <View style={{ height: 10, borderRadius: 5, backgroundColor: c.border, overflow: 'hidden' }}>

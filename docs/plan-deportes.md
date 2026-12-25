@@ -27,7 +27,7 @@ Acordado con Julián el 2026-12-25. Uno para Running y otro para Ciclismo; el gi
 
 1. A mano: días, tipo y km o minutos, se repite cada semana; qué toca en el gimnasio al escoger el día; lo de hoy y la semana en Registrar; mover, saltar o cambiar solo esta semana; la meta sale de sumar el plan. **Hecho el 2026-12-25** (probado en la web).
 2. Ayuda de la app: propone un plan según las últimas 4 semanas (si no hay salidas, pregunta cuánto aguanta hoy) y sugiere subir hasta 10 % si se cumplió la semana, con una más suave cada cuarta. En Running ninguna salida pasa en más de 10 % a la más larga de los últimos 30 días ([estudio con 5.200 corredores](https://pmc.ncbi.nlm.nih.gov/articles/PMC12421110)). Tras dos semanas o más sin salir, propone volver más suave. Nada cambia sin permiso. **Hecho el 2026-12-25** (probado en la web adelantando el reloj). Los porcentajes de la semana suave (70 %) y de volver (70 %, o la mitad tras cuatro semanas) son prudencia, no salen de un estudio.
-3. Avisos: recordatorio opcional, apagado al principio, a la hora que se elija; mientras se graba, «3,2 de 5 km» y un aviso al llegar.
+3. Avisos: recordatorio opcional, apagado al principio, a la hora que se elija; mientras se graba, «3,2 de 5 km» y un aviso al llegar. **Hecho el 2026-12-25** (la grabación, probada en la web con una salida simulada; las notificaciones solo existen en el celular y faltan por probar ahí). Se programan 3 semanas y se rehacen al abrir la app.
 
 No incluye: intervalos, planes para una carrera con fecha ni voz. No se preguntan ni se guardan lesiones o enfermedades.
 

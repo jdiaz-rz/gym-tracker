@@ -8,6 +8,7 @@ import { addRecordedOuting } from '@/db/outings';
 import { speedNow } from '@/domain/live-track';
 import { localDate } from '@/domain/logging';
 import { durationText, speedText } from '@/domain/outings';
+import { targetProgress } from '@/domain/outing-reminder';
 import { MIN_OUTING_M, isPaused, movingMs } from '@/domain/recording';
 import { outingSport } from '@/domain/sports';
 import { type RecorderState, endRecording, measureRecording, pauseRecording, resumeRecording } from '@/gps/recorder';
@@ -20,8 +21,10 @@ import { LiveDot } from '@/ui/gps-card';
 import { HoldButton } from '@/ui/hold-button';
 import { Icon } from '@/ui/icon';
 import { TextButton, Warning, Wide } from '@/ui/pieces';
+import { syncReminders } from '@/ui/plan-reminders';
 import { Button, SectionLabel, Txt } from '@/ui/primitives';
 import { SplitRows } from '@/ui/split-rows';
+import { Bar } from '@/ui/week-goal';
 import { Window } from '@/ui/window';
 
 /** Sin puntos por este rato, se avisa que no hay señal. */
@@ -43,7 +46,7 @@ export function RecordLive({ recording }: { recording: RecorderState }) {
   const k = t.record;
   const db = useSQLiteContext();
   const now = useNow();
-  const { rec, live, lastAt } = recording;
+  const { rec, live, lastAt, target } = recording;
   const sport = outingSport(rec.sport)!;
   const paused = isPaused(rec);
   const [asking, setAsking] = useState<'descartar' | 'corta' | null>(null);
@@ -53,6 +56,7 @@ export function RecordLive({ recording }: { recording: RecorderState }) {
   const ms = movingMs(rec, Math.max(now, rec.startedAt));
   const sec = Math.floor(ms / 1000);
   const mps = paused ? null : speedNow(live, ms);
+  const goal = target && targetProgress(target, live.meters, ms, t);
   const none = '—';
   // Siempre con dos decimales, para que el número no salte de ancho.
   const amount = (live.meters / 1000).toFixed(2).replace('.', t.common.decimal);
@@ -98,6 +102,7 @@ export function RecordLive({ recording }: { recording: RecorderState }) {
       }
       const id = await addRecordedOuting(db, done.sport, localDate(new Date(done.startedAt)), done);
       // Primero se cambia de pantalla: al vaciar la grabación, esta volvería a la de iniciar.
+      syncReminders(db);
       router.replace({ pathname: '/recorrido/[id]', params: { id } });
       await endRecording();
     } catch (e) {
@@ -132,6 +137,17 @@ export function RecordLive({ recording }: { recording: RecorderState }) {
           color={paused ? c.tone('#8F8F8F') : c.text}
         />
       </View>
+      {goal ? (
+        <View accessible style={{ marginTop: space.xs, marginBottom: space.md, gap: space.sm }}>
+          <Bar part={goal.part} />
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+            {goal.reached ? <Icon name="check" size={20} color={c.accentBright} /> : null}
+            <Txt accessibilityLiveRegion={goal.reached ? 'polite' : 'none'} style={{ flex: 1, fontWeight: '600' }}>
+              {goal.text}
+            </Txt>
+          </View>
+        </View>
+      ) : null}
       <View accessible style={{ marginTop: space.sm, paddingTop: 14, borderTopWidth: 1, borderTopColor: c.border }}>
         <Txt variant="small" muted>
           {k.time}

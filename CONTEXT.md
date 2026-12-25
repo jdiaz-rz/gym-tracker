@@ -299,6 +299,10 @@ Plan de salidas que arma la app según las últimas 4 semanas o, si no hay salid
 Semana con las salidas más cortas, que se sugiere después de tres seguidas saliendo. Solo cambia esa semana. No es la descarga, que es del gimnasio.
 _Evitar_: descarga, recuperación
 
+**Recordatorio**:
+Notificación opcional, apagada al principio, a la hora que elija la persona, los días en que toca una salida del plan que sigue por hacer. No es el aviso del descanso ni el de cada kilómetro.
+_Evitar_: alarma
+
 **Salida aparte**:
 Una salida que la persona dijo que no era ninguna de las planeadas de esa semana.
 

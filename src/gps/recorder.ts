@@ -6,8 +6,18 @@ import { useEffect, useSyncExternalStore } from 'react';
 import { Platform, Vibration } from 'react-native';
 
 import { type Live, NEW_LIVE, addPoints, breakLive, lastSplitSec, rebuildLive } from '@/domain/live-track';
+import { type PlanAmount, amountText } from '@/domain/outing-plan';
+import { justReached } from '@/domain/outing-reminder';
 import { durationText, speedText } from '@/domain/outings';
-import { type Finished, type GpsPoint, type Recording, finishRecording, isPaused, spansOf } from '@/domain/recording';
+import {
+  type Finished,
+  type GpsPoint,
+  type Recording,
+  finishRecording,
+  isPaused,
+  movingMs,
+  spansOf,
+} from '@/domain/recording';
 import { type OutingSportId, outingSport } from '@/domain/sports';
 import { texts } from '@/i18n';
 import { prepareRestAlerts } from '@/ui/rest-alerts';
@@ -27,6 +37,8 @@ import {
 const TASK = 'grabar-salida';
 const NATIVE = Platform.OS !== 'web';
 const SPLIT_PATTERN = [0, 350, 150, 350];
+/** Más larga, para distinguirla de la de cada kilómetro. */
+const TARGET_PATTERN = [0, 600, 200, 600, 200, 600];
 
 export type StartProblem = 'permiso' | 'aproximada' | 'apagado';
 export type RecorderState = SavedRecording & { live: Live; /** Cuándo llegó el último punto. */ lastAt: number | null };
@@ -60,6 +72,21 @@ async function load(): Promise<RecorderState | null> {
   return state ?? null;
 }
 
+function announce(title: string, body: string, pattern: number[]) {
+  if (RestAlarm) RestAlarm.announce(texts().record.alert.channel, { at: 0, title, body, url: 'gym://grabar', pattern });
+  else {
+    try {
+      Vibration.vibrate(pattern);
+    } catch {}
+  }
+}
+
+/** Llegó a lo que tocaba hoy. Sigue grabando. */
+function announceTarget(target: PlanAmount) {
+  const t = texts();
+  announce(t.plan.live.alert(amountText(target, t)), t.plan.live.alertBody, TARGET_PATTERN);
+}
+
 function announceSplit({ rec, live }: RecorderState) {
   const sport = outingSport(rec.sport)!;
   const sec = lastSplitSec(live) ?? 0;
@@ -68,12 +95,7 @@ function announceSplit({ rec, live }: RecorderState) {
   const speed = speedText({ durationSec: sec, distanceM: sport.splitM }, sport, t);
   const title = k.title((live.splits.length * sport.splitM) / 1000);
   const body = speed ? `${durationText(sec)}, ${speed}` : durationText(sec);
-  if (RestAlarm) RestAlarm.announce(k.channel, { at: 0, title, body, url: 'gym://grabar', pattern: SPLIT_PATTERN });
-  else {
-    try {
-      Vibration.vibrate(SPLIT_PATTERN);
-    } catch {}
-  }
+  announce(title, body, SPLIT_PATTERN);
 }
 
 const receive = (locations: Location.LocationObject[]) =>
@@ -99,7 +121,14 @@ const receive = (locations: Location.LocationObject[]) =>
     const live = addPoints(now.live, now.rec, fresh, splitM(now.rec.sport));
     const next = { ...now, live, lastAt: points.at(-1)!.at };
     set(next);
-    if (next.alerts && live.splits.length > now.live.splits.length) announceSplit(next);
+    // Si coincide con un kilómetro, basta con un aviso: el de haber llegado.
+    const reached = justReached(
+      now.target,
+      { meters: now.live.meters, ms: movingMs(now.rec, now.lastAt ?? now.rec.startedAt) },
+      { meters: live.meters, ms: movingMs(now.rec, next.lastAt) },
+    );
+    if (reached) announceTarget(now.target!);
+    else if (next.alerts && live.splits.length > now.live.splits.length) announceSplit(next);
   });
 
 // Android entrega los puntos aquí aunque la pantalla esté apagada; por eso se define al abrir la app y no en la pantalla.
@@ -134,7 +163,11 @@ async function stopUpdates() {
 }
 
 /** Pide el permiso y empieza. Devuelve qué lo impide, o null si empezó. */
-export async function startRecording(sport: OutingSportId, alerts: boolean): Promise<StartProblem | null> {
+export async function startRecording(
+  sport: OutingSportId,
+  alerts: boolean,
+  target: PlanAmount | null,
+): Promise<StartProblem | null> {
   const permission = await Location.requestForegroundPermissionsAsync();
   if (!permission.granted) return 'permiso';
   if (permission.android?.accuracy === 'coarse') return 'aproximada';
@@ -144,7 +177,7 @@ export async function startRecording(sport: OutingSportId, alerts: boolean): Pro
   return inOrder(async () => {
     // Un doble toque no borra lo que ya empezó.
     if (await load()) return null;
-    const saved: SavedRecording = { rec: { sport, startedAt: Date.now(), pauses: [] }, alerts };
+    const saved: SavedRecording = { rec: { sport, startedAt: Date.now(), pauses: [] }, alerts, target };
     await saveStart(saved);
     set({ ...saved, live: NEW_LIVE, lastAt: null });
     try {

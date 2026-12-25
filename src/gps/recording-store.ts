@@ -3,10 +3,16 @@
 import { type SQLiteDatabase, deleteDatabaseAsync, openDatabaseAsync } from 'expo-sqlite';
 import { Platform } from 'react-native';
 
+import type { PlanAmount } from '@/domain/outing-plan';
 import type { GpsPoint, Recording } from '@/domain/recording';
 import { outingSport } from '@/domain/sports';
 
-export type SavedRecording = { rec: Recording; alerts: boolean };
+export type SavedRecording = {
+  rec: Recording;
+  alerts: boolean;
+  /** Lo que tocaba según el plan al empezar; null si nada. */
+  target: PlanAmount | null;
+};
 
 let opened: Promise<SQLiteDatabase> | null = null;
 const open = () =>
@@ -20,6 +26,10 @@ const open = () =>
       CREATE TABLE IF NOT EXISTS point (
         at INTEGER PRIMARY KEY, lat REAL NOT NULL, lon REAL NOT NULL, accuracy REAL, altitude REAL, altitude_error REAL);
     `);
+    // Columnas que no tenían las versiones anteriores.
+    const columns = await db.getAllAsync<{ name: string }>(`PRAGMA table_info(run)`);
+    if (!columns.some((c) => c.name === 'target_m'))
+      await db.execAsync(`ALTER TABLE run ADD COLUMN target_m INTEGER; ALTER TABLE run ADD COLUMN target_sec INTEGER;`);
     // La prueba del GPS de versiones anteriores dejaba aquí su recorrido.
     if (Platform.OS !== 'web') await deleteDatabaseAsync('gps-test.db').catch(() => undefined);
     return db;
@@ -27,13 +37,21 @@ const open = () =>
 
 export async function loadRecording(): Promise<SavedRecording | null> {
   const db = await open();
-  const run = await db.getFirstAsync<{ sport: string; started_at: number; alerts: number }>(`SELECT * FROM run`);
+  const run = await db.getFirstAsync<{
+    sport: string;
+    started_at: number;
+    alerts: number;
+    target_m: number | null;
+    target_sec: number | null;
+  }>(`SELECT * FROM run`);
   const sport = outingSport(run?.sport);
   if (!run || !sport) return null;
   const pauses = await db.getAllAsync<{ from: number; to: number | null }>(
     `SELECT from_at AS "from", to_at AS "to" FROM pause ORDER BY from_at`,
   );
-  return { rec: { sport: sport.id, startedAt: run.started_at, pauses }, alerts: run.alerts === 1 };
+  const { target_m: distanceM, target_sec: durationSec } = run;
+  const target = distanceM === null && durationSec === null ? null : ({ distanceM, durationSec } as PlanAmount);
+  return { rec: { sport: sport.id, startedAt: run.started_at, pauses }, alerts: run.alerts === 1, target };
 }
 
 export async function loadPoints(): Promise<GpsPoint[]> {
@@ -42,15 +60,17 @@ export async function loadPoints(): Promise<GpsPoint[]> {
   );
 }
 
-export async function saveStart({ rec, alerts }: SavedRecording): Promise<void> {
+export async function saveStart({ rec, alerts, target }: SavedRecording): Promise<void> {
   await clearRecording();
   await (
     await open()
   ).runAsync(
-    `INSERT INTO run (id, sport, started_at, alerts) VALUES (1, ?, ?, ?)`,
+    `INSERT INTO run (id, sport, started_at, alerts, target_m, target_sec) VALUES (1, ?, ?, ?, ?, ?)`,
     rec.sport,
     rec.startedAt,
     alerts ? 1 : 0,
+    target?.distanceM ?? null,
+    target?.durationSec ?? null,
   );
 }
 

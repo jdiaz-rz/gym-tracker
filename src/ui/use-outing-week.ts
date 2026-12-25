@@ -11,6 +11,8 @@ import type { Outing } from '@/domain/outings';
 import { type OutingSportId, outingSport } from '@/domain/sports';
 import { addDays, weekStartOf } from '@/domain/week';
 
+import { syncReminders } from './plan-reminders';
+
 const LAST = 5;
 
 export type OutingWeek = {
@@ -68,5 +70,11 @@ export function useOutingWeek(sport: OutingSportId, today: string) {
     }, [read]),
   );
   // Al cambiar de deporte no se muestran ni un momento las salidas del otro.
-  return { shown: data?.sport === sport ? data : null, reload: () => read().then(setData) };
+  return {
+    shown: data?.sport === sport ? data : null,
+    reload: () => {
+      syncReminders(db);
+      return read().then(setData);
+    },
+  };
 }

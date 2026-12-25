@@ -17,6 +17,8 @@ import { useMuscleOf } from '@/ui/body-mini';
 import { Icon } from '@/ui/icon';
 import { Wide } from '@/ui/pieces';
 import { PlanPropose } from '@/ui/plan-propose';
+import { PlanReminder } from '@/ui/plan-reminder';
+import { syncReminders } from '@/ui/plan-reminders';
 import { PlanWindow } from '@/ui/plan-window';
 import { Button, Card, ScreenTitle, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
@@ -37,6 +39,10 @@ export default function PlanScreen() {
   const [open, setOpen] = useState<Weekday | null>(null);
 
   const load = useCallback(() => getOutingPlan(db, sport.id).then(setPlan), [db, sport.id]);
+  const reload = () => {
+    load();
+    syncReminders(db);
+  };
   useEffect(() => {
     load();
     getActiveRoutine(db).then(setRoutine);
@@ -48,7 +54,7 @@ export default function PlanScreen() {
   const meters = planDistance(plan ?? []);
   const close = (change: Promise<void>) => {
     setOpen(null);
-    change.then(load);
+    change.then(reload);
   };
 
   return (
@@ -119,6 +125,7 @@ export default function PlanScreen() {
               {meters === null ? k.totalCount(plan.length) : k.total(distanceText(meters, t), plan.length)}
             </Txt>
           ) : null}
+          {plan.length ? <PlanReminder sport={sport.id} /> : null}
           {plan.length ? (
             <Wide style={{ marginTop: space.lg }}>
               <Button kind="secondary" title={k.propose.another} icon="goal" onPress={() => setProposing(true)} />
@@ -143,7 +150,7 @@ export default function PlanScreen() {
           replaces={plan.length > 0}
           onUse={(days) => {
             setProposing(false);
-            replacePlan(db, sport.id, days, today).then(load);
+            replacePlan(db, sport.id, days, today).then(reload);
           }}
           onClose={() => setProposing(false)}
         />

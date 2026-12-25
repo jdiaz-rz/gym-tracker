@@ -18,6 +18,7 @@ import { LeaveDialog, useLeaveGuard } from '@/ui/leave-guard';
 import { BigNumberField } from '@/ui/fields';
 import { Icon } from '@/ui/icon';
 import { TextButton, Wide } from '@/ui/pieces';
+import { syncReminders } from '@/ui/plan-reminders';
 import { Button, Card, SectionLabel, Txt, ScreenTitle, withTypeface } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 
@@ -86,12 +87,14 @@ export default function OutingScreen() {
     setBusy(true);
     if (id) await updateOuting(db, id, read.values);
     else await addOuting(db, sport.id, read.values);
+    syncReminders(db);
     guard.leave(finish);
   };
   const remove = async () => {
     if (!id) return;
     setBusy(true);
     await deleteOuting(db, id);
+    syncReminders(db);
     guard.leave(finish);
   };
 
