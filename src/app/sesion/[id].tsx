@@ -206,7 +206,8 @@ function LogSheet({ id, logro, subio }: SheetParams) {
     });
   };
 
-  const nextKg = suggestion && today.length === 0 ? suggestion.weightKg : proposedLoadKg(previous, today, today.length);
+  const nextKg =
+    suggestion && today.length === 0 ? suggestion.weightKg : proposedLoadKg(previous, today, today.length, variant.id);
   const nextLoad = nextKg ? `${loadText(nextKg, variant.unit, t)} ${variant.unit}` : null;
   const following = nextExercise(day.exercises, progress, ex.id);
   const setToday = (sets: number) => changeToday({ sets }, t.today.change.setsToday(exercise.name, sets));

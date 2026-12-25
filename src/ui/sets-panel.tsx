@@ -98,7 +98,7 @@ export function SetsPanel(props: Props) {
   const capped = (kg: number) => loadText(capKg !== null ? Math.min(kg, capKg) : kg, variant.unit, t);
   /** Carga con que aparece la serie n (desde 0) que falta. */
   const proposed = (n: number) => {
-    const kg = suggested ? suggested.weightKg : proposedLoadKg(previous, today, n);
+    const kg = suggested ? suggested.weightKg : proposedLoadKg(previous, today, n, variant.id);
     return kg !== null ? capped(kg) : variant.equipment === 'peso_corporal' ? '0' : '';
   };
   const loadIn = (n: number) => parseLoad(typedIn(newKey(n), variant)?.load ?? proposed(n));

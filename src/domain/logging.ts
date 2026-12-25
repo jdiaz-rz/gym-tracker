@@ -59,15 +59,17 @@ export function summarizeSets(sets: Pick<LoggedSet, 'weightKg' | 'reps'>[], unit
 }
 
 /**
- * Carga a proponer para la serie n (desde 0) de hoy: si ya hay series hoy, la de la última;
+ * Carga a proponer para la serie n (desde 0) de hoy: si ya hay series hoy con esa variante, la de la última;
  * si no, la misma serie de la vez anterior (o su última serie).
  */
 export function proposedLoadKg(
   previous: Pick<LoggedSet, 'weightKg'>[],
-  today: Pick<LoggedSet, 'weightKg'>[],
+  today: Pick<LoggedSet, 'weightKg' | 'variantId'>[],
   n: number,
+  variantId: string,
 ): number | null {
-  return (today.at(-1) ?? previous[n] ?? previous.at(-1))?.weightKg ?? null;
+  const own = today.filter((s) => s.variantId === variantId);
+  return (own.at(-1) ?? previous[n] ?? previous.at(-1))?.weightKg ?? null;
 }
 
 /** "lun 14 dic" ("Mon, Dec 14") a partir de AAAA-MM-DD. */

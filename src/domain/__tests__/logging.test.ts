@@ -43,14 +43,18 @@ describe('anotar series', () => {
 
   it('propone la carga de la misma serie de la vez anterior, o la de su última serie', () => {
     const prev = [{ weightKg: 60 }, { weightKg: 62.5 }];
-    expect(proposedLoadKg(prev, [], 0)).toBe(60);
-    expect(proposedLoadKg(prev, [], 1)).toBe(62.5);
-    expect(proposedLoadKg(prev, [], 3)).toBe(62.5);
-    expect(proposedLoadKg([], [], 0)).toBeNull();
+    expect(proposedLoadKg(prev, [], 0, 'a')).toBe(60);
+    expect(proposedLoadKg(prev, [], 1, 'a')).toBe(62.5);
+    expect(proposedLoadKg(prev, [], 3, 'a')).toBe(62.5);
+    expect(proposedLoadKg([], [], 0, 'a')).toBeNull();
   });
 
   it('si hoy ya anotaste series, propone la carga de la última de hoy', () => {
-    expect(proposedLoadKg([{ weightKg: 60 }, { weightKg: 60 }], [{ weightKg: 65 }], 1)).toBe(65);
+    const today = [{ weightKg: 65, variantId: 'a' }];
+    expect(proposedLoadKg([{ weightKg: 60 }, { weightKg: 60 }], today, 1, 'a')).toBe(65);
+    // El peso de otra máquina no se pasa a esta.
+    expect(proposedLoadKg([{ weightKg: 40 }], today, 1, 'b')).toBe(40);
+    expect(proposedLoadKg([], today, 1, 'b')).toBeNull();
   });
 
   it('las flechas suben o bajan el aumento mínimo de la carga', () => {
