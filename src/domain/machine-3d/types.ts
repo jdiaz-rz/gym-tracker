@@ -1,5 +1,6 @@
 // Cómo se describe una máquina en 3D: una lista de piezas sencillas (tubos, cojines, discos) y su movimiento.
 // Medidas en metros: x hacia adelante, y hacia arriba, z hacia los lados. Sin nada de 3D aquí: solo datos.
+import { type Quat, add, sub, turned } from '../figure-3d/space';
 import type { Pose } from '../figure-3d/rig';
 import type { Zone } from '../figure-3d/skin';
 import type { PresetSetting } from '../machine';
@@ -78,30 +79,24 @@ export type Piece = Shape & { finish: Finish; part?: PartId };
  * frente (x). */
 export type Turn = { pivot: Vec3; angle: number; axis?: 'x' | 'y' | 'z' };
 
-/** Piezas que se mueven juntas: hasta dónde van y cuánto giran. */
-export type Motion = { pieces: Piece[]; travel: Vec3; turn?: Turn };
+/** Piezas que se mueven juntas: hasta dónde van y cuánto giran. `path`: cuánto se han corrido en `k`, si no van derecho. */
+export type Motion = { pieces: Piece[]; travel: Vec3; path?: (k: number) => Vec3; turn?: Turn; spin?: Spin };
+
+/** Giro que no va parejo alrededor de un solo eje. */
+export type Spin = { pivot: Vec3; to: (k: number) => Quat };
 
 /** Dónde queda un punto del grupo cuando el movimiento va en `k` (0 al empezar, 1 al final). */
-export function moved({ travel, turn }: Motion, [x, y, z]: Vec3, k: number): Vec3 {
+export function moved({ travel, path, turn, spin }: Motion, point: Vec3, k: number): Vec3 {
+  const [x, y, z] = point;
+  const [dx, dy, dz] = path ? path(k) : [travel[0] * k, travel[1] * k, travel[2] * k];
+  if (spin) return add(add(spin.pivot, turned(spin.to(k), sub(point, spin.pivot))), [dx, dy, dz]);
   const [px, py, pz] = turn?.pivot ?? [0, 0, 0];
   const [cos, sin] = [Math.cos((turn?.angle ?? 0) * k), Math.sin((turn?.angle ?? 0) * k)];
   if (turn?.axis === 'x')
-    return [
-      x + travel[0] * k,
-      py + (y - py) * cos - (z - pz) * sin + travel[1] * k,
-      pz + (y - py) * sin + (z - pz) * cos + travel[2] * k,
-    ];
+    return [x + dx, py + (y - py) * cos - (z - pz) * sin + dy, pz + (y - py) * sin + (z - pz) * cos + dz];
   if (turn?.axis === 'y')
-    return [
-      px + (x - px) * cos + (z - pz) * sin + travel[0] * k,
-      y + travel[1] * k,
-      pz - (x - px) * sin + (z - pz) * cos + travel[2] * k,
-    ];
-  return [
-    px + (x - px) * cos - (y - py) * sin + travel[0] * k,
-    py + (x - px) * sin + (y - py) * cos + travel[1] * k,
-    z + travel[2] * k,
-  ];
+    return [px + (x - px) * cos + (z - pz) * sin + dx, y + dy, pz - (x - px) * sin + (z - pz) * cos + dz];
+  return [px + (x - px) * cos - (y - py) * sin + dx, py + (x - px) * sin + (y - py) * cos + dy, z + dz];
 }
 
 /** Punta de un cable: quieta, o amarrada al grupo `moves` de `moving` (se mueve con él). */
@@ -187,6 +182,8 @@ export type Person = {
   /** Cómo está cuando el movimiento va en `k` (0 al empezar, 1 al final). */
   pose: (k: number) => Pose;
   held: Held[];
+  /** Cuánto se voltea toda la persona, en radianes, si no mira hacia -x. */
+  turn?: number;
   /** Con las manos abiertas. */
   openHands?: boolean;
   /** Partes del cuerpo que se pueden señalar y su consejo de postura. */
@@ -246,7 +243,31 @@ export type Cue =
   | 'pecho-arriba'
   | 'rodilla-eje'
   | 'espalda-respaldo'
-  | 'manos-agarraderas';
+  | 'manos-agarraderas'
+  | 'pecho-apoyado'
+  | 'codos-atras'
+  | 'codos-almohadilla'
+  | 'espalda-pegada'
+  | 'pies-completos'
+  | 'rodillas-sin-trabar'
+  | 'rodillas-almohadilla'
+  | 'talon-abajo'
+  | 'rodillas-casi-rectas'
+  | 'rodillas-rodillo'
+  | 'espalda-borde'
+  | 'espalda-linea'
+  | 'cadera-borde'
+  | 'manos-disco'
+  | 'rodillas-fuera-camilla'
+  | 'cadera-camilla'
+  | 'espalda-rodillo'
+  | 'espalda-enrolla'
+  | 'manos-cruzadas'
+  | 'manos-quietas'
+  | 'cadera-quieta'
+  | 'codos-altos'
+  | 'manos-cara'
+  | 'torso-gira';
 
 export type Machine3D = {
   /** Lo que no se mueve. */

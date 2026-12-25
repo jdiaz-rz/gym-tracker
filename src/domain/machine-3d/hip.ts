@@ -1,12 +1,13 @@
 // Abductores y aductores: sentado, cada pierna abre o cierra un brazo que gira a la altura de la cadera.
 import { beam, facing, floorCable, sideGrips, stackLift, tower, tube } from './gear';
-import { type Machine3D, type Motion, type PartTip, type Piece, both } from './types';
+import { SEAT_GAP, riding } from './rider';
+import { type Machine3D, type Motion, type PartTip, type Piece, type Vec3, both } from './types';
 
 const TOP = 1.55;
 const POST = 0.12;
 const HIP = 0.5;
 /** A qué lado queda el eje de cada pierna, y la altura de los brazos. */
-const AXIS = 0.13;
+const AXIS = 0.14;
 const ARM_Y = 0.37;
 const CLOSED = 5;
 const OPEN = 42;
@@ -21,7 +22,7 @@ function hip(side: 1 | -1, tip: PartTip): Machine3D {
     /** Punto a `r` metros de la cadera por la pierna, corrido `off` hacia afuera. */
     const p = (r: number, y: number, off = 0) =>
       at(HIP + Math.cos(a) * r - Math.sin(a) * off, y, (AXIS + Math.sin(a) * r + Math.cos(a) * off) * k);
-    const pad = 0.1 * side;
+    const pad = 0.12 * side;
     return {
       pieces: [
         tube(p(0, ARM_Y - 0.05), p(0, ARM_Y + 0.05), 0.09, 'steel'),
@@ -40,6 +41,7 @@ function hip(side: 1 | -1, tip: PartTip): Machine3D {
   };
   const stack = stackLift(at, 0.3, TOP, 2);
   const rope = floorCable(at, TOP, HIP - 0.08, 0.27);
+  const grip = at(0.485, 0.62, 0.27);
   const fixed: Piece[] = [
     ...tower(at, TOP),
     ...rope.pieces,
@@ -80,9 +82,26 @@ function hip(side: 1 | -1, tip: PartTip): Machine3D {
     tube(at(0.89, 0.25), at(0.92, 0.4), 0.028, 'steel', 'apertura'),
     tube(at(0.915, 0.37), at(0.935, 0.47), 0.046, 'accent', 'apertura'),
   ];
+  const left = leg(1);
+  /** El tobillo, sobre el apoyo del pie. */
+  const ankle = riding(left, at(HIP + Math.cos(a) * 0.55, 0.295, AXIS + Math.sin(a) * 0.55));
   return {
     fixed,
-    moving: [leg(1), leg(-1), stack.motion],
+    moving: [left, leg(-1), stack.motion],
+    person: {
+      pose: (k) => {
+        const open = a + (((to - from) * Math.PI) / 180) * k;
+        const ahead: Vec3 = [-Math.cos(open), 0, Math.sin(open)];
+        return {
+          hips: at(HIP + 0.05, 0.54 + SEAT_GAP),
+          lean: -0.17,
+          leg: { ankle: ankle(k), knee: [ahead[0], 1.5, ahead[2]], toes: ahead },
+          arm: { grip, elbow: [1, 0, 0.5], thumb: [-1, 0, 0] },
+        };
+      },
+      held: [],
+      cues: { rodillas: 'rodillas-almohadilla', espalda: 'espalda-respaldo', manos: 'manos-agarraderas' },
+    },
     cables: [stack.cable, ...rope.cables],
     parts: ['almohadillas', 'apertura', 'apoyapies', 'respaldo', 'asiento', 'agarraderas', 'placas', 'pasador'],
     tips: { almohadillas: tip },

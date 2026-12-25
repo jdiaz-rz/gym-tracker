@@ -156,11 +156,16 @@ function gripPieces(at: At, pull: Pull, exit: Vec3): Piece[] {
   const dy = (y + pull.end[1]) / 2 - exit[1];
   const size = Math.hypot(df, dy);
   const [uf, uy] = [df / size, dy / size];
-  /** Punto a `d` metros del gancho, `side` hacia un lado y `off` cruzado a la dirección del cable. */
-  const p = (d: number, side = 0, off = 0) => at(f + uf * d - uy * off, y + uy * d + uf * off, s + side);
+  return drawGrip(pull.grip, (d, side = 0, off = 0) => at(f + uf * d - uy * off, y + uy * d + uf * off, s + side));
+}
+
+/** Punto a `d` metros del gancho, `side` hacia un lado y `off` cruzado a la dirección del cable. */
+export type FromHook = (d: number, side?: number, off?: number) => Vec3;
+
+export function drawGrip(grip: Grip, p: FromHook): Piece[] {
   const part = (from: Vec3, to: Vec3, width: number, finish: Finish) => tube(from, to, width, finish, 'agarre');
   const hook = part(p(-0.03), p(0.04), 0.03, 'steel');
-  switch (pull.grip) {
+  switch (grip) {
     case 'cuerda':
       return [
         hook,

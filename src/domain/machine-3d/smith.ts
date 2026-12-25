@@ -1,7 +1,8 @@
 // Máquina Smith: la barra sube y baja por dos guías. Es la misma en todos los ejercicios; cambian de dónde a
 // dónde va la barra, dónde van las manos y lo que se pone debajo (banco, banco atravesado o escalón).
 import { beam, tube } from './gear';
-import { type Machine3D, type PartId, type PartTip, type Piece, both } from './types';
+import * as people from './smith-people';
+import { type Machine3D, type PartId, type PartTip, type Person, type Piece, both } from './types';
 
 const TOP = 2.12;
 /** A qué lado quedan las guías, y qué tan atrás el poste con los pines. */
@@ -10,9 +11,9 @@ const POST = 0.16;
 const PEG_GAP = 0.13;
 
 type Smith = {
-  /** Altura de la barra al empezar y al otro extremo del recorrido. */
-  start: number;
-  end: number;
+  /** Altura de la barra cuando el movimiento va en `k`. */
+  bar: (k: number) => number;
+  person: Person;
   /** A qué distancia del centro va cada mano. */
   hands: number;
   /** Lleva una almohadilla en el centro de la barra. */
@@ -21,7 +22,8 @@ type Smith = {
   tips: Partial<Record<PartId, PartTip>>;
 };
 
-function smith({ start, end, hands, padded, under, tips }: Smith): Machine3D {
+function smith({ bar: height, person, hands, padded, under, tips }: Smith): Machine3D {
+  const [start, end] = [height(0), height(1)];
   const pegs: number[] = [];
   for (let y = start - PEG_GAP * Math.floor((start - 0.3) / PEG_GAP); y < TOP - 0.15; y += PEG_GAP) pegs.push(y);
   const stop = Math.min(start, end) - 0.12;
@@ -83,7 +85,8 @@ function smith({ start, end, hands, padded, under, tips }: Smith): Machine3D {
 
   return {
     fixed,
-    moving: [{ pieces: bar, travel: [0, end - start, 0] }],
+    moving: [{ pieces: bar, travel: [0, end - start, 0], path: (k) => [0, height(k) - start, 0] }],
+    person,
     parts: ['barra', 'ganchos', 'topes', ...(under ? [under.part] : []), 'discos'],
     tips,
     center: [0.08, 1.03, 0],
@@ -129,61 +132,43 @@ const crossBench = (x: number): Smith['under'] => ({
 const step: Smith['under'] = {
   part: 'escalon',
   pieces: [
-    { kind: 'block', at: [-0.14, 0.055, 0], size: [0.34, 0.11, 0.7], round: 0.02, finish: 'rubber', part: 'escalon' },
+    { kind: 'block', at: [-0.26, 0.055, 0], size: [0.32, 0.11, 0.7], round: 0.02, finish: 'rubber', part: 'escalon' },
   ],
 };
 
 export const SMITH_MODELS: Record<string, Machine3D> = {
   'press-banca.smith': smith({
-    start: 1.08,
-    end: 0.7,
-    hands: 0.36,
-    under: bench(-0.3, 0),
+    ...people.flat,
+    under: bench(people.flat.hip, 0),
     tips: { barra: 'barra-pecho', banco: 'banco-plano' },
   }),
   'press-banca-cerrado.smith': smith({
-    start: 1.08,
-    end: 0.7,
-    hands: 0.2,
-    under: bench(-0.26, 0),
+    ...people.close,
+    under: bench(people.close.hip, 0),
     tips: { barra: 'barra-cerrado', banco: 'banco-plano' },
   }),
   'press-inclinado.smith': smith({
-    start: 1.3,
-    end: 0.91,
-    hands: 0.36,
-    under: bench(-0.22, 0.6),
+    ...people.incline,
+    under: bench(people.incline.hip, 0.6),
     tips: { barra: 'barra-pecho-alto', banco: 'banco-inclinado' },
   }),
   'press-militar.smith': smith({
-    start: 1.2,
-    end: 1.72,
-    hands: 0.34,
-    under: bench(0.15, 1.4),
+    ...people.overhead,
+    under: bench(people.overhead.hip, 1.4),
     tips: { barra: 'barra-cara', banco: 'banco-derecho' },
   }),
   'hip-thrust.smith': smith({
-    start: 0.34,
-    end: 0.6,
-    hands: 0.36,
+    ...people.hipThrust,
     padded: true,
-    under: crossBench(0.5),
+    under: crossBench(0.57),
     tips: { barra: 'barra-cadera', banco: 'banco-espalda' },
   }),
-  'sentadilla.smith': smith({ start: 1.42, end: 0.9, hands: 0.36, tips: { barra: 'barra-trapecios' } }),
-  'zancadas.smith': smith({ start: 1.42, end: 1.02, hands: 0.36, tips: { barra: 'barra-trapecios' } }),
+  'sentadilla.smith': smith({ ...people.squat, tips: { barra: 'barra-trapecios' } }),
+  'zancadas.smith': smith({ ...people.lunge, tips: { barra: 'barra-trapecios' } }),
   'sentadilla-bulgara.smith': smith({
-    start: 1.42,
-    end: 1.02,
-    hands: 0.36,
-    under: crossBench(0.62),
+    ...people.bulgarian,
+    under: crossBench(0.55),
     tips: { barra: 'barra-trapecios', banco: 'banco-pie' },
   }),
-  'pantorrilla-pie.smith': smith({
-    start: 1.45,
-    end: 1.58,
-    hands: 0.36,
-    under: step,
-    tips: { barra: 'barra-trapecios' },
-  }),
+  'pantorrilla-pie.smith': smith({ ...people.calf, under: step, tips: { barra: 'barra-trapecios' } }),
 };

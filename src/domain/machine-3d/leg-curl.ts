@@ -4,6 +4,7 @@ import { SHIN, THIGH } from '../figure-3d/rig';
 import { type At, beam, facing, sideGrips, tube } from './gear';
 import { type Lever, type Point, lever } from './lever';
 import { SEAT_GAP, riding, shinTo } from './rider';
+import { towardStack } from './toward';
 import { type Machine3D, type Motion, type PartTip, type Person, type Piece, both } from './types';
 
 /** Del eje al tobillo, y el rodillo corrido hacia delante de la pierna (1, extensión) o hacia atrás. */
@@ -15,7 +16,7 @@ function seated(move: ReturnType<typeof shin>, roller: PartTip, thighPad: boolea
   const at = facing(0.42, -1);
   const seat = 0.6;
   const knee: Point = [0.88, seat + 0.06];
-  const hip = thighPad ? 0.4 : 0.44;
+  const hip = 0.44;
   const under = seat - 0.12;
   const work = lever({ at, joint: knee, ...move });
   const turning = work.moving[0];
@@ -58,7 +59,7 @@ function seated(move: ReturnType<typeof shin>, roller: PartTip, thighPad: boolea
       ...sideGrips(at, hip + 0.06, seat + 0.05, under),
       ...(thighPad ? holder : []),
     ],
-    person: thighPad ? undefined : extender(turning, at, knee, move.from, seat + SEAT_GAP),
+    person: extender(turning, at, knee, move.from, seat + SEAT_GAP),
     parts: [
       'rodillo',
       'eje',
@@ -95,10 +96,10 @@ function extender(lever: Motion, at: At, [f, y]: Point, from: number, hipY: numb
 /** Acostado boca abajo, con la cabeza hacia las placas. */
 function lying(): Machine3D {
   const at = facing(0.55, -1);
-  const knee: Point = [1.16, 0.66];
+  const knee: Point = [1.16, 0.7];
   const work = lever({ at, joint: knee, ...shin(-4, 112, 1) });
   const pad = { kind: 'block', round: 0.035, finish: 'pad', part: 'camilla' } as const;
-  return {
+  const machine: Machine3D = {
     ...work,
     fixed: [
       ...work.fixed,
@@ -116,6 +117,22 @@ function lying(): Machine3D {
     center: [0, 0.75, 0],
     radius: 1.25,
   };
+  return towardStack(machine, at, ([arm], p) => {
+    const joint = p(...knee, 0.11);
+    const start = (-4 * Math.PI) / 180;
+    const foot = riding(arm, p(knee[0] + Math.cos(start) * SHIN, knee[1] + Math.sin(start) * SHIN, 0.11));
+    return {
+      pose: (k) => ({
+        hips: p(0.732, 0.765),
+        lean: 1.63,
+        nod: -0.2,
+        leg: shinTo(joint, foot(k), [1, -1, 0]),
+        arm: { grip: p(0.285, 0.42, 0.27), elbow: [0.4, 0.2, 1], thumb: [-1, 0, 0] },
+      }),
+      held: [],
+      cues: { rodillas: 'rodillas-fuera-camilla', pelvis: 'cadera-camilla', manos: 'manos-agarraderas' },
+    };
+  });
 }
 
 export const LEG_CURL_MODELS: Record<string, Machine3D> = {

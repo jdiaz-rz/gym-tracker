@@ -183,7 +183,7 @@ export function PersonMesh({
   }, onFail);
 
   return (
-    <>
+    <group rotation-y={person.turn ?? 0}>
       {faint ? <mesh geometry={geometry} material={mask} renderOrder={1} frustumCulled={false} /> : null}
       <mesh geometry={geometry} material={faint ? ghost : solid} renderOrder={2} frustumCulled={false}>
         <primitive attach="geometry-attributes-color" object={colors} />
@@ -197,6 +197,6 @@ export function PersonMesh({
           {held}
         </group>
       ))}
-    </>
+    </group>
   );
 }

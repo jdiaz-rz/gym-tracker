@@ -1,7 +1,9 @@
 // Aperturas en máquina (peck deck) y aperturas invertidas: la misma máquina, dos brazos que giran sobre ejes
 // verticales encima de los hombros. En las invertidas la persona mira hacia las placas.
 import { STACK, adjustableSeat, beam, facing, stackLift, tower, tube } from './gear';
-import { type Machine3D, type Motion, type PartTip, type Piece } from './types';
+import { BACK_GAP, SEAT_GAP, feetAhead, handle, riding } from './rider';
+import { towardStack } from './toward';
+import type { Cue, Machine3D, Motion, PartTip, Person, Piece, Vec3 } from './types';
 
 const TOP = 1.78;
 const POST = 0.12;
@@ -70,44 +72,61 @@ function fly({ axis, seat, from, to, rest, restPart, tips }: Fly): Machine3D {
   };
 }
 
+/** Sentado con los brazos casi estirados, que giran con la máquina. */
+function hugger(arm: Motion, hips: Vec3, lean: number, back: Cue): Person {
+  const hand = riding(arm, handle(arm, 'manijas'));
+  const body = { hips, lean };
+  return {
+    pose: (k) => ({
+      ...body,
+      leg: feetAhead(body),
+      arm: { grip: hand(k), elbow: [0.5, -0.6, 0.5], thumb: [0, 1, 0] },
+    }),
+    held: [],
+    cues: { codos: 'codos-doblados', espalda: back, pies: 'pies-firmes' },
+  };
+}
+
+const peckDeck = fly({
+  axis: 0.44,
+  seat: 0.6,
+  from: 95,
+  to: -8,
+  rest: [
+    beam(at(POST, 0.85), at(0.36, 0.85), 0.06),
+    {
+      kind: 'block',
+      at: at(0.38, 0.98),
+      size: [0.09, 0.8, 0.3],
+      tilt: -0.06,
+      round: 0.035,
+      finish: 'pad',
+      part: 'respaldo',
+    },
+  ],
+  restPart: 'respaldo',
+  tips: { asiento: 'asiento-pecho', manijas: 'manijas-juntar' },
+});
+
+const reverse = fly({
+  axis: 0.8,
+  seat: 0.75,
+  from: 180,
+  to: 82,
+  rest: [
+    beam(at(POST, 0.95), at(0.5, 0.95), 0.06),
+    { kind: 'block', at: at(0.54, 0.98), size: [0.09, 0.52, 0.26], round: 0.035, finish: 'pad', part: 'pechera' },
+  ],
+  restPart: 'pechera',
+  tips: { asiento: 'asiento-hombros', manijas: 'manijas-abrir' },
+});
+
+const HIP = 0.54 + SEAT_GAP;
+
 export const FLY_MODELS: Record<string, Machine3D> = {
-  'peck-deck.maquina': fly({
-    axis: 0.44,
-    seat: 0.6,
-    from: 95,
-    to: -8,
-    rest: [
-      beam(at(POST, 0.85), at(0.36, 0.85), 0.06),
-      {
-        kind: 'block',
-        at: at(0.38, 0.98),
-        size: [0.09, 0.8, 0.3],
-        tilt: -0.06,
-        round: 0.035,
-        finish: 'pad',
-        part: 'respaldo',
-      },
-    ],
-    restPart: 'respaldo',
-    tips: { asiento: 'asiento-pecho', manijas: 'manijas-juntar' },
-  }),
-  'pajaros.maquina': fly({
-    axis: 0.8,
-    seat: 0.84,
-    from: 180,
-    to: 82,
-    rest: [
-      beam(at(POST, 0.95), at(0.5, 0.95), 0.06),
-      {
-        kind: 'block',
-        at: at(0.54, 0.98),
-        size: [0.09, 0.52, 0.26],
-        round: 0.035,
-        finish: 'pad',
-        part: 'pechera',
-      },
-    ],
-    restPart: 'pechera',
-    tips: { asiento: 'asiento-hombros', manijas: 'manijas-abrir' },
-  }),
+  'peck-deck.maquina': {
+    ...peckDeck,
+    person: hugger(peckDeck.moving[0], at(0.44 + BACK_GAP, HIP), -0.08, 'espalda-respaldo'),
+  },
+  'pajaros.maquina': towardStack(reverse, at, ([arm], p) => hugger(arm, p(0.6 + BACK_GAP, HIP), 0.02, 'pecho-apoyado')),
 };

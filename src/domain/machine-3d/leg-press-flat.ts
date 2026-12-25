@@ -1,12 +1,13 @@
 // Prensa horizontal: la plataforma está quieta y al empujar se desliza hacia atrás el asiento con su respaldo.
 import { base, beam, facing, floorCable, sideGrips, stackLift, tower, tube } from './gear';
-import { type Machine3D, both } from './types';
+import { SEAT_GAP, handle, onPlate, riding } from './rider';
+import { type Machine3D, type Motion, type Person, both } from './types';
 
 const at = facing(0.6, -1);
 const TOP = 1.6;
 /** Dónde queda la cadera con las rodillas dobladas, y cuánto se va hacia atrás. */
-const HIP = 0.78;
-const SLIDE = 0.42;
+const HIP = 0.84;
+const SLIDE = 0.36;
 const RECLINE = 0.42;
 const RAIL = 0.34;
 
@@ -18,6 +19,40 @@ const back = (d: number, off = 0) =>
 
 const stack = stackLift(at, SLIDE, TOP, 1);
 const rope = floorCable(at, TOP, 1.12, RAIL - 0.06);
+
+const slide: Motion = {
+  pieces: [
+    beam(at(HIP - 0.16, RAIL + 0.05, -0.17), at(HIP - 0.16, RAIL + 0.05, 0.17), 0.06),
+    beam(at(HIP + 0.1, RAIL + 0.05, -0.17), at(HIP + 0.1, RAIL + 0.05, 0.17), 0.06),
+    { kind: 'block', at: at(HIP, 0.46), size: [0.38, 0.09, 0.4], round: 0.035, finish: 'pad', part: 'asiento' },
+    beam(at(HIP - 0.2, RAIL + 0.05), back(0.5, 0.07), 0.055, 'frame', 'respaldo'),
+    {
+      kind: 'block',
+      at: back(0.42),
+      size: [0.09, 0.78, 0.4],
+      tilt: -RECLINE,
+      round: 0.035,
+      finish: 'pad',
+      part: 'respaldo',
+    },
+    ...sideGrips(at, HIP + 0.02, 0.6, RAIL + 0.06),
+  ],
+  travel: [SLIDE, 0, 0],
+};
+const hips = riding(slide, at(HIP + 0.02, 0.505 + SEAT_GAP));
+const hand = riding(slide, handle(slide, 'agarraderas'));
+
+/** Los pies se quedan quietos en la plataforma; el cuerpo se va hacia atrás con el asiento. */
+const presser: Person = {
+  pose: (k) => ({
+    hips: hips(k),
+    lean: -RECLINE - 0.03,
+    leg: onPlate([at(1.385, 0)[0], 0.72, 0.15], Math.PI / 2 - 0.14, [-0.5, 1, 0.2]),
+    arm: { grip: hand(k), elbow: [1, 0, 0.4], thumb: [-1, 0, 0] },
+  }),
+  held: [],
+  cues: { rodillas: 'rodillas-sin-trabar', espalda: 'espalda-pegada', pies: 'pies-completos' },
+};
 
 export const legPressFlat: Machine3D = {
   fixed: [
@@ -51,28 +86,8 @@ export const legPressFlat: Machine3D = {
       part: 'plataforma',
     },
   ],
-  moving: [
-    {
-      pieces: [
-        beam(at(HIP - 0.16, RAIL + 0.05, -0.17), at(HIP - 0.16, RAIL + 0.05, 0.17), 0.06),
-        beam(at(HIP + 0.1, RAIL + 0.05, -0.17), at(HIP + 0.1, RAIL + 0.05, 0.17), 0.06),
-        { kind: 'block', at: at(HIP, 0.46), size: [0.38, 0.09, 0.4], round: 0.035, finish: 'pad', part: 'asiento' },
-        beam(at(HIP - 0.2, RAIL + 0.05), back(0.5, 0.07), 0.055, 'frame', 'respaldo'),
-        {
-          kind: 'block',
-          at: back(0.42),
-          size: [0.09, 0.78, 0.4],
-          tilt: -RECLINE,
-          round: 0.035,
-          finish: 'pad',
-          part: 'respaldo',
-        },
-        ...sideGrips(at, HIP + 0.02, 0.6, RAIL + 0.06),
-      ],
-      travel: [SLIDE, 0, 0],
-    },
-    stack.motion,
-  ],
+  moving: [slide, stack.motion],
+  person: presser,
   cables: [
     stack.cable,
     ...rope.cables,

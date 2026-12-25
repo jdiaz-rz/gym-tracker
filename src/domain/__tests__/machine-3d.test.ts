@@ -83,7 +83,7 @@ describe('máquinas en 3D', () => {
   });
 
   it('extensión y curl: el rodillo gira alrededor de la rodilla hacia donde va el pie', () => {
-    // La máquina mira hacia -x. Devuelve el rodillo respecto al eje al terminar: [al frente, arriba].
+    // La persona mira hacia -x. Devuelve el rodillo respecto al eje al terminar: [hacia -x, arriba].
     const roller = (id: string) => {
       const arm = machine3D(id)!.moving[0];
       const pad = arm.pieces.find((p) => p.part === 'rodillo' && p.finish === 'pad')!;
@@ -98,7 +98,8 @@ describe('máquinas en 3D', () => {
     expect(sitF).toBeLessThan(0);
     expect(sitY).toBeLessThan(-0.3);
     const [lieF, lieY] = roller('curl-femoral-tumbado.maquina');
-    expect(lieF).toBeLessThan(0);
+    // Acostado, la cabeza va hacia las placas (-x).
+    expect(lieF).toBeGreaterThan(0);
     expect(lieY).toBeGreaterThan(0.25);
   });
 
@@ -170,7 +171,7 @@ describe('máquinas en 3D', () => {
     const pullover = shift('pull-over.maquina', 'manijas');
     expect(pullover[0]).toBeGreaterThan(0.5); // de arriba de la cabeza al abdomen
     expect(pullover[1]).toBeLessThan(-0.8);
-    expect(shift('curl-predicador.maquina', 'manijas')[1]).toBeGreaterThan(0.45); // hacia arriba
+    expect(shift('curl-predicador.maquina', 'manijas')[1]).toBeGreaterThan(0.4); // hacia arriba
   });
 
   it('remo en T: al jalar, las manijas suben hacia el pecho', () => {
@@ -182,17 +183,17 @@ describe('máquinas en 3D', () => {
 
   it.each([
     // Parte, y cuánto debe avanzar en x (el fondo es +x) y subir desde que empieza hasta que termina.
-    ['jalon-pecho.maquina', 'manijas', [-0.02, -0.68]],
-    ['remo-maquina.maquina', 'manijas', [-0.44, -0.02]],
-    ['fondos.maquina', 'manijas', [0, -0.37]],
-    ['dominadas.asistida', 'rodillera', [0, -0.44]],
-    ['fondos.asistida', 'rodillera', [0, -0.44]],
-    ['prensa.horizontal', 'respaldo', [0.42, 0]],
+    ['jalon-pecho.maquina', 'manijas', [0.02, -0.58]],
+    ['remo-maquina.maquina', 'manijas', [0.4, -0.02]],
+    ['fondos.maquina', 'manijas', [0, -0.34]],
+    ['dominadas.asistida', 'rodillera', [0, -0.38]],
+    ['fondos.asistida', 'rodillera', [0, -0.32]],
+    ['prensa.horizontal', 'respaldo', [0.36, 0]],
     ['pantorrilla-pie.maquina', 'hombreras', [0, 0.16]],
-    ['pantorrilla-sentado.maquina', 'rodillo', [-0.01, 0.14]],
-    ['encogimientos.maquina', 'manijas', [-0.03, 0.15]],
-    ['hip-thrust.maquina', 'rodillo', [0.06, 0.38]],
-    ['extension-sobre-cabeza.maquina', 'manijas', [-0.33, 0.5]],
+    ['pantorrilla-sentado.maquina', 'rodillo', [-0.02, 0.075]],
+    ['encogimientos.maquina', 'manijas', [0.01, 0.105]],
+    ['hip-thrust.maquina', 'rodillo', [0.045, 0.39]],
+    ['extension-sobre-cabeza.maquina', 'manijas', [-0.3, 0.44]],
     ['extension-lumbar.discos', 'disco', [-0.2, 0.54]],
   ] as const)('%s: se mueve hacia donde va el cuerpo', (id, part, [dx, dy]) => {
     const group = machine3D(id)!.moving[0];
@@ -233,7 +234,11 @@ describe('máquinas en 3D', () => {
     },
   );
 
-  const RIDDEN = MODELED_VARIANTS.filter((id) => machine3D(id)!.person && !(id in FREE_MODELS));
+  it('todas llevan a su persona', () => {
+    expect(MODELED_VARIANTS.filter((id) => !machine3D(id)!.person)).toEqual([]);
+  });
+
+  const RIDDEN = MODELED_VARIANTS.filter((id) => !(id in FREE_MODELS));
 
   it.each(RIDDEN)('%s: la persona alcanza manijas y rodillo en todo el recorrido, sin enterrarse en el piso', (id) => {
     const person = machine3D(id)!.person!;

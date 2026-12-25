@@ -1,5 +1,7 @@
 // Prensa de piernas a 45°.
-import { type Machine3D, type Vec3, both } from './types';
+import { onPlate } from './rider';
+import { towardStack } from './toward';
+import { type Machine3D, type Vec3, both, moved } from './types';
 
 const DIAG = Math.SQRT1_2;
 
@@ -7,14 +9,14 @@ const DIAG = Math.SQRT1_2;
 const rail = (s: number, n: number, z: number): Vec3 => [0.42 + DIAG * (s - n), 0.3 + DIAG * (s + n), z];
 
 /** Dónde está la plataforma con las piernas estiradas y cuánto baja por la guía. */
-const PRESS_TOP = 0.66;
+const PRESS_TOP = 0.61;
 const PRESS_TRAVEL = 0.4;
 const RECLINE = (40 * Math.PI) / 180;
 
 /** Punto del respaldo a `d` metros de la cadera. */
 const back = (d: number, z = 0): Vec3 => [-0.27 - Math.cos(RECLINE) * d, 0.37 + Math.sin(RECLINE) * d, z];
 
-export const legPress45: Machine3D = {
+const machine: Machine3D = {
   fixed: [
     // Base en el piso.
     ...both((k) => ({
@@ -153,14 +155,14 @@ export const legPress45: Machine3D = {
     ...both((k) => ({
       kind: 'tube',
       from: [-0.08, 0.2, 0.32 * k],
-      to: [-0.02, 0.4, 0.32 * k],
+      to: [-0.14, 0.4, 0.32 * k],
       width: 0.035,
       finish: 'steel',
     })),
     ...both((k) => ({
       kind: 'tube',
-      from: [-0.02, 0.4, 0.32 * k],
-      to: [0.02, 0.52, 0.32 * k],
+      from: [-0.14, 0.4, 0.32 * k],
+      to: [-0.1, 0.52, 0.32 * k],
       width: 0.05,
       finish: 'rubber',
     })),
@@ -273,3 +275,19 @@ export const legPress45: Machine3D = {
   center: [0.3, 0.72, 0],
   radius: 1.45,
 };
+
+/** Recostado, con los pies en la plataforma que baja hacia él. */
+export const legPress45: Machine3D = towardStack(
+  machine,
+  (f, y, side = 0) => [f, y, side],
+  ([sled], p) => ({
+    pose: (k) => ({
+      hips: p(-0.1, 0.455),
+      lean: RECLINE - Math.PI / 2,
+      leg: onPlate(moved(sled, p(...rail(PRESS_TOP - 0.03, 0.33, 0.15)), k), (3 * Math.PI) / 4, [-0.5, 1, 0.2]),
+      arm: { grip: p(-0.12, 0.46, 0.32), elbow: [1, 0, 0.5], thumb: [-0.3, 0.95, 0] },
+    }),
+    held: [],
+    cues: { rodillas: 'rodillas-sin-trabar', espalda: 'espalda-pegada', pies: 'pies-completos' },
+  }),
+);

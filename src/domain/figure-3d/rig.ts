@@ -1,7 +1,21 @@
 // La persona de los ejercicios libres: un esqueleto de 14 articulaciones. Cada ejercicio dice dónde van la cadera, las
 // manos y los pies, y de ahí se calculan codos y rodillas. Mira hacia -x (el frente de las máquinas); su izquierda es +z.
 import type { Vec3 } from '../machine-3d/types';
-import { type Quat, across, add, cross, leaning, length, mix, scale, sub, turnBetween, turned, unit } from './space';
+import {
+  type Quat,
+  across,
+  add,
+  cross,
+  leaning,
+  length,
+  mix,
+  scale,
+  sub,
+  times,
+  turnBetween,
+  turned,
+  unit,
+} from './space';
 
 export const JOINTS = ['cintura', 'cuello', 'hombro', 'codo', 'muneca', 'cadera', 'rodilla', 'tobillo'] as const;
 export type Joint = (typeof JOINTS)[number];
@@ -57,6 +71,8 @@ export type Pose = {
   nod?: number;
   /** Cuánto suben los hombros hacia las orejas, en metros. */
   shrug?: number;
+  /** Cuánto gira el torso sobre la cadera, en radianes: positivo hacia la izquierda. */
+  twist?: number;
   arm: Arm;
   rightArm?: Arm;
   leg: Leg;
@@ -78,11 +94,16 @@ export const JOINT_COUNT = 14;
 
 const flip = (v: Vec3): Vec3 => [v[0], v[1], -v[2]];
 
+/** El giro del pecho; `nod` le suma lo que se inclina la cabeza. */
+const chest = ({ lean, bend = 0, twist = 0 }: Omit<Pose, 'arm' | 'leg' | 'hips'>, nod = 0): Quat =>
+  times(leaning(lean + bend + nod), [0, Math.sin(twist / 2), 0, Math.cos(twist / 2)]);
+
 /** Un punto del cuerpo (como está de pie) cuando la cadera y la espalda van como en la pose. */
-export function onTrunk({ hips, lean, bend = 0, shrug = 0 }: Omit<Pose, 'arm' | 'leg'>, point: Vec3): Vec3 {
+export function onTrunk(pose: Omit<Pose, 'arm' | 'leg'>, point: Vec3): Vec3 {
+  const { hips, lean, shrug = 0 } = pose;
   const low = leaning(lean);
   const waist = add(hips, turned(low, sub(REST.cintura, HIPS)));
-  return add(waist, turned(leaning(lean + bend), sub(add(point, [0, shrug, 0]), REST.cintura)));
+  return add(waist, turned(chest(pose), sub(add(point, [0, shrug, 0]), REST.cintura)));
 }
 
 /** Codo o rodilla entre dos puntos, con los dos huesos dados y apuntando hacia `pole`. */
@@ -125,12 +146,12 @@ const BACK: Vec3 = [1, 0, 0];
 
 /** Coloca cada articulación para una pose. */
 export function solve(pose: Pose): Frame {
-  const { hips, lean, bend = 0, nod = 0 } = pose;
-  const [low, high] = [leaning(lean), leaning(lean + bend)];
+  const { hips, nod = 0 } = pose;
+  const [low, high] = [leaning(pose.lean), chest(pose)];
   const frame: Frame = {
     at: [onTrunk(pose, add(REST.cintura, [0, -(pose.shrug ?? 0), 0])), onTrunk({ ...pose, shrug: 0 }, REST.cuello)],
     before: [low, high],
-    after: [high, leaning(lean + bend + nod)],
+    after: [high, chest(pose, nod)],
     grips: [],
   };
   const put = (at: Vec3, before: Quat, after: Quat) => {

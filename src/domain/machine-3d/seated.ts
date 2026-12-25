@@ -1,7 +1,9 @@
 // Máquinas de cable en las que se trabaja sentado: jalón al pecho y remo.
 import { mix } from '../figure-3d/space';
 import { type Grip, STACK, beam, facing, hitch, tower, tube, wheel } from './gear';
-import { SEAT_GAP, handle, riding } from './rider';
+import { hold } from './hold';
+import { SEAT_GAP, handle, onPlate, riding } from './rider';
+import { towardStack } from './toward';
 import { type Machine3D, type Motion, type Person, type Vec3, both } from './types';
 
 function pulldown(grip: Grip): Machine3D {
@@ -76,8 +78,10 @@ function row(grip: Grip): Machine3D {
   const top = 1.75;
   /** Rueda de abajo, por donde sale el cable. */
   const low = 0.56;
-  const { moving, cables } = hitch(at, { grip, start: [0.52, 0.66, 0], end: [0.98, 0.72, 0] }, [0.12, low, 0], top, 0);
-  return {
+  const half = grip === 'triangulo' ? 0.06 : 0.52;
+  const pulled = (k: number): Vec3 => [mix(0.66, 0.99, k), mix(0.8, 0.85, k), 0];
+  const { moving, cables } = hold(at, { grip, center: pulled }, [0.12, low, 0], top, 0);
+  const machine: Machine3D = {
     fixed: [
       ...tower(at, top),
       beam(at(-0.45, 0.04), at(1.78, 0.04), 0.08),
@@ -118,6 +122,24 @@ function row(grip: Grip): Machine3D {
     center: [0.1, 0.82, 0],
     radius: 1.4,
   };
+  return towardStack(machine, at, (_, p) => ({
+    pose: (k) => {
+      const [x, y] = p(...pulled(k));
+      return {
+        hips: p(1.17, 0.47 + SEAT_GAP),
+        lean: mix(0.22, -0.06, k),
+        nod: mix(-0.15, 0, k),
+        leg: onPlate(p(0.4, 0.33, 0.17), Math.PI / 2 - 0.35, [-0.3, 1, 0.1]),
+        arm: {
+          grip: [x, y, half],
+          elbow: half < 0.2 ? [1, -0.5, 0.3] : [0.8, -0.2, 0.8],
+          thumb: half < 0.2 ? [0, 1, 0] : [0, 0, -1],
+        },
+      };
+    },
+    held: [],
+    cues: { espalda: 'pecho-arriba', codos: half < 0.2 ? 'codos-remo' : 'codos-atras', rodillas: 'rodillas-suaves' },
+  }));
 }
 
 export const SEATED_MODELS: Record<string, Machine3D> = {

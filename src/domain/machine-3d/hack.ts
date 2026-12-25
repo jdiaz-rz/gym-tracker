@@ -1,6 +1,7 @@
 // Sentadilla hack: el respaldo baja y sube con la persona por dos guías inclinadas; los pies no se mueven.
 import { beam, tube } from './gear';
-import { type Machine3D, type Piece, type Vec3, both } from './types';
+import { BACK_GAP, handle, onPlate, riding } from './rider';
+import { type Machine3D, type Motion, type Person, type Piece, type Vec3, both } from './types';
 
 const TILT = (50 * Math.PI) / 180;
 const [COS, SIN] = [Math.cos(TILT), Math.sin(TILT)];
@@ -10,7 +11,7 @@ const rail = (s: number, n: number, z = 0): Vec3 => [-0.3 + COS * s - SIN * n, 0
 
 const RAIL = 0.3;
 /** Cuánto baja el respaldo. */
-const TRAVEL = 0.47;
+const TRAVEL = 0.42;
 /** Inclinación de la plataforma: la punta de los pies queda más alta que el talón. */
 const SLOPE = (30 * Math.PI) / 180;
 
@@ -38,30 +39,33 @@ const fixed: Piece[] = [
   ...both((k) => beam([-0.34, 0.05, 0.24 * k], [-0.34, 0.23, 0.24 * k], 0.055)),
 ];
 
+/** Lo mismo, pero contado desde el carro. */
+const car = (s: number, n: number, z = 0) => rail(s + 0.07, n, z);
+
 const sled: Piece[] = [
   // Carro: rueda por las guías y sostiene el respaldo.
-  ...both((k) => beam(rail(0.88, 0.04, 0.15 * k), rail(1.72, 0.04, 0.15 * k), 0.055)),
-  ...[0.95, 1.64].map((s) => beam(rail(s, 0.03, -RAIL), rail(s, 0.03, RAIL), 0.05)),
+  ...both((k) => beam(car(0.88, 0.04, 0.15 * k), car(1.72, 0.04, 0.15 * k), 0.055)),
+  ...[0.95, 1.64].map((s) => beam(car(s, 0.03, -RAIL), car(s, 0.03, RAIL), 0.05)),
   ...[0.95, 1.64].flatMap((s) =>
-    both((k) => tube(rail(s - 0.06, 0, RAIL * k), rail(s + 0.06, 0, RAIL * k), 0.085, 'rubber')),
+    both((k) => tube(car(s - 0.06, 0, RAIL * k), car(s + 0.06, 0, RAIL * k), 0.085, 'rubber')),
   ),
-  { ...pad, at: rail(1.28, 0.115), size: [0.84, 0.09, 0.36], part: 'respaldo' },
+  { ...pad, at: car(1.28, 0.115), size: [0.84, 0.09, 0.36], part: 'respaldo' },
   // Hombreras.
-  ...both((k) => ({ ...pad, at: rail(1.54, 0.25, 0.14 * k), size: [0.1, 0.22, 0.13], part: 'hombreras' as const })),
+  ...both((k) => ({ ...pad, at: car(1.54, 0.25, 0.14 * k), size: [0.1, 0.22, 0.13], part: 'hombreras' as const })),
   // Agarraderas, junto a los hombros.
-  ...both((k) => tube(rail(1.64, 0.03, 0.25 * k), rail(1.64, 0.2, 0.25 * k), 0.03, 'steel', 'agarraderas')),
-  ...both((k) => tube(rail(1.64, 0.18, 0.25 * k), rail(1.64, 0.33, 0.25 * k), 0.042, 'accent', 'agarraderas')),
+  ...both((k) => tube(car(1.64, 0.03, 0.25 * k), car(1.64, 0.2, 0.25 * k), 0.03, 'steel', 'agarraderas')),
+  ...both((k) => tube(car(1.64, 0.18, 0.25 * k), car(1.64, 0.33, 0.25 * k), 0.042, 'accent', 'agarraderas')),
   // Seguros, a la altura de la cadera.
-  ...both((k) => tube(rail(1.05, 0.04, 0.15 * k), rail(1.05, 0.04, 0.25 * k), 0.036, 'steel', 'seguros')),
-  ...both((k) => tube(rail(1.05, 0.04, 0.25 * k), rail(1.1, 0.24, 0.25 * k), 0.028, 'steel', 'seguros')),
-  ...both((k) => tube(rail(1.09, 0.2, 0.25 * k), rail(1.12, 0.32, 0.25 * k), 0.046, 'accent', 'seguros')),
+  ...both((k) => tube(car(1.05, 0.04, 0.15 * k), car(1.05, 0.04, 0.25 * k), 0.036, 'steel', 'seguros')),
+  ...both((k) => tube(car(1.05, 0.04, 0.25 * k), car(1.1, 0.24, 0.25 * k), 0.028, 'steel', 'seguros')),
+  ...both((k) => tube(car(1.09, 0.2, 0.25 * k), car(1.12, 0.32, 0.25 * k), 0.046, 'accent', 'seguros')),
   // Ejes y discos, por detrás de las guías.
-  tube(rail(1.32, -0.06, -0.62), rail(1.32, -0.06, 0.62), 0.05, 'steel', 'discos'),
-  ...both((k) => beam(rail(1.32, -0.06, 0.15 * k), rail(1.32, 0.04, 0.15 * k), 0.05)),
+  tube(car(1.32, -0.06, -0.62), car(1.32, -0.06, 0.62), 0.05, 'steel', 'discos'),
+  ...both((k) => beam(car(1.32, -0.06, 0.15 * k), car(1.32, 0.04, 0.15 * k), 0.05)),
   ...[0.42, 0.475].flatMap((z) =>
     both((k) => ({
       kind: 'disc',
-      at: rail(1.32, -0.06, z * k),
+      at: car(1.32, -0.06, z * k),
       radius: 0.225,
       width: 0.045,
       finish: 'plate',
@@ -70,9 +74,26 @@ const sled: Piece[] = [
   ),
 ];
 
+const ride: Motion = { pieces: sled, travel: [-COS * TRAVEL, -SIN * TRAVEL, 0] };
+const hips = riding(ride, car(0.89, 0.16 + BACK_GAP));
+const hand = riding(ride, handle(ride, 'agarraderas'));
+
+/** Recostado en el respaldo, con los hombros bajo las hombreras. */
+const squatter: Person = {
+  pose: (k) => ({
+    hips: hips(k),
+    lean: TILT - Math.PI / 2,
+    leg: onPlate([-0.45, 0.36, 0.16], SLOPE, [-1, 0.6, 0.2]),
+    arm: { grip: hand(k), elbow: [-0.5, -1, 0.5], thumb: [-SIN, COS, 0] },
+  }),
+  held: [],
+  cues: { rodillas: 'rodillas-punta', espalda: 'espalda-pegada', pies: 'pies-completos' },
+};
+
 export const hackSquat: Machine3D = {
   fixed,
-  moving: [{ pieces: sled, travel: [-COS * TRAVEL, -SIN * TRAVEL, 0] }],
+  moving: [ride],
+  person: squatter,
   parts: ['plataforma', 'respaldo', 'hombreras', 'agarraderas', 'seguros', 'discos'],
   tips: { plataforma: 'plataforma-quieta', respaldo: 'respaldo-contigo' },
   center: [0.14, 0.8, 0],
