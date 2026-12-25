@@ -6,6 +6,7 @@ import { Pressable, View } from 'react-native';
 
 import { useT } from '@/i18n';
 import { getActiveRoutine } from '@/db/routine';
+import type { Picture } from '@/db/pictures';
 import { type DayProgress, getDayProgress } from '@/db/session';
 import { localDate } from '@/domain/logging';
 import {
@@ -24,6 +25,7 @@ import { restsAfter } from '@/domain/rest';
 import type { Dict } from '@/i18n/es';
 import { space, touch, useTheme } from '@/theme';
 import { flagLine } from '@/ui/discomfort-ui';
+import { ExercisePicture, usePictures } from '@/ui/exercise-picture';
 import { Warning } from '@/ui/pieces';
 import { Card, CheckMark, Txt } from '@/ui/primitives';
 
@@ -98,6 +100,7 @@ export function DayPlan({
   after?: (ex: ScheduledExercise) => ReactNode;
   onOpen?: Open;
 }) {
+  const pictures = usePictures();
   const blocks = toBlocks(day.exercises);
   // Número del primer ejercicio de cada bloque (la numeración sigue a través de las biseries).
   const starts = blocks.map((_, i) => 1 + blocks.slice(0, i).reduce((sum, b) => sum + b.items.length, 0));
@@ -111,6 +114,7 @@ export function DayPlan({
           start={starts[i]}
           showRest={showRest}
           progress={progress}
+          pictures={pictures}
           flags={flags}
           before={before}
           below={below}
@@ -130,6 +134,7 @@ function BlockCard({
   start,
   showRest,
   progress,
+  pictures,
   flags,
   before,
   below,
@@ -140,6 +145,7 @@ function BlockCard({
   start: number;
   showRest: boolean;
   progress?: DayProgress;
+  pictures: Map<string, Picture> | null;
   flags?: Record<string, ExerciseFlag>;
   before?: Record<string, number>;
   below?: (ex: ScheduledExercise) => ReactNode;
@@ -158,6 +164,7 @@ function BlockCard({
         joined={i < block.items.length - 1}
         showRest={showRest && block.kind !== 'biserie'}
         progress={progress?.[ex.id]}
+        pictures={pictures}
         flags={flags}
         before={before?.[ex.id]}
         onOpen={onOpen}
@@ -195,6 +202,7 @@ function ExerciseRow({
   joined,
   showRest,
   progress,
+  pictures,
   flags,
   before,
   onOpen,
@@ -205,6 +213,7 @@ function ExerciseRow({
   joined: boolean;
   showRest: boolean;
   progress?: { done: number; exerciseId: string };
+  pictures: Map<string, Picture> | null;
   flags?: Record<string, ExerciseFlag>;
   before?: number;
   onOpen: Open;
@@ -214,12 +223,15 @@ function ExerciseRow({
   const p = t.today.plan;
   const current = ex.options.find((o) => o.exerciseId === progress?.exerciseId) ?? proposedOption(ex);
   const flag = flags?.[current.exerciseId];
+  const picture = pictures?.get(current.exerciseId);
   const others = ex.options.filter((o) => o !== current).map((o) => o.exerciseName);
   const started = (progress?.done ?? 0) > 0;
   const complete = (progress?.done ?? 0) >= ex.sets;
   const title =
     ex.optionMode === 'elegir' && !started ? ex.options.map((o) => o.exerciseName).join(p.or) : current.exerciseName;
-  const details = [formatEffort(ex.effort, t)];
+  const effort = formatEffort(ex.effort, t);
+  const details = [effort.charAt(0).toLowerCase() + effort.slice(1)];
+  if (before && !started && before > ex.sets) details.unshift(p.before(before));
   if (showRest) details.push(t.today.change.rest(formatRestOf(ex, t)));
 
   return (
@@ -258,8 +270,11 @@ function ExerciseRow({
         <Txt variant="subheading" style={{ color: complete ? c.dimmed : c.text }}>
           {title}
         </Txt>
-        <Txt variant="small" muted>
-          {details.join(', ')}
+        <Txt style={{ fontWeight: '500', color: complete ? c.dimmed : c.text }}>
+          {started ? t.common.countOf(progress?.done ?? 0, ex.sets) : formatSetsReps(ex)}
+          <Txt variant="small" muted>
+            {`, ${details.join(', ')}`}
+          </Txt>
         </Txt>
         {flag ? <Warning size={18}>{flagLine(flag, t)}</Warning> : null}
         {ex.optionMode === 'alternar' && others.length > 0 ? (
@@ -273,14 +288,7 @@ function ExerciseRow({
           </Txt>
         ) : null}
       </View>
-      <View style={{ alignItems: 'flex-end' }}>
-        <Txt variant="subheading" style={{ fontWeight: '500', color: complete ? c.dimmed : c.text }}>
-          {started ? t.common.countOf(progress?.done ?? 0, ex.sets) : formatSetsReps(ex)}
-        </Txt>
-        {before && !started && before > ex.sets ? (
-          <Txt style={{ fontSize: 13, lineHeight: 18, color: c.tone('#8F8F8F') }}>{p.before(before)}</Txt>
-        ) : null}
-      </View>
+      <ExercisePicture of={picture} dim={complete} />
     </Pressable>
   );
 }

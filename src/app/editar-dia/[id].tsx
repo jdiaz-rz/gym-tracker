@@ -32,6 +32,7 @@ import { DraftExerciseEditor, WeekdayPicker } from '@/ui/day-editor';
 import { ExercisePicker } from '@/ui/exercise-picker';
 import { LeaveDialog, useLeaveGuard } from '@/ui/leave-guard';
 import { EditBlock } from '@/ui/edit-block';
+import { usePictures } from '@/ui/exercise-picture';
 import { Field } from '@/ui/fields';
 import { FloatPanel, TextButton } from '@/ui/pieces';
 import { Button, Txt, ScreenTitle } from '@/ui/primitives';
@@ -49,6 +50,7 @@ type Picker =
 
 // Editar un día de rutina para siempre: nombre, día de la semana y ejercicios. Nada se guarda hasta tocar Guardar.
 export default function EditDayScreen() {
+  const pictures = usePictures();
   const c = useTheme();
   const t = useT();
   const k = t.week.editDay;
@@ -214,6 +216,7 @@ export default function EditDayScreen() {
             <EditBlock
               key={b.items[0].id}
               block={b}
+              pictures={pictures}
               start={starts[bi]}
               first={bi === 0}
               last={bi === blocks.length - 1}

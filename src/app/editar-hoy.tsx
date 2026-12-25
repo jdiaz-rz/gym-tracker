@@ -19,6 +19,7 @@ import { contentWidth, space, useTheme } from '@/theme';
 import { useDayProgress } from '@/ui/day-plan';
 import { ExercisePicker } from '@/ui/exercise-picker';
 import { EditBlock } from '@/ui/edit-block';
+import { usePictures } from '@/ui/exercise-picture';
 import { useLeaveGuard } from '@/ui/leave-guard';
 import { Button, Card, Txt, ScreenTitle } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
@@ -32,6 +33,7 @@ type Picker =
 // Cambios de hoy: orden, cambiar, agregar o quitar ejercicios y cambiar series o repeticiones.
 // Valen solo hoy; cada cambio ofrece guardarlo también en la rutina (si así está en Ajustes).
 export default function EditTodayScreen() {
+  const pictures = usePictures();
   const c = useTheme();
   const t = useT();
   const k = t.today.edit;
@@ -144,6 +146,7 @@ export default function EditTodayScreen() {
             <EditBlock
               key={b.items[0].id}
               block={b}
+              pictures={pictures}
               start={starts[bi]}
               first={bi === 0}
               last={bi === blocks.length - 1}

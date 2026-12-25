@@ -2,9 +2,11 @@
 import type { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 
-import type { Block, ScheduledExercise } from '@/domain/routine';
+import type { Picture } from '@/db/pictures';
+import { type Block, type ScheduledExercise, proposedOption } from '@/domain/routine';
 import { useT } from '@/i18n';
 import { space, useTheme } from '@/theme';
+import { ExercisePicture } from '@/ui/exercise-picture';
 import { FocusBox, FocusPanel, useRowColors } from '@/ui/focus';
 import { Icon } from '@/ui/icon';
 import { Card, IconButton, Txt } from '@/ui/primitives';
@@ -12,6 +14,7 @@ import { Tile } from '@/ui/rows';
 
 export function EditBlock({
   block,
+  pictures,
   start,
   first,
   last,
@@ -23,6 +26,8 @@ export function EditBlock({
   children,
 }: {
   block: Block;
+  /** La figura de cada ejercicio; null mientras carga. */
+  pictures: Map<string, Picture> | null;
   /** Lugar en la lista del primer ejercicio del bloque. */
   start: number;
   first: boolean;
@@ -62,6 +67,7 @@ export function EditBlock({
         <EditRow
           key={ex.id}
           ex={ex}
+          picture={pictures?.get(proposedOption(ex).exerciseId)}
           number={start + i + 1}
           on={open === ex.id}
           dim={open !== null && open !== ex.id}
@@ -94,6 +100,7 @@ export function EditBlock({
 
 function EditRow({
   ex,
+  picture,
   number,
   on,
   dim,
@@ -104,6 +111,7 @@ function EditRow({
   children,
 }: {
   ex: ScheduledExercise;
+  picture: Picture | undefined;
   number: number;
   on: boolean;
   /** Hay otro abierto. */
@@ -139,16 +147,17 @@ function EditRow({
             flex: 1,
             minHeight: 64,
             paddingVertical: 10,
-            paddingRight: space.sm,
             flexDirection: 'row',
-            gap: space.md,
+            alignItems: 'center',
+            gap: 10,
             opacity: pressed ? 0.6 : 1,
           })}>
-          <Txt variant="subheading" style={{ width: 18, fontWeight: '400', color: on ? row.soft : c.textFaint }}>
-            {number}
-          </Txt>
+          <ExercisePicture of={picture} size={48} dim={dim} />
           <View style={{ flex: 1, gap: 2 }}>
             <Txt variant="subheading" style={[{ color: row.title }, on ? { fontSize: 20, lineHeight: 25 } : null]}>
+              <Txt variant="subheading" style={{ fontWeight: '400', color: on ? row.soft : c.textFaint }}>
+                {`${number}  `}
+              </Txt>
               {ex.options.map((o) => o.exerciseName).join(' / ')}
             </Txt>
             <Txt variant="small" style={{ color: row.soft }}>
