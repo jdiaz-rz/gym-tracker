@@ -1,9 +1,36 @@
 import { MUSCLES } from '../anatomy';
-import { FLAT_BACK, FLAT_FRONT, flatMuscleAt } from '../body-2d';
+import { FLAT_BACK, FLAT_FRONT, FLAT_VIEW, flatMuscleAt } from '../body-2d';
+import { FIGURES } from '../figures-2d';
+import { SEXES } from '../profile';
 
-test('entre los dos lados están todos los músculos', () => {
-  const drawn = new Set([...FLAT_FRONT, ...FLAT_BACK].map((p) => p.muscle).filter(Boolean));
+test.each(SEXES)('entre los dos lados están todos los músculos (%s)', (sex) => {
+  const { front, back } = FIGURES[sex];
+  const drawn = new Set([...front, ...back].map((p) => p.muscle).filter(Boolean));
   expect([...drawn].sort()).toEqual([...MUSCLES].sort());
+});
+
+test('cada lado tiene los mismos músculos en los dos cuerpos, y todo cabe en el cuadro', () => {
+  for (const side of ['front', 'back'] as const) {
+    const [man, woman] = SEXES.map((s) => new Set(FIGURES[s][side].flatMap((p) => p.muscle ?? [])));
+    expect([...woman].sort()).toEqual([...man].sort());
+  }
+  const { x, y, width, height } = FLAT_VIEW;
+  for (const p of [...FIGURES.mujer.front, ...FIGURES.mujer.back])
+    for (const [, px, py] of p.d.matchAll(/([\d.]+) ([\d.]+)/g)) {
+      expect(Number(px) >= x && Number(px) <= x + width).toBe(true);
+      expect(Number(py) >= y && Number(py) <= y + height).toBe(true);
+    }
+});
+
+test('en el cuerpo de mujer se sabe qué músculo se tocó', () => {
+  const { front, back } = FIGURES.mujer;
+  expect(flatMuscleAt(front, 85, 105)).toBe('pecho');
+  expect(flatMuscleAt(front, 56, 100)).toBe('deltoide_lateral');
+  expect(flatMuscleAt(front, 66, 95)).toBe('deltoide_anterior');
+  expect(flatMuscleAt(front, 63, 215)).toBe('abductores');
+  expect(flatMuscleAt(back, 79, 107)).toBe('espalda_media');
+  expect(flatMuscleAt(back, 88, 135)).toBe('dorsal');
+  expect(flatMuscleAt(back, 113, 215)).toBe('gluteo');
 });
 
 test('se sabe qué músculo se tocó, a la izquierda y a la derecha', () => {

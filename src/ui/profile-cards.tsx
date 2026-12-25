@@ -8,6 +8,7 @@ import { useT } from '@/i18n';
 import { space, touch, useTheme } from '@/theme';
 import { BirthDateFields } from '@/ui/birth-date';
 import { CompareChoice } from '@/ui/compare-choice';
+import { setFigure } from '@/ui/current-figure';
 import { Icon, type IconName } from '@/ui/icon';
 import { Button, Card, Segments, Txt } from '@/ui/primitives';
 import { Choice } from '@/ui/setting-rows';
@@ -97,7 +98,11 @@ export function CompareCard({
             sex={s}
             label={k.sexes[s]}
             selected={profile.sex === s}
-            onPress={() => act(() => setSex(db, profile.sex === s ? null : s))}
+            onPress={() => {
+              const next = profile.sex === s ? null : s;
+              setFigure(next);
+              act(() => setSex(db, next));
+            }}
           />
         ))}
       </View>

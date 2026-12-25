@@ -142,4 +142,5 @@ Sale del tablero «App de entrenamiento: interfaz premium» de Julián. Todo va 
 - **Usar otra rutina el lunes:** el tablero muestra un aviso al confirmar; en la app no sale, porque la tarjeta de esa rutina ya lo dice.
 - **Bienvenida:** «Empezar el lunes» abre Hoy y no Semana, donde los días de esta semana salen tachados. Si se empieza hoy a mitad de semana, el primer día cae hoy y los demás siguen en los días de entreno que quedan. Al armar una rutina propia desde ahí, esa queda elegida.
 - **Animación al abrir:** se salta tocándola, y no sale si el celular tiene las animaciones apagadas ni al entrar desde un aviso.
+- **Mapa de mujer:** sale en todo lo que es 2D cuando en el perfil se elige «Con mujeres». El tablero pinta el hombro y la espalda de una pieza; en la app el hombro lateral y la espalda media se tocan aparte, como en el de hombre. El 3D sigue siendo un solo cuerpo, así que con «Con mujeres» Progreso empieza en 2D.
 - **Tema claro:** los colores están listos, pero todavía no se puede elegir.

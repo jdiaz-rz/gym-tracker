@@ -2,12 +2,12 @@
 import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
-import Svg, { Defs, G, LinearGradient, Rect, Stop } from 'react-native-svg';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { MUSCLES, type Muscle } from '@/domain/anatomy';
 import { FLAT_FRONT, FLAT_VIEW } from '@/domain/body-2d';
 import { useTheme } from '@/theme';
-import { Half } from '@/ui/body-flat';
+import { FlatDrawing } from '@/ui/body-flat';
 import { useOpened } from '@/ui/first-time';
 import type { Tones } from '@/ui/rank-colors';
 
@@ -21,13 +21,11 @@ const TODAY = {
 };
 
 function Figure({ width, tones }: { width: number; tones: { muscle: Tones; plain: Tones } }) {
-  const { x, y, width: w, height: h, axis } = FLAT_VIEW;
+  const { x, y, width: w, height: h } = FLAT_VIEW;
   const colors = Object.fromEntries(MUSCLES.map((m) => [m, tones.muscle])) as Record<Muscle, Tones>;
-  const half = <Half drawing={FLAT_FRONT} colors={colors} plain={tones.plain} selected={null} />;
   return (
     <Svg width={width} height={(width * h) / w} viewBox={`${x} ${y} ${w} ${h}`}>
-      {half}
-      <G transform={`translate(${axis * 2} 0) scale(-1 1)`}>{half}</G>
+      <FlatDrawing drawing={FLAT_FRONT} colors={colors} plain={tones.plain} selected={null} />
     </Svg>
   );
 }

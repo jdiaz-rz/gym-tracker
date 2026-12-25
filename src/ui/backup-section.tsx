@@ -4,6 +4,7 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 import { Platform, View } from 'react-native';
 
+import { getProfile } from '@/db/profile';
 import { currentSummary, getBackupStatus, getSnapshotDate, importData, schemaVersion, undoImport } from '@/db/backup';
 import { type Backup, type BackupSummary, backupSummary, parseBackup } from '@/domain/backup';
 import { localDate, shortDate } from '@/domain/logging';
@@ -20,6 +21,7 @@ import {
   savedFolder,
 } from '@/ui/backup-files';
 import { ImportPreview } from '@/ui/backup-import';
+import { setFigure } from '@/ui/current-figure';
 import { Icon } from '@/ui/icon';
 import { TextButton } from '@/ui/pieces';
 import { Button, Card, Txt } from '@/ui/primitives';
@@ -71,6 +73,7 @@ export function BackupSection() {
   /** Tras importar o deshacer: el descanso y las pantallas vuelven a leer los datos. */
   const afterReplace = async (text: string) => {
     rest.refresh();
+    setFigure((await getProfile(db)).sex);
     setMessage({ text });
     reload();
     if (Platform.OS === 'web') setTimeout(() => window.location.reload(), 1500);

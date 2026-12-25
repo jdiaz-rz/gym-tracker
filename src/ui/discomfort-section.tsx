@@ -22,6 +22,7 @@ import { localDate, shortDate } from '@/domain/logging';
 import { space, useTheme } from '@/theme';
 import { BodyPair } from '@/ui/body-mini';
 import { Confirm } from '@/ui/confirm';
+import { useFigureSex } from '@/ui/current-figure';
 import { LevelLine, indicationText } from '@/ui/discomfort-ui';
 import { Icon } from '@/ui/icon';
 import { LevelBar, Wide } from '@/ui/pieces';
@@ -30,6 +31,7 @@ import { Button, Card, Txt, SmallButton } from '@/ui/primitives';
 type Data = { all: Discomfort[]; indications: Indication[]; body: Body };
 
 export function DiscomfortSection() {
+  const sex = useFigureSex();
   const c = useTheme();
   const t = useT();
   const k = t.discomfort;
@@ -82,7 +84,7 @@ export function DiscomfortSection() {
           </View>
           <BodyPair
             lit={new Set(MUSCLES.filter((m) => active.some((d) => d.part === m)))}
-            spots={active.flatMap((d) => jointSpots(d.part, d.side))}
+            spots={active.flatMap((d) => jointSpots(d.part, d.side, sex))}
             width={54}
             gap={space.sm}
           />

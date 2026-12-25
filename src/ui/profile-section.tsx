@@ -26,6 +26,7 @@ import {
 } from '@/domain/profile';
 import { space } from '@/theme';
 import { Confirm } from '@/ui/confirm';
+import { setFigure } from '@/ui/current-figure';
 import { LeaveDialog, useLeaveGuard } from '@/ui/leave-guard';
 import { Button, Txt } from '@/ui/primitives';
 import { CompareCard, GoalCard } from '@/ui/profile-cards';
@@ -159,7 +160,12 @@ export function ProfileSection() {
             keeps={k.keeps}
             note={k.deleteNote}
             yes={k.yesDelete}
-            onYes={() => act(() => deleteProfile(db), k.deleted).then(() => setDeleting(false))}
+            onYes={() =>
+              act(() => deleteProfile(db), k.deleted).then(() => {
+                setFigure(null);
+                setDeleting(false);
+              })
+            }
             onNo={() => setDeleting(false)}
           />
         ) : (

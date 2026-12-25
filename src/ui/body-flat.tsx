@@ -5,9 +5,10 @@ import { GestureDetector, GestureHandlerRootView, useTapGesture } from 'react-na
 import Svg, { Circle, G, Path } from 'react-native-svg';
 
 import type { Muscle } from '@/domain/anatomy';
-import { FLAT_BACK, FLAT_FRONT, FLAT_VIEW, type FlatSide, flatMuscleAt } from '@/domain/body-2d';
+import { FLAT_VIEW, type FlatPiece, type FlatSide, flatMuscleAt } from '@/domain/body-2d';
 import type { Spot } from '@/domain/body-spots';
 import { space, useTheme } from '@/theme';
+import { useFigure } from '@/ui/current-figure';
 import type { Tones } from '@/ui/rank-colors';
 
 type Props = {
@@ -20,6 +21,7 @@ type Props = {
 };
 
 export function BodyFlat({ colors, plain, selected, onSelect, label }: Props) {
+  const figure = useFigure();
   const side = { colors, plain, selected, onSelect };
   return (
     <GestureHandlerRootView
@@ -27,8 +29,8 @@ export function BodyFlat({ colors, plain, selected, onSelect, label }: Props) {
       accessible
       accessibilityRole="image"
       accessibilityLabel={label}>
-      <FlatFigure drawing={FLAT_FRONT} {...side} />
-      <FlatFigure drawing={FLAT_BACK} {...side} />
+      <FlatFigure drawing={figure.front} {...side} />
+      <FlatFigure drawing={figure.back} {...side} />
     </GestureHandlerRootView>
   );
 }
@@ -38,7 +40,7 @@ export function FlatFigure({
   drawing,
   spots,
   onSelect,
-  ...half
+  ...tones
 }: {
   drawing: FlatSide;
   /** Puntos en ámbar encima del dibujo. */
@@ -46,7 +48,7 @@ export function FlatFigure({
   /** El músculo tocado y en qué punto del dibujo cayó el dedo. */
   onSelect: (muscle: Muscle | null, x: number, y: number) => void;
 } & Omit<Props, 'label' | 'onSelect'>) {
-  const { x, y, width, height, axis } = FLAT_VIEW;
+  const { x, y, width, height } = FLAT_VIEW;
   const [size, setSize] = useState({ width: 1, height: 1 });
   // El dibujo cabe entero y centrado: de ahí sale en qué punto suyo cayó el dedo.
   const scale = Math.min(size.width / width, size.height / height);
@@ -64,10 +66,7 @@ export function FlatFigure({
     <GestureDetector gesture={tap}>
       <View style={{ flex: 1, maxWidth: 150 }} onLayout={(e) => setSize(e.nativeEvent.layout)}>
         <Svg style={{ pointerEvents: 'none' }} width="100%" height="100%" viewBox={`${x} ${y} ${width} ${height}`}>
-          <Half drawing={drawing} {...half} />
-          <G transform={`translate(${axis * 2} 0) scale(-1 1)`}>
-            <Half drawing={drawing} {...half} />
-          </G>
+          <FlatDrawing drawing={drawing} {...tones} />
           <Spots spots={spots} />
         </Svg>
       </View>
@@ -86,11 +85,39 @@ export function Spots({ spots }: { spots?: Spot[] }) {
   ));
 }
 
-/** Media figura; la otra es la misma en espejo. */
-export function Half({ drawing, colors, plain, selected }: { drawing: FlatSide } & Omit<Props, 'onSelect' | 'label'>) {
+type Drawing = { drawing: FlatSide } & Omit<Props, 'onSelect' | 'label'>;
+
+export const MIRROR = `translate(${FLAT_VIEW.axis * 2} 0) scale(-1 1)`;
+
+/** El cuerpo entero: su mitad, la misma en espejo y el pelo que no es igual a los dos lados. */
+export function FlatDrawing(props: Drawing) {
   return (
     <>
-      {drawing.map(({ muscle, d, light, shade }) => {
+      <Half {...props} />
+      <G transform={MIRROR}>
+        <Half {...props} />
+      </G>
+      <Hair pieces={props.drawing.filter((p) => p.hair === 'whole')} color={props.plain.base} />
+    </>
+  );
+}
+
+/** El pelo, un poco más claro que el resto del cuerpo. */
+export function Hair({ pieces, color, flat }: { pieces: FlatPiece[]; color: string; flat?: boolean }) {
+  return pieces.map(({ d, light }) => (
+    <G key={d}>
+      <Path d={d} fill={color} />
+      {flat ? null : <Path d={d} fill="#FFFFFF" fillOpacity={0.17} />}
+      {flat ? null : <Path d={light} fill="#FFFFFF" fillOpacity={0.14} />}
+    </G>
+  ));
+}
+
+function Half({ drawing, colors, plain, selected }: Drawing) {
+  const body = drawing.filter((p) => !p.hair);
+  return (
+    <>
+      {body.map(({ muscle, d, light, shade }) => {
         const tones = muscle ? colors[muscle] : plain;
         return (
           <G key={d}>
@@ -100,7 +127,8 @@ export function Half({ drawing, colors, plain, selected }: { drawing: FlatSide }
           </G>
         );
       })}
-      {drawing.map(({ muscle, d }) =>
+      <Hair pieces={drawing.filter((p) => p.hair === 'half')} color={plain.base} />
+      {body.map(({ muscle, d }) =>
         muscle !== null && muscle === selected ? (
           <Path key={d} d={d} fill="none" stroke="#FFFFFF" strokeWidth={2} strokeLinejoin="round" />
         ) : null,

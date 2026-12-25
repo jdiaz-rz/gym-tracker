@@ -6,11 +6,12 @@ import Svg, { G, Path } from 'react-native-svg';
 
 import { listExercises } from '@/db/catalog';
 import { MUSCLES, type Muscle, zoneOf } from '@/domain/anatomy';
-import { FLAT_BACK, FLAT_FRONT, FLAT_VIEW, type FlatSide } from '@/domain/body-2d';
+import { FLAT_VIEW, type FlatSide } from '@/domain/body-2d';
 import type { Spot } from '@/domain/body-spots';
 import { type RoutineDay, proposedOption } from '@/domain/routine';
 import { space } from '@/theme';
-import { Half, Spots } from '@/ui/body-flat';
+import { FlatDrawing, Hair, MIRROR, Spots } from '@/ui/body-flat';
+import { useFigure } from '@/ui/current-figure';
 import { ScreenTitle, Txt } from '@/ui/primitives';
 import type { Tones } from '@/ui/rank-colors';
 
@@ -40,18 +41,14 @@ export function musclesOf(day: RoutineDay, muscleOf: MuscleOf | null): Set<Muscl
 type LitProps = { side: FlatSide; lit: Set<Muscle>; soft?: Set<Muscle>; width: number };
 
 function BodyLit({ side, lit, soft, width }: LitProps) {
-  const { x, y, width: w, height: h, axis } = FLAT_VIEW;
+  const { x, y, width: w, height: h } = FLAT_VIEW;
   const colors = Object.fromEntries(MUSCLES.map((m) => [m, lit.has(m) ? LIT : soft?.has(m) ? SOFT : OFF])) as Record<
     Muscle,
     Tones
   >;
-  const half = { drawing: side, colors, plain: OFF, selected: null };
   return (
     <Svg width={width} height={(width * h) / w} viewBox={`${x} ${y} ${w} ${h}`}>
-      <Half {...half} />
-      <G transform={`translate(${axis * 2} 0) scale(-1 1)`}>
-        <Half {...half} />
-      </G>
+      <FlatDrawing drawing={side} colors={colors} plain={OFF} selected={null} />
     </Svg>
   );
 }
@@ -70,24 +67,29 @@ function BodySpot({
   tone: SpotTone;
   spots?: Spot[];
 }) {
-  const { x, y, width: w, height: h, axis } = FLAT_VIEW;
+  const { x, y, width: w, height: h } = FLAT_VIEW;
   const { on, off } = SPOT[tone];
   const shape = (inLit: boolean) =>
     side
-      .filter((p) => (p.muscle !== null && lit.has(p.muscle)) === inLit)
+      .filter((p) => !p.hair && (p.muscle !== null && lit.has(p.muscle)) === inLit)
       .map((p) => p.d)
       .join('');
   const [gray, red] = [shape(false), shape(true)];
+  const hair = (kind: 'half' | 'whole') => (
+    <Hair pieces={side.filter((p) => p.hair === kind)} color={off} flat={tone === 'rest'} />
+  );
   const half = (
     <>
       {gray ? <Path d={gray} fill={off} /> : null}
       {red ? <Path d={red} fill={on} /> : null}
+      {hair('half')}
     </>
   );
   return (
     <Svg width={width} height={(width * h) / w} viewBox={`${x} ${y} ${w} ${h}`}>
       {half}
-      <G transform={`translate(${axis * 2} 0) scale(-1 1)`}>{half}</G>
+      <G transform={MIRROR}>{half}</G>
+      {hair('whole')}
       <Spots spots={spots} />
     </Svg>
   );
@@ -119,9 +121,10 @@ export function BodyFigure({
   width: number;
   tone: SpotTone;
 }) {
+  const figure = useFigure();
   return (
     <View style={{ pointerEvents: 'none' }}>
-      <BodySpot side={back ? FLAT_BACK : FLAT_FRONT} lit={lit} width={width} tone={tone} />
+      <BodySpot side={back ? figure.back : figure.front} lit={lit} width={width} tone={tone} />
     </View>
   );
 }
@@ -131,14 +134,15 @@ const SOFT: Tones = { base: '#5C2A2A', light: '#703636', shade: '#431D1D' };
 
 /** El de la ficha de un ejercicio: la mitad donde está su músculo, y los que ayudan en un rojo apagado. */
 export function BodyOfExercise({ main, others, small }: { main: Muscle; others: Muscle[]; small?: boolean }) {
+  const { front, back, legsUp } = useFigure();
   const has = (side: FlatSide) => side.some((p) => p.muscle === main);
-  const side = has(FLAT_FRONT) && zoneOf(main) !== 'espalda' ? FLAT_FRONT : has(FLAT_BACK) ? FLAT_BACK : FLAT_FRONT;
+  const side = has(front) && zoneOf(main) !== 'espalda' ? front : has(back) ? back : front;
   const legs = zoneOf(main) === 'piernas';
   const window = small ? { width: 92, height: 124 } : SHEET;
   const height = (window.width * FLAT_VIEW.height) / FLAT_VIEW.width;
   return (
     <View style={{ ...window, overflow: 'hidden', pointerEvents: 'none' }}>
-      <View style={{ marginTop: legs ? window.height - height : 0 }}>
+      <View style={{ marginTop: legs ? window.height - height + (legsUp * window.width) / FLAT_VIEW.width : 0 }}>
         <BodyLit side={side} lit={new Set([main])} soft={new Set(others)} width={window.width} />
       </View>
     </View>
@@ -163,10 +167,11 @@ export function BodyPair({
   /** Puntos en ámbar: dónde hay una molestia. */
   spots?: Spot[];
 }) {
+  const { front, back } = useFigure();
   return (
     <View style={{ flexDirection: stacked ? 'column' : 'row', gap, pointerEvents: 'none' }}>
-      <BodySpot side={FLAT_FRONT} lit={lit} width={width} tone={tone} spots={spots?.filter((s) => !s.back)} />
-      <BodySpot side={FLAT_BACK} lit={lit} width={width} tone={tone} spots={spots?.filter((s) => s.back)} />
+      <BodySpot side={front} lit={lit} width={width} tone={tone} spots={spots?.filter((s) => !s.back)} />
+      <BodySpot side={back} lit={lit} width={width} tone={tone} spots={spots?.filter((s) => s.back)} />
     </View>
   );
 }
@@ -217,16 +222,17 @@ export function BodyOfDay({
   /** Desde dónde se ve en un día de piernas. */
   legsTop?: number;
 }) {
+  const { front, back, legsUp } = useFigure();
   if (!lit.size) {
     return (
       <View style={{ ...WINDOW, overflow: 'hidden', alignItems: 'center', paddingTop: 34, pointerEvents: 'none' }}>
-        <BodyLit side={FLAT_FRONT} lit={lit} width={150} />
+        <BodyLit side={front} lit={lit} width={150} />
       </View>
     );
   }
   const shown = (side: FlatSide) =>
     new Set(side.flatMap((p) => (p.muscle && lit.has(p.muscle) ? [p.muscle] : []))).size;
-  const side = shown(FLAT_BACK) > shown(FLAT_FRONT) ? FLAT_BACK : FLAT_FRONT;
+  const side = shown(back) > shown(front) ? back : front;
   const legs = [...lit].filter((m) => zoneOf(m) === 'piernas').length > lit.size / 2;
   const height = (BODY_WIDTH * FLAT_VIEW.height) / FLAT_VIEW.width;
   if (short) {
@@ -240,7 +246,7 @@ export function BodyOfDay({
   }
   return (
     <View style={{ ...WINDOW, overflow: 'hidden', pointerEvents: 'none' }}>
-      <View style={{ marginTop: legs ? WINDOW.height - height + 24 : 0 }}>
+      <View style={{ marginTop: legs ? WINDOW.height - height + 24 + (legsUp * BODY_WIDTH) / FLAT_VIEW.width : 0 }}>
         <BodyLit side={side} lit={lit} width={BODY_WIDTH} />
       </View>
     </View>

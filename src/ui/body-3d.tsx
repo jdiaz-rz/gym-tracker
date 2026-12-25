@@ -17,6 +17,7 @@ import { type Work, type WorkLevel, levelOf } from '@/domain/muscle-work';
 import { space, touch, useTheme } from '@/theme';
 import { BodyFlat } from '@/ui/body-flat';
 import { BodyTurn } from '@/ui/body-turn';
+import { useFigureSex } from '@/ui/current-figure';
 import { RankCard, WorkCard } from '@/ui/muscle-card';
 import { Button, Card, Segments, Txt } from '@/ui/primitives';
 import { NO_RANK_TONES, RANK_TONES, WORK_TONES } from '@/ui/rank-colors';
@@ -56,11 +57,14 @@ export function BodySection({ records, goals, today }: Props) {
   const k = t.body3d;
   const [state, setState] = useState<State | null>(null);
   const [selected, setSelected] = useState<Muscle | null>(null);
+  const sex = useFigureSex();
   useFocusEffect(
     useCallback(() => {
       let alive = true;
       closedBy3D(db).then(async () => {
-        const view = await getSetting(db, VIEW_KEY);
+        const saved = await getSetting(db, VIEW_KEY);
+        // El 3D es un solo cuerpo: quien no ha elegido y usa el de mujer empieza en 2D.
+        const view = isView(saved) ? saved : sex === 'mujer' ? 'plano' : 'dibujo';
         // Si el 3D llegó a cerrar la app, queda apagado hasta que se pida.
         const on3D = (await getSetting(db, BODY_3D_KEY)) !== '0';
         const mode = (await getSetting(db, MODE_KEY)) === 'semana' ? 'semana' : 'rangos';
@@ -69,12 +73,12 @@ export function BodySection({ records, goals, today }: Props) {
           loadMuscleExercises(db, today),
           loadRanks(db),
         ]);
-        if (alive) setState({ work, exercises, ranks, view: isView(view) ? view : 'dibujo', mode, on3D });
+        if (alive) setState({ work, exercises, ranks, view, mode, on3D });
       });
       return () => {
         alive = false;
       };
-    }, [db, today]),
+    }, [db, today, sex]),
   );
   if (state === null) return <View style={{ height: HEIGHT }} />;
 

@@ -1,21 +1,23 @@
 // Con quién comparar la fuerza: dos cuadros con su cuerpo de frente y de espalda.
 import { Pressable, View } from 'react-native';
-import Svg, { G, Path } from 'react-native-svg';
+import Svg from 'react-native-svg';
 
-import { FIGURES, type Figure } from '@/domain/figures-2d';
+import { MUSCLES, type Muscle } from '@/domain/anatomy';
+import type { FlatSide } from '@/domain/body-2d';
+import { FIGURES } from '@/domain/figures-2d';
 import type { Sex } from '@/domain/profile';
 import { space, useTheme } from '@/theme';
+import { FlatDrawing } from '@/ui/body-flat';
 import { Txt } from '@/ui/primitives';
+import type { Tones } from '@/ui/rank-colors';
 
-function FigureDrawing({ figure }: { figure: Figure }) {
-  const half = figure.half.map((s) => <Path key={s.d} d={s.d} fill={s.fill} fillOpacity={s.opacity} />);
+const GRAY: Tones = { base: '#4A4A4A', light: '#626262', shade: '#343434' };
+const ALL_GRAY = Object.fromEntries(MUSCLES.map((m) => [m, GRAY])) as Record<Muscle, Tones>;
+
+function FigureDrawing({ side }: { side: FlatSide }) {
   return (
     <Svg width={50} height={140} viewBox="26 2 148 414">
-      {half}
-      <G transform="translate(200 0) scale(-1 1)">{half}</G>
-      {figure.whole.map((s) => (
-        <Path key={s.d} d={s.d} fill={s.fill} fillOpacity={s.opacity} />
-      ))}
+      <FlatDrawing drawing={side} colors={ALL_GRAY} plain={GRAY} selected={null} />
     </Svg>
   );
 }
@@ -51,9 +53,8 @@ export function CompareChoice({
         opacity: pressed ? 0.75 : 1,
       })}>
       <View style={{ flexDirection: 'row', gap: space.sm, pointerEvents: 'none' }}>
-        {FIGURES[sex].map((f, i) => (
-          <FigureDrawing key={i} figure={f} />
-        ))}
+        <FigureDrawing side={FIGURES[sex].front} />
+        <FigureDrawing side={FIGURES[sex].back} />
       </View>
       <Txt style={{ fontWeight: '600', textAlign: 'center' }}>{label}</Txt>
     </Pressable>

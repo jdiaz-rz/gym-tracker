@@ -3,7 +3,14 @@
 import type { Muscle } from './anatomy';
 
 /** Un músculo o parte del cuerpo, con las caras que reciben luz y las que quedan en sombra: dan el volumen. */
-export type FlatPiece = { muscle: Muscle | null; d: string; light: string; shade: string };
+export type FlatPiece = {
+  muscle: Muscle | null;
+  d: string;
+  light: string;
+  shade: string;
+  /** Pelo: va más claro y encima de todo. `whole` se dibuja una sola vez, sin espejo. */
+  hair?: 'half' | 'whole';
+};
 /** Las de más abajo en la lista se dibujan encima. */
 export type FlatSide = FlatPiece[];
 

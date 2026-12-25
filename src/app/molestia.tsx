@@ -15,6 +15,7 @@ import { localDate } from '@/domain/logging';
 import { addDays } from '@/domain/week';
 import { contentWidth, space, useTheme } from '@/theme';
 import { BodyPanel } from '@/ui/body-panel';
+import { useFigureSex } from '@/ui/current-figure';
 import { DayPicker, LevelPicker } from '@/ui/discomfort-ui';
 import { ExercisePicker } from '@/ui/exercise-picker';
 import { LeaveDialog, useLeaveGuard } from '@/ui/leave-guard';
@@ -57,6 +58,7 @@ export default function DiscomfortScreen() {
       level !== before.level ||
       since !== before.since ||
       note.trim() !== before.note.trim());
+  const sex = useFigureSex();
   const guard = useLeaveGuard(changed, picking ? () => setPicking(false) : null);
 
   useEffect(() => {
@@ -160,11 +162,11 @@ export default function DiscomfortScreen() {
       <View style={{ marginTop: 18 }}>
         <BodyPanel
           muscle={MUSCLES.find((m) => m === part) ?? null}
-          spots={part ? jointSpots(part, side) : []}
+          spots={part ? jointSpots(part, side, sex) : []}
           text={part ? t.discomfort.part(part, hasSide(part) ? side : null) : k.pickPart}
           width={112}
           onTouch={(spot) => {
-            const hit = partAt(spot);
+            const hit = partAt(spot, sex);
             if (!hit) return;
             setPart(hit.part);
             setSide(hit.side);

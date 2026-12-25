@@ -4,11 +4,12 @@ import { View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { MUSCLES, type Muscle } from '@/domain/anatomy';
-import { FLAT_BACK, FLAT_FRONT, FLAT_VIEW } from '@/domain/body-2d';
+import { FLAT_VIEW } from '@/domain/body-2d';
 import type { Spot } from '@/domain/body-spots';
 import { space } from '@/theme';
 import { FlatFigure } from '@/ui/body-flat';
 import { LIT, OFF } from '@/ui/body-mini';
+import { useFigure } from '@/ui/current-figure';
 import { Card, Txt } from '@/ui/primitives';
 import type { Tones } from '@/ui/rank-colors';
 
@@ -29,6 +30,7 @@ export function BodyPanel({
   onTouch: (spot: Spot, muscle: Muscle | null) => void;
   children?: ReactNode;
 }) {
+  const figure = useFigure();
   const colors = Object.fromEntries(MUSCLES.map((m) => [m, m === muscle ? LIT : OFF])) as Record<Muscle, Tones>;
   return (
     <Card style={{ paddingTop: 18, paddingHorizontal: space.lg, paddingBottom: space.lg }}>
@@ -40,7 +42,7 @@ export function BodyPanel({
         {[false, true].map((back) => (
           <View key={String(back)} style={{ width, height: (width * FLAT_VIEW.height) / FLAT_VIEW.width }}>
             <FlatFigure
-              drawing={back ? FLAT_BACK : FLAT_FRONT}
+              drawing={back ? figure.back : figure.front}
               colors={colors}
               plain={OFF}
               selected={null}
