@@ -11,6 +11,7 @@ import { withRankUp } from '@/db/ranks';
 import { isAssisted, isMachine } from '@/domain/catalog';
 import { adviseLoad } from '@/domain/advice';
 import { loadText, localDate, proposedLoadKg, summarizeSets } from '@/domain/logging';
+import { drawingOf } from '@/domain/machine-3d';
 import { deloadExercise } from '@/domain/deload';
 import { type HistSet, bestSet, bodyFor, isNewRecord, strengthOf } from '@/domain/records';
 import { type NextSet, PAIR_REST_SEC, nameToday, nextExercise, nextSet, pairTurn } from '@/domain/rest';
@@ -352,7 +353,7 @@ function LogSheet({ id, logro, subio }: SheetParams) {
           <MachineBlock
             key={variant.id}
             variantId={variant.id}
-            like={variant.like}
+            like={drawingOf(variant)}
             isMachine={isMachine(variant.equipment)}
             inSheet
           />

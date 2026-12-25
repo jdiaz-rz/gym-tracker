@@ -63,6 +63,7 @@ export const en: Dict = {
     useSavedDay: 'Do a saved day',
     calendar: 'Calendar',
     goal: 'Goal',
+    drawing: '3D drawing',
     newExercise: 'New exercise',
     aiRoutine: 'Create with an AI',
   },

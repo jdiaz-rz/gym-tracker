@@ -40,6 +40,7 @@ type VariantRow = {
   dumbbell_pair: number;
   brand: string | null;
   like_id: string | null;
+  drawing_id: string | null;
 };
 
 const split = (s: string) => (s ? s.split('|') : []);
@@ -71,6 +72,7 @@ function toVariant(r: VariantRow): Variant {
     dumbbellPair: r.dumbbell_pair === 1,
     brand: r.brand,
     like: r.like_id ?? r.id,
+    drawing: r.drawing_id,
   };
 }
 
@@ -155,8 +157,8 @@ async function insertVariant(
   const copied = source?.exerciseId === exerciseId && source.equipment === v.equipment ? source : null;
   await db.runAsync(
     `INSERT INTO variant (id, exercise_id, name, equipment, unit, increment, is_default, is_custom, sort_order, created_at,
-       dumbbell_pair, brand, like_id)
-     VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, ?)`,
+       dumbbell_pair, brand, like_id, drawing_id)
+     VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, ?, ?)`,
     id,
     exerciseId,
     v.name.trim(),
@@ -169,6 +171,7 @@ async function insertVariant(
     (copied ? copied.dumbbellPair : v.equipment === 'mancuernas') ? 1 : 0,
     v.brand?.trim() || null,
     copied?.like ?? null,
+    copied?.drawing ?? null,
   );
   await linkVariants(db);
   return id;

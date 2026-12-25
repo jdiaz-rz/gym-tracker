@@ -69,7 +69,7 @@ export function MachineBlock({
             </Txt>
           )}
           <View style={{ marginHorizontal: inSheet ? -CARD_BLEED : 0 }}>
-            <View3D like={like} machine={machine} info={info} inSheet={inSheet} />
+            <View3D key={like} like={like} machine={machine} info={info} inSheet={inSheet} />
           </View>
         </View>
       ) : null}

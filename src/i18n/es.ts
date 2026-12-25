@@ -62,6 +62,7 @@ export const es = {
     useSavedDay: 'Hacer un día guardado',
     calendar: 'Calendario',
     goal: 'Meta',
+    drawing: 'Dibujo en 3D',
     newExercise: 'Nuevo ejercicio',
     aiRoutine: 'Crear con una IA',
   },

@@ -49,6 +49,8 @@ export type Variant = {
   brand: string | null;
   /** La variante de fábrica de la que se copió o a la que se parece; si no, ella misma. De ahí salen su 3D y su rango. */
   like: string;
+  /** Otra variante de fábrica elegida solo por su dibujo en 3D; null si usa el suyo. No cambia el rango. */
+  drawing: string | null;
 };
 
 /** «Máquina» → «Máquina 2», o el número que siga libre. */

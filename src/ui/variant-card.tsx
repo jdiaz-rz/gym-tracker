@@ -4,12 +4,14 @@ import { Pressable, View } from 'react-native';
 
 import { EQUIPMENT, type Variant, isAssisted, isMachine } from '@/domain/catalog';
 import { shortDate, summarizeSets } from '@/domain/logging';
+import { drawingOf } from '@/domain/machine-3d';
 import { type HistSet, ruleFor, sessionsOf } from '@/domain/records';
 import type { WeightUnit } from '@/domain/units';
 import { useT } from '@/i18n';
 import { radius, space, touch, useTheme } from '@/theme';
 import { CenteredInput } from '@/ui/centered-input';
 import { DeleteVariant } from '@/ui/delete-variant';
+import { DrawingChoice } from '@/ui/drawing-choice';
 import { ShortField } from '@/ui/fields';
 import { Icon } from '@/ui/icon';
 import { MachineBlock } from '@/ui/machine-3d';
@@ -94,7 +96,8 @@ export function VariantCard({
 
       {isMachine(v.equipment) && !isAssisted(v) ? <EaseSection variantId={v.id} version={version} /> : null}
 
-      <MachineBlock variantId={v.id} like={v.like} isMachine={isMachine(v.equipment)} />
+      <MachineBlock variantId={v.id} like={drawingOf(v)} isMachine={isMachine(v.equipment)} />
+      {isMachine(v.equipment) || v.isCustom ? <DrawingChoice variant={v} /> : null}
       {onDeleted ? <DeleteVariant id={v.id} name={v.name} onDeleted={onDeleted} /> : null}
     </Card>
   );

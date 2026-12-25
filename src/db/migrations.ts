@@ -6,6 +6,7 @@ import { fixCatalog, insertCatalogSeed, splitMixedSlots } from './catalog-fixes'
 import { NO_OWN_REST, fixRestRanges } from './rest';
 import { storeRoutineTextsInSpanish } from './factory-names';
 import { ARNOLD_SPLIT, type SeedRoutine } from './routine-seed';
+import { addDrawing } from './machine-3d';
 import { createSetDrafts } from './set-draft';
 import { addMachineEase } from './machine-ease';
 import { createOutingTracks, createOutings } from './outings';
@@ -363,6 +364,7 @@ const MIGRATIONS: Migration[] = [
     `);
   },
   addMachineEase, // 29
+  addDrawing, // 30
 ];
 
 async function insertRoutineSeed(db: SQLiteDatabase, r: SeedRoutine) {

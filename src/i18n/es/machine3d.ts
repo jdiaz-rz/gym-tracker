@@ -233,12 +233,25 @@ export const machine3d = {
   note: 'Gírala con un dedo y acércala con dos. Es un dibujo sencillo: la de tu gimnasio puede ser distinta.',
   failed: 'Este celular no pudo mostrar el 3D.',
   a11y: 'Dibujo en 3D de la máquina',
+  choice: {
+    pick: 'Elegir un dibujo en 3D',
+    change: 'Cambiar el dibujo',
+    from: (name: string) => `Es el de ${name}.`,
+    title: 'Elige el dibujo',
+    intro:
+      'El que más se parezca a tu máquina. Solo cambia el dibujo: tus series, tu rango y tus récords siguen igual.',
+    own: 'Volver al dibujo de siempre',
+    none: 'Quitar el dibujo',
+    sameMuscle: (muscle: string) => `Para ${muscle.toLowerCase()}`,
+    others: 'Los demás',
+    notFound: 'No hay un dibujo con ese nombre.',
+  },
   settings: {
     open: 'Mostrar en la ficha',
     openHint: 'Aparece de una vez, quieto.',
     sheet: 'Mostrar al anotar series',
     sheetHint: 'Aparece pequeño. Si le pusiste foto a la máquina, se ve tu foto.',
     tapHint: 'Solo al tocar un botón.',
-    some: 'Están en 3D todos los ejercicios que trae la app. En los que agregues tú no aparece nada.',
+    some: 'Están en 3D todos los ejercicios que trae la app. En los que agregues tú, elige el que más se parezca en su ficha.',
   },
 };

@@ -230,12 +230,25 @@ export const machine3d: Dict['machine3d'] = {
   note: 'Turn it with one finger and zoom with two. It’s a simple drawing: the one in your gym may look different.',
   failed: 'This phone couldn’t show the 3D.',
   a11y: '3D drawing of the machine',
+  choice: {
+    pick: 'Choose a 3D drawing',
+    change: 'Change the drawing',
+    from: (name) => `It’s the one from ${name}.`,
+    title: 'Choose the drawing',
+    intro:
+      'The one that looks most like your machine. Only the drawing changes: your sets, rank and records stay the same.',
+    own: 'Go back to the usual drawing',
+    none: 'Remove the drawing',
+    sameMuscle: (muscle) => `For ${muscle.toLowerCase()}`,
+    others: 'All the others',
+    notFound: 'There’s no drawing with that name.',
+  },
   settings: {
     open: 'Show on the exercise page',
     openHint: 'It appears right away, still.',
     sheet: 'Show when logging sets',
     sheetHint: 'It appears small. If the machine has your photo, you see your photo.',
     tapHint: 'Only when you tap a button.',
-    some: 'Every exercise that comes with the app is in 3D. The ones you add show nothing.',
+    some: 'Every exercise that comes with the app is in 3D. For the ones you add, choose the closest one on their page.',
   },
 };

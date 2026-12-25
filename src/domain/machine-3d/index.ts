@@ -50,4 +50,8 @@ export function machine3D(variantId: string): Machine3D | null {
   return Object.hasOwn(MODELS, variantId) ? MODELS[variantId] : null;
 }
 
+/** De qué variante de fábrica sale el dibujo: la elegida a mano o, si no hay o ya no existe, la suya. */
+export const drawingOf = (v: { like: string; drawing: string | null }): string =>
+  v.drawing && machine3D(v.drawing) ? v.drawing : v.like;
+
 export const MODELED_VARIANTS = Object.keys(MODELS);

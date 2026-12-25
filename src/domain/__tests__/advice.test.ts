@@ -12,6 +12,7 @@ const variant: Variant = {
   increment: 2.5,
   isDefault: true,
   photoUri: null,
+  drawing: null,
   isCustom: false,
   dumbbellPair: false,
   brand: null,

@@ -1,8 +1,9 @@
 /// <reference types="node" />
-import { machine3D } from '@/domain/machine-3d';
+import { MODELED_VARIANTS, drawingOf, machine3D } from '@/domain/machine-3d';
 
 import { exportData, importData } from '../backup';
 import { addExercise, addVariant, getExercise, getVariant, setVariantIncrement } from '../catalog';
+import { findDrawings, listDrawings, setVariantDrawing } from '../machine-3d';
 import { linkVariants, loadEases, setVariantBrand, setVariantEase } from '../machine-ease';
 import { migrate } from '../migrations';
 import { logBodyWeight, setSex } from '../profile';
@@ -110,4 +111,32 @@ it('sin peso corporal no se compara con lo que mueve el cuerpo', async () => {
   expect((await loadEases(db)).eases['jalon-pecho.ancho'].how).toBe('tipica');
   await logBodyWeight(db, '2026-12-01', 74);
   expect((await loadEases(db)).eases['jalon-pecho.ancho'].how).toBe('libre');
+});
+
+it('se puede poner el dibujo de otra máquina sin cambiar con qué se compara', async () => {
+  const { db } = await open();
+  const mine = await addExercise(db, {
+    name: 'Mío',
+    primaryMuscle: 'cuadriceps',
+    kind: 'compuesto',
+    firstVariant: { name: 'Máquina', equipment: 'maquina', unit: 'kg' },
+  });
+  const [own] = (await getExercise(db, mine))!.variants;
+  expect(machine3D(drawingOf(own))).toBeNull();
+  await setVariantDrawing(db, own.id, 'prensa.horizontal');
+  const chosen = (await getVariant(db, own.id))!;
+  expect(drawingOf(chosen)).toBe('prensa.horizontal');
+  expect(chosen.like).toBe(own.id);
+  // Copiarla lo trae, y una copia de seguridad también.
+  const copy = await addVariant(db, mine, { name: 'Máquina 2', equipment: 'maquina', unit: 'kg', copyOf: own.id });
+  expect(drawingOf((await getVariant(db, copy))!)).toBe('prensa.horizontal');
+  await importData(db, await exportData(db, '2026-12-24T10:00:00.000Z'), '2026-12-24T10:01:00.000Z');
+  expect(drawingOf((await getVariant(db, own.id))!)).toBe('prensa.horizontal');
+  // Uno que ya no existe no deja a la máquina sin dibujo.
+  expect(drawingOf({ like: 'remo-t.maquina', drawing: 'no-existe' })).toBe('remo-t.maquina');
+
+  const all = await listDrawings(db, { exerciseId: mine, muscle: 'cuadriceps', equipment: 'maquina' });
+  expect(all).toHaveLength(MODELED_VARIANTS.length);
+  expect(all[0]).toMatchObject({ muscle: 'cuadriceps' });
+  expect(findDrawings(all, 'prensa horizontal').map((d) => d.id)).toEqual(['prensa.horizontal']);
 });
