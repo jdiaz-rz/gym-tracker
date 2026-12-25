@@ -181,9 +181,11 @@ function Viewer({
     lookFrom(START_SMALL);
   };
 
+  // Pequeña no escucha gestos: en Android le quitarían el toque al botón de agrandar, que va encima y es transparente.
   // De lado gira la máquina; hacia arriba o abajo se sigue moviendo la pantalla.
   const pan = usePanGesture({
     disableReanimated: true,
+    enabled: big,
     activeOffsetX: [-8, 8],
     failOffsetY: [-12, 12],
     onActivate: () => {
@@ -197,6 +199,7 @@ function Viewer({
   });
   const pinch = usePinchGesture({
     disableReanimated: true,
+    enabled: big,
     onActivate: () => {
       from.current = { ...look.current };
     },
@@ -206,7 +209,7 @@ function Viewer({
     },
   });
   // Un giro rápido no cuenta como toque.
-  const tap = useTapGesture({ disableReanimated: true, enabled: canShrink, maxDistance: 8, onActivate: shrink });
+  const tap = useTapGesture({ disableReanimated: true, enabled: canShrink && big, maxDistance: 8, onActivate: shrink });
   const gestures = useSimultaneousGestures(pan, pinch, tap);
 
   const levelOf = (part: PartId) => settings.find((s) => s.name === PART_SETTING[part])?.level ?? null;
