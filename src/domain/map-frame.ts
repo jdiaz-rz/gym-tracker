@@ -2,7 +2,7 @@
 // mapas (Mercator, mosaicos de 512), para que el recorrido calce encima del mapa. Funciones puras.
 import type { PathPoint, Piece } from './outing-path';
 
-type Place = { lat: number; lon: number };
+export type Place = { lat: number; lon: number };
 export type Pad = { top: number; right: number; bottom: number; left: number };
 /** El centro y el acercamiento del mapa que llena un cuadro de `width` × `height`. */
 export type Frame = Place & { zoom: number; width: number; height: number };
@@ -10,6 +10,8 @@ export type Frame = Place & { zoom: number; width: number; height: number };
 const TILE = 512;
 /** Un recorrido diminuto no se agranda hasta llenar el cuadro: se vería el error del GPS. */
 const MAX_ZOOM = 17;
+/** Hasta dónde se puede acercar con los dedos. */
+export const MAX_MAP_ZOOM = 19;
 
 /** Un lugar en el mundo plano, de 0 a 1, con el norte arriba. */
 function flat({ lat, lon }: Place): [number, number] {

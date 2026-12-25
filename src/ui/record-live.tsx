@@ -1,16 +1,14 @@
 // Una salida grabándose: distancia, tiempo y ritmo en grande, los kilómetros hechos, y pausar o terminar.
 import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { View } from 'react-native';
 
 import { addRecordedOuting } from '@/db/outings';
-import { speedNow } from '@/domain/live-track';
 import { localDate } from '@/domain/logging';
 import { durationText, speedText } from '@/domain/outings';
 import { targetProgress } from '@/domain/outing-reminder';
-import { MIN_OUTING_M, isPaused, movingMs } from '@/domain/recording';
-import { outingSport } from '@/domain/sports';
+import { MIN_OUTING_M } from '@/domain/recording';
 import { type RecorderState, endRecording, measureRecording, pauseRecording, resumeRecording } from '@/gps/recorder';
 import { useT } from '@/i18n';
 import { space, useTheme } from '@/theme';
@@ -22,68 +20,39 @@ import { HoldButton } from '@/ui/hold-button';
 import { Icon } from '@/ui/icon';
 import { TextButton, Warning, Wide } from '@/ui/pieces';
 import { syncReminders } from '@/ui/plan-reminders';
-import { Button, SectionLabel, Txt } from '@/ui/primitives';
+import { Button, SectionLabel, SmallButton, Txt } from '@/ui/primitives';
 import { SplitRows } from '@/ui/split-rows';
+import { NO_NUMBER, useLiveNumbers } from '@/ui/use-live-numbers';
 import { Bar } from '@/ui/week-goal';
 import { Window } from '@/ui/window';
-
-/** Sin puntos por este rato, se avisa que no hay señal. */
-const LOST_MS = 20_000;
-
-/** La hora, que avanza sola mientras se ve la pantalla. */
-function useNow(): number {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(timer);
-  }, []);
-  return now;
-}
 
 export function RecordLive({ recording }: { recording: RecorderState }) {
   const c = useTheme();
   const t = useT();
   const k = t.record;
   const db = useSQLiteContext();
-  const now = useNow();
-  const { rec, live, lastAt, target } = recording;
-  const sport = outingSport(rec.sport)!;
-  const paused = isPaused(rec);
+  const { live, target } = recording;
+  const { sport, paused, ms, sec, km: amount, speed, signal } = useLiveNumbers(recording);
   const [asking, setAsking] = useState<'descartar' | 'corta' | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const ms = movingMs(rec, Math.max(now, rec.startedAt));
-  const sec = Math.floor(ms / 1000);
-  const mps = paused ? null : speedNow(live, ms);
   const goal = target && targetProgress(target, live.meters, ms, t);
-  const none = '—';
-  // Siempre con dos decimales, para que el número no salte de ancho.
-  const amount = (live.meters / 1000).toFixed(2).replace('.', t.common.decimal);
   const speeds = sport.speed
     ? [
         {
           label: k.now[sport.speed],
-          // Lo rápido que va en este momento, dicho como un kilómetro a ese paso.
-          text: mps ? (speedText({ distanceM: 1000, durationSec: 1000 / mps }, sport, t) ?? none) : none,
+          text: speed,
         },
         {
           label: k.average[sport.speed],
           text:
             live.meters >= MIN_OUTING_M
-              ? (speedText({ distanceM: live.meters, durationSec: sec }, sport, t) ?? none)
-              : none,
+              ? (speedText({ distanceM: live.meters, durationSec: sec }, sport, t) ?? NO_NUMBER)
+              : NO_NUMBER,
         },
       ]
     : [];
-  const signal = paused
-    ? null
-    : lastAt === null
-      ? k.signal.searching
-      : now - lastAt > LOST_MS && now - (rec.pauses.at(-1)?.to ?? 0) > LOST_MS
-        ? k.signal.lost
-        : null;
-
   const discard = async () => {
     setBusy(true);
     await endRecording();
@@ -125,6 +94,12 @@ export function RecordLive({ recording }: { recording: RecorderState }) {
           style={{ flex: 1, fontSize: 24, lineHeight: 30, color: paused ? c.warning : c.text }}>
           {paused ? k.paused : k.recording}
         </Txt>
+        <SmallButton
+          icon="map"
+          title={k.map.title}
+          label={k.map.open}
+          onPress={() => router.push({ pathname: '/mapa/[id]', params: { id: 'grabando' } })}
+        />
         <Icon name={sport.icon} size={46} />
       </View>
 

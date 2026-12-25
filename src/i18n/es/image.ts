@@ -2,8 +2,12 @@
 export const image = {
   map: {
     title: 'Ver el mapa',
+    streets: 'Ver las calles',
     detail: (name: string, where: string) =>
       `El fondo se pide a ${name} (${where}). Tu recorrido no se envía, pero así pueden saber qué zona miras.`,
+    /** Mientras se graba. */
+    detailLive: (name: string, where: string) =>
+      `El fondo se pide a ${name} (${where}). Tu recorrido no se envía, pero así pueden saber por qué zona vas.`,
     loading: 'Cargando el mapa…',
     failed: 'No se pudo cargar el mapa. Revisa tu internet.',
     retry: 'Intentar de nuevo',

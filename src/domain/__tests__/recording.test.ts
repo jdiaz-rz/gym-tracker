@@ -1,4 +1,4 @@
-import { NEW_LIVE, addPoints, breakLive, lastSplitSec, rebuildLive, speedNow } from '../live-track';
+import { NEW_LIVE, addPoints, breakLive, freshPath, lastSplitSec, rebuildLive, speedNow } from '../live-track';
 import { decodePath, encodePath, fitPath, paintPath, splitsOf } from '../outing-path';
 import { frameOf, placeIn } from '../map-frame';
 import { type GpsPoint, type Recording, finishRecording, isPaused, movingMs, spansOf } from '../recording';
@@ -105,6 +105,35 @@ describe('lo que se guarda al terminar', () => {
         T0 + 300_000,
       ).distanceM,
     ).toBe(0);
+  });
+});
+
+describe('el mapa mientras se graba', () => {
+  const points = trip(900, () => 3, { error: 5 });
+  const meters = (path: { lat: number }[]) => (path.at(-1)!.lat - path[0].lat) * 111_194.93;
+
+  it('dibuja todo el camino, con lo reciente unido a lo ya medido', () => {
+    const live = rebuildLive(rec(), points, T0 + 900_000, 1000);
+    expect(live.path).toHaveLength(1);
+    const [done] = live.path;
+    const fresh = freshPath(live);
+    expect(done.length).toBeGreaterThan(50);
+    expect(fresh[0]).toEqual(done.at(-1));
+    expect(Math.abs(meters([...done, ...fresh]) - 2700)).toBeLessThan(60);
+    // Siempre avanza: no repite puntos ni se devuelve donde se juntan.
+    const lats = [...done, ...fresh.slice(1)].map((p) => p.lat);
+    expect(lats.every((lat, i) => !i || lat > lats[i - 1] - 3e-5)).toBe(true);
+  });
+
+  it('una pausa abre otro tramo, y dos seguidas no dejan uno vacío', () => {
+    let live = addPoints(NEW_LIVE, rec(), points.slice(0, 60), 1000);
+    live = breakLive(live);
+    expect(freshPath(live)).toEqual([]);
+    expect(live.path).toHaveLength(2);
+    expect(breakLive(live).path).toHaveLength(2);
+    live = addPoints(live, rec(), points.slice(300, 360), 1000);
+    const fresh = freshPath(live);
+    expect(meters([live.path[0].at(-1)!, fresh[0]])).toBeGreaterThan(600);
   });
 });
 

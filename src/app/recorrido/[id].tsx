@@ -125,7 +125,7 @@ export default function RouteScreen() {
       {path.length ? (
         <>
           <SectionLabel>{k.title}</SectionLabel>
-          <RouteDrawing path={path} />
+          <RouteDrawing path={path} onOpen={() => router.push({ pathname: '/mapa/[id]', params: { id } })} />
           <Wide style={{ marginTop: space.sm }}>
             <Button
               title={t.image.create}

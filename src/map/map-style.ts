@@ -66,6 +66,13 @@ export function tuneStyle(style: MapStyle, light = false): MapStyle {
   };
 }
 
+/** Solo el fondo, sin calles: no le pide nada a nadie y funciona sin internet. */
+export function plainStyle(light: boolean): MapStyle {
+  const color = (light ? LIGHT : DARK).ground;
+  const ground = { id: 'fondo', type: 'background', paint: { 'background-color': color } };
+  return { version: 8, sources: {}, layers: [ground] };
+}
+
 let loaded: Promise<MapStyle> | null = null;
 
 /** Se pide una vez por cada vez que se abre la app. */

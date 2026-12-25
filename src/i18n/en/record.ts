@@ -49,6 +49,15 @@ export const record: Dict['record'] = {
     error: (why) => `Could not start: ${why}`,
     save: (why) => `Could not save, and your outing is still here. Try again: ${why}`,
   },
+  map: {
+    title: 'Map',
+    open: 'See the map full size',
+    label: 'Map with your route. Move it with one finger and zoom with two.',
+    all: 'See it all',
+    here: 'Back to where I am',
+    none: 'No outing is being recorded.',
+    broken: 'The map could not be opened on this phone.',
+  },
   route: {
     title: 'Route',
     label: 'Drawing of the route, with north at the top',

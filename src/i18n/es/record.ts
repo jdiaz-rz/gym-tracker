@@ -50,6 +50,15 @@ export const record = {
     error: (why: string) => `No se pudo empezar: ${why}`,
     save: (why: string) => `No se pudo guardar y tu salida sigue aquí. Intenta otra vez: ${why}`,
   },
+  map: {
+    title: 'Mapa',
+    open: 'Ver el mapa en grande',
+    label: 'Mapa con tu recorrido. Se mueve con un dedo y se acerca con dos.',
+    all: 'Ver todo',
+    here: 'Volver a mi lugar',
+    none: 'No hay ninguna salida grabándose.',
+    broken: 'El mapa no se pudo abrir en este celular.',
+  },
   route: {
     title: 'Recorrido',
     label: 'Dibujo del recorrido, con el norte arriba',

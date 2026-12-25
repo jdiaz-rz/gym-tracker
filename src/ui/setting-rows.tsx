@@ -33,7 +33,7 @@ export function SettingRow({
 }: {
   icon?: IconName;
   title: string;
-  detail: string;
+  detail?: string;
   on?: boolean;
   /** Con un visto a la derecha: ya está. */
   ready?: boolean;
@@ -45,9 +45,11 @@ export function SettingRow({
       {icon ? <Icon name={icon} size={28} /> : null}
       <View style={{ flex: 1, gap: 1 }}>
         <Txt variant="subheading">{title}</Txt>
-        <Txt variant="small" muted>
-          {detail}
-        </Txt>
+        {detail ? (
+          <Txt variant="small" muted>
+            {detail}
+          </Txt>
+        ) : null}
       </View>
     </>
   );
