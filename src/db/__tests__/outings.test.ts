@@ -63,7 +63,7 @@ describe('salidas', () => {
   it('se corrige y se borra', async () => {
     const db = await fresh();
     const id = await addOuting(db, 'running', run('2026-12-20'));
-    await updateOuting(db, id, run('2026-12-19', 5200));
+    await updateOuting(db, id, 'running', run('2026-12-19', 5200));
     expect(await getOuting(db, id)).toMatchObject({ date: '2026-12-19', distanceM: 5200, sport: 'running' });
     await deleteOuting(db, id);
     expect(await getOuting(db, id)).toBeNull();
@@ -135,11 +135,21 @@ describe('salidas con GPS', () => {
   it('al corregirla conserva el recorrido y al borrarla se va con ella', async () => {
     const db = await fresh();
     const id = await addRecordedOuting(db, 'ciclismo', '2026-12-20', recorded);
-    await updateOuting(db, id, { date: '2026-12-20', durationSec: 600, distanceM: 2000, climbM: 50 });
+    await updateOuting(db, id, 'ciclismo', { date: '2026-12-20', durationSec: 600, distanceM: 2000, climbM: 50 });
     expect((await getTrack(db, id))!.climbM).toBe(42);
     await deleteOuting(db, id);
     expect(await getTrack(db, id)).toBeNull();
     expect(await db.getAllAsync('SELECT * FROM outing_track')).toEqual([]);
+  });
+
+  it('se pasa a otro deporte con su recorrido', async () => {
+    const db = await fresh();
+    const id = await addRecordedOuting(db, 'running', '2026-12-20', { ...recorded, climbM: null });
+    const { date, durationSec, distanceM, climbM } = (await getOuting(db, id))!;
+    await updateOuting(db, id, 'caminata', { date, durationSec, distanceM, climbM });
+    expect(await allOutings(db, 'running')).toEqual([]);
+    expect(await allOutings(db, 'caminata')).toMatchObject([{ id, distanceM: 1800, durationSec: 600, hasPath: true }]);
+    expect((await getTrack(db, id))!.path).toHaveLength(2);
   });
 
   it('la copia lleva el recorrido y la meta', async () => {

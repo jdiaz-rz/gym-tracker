@@ -1,7 +1,7 @@
 // Fichas de los deportes. Para agregar uno que mida distancia y tiempo (o solo tiempo) basta con su ficha aquí
 // y su nombre en los textos: el menú, el registro, el historial y el calendario salen de la ficha.
 
-import { BY_BIKE, type EffortBySpeed, ON_FOOT } from './calories';
+import { BY_BIKE, type EffortBySpeed, ON_FOOT, WALKING } from './calories';
 
 /** Cómo se dice lo rápido que fue: minutos por kilómetro o kilómetros por hora. */
 export type SpeedMeasure = 'ritmo' | 'velocidad';
@@ -9,7 +9,7 @@ export type SpeedMeasure = 'ritmo' | 'velocidad';
 export type OutingSport = {
   id: string;
   /** Nombre del icono de la app. */
-  icon: 'running' | 'cycling';
+  icon: 'running' | 'walking' | 'cycling';
   /** Se puede medir con el GPS del celular. */
   gps: boolean;
   /** Mide distancia; si no, solo tiempo. */
@@ -25,6 +25,8 @@ export type OutingSport = {
   planStepM: number;
   /** Al subir, ninguna salida pasa mucho a la más larga del último mes: corriendo, ahí es donde más se lesiona la gente. */
   guardLongest: boolean;
+  /** Cada tres semanas seguidas se sugiere una más suave. Caminar no desgasta tanto como para necesitarla. */
+  softWeeks: boolean;
   /** Cada cuántos metros hay un parcial y su aviso. */
   splitM: number;
   /** Cuánto se gasta a cada velocidad, para las calorías; null si no se pueden sacar así. */
@@ -45,8 +47,24 @@ export const OUTING_SPORTS = [
     planKm: [3, 5, 8, 10],
     planStepM: 500,
     guardLongest: true,
+    softWeeks: true,
     splitM: 1000,
     effort: ON_FOOT,
+  },
+  {
+    id: 'caminata',
+    icon: 'walking',
+    gps: true,
+    distance: true,
+    speed: 'ritmo',
+    fastestOver: [1000, 5000, 10000],
+    climb: false,
+    planKm: [2, 3, 5, 8],
+    planStepM: 500,
+    guardLongest: false,
+    softWeeks: false,
+    splitM: 1000,
+    effort: WALKING,
   },
   {
     id: 'ciclismo',
@@ -59,6 +77,7 @@ export const OUTING_SPORTS = [
     planKm: [10, 20, 30, 50],
     planStepM: 1000,
     guardLongest: false,
+    softWeeks: true,
     // En bici un kilómetro se va en dos minutos: avisar en cada uno cansa.
     splitM: 5000,
     effort: BY_BIKE,

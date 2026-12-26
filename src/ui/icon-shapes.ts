@@ -500,6 +500,16 @@ export const ICON_SHAPES = {
     ['path', { fill: '#b32424', stroke: 'none', d: 'M5.400 16.400l.500 3.200-2.100 1.700-1.600-4z' }],
     ['path', { fill: '#b32424', stroke: 'none', d: 'M13.500 19.500l2.600.500 2.900 1.300v1.500h-6.300z' }],
   ],
+  walking: [
+    ['path', { fill: 'currentColor', stroke: 'none', d: 'M13 .900l2 1.100v2.300l-2 1.500-2-1.500V2z' }],
+    ['path', { strokeWidth: 2, d: 'M11.300 7.900L8.500 10.600 8 13.900' }],
+    ['path', { strokeWidth: 2, d: 'M14.300 8.200L15.900 11.500 18.600 13.100' }],
+    ['path', { fill: 'currentColor', stroke: 'none', d: 'M10.900 6.500l3.900.300-.500 7.400-4.200-.100z' }],
+    ['path', { strokeWidth: 2.4, d: 'M11.300 13.500L10.700 17 7.700 20.300' }],
+    ['path', { strokeWidth: 2.4, d: 'M13 13.500L14.900 17.100 16 21' }],
+    ['path', { fill: '#b32424', stroke: 'none', d: 'M8.600 21.300l-2.300 1.500L4.700 18.900l1.700-.700z' }],
+    ['path', { fill: '#b32424', stroke: 'none', d: 'M14.800 20.300l2.500-.300 2.900 1.500v1.500h-5.400z' }],
+  ],
   cycling: [
     ['circle', { cx: 5.25, cy: 17.75, r: 4, stroke: '#b32424', strokeWidth: 1.9 }],
     ['circle', { cx: 18.75, cy: 17.75, r: 4, stroke: '#b32424', strokeWidth: 1.9 }],

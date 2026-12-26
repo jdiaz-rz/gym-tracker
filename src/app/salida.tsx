@@ -8,7 +8,7 @@ import { useT } from '@/i18n';
 import { addOuting, deleteOuting, getOuting, updateOuting } from '@/db/outings';
 import { localDate } from '@/domain/logging';
 import { type OutingDraft, draftOf, readOuting, speedText } from '@/domain/outings';
-import { outingSport } from '@/domain/sports';
+import { OUTING_SPORTS, outingSport } from '@/domain/sports';
 import { addDays } from '@/domain/week';
 import { contentWidth, radius, space, useTheme } from '@/theme';
 import { CenteredInput } from '@/ui/centered-input';
@@ -19,7 +19,7 @@ import { BigNumberField } from '@/ui/fields';
 import { Icon } from '@/ui/icon';
 import { TextButton, Wide } from '@/ui/pieces';
 import { syncReminders } from '@/ui/plan-reminders';
-import { Button, Card, SectionLabel, Txt, ScreenTitle, withTypeface } from '@/ui/primitives';
+import { Button, Card, SectionLabel, Segments, Txt, ScreenTitle, withTypeface } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 
 const finish = () => (router.canGoBack() ? router.back() : router.replace('/registrar'));
@@ -32,6 +32,8 @@ export default function OutingScreen() {
   const k = t.sports.form;
   const [today] = useState(() => localDate(new Date()));
   const [sport, setSport] = useState(() => (id ? null : outingSport(deporte)));
+  /** El que tiene guardado: al corregir se puede pasar a otro. */
+  const [savedSport, setSavedSport] = useState(sport);
   const [loading, setLoading] = useState(id !== undefined);
   const [before, setBefore] = useState<OutingDraft>({
     date: today,
@@ -44,7 +46,9 @@ export default function OutingScreen() {
   const [draft, setDraft] = useState(before);
   const [removing, setRemoving] = useState(false);
   const [busy, setBusy] = useState(false);
-  const changed = (Object.keys(draft) as (keyof OutingDraft)[]).some((f) => draft[f].trim() !== before[f].trim());
+  const moved = sport?.id !== savedSport?.id;
+  const changed =
+    moved || (Object.keys(draft) as (keyof OutingDraft)[]).some((f) => draft[f].trim() !== before[f].trim());
   const guard = useLeaveGuard(changed);
 
   useEffect(() => {
@@ -55,6 +59,7 @@ export default function OutingScreen() {
       if (o) {
         const saved = draftOf(o, t);
         setSport(outingSport(o.sport));
+        setSavedSport(outingSport(o.sport));
         setBefore(saved);
         setDraft(saved);
       }
@@ -85,7 +90,7 @@ export default function OutingScreen() {
   const save = async () => {
     if (!read.ok) return;
     setBusy(true);
-    if (id) await updateOuting(db, id, read.values);
+    if (id) await updateOuting(db, id, sport.id, read.values);
     else await addOuting(db, sport.id, read.values);
     syncReminders(db);
     guard.leave(finish);
@@ -192,6 +197,22 @@ export default function OutingScreen() {
           </Card>
         ) : null}
       </View>
+
+      {id ? (
+        <>
+          <SectionLabel>{k.sport}</SectionLabel>
+          <Segments
+            options={OUTING_SPORTS.map((s) => ({ value: s.id, label: t.sports.names[s.id] }))}
+            value={sport.id}
+            onChange={(next) => setSport(outingSport(next))}
+          />
+          {moved ? (
+            <Txt variant="small" muted style={{ marginTop: space.sm, marginHorizontal: space.md }}>
+              {k.sportNote(t.sports.names[sport.id])}
+            </Txt>
+          ) : null}
+        </>
+      ) : null}
 
       <SectionLabel>{k.day}</SectionLabel>
       <DayPicker

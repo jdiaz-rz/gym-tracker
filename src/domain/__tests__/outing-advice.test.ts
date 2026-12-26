@@ -17,6 +17,7 @@ import { addDays } from '../week';
 
 const running = outingSport('running')!;
 const cycling = outingSport('ciclismo')!;
+const walking = outingSport('caminata')!;
 // Lunes.
 const MONDAY = '2026-12-21';
 const outing = (date: string, km: number, min = km * 6): Outing => ({
@@ -188,6 +189,11 @@ describe('semana suave', () => {
     expect(advise(plan, [...did(plan, 1), ...did(plan, 3)])!.kind).toBe('subir');
     expect(advise(plan, three, { state: { soft: '2026-11-30' } })!.kind).toBe('subir');
     expect(advise(plan, three, { state: { soft: '2026-11-23' } })!.kind).toBe('suave');
+  });
+
+  it('caminando no hace falta: se sigue subiendo', () => {
+    expect(advise(plan, three, { sport: walking })!.kind).toBe('subir');
+    expect(advise(plan, three, { sport: cycling })!.kind).toBe('suave');
   });
 
   it('solo toca lo que falta de la semana', () => {

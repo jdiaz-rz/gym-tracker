@@ -1,4 +1,4 @@
-import { BY_BIKE, ON_FOOT, effortAt, gymCalories, outingCalories, roundCalories } from '../calories';
+import { BY_BIKE, ON_FOOT, WALKING, effortAt, gymCalories, outingCalories, roundCalories } from '../calories';
 import { OUTING_SPORTS } from '../sports';
 
 const W70 = [{ date: '2026-12-01', kg: 70 }];
@@ -9,7 +9,7 @@ const every = (sec: number, n: number) =>
 
 describe('calorías aproximadas', () => {
   it('a mayor velocidad nunca se gasta menos, y fuera de la tabla se queda en la punta', () => {
-    for (const table of [ON_FOOT, BY_BIKE]) {
+    for (const table of [ON_FOOT, WALKING, BY_BIKE]) {
       for (let i = 1; i < table.length; i++) {
         expect(table[i][0]).toBeGreaterThan(table[i - 1][0]);
         expect(table[i][1]).toBeGreaterThanOrEqual(table[i - 1][1]);
@@ -19,6 +19,9 @@ describe('calorías aproximadas', () => {
     }
     expect(effortAt(5, ON_FOOT)).toBe(3.8);
     expect(effortAt(5.5, ON_FOOT)).toBeCloseTo(4.3);
+    // Despacio es lo mismo en Running y en Caminata; muy rápido, caminar gasta menos.
+    expect(effortAt(5.5, WALKING)).toBe(effortAt(5.5, ON_FOOT));
+    expect(effortAt(7.5, WALKING)).toBeLessThan(effortAt(7.5, ON_FOOT));
   });
 
   it('salidas de 70 kg: correr 5 km en 30 min, caminar 5 km en 1 h y 20 km en bici en 1 h', () => {

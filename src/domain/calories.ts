@@ -33,6 +33,18 @@ export const ON_FOOT: EffortBySpeed = [
   [20.9, 19.8],
 ];
 
+/** Caminar, también muy rápido: a la misma velocidad gasta menos que correr. En plano. */
+export const WALKING: EffortBySpeed = [
+  [2.7, 2.3],
+  [3.5, 2.8],
+  [4, 3],
+  [5, 3.8],
+  [6, 4.8],
+  [6.8, 5.5],
+  [7.6, 7],
+  [8.4, 8.5],
+];
+
 /** En plano y sin viento: con mucha subida se queda corto. */
 export const BY_BIKE: EffortBySpeed = [
   [8.9, 3.5],

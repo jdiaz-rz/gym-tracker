@@ -2,7 +2,7 @@
 import type { Dict } from '../es';
 
 export const sports: Dict['sports'] = {
-  names: { gym: 'Gym', running: 'Running', ciclismo: 'Cycling' },
+  names: { gym: 'Gym', running: 'Running', caminata: 'Walking', ciclismo: 'Cycling' },
   menu: {
     change: (name) => `Sport: ${name}. Change sport`,
     title: 'Your sports',
@@ -22,6 +22,8 @@ export const sports: Dict['sports'] = {
     newTitle: 'Log outing',
     editTitle: 'Edit outing',
     missing: 'This outing no longer exists.',
+    sport: 'Which sport was it?',
+    sportNote: (name) => `When you save, it moves to ${name}, with its route if it has one.`,
     day: 'Which day?',
     yesterday: 'Yesterday',
     distance: 'Distance (km)',

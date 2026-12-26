@@ -137,9 +137,16 @@ export async function getTrack(
   return row && { climbM: row.climb_m, path: decodePath(row.path) };
 }
 
-export async function updateOuting(db: SQLiteDatabase, id: string, v: OutingValues): Promise<void> {
+/** Corrige una salida; también la pasa a otro deporte, con su recorrido. */
+export async function updateOuting(
+  db: SQLiteDatabase,
+  id: string,
+  sport: OutingSportId,
+  v: OutingValues,
+): Promise<void> {
   await db.runAsync(
-    `UPDATE outing SET date = ?, duration_sec = ?, distance_m = ?, climb_m = ? WHERE id = ?`,
+    `UPDATE outing SET sport = ?, date = ?, duration_sec = ?, distance_m = ?, climb_m = ? WHERE id = ?`,
+    sport,
     v.date,
     v.durationSec,
     v.distanceM,

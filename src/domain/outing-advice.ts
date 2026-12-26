@@ -211,7 +211,7 @@ export function planAdvice({
   const whole = since === weekStartOf(since) ? since : addDays(weekStartOf(since), 7);
   const start = state.soft && addDays(state.soft, 7) > whole ? addDays(state.soft, 7) : whole;
   const ran = (i: number) => outings.some((o) => weekStartOf(o.date) === addDays(monday, -7 * i));
-  if (daysBetween(start, monday) >= 7 * WEEKS_BEFORE_SOFT && [1, 2, 3].every(ran)) {
+  if (sport.softWeeks && daysBetween(start, monday) >= 7 * WEEKS_BEFORE_SOFT && [1, 2, 3].every(ran)) {
     const days = shorter(week.filter(isOpen), SOFT);
     if (days.length) return { kind: 'suave', days };
   }

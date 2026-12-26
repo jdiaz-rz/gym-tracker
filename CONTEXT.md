@@ -263,18 +263,18 @@ _Evitar_: respaldo, backup (en la interfaz)
 ## Otros deportes
 
 **Deporte**:
-Cada apartado de la app con sus propias pantallas, calendario y progreso: Gym, Running, Ciclismo y los que se agreguen. Dice si usa GPS y qué mide.
+Cada apartado de la app con sus propias pantallas, calendario y progreso: Gym, Running, Caminata, Ciclismo y los que se agreguen. Dice si usa GPS y qué mide.
 _Evitar_: modo, página, actividad
 
 **Salida**:
-Registro de una vez que se hizo un deporte distinto de Gym, con GPS o anotada a mano. No es una sesión: puede haber varias en una fecha y no cuenta para la rutina.
+Registro de una vez que se hizo un deporte distinto de Gym, con GPS o anotada a mano. Se puede pasar a otro deporte. No es una sesión: puede haber varias en una fecha y no cuenta para la rutina.
 _Evitar_: sesión, actividad, carrera
 
 **Recorrido**:
 El camino de una salida que se grabó con el GPS, sin lo que se anduvo en pausa. Una salida anotada a mano no tiene.
 
 **Ritmo**:
-Minutos por kilómetro. Es la medida de Running; la de Ciclismo es la velocidad (km/h).
+Minutos por kilómetro. Es la medida de Running y de Caminata; la de Ciclismo es la velocidad (km/h).
 
 **Parcial**:
 Tiempo de cada kilómetro de una salida con recorrido; en Ciclismo, de cada 5 km. El último puede quedar incompleto.
@@ -299,7 +299,7 @@ _Evitar_: entrenamiento, sesión
 Plan de salidas que arma la app según las últimas 4 semanas o, si no hay salidas, según lo que la persona dice que aguanta. No vale hasta que se acepta.
 
 **Semana suave**:
-Semana con las salidas más cortas, que se sugiere después de tres seguidas saliendo. Solo cambia esa semana. No es la descarga, que es del gimnasio.
+Semana con las salidas más cortas, que se sugiere después de tres seguidas saliendo. Solo cambia esa semana. En Caminata no se sugiere. No es la descarga, que es del gimnasio.
 _Evitar_: descarga, recuperación
 
 **Recordatorio**:
