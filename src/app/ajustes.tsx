@@ -7,6 +7,7 @@ import { Pressable, ScrollView, View } from 'react-native';
 import { type DeloadSettings, getDeloadSettings } from '@/db/deload';
 import { type Body, loadBody } from '@/db/discomfort';
 import { getProfile } from '@/db/profile';
+import { CALORIES_KEY } from '@/db/calories';
 import { getSetting } from '@/db/settings';
 import { localDate } from '@/domain/logging';
 import { type PlateSetup, parseSetup, plateText } from '@/domain/plates';
@@ -40,6 +41,7 @@ export default function SettingsScreen() {
   const today = localDate(new Date());
   const [s, setS] = useState<Status | null>(null);
   const [prefill, togglePrefill] = useFlag('suggest_prefill');
+  const [calories, toggleCalories] = useFlag(CALORIES_KEY);
   const [ask, toggleAsk] = useFlag('today_changes_ask');
 
   useFocusEffect(
@@ -115,6 +117,13 @@ export default function SettingsScreen() {
           detail={ask ? k.today.on : k.today.off}
           on={ask}
           onPress={toggleAsk}
+        />
+        <SettingRow
+          icon="calories"
+          title={t.calories.settings.title}
+          detail={calories ? t.calories.settings.on : t.calories.settings.off}
+          on={calories}
+          onPress={toggleCalories}
         />
       </RowsCard>
 

@@ -235,6 +235,9 @@ Experiencia entrenando, según la propia persona: principiante, intermedio o ava
 **Total movido**:
 Peso corporal más el lastre, en los ejercicios donde se mueve el cuerpo entero (dominadas y fondos sin máquina). Solo informa: no cuenta para récords ni sugerencias.
 
+**Calorías**:
+Lo que se gasta de más por entrenar o por salir, sin contar lo que se gastaría en reposo en ese rato. Es una aproximación según el peso corporal, el tiempo y, en una salida, la velocidad. Solo informa: no hay metas ni comida.
+
 ## Molestias
 
 **Molestia**:

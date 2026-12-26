@@ -9,6 +9,7 @@ import { type DayHistory, loadDayHistory } from '@/db/calendar';
 import { capitalize, summarizeSets } from '@/domain/logging';
 import { contentWidth, space, useTheme } from '@/theme';
 import { TitleWithBody, useMuscleOf } from '@/ui/body-mini';
+import { GymCalories } from '@/ui/calories';
 import { Card, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { Icon } from '@/ui/icon';
@@ -61,6 +62,7 @@ export default function DayHistoryScreen() {
         lit={new Set(day?.exercises.flatMap((e) => muscleOf?.get(e.exerciseId) ?? []))}
         style={{ marginBottom: space.md }}
       />
+      <GymCalories date={fecha} style={{ marginBottom: space.sm }} />
       {day?.exercises.length === 0 ? <Txt muted>{k.noSets}</Txt> : null}
       {day?.exercises.map((e, i) => {
         const text = (s: { weightKg: number; reps: number }) => summarizeSets([s], e.unit, t);

@@ -7,4 +7,3 @@ Cambios e ideas que propuso Julián y todavía no se hacen. Al hacer una, se bor
 Julián decidió el 2026-12-21 dejarlas para cuando terminen las versiones.
 
 - **Mejorar textos e íconos** en general.
-- **Calorías estimadas** por ejercicio y del día.

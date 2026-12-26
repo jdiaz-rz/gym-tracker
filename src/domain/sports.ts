@@ -1,6 +1,8 @@
 // Fichas de los deportes. Para agregar uno que mida distancia y tiempo (o solo tiempo) basta con su ficha aquí
 // y su nombre en los textos: el menú, el registro, el historial y el calendario salen de la ficha.
 
+import { BY_BIKE, type EffortBySpeed, ON_FOOT } from './calories';
+
 /** Cómo se dice lo rápido que fue: minutos por kilómetro o kilómetros por hora. */
 export type SpeedMeasure = 'ritmo' | 'velocidad';
 
@@ -25,6 +27,8 @@ export type OutingSport = {
   guardLongest: boolean;
   /** Cada cuántos metros hay un parcial y su aviso. */
   splitM: number;
+  /** Cuánto se gasta a cada velocidad, para las calorías; null si no se pueden sacar así. */
+  effort: EffortBySpeed | null;
 };
 
 /** Los deportes que se anotan por salidas. Gym no está: tiene sus propias pantallas. */
@@ -42,6 +46,7 @@ export const OUTING_SPORTS = [
     planStepM: 500,
     guardLongest: true,
     splitM: 1000,
+    effort: ON_FOOT,
   },
   {
     id: 'ciclismo',
@@ -56,6 +61,7 @@ export const OUTING_SPORTS = [
     guardLongest: false,
     // En bici un kilómetro se va en dos minutos: avisar en cada uno cansa.
     splitM: 5000,
+    effort: BY_BIKE,
   },
 ] as const satisfies readonly OutingSport[];
 

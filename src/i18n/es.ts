@@ -1,6 +1,7 @@
 // Textos en español. Es el idioma de referencia: los demás deben tener las mismas claves (tipo Dict).
 import { added } from './es/added';
 import { assisted } from './es/assisted';
+import { calories } from './es/calories';
 import { catalog } from './es/catalog';
 import { ease } from './es/ease';
 import { common, errors, labels, names } from './es/common';
@@ -35,6 +36,7 @@ export const es = {
   profile,
   discomfort,
   assisted,
+  calories,
   added,
   image,
   record,

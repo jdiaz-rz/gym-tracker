@@ -14,6 +14,7 @@ import { type RankNews, closestToRecord, recordOf, volumeKg } from '@/domain/sum
 import { useT } from '@/i18n';
 import { contentWidth, space, useTheme } from '@/theme';
 import { BodyOfDay } from '@/ui/body-mini';
+import { GymCalories } from '@/ui/calories';
 import { useDayProgress } from '@/ui/day-plan';
 import { Icon } from '@/ui/icon';
 import { Wide } from '@/ui/pieces';
@@ -114,6 +115,7 @@ export default function SummaryScreen() {
               </View>
             ) : null}
           </View>
+          <GymCalories date={today} style={{ marginTop: 14 }} />
           {sets ? (
             <View
               style={{

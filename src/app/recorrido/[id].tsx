@@ -5,6 +5,7 @@ import { useCallback, useRef, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
 import { getOuting, getTrack } from '@/db/outings';
+import { outingCalories, roundCalories } from '@/domain/calories';
 import { capitalize, longDate } from '@/domain/logging';
 import { type PathPoint, fitPath, splitsOf } from '@/domain/outing-path';
 import { type Outing, distanceText, durationText, speedText } from '@/domain/outings';
@@ -12,6 +13,7 @@ import { outingSport } from '@/domain/sports';
 import { useT } from '@/i18n';
 import { contentWidth, space, useTheme } from '@/theme';
 import { Amount, hugeSize } from '@/ui/amount';
+import { NeedsWeight, useCalorieWeights } from '@/ui/calories';
 import { Icon, type IconName } from '@/ui/icon';
 import { Wide } from '@/ui/pieces';
 import { Button, ScreenTitle, SectionLabel, Txt } from '@/ui/primitives';
@@ -28,6 +30,7 @@ export default function RouteScreen() {
   const t = useT();
   const k = t.record.route;
   const [data, setData] = useState<Loaded | null>();
+  const weights = useCalorieWeights();
   const seen = useRef(false);
 
   useFocusEffect(
@@ -78,6 +81,14 @@ export default function RouteScreen() {
   if (outing.climbM !== null) {
     stats.push({ icon: 'climb', label: k.climb, text: k.meters(outing.climbM, climbFromGps) });
   }
+  const kcal = roundCalories(outingCalories(outing, sport.effort, weights ?? []) ?? 0);
+  if (kcal) {
+    stats.push({
+      icon: 'calories',
+      label: t.calories.about,
+      text: t.calories.amount(kcal.toLocaleString(t.common.locale)),
+    });
+  }
 
   return (
     <ScrollView
@@ -121,6 +132,7 @@ export default function RouteScreen() {
           </View>
         ))}
       </View>
+      {weights?.length === 0 ? <NeedsWeight style={{ marginTop: space.md }} /> : null}
 
       {path.length ? (
         <>

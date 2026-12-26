@@ -7,9 +7,11 @@ import { useT } from '@/i18n';
 import type { Dict } from '@/i18n/es';
 import { longDate, shortDate } from '@/domain/logging';
 import { type Outing, distanceText, durationText, speedText, totalsOf } from '@/domain/outings';
+import { outingCalories, roundCalories } from '@/domain/calories';
 import type { OutingSport } from '@/domain/sports';
 import { weekDates, weekStartOf, weekdayOfDate } from '@/domain/week';
 import { space, touch, useTheme } from '@/theme';
+import { useCalorieWeights } from '@/ui/calories';
 import { Card, Txt } from '@/ui/primitives';
 import { Icon, type IconName } from '@/ui/icon';
 
@@ -115,14 +117,17 @@ export function WeekTotals({
 export function OutingList({ outings, sport }: { outings: Outing[]; sport: OutingSport }) {
   const c = useTheme();
   const t = useT();
+  const weights = useCalorieWeights();
   return (
     <Card style={{ paddingHorizontal: space.lg }}>
       {outings.map((o, i) => {
         const time = durationText(o.durationSec);
+        const kcal = roundCalories(outingCalories(o, sport.effort, weights ?? []) ?? 0);
         const details: { icon: IconName; text: string | null }[] = [
           { icon: 'rest', text: o.distanceM === null ? null : time },
           { icon: 'pace', text: speedText(o, sport, t) },
           { icon: 'climb', text: o.climbM === null ? null : `${o.climbM} m` },
+          { icon: 'calories', text: kcal ? t.calories.amount(kcal.toLocaleString(t.common.locale)) : null },
         ];
         return (
           <Pressable

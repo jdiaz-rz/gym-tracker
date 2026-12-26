@@ -1,6 +1,7 @@
 // English texts. Same keys as es.ts (the Dict type checks it).
 import { added } from './en/added';
 import { assisted } from './en/assisted';
+import { calories } from './en/calories';
 import { catalog } from './en/catalog';
 import { ease } from './en/ease';
 import { common, errors, labels, names } from './en/common';
@@ -37,6 +38,7 @@ export const en: Dict = {
   profile,
   discomfort,
   assisted,
+  calories,
   added,
   image,
   record,
