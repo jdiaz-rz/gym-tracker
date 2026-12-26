@@ -2,7 +2,15 @@
 import { MODELED_VARIANTS, drawingOf, machine3D } from '@/domain/machine-3d';
 
 import { exportData, importData } from '../backup';
-import { addExercise, addVariant, getExercise, getVariant, setVariantIncrement } from '../catalog';
+import {
+  addExercise,
+  addVariant,
+  getExercise,
+  getVariant,
+  setVariantIncrement,
+  setVariantMax,
+  setVariantUnit,
+} from '../catalog';
 import { findDrawings, listDrawings, setVariantDrawing } from '../machine-3d';
 import { linkVariants, loadEases, setVariantBrand, setVariantEase } from '../machine-ease';
 import { migrate } from '../migrations';
@@ -32,6 +40,27 @@ const open = async () => {
     });
   return { db, log };
 };
+
+it('el peso máximo de la máquina se guarda, viaja en la copia y se convierte al cambiar de unidad', async () => {
+  const { db } = await open();
+  expect((await getVariant(db, 'remo-t.maquina'))?.maxLoad).toBeNull();
+  await setVariantMax(db, 'remo-t.maquina', 80);
+  const other = await open();
+  const now = '2026-12-26T10:00:00.000Z';
+  await importData(other.db, await exportData(db, now), now);
+  const variant = (await getVariant(other.db, 'remo-t.maquina'))!;
+  expect(variant.maxLoad).toBe(80);
+  await setVariantUnit(other.db, variant, 'lb');
+  expect(await getVariant(other.db, 'remo-t.maquina')).toMatchObject({ unit: 'lb', maxLoad: 176 });
+  // Otra máquina es otra: su máximo no se copia.
+  const id = await addVariant(db, 'remo-t', {
+    name: 'Máquina 2',
+    equipment: 'maquina',
+    unit: 'kg',
+    copyOf: variant.id,
+  });
+  expect((await getVariant(db, id))?.maxLoad).toBeNull();
+});
 
 it('copiar una variante trae su equipo, su aumento, su dibujo y su rango', async () => {
   const { db } = await open();

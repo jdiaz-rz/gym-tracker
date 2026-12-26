@@ -11,7 +11,7 @@ import {
   defaultIncrement,
   isAssisted,
 } from '@/domain/catalog';
-import type { WeightUnit } from '@/domain/units';
+import { type WeightUnit, fromKg, toKg } from '@/domain/units';
 
 import { linkVariants } from './machine-ease';
 import { exerciseName, searchNames, variantName } from './factory-names';
@@ -41,6 +41,7 @@ type VariantRow = {
   brand: string | null;
   like_id: string | null;
   drawing_id: string | null;
+  max_load: number | null;
 };
 
 const split = (s: string) => (s ? s.split('|') : []);
@@ -73,6 +74,7 @@ function toVariant(r: VariantRow): Variant {
     brand: r.brand,
     like: r.like_id ?? r.id,
     drawing: r.drawing_id,
+    maxLoad: r.max_load,
   };
 }
 
@@ -198,18 +200,24 @@ async function insertVariant(
   return id;
 }
 
-/** Cambia la unidad de una variante y recalcula su incremento mínimo para esa unidad (ADR 0003). */
+/** Cambia la unidad de una variante: recalcula su incremento mínimo (ADR 0003) y pasa su peso máximo a la nueva. */
 export async function setVariantUnit(db: SQLiteDatabase, variant: Variant, unit: WeightUnit): Promise<void> {
   await db.runAsync(
-    `UPDATE variant SET unit = ?, increment = ? WHERE id = ?`,
+    `UPDATE variant SET unit = ?, increment = ?, max_load = ? WHERE id = ?`,
     unit,
     defaultIncrement(variant.equipment, unit),
+    variant.maxLoad === null ? null : Math.round(fromKg(toKg(variant.maxLoad, variant.unit), unit)),
     variant.id,
   );
 }
 
 export async function setVariantIncrement(db: SQLiteDatabase, variantId: string, increment: number): Promise<void> {
   await db.runAsync(`UPDATE variant SET increment = ? WHERE id = ?`, increment, variantId);
+}
+
+/** El peso más alto que trae la máquina, en su unidad; null si no se ha dicho. */
+export async function setVariantMax(db: SQLiteDatabase, variantId: string, maxLoad: number | null): Promise<void> {
+  await db.runAsync(`UPDATE variant SET max_load = ? WHERE id = ?`, maxLoad, variantId);
 }
 
 export async function setVariantDumbbellPair(db: SQLiteDatabase, variantId: string, pair: boolean): Promise<void> {

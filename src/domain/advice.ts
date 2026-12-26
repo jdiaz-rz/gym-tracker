@@ -38,14 +38,14 @@ export function adviseLoad(input: {
   flag: ExerciseFlag | undefined;
 }): { advice: Advice; avoid: boolean } | null {
   const { variant, scheduled, previous, beforeLast, deload, flag } = input;
-  const { increment, unit } = variant;
+  const { increment, unit, maxLoad } = variant;
   // En una máquina asistida más peso es más ayuda: progresar es bajarlo.
   const assisted = isAssisted(variant);
   const bodyweight = variant.equipment === 'peso_corporal' ? { kg: input.bodyKg } : undefined;
   const plan = { repsMin: scheduled.repsMin, repsMax: scheduled.repsMax, plannedSets: scheduled.sets };
   const normal = deload
     ? deloadSuggestion(previous, deload.mode, increment, unit, assisted)
-    : suggestLoad({ last: previous, beforeLast, ...plan, increment, unit, assisted, bodyweight });
+    : suggestLoad({ last: previous, beforeLast, ...plan, increment, unit, assisted, maxLoad, bodyweight });
   const suggestion = adjustSuggestion(normal, {
     previous,
     level: flag?.level ?? null,

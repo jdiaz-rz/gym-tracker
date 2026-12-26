@@ -15,7 +15,9 @@ const NATIVE = Platform.OS !== 'web';
 const CHANNEL_WARN = 'descanso-aviso';
 const CHANNEL_END = 'descanso-fin';
 const WARN_PATTERN = [0, 200];
-const END_PATTERN = [0, 500, 200, 500, 200, 500];
+/** Unos 4 segundos: con uno más corto no se alcanzaba a sentir. */
+const END_PATTERN = [0, 800, 250, 800, 250, 800, 250, 800];
+const END_MS = END_PATTERN.reduce((a, b) => a + b, 0);
 
 let ready: Promise<boolean> | null = null;
 
@@ -115,6 +117,7 @@ export async function scheduleRestAlerts(timer: RestTimer, now: number, isCurren
 }
 
 export async function cancelRestAlerts(ids: string[]): Promise<void> {
+  hushEnd();
   if (!NATIVE) return;
   RestAlarm?.cancel();
   await Promise.all(ids.map((id) => Notifications.cancelScheduledNotificationAsync(id).catch(() => undefined)));
@@ -135,8 +138,20 @@ export function vibrateWarn() {
   } catch {}
 }
 
+let endUntil = 0;
+
 export function vibrateEnd() {
   try {
     Vibration.vibrate(END_PATTERN);
+    endUntil = Date.now() + END_MS;
+  } catch {}
+}
+
+/** Al cerrar el aviso o empezar otro descanso deja de vibrar; si vibra por otra cosa, no se toca. */
+function hushEnd() {
+  if (Date.now() >= endUntil) return;
+  endUntil = 0;
+  try {
+    Vibration.cancel();
   } catch {}
 }

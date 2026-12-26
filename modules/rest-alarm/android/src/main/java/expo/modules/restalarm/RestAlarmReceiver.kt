@@ -9,7 +9,7 @@ class RestAlarmReceiver : BroadcastReceiver() {
   override fun onReceive(context: Context, intent: Intent) {
     // Con la app a la vista ya avisan la barra y su propia vibración.
     if (RestAlarm.isInFront()) return
-    RestAlarm.vibrate(context, intent.getLongArrayExtra("pattern") ?: LongArray(0))
+    RestAlarm.ring(context, intent.getLongArrayExtra("pattern") ?: LongArray(0))
     RestAlarm.notify(
       context,
       intent.getStringExtra("title").orEmpty(),

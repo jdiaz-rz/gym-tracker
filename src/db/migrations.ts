@@ -367,6 +367,10 @@ const MIGRATIONS: Migration[] = [
   addMachineEase, // 29
   addDrawing, // 30
   createOutingPlan, // 31
+  // 32: el peso más alto que trae la máquina
+  async (db) => {
+    await db.execAsync(`ALTER TABLE variant ADD COLUMN max_load REAL;`);
+  },
 ];
 
 async function insertRoutineSeed(db: SQLiteDatabase, r: SeedRoutine) {

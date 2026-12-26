@@ -40,6 +40,8 @@ export type Variant = {
   unit: WeightUnit;
   /** Incremento mínimo de carga, expresado en la unidad de la variante. */
   increment: number;
+  /** El peso más alto que trae la máquina, en su unidad; null si no se ha dicho. */
+  maxLoad: number | null;
   isDefault: boolean;
   photoUri: string | null;
   isCustom: boolean;

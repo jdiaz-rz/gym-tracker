@@ -1,9 +1,10 @@
-// «Datos de la máquina» en la ficha: su unidad, su aumento, cuántas mancuernas y su marca. Se cambian pocas veces, así que
+// «Datos de la máquina» en la ficha: su unidad, su aumento, hasta dónde llega, cuántas mancuernas y su marca. Se cambian pocas veces, así que
 // el panel va cerrado con un resumen; solo se abre solo mientras no hay series, para cuadrarla antes de empezar.
 import { type ReactNode, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { type Variant, isMachine } from '@/domain/catalog';
+import { parseLoad } from '@/domain/logging';
 import type { WeightUnit } from '@/domain/units';
 import { useT } from '@/i18n';
 import { radius, space, useTheme } from '@/theme';
@@ -16,6 +17,7 @@ import { Card, IconButton, Segments, Txt, UnitSegments, withTypeface } from '@/u
 export type VariantEdits = {
   onUnit: (u: WeightUnit) => void;
   onIncrement: (n: number) => void;
+  onMax: (max: number | null) => void;
   onPair: (pair: boolean) => void;
   onBrand: (brand: string) => void;
   /** Después de borrarla, o null si no se puede borrar. */
@@ -27,6 +29,7 @@ export function VariantData({
   startOpen,
   onUnit,
   onIncrement,
+  onMax,
   onPair,
   onBrand,
   onDeleted,
@@ -42,6 +45,7 @@ export function VariantData({
     v.unit,
     k.steps(step),
     dumbbells ? (v.dumbbellPair ? k.twoDumbbells : k.oneDumbbell) : null,
+    machine && v.maxLoad !== null ? k.maxShort(String(v.maxLoad).replace('.', t.common.decimal)) : null,
     machine ? v.brand?.trim() : null,
   ];
   return (
@@ -86,6 +90,8 @@ export function VariantData({
               />
             </Row>
           ) : null}
+          {/* Al cambiar de unidad el máximo se convierte: el campo empieza de nuevo. */}
+          {machine ? <MaxRow key={v.unit} value={v.maxLoad} unit={v.unit} onChange={onMax} /> : null}
           {machine ? <BrandRow value={v.brand ?? ''} onChange={onBrand} /> : null}
         </View>
       ) : null}
@@ -124,6 +130,46 @@ export function UnitRow({
   return (
     <Row label={label}>
       <UnitSegments value={value} onChange={onChange} />
+    </Row>
+  );
+}
+
+/** Hasta dónde llega la máquina. Vacío o en 0, no hay límite. */
+function MaxRow({
+  value,
+  unit,
+  onChange,
+}: {
+  value: number | null;
+  unit: WeightUnit;
+  onChange: (max: number | null) => void;
+}) {
+  const t = useT();
+  const k = t.catalog.sheet;
+  const [text, setText] = useState(value === null ? '' : String(value).replace('.', t.common.decimal));
+  return (
+    <Row
+      oneLine
+      label={
+        <>
+          {k.max}{' '}
+          <Txt variant="small" muted>
+            {t.ease.optional}
+          </Txt>
+        </>
+      }>
+      <ShortField
+        value={text}
+        onChangeText={(typed) => {
+          setText(typed);
+          onChange(parseLoad(typed.replace(/[.,]$/, '')) || null);
+        }}
+        placeholder={k.maxExample(unit)}
+        keyboardType="decimal-pad"
+        maxLength={6}
+        accessibilityLabel={`${k.max}, ${unit}`}
+        style={[withTypeface({ fontSize: 16 }), { width: 168, minHeight: 52, borderRadius: 16 }]}
+      />
     </Row>
   );
 }

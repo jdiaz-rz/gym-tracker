@@ -16,6 +16,7 @@ const variant: Variant = {
   isCustom: false,
   dumbbellPair: false,
   brand: null,
+  maxLoad: null,
   like: 'press-banca.barra',
 };
 const sets = (weightKg: number, ...reps: number[]) => reps.map((r) => ({ weightKg, reps: r }));

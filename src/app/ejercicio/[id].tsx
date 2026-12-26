@@ -9,6 +9,7 @@ import {
   setDefaultVariant,
   setVariantDumbbellPair,
   setVariantIncrement,
+  setVariantMax,
   setVariantUnit,
 } from '@/db/catalog';
 import { originalExerciseName, originalVariantName } from '@/db/factory-names';
@@ -159,6 +160,11 @@ export default function ExerciseScreen() {
           onIncrement={async (inc) => {
             await setVariantIncrement(db, shownCard.id, inc);
             load();
+          }}
+          onMax={(maxLoad) => {
+            // Como la marca: con cada tecla, sin volver a leer todo.
+            setData({ ...data, variants: data.variants.map((v) => (v.id === shownCard.id ? { ...v, maxLoad } : v)) });
+            setVariantMax(db, shownCard.id, maxLoad);
           }}
           onPair={async (pair) => {
             await setVariantDumbbellPair(db, shownCard.id, pair);

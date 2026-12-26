@@ -206,6 +206,7 @@ function LogSheet({ id, logro, subio }: SheetParams) {
     });
   };
 
+  const resting = rest.timer !== null && rest.remaining > 0;
   const nextKg =
     suggestion && today.length === 0 ? suggestion.weightKg : proposedLoadKg(previous, today, today.length, variant.id);
   const nextLoad = nextKg ? `${loadText(nextKg, variant.unit, t)} ${variant.unit}` : null;
@@ -286,7 +287,7 @@ function LogSheet({ id, logro, subio }: SheetParams) {
         {ranked ? <RankUpCard {...ranked} /> : arrived ? <RankUpCard {...arrived} /> : null}
 
         <View onLayout={(e) => (panelTop.current = e.nativeEvent.layout.y)} />
-        {rest.timer ? inView.panel(<RestRunning here={ex.id} load={nextLoad} />, [90, 180]) : null}
+        {resting ? inView.panel(<RestRunning here={ex.id} load={nextLoad} />, [90, 180]) : null}
         <SetsPanel
           key={`series-${exercise.id}`}
           variants={variants}
@@ -320,7 +321,7 @@ function LogSheet({ id, logro, subio }: SheetParams) {
           }
         />
         {following &&
-          !rest.timer &&
+          !resting &&
           inView.panel(
             <RestControl
               ex={restEx}

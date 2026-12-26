@@ -1,12 +1,12 @@
 // El descanso corriendo, arriba de las series en la hoja de un ejercicio: el tiempo en grande dentro de su aro.
-// En los últimos segundos todo el panel pasa a rojo.
+// En los últimos segundos todo el panel pasa a rojo, y al terminar se quita solo.
 import { Pressable, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 
 import { REST_STEP_SEC, WARN_BEFORE_SEC, formatClock } from '@/domain/rest';
 import { useT } from '@/i18n';
 import { ZoneContext, radius, space, useTheme } from '@/theme';
-import { Button, Card, Txt } from '@/ui/primitives';
+import { Card, Txt } from '@/ui/primitives';
 import { NextLine, REST_ALERT, RestStep } from '@/ui/rest-parts';
 import { useRestTimer } from '@/ui/rest-timer';
 
@@ -28,8 +28,7 @@ export function RestRunning({
   const t = useT();
   const r = t.session.rest;
   const { timer, remaining, adjust, stop } = useRestTimer();
-  if (!timer) return null;
-  const done = remaining === 0;
+  if (!timer || remaining === 0) return null;
   const alert = remaining <= WARN_BEFORE_SEC;
   const share = timer.durationSec > 0 ? Math.min(1, remaining / timer.durationSec) : 0;
   const soft = alert ? REST_ALERT.text : c.textMuted;
@@ -64,12 +63,12 @@ export function RestRunning({
               strokeWidth={12}
               strokeLinecap="round"
               strokeDasharray={[LENGTH * share, LENGTH]}
-              opacity={share > 0 ? 1 : 0}
+
               transform="rotate(-90 98 98)"
             />
           </Svg>
           <Txt variant="small" accessibilityLiveRegion="polite" style={{ color: soft }}>
-            {done ? r.done : r.running}
+            {r.running}
           </Txt>
           <Txt
             variant="hero"
@@ -82,28 +81,24 @@ export function RestRunning({
           <NextLine center next={timer.next} here={timer.next?.id === here} load={load} alert={alert} />
         </View>
         <View style={{ marginTop: space.lg }}>
-          {done ? (
-            <Button kind="light" title={r.goOn} onPress={stop} />
-          ) : (
-            <View style={{ flexDirection: 'row', gap: space.sm }}>
-              <RestStep sign={-1} label={r.minus} alert={alert} size={STEP} onPress={() => adjust(-REST_STEP_SEC)} />
-              <Pressable
-                accessibilityRole="button"
-                onPress={stop}
-                style={({ pressed }) => ({
-                  flex: 1,
-                  height: STEP.height,
-                  borderRadius: radius.md,
-                  backgroundColor: alert ? REST_ALERT.control : c.control,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  opacity: pressed ? 0.6 : 1,
-                })}>
-                <Txt style={{ fontWeight: '600', color: alert ? c.onAccent : c.tone('#FFFFFF') }}>{r.stop}</Txt>
-              </Pressable>
-              <RestStep sign={1} label={r.plus} alert={alert} size={STEP} onPress={() => adjust(REST_STEP_SEC)} />
-            </View>
-          )}
+          <View style={{ flexDirection: 'row', gap: space.sm }}>
+            <RestStep sign={-1} label={r.minus} alert={alert} size={STEP} onPress={() => adjust(-REST_STEP_SEC)} />
+            <Pressable
+              accessibilityRole="button"
+              onPress={stop}
+              style={({ pressed }) => ({
+                flex: 1,
+                height: STEP.height,
+                borderRadius: radius.md,
+                backgroundColor: alert ? REST_ALERT.control : c.control,
+                alignItems: 'center',
+                justifyContent: 'center',
+                opacity: pressed ? 0.6 : 1,
+              })}>
+              <Txt style={{ fontWeight: '600', color: alert ? c.onAccent : c.tone('#FFFFFF') }}>{r.stop}</Txt>
+            </Pressable>
+            <RestStep sign={1} label={r.plus} alert={alert} size={STEP} onPress={() => adjust(REST_STEP_SEC)} />
+          </View>
         </View>
       </ZoneContext>{' '}
     </Card>

@@ -1,16 +1,17 @@
-// Barra flotante del descanso: tiempo que falta, −15 s / +15 s y cerrar. Tocarla abre el ejercicio que sigue. Sale en todas las pantallas, menos cuando ya
-// se está viendo el panel de descanso de la hoja de un ejercicio.
+// Barra flotante del descanso: tiempo que falta, −15 s / +15 s y cerrar. Tocarla abre el ejercicio que sigue. Sale en todas
+// las pantallas, menos cuando ya se está viendo el panel de descanso de la hoja de un ejercicio. Al terminar, el aviso sale
+// siempre: el panel grande se quita.
 import { useSegments } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useT } from '@/i18n';
 import { REST_STEP_SEC, WARN_BEFORE_SEC, formatClock, sheetOf } from '@/domain/rest';
-import { ZoneContext, contentWidth, radius, space, touch, useTheme } from '@/theme';
+import { ZoneContext, contentWidth, radius, space, useTheme } from '@/theme';
 import { Txt } from '@/ui/primitives';
 
 import { nextText } from './rest-alerts';
-import { useOpenSheet, useRestJump } from './rest-jump';
+import { useOpenSheet, useRestEnd } from './rest-jump';
 import { useRestTimer } from './rest-timer';
 import { Icon } from '@/ui/icon';
 import { NextLine, REST_ALERT, RestStep } from '@/ui/rest-parts';
@@ -30,10 +31,10 @@ export function RestBar() {
   const segments = useSegments();
   const { timer, remaining, adjust, stop, panelInView } = useRestTimer();
   const openSheet = useOpenSheet();
-  useRestJump();
-  if (!timer || panelInView) return null;
-
+  useRestEnd();
   const done = remaining === 0;
+  if (!timer || (panelInView && !done)) return null;
+
   const warn = !done && remaining <= WARN_BEFORE_SEC;
   const progress = timer.durationSec > 0 ? remaining / timer.durationSec : 0;
   const bottom = insets.bottom + space.sm + (segments[0] === '(tabs)' ? TAB_BAR : 0);
@@ -77,7 +78,12 @@ export function RestBar() {
           </View>
           {done ? (
             <View style={styles.done}>
-              <Pressable accessibilityRole="button" accessibilityLabel={spoken} onPress={open} style={{ flex: 1 }}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={spoken}
+                accessibilityHint={r.open}
+                onPress={open}
+                style={{ flex: 1 }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
                   <Icon name="check" size={22} color={c.onAccent} />
                   <Txt variant="subheading">{r.done}</Txt>
@@ -86,15 +92,6 @@ export function RestBar() {
                   <NextLine next={timer.next} alert />
                 </View>
               </Pressable>
-              {timer.next ? (
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityHint={r.open}
-                  onPress={open}
-                  style={({ pressed }) => [styles.open, { backgroundColor: '#F2F2F2', opacity: pressed ? 0.6 : 1 }]}>
-                  <Txt style={{ fontWeight: '600', color: '#0A0A0A' }}>{r.openShort}</Txt>
-                </Pressable>
-              ) : null}
               {close}
             </View>
           ) : (
@@ -151,6 +148,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: space.md,
   },
-  open: { minHeight: touch, paddingHorizontal: 18, borderRadius: radius.md, justifyContent: 'center' },
   close: { width: 40, height: 44, marginRight: -6, alignItems: 'center', justifyContent: 'center' },
 });

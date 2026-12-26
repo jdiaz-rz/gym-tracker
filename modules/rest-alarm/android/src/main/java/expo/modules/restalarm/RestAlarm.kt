@@ -11,6 +11,7 @@ import android.content.pm.PackageManager
 import android.media.AudioAttributes
 import android.net.Uri
 import android.os.Build
+import android.os.SystemClock
 import android.os.VibrationAttributes
 import android.os.VibrationEffect
 import android.os.Vibrator
@@ -30,6 +31,10 @@ internal object RestAlarm {
   private const val SPLIT_CHANNEL = "salidas"
   private const val SPLIT_NOTIFICATION_ID = 7302
   private const val ACCENT = 0xFF761414.toInt()
+
+  /** El que está vibrando por un descanso, para poder callarlo. */
+  private var ringing: Vibrator? = null
+  private var ringingUntil = 0L
 
   fun createChannel(context: Context, name: String, id: String = CHANNEL) {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
@@ -71,6 +76,19 @@ internal object RestAlarm {
       alarms.cancel(PendingIntent.getBroadcast(context, kind, Intent(context, RestAlarmReceiver::class.java), FLAGS))
     }
     NotificationManagerCompat.from(context).cancel(NOTIFICATION_ID)
+    hush()
+  }
+
+  /** Deja de vibrar por el descanso; si vibra por otra cosa, no se toca. */
+  private fun hush() {
+    if (SystemClock.elapsedRealtime() < ringingUntil) ringing?.cancel()
+    ringing = null
+  }
+
+  /** Vibra por un descanso, hasta que se acabe o se atienda. */
+  fun ring(context: Context, pattern: LongArray) {
+    ringing = vibrate(context, pattern)
+    ringingUntil = SystemClock.elapsedRealtime() + pattern.sum()
   }
 
   /** El aviso de un kilómetro: sale ya, con la app a la vista solo vibra. */
@@ -113,8 +131,8 @@ internal object RestAlarm {
   }
 
   /** Vibra como una alarma: también con el celular en silencio y con la app en segundo plano. */
-  fun vibrate(context: Context, pattern: LongArray) {
-    if (pattern.isEmpty()) return
+  private fun vibrate(context: Context, pattern: LongArray): Vibrator? {
+    if (pattern.isEmpty()) return null
     val vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
       context.getSystemService(VibratorManager::class.java).defaultVibrator
     } else {
@@ -133,6 +151,7 @@ internal object RestAlarm {
         @Suppress("DEPRECATION")
         vibrator.vibrate(pattern, -1, audio)
     }
+    return vibrator
   }
 
   /** Abre la app en la pantalla de `url` o, si va vacía, donde se había quedado. */

@@ -1,10 +1,15 @@
-// Ir a la hoja del ejercicio que sigue: solo, al acabarse el descanso, o al tocar la barra flotante.
+// Lo que pasa solo al acabarse el descanso: ir a la hoja del ejercicio que sigue y cerrar el aviso. También abrir esa hoja al
+// tocar la barra flotante.
 import { router, useGlobalSearchParams, useSegments } from 'expo-router';
-import { useEffect, useRef } from 'react';
+import { useEffect, useEffectEvent, useRef } from 'react';
+import { AppState } from 'react-native';
 
-import { type Place, jumpAfterRest } from '@/domain/rest';
+import { type Place, jumpAfterRest, sheetOf } from '@/domain/rest';
 
 import { useRestTimer } from './rest-timer';
+
+/** Lo que dura a la vista «Descanso terminado» cuando ya se está en lo que sigue: un poco más de lo que vibra. */
+const DONE_MS = 5000;
 
 function usePlace(): Place {
   const segments: string[] = useSegments();
@@ -23,9 +28,9 @@ export function useOpenSheet(): (id: string) => void {
   };
 }
 
-/** Al acabarse el descanso pasa a la hoja que sigue. Se decide una sola vez por descanso. */
-export function useRestJump(): void {
-  const { timer, remaining } = useRestTimer();
+/** Al acabarse el descanso pasa a la hoja que sigue (se decide una sola vez por descanso) y ahí el aviso se cierra solo. */
+export function useRestEnd(): void {
+  const { timer, remaining, stop } = useRestTimer();
   const place = usePlace();
   const open = useOpenSheet();
   const handled = useRef<number | null>(null);
@@ -36,4 +41,22 @@ export function useRestJump(): void {
     handled.current = endedAt;
     if (target) open(target);
   });
+
+  const arrived = timer !== null && endedAt !== null && place.at === 'sheet' && place.id === sheetOf(timer);
+  const close = useEffectEvent(stop);
+  useEffect(() => {
+    if (!arrived) return;
+    let wait: ReturnType<typeof setTimeout> | undefined;
+    // Con la app en segundo plano no se cierra: se llevaría la notificación antes de verla.
+    const watch = (state?: string | null) => {
+      clearTimeout(wait);
+      if (state === 'active') wait = setTimeout(() => close(), DONE_MS);
+    };
+    watch(AppState.currentState);
+    const sub = AppState.addEventListener('change', watch);
+    return () => {
+      clearTimeout(wait);
+      sub.remove();
+    };
+  }, [arrived]);
 }

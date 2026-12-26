@@ -34,7 +34,11 @@ export function workingSets(sets: SetLike[], assisted = false): { weightKg: numb
 /** 'subir' es hacerlo más difícil y 'bajar' más fácil: en máquina asistida, menos y más ayuda. */
 export type Suggestion =
   | { kind: 'subir'; weightKg: number; fromKg: number; expectedReps: number | null }
-  | { kind: 'mantener'; weightKg: number; why: 'en_rango' | 'incompleta' | 'bajo_una_vez' | 'molestia' | 'sin_ayuda' }
+  | {
+      kind: 'mantener';
+      weightKg: number;
+      why: 'en_rango' | 'incompleta' | 'bajo_una_vez' | 'molestia' | 'sin_ayuda' | 'maximo';
+    }
   | { kind: 'bajar'; weightKg: number; fromKg: number }
   /** Descarga: el peso de trabajo de la última vez, o un 10 % menos (`lighter`). */
   | { kind: 'descarga'; weightKg: number; lighter: boolean }
@@ -49,6 +53,7 @@ export type Suggestion =
  * - Bajar el aumento mínimo si la vez anterior y la anterior a esa, con el mismo peso, alguna serie quedó
  *   por debajo del mínimo del rango.
  * - Si no, mantener.
+ * - Con el peso máximo de la máquina ya no se sube: se mantiene.
  * En máquina asistida es al revés: progresar es quitar ayuda y bajar es ponerle más.
  * `last` y `beforeLast` son las series de las dos sesiones anteriores (vacías si no hubo).
  */
@@ -61,6 +66,8 @@ export function suggestLoad(input: {
   increment: number;
   unit: WeightUnit;
   assisted?: boolean;
+  /** El peso más alto que trae la máquina, en `unit`: nunca se propone más. */
+  maxLoad?: number | null;
   /**
    * La carga es solo el lastre: para estimar repeticiones se suma el cuerpo. Con null (no se sabe cuánto
    * pesa o el ejercicio no lo mueve entero) no se estiman.
@@ -71,12 +78,16 @@ export function suggestLoad(input: {
   const last = workingSets(input.last, assisted);
   if (!last) return null;
   const step = toKg(input.increment, input.unit);
+  const maxKg = input.maxLoad == null ? Infinity : toKg(input.maxLoad, input.unit);
+  // El 1e-6 evita que un decimal de la conversión de libras cuente como más peso.
+  const atMax = !assisted && last.weightKg >= maxKg - 1e-6;
   const below = (s: SetLike) => s.reps < input.repsMin;
 
   const allAtTop = last.sets.length >= input.plannedSets && last.sets.every((s) => s.reps >= input.repsMax);
   if (allAtTop) {
+    if (atMax) return { kind: 'mantener', weightKg: last.weightKg, why: 'maximo' };
     if (assisted && last.weightKg <= 0) return { kind: 'mantener', weightKg: 0, why: 'sin_ayuda' };
-    const weightKg = assisted ? Math.max(0, last.weightKg - step) : last.weightKg + step;
+    const weightKg = assisted ? Math.max(0, last.weightKg - step) : Math.min(maxKg, last.weightKg + step);
     const body = input.bodyweight ? input.bodyweight.kg : 0;
     const estimate =
       assisted || body === null
@@ -94,12 +105,12 @@ export function suggestLoad(input: {
     const prev = workingSets(input.beforeLast, assisted);
     const twice = prev !== null && prev.weightKg === last.weightKg && prev.sets.some(below);
     const easier = assisted ? last.weightKg + step : last.weightKg - step;
-    if (twice && easier >= 0) {
+    if (twice && easier >= 0 && easier <= maxKg + 1e-6) {
       return { kind: 'bajar', weightKg: easier, fromKg: last.weightKg };
     }
     return { kind: 'mantener', weightKg: last.weightKg, why: 'bajo_una_vez' };
   }
 
   const complete = last.sets.length >= input.plannedSets;
-  return { kind: 'mantener', weightKg: last.weightKg, why: complete ? 'en_rango' : 'incompleta' };
+  return { kind: 'mantener', weightKg: last.weightKg, why: atMax ? 'maximo' : complete ? 'en_rango' : 'incompleta' };
 }

@@ -63,13 +63,15 @@ export function adviceText(advice: Advice, t: Dict): { title: string; body: stri
             ? assisted
               ? a.discomfortKeep
               : t.discomfort.suggest.keep
-            : suggestion.why === 'sin_ayuda'
-              ? a.keepNone
-              : suggestion.why === 'bajo_una_vez'
-                ? (assisted ? a : s).keepOnce(repsMin)
-                : suggestion.why === 'incompleta'
-                  ? (assisted ? a : s).keepIncomplete(plannedSets, repsMax)
-                  : (assisted ? a : s).keepWhen(repsMax);
+            : suggestion.why === 'maximo'
+              ? s.keepMax
+              : suggestion.why === 'sin_ayuda'
+                ? a.keepNone
+                : suggestion.why === 'bajo_una_vez'
+                  ? (assisted ? a : s).keepOnce(repsMin)
+                  : suggestion.why === 'incompleta'
+                    ? (assisted ? a : s).keepIncomplete(plannedSets, repsMax)
+                    : (assisted ? a : s).keepWhen(repsMax);
     }
   }
   return { title, body };

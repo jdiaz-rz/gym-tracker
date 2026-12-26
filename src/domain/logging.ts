@@ -115,8 +115,17 @@ export const capitalize = (s: string): string => s.charAt(0).toUpperCase() + s.s
  * Flechas ▲▼: suma `delta` al número escrito; si el campo está vacío, parte del que se ve en gris
  * (`fallback`) o de 0. Nunca baja de `min`. Devuelve el texto con coma decimal.
  */
-export function stepText(text: string, fallback: number | null, delta: number, min: number, t: Dict): string {
+export function stepText(
+  text: string,
+  fallback: number | null,
+  delta: number,
+  min: number,
+  t: Dict,
+  /** Los botones paran aquí; si ya se escribió más, se respeta. */
+  max: number | null = null,
+): string {
   const base = parseLoad(text) ?? fallback ?? 0;
-  const next = Math.max(min, Math.round((base + delta) * 100) / 100);
+  const top = max !== null && base <= max ? max : Infinity;
+  const next = Math.min(top, Math.max(min, Math.round((base + delta) * 100) / 100));
   return String(next).replace('.', t.common.decimal);
 }

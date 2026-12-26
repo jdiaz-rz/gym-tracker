@@ -80,8 +80,13 @@ export function SetEntry({
   const loadValue = parseLoad(load);
   const decimal = (n: number) => String(Math.round(n * 10) / 10).replace('.', t.common.decimal);
   const step = `${String(variant.increment).replace('.', t.common.decimal)} ${unit}`;
-  const lines =
-    variant.dumbbellPair && loadValue ? [{ text: r.total(`${decimal(loadValue * 2)} ${unit}`) }, ...note] : note;
+  const { maxLoad } = variant;
+  const overMax = maxLoad !== null && loadValue !== null && loadValue >= maxLoad;
+  const lines = [
+    ...(variant.dumbbellPair && loadValue ? [{ text: r.total(`${decimal(loadValue * 2)} ${unit}`) }] : []),
+    ...(overMax ? [{ text: loadValue === maxLoad ? k.atMax : k.overMax(`${decimal(maxLoad)} ${unit}`) }] : []),
+    ...note,
+  ] as typeof note;
   const asked = parseCount(rir, 0);
   const rirs = asked !== null && !RIR.includes(String(asked)) ? [...RIR, String(asked)] : RIR;
 
@@ -111,7 +116,7 @@ export function SetEntry({
           onChange={(text) => type({ load: text })}
           down={r.down(r.loadWhat(number, step))}
           up={r.up(r.loadWhat(number, step))}
-          onStep={(sign) => type({ load: stepText(load, null, sign * variant.increment, 0, t) })}
+          onStep={(sign) => type({ load: stepText(load, null, sign * variant.increment, 0, t, maxLoad) })}
         />
         <BigNumber
           label={t.session.sheet.reps}

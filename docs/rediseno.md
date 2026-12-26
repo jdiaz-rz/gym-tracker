@@ -150,3 +150,4 @@ Sale del tablero «App de entrenamiento: interfaz premium» de Julián. Todo va 
 - **Ajustes sin foto:** la segunda página se llama «Foto y ajustes» y el panel abre en el dibujo.
 - **Plan de salidas:** el cuadrito de un día hecho en parte lleva siempre el mismo relleno bajo; cuánto fue va en el renglón («3 de 4 km»). Si alguna salida va por minutos, arriba se cuentan salidas y el cuadrito dice los minutos («45'»). Al cumplir el plan dice «Cumpliste tu plan».
 - **Mapa en grande:** el botón de abajo a la derecha está siempre: mientras se graba vuelve a la persona, y en una salida guardada muestra el recorrido completo.
+- **Fin del descanso:** el tablero deja el panel grande con «Seguir» y la barra con «Abrir»; Julián pidió quitarlos el 2026-12-26. El panel se quita solo, se pasa al ejercicio que sigue y la barra roja dura 5 segundos ahí.

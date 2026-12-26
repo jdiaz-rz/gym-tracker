@@ -39,6 +39,10 @@ _Evitar_: configuración (se confunde con los Ajustes de la app)
 **Variante por defecto**:
 La variante que se propone cuando no se elige otra. Cada ejercicio tiene exactamente una.
 
+**Peso máximo de la máquina**:
+El peso más alto que trae una máquina, opcional y propio de cada variante. La sugerencia no pasa de ahí: al llegar, se mejora con más repeticiones. Lo escrito de más se respeta, porque se le pueden poner discos encima.
+_Evitar_: tope (es el que pone un profesional), límite
+
 **Incremento mínimo**:
 El menor aumento de carga posible en una variante (p. ej. 2,5 kg en barra, 10 lb en una máquina de placas), expresado en la unidad de esa variante. En la interfaz: "aumento mínimo".
 _Evitar_: salto, step, "sube de a"

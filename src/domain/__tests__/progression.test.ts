@@ -33,6 +33,22 @@ describe('sugerencia de carga', () => {
     });
   });
 
+  it('no pasa del peso máximo de la máquina', () => {
+    const top = (kg: number) => [s(kg, 10), s(kg, 10), s(kg, 10)];
+    expect(suggestLoad({ ...base, increment: 5, maxLoad: 80, last: top(77.5) })).toMatchObject({
+      kind: 'subir',
+      weightKg: 80,
+    });
+    const atMax = { kind: 'mantener', weightKg: 80, why: 'maximo' };
+    expect(suggestLoad({ ...base, maxLoad: 80, last: top(80) })).toEqual(atMax);
+    expect(suggestLoad({ ...base, maxLoad: 80, last: [s(80, 9), s(80, 8), s(80, 8)] })).toEqual(atMax);
+    // Si le puso discos encima, se respeta lo que levantó.
+    expect(suggestLoad({ ...base, maxLoad: 80, last: top(90) })).toMatchObject({ kind: 'mantener', weightKg: 90 });
+    // En libras, el mismo peso guardado en kilos cuenta como el máximo.
+    const lb = { ...base, unit: 'lb' as const, increment: 5, maxLoad: 175 };
+    expect(suggestLoad({ ...lb, last: top(175 * 0.45359237) })).toMatchObject({ kind: 'mantener', why: 'maximo' });
+  });
+
   it('en libras sube el aumento en libras', () => {
     const r = suggestLoad({
       ...base,

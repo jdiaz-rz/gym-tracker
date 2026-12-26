@@ -76,6 +76,13 @@ describe('anotar series', () => {
     expect(stepText('20,3', null, 0.1, 0, es)).toBe('20,4');
   });
 
+  it('con el peso máximo de la máquina el + para ahí, y lo escrito de más se respeta', () => {
+    expect(stepText('78', null, 5, 0, es, 80)).toBe('80');
+    expect(stepText('80', null, 5, 0, es, 80)).toBe('80');
+    expect(stepText('80', null, -5, 0, es, 80)).toBe('75');
+    expect(stepText('90', null, 5, 0, es, 80)).toBe('95');
+  });
+
   it('las flechas de repeticiones parten del número en gris si el campo está vacío', () => {
     expect(stepText('', 6, 1, 1, es)).toBe('7');
     expect(stepText('', 6, -1, 1, es)).toBe('5');
