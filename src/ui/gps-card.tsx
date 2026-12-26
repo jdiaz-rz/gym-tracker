@@ -1,6 +1,6 @@
 // La tarjeta roja de Registrar: grabar una salida con el GPS o volver a la que está en curso.
-import { useEffect } from 'react';
-import { Pressable, View } from 'react-native';
+import { type ReactNode, useEffect } from 'react';
+import { Pressable, View, type ViewStyle } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 
@@ -13,26 +13,31 @@ import { Icon } from '@/ui/icon';
 import { BigAmount } from '@/ui/outing-list';
 import { Txt } from '@/ui/primitives';
 
-export function GpsCard({ recording, onPress }: { recording: RecorderState | null; onPress: () => void }) {
+/** El botón rojo con el trazo de un recorrido detrás. */
+export function RouteButton({
+  onPress,
+  style,
+  children,
+}: {
+  onPress: () => void;
+  style?: ViewStyle;
+  children: ReactNode;
+}) {
   const c = useTheme();
-  const t = useT();
-  const k = t.record;
   return (
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
-      style={({ pressed }) => ({
-        minHeight: 140,
-        padding: 18,
-        borderRadius: radius.lg,
-        overflow: 'hidden',
-        backgroundColor: c.accent,
-        flexDirection: 'row',
-        alignItems: 'flex-end',
-        justifyContent: 'space-between',
-        gap: 12,
-        opacity: pressed ? 0.85 : 1,
-      })}>
+      style={({ pressed }) => [
+        {
+          padding: 18,
+          borderRadius: radius.lg,
+          overflow: 'hidden',
+          backgroundColor: c.accent,
+          opacity: pressed ? 0.85 : 1,
+        },
+        style,
+      ]}>
       <View
         aria-hidden
         style={{
@@ -48,6 +53,43 @@ export function GpsCard({ recording, onPress }: { recording: RecorderState | nul
           <Path d={LOOP} fill="none" stroke="#96201F" strokeWidth={7} strokeLinejoin="round" />
         </Svg>
       </View>
+      {children}
+    </Pressable>
+  );
+}
+
+/** El círculo con la flecha o el triángulo, a la derecha de un botón de grabar. */
+export function GoCircle({ size, icon = 'go', red }: { size: number; icon?: 'go' | 'forward'; red?: boolean }) {
+  const c = useTheme();
+  return (
+    <View
+      style={{
+        width: size,
+        height: size,
+        borderRadius: size / 2,
+        backgroundColor: red ? c.accent : c.onAccent,
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}>
+      <Icon name={icon} size={icon === 'go' ? size * 0.4 : 24} color={red ? c.onAccent : c.accent} />
+    </View>
+  );
+}
+
+export function GpsCard({ recording, onPress }: { recording: RecorderState | null; onPress: () => void }) {
+  const c = useTheme();
+  const t = useT();
+  const k = t.record;
+  return (
+    <RouteButton
+      onPress={onPress}
+      style={{
+        minHeight: 140,
+        flexDirection: 'row',
+        alignItems: 'flex-end',
+        justifyContent: 'space-between',
+        gap: 12,
+      }}>
       {recording ? (
         <View style={{ flexShrink: 1, gap: 6 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
@@ -69,18 +111,8 @@ export function GpsCard({ recording, onPress }: { recording: RecorderState | nul
           </Txt>
         </View>
       )}
-      <View
-        style={{
-          width: 48,
-          height: 48,
-          borderRadius: 24,
-          backgroundColor: c.onAccent,
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}>
-        <Icon name={recording ? 'forward' : 'go'} size={recording ? 24 : 20} color={c.accent} />
-      </View>
-    </Pressable>
+      <GoCircle size={48} icon={recording ? 'forward' : 'go'} />
+    </RouteButton>
   );
 }
 

@@ -21,6 +21,8 @@ export type OutingSport = {
   climb: boolean;
   /** Distancias a un toque al planear, en km. */
   planKm: readonly number[];
+  /** Minutos por km a ojo, para comparar en una gráfica una salida por tiempo con una por distancia. */
+  minPerKm: number;
   /** En cuántos metros se redondea lo que propone la app. */
   planStepM: number;
   /** Al subir, ninguna salida pasa mucho a la más larga del último mes: corriendo, ahí es donde más se lesiona la gente. */
@@ -45,6 +47,7 @@ export const OUTING_SPORTS = [
     fastestOver: [1000, 5000, 10000, 21000, 42000],
     climb: false,
     planKm: [3, 5, 8, 10],
+    minPerKm: 6,
     planStepM: 500,
     guardLongest: true,
     softWeeks: true,
@@ -60,6 +63,7 @@ export const OUTING_SPORTS = [
     fastestOver: [1000, 5000, 10000],
     climb: false,
     planKm: [2, 3, 5, 8],
+    minPerKm: 11,
     planStepM: 500,
     guardLongest: false,
     softWeeks: false,
@@ -75,6 +79,7 @@ export const OUTING_SPORTS = [
     fastestOver: [5000, 20000, 40000, 100000],
     climb: true,
     planKm: [10, 20, 30, 50],
+    minPerKm: 3,
     planStepM: 1000,
     guardLongest: false,
     softWeeks: true,

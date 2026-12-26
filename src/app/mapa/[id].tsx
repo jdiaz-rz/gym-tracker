@@ -3,16 +3,19 @@ import { useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { getTrack } from '@/db/outings';
 import { freshPath } from '@/domain/live-track';
 import { type Piece, paintPath } from '@/domain/outing-path';
 import { durationText } from '@/domain/outings';
+import { isPaused } from '@/domain/recording';
 import { type RecorderState, useRecording } from '@/gps/recorder';
 import { useT } from '@/i18n';
 import { space, useTheme } from '@/theme';
 import { Amount } from '@/ui/amount';
-import { BigMap } from '@/ui/big-map';
+import { BigMap, MapPill, MapTop } from '@/ui/big-map';
+import { LiveDot } from '@/ui/gps-card';
 import { RouteLegend } from '@/ui/map-parts';
 import { Warning } from '@/ui/pieces';
 import { Txt } from '@/ui/primitives';
@@ -25,9 +28,11 @@ export default function MapScreen() {
 
 function Message({ text }: { text: string }) {
   const c = useTheme();
+  const insets = useSafeAreaInsets();
   return (
-    <View style={{ flex: 1, backgroundColor: c.background, padding: space.xl }}>
+    <View style={{ flex: 1, backgroundColor: c.background, padding: space.xl, paddingTop: insets.top + 84 }}>
       <Txt muted>{text}</Txt>
+      <MapTop />
     </View>
   );
 }
@@ -72,7 +77,12 @@ function LiveMap({ recording }: { recording: RecorderState }) {
   const here = tail.at(-1) ?? path.flat().at(-1);
   if (!here) return <Message text={t.record.signal.searching} />;
   return (
-    <BigMap pieces={pieces.pieces} tail={tail} marks={{ begin, here }} follow={here}>
+    <BigMap
+      pieces={pieces.pieces}
+      tail={tail}
+      marks={{ begin, here }}
+      follow={here}
+      top={<Status recording={recording} />}>
       <Numbers recording={recording} />
     </BigMap>
   );
@@ -80,10 +90,28 @@ function LiveMap({ recording }: { recording: RecorderState }) {
 
 const piecesOf = (path: Piece['points'][]): Piece[] => path.map((points) => ({ fast: false, points }));
 
+function Status({ recording }: { recording: RecorderState }) {
+  const c = useTheme();
+  const k = useT().record;
+  const paused = isPaused(recording.rec);
+  return (
+    <MapPill>
+      {paused ? (
+        <View style={{ width: 11, height: 11, borderRadius: 3, backgroundColor: c.warning }} />
+      ) : (
+        <LiveDot size={11} color={c.tone('#E03131')} />
+      )}
+      <Txt accessibilityLiveRegion="polite" style={{ fontWeight: '600', color: paused ? c.warning : c.text }}>
+        {paused ? k.paused : k.recording}
+      </Txt>
+    </MapPill>
+  );
+}
+
 function Numbers({ recording }: { recording: RecorderState }) {
   const t = useT();
   const k = t.record;
-  const { sport, paused, km, sec, speed, signal } = useLiveNumbers(recording);
+  const { sport, km, sec, speed, signal } = useLiveNumbers(recording);
   const shown = [
     { label: k.distance, text: `${km} km` },
     { label: k.time, text: durationText(sec) },
@@ -91,9 +119,9 @@ function Numbers({ recording }: { recording: RecorderState }) {
   ];
   return (
     <View style={{ gap: space.sm }}>
-      <View style={{ flexDirection: 'row', gap: space.md }}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: space.md }}>
         {shown.map((s) => (
-          <View key={s.label} accessible style={{ flexGrow: 1, gap: 2 }}>
+          <View key={s.label} accessible style={{ gap: 2 }}>
             <Txt variant="small" muted>
               {s.label}
             </Txt>
@@ -101,7 +129,7 @@ function Numbers({ recording }: { recording: RecorderState }) {
           </View>
         ))}
       </View>
-      {paused || signal ? <Warning>{paused ? k.paused : signal}</Warning> : null}
+      {signal ? <Warning>{signal}</Warning> : null}
     </View>
   );
 }

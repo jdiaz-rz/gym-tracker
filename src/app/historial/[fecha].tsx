@@ -62,7 +62,7 @@ export default function DayHistoryScreen() {
         lit={new Set(day?.exercises.flatMap((e) => muscleOf?.get(e.exerciseId) ?? []))}
         style={{ marginBottom: space.md }}
       />
-      <GymCalories date={fecha} style={{ marginBottom: space.sm }} />
+      <GymCalories ruled date={fecha} style={{ marginBottom: space.md }} />
       {day?.exercises.length === 0 ? <Txt muted>{k.noSets}</Txt> : null}
       {day?.exercises.map((e, i) => {
         const text = (s: { weightKg: number; reps: number }) => summarizeSets([s], e.unit, t);

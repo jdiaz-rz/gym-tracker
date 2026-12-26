@@ -501,14 +501,65 @@ export const ICON_SHAPES = {
     ['path', { fill: '#b32424', stroke: 'none', d: 'M13.500 19.500l2.600.500 2.900 1.300v1.500h-6.300z' }],
   ],
   walking: [
-    ['path', { fill: 'currentColor', stroke: 'none', d: 'M13 .900l2 1.100v2.300l-2 1.500-2-1.500V2z' }],
-    ['path', { strokeWidth: 2, d: 'M11.300 7.900L8.500 10.600 8 13.900' }],
-    ['path', { strokeWidth: 2, d: 'M14.300 8.200L15.900 11.500 18.600 13.100' }],
-    ['path', { fill: 'currentColor', stroke: 'none', d: 'M10.900 6.500l3.900.300-.500 7.400-4.200-.100z' }],
-    ['path', { strokeWidth: 2.4, d: 'M11.300 13.500L10.700 17 7.700 20.300' }],
-    ['path', { strokeWidth: 2.4, d: 'M13 13.500L14.900 17.100 16 21' }],
-    ['path', { fill: '#b32424', stroke: 'none', d: 'M8.600 21.300l-2.300 1.500L4.700 18.900l1.700-.700z' }],
-    ['path', { fill: '#b32424', stroke: 'none', d: 'M14.800 20.300l2.500-.300 2.900 1.500v1.500h-5.400z' }],
+    ['path', { fill: 'currentColor', stroke: 'none', d: 'M12.4 1.7l2 1.1v2.3l-2 1.5-2-1.5v-2.3z' }],
+    ['path', { fill: '#b32424', stroke: 'none', d: 'M8.7 2.9l1.7-.5L10.9 .4h3.1l.7 2 1.9.6v1H8.7z' }],
+    ['path', { fill: '#b32424', stroke: 'none', d: 'M4.9 7.6l1.5-1.3h3.2v7.2H6.2l-1.3-1.2z' }],
+    ['path', { fill: '#6e1212', stroke: 'none', d: 'M4.9 10.2h4.7v3.3H6.2l-1.3-1.2z' }],
+    ['path', { fill: 'currentColor', stroke: 'none', d: 'M10.5 7l3.9.1-.2 7-4.2-.1z' }],
+    ['path', { strokeWidth: 2, d: 'M13.4 8.6L15.2 11.7 18.3 11.3' }],
+    ['path', { strokeWidth: 2.4, d: 'M11.3 13.4L10.4 17 7.7 20.2' }],
+    ['path', { strokeWidth: 2.4, d: 'M12.9 13.4L15 16.9 15.7 20.8' }],
+    [
+      'path',
+      {
+        fill: 'currentColor',
+        stroke: 'none',
+        d: 'M8.7 21.1l-2.2 1.7-2-3.3 1.7-1.2zM14.4 20.3l2.5-.3 2.6 1.3v1.5h-5.1z',
+      },
+    ],
+    ['path', { stroke: '#b32424', strokeWidth: 1.4, d: 'M18.2 8.6L21.2 22.6' }],
+  ],
+  /** El tipo de una salida del plan. */
+  easy: [
+    ['path', { d: 'M2.75 9L6.5 7 11 9 15.5 7 21.25 9' }],
+    ['path', { stroke: '#b32424', strokeWidth: 2, d: 'M2.75 15L6.5 13 11 15 15.5 13 21.25 15' }],
+  ],
+  long: [
+    ['path', { d: 'M4.5 17h11' }],
+    ['circle', { cx: 4.5, cy: 17, r: 2 }],
+    ['path', { d: 'M18 20V5' }],
+    ['path', { stroke: '#b32424', strokeWidth: 2, strokeDasharray: '.1 3.400', d: 'M8.5 12.5h6' }],
+    ['path', { fill: '#b32424', stroke: '#b32424', d: 'M18 5l-6.5 2.3L18 9.6z' }],
+  ],
+  fast: [
+    ['path', { d: 'M2.5 9h4M3.5 15h3' }],
+    ['path', { fill: '#b32424', stroke: '#b32424', d: 'M14.5 3L8.5 13H12.5L10.5 21 18 10.5H13.5z' }],
+  ],
+  /** Una llama: las calorías. */
+  calories: [
+    [
+      'path',
+      {
+        d: 'M12.5 2.75L13.2 6.2 17 9.8 18.25 13.75 16.7 18 12 20.25 7.3 18 5.75 13.75 6.9 10.2 8.6 8 9 10.2 10.4 11 10.6 7z',
+      },
+    ],
+    ['path', { fill: '#b32424', stroke: 'none', d: 'M12.1 12.25L14.5 15.2V17.5L12 19.25 9.5 17.5V15.2z' }],
+  ],
+  /** Un sol: el mapa claro. */
+  light: [
+    [
+      'path',
+      {
+        d: 'M12 7.5L15.2 8.8 16.5 12 15.2 15.2 12 16.5 8.8 15.2 7.5 12 8.8 8.8zM12 2.5v2.25M12 19.25v2.25M2.5 12h2.25M19.25 12h2.25M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6',
+      },
+    ],
+    ['path', { fill: '#b32424', stroke: 'none', d: 'M12 7.5L15.2 8.8 16.5 12 15.2 15.2 12 16.5z' }],
+  ],
+  /** Volver a donde vas en el mapa. */
+  center: [
+    ['circle', { cx: 12, cy: 12, r: 6.75 }],
+    ['path', { d: 'M12 2.25v5M12 16.75v5M2.25 12h5M16.75 12h5' }],
+    ['path', { fill: '#b32424', stroke: 'none', d: 'M12 9.5L14.5 12 12 14.5 9.5 12z' }],
   ],
   cycling: [
     ['circle', { cx: 5.25, cy: 17.75, r: 4, stroke: '#b32424', strokeWidth: 1.9 }],

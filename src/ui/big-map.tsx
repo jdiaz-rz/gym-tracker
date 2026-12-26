@@ -1,4 +1,5 @@
 // El recorrido en grande, en un mapa que se mueve y se acerca. Sin las calles funciona igual, y sin internet.
+import { router } from 'expo-router';
 import { type ComponentType, type ReactNode, useEffect, useState } from 'react';
 import { ActivityIndicator, AppState, Linking, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -10,12 +11,16 @@ import { type MapStyle, loadStyle, plainStyle } from '@/map/map-style';
 import { MAP } from '@/map/provider';
 import { useMapChoices } from '@/map/use-map-choices';
 import type { MapMark, RouteMapProps } from '@/map/route-layers';
-import { contentWidth, space, useTheme } from '@/theme';
-import { MapSwitches, MapTrouble } from '@/ui/map-parts';
+import { contentWidth, space, touch, useTheme } from '@/theme';
+import { Icon, type IconName } from '@/ui/icon';
+import { MapChips, MapTrouble } from '@/ui/map-parts';
 import { Warning } from '@/ui/pieces';
-import { SmallButton, Txt } from '@/ui/primitives';
+import { Txt } from '@/ui/primitives';
 
-const PAD = { top: 40, right: 40, bottom: 56, left: 40 };
+/** Lo que el panel de abajo tapa del mapa, por sus esquinas redondas. */
+const OVERLAP = 26;
+/** Arriba flota el botón de volver. */
+const PAD = { top: 100, right: 40, bottom: OVERLAP + 40, left: 40 };
 /** Mientras se graba se ven unas cuadras alrededor. */
 const FOLLOW_ZOOM = 16;
 
@@ -58,6 +63,7 @@ export function BigMap({
   tail = [],
   marks,
   follow,
+  top,
   children,
 }: {
   pieces: Piece[];
@@ -65,6 +71,8 @@ export function BigMap({
   marks: Partial<Record<MapMark, Place>>;
   /** Mientras se graba: el mapa va detrás de este lugar hasta que la persona lo mueva. */
   follow?: Place;
+  /** Al lado del botón de volver. */
+  top?: ReactNode;
   /** Lo que va debajo del mapa. */
   children?: ReactNode;
 }) {
@@ -126,31 +134,113 @@ export function BigMap({
             onMoved={() => setMoved(true)}
           />
         ) : null}
-        {moved ? (
-          <View style={{ position: 'absolute', right: space.md, bottom: space.md }}>
-            <SmallButton
-              light
-              icon={follow ? 'map' : 'expand'}
-              title={follow ? k.here : k.all}
-              onPress={() => setMoved(false)}
-            />
-          </View>
-        ) : null}
+        <View style={{ position: 'absolute', right: space.lg, bottom: OVERLAP + space.md }}>
+          <RoundButton
+            icon={follow ? 'center' : 'expand'}
+            label={follow ? k.here : k.all}
+            onPress={() => setMoved(false)}
+          />
+        </View>
       </View>
-      <View style={[contentWidth, { paddingHorizontal: space.xl, paddingBottom: insets.bottom + space.sm }]}>
-        {streets.state === 'ready' && MAP ? (
-          <Pressable accessibilityRole="link" onPress={() => Linking.openURL(MAP!.creditUrl)}>
-            <Txt variant="small" style={{ paddingTop: 6, color: c.textFaint, fontSize: 11, lineHeight: 15 }}>
-              {MAP.credit}
-            </Txt>
-          </Pressable>
-        ) : null}
-        <View style={{ paddingTop: space.md, gap: space.md }}>
+      <MapTop>{top}</MapTop>
+      <View
+        style={{
+          marginTop: -OVERLAP,
+          borderTopLeftRadius: 26,
+          borderTopRightRadius: 26,
+          borderWidth: 1,
+          borderBottomWidth: 0,
+          borderColor: c.tone('#333333'),
+          backgroundColor: c.surface,
+        }}>
+        <View
+          style={[
+            contentWidth,
+            { paddingTop: 18, paddingHorizontal: 20, paddingBottom: insets.bottom + space.lg, gap: space.lg },
+          ]}>
           {children}
           <MapTrouble state={streets.state} onRetry={() => setAttempt((n) => n + 1)} />
+          <View style={{ paddingTop: space.lg, borderTopWidth: 1, borderTopColor: c.border }}>
+            <MapChips choices={choices} live={!!follow} />
+            {streets.state === 'ready' && MAP ? (
+              <Pressable accessibilityRole="link" onPress={() => Linking.openURL(MAP!.creditUrl)}>
+                <Txt variant="small" style={{ paddingTop: 10, color: c.textFaint, fontSize: 11, lineHeight: 15 }}>
+                  {MAP.credit}
+                </Txt>
+              </Pressable>
+            ) : null}
+          </View>
         </View>
-        <MapSwitches choices={choices} big={follow ? 'live' : 'saved'} />
       </View>
     </View>
+  );
+}
+
+/** Lo que flota arriba del mapa: volver y, mientras se graba, cómo va. */
+export function MapTop({ children }: { children?: ReactNode }) {
+  const t = useT();
+  const insets = useSafeAreaInsets();
+  return (
+    <View
+      style={{
+        position: 'absolute',
+        top: insets.top + space.md,
+        left: space.lg,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 10,
+        pointerEvents: 'box-none',
+      }}>
+      <RoundButton
+        icon="back"
+        label={t.common.back}
+        onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+      />
+      {children}
+    </View>
+  );
+}
+
+/** Un letrero que flota al lado del botón de volver. */
+export function MapPill({ children }: { children: ReactNode }) {
+  const c = useTheme();
+  return (
+    <View
+      style={{
+        height: touch,
+        paddingHorizontal: 18,
+        borderRadius: touch / 2,
+        borderWidth: 1,
+        borderColor: c.tone('#333333'),
+        backgroundColor: c.surface,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 10,
+      }}>
+      {children}
+    </View>
+  );
+}
+
+function RoundButton({ icon, label, onPress }: { icon: IconName; label: string; onPress: () => void }) {
+  const c = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      style={({ pressed }) => ({
+        width: touch,
+        height: touch,
+        borderRadius: touch / 2,
+        borderWidth: 1,
+        borderColor: c.tone('#333333'),
+        backgroundColor: c.surface,
+        alignItems: 'center',
+        justifyContent: 'center',
+        opacity: pressed ? 0.7 : 1,
+      })}>
+      <Icon name={icon} size={24} />
+    </Pressable>
   );
 }

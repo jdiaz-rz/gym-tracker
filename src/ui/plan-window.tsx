@@ -1,14 +1,16 @@
 // La ventana para decir cómo es una salida planeada: el tipo y cuánto. Sirve para el plan y para cambiarla solo esta semana.
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
-import { OUTING_KINDS, type PlanValues, amountOf, readAmount } from '@/domain/outing-plan';
+import { OUTING_KINDS, type OutingKind, type PlanValues, amountOf, readAmount } from '@/domain/outing-plan';
 import { parseLoad } from '@/domain/logging';
 import type { OutingSport } from '@/domain/sports';
 import { useT } from '@/i18n';
-import { space } from '@/theme';
+import { space, useTheme } from '@/theme';
 import { BigStepField } from '@/ui/fields';
+import { Icon } from '@/ui/icon';
 import { TextButton } from '@/ui/pieces';
+import { KIND_ICON } from '@/ui/plan-kind';
 import { Button, Chip, Segments, Txt } from '@/ui/primitives';
 import { Window } from '@/ui/window';
 
@@ -18,6 +20,7 @@ const STEP = { km: 1, min: 5 } as const;
 export function PlanWindow({
   sport,
   title,
+  aside,
   note,
   value,
   remove,
@@ -26,7 +29,9 @@ export function PlanWindow({
 }: {
   sport: OutingSport;
   title: string;
-  note: string;
+  /** A la derecha del título: qué toca ese día en el gimnasio. */
+  aside?: string;
+  note?: string;
   /** Null: una nueva. */
   value: PlanValues | null;
   /** El botón de quitarla o de volver al plan. */
@@ -48,18 +53,16 @@ export function PlanWindow({
   const write = (n: number) => setText((x) => ({ ...x, [by]: shown(n) }));
   const now = parseLoad(text[by]);
   return (
-    <Window title={title} onClose={onClose}>
-      <View style={{ marginTop: space.xs, gap: 18 }}>
-        <Txt variant="small" muted>
-          {note}
-        </Txt>
-        <View style={{ gap: space.sm }}>
-          <Segments
-            options={OUTING_KINDS.map((x) => ({ value: x, label: k.kinds[x] }))}
-            value={kind}
-            onChange={setKind}
-          />
-          <Txt variant="small" muted>
+    <Window title={title} aside={aside} note={note} onClose={onClose}>
+      <View style={{ marginTop: space.lg, gap: 18 }}>
+        <View style={{ gap: 10 }}>
+          <View style={{ flexDirection: 'row', gap: space.sm }}>
+            {OUTING_KINDS.map((x) => (
+              <KindCard key={x} kind={x} selected={x === kind} onPress={() => setKind(x)} />
+            ))}
+          </View>
+          {/* Con el alto de la más larga, para que nada salte al cambiar de tipo. */}
+          <Txt variant="small" muted style={{ minHeight: 38 }}>
             {k.kindNotes[kind]}
           </Txt>
         </View>
@@ -103,6 +106,33 @@ export function PlanWindow({
         </View>
       </View>
     </Window>
+  );
+}
+
+function KindCard({ kind, selected, onPress }: { kind: OutingKind; selected: boolean; onPress: () => void }) {
+  const c = useTheme();
+  const t = useT();
+  const ink = selected ? c.background : c.text;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ selected }}
+      onPress={onPress}
+      style={({ pressed }) => ({
+        flex: 1,
+        minHeight: 78,
+        borderWidth: 1,
+        borderColor: selected ? c.text : c.border,
+        borderRadius: 16,
+        backgroundColor: selected ? c.text : 'transparent',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 6,
+        opacity: pressed ? 0.75 : 1,
+      })}>
+      <Icon name={KIND_ICON[kind]} size={28} color={ink} />
+      <Txt style={{ fontWeight: '600', color: ink }}>{t.plan.kinds[kind]}</Txt>
+    </Pressable>
   );
 }
 

@@ -8,9 +8,12 @@ import {
   freeDates,
   looseOuting,
   partText,
+  planDays,
   planDistance,
   planGoal,
+  planHeights,
   readAmount,
+  shortAmount,
   weekOutings,
 } from '../outing-plan';
 import type { Outing } from '../outings';
@@ -180,5 +183,59 @@ describe('cuánto', () => {
     expect(amountText({ distanceM: 7500, durationSec: null }, es)).toBe('7,5 km');
     expect(partText(4200, { distanceM: 5000, durationSec: null }, es)).toBe('4,2 de 5 km');
     expect(partText(1800, { distanceM: null, durationSec: 2400 }, es)).toBe('30 de 40 min');
+  });
+});
+
+describe('los días de la semana en la tarjeta del plan', () => {
+  const plan = [day(1, 4), day(3, 4), day(7, 6)];
+
+  test('lo hecho gana a lo planeado, y un día sin nada queda libre', () => {
+    const outings = [outing('2026-12-21', 4.2)];
+    const days = planDays(weekOutings(plan, [], outings, TODAY), outings, TODAY);
+    expect(days.map((d) => d.status)).toEqual(['hecha', 'libre', 'sin_hacer', 'libre', 'libre', 'libre', 'pendiente']);
+    expect(days[0].amount).toEqual({ distanceM: 4200, durationSec: null });
+    expect(days[2].amount).toMatchObject({ distanceM: 4000 });
+  });
+
+  test('una salida en un día que no tocaba también cuenta como hecha', () => {
+    const outings = [outing('2026-12-22', 3, 'a'), outing('2026-12-22', 1.5, 'b')];
+    const days = planDays(weekOutings(plan, [], outings, TODAY), outings, TODAY);
+    expect(days[1]).toEqual({
+      date: '2026-12-22',
+      status: 'hecha',
+      amount: { distanceM: 4500, durationSec: null },
+    });
+  });
+
+  test('si lo planeado va por tiempo, lo hecho también', () => {
+    const byTime: PlannedOuting = {
+      weekday: 1,
+      kind: 'suave',
+      distanceM: null,
+      durationSec: 1800,
+      since: '2026-12-01',
+    };
+    const outings = [{ ...outing('2026-12-21', 5), durationSec: 1860 }];
+    const [monday] = planDays(weekOutings([byTime], [], outings, TODAY), outings, TODAY);
+    expect(monday.amount).toEqual({ distanceM: null, durationSec: 1860 });
+    expect(shortAmount(monday.amount!, es)).toBe("31'");
+  });
+
+  test('la cantidad corta va redondeada y sin unidad', () => {
+    expect(shortAmount({ distanceM: 4160, durationSec: null }, es)).toBe('4,2');
+    expect(shortAmount({ distanceM: 6000, durationSec: null }, es)).toBe('6');
+  });
+});
+
+describe('las barras del plan', () => {
+  const sport = { planKm: [3, 5, 8, 10], minPerKm: 6 };
+
+  test('la más larga llega arriba, y un plan corto no llena la gráfica', () => {
+    expect(planHeights([day(1, 5), day(3, 10)], sport)).toEqual([0.5, 1]);
+    expect(planHeights([day(1, 1)], sport)).toEqual([0.2]);
+  });
+
+  test('las que van por tiempo se comparan a ojo con las de distancia', () => {
+    expect(planHeights([{ distanceM: null, durationSec: 1800 }, day(3, 10)], sport)).toEqual([0.5, 1]);
   });
 });

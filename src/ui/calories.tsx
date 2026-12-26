@@ -8,7 +8,7 @@ import { type DayCalories, calorieWeights, loadDayCalories } from '@/db/calories
 import { roundCalories } from '@/domain/calories';
 import type { BodyWeight } from '@/domain/profile';
 import { useT } from '@/i18n';
-import { space } from '@/theme';
+import { space, useTheme } from '@/theme';
 import { Icon } from '@/ui/icon';
 import { Txt } from '@/ui/primitives';
 
@@ -29,7 +29,18 @@ export function useCalorieWeights(): BodyWeight[] | null {
 }
 
 /** Las del entreno de una fecha y, si también se salió, las del día. */
-export function GymCalories({ date, style }: { date: string; style?: StyleProp<ViewStyle> }) {
+export function GymCalories({
+  date,
+  ruled,
+  style,
+}: {
+  date: string;
+  /** Con una raya encima. */
+  ruled?: boolean;
+  style?: StyleProp<ViewStyle>;
+}) {
+  const c = useTheme();
+  const line = ruled ? { paddingTop: 14, borderTopWidth: 1, borderTopColor: c.border } : null;
   const db = useSQLiteContext();
   const t = useT();
   const k = t.calories;
@@ -44,7 +55,7 @@ export function GymCalories({ date, style }: { date: string; style?: StyleProp<V
     }, [db, date]),
   );
   if (!day) return null;
-  if (day.kind === 'sin_peso') return <NeedsWeight style={style} />;
+  if (day.kind === 'sin_peso') return <NeedsWeight style={[line, style]} />;
   const gym = roundCalories(day.gym);
   const outings = roundCalories(day.outings);
   // Con una o dos series no hay nada que decir.
@@ -52,8 +63,8 @@ export function GymCalories({ date, style }: { date: string; style?: StyleProp<V
   const text = (n: number) => n.toLocaleString(t.common.locale);
   const notes = [day.guessed ? k.guessed : null, outings ? k.day(text(gym + outings)) : null].filter(Boolean);
   return (
-    <View style={[{ flexDirection: 'row', gap: 10 }, style]}>
-      <Icon name="calories" size={22} />
+    <View style={[{ flexDirection: 'row', alignItems: 'center', gap: space.md }, line, style]}>
+      <Icon name="calories" size={26} />
       <View style={{ flex: 1 }}>
         <Txt style={{ fontWeight: '600' }}>{k.gym(text(gym))}</Txt>
         {notes.map((n) => (

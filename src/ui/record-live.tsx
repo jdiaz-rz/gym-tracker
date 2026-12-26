@@ -20,7 +20,7 @@ import { HoldButton } from '@/ui/hold-button';
 import { Icon } from '@/ui/icon';
 import { TextButton, Warning, Wide } from '@/ui/pieces';
 import { syncReminders } from '@/ui/plan-reminders';
-import { Button, SectionLabel, SmallButton, Txt } from '@/ui/primitives';
+import { Button, CheckMark, SectionLabel, SmallButton, Txt } from '@/ui/primitives';
 import { SplitRows } from '@/ui/split-rows';
 import { NO_NUMBER, useLiveNumbers } from '@/ui/use-live-numbers';
 import { Bar } from '@/ui/week-goal';
@@ -116,7 +116,7 @@ export function RecordLive({ recording }: { recording: RecorderState }) {
         <View accessible style={{ marginTop: space.xs, marginBottom: space.md, gap: space.sm }}>
           <Bar part={goal.part} />
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-            {goal.reached ? <Icon name="check" size={20} color={c.accentBright} /> : null}
+            {goal.reached ? <CheckMark on size={24} /> : null}
             <Txt accessibilityLiveRegion={goal.reached ? 'polite' : 'none'} style={{ flex: 1, fontWeight: '600' }}>
               {goal.text}
             </Txt>

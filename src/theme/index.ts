@@ -141,9 +141,9 @@ export const font = {
 
 /**
  * Dónde está dibujado algo. `card`: en una tarjeta, que en el claro es blanca y no gris como el fondo. `panel`: dentro de lo que se está editando, donde los botones suben de tono y las opciones
- * bajan. `red`: encima del rojo, que es igual en los dos temas y por eso usa siempre los colores del oscuro.
+ * bajan. `float`: en lo que se abre encima de la pantalla, que en el claro es blanco y ahí las opciones se oscurecen. `red`: encima del rojo, que es igual en los dos temas y por eso usa siempre los colores del oscuro.
  */
-export type Zone = 'page' | 'card' | 'panel' | 'red';
+export type Zone = 'page' | 'card' | 'panel' | 'float' | 'red';
 export const ZoneContext = createContext<Zone>('page');
 
 const cards: typeof palettes = {
@@ -156,9 +156,14 @@ const panels: typeof palettes = {
   light: { ...palettes.light, control: '#DADADA', border: '#C6C6C6', surfaceRaised: '#FCFCFC' },
 };
 
+const floats: typeof palettes = {
+  dark: panels.dark,
+  light: { ...panels.light, surfaceRaised: '#E9E9E9' },
+};
+
 /** Los colores de aquí: según el tema elegido y dónde se está dibujando. */
 export function useTheme(): Palette {
   const zone = useContext(ZoneContext);
   const scheme = useIsLight() && zone !== 'red' ? 'light' : 'dark';
-  return (zone === 'panel' ? panels : zone === 'card' ? cards : palettes)[scheme];
+  return (zone === 'panel' ? panels : zone === 'float' ? floats : zone === 'card' ? cards : palettes)[scheme];
 }

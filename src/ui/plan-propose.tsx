@@ -13,7 +13,7 @@ import {
   proposePlan,
   suggestDays,
 } from '@/domain/outing-advice';
-import { planDistance, readAmount, whatText } from '@/domain/outing-plan';
+import { planDistance, readAmount } from '@/domain/outing-plan';
 import { distanceText } from '@/domain/outings';
 import { WEEKDAYS, type Weekday } from '@/domain/routine';
 import type { OutingSport, OutingSportId } from '@/domain/sports';
@@ -22,6 +22,7 @@ import { useT } from '@/i18n';
 import { radius, space, useTheme } from '@/theme';
 import { BigStepField } from '@/ui/fields';
 import { TextButton } from '@/ui/pieces';
+import { PlanBars } from '@/ui/plan-bars';
 import { Button, Segments, Txt } from '@/ui/primitives';
 import { Window } from '@/ui/window';
 
@@ -73,7 +74,9 @@ export function PlanPropose({
     <Window title={k.title} onClose={onClose}>
       <View style={{ marginTop: space.xs, gap: 18 }}>
         {known ? (
-          <Txt muted>{known.back ? k.back : k.from(round(known.weeklyM), round(known.longestM))}</Txt>
+          <Txt variant="small" muted>
+            {known.back ? k.back : k.from(round(known.weeklyM), round(known.longestM))}
+          </Txt>
         ) : (
           <View style={{ marginTop: space.md, gap: space.xs }}>
             <Txt variant="subheading">{k.can}</Txt>
@@ -95,8 +98,15 @@ export function PlanPropose({
             />
           </View>
         )}
+        <View
+          style={{ padding: space.lg, paddingBottom: space.md, borderRadius: 16, backgroundColor: c.tone('#121212') }}>
+          <PlanBars plan={plan} sport={sport} height={70} />
+          <Txt style={{ marginTop: 10, fontWeight: '600' }}>
+            {total ? t.plan.total(distanceText(total, t), plan.length) : days.length ? k.writeIt : k.pickOne}
+          </Txt>
+        </View>
         <View style={{ gap: space.sm }}>
-          <Txt variant="subheading">{k.days}</Txt>
+          <Txt style={{ fontWeight: '600' }}>{k.days}</Txt>
           <Segments
             options={COUNTS.map((n) => ({ value: n, label: n }))}
             value={COUNTS.find((n) => Number(n) === days.length) ?? null}
@@ -104,7 +114,7 @@ export function PlanPropose({
           />
         </View>
         <View style={{ gap: space.sm }}>
-          <Txt variant="subheading">{k.which}</Txt>
+          <Txt style={{ fontWeight: '600' }}>{k.which}</Txt>
           <View style={{ flexDirection: 'row', gap: 6 }}>
             {WEEKDAYS.map((d) => {
               const on = days.includes(d);
@@ -119,7 +129,7 @@ export function PlanPropose({
                     flex: 1,
                     minHeight: 48,
                     borderRadius: radius.sm + 2,
-                    backgroundColor: on ? c.text : c.panel,
+                    backgroundColor: on ? c.text : c.tone('#2A2A2A'),
                     alignItems: 'center',
                     justifyContent: 'center',
                     opacity: pressed ? 0.75 : 1,
@@ -131,35 +141,12 @@ export function PlanPropose({
               );
             })}
           </View>
-          {legDays.length ? (
+          {legDays.length || replaces ? (
             <Txt variant="small" muted>
-              {k.legs}
+              {[legDays.length ? k.legs : null, replaces ? k.replaces : null].filter(Boolean).join(' ')}
             </Txt>
           ) : null}
         </View>
-        {total ? (
-          <View>
-            {plan.map((p, i) => (
-              <View
-                key={p.weekday}
-                style={{
-                  minHeight: 48,
-                  borderTopWidth: i ? 1 : 0,
-                  borderTopColor: c.border,
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: space.md,
-                }}>
-                <Txt>{t.common.weekdays[p.weekday]}</Txt>
-                <Txt style={{ fontWeight: '600' }}>{whatText(p, t)}</Txt>
-              </View>
-            ))}
-            <Txt variant="small" muted style={{ marginTop: space.sm }}>
-              {`${t.plan.total(distanceText(total, t), plan.length)}. ${replaces ? k.replaces : k.after}`}
-            </Txt>
-          </View>
-        ) : null}
         <View>
           <Button title={k.use} disabled={!total} onPress={() => onUse(plan)} />
           <TextButton title={t.common.cancel} onPress={onClose} />

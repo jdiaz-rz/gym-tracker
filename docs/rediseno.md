@@ -148,3 +148,5 @@ Sale del tablero «App de entrenamiento: interfaz premium» de Julián. Todo va 
 - **Datos de la máquina:** el tablero los muestra abiertos en unas fichas y cerrados en otras; en la app se abren solos mientras no haya series con esa variante. El resumen de las mancuernas dice también si son una o dos.
 - **Elegir el dibujo 3D:** cada renglón dice la variante («Agarre en V») y no solo el equipo. Con un dibujo elegido a mano, los ejercicios de la app muestran «Volver al dibujo de siempre» y los propios, «Quitar el dibujo». Con el 3D apagado en Ajustes sale el icono del equipo.
 - **Ajustes sin foto:** la segunda página se llama «Foto y ajustes» y el panel abre en el dibujo.
+- **Plan de salidas:** el cuadrito de un día hecho en parte lleva siempre el mismo relleno bajo; cuánto fue va en el renglón («3 de 4 km»). Si alguna salida va por minutos, arriba se cuentan salidas y el cuadrito dice los minutos («45'»). Al cumplir el plan dice «Cumpliste tu plan».
+- **Mapa en grande:** el botón de abajo a la derecha está siempre: mientras se graba vuelve a la persona, y en una salida guardada muestra el recorrido completo.

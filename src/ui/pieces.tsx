@@ -51,6 +51,9 @@ export function Warning({
 /** Lo que se abre encima de la pantalla o en medio de ella: un panel más claro, con su raya alrededor. */
 export function FloatPanel({
   title,
+  icon,
+  aside,
+  note,
   onClose,
   closeLabel = '',
   big,
@@ -59,6 +62,11 @@ export function FloatPanel({
   children,
 }: {
   title: string;
+  icon?: IconName;
+  /** En gris, a la derecha del título. */
+  aside?: string;
+  /** En gris, debajo del título. */
+  note?: string;
   /** Con la ✕ a la derecha del título. */
   onClose?: () => void;
   closeLabel?: string;
@@ -77,20 +85,33 @@ export function FloatPanel({
         big ? { paddingTop: 22, borderRadius: 24 } : null,
         style,
       ]}>
-      <View style={{ minHeight: onClose ? 44 : 0, flexDirection: 'row', alignItems: 'center' }}>
-        <Txt
-          accessibilityRole="header"
-          variant="heading"
-          style={[{ flex: 1, letterSpacing: 0 }, big ? { fontSize: 24, lineHeight: 29 } : null]}>
-          {title}
-        </Txt>
+      <View style={{ minHeight: onClose ? 44 : 0, flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+        {icon ? <Icon name={icon} size={34} /> : null}
+        <View style={{ flex: 1, gap: 2 }}>
+          <Txt
+            accessibilityRole="header"
+            variant="heading"
+            style={[{ letterSpacing: 0 }, big ? { fontSize: 24, lineHeight: 29 } : null]}>
+            {title}
+          </Txt>
+          {note ? (
+            <Txt variant="small" muted>
+              {note}
+            </Txt>
+          ) : null}
+        </View>
+        {aside ? (
+          <Txt variant="small" muted style={{ maxWidth: '55%', textAlign: 'right' }}>
+            {aside}
+          </Txt>
+        ) : null}
         {onClose ? (
           <View style={{ marginRight: -space.md }}>
             <IconButton icon="close" label={closeLabel} onPress={onClose} />
           </View>
         ) : null}
       </View>
-      <ZoneContext value="panel">{children}</ZoneContext>
+      <ZoneContext value="float">{children}</ZoneContext>
     </Card>
   );
 }

@@ -3,7 +3,6 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { parseLoad } from '@/domain/logging';
-import type { PlanGoal } from '@/domain/outing-plan';
 import { MAX_KM, distanceText } from '@/domain/outings';
 import { useT } from '@/i18n';
 import { space, useTheme } from '@/theme';
@@ -70,26 +69,6 @@ export function Bar({ part }: { part: number }) {
           backgroundColor: c.accentBright,
         }}
       />
-    </View>
-  );
-}
-
-/** La meta que sale del plan de salidas: no se pone a mano. */
-export function PlanGoalBar({ by, done, goal }: PlanGoal) {
-  const c = useTheme();
-  const t = useT();
-  const k = t.plan.goal;
-  const total = distanceText(goal, t);
-  return (
-    <View style={{ paddingTop: space.lg, borderTopWidth: 1, borderTopColor: c.border, gap: 10 }}>
-      <Bar part={done / goal} />
-      <Txt style={{ fontWeight: '600' }}>
-        {by === 'salidas'
-          ? k.count(done, goal)
-          : done >= goal
-            ? k.done(total)
-            : k.left(distanceText(goal - done, t), total)}
-      </Txt>
     </View>
   );
 }

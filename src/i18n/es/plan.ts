@@ -3,10 +3,9 @@ import type { OutingKind, PlanStatus } from '@/domain/outing-plan';
 
 export const plan = {
   title: 'Plan de salidas',
-  intro: 'Se repite todas las semanas. Toca un día para poner una salida o cambiarla.',
+  intro: 'Se repite todas las semanas.',
   make: 'Armar plan de la semana',
   edit: 'Editar plan',
-  editNote: 'Vale para todas las semanas.',
   kinds: { suave: 'Suave', larga: 'Larga', rapida: 'Rápida' } as Record<OutingKind, string>,
   kindNotes: {
     suave: 'A un ritmo en el que puedas conversar.',
@@ -16,11 +15,17 @@ export const plan = {
   /** "Suave, 5 km" */
   what: (kind: string, amount: string) => `${kind}, ${amount}`,
   part: (done: string, planned: string) => `${done} de ${planned}`,
-  free: 'Sin salida',
   gym: (day: string) => `Gimnasio: ${day}`,
+  noGym: 'Sin gimnasio',
   gymCycle: 'Tu rutina del gimnasio va en orden, sin días fijos. Por eso aquí no sale qué toca cada día.',
   total: (amount: string, n: number) => `${amount} por semana en ${n === 1 ? '1 salida' : `${n} salidas`}`,
-  totalCount: (n: number) => (n === 1 ? '1 salida por semana' : `${n} salidas por semana`),
+  /** Al lado de los kilómetros en grande. */
+  weekly: (n: number) => `por semana en ${n === 1 ? '1 salida' : `${n} salidas`}`,
+  /** Con salidas por tiempo no se suman kilómetros: en grande va cuántas son. */
+  count: (n: number) => (n === 1 ? '1 salida' : `${n} salidas`),
+  weeklyCount: 'por semana',
+  pick: 'O escoge tú los días',
+  addDay: 'Agregar otro día',
   form: {
     kind: 'Tipo de salida',
     by: { km: 'Kilómetros', min: 'Minutos' },
@@ -33,9 +38,14 @@ export const plan = {
     remove: 'Quitar del plan',
   },
   today: 'Hoy',
+  due: 'Hoy toca',
   todayFree: 'Hoy no toca salida',
-  next: (day: string, what: string) => `Sigue ${day}: ${what}`,
-  noneLeft: 'No te quedan salidas esta semana.',
+  next: (day: string, what: string) => `Sigue ${day}:\n${what}`,
+  noneLeft: 'No te quedan salidas esta semana',
+  /** "Hecha: 6,1 km en 35:20" */
+  doneToday: (status: string, amount: string) => `${status}: ${amount}`,
+  inTime: (distance: string, time: string) => `${distance} en ${time}`,
+  another: 'Grabar otra',
   status: {
     pendiente: 'Pendiente',
     hecha: 'Hecha',
@@ -45,9 +55,10 @@ export const plan = {
   } as Record<PlanStatus, string>,
   moved: (day: string) => `Era del ${day.toLowerCase()}`,
   edited: 'Cambiada esta semana',
-  options: (what: string) => `Cambiar ${what}`,
   change: {
-    note: 'Solo esta semana. Tu plan no cambia.',
+    note: 'Solo cambia esta semana, tu plan no.',
+    freeDay: 'libre',
+    other: (day: string, what: string) => `${day}: ${what}`,
     move: 'Hacerla otro día',
     noDays: 'No quedan días libres esta semana.',
     back: (day: string) => `Volver al ${day.toLowerCase()}`,
@@ -63,6 +74,7 @@ export const plan = {
   },
   propose: {
     ask: '¿No sabes por dónde empezar?',
+    askNote: 'Te armo uno con tus últimas salidas y los días de tu rutina. Lo ves antes de usarlo.',
     open: 'Que la app proponga uno',
     another: 'Que la app proponga otro',
     title: 'Plan propuesto',
@@ -76,12 +88,13 @@ export const plan = {
     legs: 'La larga queda lejos de tus días de pierna, si se puede.',
     replaces: 'Reemplaza el plan que tienes ahora.',
     use: 'Usar este plan',
-    after: 'Puedes cambiar cualquier día cuando quieras.',
+    pickOne: 'Escoge al menos un día',
+    writeIt: 'Escribe cuánto aguantas',
   },
   advice: {
     subir: {
       title: 'Cumpliste la semana pasada',
-      why: 'Puedes subir un poco: como mucho un 10 % más por semana.',
+      why: 'Puedes subir un poco: como mucho un 10\u00a0% más por semana.',
       yes: 'Subir',
     },
     suave: {
@@ -95,6 +108,7 @@ export const plan = {
       yes: 'Bajar el plan',
     },
     no: 'Dejarlo así',
+    /** Lo que lee el lector de pantalla. */
     change: (day: string, from: string, to: string) => `${day}: de ${from} a ${to}`,
   },
   reminder: {
@@ -105,25 +119,30 @@ export const plan = {
     when: '¿A qué hora?',
     hour: 'Hora',
     minute: 'Minutos',
+    more: { hour: 'Una hora más', minute: 'Cinco minutos más' },
+    less: { hour: 'Una hora menos', minute: 'Cinco minutos menos' },
+    pm: (pm: boolean): string => (pm ? 'p. m.' : 'a. m.'),
     denied: 'Sin el permiso de notificaciones no te lo puedo recordar. Dáselo a la app en los ajustes del celular.',
     channel: 'Recordatorio de tus salidas',
     title: (sport: string) => `Hoy toca ${sport}`,
     clock: (time: string, pm: boolean) => `${time} ${pm ? 'p. m.' : 'a. m.'}`,
   },
   live: {
-    due: (what: string) => `Hoy toca: ${what}`,
     notice: 'Te aviso al llegar. La grabación sigue hasta que la termines.',
     reached: (amount: string) => `Completaste los ${amount} de hoy`,
     alert: (amount: string) => `Llegaste a ${amount}`,
     alertBody: 'Completaste lo de hoy. La grabación sigue.',
   },
-  skipWeek: 'Saltar lo que queda de la semana',
+  skipWeek: 'Saltar lo que queda',
   skipWeekAsk: '¿Saltar lo que queda de esta semana?',
   skipWeekNote: 'El lunes tu plan sigue igual.',
   skipWeekYes: 'Sí, saltar',
   goal: {
-    left: (left: string, goal: string) => `Te faltan ${left} de ${goal}`,
-    done: (goal: string) => `Cumpliste los ${goal} de tu plan`,
-    count: (done: number, goal: number) => `${done} de ${goal} salidas del plan`,
+    of: (goal: string) => `de ${goal} del plan`,
+    ofCount: (done: number, goal: number) => `${done} de ${goal} salidas del plan`,
+    left: (left: string) => `Te faltan\n${left}`,
+    /** Ya no queda nada del plan por hacer esta semana. */
+    missed: (left: string) => `Te faltaron\n${left}`,
+    done: 'Cumpliste\ntu plan',
   },
 };

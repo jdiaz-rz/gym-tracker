@@ -118,6 +118,16 @@ export default function SettingsScreen() {
           on={ask}
           onPress={toggleAsk}
         />
+      </RowsCard>
+
+      <SectionLabel>{k.theme.title}</SectionLabel>
+      <ThemeSettings />
+
+      <SectionLabel>{k.groups.calendar}</SectionLabel>
+      <CalendarSettings />
+
+      <SectionLabel>{t.calories.settings.group}</SectionLabel>
+      <RowsCard>
         <SettingRow
           icon="calories"
           title={t.calories.settings.title}
@@ -126,12 +136,6 @@ export default function SettingsScreen() {
           onPress={toggleCalories}
         />
       </RowsCard>
-
-      <SectionLabel>{k.theme.title}</SectionLabel>
-      <ThemeSettings />
-
-      <SectionLabel>{k.groups.calendar}</SectionLabel>
-      <CalendarSettings />
 
       <SectionLabel>{k.groups.machines3d}</SectionLabel>
       <Machine3DSettings />

@@ -4,6 +4,7 @@ export const LIGHT_TONES = {
   // Letras y líneas grises.
   '#F2F2F2': '#0F0F0F',
   '#D8D8D8': '#333333',
+  '#D9D9D9': '#252525',
   '#A3A3A3': '#585858',
   '#8F8F8F': '#686868',
   '#8A8A8A': '#6B6B6B',
@@ -18,13 +19,16 @@ export const LIGHT_TONES = {
   '#333333': '#C8C8C8',
   // Fondos.
   '#2C2C2C': '#D0D0D0',
+  '#2F2F2F': '#CCCCCC',
   '#2A2A2A': '#D6D6D6',
   '#262626': '#E4E4E4',
   '#242424': '#E4E4E4',
   '#1F1F1F': '#E2E2E2',
   '#1C1C1C': '#E9E9E9',
   '#1A1A1A': '#EFEFEF',
+  '#171717': '#F7F7F7',
   '#161616': '#FAFAFA',
+  '#121212': '#E9E9E9',
   '#101010': '#FAFAFA',
   '#0F0F0F': '#F9F9F9',
   // Rojos y ámbar.

@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { Modal, ScrollView, View } from 'react-native';
 
 import { contentWidth, space, useTheme } from '@/theme';
+import type { IconName } from '@/ui/icon';
 import { FloatPanel } from '@/ui/pieces';
 
 export function Window({
@@ -10,8 +11,14 @@ export function Window({
   visible = true,
   onClose,
   children,
+  ...head
 }: {
   title: string;
+  icon?: IconName;
+  /** En gris, a la derecha del título. */
+  aside?: string;
+  /** En gris, debajo del título. */
+  note?: string;
   visible?: boolean;
   /** Con «atrás» del celular. */
   onClose: () => void;
@@ -26,7 +33,7 @@ export function Window({
         contentContainerStyle={{ paddingHorizontal: space.md, paddingTop: 96, paddingBottom: space.xl }}
         keyboardShouldPersistTaps="handled">
         <View style={contentWidth} accessibilityViewIsModal>
-          <FloatPanel inset big title={title}>
+          <FloatPanel inset big title={title} {...head}>
             {children}
           </FloatPanel>
         </View>

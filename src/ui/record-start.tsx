@@ -11,10 +11,11 @@ import { type PlanValues, whatText } from '@/domain/outing-plan';
 import type { OutingSport, OutingSportId } from '@/domain/sports';
 import { startRecording } from '@/gps/recorder';
 import { useT } from '@/i18n';
-import { space, useTheme } from '@/theme';
+import { radius, space, useTheme } from '@/theme';
 import { Icon } from '@/ui/icon';
 import { Warning } from '@/ui/pieces';
-import { ScreenTitle, Txt } from '@/ui/primitives';
+import { KIND_ICON } from '@/ui/plan-kind';
+import { CARD_BLEED, ScreenTitle, Txt } from '@/ui/primitives';
 import { RowsCard, SettingRow } from '@/ui/setting-rows';
 
 /** Con este error o menos (metros) la distancia sale bien desde el primer momento. */
@@ -95,8 +96,35 @@ export function RecordStart({ sport }: { sport: OutingSport & { id: OutingSportI
           <Icon name={sport.icon} size={72} />
         </View>
       </View>
-      <RowsCard>
-        {due ? <SettingRow icon="goal" title={t.plan.live.due(whatText(due, t))} detail={t.plan.live.notice} /> : null}
+      {due ? (
+        <View
+          accessible
+          style={{
+            marginHorizontal: -CARD_BLEED,
+            paddingVertical: 18,
+            paddingHorizontal: space.lg,
+            borderTopLeftRadius: radius.lg,
+            borderTopRightRadius: radius.lg,
+            backgroundColor: c.accent,
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: space.lg,
+          }}>
+          <Icon name={KIND_ICON[due.kind]} size={34} color={c.onAccent} mono="macizo" />
+          <View style={{ flex: 1, gap: 2 }}>
+            <Txt variant="small" style={{ color: c.onAccentMuted }}>
+              {t.plan.due}
+            </Txt>
+            <Txt variant="number" style={{ fontSize: 24, lineHeight: 29, color: c.onAccent }}>
+              {whatText(due, t)}
+            </Txt>
+            <Txt variant="small" style={{ color: c.onAccentMuted }}>
+              {t.plan.live.notice}
+            </Txt>
+          </View>
+        </View>
+      ) : null}
+      <RowsCard style={due ? { borderTopLeftRadius: 0, borderTopRightRadius: 0 } : null}>
         <SettingRow icon="signal" title={k.signal.title} detail={signal} ready={ready} />
         <SettingRow
           icon="vibration"

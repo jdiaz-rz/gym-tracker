@@ -4,6 +4,7 @@ import type { Dict } from '@/i18n/es';
 import { parseCount, parseLoad } from './logging';
 import { MAX_HOURS, MAX_KM, type Outing, distanceText } from './outings';
 import type { Weekday } from './routine';
+import type { OutingSport } from './sports';
 import { addDays, weekDates, weekStartOf } from './week';
 
 export const OUTING_KINDS = ['suave', 'larga', 'rapida'] as const;
@@ -138,6 +139,37 @@ export function planDistance(plan: PlanAmount[]): number | null {
   return plan.reduce((n, p) => n + amountOf(p), 0);
 }
 
+/** Lo de un día de la semana: una salida del plan y cómo va, una que se hizo sin tocar, o nada. */
+export type PlanDay = {
+  date: string;
+  status: PlanStatus | 'libre';
+  /** Lo hecho ese día o, si no se ha hecho nada, lo planeado. */
+  amount: PlanAmount | null;
+};
+
+export function planDays(week: WeekOuting[], outings: Outing[], today: string): PlanDay[] {
+  return weekDates(weekStartOf(today)).map((date) => {
+    const w = week.find((x) => x.date === date);
+    if (w && !w.done) return { date, status: w.status, amount: w.values };
+    const made = outings.filter((o) => o.date === date);
+    if (!made.length) return { date, status: 'libre', amount: null };
+    const distanceM = made.reduce((n, o) => n + (o.distanceM ?? 0), 0);
+    const byTime = w ? w.values.distanceM === null : !distanceM;
+    const amount: PlanAmount = byTime
+      ? { distanceM: null, durationSec: made.reduce((n, o) => n + o.durationSec, 0) }
+      : { distanceM, durationSec: null };
+    return { date, status: w?.status ?? 'hecha', amount };
+  });
+}
+
+/** Lo alto que va cada salida en la gráfica del plan, de 0 a 1. Las que van por tiempo se pasan a km a ojo. */
+export function planHeights(plan: PlanAmount[], sport: Pick<OutingSport, 'planKm' | 'minPerKm'>): number[] {
+  const km = plan.map((p) => (p.distanceM === null ? p.durationSec / 60 / sport.minPerKm : p.distanceM / 1000));
+  // Un plan de distancias cortas no llena la gráfica.
+  const top = Math.max(sport.planKm[1], ...km);
+  return km.map((n) => n / top);
+}
+
 /** Dos salidas en la misma fecha: pasa al planear un día al que ya se había movido otra. */
 export function collides(week: Pick<WeekOuting, 'date'>[]): boolean {
   return new Set(week.map((w) => w.date)).size < week.length;
@@ -157,6 +189,12 @@ export function readAmount(text: string, by: 'km' | 'min'): PlanAmount | null {
 /** "5 km" o "40 min" */
 export function amountText(v: PlanAmount, t: Dict): string {
   return v.distanceM === null ? `${Math.round(v.durationSec / 60)} min` : distanceText(v.distanceM, t);
+}
+
+/** Lo mismo en un espacio pequeño: "4,2" o "40'" */
+export function shortAmount(v: PlanAmount, t: Dict): string {
+  if (v.distanceM === null) return `${Math.round(v.durationSec / 60)}'`;
+  return distanceText(Math.round(v.distanceM / 100) * 100, t).split(' ')[0];
 }
 
 /** "Suave, 5 km" */

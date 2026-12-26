@@ -4,12 +4,12 @@ import type { Dict } from '../es';
 export const image: Dict['image'] = {
   map: {
     title: 'Show the map',
-    streets: 'Show the streets',
+    streets: 'Streets',
     light: 'Light map',
     detail: (name, where) =>
       `The background comes from ${name} (${where}). Your route is not sent, but they can tell which area you look at.`,
-    detailLive: (name, where) =>
-      `The background comes from ${name} (${where}). Your route is not sent, but they can tell which area you are in.`,
+    streetsNote: (name, where, live) =>
+      `With streets on, the background comes from ${name} (${where}). Your route is not sent, but they can tell which area ${live ? 'you are in' : 'you look at'}.`,
     loading: 'Loading the map…',
     failed: 'The map could not be loaded. Check your internet.',
     retry: 'Try again',

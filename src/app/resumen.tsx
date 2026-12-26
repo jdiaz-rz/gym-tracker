@@ -115,7 +115,6 @@ export default function SummaryScreen() {
               </View>
             ) : null}
           </View>
-          <GymCalories date={today} style={{ marginTop: 14 }} />
           {sets ? (
             <View
               style={{
@@ -144,6 +143,7 @@ export default function SummaryScreen() {
               )}
             </View>
           ) : null}
+          <GymCalories ruled date={today} style={{ marginTop: space.lg }} />
         </View>
       </View>
 

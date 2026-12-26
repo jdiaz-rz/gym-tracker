@@ -2,13 +2,13 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useEffect, useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
 import { getOutingPlan, removePlanned, replacePlan, savePlanned } from '@/db/outing-plan';
 import { getActiveRoutine } from '@/db/routine';
 import { legDaysOf } from '@/domain/outing-advice';
 import { distanceText } from '@/domain/outings';
-import { type PlannedOuting, planDistance, whatText } from '@/domain/outing-plan';
+import { type PlannedOuting, planDistance } from '@/domain/outing-plan';
 import { type Routine, WEEKDAYS, type Weekday } from '@/domain/routine';
 import { outingSport } from '@/domain/sports';
 import { useT } from '@/i18n';
@@ -16,11 +16,13 @@ import { contentWidth, space, useTheme } from '@/theme';
 import { useMuscleOf } from '@/ui/body-mini';
 import { Icon } from '@/ui/icon';
 import { Wide } from '@/ui/pieces';
+import { KindLegend, PlanBars } from '@/ui/plan-bars';
+import { FreeDays, PlannedDays } from '@/ui/plan-days';
 import { PlanPropose } from '@/ui/plan-propose';
 import { PlanReminder } from '@/ui/plan-reminder';
 import { syncReminders } from '@/ui/plan-reminders';
 import { PlanWindow } from '@/ui/plan-window';
-import { Button, Card, ScreenTitle, Txt } from '@/ui/primitives';
+import { Button, Card, ScreenTitle, SectionLabel, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { useToday } from '@/ui/use-today';
 
@@ -50,7 +52,14 @@ export default function PlanScreen() {
 
   const on = (w: Weekday) => plan?.find((p) => p.weekday === w) ?? null;
   const cyclic = routine?.mode === 'ciclo';
-  const gymOn = (w: Weekday) => (cyclic ? undefined : routine?.days.find((d) => d.weekday === w)?.name);
+  /** Undefined si los días del gimnasio no son fijos. */
+  const gymOn = (w: Weekday) =>
+    cyclic || !routine ? undefined : (routine.days.find((d) => d.weekday === w)?.name ?? '');
+  const gymText = (w: Weekday) => {
+    const day = gymOn(w);
+    return day === undefined ? undefined : day ? k.gym(day) : k.noGym;
+  };
+  const free = WEEKDAYS.filter((w) => !on(w));
   const meters = planDistance(plan ?? []);
   const close = (change: Promise<void>) => {
     setOpen(null);
@@ -77,59 +86,47 @@ export default function PlanScreen() {
       </Txt>
       {plan ? (
         <>
-          {plan.length ? null : (
-            <Card style={{ marginTop: space.xl, padding: space.lg, gap: space.md }}>
+          {plan.length ? (
+            <View style={{ marginTop: 18, gap: space.sm }}>
+              <Card style={{ padding: space.lg, gap: 14 }}>
+                <Txt muted>
+                  <Txt variant="number">{meters === null ? k.count(plan.length) : distanceText(meters, t)}</Txt>
+                  {`  ${meters === null ? k.weeklyCount : k.weekly(plan.length)}`}
+                </Txt>
+                <PlanBars plan={plan} sport={sport} height={96} />
+                <KindLegend />
+              </Card>
+              <PlannedDays plan={plan} gym={gymText} onPress={setOpen} />
+            </View>
+          ) : (
+            <Card style={{ marginTop: 18, paddingTop: 18, paddingHorizontal: space.lg, paddingBottom: space.lg }}>
               <Txt variant="subheading">{k.propose.ask}</Txt>
+              <Txt variant="small" muted style={{ marginTop: 3, marginBottom: 14 }}>
+                {k.propose.askNote}
+              </Txt>
               <Button title={k.propose.open} icon="goal" onPress={() => setProposing(true)} />
             </Card>
           )}
-          <Card style={{ marginTop: plan.length ? space.xl : space.sm, paddingHorizontal: space.lg }}>
-            {WEEKDAYS.map((w, i) => {
-              const planned = on(w);
-              const gym = gymOn(w);
-              return (
-                <Pressable
-                  key={w}
-                  accessibilityRole="button"
-                  onPress={() => setOpen(w)}
-                  style={({ pressed }) => ({
-                    minHeight: 68,
-                    paddingVertical: space.md,
-                    borderTopWidth: i ? 1 : 0,
-                    borderTopColor: c.border,
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    gap: space.md,
-                    opacity: pressed ? 0.6 : 1,
-                  })}>
-                  <View style={{ flex: 1, gap: 2 }}>
-                    <Txt variant="subheading">{t.common.weekdays[w]}</Txt>
-                    {gym ? (
-                      <Txt variant="small" muted>
-                        {k.gym(gym)}
-                      </Txt>
-                    ) : null}
-                  </View>
-                  <Txt
-                    muted={!planned}
-                    style={{ flexShrink: 1, textAlign: 'right', fontWeight: planned ? '600' : '400' }}>
-                    {planned ? whatText(planned, t) : k.free}
-                  </Txt>
-                  <Icon name={planned ? 'edit' : 'add'} size={22} color={planned ? undefined : c.tone('#8F8F8F')} />
-                </Pressable>
-              );
-            })}
-          </Card>
-          {plan.length ? (
-            <Txt style={{ marginTop: space.lg, fontWeight: '600' }}>
-              {meters === null ? k.totalCount(plan.length) : k.total(distanceText(meters, t), plan.length)}
-            </Txt>
+          {free.length ? (
+            <>
+              <SectionLabel>{plan.length ? k.addDay : k.pick}</SectionLabel>
+              <FreeDays
+                days={free}
+                gym={(w) => {
+                  const day = gymOn(w);
+                  return day === '' ? k.noGym : day;
+                }}
+                onPress={setOpen}
+              />
+            </>
           ) : null}
-          {plan.length ? <PlanReminder sport={sport.id} /> : null}
           {plan.length ? (
-            <Wide style={{ marginTop: space.lg }}>
-              <Button kind="secondary" title={k.propose.another} icon="goal" onPress={() => setProposing(true)} />
-            </Wide>
+            <View style={{ marginTop: 20, gap: space.sm }}>
+              <PlanReminder sport={sport.id} />
+              <Wide>
+                <Button kind="secondary" title={k.propose.another} icon="goal" onPress={() => setProposing(true)} />
+              </Wide>
+            </View>
           ) : null}
           {cyclic ? (
             <Txt variant="small" muted style={{ marginTop: space.md }}>
@@ -159,7 +156,7 @@ export default function PlanScreen() {
         <PlanWindow
           sport={sport}
           title={t.common.weekdays[open]}
-          note={k.editNote}
+          aside={gymText(open)}
           value={on(open)}
           remove={
             on(open) ? { title: k.form.remove, onPress: () => close(removePlanned(db, sport.id, open)) } : undefined
