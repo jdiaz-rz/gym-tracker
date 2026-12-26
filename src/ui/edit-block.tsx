@@ -1,4 +1,5 @@
-// Un ejercicio (o una biserie) en Editar hoy y Editar día: se toca para abrirlo y se sube o baja con las flechas.
+// Un ejercicio (o una biserie) en Editar hoy y Editar día: se toca para abrirlo, y se cambia de
+// puesto con las flechas o sosteniéndolo y arrastrándolo.
 import type { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 
@@ -6,6 +7,7 @@ import type { Picture } from '@/db/pictures';
 import { type Block, type ScheduledExercise, proposedOption } from '@/domain/routine';
 import { useT } from '@/i18n';
 import { space, useTheme } from '@/theme';
+import { DragHandle, useHold } from '@/ui/drag-list';
 import { ExercisePicture } from '@/ui/exercise-picture';
 import { FocusBox, FocusPanel, useRowColors } from '@/ui/focus';
 import { Icon } from '@/ui/icon';
@@ -126,6 +128,7 @@ function EditRow({
 }) {
   const c = useTheme();
   const row = useRowColors(on, dim);
+  const hold = useHold();
   const alone = arrows !== null;
   return (
     <FocusBox on={on} alone={alone}>
@@ -139,32 +142,36 @@ function EditRow({
           paddingRight: on && alone ? 6 : 0,
           paddingVertical: on ? (alone ? 6 : space.xs) : 0,
         }}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityState={{ expanded: on }}
-          onPress={onToggle}
-          style={({ pressed }) => ({
-            flex: 1,
-            minHeight: 64,
-            paddingVertical: 10,
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: 10,
-            opacity: pressed ? 0.6 : 1,
-          })}>
-          <ExercisePicture of={picture} size={48} dim={dim} />
-          <View style={{ flex: 1, gap: 2 }}>
-            <Txt variant="subheading" style={[{ color: row.title }, on ? { fontSize: 20, lineHeight: 25 } : null]}>
-              <Txt variant="subheading" style={{ fontWeight: '400', color: on ? row.soft : c.textFaint }}>
-                {`${number}  `}
-              </Txt>
-              {ex.options.map((o) => o.exerciseName).join(' / ')}
-            </Txt>
-            <Txt variant="small" style={{ color: row.soft }}>
-              {detail}
-            </Txt>
-          </View>
-        </Pressable>
+        <View style={{ flex: 1 }}>
+          <DragHandle>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ expanded: on }}
+              onPress={onToggle}
+              {...hold}
+              style={({ pressed }) => ({
+                minHeight: 64,
+                paddingVertical: 10,
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 10,
+                opacity: pressed ? 0.6 : 1,
+              })}>
+              <ExercisePicture of={picture} size={48} dim={dim} />
+              <View style={{ flex: 1, gap: 2 }}>
+                <Txt variant="subheading" style={[{ color: row.title }, on ? { fontSize: 20, lineHeight: 25 } : null]}>
+                  <Txt variant="subheading" style={{ fontWeight: '400', color: on ? row.soft : c.textFaint }}>
+                    {`${number}  `}
+                  </Txt>
+                  {ex.options.map((o) => o.exerciseName).join(' / ')}
+                </Txt>
+                <Txt variant="small" style={{ color: row.soft }}>
+                  {detail}
+                </Txt>
+              </View>
+            </Pressable>
+          </DragHandle>
+        </View>
         {arrows}
       </View>
       {on ? <FocusPanel alone={alone}>{children}</FocusPanel> : null}

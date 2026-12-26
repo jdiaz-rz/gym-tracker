@@ -1,11 +1,13 @@
 import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
 
 import { useT } from '@/i18n';
+import { saveItems } from '@/db/today';
 import { type Week, dayAsPlanned, saveWeek } from '@/db/week';
 import { capitalize, longDate } from '@/domain/logging';
-import type { Routine } from '@/domain/routine';
+import { type Routine, toBlocks } from '@/domain/routine';
+import { placeBlock } from '@/domain/today';
 import { type Mark, missedDays, relativeDay, setMark } from '@/domain/week';
 import { contentWidth, space, useTheme } from '@/theme';
 import { BackupReminder } from '@/ui/backup-reminder';
@@ -13,6 +15,7 @@ import { CycleNotice, CycleRest } from '@/ui/cycle-today';
 import { DeloadBanner } from '@/ui/deload-ui';
 import { DiscomfortToday } from '@/ui/discomfort-today';
 import { DayPlan, useDayProgress } from '@/ui/day-plan';
+import { DragScroll } from '@/ui/drag-scroll';
 import { MissedDay } from '@/ui/missed-day';
 import { Button, Card, SectionLabel, Txt } from '@/ui/primitives';
 import { RestDay } from '@/ui/rest-day';
@@ -44,6 +47,14 @@ export default function TodayScreen() {
 
   const changeDay = (paso: string, dia?: string) =>
     router.push({ pathname: '/cambiar-dia', params: dia ? { paso, dia } : { paso } });
+  /** Se sostuvo un ejercicio: queda en su puesto nuevo y se pasa a Editar hoy. */
+  const editFrom = async (from: number, to: number) => {
+    if (!week || !day) return;
+    const moved = from !== to;
+    if (moved) await saveItems(db, week.today, day.id, placeBlock(week.todayItems, day.exercises, from, to));
+    const abierto = toBlocks(day.exercises)[from].items[0].id;
+    router.push({ pathname: '/editar-hoy', params: moved ? { movido: '1' } : { abierto } });
+  };
   const mark = async (dayId: string, m: Mark) => {
     if (!week) return;
     await saveWeek(db, week.weekStart, setMark(week.plan, dayId, m));
@@ -81,7 +92,7 @@ export default function TodayScreen() {
       : s.restText;
 
   return (
-    <ScrollView
+    <DragScroll
       style={{ flex: 1, backgroundColor: c.background }}
       contentContainerStyle={{ paddingBottom: space.xxl + REST_BAR_SPACE }}>
       <TodayHeader
@@ -147,6 +158,7 @@ export default function TodayScreen() {
                   }
                   after={(ex) => <DiscardedSets state={drafts} slotId={ex.id} />}
                   onOpen={(ex) => openSheet(ex.id)}
+                  onDrag={editFrom}
                 />
                 {started && !finished ? (
                   <View style={{ marginTop: space.xl }}>
@@ -198,7 +210,7 @@ export default function TodayScreen() {
         )}
         <BackupReminder />
       </View>
-    </ScrollView>
+    </DragScroll>
   );
 }
 

@@ -4,6 +4,7 @@ import {
   addCycleDay,
   chooseCycleDay,
   moveCycleDay,
+  placeCycleDay,
   setRestAfter,
   setRoutineMode,
   skipCycleDay,
@@ -112,6 +113,11 @@ describe('rutina en modo ciclo', () => {
     const copy = await addCycleDay(db, routine.id, d1.id, d1.id);
     let r = (await getActiveRoutine(db))!;
     expect(r.days.slice(0, 3).map((d) => d.id)).toEqual([d2.id, d1.id, copy]);
+    // Arrastrar: la copia al primer puesto y de vuelta.
+    await placeCycleDay(db, routine.id, copy, 0);
+    r = (await getActiveRoutine(db))!;
+    expect(r.days.slice(0, 3).map((d) => d.id)).toEqual([copy, d2.id, d1.id]);
+    await placeCycleDay(db, routine.id, copy, 2);
     await setRoutineMode(db, routine.id, 'semanal');
     r = (await getActiveRoutine(db))!;
     expect(r.mode).toBe('semanal');

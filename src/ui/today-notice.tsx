@@ -38,11 +38,16 @@ export function commitContext(routine: Routine, week: Week): CommitContext {
 }
 
 /** Aviso de cambios de hoy, con su temporizador y el ajuste de si se pregunta. */
-export function useTodayNotice(state: { routine: Routine; week: Week } | null | undefined, reload: () => void) {
+export function useTodayNotice(
+  state: { routine: Routine; week: Week } | null | undefined,
+  reload: () => void,
+  /** Un cambio que ya venía guardado de otra pantalla. */
+  arrived: Notice | null = null,
+) {
   const db = useSQLiteContext();
   const t = useT();
   const [ask, setAsk] = useState(true);
-  const [notice, setNotice] = useState<Notice | null>(null);
+  const [notice, setNotice] = useState<Notice | null>(arrived);
   useEffect(() => {
     if (!notice) return;
     const timer = setTimeout(() => setNotice(null), notice.what ? 10_000 : 4_000);
@@ -105,7 +110,8 @@ export function useTodayNotice(state: { routine: Routine; week: Week } | null | 
     setNotice({ text: what.kind === 'all' ? t.today.notice.routineLikeToday : t.today.notice.savedInRoutine });
   };
 
-  return { notice, setNotice, save, changeExercise, removeExercise, offer, toRoutine };
+  const shown = notice?.what && !offerRoutine ? { text: notice.text } : notice;
+  return { notice: shown, setNotice, save, changeExercise, removeExercise, offer, toRoutine };
 }
 
 /** El aviso flotante arriba de la pantalla. */

@@ -8,6 +8,7 @@ import { useT } from '@/i18n';
 import { space, useTheme } from '@/theme';
 import { BodyPair } from '@/ui/body-mini';
 import { daySummary } from '@/ui/day-plan';
+import { DragHandle, useHold } from '@/ui/drag-list';
 import { FocusBox, FocusPanel, useRowColors } from '@/ui/focus';
 import { Icon } from '@/ui/icon';
 import { IconButton, Txt } from '@/ui/primitives';
@@ -47,6 +48,7 @@ export function EditDayRow({
   const k = t.routines.edit;
   const empty = day.exercises.length === 0;
   const row = useRowColors(open, dim);
+  const hold = useHold();
   return (
     <FocusBox on={open}>
       <View
@@ -58,35 +60,39 @@ export function EditDayRow({
           borderTopWidth: line ? 1 : 0,
           borderTopColor: c.border,
         }}>
-        <Pressable
-          accessibilityRole="button"
-          onPress={onEdit}
-          style={({ pressed }) => ({
-            flex: 1,
-            paddingVertical: space.md,
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: 10,
-            opacity: pressed ? 0.6 : 1,
-          })}>
-          <View style={{ flex: 1, gap: 1 }}>
-            <Txt variant="small" style={{ color: row.soft }}>
-              {label}
-            </Txt>
-            <Txt variant="heading" style={{ fontSize: open ? 20 : 19, lineHeight: 25, color: row.title }}>
-              {day.name}
-            </Txt>
-            <Txt variant="small" style={{ color: empty ? c.warning : row.soft }}>
-              {empty ? k.emptyDay : daySummary(day, t)}
-            </Txt>
-            {note ? (
-              <Txt variant="small" style={{ color: row.soft }}>
-                {note}
-              </Txt>
-            ) : null}
-          </View>
-          {empty ? null : <BodyPair lit={lit} tone={open ? 'onRed' : 'normal'} />}
-        </Pressable>
+        <View style={{ flex: 1 }}>
+          <DragHandle>
+            <Pressable
+              accessibilityRole="button"
+              onPress={onEdit}
+              {...hold}
+              style={({ pressed }) => ({
+                paddingVertical: space.md,
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 10,
+                opacity: pressed ? 0.6 : 1,
+              })}>
+              <View style={{ flex: 1, gap: 1 }}>
+                <Txt variant="small" style={{ color: row.soft }}>
+                  {label}
+                </Txt>
+                <Txt variant="heading" style={{ fontSize: open ? 20 : 19, lineHeight: 25, color: row.title }}>
+                  {day.name}
+                </Txt>
+                <Txt variant="small" style={{ color: empty ? c.warning : row.soft }}>
+                  {empty ? k.emptyDay : daySummary(day, t)}
+                </Txt>
+                {note ? (
+                  <Txt variant="small" style={{ color: row.soft }}>
+                    {note}
+                  </Txt>
+                ) : null}
+              </View>
+              {empty ? null : <BodyPair lit={lit} tone={open ? 'onRed' : 'normal'} />}
+            </Pressable>
+          </DragHandle>
+        </View>
         <View style={{ paddingHorizontal: 2 }}>
           <IconButton icon="more" label={k.options(day.name)} onPress={onToggle} color={row.icon} />
         </View>

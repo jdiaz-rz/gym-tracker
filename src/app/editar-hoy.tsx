@@ -1,4 +1,5 @@
 import * as Crypto from 'expo-crypto';
+import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
@@ -12,11 +13,14 @@ import {
   itemOf,
   moveBlock,
   pairItems,
+  placeBlock,
   unpairItems,
   updateItem,
 } from '@/domain/today';
 import { contentWidth, space, useTheme } from '@/theme';
 import { useDayProgress } from '@/ui/day-plan';
+import { DragList } from '@/ui/drag-list';
+import { DragScroll } from '@/ui/drag-scroll';
 import { ExercisePicker } from '@/ui/exercise-picker';
 import { EditBlock } from '@/ui/edit-block';
 import { usePictures } from '@/ui/exercise-picture';
@@ -43,9 +47,17 @@ export default function EditTodayScreen() {
   const [picker, setPicker] = useState<Picker | null>(null);
   // Aquí todo se guarda al tocarlo: «atrás» solo cierra la lista.
   useLeaveGuard(false, picker ? () => setPicker(null) : null);
-  // El ejercicio abierto; al llegar, el primero.
-  const [open, setOpen] = useState<string | null | undefined>(undefined);
-  const { notice, setNotice, save: change, toRoutine } = useTodayNotice(state, reload);
+  // El ejercicio abierto; al llegar, el primero o el que se sostuvo en Hoy (si allá se movió, ninguno).
+  const from = useLocalSearchParams<{ abierto?: string; movido?: string }>();
+  const [open, setOpen] = useState<string | null | undefined>(from.movido ? null : from.abierto);
+  /** El bloque que se lleva en el dedo: va cerrado. */
+  const [dragging, setDragging] = useState<string | null>(null);
+  const {
+    notice,
+    setNotice,
+    save: change,
+    toRoutine,
+  } = useTodayNotice(state, reload, from.movido ? { text: k.reordered, what: { kind: 'order' } } : null);
 
   if (!state || !day) {
     return (
@@ -126,10 +138,11 @@ export default function EditTodayScreen() {
 
   const blocks = toBlocks(list);
   const starts = blocks.map((_, i) => blocks.slice(0, i).reduce((n, b) => n + b.items.length, 0));
+  const opened = open === undefined ? list[0].id : open;
 
   return (
     <View style={{ flex: 1, backgroundColor: c.background }}>
-      <ScrollView
+      <DragScroll
         contentContainerStyle={[
           contentWidth,
           {
@@ -140,48 +153,58 @@ export default function EditTodayScreen() {
           },
         ]}>
         <ScreenTitle>{t.titles.editToday}</ScreenTitle>
-        <Txt muted>{k.intro}</Txt>
-        <View style={{ gap: space.sm, marginTop: space.sm }}>
-          {blocks.map((b, bi) => (
-            <EditBlock
-              key={b.items[0].id}
-              block={b}
-              pictures={pictures}
-              start={starts[bi]}
-              first={bi === 0}
-              last={bi === blocks.length - 1}
-              open={open === undefined ? list[0].id : open}
-              onToggle={(id) => setOpen((open === undefined ? list[0].id : open) === id ? null : id)}
-              onMove={(d) => change(moveBlock(items, list, starts[bi], d), k.reordered, { kind: 'order' })}
-              onUnpair={() => {
-                const ids = b.items.map((ex) => itemOf(items, ex.id)!.id);
-                changePair(unpairItems(items, ids, routine), ids, k.unpaired);
-              }}
-              detail={(ex) => todayDetail(ex, itemOf(items, ex.id), routine, dayIds, progress, t)}>
-              {(ex, i) => (
-                <ExerciseEditor
-                  ex={ex}
-                  item={items[starts[bi] + i]}
-                  dayIds={dayIds}
-                  progress={progress}
-                  canRemove={list.length > 1}
-                  onChange={change}
-                  items={items}
-                  onReplace={(it, name) => setPicker({ mode: 'replace', itemId: it.id, name })}
-                  onPair={
-                    b.kind === 'biserie'
-                      ? undefined
-                      : () =>
-                          setPicker({
-                            mode: 'pair',
-                            exId: ex.id,
-                            name: ex.options.map((o) => o.exerciseName).join(' / '),
-                          })
-                  }
-                />
-              )}
-            </EditBlock>
-          ))}
+        <Txt muted>{`${k.intro} ${k.hold}`}</Txt>
+        <View style={{ marginTop: space.sm }}>
+          <DragList
+            items={blocks}
+            keyOf={(b) => b.items[0].id}
+            gap={space.sm}
+            onLift={(b) => setDragging(b.items[0].id)}
+            onDrop={(a, z) => {
+              setDragging(null);
+              if (a === z) return;
+              change(placeBlock(items, list, a, z), k.reordered, { kind: 'order' });
+            }}>
+            {(b, bi) => (
+              <EditBlock
+                block={b}
+                pictures={pictures}
+                start={starts[bi]}
+                first={bi === 0}
+                last={bi === blocks.length - 1}
+                open={dragging === b.items[0].id ? null : opened}
+                onToggle={(id) => setOpen(opened === id ? null : id)}
+                onMove={(d) => change(moveBlock(items, list, starts[bi], d), k.reordered, { kind: 'order' })}
+                onUnpair={() => {
+                  const ids = b.items.map((ex) => itemOf(items, ex.id)!.id);
+                  changePair(unpairItems(items, ids, routine), ids, k.unpaired);
+                }}
+                detail={(ex) => todayDetail(ex, itemOf(items, ex.id), routine, dayIds, progress, t)}>
+                {(ex, i) => (
+                  <ExerciseEditor
+                    ex={ex}
+                    item={items[starts[bi] + i]}
+                    dayIds={dayIds}
+                    progress={progress}
+                    canRemove={list.length > 1}
+                    onChange={change}
+                    items={items}
+                    onReplace={(it, name) => setPicker({ mode: 'replace', itemId: it.id, name })}
+                    onPair={
+                      b.kind === 'biserie'
+                        ? undefined
+                        : () =>
+                            setPicker({
+                              mode: 'pair',
+                              exId: ex.id,
+                              name: ex.options.map((o) => o.exerciseName).join(' / '),
+                            })
+                    }
+                  />
+                )}
+              </EditBlock>
+            )}
+          </DragList>
         </View>
         <Button title={k.add} icon="add" kind="secondary" onPress={() => setPicker({ mode: 'add' })} />
         {differsFromRoutine(items, dayIds) && !isSavedDay(day.id) ? (
@@ -193,7 +216,7 @@ export default function EditTodayScreen() {
             <Button title={k.saveToRoutine} onPress={() => toRoutine({ kind: 'all' })} />
           </Card>
         ) : null}
-      </ScrollView>
+      </DragScroll>
 
       <TodayNoticeBanner notice={notice} onRoutine={toRoutine} onClose={() => setNotice(null)} />
     </View>

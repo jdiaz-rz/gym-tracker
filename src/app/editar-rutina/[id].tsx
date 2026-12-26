@@ -1,7 +1,7 @@
 import { Stack, useFocusEffect, useLocalSearchParams, usePreventRemove } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
 
 import { useT } from '@/i18n';
 import { getRoutine } from '@/db/routine';
@@ -13,6 +13,7 @@ import { contentWidth, space, useTheme } from '@/theme';
 import { Field } from '@/ui/fields';
 import { ScreenTitle, Segments, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
+import { DragScroll } from '@/ui/drag-scroll';
 import { CycleEditor } from '@/ui/cycle-editor';
 import { useWeek } from '@/ui/use-week';
 import { WeekEditor } from '@/ui/week-editor';
@@ -71,7 +72,7 @@ export default function EditRoutineScreen() {
   const active = state?.routine.id === routine.id;
   const week = active && state ? { weekStart: state.week.weekStart, today: state.week.today } : null;
   return (
-    <ScrollView
+    <DragScroll
       style={{ flex: 1, backgroundColor: c.background }}
       contentContainerStyle={[
         contentWidth,
@@ -140,6 +141,6 @@ export default function EditRoutineScreen() {
           onChanged={() => setVersion((v) => v + 1)}
         />
       )}
-    </ScrollView>
+    </DragScroll>
   );
 }

@@ -12,6 +12,7 @@ import {
   upcoming,
   weekdaysFromCycle,
 } from '@/domain/cycle';
+import { moveTo } from '@/domain/drag';
 import { type Routine, type RoutineMode, isSavedDay } from '@/domain/routine';
 import { weekStartOf } from '@/domain/week';
 import { texts } from '@/i18n';
@@ -157,13 +158,21 @@ export async function setRoutineMode(db: SQLiteDatabase, routineId: string, mode
 
 /** Sube (-1) o baja (+1) un día en el orden del ciclo. */
 export async function moveCycleDay(db: SQLiteDatabase, routineId: string, dayId: string, dir: -1 | 1): Promise<void> {
+  await reorder(db, routineId, dayId, (i) => i + dir);
+}
+
+/** Lleva un día al puesto `to` del ciclo (desde 0), como al arrastrarlo. */
+export async function placeCycleDay(db: SQLiteDatabase, routineId: string, dayId: string, to: number): Promise<void> {
+  await reorder(db, routineId, dayId, () => to);
+}
+
+async function reorder(db: SQLiteDatabase, routineId: string, dayId: string, target: (i: number) => number) {
   await db.withTransactionAsync(async () => {
     const ids = (await dayRows(db, routineId)).map((r) => r.id);
     const i = ids.indexOf(dayId);
-    const j = i + dir;
+    const j = target(i);
     if (i < 0 || j < 0 || j >= ids.length) return;
-    [ids[i], ids[j]] = [ids[j], ids[i]];
-    await writeOrder(db, ids);
+    await writeOrder(db, moveTo(ids, i, j));
   });
 }
 

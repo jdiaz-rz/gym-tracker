@@ -3,7 +3,7 @@
 import type { Dict } from '@/i18n/es';
 
 import type { RoutineDay, ScheduledExercise, Weekday } from './routine';
-import { ADDED_DEFAULTS, moveBlock } from './today';
+import { ADDED_DEFAULTS, moveBlock, placeBlock } from './today';
 
 /** Prefijo de los ejercicios agregados en el borrador (todavía no existen en la rutina). */
 export const NEW_PREFIX = 'nuevo:';
@@ -23,6 +23,11 @@ export function isNew(ex: ScheduledExercise): boolean {
 
 export function moveDraftBlock(list: ScheduledExercise[], index: number, dir: -1 | 1): ScheduledExercise[] {
   return moveBlock(list, list, index, dir);
+}
+
+/** Lleva un bloque a otro puesto, como al arrastrarlo. */
+export function placeDraftBlock(list: ScheduledExercise[], from: number, to: number): ScheduledExercise[] {
+  return placeBlock(list, list, from, to);
 }
 
 export function updateDraftExercise(

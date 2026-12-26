@@ -19,6 +19,7 @@ import {
   occupant,
   pairChoices,
   pairDraft,
+  placeDraftBlock,
   removeDraftExercise,
   replaceDraftExercise,
   swapText,
@@ -29,6 +30,8 @@ import { formatClock, restFor, restsAfter } from '@/domain/rest';
 import { type RoutineDay, SAVED_ROUTINE_ID, formatEffort, formatSetsReps, toBlocks } from '@/domain/routine';
 import { contentWidth, space, useTheme } from '@/theme';
 import { DraftExerciseEditor, WeekdayPicker } from '@/ui/day-editor';
+import { DragList } from '@/ui/drag-list';
+import { DragScroll } from '@/ui/drag-scroll';
 import { ExercisePicker } from '@/ui/exercise-picker';
 import { LeaveDialog, useLeaveGuard } from '@/ui/leave-guard';
 import { EditBlock } from '@/ui/edit-block';
@@ -62,6 +65,8 @@ export default function EditDayScreen() {
   const [picker, setPicker] = useState<Picker | null>(null);
   // El ejercicio abierto; al llegar, el primero.
   const [open, setOpen] = useState<string | null | undefined>(undefined);
+  /** El bloque que se lleva en el dedo: va cerrado. */
+  const [dragging, setDragging] = useState<string | null>(null);
   const [asking, setAsking] = useState(false);
   const [saving, setSaving] = useState(false);
   const rest = useRestTimer();
@@ -184,10 +189,11 @@ export default function EditDayScreen() {
 
   const blocks = toBlocks(list);
   const starts = blocks.map((_, i) => blocks.slice(0, i).reduce((n, b) => n + b.items.length, 0));
+  const opened = open === undefined ? list[0]?.id : open;
 
   return (
     <View style={{ flex: 1, backgroundColor: c.background }}>
-      <ScrollView
+      <DragScroll
         style={{ flex: 1 }}
         contentContainerStyle={[
           contentWidth,
@@ -195,7 +201,7 @@ export default function EditDayScreen() {
         ]}
         keyboardShouldPersistTaps="handled">
         <ScreenTitle>{t.titles.editDay}</ScreenTitle>
-        <Txt muted>{savedDay ? k.savedNote : k.routineNote}</Txt>
+        <Txt muted>{`${savedDay ? k.savedNote : k.routineNote} ${t.today.edit.hold}`}</Txt>
         <Field strong label={k.name} value={draft.name} onChangeText={(name) => setDraft({ ...draft, name })} />
         {savedDay || loaded.cycle ? null : (
           <View style={{ gap: space.xs }}>
@@ -211,40 +217,50 @@ export default function EditDayScreen() {
           </View>
         )}
 
-        <View style={{ gap: space.sm, marginTop: space.sm }}>
-          {blocks.map((b, bi) => (
-            <EditBlock
-              key={b.items[0].id}
-              block={b}
-              pictures={pictures}
-              start={starts[bi]}
-              first={bi === 0}
-              last={bi === blocks.length - 1}
-              open={open === undefined ? list[0].id : open}
-              onToggle={(exId) => setOpen((open === undefined ? list[0].id : open) === exId ? null : exId)}
-              onMove={(delta) => setList(moveDraftBlock(list, starts[bi], delta))}
-              onUnpair={() => setList(unpairDraft(list, b.items[0].supersetGroup!))}
-              detail={(ex) =>
-                [
-                  formatSetsReps(ex),
-                  lowerFirst(formatEffort(ex.effort, t)),
-                  restsAfter(ex, list) ? formatClock(restFor(ex)) : null,
-                ]
-                  .filter(Boolean)
-                  .join(', ')
-              }>
-              {(ex, i) => (
-                <DraftExerciseEditor
-                  ex={ex}
-                  inPair={b.kind === 'simple' ? undefined : i === b.items.length - 1 ? 'segundo' : 'primero'}
-                  onChange={(patch) => setList(updateDraftExercise(list, ex.id, patch))}
-                  onReplace={() => setPicker({ mode: 'replace', exId: ex.id, name: nameOf(ex) })}
-                  onPair={() => setPicker({ mode: 'pair', exId: ex.id, name: nameOf(ex) })}
-                  onRemove={() => setList(removeDraftExercise(list, ex.id))}
-                />
-              )}
-            </EditBlock>
-          ))}
+        <View style={{ marginTop: space.sm }}>
+          <DragList
+            items={blocks}
+            keyOf={(b) => b.items[0].id}
+            gap={space.sm}
+            onLift={(b) => setDragging(b.items[0].id)}
+            onDrop={(a, z) => {
+              setDragging(null);
+              if (a === z) return;
+              setList(placeDraftBlock(list, a, z));
+            }}>
+            {(b, bi) => (
+              <EditBlock
+                block={b}
+                pictures={pictures}
+                start={starts[bi]}
+                first={bi === 0}
+                last={bi === blocks.length - 1}
+                open={dragging === b.items[0].id ? null : opened}
+                onToggle={(exId) => setOpen(opened === exId ? null : exId)}
+                onMove={(delta) => setList(moveDraftBlock(list, starts[bi], delta))}
+                onUnpair={() => setList(unpairDraft(list, b.items[0].supersetGroup!))}
+                detail={(ex) =>
+                  [
+                    formatSetsReps(ex),
+                    lowerFirst(formatEffort(ex.effort, t)),
+                    restsAfter(ex, list) ? formatClock(restFor(ex)) : null,
+                  ]
+                    .filter(Boolean)
+                    .join(', ')
+                }>
+                {(ex, i) => (
+                  <DraftExerciseEditor
+                    ex={ex}
+                    inPair={b.kind === 'simple' ? undefined : i === b.items.length - 1 ? 'segundo' : 'primero'}
+                    onChange={(patch) => setList(updateDraftExercise(list, ex.id, patch))}
+                    onReplace={() => setPicker({ mode: 'replace', exId: ex.id, name: nameOf(ex) })}
+                    onPair={() => setPicker({ mode: 'pair', exId: ex.id, name: nameOf(ex) })}
+                    onRemove={() => setList(removeDraftExercise(list, ex.id))}
+                  />
+                )}
+              </EditBlock>
+            )}
+          </DragList>
         </View>
         <Button title={t.today.edit.add} icon="add" kind="secondary" onPress={() => setPicker({ mode: 'add' })} />
 
@@ -257,7 +273,7 @@ export default function EditDayScreen() {
           onStay={stay}>
           {asking ? whenCard : undefined}
         </LeaveDialog>
-      </ScrollView>
+      </DragScroll>
       <SaveBar
         disabled={!changed || problem !== null || saving}
         onSave={onSave}

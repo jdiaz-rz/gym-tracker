@@ -25,6 +25,7 @@ import { restsAfter } from '@/domain/rest';
 import type { Dict } from '@/i18n/es';
 import { space, touch, useTheme } from '@/theme';
 import { flagLine } from '@/ui/discomfort-ui';
+import { DragHandle, DragList, useHold } from '@/ui/drag-list';
 import { ExercisePicture, usePictures } from '@/ui/exercise-picture';
 import { Warning } from '@/ui/pieces';
 import { Card, CheckMark, Txt } from '@/ui/primitives';
@@ -87,6 +88,7 @@ export function DayPlan({
   below,
   after,
   onOpen = openCatalog,
+  onDrag,
 }: {
   day: RoutineDay;
   progress?: DayProgress;
@@ -99,32 +101,39 @@ export function DayPlan({
   /** Una línea debajo del ejercicio, sin panel. */
   after?: (ex: ScheduledExercise) => ReactNode;
   onOpen?: Open;
+  /** Se sostuvo un bloque y se soltó en otro puesto, o en el mismo. Sin esto la lista no se arrastra. */
+  onDrag?: (from: number, to: number) => void;
 }) {
   const pictures = usePictures();
   const blocks = toBlocks(day.exercises);
   // Número del primer ejercicio de cada bloque (la numeración sigue a través de las biseries).
   const starts = blocks.map((_, i) => 1 + blocks.slice(0, i).reduce((sum, b) => sum + b.items.length, 0));
   const showRest = commonRest(day) === null;
+  const card = (b: Block, i: number) => (
+    <BlockCard
+      key={b.items[0].id}
+      block={b}
+      start={starts[i]}
+      showRest={showRest}
+      progress={progress}
+      pictures={pictures}
+      flags={flags}
+      before={before}
+      below={below}
+      after={after}
+      onOpen={onOpen}
+    />
+  );
+  if (!onDrag) return <View>{blocks.map(card)}</View>;
   return (
-    <View>
-      {blocks.map((b, i) => (
-        <BlockCard
-          key={b.items[0].id}
-          block={b}
-          start={starts[i]}
-          showRest={showRest}
-          progress={progress}
-          pictures={pictures}
-          flags={flags}
-          before={before}
-          below={below}
-          after={after}
-          onOpen={onOpen}
-        />
-      ))}
-    </View>
+    <DragList flat items={blocks} keyOf={(b) => b.items[0].id} holdMs={HOLD_TO_EDIT_MS} onDrop={onDrag}>
+      {card}
+    </DragList>
   );
 }
+
+/** En Hoy se sostiene un poco más que en Editar hoy, porque además entra a editar. */
+const HOLD_TO_EDIT_MS = 500;
 
 /** Donde empieza el nombre: el número y su espacio. */
 export const NAME_LEFT = 40;
@@ -221,6 +230,7 @@ function ExerciseRow({
   const c = useTheme();
   const t = useT();
   const p = t.today.plan;
+  const hold = useHold();
   const current = ex.options.find((o) => o.exerciseId === progress?.exerciseId) ?? proposedOption(ex);
   const flag = flags?.[current.exerciseId];
   const picture = pictures?.get(current.exerciseId);
@@ -235,60 +245,63 @@ function ExerciseRow({
   if (showRest) details.push(t.today.change.rest(formatRestOf(ex, t)));
 
   return (
-    <Pressable
-      accessibilityRole="button"
-      onPress={() => onOpen(ex, current.exerciseId)}
-      style={({ pressed }) => ({
-        minHeight: touch,
-        paddingVertical: space.md,
-        flexDirection: 'row',
-        gap: space.md,
-        opacity: pressed ? 0.6 : 1,
-      })}>
-      <View style={{ width: NAME_LEFT - space.md }}>
-        {complete ? (
-          <CheckMark on size={26} />
-        ) : (
-          <Txt variant="subheading" style={{ fontWeight: '400', color: started ? c.text : c.textFaint }}>
-            {number}
+    <DragHandle>
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => onOpen(ex, current.exerciseId)}
+        {...hold}
+        style={({ pressed }) => ({
+          minHeight: touch,
+          paddingVertical: space.md,
+          flexDirection: 'row',
+          gap: space.md,
+          opacity: pressed ? 0.6 : 1,
+        })}>
+        <View style={{ width: NAME_LEFT - space.md }}>
+          {complete ? (
+            <CheckMark on size={26} />
+          ) : (
+            <Txt variant="subheading" style={{ fontWeight: '400', color: started ? c.text : c.textFaint }}>
+              {number}
+            </Txt>
+          )}
+          {joined ? (
+            <View
+              style={{
+                flex: 1,
+                width: 2,
+                marginLeft: 4,
+                marginTop: 6,
+                marginBottom: -space.md,
+                backgroundColor: c.accent,
+              }}
+            />
+          ) : null}
+        </View>
+        <View style={{ flex: 1, gap: 3 }}>
+          <Txt variant="subheading" style={{ color: complete ? c.dimmed : c.text }}>
+            {title}
           </Txt>
-        )}
-        {joined ? (
-          <View
-            style={{
-              flex: 1,
-              width: 2,
-              marginLeft: 4,
-              marginTop: 6,
-              marginBottom: -space.md,
-              backgroundColor: c.accent,
-            }}
-          />
-        ) : null}
-      </View>
-      <View style={{ flex: 1, gap: 3 }}>
-        <Txt variant="subheading" style={{ color: complete ? c.dimmed : c.text }}>
-          {title}
-        </Txt>
-        <Txt style={{ fontWeight: '500', color: complete ? c.dimmed : c.text }}>
-          {started ? t.common.countOf(progress?.done ?? 0, ex.sets) : formatSetsReps(ex)}
-          <Txt variant="small" muted>
-            {`, ${details.join(', ')}`}
+          <Txt style={{ fontWeight: '500', color: complete ? c.dimmed : c.text }}>
+            {started ? t.common.countOf(progress?.done ?? 0, ex.sets) : formatSetsReps(ex)}
+            <Txt variant="small" muted>
+              {`, ${details.join(', ')}`}
+            </Txt>
           </Txt>
-        </Txt>
-        {flag ? <Warning size={18}>{flagLine(flag, t)}</Warning> : null}
-        {ex.optionMode === 'alternar' && others.length > 0 ? (
-          <Txt variant="small" muted>
-            {p.alternates(others.join(', '))}
-          </Txt>
-        ) : null}
-        {ex.note ? (
-          <Txt variant="small" muted>
-            {ex.note}
-          </Txt>
-        ) : null}
-      </View>
-      <ExercisePicture of={picture} dim={complete} />
-    </Pressable>
+          {flag ? <Warning size={18}>{flagLine(flag, t)}</Warning> : null}
+          {ex.optionMode === 'alternar' && others.length > 0 ? (
+            <Txt variant="small" muted>
+              {p.alternates(others.join(', '))}
+            </Txt>
+          ) : null}
+          {ex.note ? (
+            <Txt variant="small" muted>
+              {ex.note}
+            </Txt>
+          ) : null}
+        </View>
+        <ExercisePicture of={picture} dim={complete} />
+      </Pressable>
+    </DragHandle>
   );
 }

@@ -1,5 +1,6 @@
 // Cambios de hoy: la lista de ejercicios de hoy como una lista de "partidas" que se pueden reordenar,
 // cambiar, agregar o quitar sin tocar la rutina. Funciones puras, sin base de datos.
+import { moveTo } from './drag';
 import type { LoggedSet } from './logging';
 import { restFor } from './rest';
 import { type Effort, type Routine, type RoutineDay, type ScheduledExercise, sameEffort, toBlocks } from './routine';
@@ -185,18 +186,18 @@ export function belongsTo(set: Pick<LoggedSet, 'scheduledExerciseId' | 'exercise
  */
 export function moveBlock<T>(items: T[], list: ScheduledExercise[], index: number, dir: -1 | 1): T[] {
   const blocks = toBlocks(list);
-  const ranges: [number, number][] = [];
-  let start = 0;
-  for (const b of blocks) {
-    ranges.push([start, start + b.items.length]);
-    start += b.items.length;
-  }
-  const bi = ranges.findIndex(([a, z]) => index >= a && index < z);
+  let end = 0;
+  const bi = blocks.findIndex((b) => index < (end += b.items.length));
   const target = bi + dir;
-  if (bi === -1 || target < 0 || target >= ranges.length) return items;
-  const chunks = ranges.map(([a, z]) => items.slice(a, z));
-  [chunks[bi], chunks[target]] = [chunks[target], chunks[bi]];
-  return chunks.flat();
+  if (bi === -1 || target < 0 || target >= blocks.length) return items;
+  return placeBlock(items, list, bi, target);
+}
+
+/** Lleva el bloque `from` (contando bloques, no ejercicios) al puesto `to`, como al arrastrarlo. */
+export function placeBlock<T>(items: T[], list: ScheduledExercise[], from: number, to: number): T[] {
+  let start = 0;
+  const chunks = toBlocks(list).map((b) => items.slice(start, (start += b.items.length)));
+  return moveTo(chunks, from, to).flat();
 }
 
 export function updateItem(items: TodayItem[], id: string, patch: Partial<Omit<TodayItem, 'id'>>): TodayItem[] {

@@ -58,7 +58,7 @@ export const routines = {
     restLabel: 'Días de descanso después',
     cycleNote:
       'Toca el día que sigue al último que hiciste, sin importar la fecha. Si un día no vas, te sigue tocando hasta que lo hagas o lo saltes.',
-    tapNote: 'Toca un día para editar sus ejercicios.',
+    tapNote: 'Toca un día para editar sus ejercicios. Mantenlo pulsado para moverlo.',
     tooManyDays: 'Para pasar a días de la semana, la rutina puede tener como mucho 7 días.',
     restAfter: (n: number) =>
       n === 0 ? 'Sin descanso después' : n === 1 ? '1 día de descanso después' : `${n} días de descanso después`,

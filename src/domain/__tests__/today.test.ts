@@ -9,6 +9,7 @@ import {
   gluePairs,
   moveBlock,
   pairItems,
+  placeBlock,
   removeItem,
   unpairItems,
   updateItem,
@@ -67,6 +68,9 @@ describe('lista de hoy', () => {
     expect(up.map((i) => i.scheduledId)).toEqual(['b', 'c', 'a', 'd']);
     expect(moveBlock(items, list, 0, -1)).toBe(items); // el primero no sube más
     expect(differsFromRoutine(down, ['a', 'b', 'c', 'd'])).toBe(true);
+    // Arrastrar: D al primer puesto, y la biserie entera al último.
+    expect(placeBlock(items, list, 2, 0).map((i) => i.scheduledId)).toEqual(['d', 'a', 'b', 'c']);
+    expect(placeBlock(items, list, 1, 2).map((i) => i.scheduledId)).toEqual(['a', 'd', 'b', 'c']);
   });
 
   it('agrega y quita ejercicios', () => {
