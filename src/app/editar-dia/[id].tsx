@@ -37,7 +37,7 @@ import { LeaveDialog, useLeaveGuard } from '@/ui/leave-guard';
 import { EditBlock } from '@/ui/edit-block';
 import { usePictures } from '@/ui/exercise-picture';
 import { Field } from '@/ui/fields';
-import { FloatPanel, TextButton } from '@/ui/pieces';
+import { FloatPanel, TextButton, Wide } from '@/ui/pieces';
 import { Button, Txt, ScreenTitle } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { useRestTimer } from '@/ui/rest-timer';
@@ -201,7 +201,7 @@ export default function EditDayScreen() {
         ]}
         keyboardShouldPersistTaps="handled">
         <ScreenTitle>{t.titles.editDay}</ScreenTitle>
-        <Txt muted>{`${savedDay ? k.savedNote : k.routineNote} ${t.today.edit.hold}`}</Txt>
+        <Txt muted>{savedDay ? k.savedNote : k.routineNote}</Txt>
         <Field strong label={k.name} value={draft.name} onChangeText={(name) => setDraft({ ...draft, name })} />
         {savedDay || loaded.cycle ? null : (
           <View style={{ gap: space.xs }}>
@@ -218,6 +218,9 @@ export default function EditDayScreen() {
         )}
 
         <View style={{ marginTop: space.sm }}>
+          <Txt variant="small" muted style={{ marginBottom: 14 }}>
+            {t.today.edit.hold}
+          </Txt>
           <DragList
             items={blocks}
             keyOf={(b) => b.items[0].id}
@@ -262,7 +265,9 @@ export default function EditDayScreen() {
             )}
           </DragList>
         </View>
-        <Button title={t.today.edit.add} icon="add" kind="secondary" onPress={() => setPicker({ mode: 'add' })} />
+        <Wide>
+          <Button title={t.today.edit.add} icon="add" kind="secondary" onPress={() => setPicker({ mode: 'add' })} />
+        </Wide>
 
         <LeaveDialog
           visible={guard.asking || asking}

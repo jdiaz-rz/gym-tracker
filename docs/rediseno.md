@@ -16,7 +16,8 @@ Sale del tablero «App de entrenamiento: interfaz premium» de Julián. Todo va 
 ### Hoy
 - Encabezado con el cuerpo y los músculos del día en rojo, cuánto es, y un botón que abre directo el ejercicio que toca («Empezar con…» o «Seguir con…»).
 - El día sin hacer muestra tres botones con icono en vez de tres renglones.
-- La lista va sin tarjetas: número, nombre y series a la derecha. El descanso se dice una sola vez arriba si es el mismo en todo el día.
+- La lista va sin tarjetas: número, nombre con sus series y la figura. «Cambiar día» y «Editar hoy» son dos cuadros con icono junto a «Ejercicios de hoy».
+- El descanso se dice una sola vez arriba si es el mismo en todo el día.
 - Las biseries van en un panel, unidas con una barra roja.
 
 ### Anotar series
@@ -52,6 +53,7 @@ Sale del tablero «App de entrenamiento: interfaz premium» de Julián. Todo va 
 - En el tablero «Usar esta» cambia al instante; en la app pregunta desde cuándo, porque desde hoy los días que ya pasaron quedan como saltados.
 - En Editar rutina las opciones de cada día (duplicar, guardar, quitar) salen al tocar los tres puntos, no siempre.
 - En Editar hoy, Editar día y Editar rutina se abre una cosa a la vez: queda en una tarjeta roja con su panel adentro, y lo demás se apaga un poco.
+- Los ejercicios se ordenan sosteniéndolos y arrastrándolos, sin flechas; el número va en la esquina de la figura. En el detalle de un día, editar es el lápiz de arriba.
 - Cada ejercicio se resume corto: «4 × 4–6, 1–2 en reserva, 2:00».
 - Al guardar un día aparte, el aviso sale debajo de ese mismo día.
 - En Editar día el botón Guardar queda siempre a la vista, abajo.
@@ -151,3 +153,4 @@ Sale del tablero «App de entrenamiento: interfaz premium» de Julián. Todo va 
 - **Plan de salidas:** el cuadrito de un día hecho en parte lleva siempre el mismo relleno bajo; cuánto fue va en el renglón («3 de 4 km»). Si alguna salida va por minutos, arriba se cuentan salidas y el cuadrito dice los minutos («45'»). Al cumplir el plan dice «Cumpliste tu plan».
 - **Mapa en grande:** el botón de abajo a la derecha está siempre: mientras se graba vuelve a la persona, y en una salida guardada muestra el recorrido completo.
 - **Fin del descanso:** el tablero deja el panel grande con «Seguir» y la barra con «Abrir»; Julián pidió quitarlos el 2026-12-26. El panel se quita solo, se pasa al ejercicio que sigue y la barra roja dura 5 segundos ahí.
+- **Mover un ejercicio:** el tablero solo lo muestra en Editar hoy; en la app también se sostiene en Hoy (medio segundo) y al soltar se abre Editar hoy. Con lector de pantalla se sube y se baja desde las acciones del renglón. Los días de una rutina «en orden» se arrastran y conservan Subir y Bajar en sus tres puntos.

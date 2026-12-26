@@ -604,6 +604,22 @@ export const ICON_SHAPES = {
     ['path', { d: 'M3.500 17.500L9 10.500l4.500 5.500 2.500-3 4.500 5' }],
     ['path', { fill: '#b32424', stroke: 'none', d: 'M16.500 6.500l1.750 1v2l-1.750 1-1.750-1v-2z' }],
   ],
+  /** Un calendario con dos flechas: cambiar el día que toca. */
+  changeDay: [
+    [
+      'path',
+      {
+        d: 'M20.750 11V6.750a2 2 0 0 0-2-2H5.250a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2H9M3.250 9.500h17.500M7.750 2.500v4M16.250 2.500v4',
+      },
+    ],
+    [
+      'path',
+      {
+        stroke: '#b32424',
+        d: 'M11.500 15h9.250M18 12.250L20.750 15 18 17.750M21 20h-9.250M14.500 17.250L11.750 20l2.750 2.750',
+      },
+    ],
+  ],
   swapDay: [
     ['rect', { x: 2.75, y: 4.25, width: 8, height: 8, rx: 1.5 }],
     [

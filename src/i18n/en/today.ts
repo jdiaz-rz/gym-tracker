@@ -58,7 +58,7 @@ export const today: Dict['today'] = {
     added: (name) => `${name} added today.`,
     replaced: (now, before) => `Today you do ${now} instead of ${before}.`,
     intro: "Changes apply to today only. An exercise with logged sets can't be removed or replaced.",
-    hold: 'Press and hold an exercise to move it.',
+    hold: 'Tap an exercise to edit it. To move it, press and hold it, then drag.',
     biserie: 'Superset, no rest between them',
     up: 'Move up',
     down: 'Move down',

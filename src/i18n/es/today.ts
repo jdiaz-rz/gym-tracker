@@ -56,7 +56,7 @@ export const today = {
     added: (name: string) => `${name} agregado hoy.`,
     replaced: (now: string, before: string) => `Hoy haces ${now} en lugar de ${before}.`,
     intro: 'Los cambios valen solo para hoy. Un ejercicio con series ya anotadas no se puede quitar ni cambiar.',
-    hold: 'Mantén pulsado un ejercicio para moverlo.',
+    hold: 'Toca un ejercicio para editarlo. Para moverlo, mantenlo presionado y arrástralo.',
     biserie: 'Biserie, sin descanso entre ambos',
     up: 'Subir',
     down: 'Bajar',

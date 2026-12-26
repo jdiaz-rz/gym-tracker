@@ -1,4 +1,4 @@
-// Encabezado de las pantallas de adentro: solo «‹ de dónde vengo». El título va en la hoja y se desliza con ella.
+// Encabezado de las pantallas de adentro: «‹ de dónde vengo» y, si la pantalla lo pide, un botón a la derecha. El título va en la hoja y se desliza con ella.
 import { type NativeStackHeaderProps, router } from 'expo-router';
 import { useSyncExternalStore } from 'react';
 import { Pressable, View } from 'react-native';
@@ -9,7 +9,7 @@ import { contentWidth, space, touch, useTheme } from '@/theme';
 import { Icon } from '@/ui/icon';
 import { Txt } from '@/ui/primitives';
 
-export function ScreenHeader({ navigation, route }: NativeStackHeaderProps) {
+export function ScreenHeader({ navigation, route, options }: NativeStackHeaderProps) {
   const c = useTheme();
   const t = useT();
   const insets = useSafeAreaInsets();
@@ -26,7 +26,18 @@ export function ScreenHeader({ navigation, route }: NativeStackHeaderProps) {
   const goBack = () => (navigation.canGoBack() ? navigation.goBack() : router.replace('/'));
   return (
     <View style={{ backgroundColor: c.background, paddingTop: insets.top }}>
-      <View style={[contentWidth, { paddingHorizontal: space.md, paddingTop: space.xs, alignItems: 'flex-start' }]}>
+      <View
+        style={[
+          contentWidth,
+          {
+            paddingLeft: space.md,
+            paddingRight: space.xl,
+            paddingTop: space.xs,
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+          },
+        ]}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={label ? t.common.backTo(label) : t.common.back}
@@ -43,6 +54,7 @@ export function ScreenHeader({ navigation, route }: NativeStackHeaderProps) {
           </View>
           <Txt muted>{label ?? t.common.back}</Txt>
         </Pressable>
+        {options.headerRight?.({ canGoBack: navigation.canGoBack() })}
       </View>
     </View>
   );

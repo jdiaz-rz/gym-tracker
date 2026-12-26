@@ -17,7 +17,7 @@ import { DiscomfortToday } from '@/ui/discomfort-today';
 import { DayPlan, useDayProgress } from '@/ui/day-plan';
 import { DragScroll } from '@/ui/drag-scroll';
 import { MissedDay } from '@/ui/missed-day';
-import { Button, Card, SectionLabel, Txt } from '@/ui/primitives';
+import { Button, Card, IconButton, SectionLabel, Txt } from '@/ui/primitives';
 import { RestDay } from '@/ui/rest-day';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { useRestTimer } from '@/ui/rest-timer';
@@ -137,7 +137,22 @@ export default function TodayScreen() {
 
             {day ? (
               <>
-                <SectionLabel>{s.list}</SectionLabel>
+                <SectionLabel
+                  actions={
+                    <>
+                      {cycle && week.hasSetsToday ? null : (
+                        <IconButton
+                          square
+                          icon="changeDay"
+                          label={s.changeDay}
+                          onPress={() => changeDay(cycle ? 'ciclo' : 'menu')}
+                        />
+                      )}
+                      <IconButton square icon="edit" label={s.editToday} onPress={() => router.push('/editar-hoy')} />
+                    </>
+                  }>
+                  {s.list}
+                </SectionLabel>
                 <DayPlan
                   day={day}
                   progress={progress}
@@ -173,25 +188,6 @@ export default function TodayScreen() {
                     />
                   </View>
                 ) : null}
-                <View
-                  style={{
-                    marginTop: started && !finished ? space.sm : space.xl,
-                    flexDirection: 'row',
-                    gap: space.sm,
-                  }}>
-                  <View style={{ flex: 1 }}>
-                    <Button title={s.editToday} kind="secondary" onPress={() => router.push('/editar-hoy')} />
-                  </View>
-                  {cycle && week.hasSetsToday ? null : (
-                    <View style={{ flex: 1 }}>
-                      <Button
-                        title={s.changeDay}
-                        kind="secondary"
-                        onPress={() => changeDay(cycle ? 'ciclo' : 'menu')}
-                      />
-                    </View>
-                  )}
-                </View>
               </>
             ) : cycle?.now.kind === 'descanso' ? (
               <CycleRest week={week} routine={state.routine} onChanged={reload} />

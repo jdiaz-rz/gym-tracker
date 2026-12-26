@@ -1,17 +1,17 @@
 // Un ejercicio (o una biserie) en Editar hoy y Editar día: se toca para abrirlo, y se cambia de
-// puesto con las flechas o sosteniéndolo y arrastrándolo.
+// puesto sosteniéndolo y arrastrándolo.
 import type { ReactNode } from 'react';
-import { Pressable, View } from 'react-native';
+import { type AccessibilityActionEvent, Pressable, type PressableProps, View } from 'react-native';
 
 import type { Picture } from '@/db/pictures';
 import { type Block, type ScheduledExercise, proposedOption } from '@/domain/routine';
 import { useT } from '@/i18n';
 import { space, useTheme } from '@/theme';
-import { DragHandle, useHold } from '@/ui/drag-list';
+import { DragHandle, useHeld, useHold } from '@/ui/drag-list';
 import { ExercisePicture } from '@/ui/exercise-picture';
 import { FocusBox, FocusPanel, useRowColors } from '@/ui/focus';
 import { Icon } from '@/ui/icon';
-import { Card, IconButton, Txt } from '@/ui/primitives';
+import { Card, Txt } from '@/ui/primitives';
 import { Tile } from '@/ui/rows';
 
 export function EditBlock({
@@ -48,22 +48,25 @@ export function EditBlock({
   const pair = block.kind === 'biserie';
   const here = block.items.some((ex) => ex.id === open);
   const alone = !pair && here;
-  const row = useRowColors(alone, open !== null && !here);
-  const arrows = (
-    <View style={{ flexDirection: 'row' }}>
-      <IconButton icon="up" label={k.up} disabled={first} onPress={() => onMove(-1)} size={22} color={row.icon} />
-      <IconButton icon="down" label={k.down} disabled={last} onPress={() => onMove(1)} size={22} color={row.icon} />
-    </View>
-  );
+  const held = useHeld();
+  // Con lector de pantalla no se arrastra: ahí se sube y se baja desde las acciones del renglón.
+  const moves = {
+    accessibilityActions: [
+      ...(first ? [] : [{ name: 'up', label: k.up }]),
+      ...(last ? [] : [{ name: 'down', label: k.down }]),
+    ],
+    onAccessibilityAction: (e: AccessibilityActionEvent) => onMove(e.nativeEvent.actionName === 'up' ? -1 : 1),
+  };
   return (
-    <Card style={{ padding: alone ? 0 : 6 }}>
+    <Card style={[{ padding: alone ? 0 : 6 }, held ? { backgroundColor: 'transparent' } : null]}>
       {pair ? (
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: 10 }}>
-          <Txt variant="small" muted>
-            {k.biserie}
-          </Txt>
-          {arrows}
-        </View>
+        <DragHandle>
+          <View style={{ minHeight: 40, paddingLeft: 10, justifyContent: 'center' }}>
+            <Txt variant="small" muted>
+              {k.biserie}
+            </Txt>
+          </View>
+        </DragHandle>
       ) : null}
       {block.items.map((ex, i) => (
         <EditRow
@@ -75,7 +78,8 @@ export function EditBlock({
           dim={open !== null && open !== ex.id}
           line={i > 0 && open !== ex.id && open !== block.items[i - 1].id}
           detail={detail(ex)}
-          arrows={pair ? null : arrows}
+          alone={!pair}
+          moves={moves}
           onToggle={() => onToggle(ex.id)}>
           {open === ex.id ? children(ex, i) : null}
         </EditRow>
@@ -108,7 +112,8 @@ function EditRow({
   dim,
   line,
   detail,
-  arrows,
+  alone,
+  moves,
   onToggle,
   children,
 }: {
@@ -121,15 +126,16 @@ function EditRow({
   /** Con la raya que lo separa del de arriba. */
   line: boolean;
   detail: string;
-  /** Las flechas para subirlo o bajarlo; en una biserie van arriba, porque se mueven los dos. */
-  arrows: ReactNode;
+  /** No va en biserie. */
+  alone: boolean;
+  moves: Pick<PressableProps, 'accessibilityActions' | 'onAccessibilityAction'>;
   onToggle: () => void;
   children: ReactNode;
 }) {
   const c = useTheme();
   const row = useRowColors(on, dim);
   const hold = useHold();
-  const alone = arrows !== null;
+  const held = useHeld();
   return (
     <FocusBox on={on} alone={alone}>
       <View
@@ -149,20 +155,21 @@ function EditRow({
               accessibilityState={{ expanded: on }}
               onPress={onToggle}
               {...hold}
+              {...moves}
               style={({ pressed }) => ({
                 minHeight: 64,
                 paddingVertical: 10,
                 flexDirection: 'row',
                 alignItems: 'center',
-                gap: 10,
-                opacity: pressed ? 0.6 : 1,
+                gap: space.md,
+                opacity: pressed && !held ? 0.6 : 1,
               })}>
-              <ExercisePicture of={picture} size={48} dim={dim} />
+              <View>
+                <ExercisePicture of={picture} size={50} dim={dim} />
+                <Badge n={number} />
+              </View>
               <View style={{ flex: 1, gap: 2 }}>
                 <Txt variant="subheading" style={[{ color: row.title }, on ? { fontSize: 20, lineHeight: 25 } : null]}>
-                  <Txt variant="subheading" style={{ fontWeight: '400', color: on ? row.soft : c.textFaint }}>
-                    {`${number}  `}
-                  </Txt>
                   {ex.options.map((o) => o.exerciseName).join(' / ')}
                 </Txt>
                 <Txt variant="small" style={{ color: row.soft }}>
@@ -172,10 +179,31 @@ function EditRow({
             </Pressable>
           </DragHandle>
         </View>
-        {arrows}
       </View>
       {on ? <FocusPanel alone={alone}>{children}</FocusPanel> : null}
     </FocusBox>
+  );
+}
+
+/** El puesto del ejercicio, en la esquina de su figura. */
+function Badge({ n }: { n: number }) {
+  const c = useTheme();
+  return (
+    <View
+      style={{
+        position: 'absolute',
+        left: -5,
+        top: -5,
+        minWidth: 20,
+        height: 20,
+        paddingHorizontal: 5,
+        borderRadius: 10,
+        backgroundColor: c.light ? '#0F0F0F' : '#F2F2F2',
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}>
+      <Txt style={{ fontSize: 12, lineHeight: 16, fontWeight: '700', color: c.light ? '#F0F0F0' : '#0A0A0A' }}>{n}</Txt>
+    </View>
   );
 }
 

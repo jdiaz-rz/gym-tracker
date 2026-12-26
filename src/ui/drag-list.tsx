@@ -20,7 +20,7 @@ import { useDragScroll } from '@/ui/drag-scroll';
 import { CARD_BLEED } from '@/ui/primitives';
 
 /** Cuánto se sostiene para agarrar un renglón. */
-const HOLD_MS = 350;
+const HOLD_MS = 300;
 const SLIDE = { duration: 160 };
 /** A esta distancia del borde la pantalla empieza a deslizarse sola, hasta esta velocidad por cuadro. */
 const EDGE = 90;
@@ -35,6 +35,10 @@ type Grip = {
 };
 
 const GripContext = createContext<Grip | null>(null);
+const HeldContext = createContext(false);
+
+/** Si este renglón es el que se lleva: el fondo se lo pone la lista. */
+export const useHeld = () => useContext(HeldContext);
 
 /** Lo que va en el `Pressable` de un `DragHandle`: al sostenerlo no cuenta como toque. */
 export function useHold() {
@@ -78,7 +82,6 @@ export function DragList<T>({
   keyOf,
   gap = 0,
   holdMs = HOLD_MS,
-  flat,
   onLift,
   onDrop,
   children,
@@ -87,8 +90,6 @@ export function DragList<T>({
   keyOf: (item: T) => string;
   gap?: number;
   holdMs?: number;
-  /** Los renglones no tienen fondo propio: al levantar uno se le pone. */
-  flat?: boolean;
   /** Se levantó. Si está abierto conviene cerrarlo; a los de arriba no, porque la lista se correría bajo el dedo. */
   onLift?: (item: T) => void;
   /** Se soltó. Si quedó donde estaba, `from` y `to` son iguales. */
@@ -210,9 +211,7 @@ export function DragList<T>({
           <DragRow
             index={i}
             gap={gap}
-            flat={flat}
             held={held === order[i]}
-            other={held !== null && held !== order[i]}
             heights={heights}
             onHeight={(h) => measured(order[i], h)}
             from={from}
@@ -229,9 +228,7 @@ export function DragList<T>({
 function DragRow({
   index,
   gap,
-  flat,
   held,
-  other,
   heights,
   onHeight,
   from,
@@ -241,10 +238,7 @@ function DragRow({
 }: {
   index: number;
   gap: number;
-  flat?: boolean;
   held: boolean;
-  /** Se está llevando otro. */
-  other: boolean;
   heights: SharedValue<number[]>;
   onHeight: (height: number) => void;
   from: SharedValue<number>;
@@ -263,14 +257,8 @@ function DragRow({
     return { transform: [{ translateY: withTiming(shift, SLIDE) }, { scale: 1 }] };
   });
   return (
-    <Animated.View
-      onLayout={(e) => onHeight(e.nativeEvent.layout.height)}
-      style={[
-        { opacity: other ? 0.55 : 1, zIndex: held ? 1 : 0 },
-        held ? { shadowColor: '#000', shadowOpacity: c.light ? 0.2 : 0.6, shadowRadius: 14 } : null,
-        style,
-      ]}>
-      {held && flat ? (
+    <Animated.View onLayout={(e) => onHeight(e.nativeEvent.layout.height)} style={[{ zIndex: held ? 1 : 0 }, style]}>
+      {held ? (
         <View
           style={{
             position: 'absolute',
@@ -279,11 +267,12 @@ function DragRow({
             left: -CARD_BLEED,
             right: -CARD_BLEED,
             borderRadius: radius.lg,
-            backgroundColor: c.control,
+            backgroundColor: c.light ? c.surface : '#262626',
+            boxShadow: c.light ? '0 18px 40px rgba(20,20,20,0.36)' : '0 18px 40px rgba(0,0,0,0.6)',
           }}
         />
       ) : null}
-      {children}
+      <HeldContext value={held}>{children}</HeldContext>
       {held ? (
         <View
           pointerEvents="none"
@@ -294,8 +283,8 @@ function DragRow({
             left: -CARD_BLEED,
             right: -CARD_BLEED,
             borderRadius: radius.lg,
-            borderWidth: 1,
-            borderColor: c.accentBright,
+            borderWidth: 2,
+            borderColor: c.text,
           }}
         />
       ) : null}

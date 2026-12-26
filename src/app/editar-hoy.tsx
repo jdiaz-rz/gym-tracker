@@ -25,6 +25,7 @@ import { ExercisePicker } from '@/ui/exercise-picker';
 import { EditBlock } from '@/ui/edit-block';
 import { usePictures } from '@/ui/exercise-picture';
 import { useLeaveGuard } from '@/ui/leave-guard';
+import { Wide } from '@/ui/pieces';
 import { Button, Card, Txt, ScreenTitle } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { ExerciseEditor, isOwn, todayDetail } from '@/ui/today-editor';
@@ -153,8 +154,11 @@ export default function EditTodayScreen() {
           },
         ]}>
         <ScreenTitle>{t.titles.editToday}</ScreenTitle>
-        <Txt muted>{`${k.intro} ${k.hold}`}</Txt>
+        <Txt muted>{k.intro}</Txt>
         <View style={{ marginTop: space.sm }}>
+          <Txt variant="small" muted style={{ marginBottom: 14 }}>
+            {k.hold}
+          </Txt>
           <DragList
             items={blocks}
             keyOf={(b) => b.items[0].id}
@@ -206,7 +210,9 @@ export default function EditTodayScreen() {
             )}
           </DragList>
         </View>
-        <Button title={k.add} icon="add" kind="secondary" onPress={() => setPicker({ mode: 'add' })} />
+        <Wide>
+          <Button title={k.add} icon="add" kind="secondary" onPress={() => setPicker({ mode: 'add' })} />
+        </Wide>
         {differsFromRoutine(items, dayIds) && !isSavedDay(day.id) ? (
           <Card style={{ padding: space.lg, marginTop: space.sm }}>
             <Txt variant="subheading">{k.differsTitle}</Txt>

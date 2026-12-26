@@ -8,7 +8,7 @@ import { useT } from '@/i18n';
 import { space, useTheme } from '@/theme';
 import { BodyPair } from '@/ui/body-mini';
 import { daySummary } from '@/ui/day-plan';
-import { DragHandle, useHold } from '@/ui/drag-list';
+import { DragHandle, useHeld, useHold } from '@/ui/drag-list';
 import { FocusBox, FocusPanel, useRowColors } from '@/ui/focus';
 import { Icon } from '@/ui/icon';
 import { IconButton, Txt } from '@/ui/primitives';
@@ -49,6 +49,7 @@ export function EditDayRow({
   const empty = day.exercises.length === 0;
   const row = useRowColors(open, dim);
   const hold = useHold();
+  const held = useHeld();
   return (
     <FocusBox on={open}>
       <View
@@ -71,7 +72,7 @@ export function EditDayRow({
                 flexDirection: 'row',
                 alignItems: 'center',
                 gap: 10,
-                opacity: pressed ? 0.6 : 1,
+                opacity: pressed && !held ? 0.6 : 1,
               })}>
               <View style={{ flex: 1, gap: 1 }}>
                 <Txt variant="small" style={{ color: row.soft }}>

@@ -25,7 +25,7 @@ import { restsAfter } from '@/domain/rest';
 import type { Dict } from '@/i18n/es';
 import { space, touch, useTheme } from '@/theme';
 import { flagLine } from '@/ui/discomfort-ui';
-import { DragHandle, DragList, useHold } from '@/ui/drag-list';
+import { DragHandle, DragList, useHeld, useHold } from '@/ui/drag-list';
 import { ExercisePicture, usePictures } from '@/ui/exercise-picture';
 import { Warning } from '@/ui/pieces';
 import { Card, CheckMark, Txt } from '@/ui/primitives';
@@ -126,7 +126,7 @@ export function DayPlan({
   );
   if (!onDrag) return <View>{blocks.map(card)}</View>;
   return (
-    <DragList flat items={blocks} keyOf={(b) => b.items[0].id} holdMs={HOLD_TO_EDIT_MS} onDrop={onDrag}>
+    <DragList items={blocks} keyOf={(b) => b.items[0].id} holdMs={HOLD_TO_EDIT_MS} onDrop={onDrag}>
       {card}
     </DragList>
   );
@@ -170,7 +170,7 @@ function BlockCard({
       <ExerciseRow
         ex={ex}
         number={start + i}
-        joined={i < block.items.length - 1}
+        joined={{ up: i > 0, down: i < block.items.length - 1 }}
         showRest={showRest && block.kind !== 'biserie'}
         progress={progress?.[ex.id]}
         pictures={pictures}
@@ -218,8 +218,8 @@ function ExerciseRow({
 }: {
   ex: ScheduledExercise;
   number: number;
-  /** El que sigue va en biserie con este: una barra roja los une. */
-  joined: boolean;
+  /** Va en biserie con el de arriba o el de abajo: una barra roja los une. */
+  joined: { up: boolean; down: boolean };
   showRest: boolean;
   progress?: { done: number; exerciseId: string };
   pictures: Map<string, Picture> | null;
@@ -231,6 +231,7 @@ function ExerciseRow({
   const t = useT();
   const p = t.today.plan;
   const hold = useHold();
+  const held = useHeld();
   const current = ex.options.find((o) => o.exerciseId === progress?.exerciseId) ?? proposedOption(ex);
   const flag = flags?.[current.exerciseId];
   const picture = pictures?.get(current.exerciseId);
@@ -243,6 +244,9 @@ function ExerciseRow({
   const details = [effort.charAt(0).toLowerCase() + effort.slice(1)];
   if (before && !started && before > ex.sets) details.unshift(p.before(before));
   if (showRest) details.push(t.today.change.rest(formatRestOf(ex, t)));
+  const detail = details.join(', ');
+
+  const bar = { position: 'absolute', left: 4, width: 2, backgroundColor: c.accent } as const;
 
   return (
     <DragHandle>
@@ -254,10 +258,11 @@ function ExerciseRow({
           minHeight: touch,
           paddingVertical: space.md,
           flexDirection: 'row',
+          alignItems: 'center',
           gap: space.md,
-          opacity: pressed ? 0.6 : 1,
+          opacity: pressed && !held ? 0.6 : 1,
         })}>
-        <View style={{ width: NAME_LEFT - space.md }}>
+        <View style={{ width: NAME_LEFT - space.md, alignSelf: 'stretch', justifyContent: 'center' }}>
           {complete ? (
             <CheckMark on size={26} />
           ) : (
@@ -265,29 +270,21 @@ function ExerciseRow({
               {number}
             </Txt>
           )}
-          {joined ? (
-            <View
-              style={{
-                flex: 1,
-                width: 2,
-                marginLeft: 4,
-                marginTop: 6,
-                marginBottom: -space.md,
-                backgroundColor: c.accent,
-              }}
-            />
-          ) : null}
+          {joined.up ? <View style={[bar, { top: -space.md, bottom: '50%', marginBottom: 16 }]} /> : null}
+          {joined.down ? <View style={[bar, { bottom: -space.md, top: '50%', marginTop: 16 }]} /> : null}
         </View>
         <View style={{ flex: 1, gap: 3 }}>
           <Txt variant="subheading" style={{ color: complete ? c.dimmed : c.text }}>
             {title}
           </Txt>
-          <Txt style={{ fontWeight: '500', color: complete ? c.dimmed : c.text }}>
-            {started ? t.common.countOf(progress?.done ?? 0, ex.sets) : formatSetsReps(ex)}
-            <Txt variant="small" muted>
-              {`, ${details.join(', ')}`}
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 9 }}>
+            <Txt style={{ fontWeight: '600', color: complete ? c.dimmed : c.text }}>
+              {started ? t.common.countOf(progress?.done ?? 0, ex.sets) : formatSetsReps(ex)}
             </Txt>
-          </Txt>
+            <Txt variant="small" muted>
+              {detail.charAt(0).toUpperCase() + detail.slice(1)}
+            </Txt>
+          </View>
           {flag ? <Warning size={18}>{flagLine(flag, t)}</Warning> : null}
           {ex.optionMode === 'alternar' && others.length > 0 ? (
             <Txt variant="small" muted>

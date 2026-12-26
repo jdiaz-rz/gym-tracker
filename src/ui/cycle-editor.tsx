@@ -66,7 +66,6 @@ export function CycleEditor({
       {routine.days.length ? (
         <Card style={{ padding: 6 }}>
           <DragList
-            flat
             items={routine.days}
             keyOf={(d) => d.id}
             onLift={(d) => openId === d.id && setOpen(null)}

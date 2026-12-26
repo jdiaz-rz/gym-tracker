@@ -1,4 +1,4 @@
-// Botones al final del detalle de un día: editarlo, guardarlo como día guardado o cambiarlo esta semana.
+// Botones al final del detalle de un día: guardarlo como día guardado o cambiarlo esta semana.
 import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useState } from 'react';
@@ -37,12 +37,6 @@ export function DayActions({ day, week }: { day: RoutineDay; week: Week }) {
           {a.savedDayWhen(relativeDay(date, week.today, t))}
         </Txt>
       ) : null}
-      <Button
-        title={saved ? a.editSaved : a.edit}
-        icon="edit"
-        kind="secondary"
-        onPress={() => router.push({ pathname: '/editar-dia/[id]', params: { id: day.id } })}
-      />
       {canReplace ? (
         <Button
           title={a.replaceWithSaved}

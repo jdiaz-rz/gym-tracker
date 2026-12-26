@@ -1,13 +1,14 @@
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { ScrollView } from 'react-native';
 
 import { useT } from '@/i18n';
 import { dayAsPlanned, todayChanged } from '@/db/week';
+import { isSavedDay } from '@/domain/routine';
 import { contentWidth, space, useTheme } from '@/theme';
 import { TitleWithBody, musclesOf, useMuscleOf } from '@/ui/body-mini';
 import { DayPlan, daySummary } from '@/ui/day-plan';
 import { DayActions } from '@/ui/day-actions';
-import { Txt } from '@/ui/primitives';
+import { IconButton, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { useWeek } from '@/ui/use-week';
 
@@ -30,7 +31,21 @@ export default function RoutineDayScreen() {
         contentWidth,
         { padding: space.xl, paddingTop: space.xs, paddingBottom: space.xxl + REST_BAR_SPACE },
       ]}>
-      <Stack.Screen options={{ title: day?.name ?? '' }} />
+      <Stack.Screen
+        options={{
+          title: day?.name ?? '',
+          headerRight: base
+            ? () => (
+                <IconButton
+                  square
+                  icon="edit"
+                  label={isSavedDay(base.id) ? t.today.dayActions.editSaved : t.today.dayActions.edit}
+                  onPress={() => router.push({ pathname: '/editar-dia/[id]', params: { id: base.id } })}
+                />
+              )
+            : undefined,
+        }}
+      />
       {day ? (
         <>
           <TitleWithBody

@@ -157,6 +157,7 @@ export function IconButton({
   filled,
   grow,
   big,
+  square,
   color,
   size = 24,
 }: {
@@ -170,23 +171,26 @@ export function IconButton({
   grow?: boolean;
   /** Más grande, para el único número de un panel. */
   big?: boolean;
+  /** Un cuadro con fondo sobre la página, como «Editar hoy» junto al título. */
+  square?: boolean;
   color?: string;
   size?: number;
 }) {
   const c = useTheme();
+  const shade = square ? (c.light ? c.surface : c.panel) : filled ? c.control : 'transparent';
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
       disabled={disabled}
       onPress={onPress}
-      hitSlop={2}
+      hitSlop={square ? 4 : 2}
       style={({ pressed }) => ({
-        width: grow ? undefined : big ? 56 : filled ? 44 : touch,
+        width: grow ? undefined : big ? 56 : filled || square ? 44 : touch,
         flex: grow ? 1 : undefined,
-        height: big ? 56 : touch,
-        borderRadius: big ? radius.md : radius.sm + 2,
-        backgroundColor: filled ? c.control : 'transparent',
+        height: big ? 56 : square ? 44 : touch,
+        borderRadius: big || square ? radius.md : radius.sm + 2,
+        backgroundColor: shade,
         alignItems: 'center',
         justifyContent: 'center',
         opacity: disabled ? 0.35 : pressed ? 0.6 : 1,
@@ -348,11 +352,26 @@ export function CheckMark({ on, size = 24 }: { on: boolean; size?: number }) {
 }
 
 /** Título de una sección dentro de la pantalla. */
-export function SectionLabel({ children }: { children: ReactNode }) {
-  return (
-    <Txt accessibilityRole="header" variant="heading" style={{ marginTop: space.xxl, marginBottom: space.md }}>
+export function SectionLabel({
+  children,
+  actions,
+}: {
+  children: ReactNode;
+  /** Botones al lado del título. */
+  actions?: ReactNode;
+}) {
+  const around = { marginTop: space.xxl, marginBottom: space.md };
+  const title = (
+    <Txt accessibilityRole="header" variant="heading" style={actions ? { flex: 1 } : around}>
       {children}
     </Txt>
+  );
+  if (!actions) return title;
+  return (
+    <View style={[around, { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: space.sm }]}>
+      {title}
+      {actions}
+    </View>
   );
 }
 
