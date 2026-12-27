@@ -15,6 +15,8 @@ export type SeedExercise = {
   primaryMuscle: Muscle;
   secondaryMuscles: Muscle[];
   kind: ExerciseKind;
+  /** Se mide por tiempo y no por repeticiones. */
+  timed?: boolean;
   /** La primera es la variante por defecto. */
   variants: SeedVariant[];
 };
@@ -45,6 +47,8 @@ function ex(
     })),
   };
 }
+
+const byTime = (e: SeedExercise): SeedExercise => ({ ...e, timed: true });
 
 const C = 'compuesto';
 const A = 'aislamiento';
@@ -639,6 +643,74 @@ export const CATALOG_SEED: SeedExercise[] = [
     ['elevacion de piernas', 'silla romana'],
   ),
   ex('lenador-polea', 'Leñador en polea', 'oblicuos', ['abdomen'], A, [['polea', 'Polea', 'polea']], ['woodchopper']),
+
+  // Por tiempo
+  byTime(
+    ex(
+      'plancha',
+      'Plancha',
+      'abdomen',
+      ['oblicuos'],
+      A,
+      [['suelo', 'En el suelo', 'peso_corporal']],
+      ['plancha frontal', 'plank'],
+    ),
+  ),
+  byTime(
+    ex(
+      'plancha-lateral',
+      'Plancha lateral',
+      'oblicuos',
+      ['abdomen'],
+      A,
+      [['suelo', 'En el suelo', 'peso_corporal']],
+      ['side plank'],
+    ),
+  ),
+  byTime(
+    ex(
+      'hollow-hold',
+      'Hollow hold',
+      'abdomen',
+      [],
+      A,
+      [['suelo', 'En el suelo', 'peso_corporal']],
+      ['barquito', 'cuerpo hueco', 'hollow body'],
+    ),
+  ),
+  byTime(
+    ex(
+      'colgarse-barra',
+      'Colgarse de la barra',
+      'antebrazo',
+      ['dorsal'],
+      A,
+      [['colgado', 'Peso corporal', 'peso_corporal']],
+      ['colgado', 'dead hang'],
+    ),
+  ),
+  byTime(
+    ex(
+      'sentadilla-pared',
+      'Sentadilla en la pared',
+      'cuadriceps',
+      ['gluteo'],
+      A,
+      [['pared', 'Peso corporal', 'peso_corporal']],
+      ['isometrica', 'wall sit'],
+    ),
+  ),
+  byTime(
+    ex(
+      'paseo-granjero',
+      'Paseo del granjero',
+      'antebrazo',
+      ['trapecio'],
+      C,
+      [['mancuernas', 'Mancuernas', 'mancuernas']],
+      ['caminata del granjero', 'farmer walk', 'farmer carry'],
+    ),
+  ),
 ];
 
 /** Los músculos que trabaja una variante de fábrica; null si no es de fábrica. */

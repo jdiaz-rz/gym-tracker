@@ -5,6 +5,7 @@ import { Pressable, View } from 'react-native';
 
 import type { DayLift, DayRecord, RankNews } from '@/domain/summary';
 import { loadText, summarizeSets } from '@/domain/logging';
+import { formatSeconds } from '@/domain/timed';
 import { useT } from '@/i18n';
 import type { Dict } from '@/i18n/es';
 import { space, useTheme } from '@/theme';
@@ -176,13 +177,14 @@ export function RankPanel({ news }: { news: RankNews }) {
   );
 }
 
-/** Lo que mejoró un récord: «+5 kg», «+1 rep» o «5 kg menos de ayuda». */
+/** Lo que mejoró un récord: «+5 kg», «+1 rep», «+15 s» o «5 kg menos de ayuda». */
 function gain({ lift, now, before }: DayRecord, t: Dict): string {
   const kg = now.weightKg - before.weightKg;
   const w = `${loadText(Math.abs(kg), lift.unit, t)} ${lift.unit}`;
   if (lift.rule.kind === 'ayuda' && kg < -0.05) return t.summary.lessHelp(w);
   if (lift.rule.kind !== 'ayuda' && kg > 0.05) return `+${w}`;
-  return t.summary.moreReps(Math.max(1, now.reps - before.reps));
+  const more = Math.max(1, now.reps - before.reps);
+  return lift.rule.kind === 'tiempo' ? `+${formatSeconds(more)}` : t.summary.moreReps(more);
 }
 
 /** `quiet`: sin la copa, para una mejora que no es un récord. */
@@ -196,12 +198,12 @@ export function RecordRow({ record, first, quiet }: { record: DayRecord; first: 
       <View style={{ flex: 1 }}>
         <Txt variant="subheading">{lift.exerciseName}</Txt>
         <Txt variant="small" muted>
-          {t.summary.before(summarizeSets([before], lift.unit, t))}
+          {t.summary.before(summarizeSets([before], lift.unit, t, lift.rule.kind === 'tiempo'))}
         </Txt>
       </View>
       <View style={{ alignItems: 'flex-end' }}>
         <Txt variant="heading" style={{ fontSize: 19, lineHeight: 24 }}>
-          {summarizeSets([now], lift.unit, t)}
+          {summarizeSets([now], lift.unit, t, lift.rule.kind === 'tiempo')}
         </Txt>
         <Txt variant="small" style={{ color: quiet ? c.text : c.warning, fontWeight: '600' }}>
           {gain(record, t)}
@@ -289,7 +291,7 @@ export function AllLifts({ lifts }: { lifts: DayLift[] }) {
               style={{ minHeight: 52, paddingVertical: 6, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
               <Txt style={{ flex: 1, color: c.textSoft }}>{l.exerciseName}</Txt>
               <Txt style={{ maxWidth: '55%', fontWeight: '600', textAlign: 'right' }}>
-                {summarizeSets(l.sets, l.unit, t)}
+                {summarizeSets(l.sets, l.unit, t, l.rule.kind === 'tiempo')}
               </Txt>
             </View>
           ))}

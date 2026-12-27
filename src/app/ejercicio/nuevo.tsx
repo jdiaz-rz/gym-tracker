@@ -28,6 +28,7 @@ export default function NewExerciseScreen() {
   const [name, setName] = useState(params.nombre ?? '');
   const [muscle, setMuscle] = useState<Muscle | null>(null);
   const [kind, setKind] = useState<ExerciseKind>('aislamiento');
+  const [measure, setMeasure] = useState<'reps' | 'tiempo'>('reps');
   const [equipment, setEquipment] = useState<Equipment>('maquina');
   const [variantName, setVariantName] = useState('');
   const usual = useBodyUnit();
@@ -40,6 +41,7 @@ export default function NewExerciseScreen() {
     muscle !== null ||
     variantName.trim() !== '' ||
     kind !== 'aislamiento' ||
+    measure !== 'reps' ||
     equipment !== 'maquina' ||
     unit !== usual;
   const guard = useLeaveGuard(changed);
@@ -52,6 +54,7 @@ export default function NewExerciseScreen() {
       name,
       primaryMuscle: muscle,
       kind,
+      timed: measure === 'tiempo',
       firstVariant: { name: variantName.trim() || t.labels.equipment[equipment], equipment, unit },
     });
     guard.leave(() =>
@@ -101,6 +104,21 @@ export default function NewExerciseScreen() {
       </Wide>
       <Txt variant="small" muted style={{ marginTop: space.md }}>
         {k.kindNote}
+      </Txt>
+
+      <SectionLabel>{k.measure}</SectionLabel>
+      <Wide>
+        <Segments
+          options={[
+            { value: 'reps', label: k.byReps },
+            { value: 'tiempo', label: k.byTime },
+          ]}
+          value={measure}
+          onChange={setMeasure}
+        />
+      </Wide>
+      <Txt variant="small" muted style={{ marginTop: space.md }}>
+        {k.measureNote}
       </Txt>
 
       <SectionLabel>{k.firstVariant}</SectionLabel>

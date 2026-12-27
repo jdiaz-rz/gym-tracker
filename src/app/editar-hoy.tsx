@@ -15,6 +15,7 @@ import {
   pairItems,
   placeBlock,
   unpairItems,
+  swapPatch,
   updateItem,
 } from '@/domain/today';
 import { contentWidth, space, useTheme } from '@/theme';
@@ -116,17 +117,17 @@ export default function EditTodayScreen() {
             if (pairing) {
               const id = Crypto.randomUUID();
               await changePair(
-                pairItems(addItem(items, id, e.id, e.name), pairing.item.id, id),
+                pairItems(addItem(items, id, e), pairing.item.id, id),
                 [pairing.item.id, id],
                 k.paired(pairing.name, e.name),
               );
             } else if (picker.mode === 'add') {
               const id = Crypto.randomUUID();
-              await change(addItem(items, id, e.id, e.name), k.added(e.name), { kind: 'item', itemId: id });
+              await change(addItem(items, id, e), k.added(e.name), { kind: 'item', itemId: id });
             } else if (picker.mode === 'replace') {
               const it = items.find((x) => x.id === picker.itemId)!;
               await change(
-                updateItem(items, it.id, { exerciseId: e.id, exerciseName: e.name }),
+                updateItem(items, it.id, swapPatch(e, list[items.indexOf(it)])),
                 k.replaced(e.name, picker.name),
                 isOwn(it, dayIds) ? { kind: 'item', itemId: it.id } : undefined,
               );

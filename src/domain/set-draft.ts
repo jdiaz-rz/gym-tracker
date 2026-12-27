@@ -3,6 +3,8 @@ import type { Dict } from '@/i18n/es';
 
 import { type LoggedSet, loadText, parseCount, parseLoad } from './logging';
 import type { ScheduledExercise } from './routine';
+import { isTimed } from './routine';
+import { parseHold } from './timed';
 import { belongsTo } from './today';
 import { type WeightUnit, toKg } from './units';
 
@@ -42,12 +44,13 @@ export function freeKey(drafts: { key: string }[], filled: number, keyAt: (posit
   return keyAt(p);
 }
 
-/** Los valores escritos, o null si falta algo o no se entiende. */
+/** Los valores escritos, o null si falta algo o no se entiende. `timed`: en vez de repeticiones hay un tiempo. */
 export function draftValues(
   d: DraftText & { unit: WeightUnit },
+  timed = false,
 ): { weightKg: number; reps: number; rir: number | null } | null {
   const load = parseLoad(d.load);
-  const reps = parseCount(d.reps, 1);
+  const reps = timed ? parseHold(d.reps) : parseCount(d.reps, 1);
   const rir = d.rir.trim() === '' ? null : parseCount(d.rir, 0);
   if (load === null || reps === null || (d.rir.trim() !== '' && rir === null)) return null;
   return { weightKg: toKg(load, d.unit), reps, rir };
@@ -96,6 +99,8 @@ export type UnsavedSet = {
   /** Número de la serie, desde 1. */
   number: number;
   values: ReturnType<typeof draftValues>;
+  /** Las repeticiones son un tiempo. */
+  timed: boolean;
 };
 
 /**
@@ -111,7 +116,7 @@ export function unsavedSets(ex: ScheduledExercise, sets: LoggedSet[], drafts: Se
       const index = p ?? mine.findIndex((s) => s.id === draft.key);
       const visible =
         p === null ? index >= 0 : p >= mine.length && p < ex.sets && (draft.reps + draft.load).trim() !== '';
-      return visible ? [{ draft, number: index + 1, values: draftValues(draft) }] : [];
+      return visible ? [{ draft, number: index + 1, values: draftValues(draft, isTimed(ex)), timed: isTimed(ex) }] : [];
     })
     .sort((a, b) => a.number - b.number);
 }

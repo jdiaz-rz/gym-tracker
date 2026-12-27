@@ -4,7 +4,7 @@ import { View } from 'react-native';
 
 import { useT } from '@/i18n';
 import type { Chosen } from '@/db/routine-text';
-import type { TextRoutine } from '@/domain/routine-text';
+import { type TextRoutine, amountOf } from '@/domain/routine-text';
 import { formatEffort, formatReps, formatRest } from '@/domain/routine';
 import { space, useTheme } from '@/theme';
 import { BodyPair, useMuscleOf } from '@/ui/body-mini';
@@ -74,9 +74,11 @@ export function AiReview({
             {d.exercises.map((e, i) => {
               const out = removed.includes(e.line);
               const missing = !chosen[e.line] && !out;
+              const timed = chosen[e.line]?.timed;
+              const { repsMin, repsMax, filled } = amountOf(e, timed);
               const detail = [
-                `${e.sets} × ${formatReps(e.repsMin, e.repsMax)}`,
-                formatEffort(e.effort, t).toLowerCase(),
+                `${e.sets} × ${formatReps(repsMin, repsMax, timed)}`,
+                timed ? null : formatEffort(e.effort, t).toLowerCase(),
                 formatRest(e.restSec ?? normal, t),
                 e.note,
               ]
@@ -89,8 +91,10 @@ export function AiReview({
                       {k.superset}
                     </Txt>
                   ) : null}
-                  {e.filled.length ? (
-                    <Warning size={18}>{k.filled(e.filled.map((x) => k.fields[x]).join(', '))}</Warning>
+                  {filled.length ? (
+                    <Warning size={18}>
+                      {k.filled(filled.map((x) => (timed && x === 'reps' ? k.time : k.fields[x])).join(', '))}
+                    </Warning>
                   ) : null}
                 </>
               );

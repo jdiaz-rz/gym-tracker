@@ -3,6 +3,7 @@
 // Se tolera lo que suelen agregar las IA: viñetas, números, negritas, tablas y texto de más.
 import { normalize } from './catalog';
 import { type Effort, WEEKDAYS, type Weekday } from './routine';
+import { TIME_DEFAULTS } from './timed';
 
 /** Datos que faltaban o no se entendieron y se rellenaron con un valor normal. */
 export type Filled = 'sets' | 'reps' | 'effort' | 'rest';
@@ -13,6 +14,8 @@ export type TextExercise = {
   sets: number;
   repsMin: number;
   repsMax: number;
+  /** La misma casilla leída como segundos, por si el ejercicio se mide por tiempo. */
+  time: [number, number] | null;
   effort: Effort;
   /** Tiempo fijo en segundos; null = el descanso normal de la persona. */
   restSec: number | null;
@@ -107,6 +110,30 @@ function parseReps(s: string | undefined): [number, number] | null {
   return a <= b ? [a, b] : [b, a];
 }
 
+const SECONDS = /\d\s*(?:s|seg|segs|segundos?|sec|secs|seconds?|")(?![a-z])/;
+const MINUTES = /\d\s*(?:m|min|mins|minutos?|minutes?|')(?![a-z])/;
+
+/**
+ * "30-60 s", "1 min", "0:45-1:15" → segundos. `sure`: dice que es tiempo; un número solo ("30-60") puede ser
+ * repeticiones, y vale como segundos desde 10.
+ */
+function parseTime(s: string | undefined): { range: [number, number]; sure: boolean } | null {
+  if (!s) return null;
+  const t = normalize(s);
+  const clocks = [...t.matchAll(/(\d+):(\d{2})/g)].map((m) => Number(m[1]) * 60 + Number(m[2]));
+  const sure = clocks.length > 0 || SECONDS.test(t) || MINUTES.test(t);
+  let [a, b] = [clocks[0], clocks[1] ?? clocks[0]];
+  if (!clocks.length) {
+    const r = RANGE.exec(t);
+    const single = /\d+(?:[.,]\d+)?/.exec(t)?.[0];
+    if (!r && !single) return null;
+    const k = MINUTES.test(t) && !SECONDS.test(t) ? 60 : 1;
+    [a, b] = (r ? [num(r[1]), num(r[2])] : [num(single!), num(single!)]).map((n) => Math.round(n * k));
+  }
+  if (Math.min(a, b) < (sure ? 1 : 10) || Math.max(a, b) > 3600) return null;
+  return { range: a <= b ? [a, b] : [b, a], sure };
+}
+
 function parseEffort(s: string | undefined): Effort | null {
   if (!s) return null;
   const t = normalize(s);
@@ -187,7 +214,8 @@ export function parseRoutineText(text: string): TextRoutine {
       out.skipped.push({ line, text: raw.trim() });
       return;
     }
-    const reps = parseReps(cells[2]);
+    const time = parseTime(cells[2]);
+    const reps = time?.sure ? null : parseReps(cells[2]);
     const effort = parseEffort(cells[3]);
     const rest = parseRest(cells[4]);
     const filled: Filled[] = [];
@@ -201,6 +229,7 @@ export function parseRoutineText(text: string): TextRoutine {
       sets: sets ?? DEFAULTS.sets,
       repsMin: reps?.[0] ?? DEFAULTS.reps[0],
       repsMax: reps?.[1] ?? DEFAULTS.reps[1],
+      time: time?.range ?? null,
       effort: effort ?? DEFAULTS.effort,
       restSec: rest,
       note: cells.slice(5).filter(Boolean).join(' · '),
@@ -210,6 +239,14 @@ export function parseRoutineText(text: string): TextRoutine {
   });
   out.days.sort((a, b) => a.weekday - b.weekday);
   return out;
+}
+
+/** Lo que lleva un ejercicio del texto según se mida, y lo que hubo que rellenar. Por tiempo no hay esfuerzo. */
+export function amountOf(e: TextExercise, timed: boolean | undefined) {
+  if (!timed) return { repsMin: e.repsMin, repsMax: e.repsMax, filled: e.filled };
+  const [repsMin, repsMax] = e.time ?? [TIME_DEFAULTS.repsMin, TIME_DEFAULTS.repsMax];
+  const rest = e.filled.filter((f) => f !== 'effort' && f !== 'reps');
+  return { repsMin, repsMax, filled: e.time ? rest : [...rest, 'reps' as const] };
 }
 
 /**

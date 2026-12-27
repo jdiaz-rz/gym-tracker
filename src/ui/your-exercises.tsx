@@ -9,6 +9,8 @@ import type { ExerciseRecord } from '@/db/progress';
 import { type Zone, zoneOf } from '@/domain/anatomy';
 import { loadText } from '@/domain/logging';
 import { type Trend, trendOf } from '@/domain/records';
+import { formatClock } from '@/domain/rest';
+import { formatSeconds } from '@/domain/timed';
 import { useT } from '@/i18n';
 import { space, useTheme } from '@/theme';
 import { BodyPair } from '@/ui/body-mini';
@@ -154,7 +156,11 @@ function Row({ record: r, trend, stuck }: Item) {
   const t = useT();
   const k = t.progress.yours;
   const amount = (n: number) =>
-    r.loaded ? `${loadText(n, r.variant.unit, t)} ${r.variant.unit}` : t.progress.screen.reps(n);
+    r.loaded
+      ? `${loadText(n, r.variant.unit, t)} ${r.variant.unit}`
+      : r.timed
+        ? formatSeconds(n)
+        : t.progress.screen.reps(n);
   const change = !trend
     ? k.noChange
     : trend.way === 0
@@ -202,7 +208,9 @@ function Row({ record: r, trend, stuck }: Item) {
       <TrendLine values={trend?.values ?? [0]} way={trend?.way ?? null} />
       <View style={{ minWidth: 74, alignItems: 'flex-end' }}>
         <Txt variant="heading" style={{ fontSize: 17, letterSpacing: 0 }}>
-          {amount(r.days[r.days.length - 1].value)}
+          {r.timed && !r.loaded
+            ? formatClock(r.days[r.days.length - 1].value)
+            : amount(r.days[r.days.length - 1].value)}
         </Txt>
         <Txt
           variant="small"

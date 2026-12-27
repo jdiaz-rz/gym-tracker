@@ -3,7 +3,7 @@ import { View } from 'react-native';
 
 import { useT } from '@/i18n';
 import { REST_STEP_SEC, clampRest, formatClock, restFor } from '@/domain/rest';
-import { type ScheduledExercise, WEEKDAYS, type Weekday } from '@/domain/routine';
+import { type ScheduledExercise, WEEKDAYS, type Weekday, isTimed } from '@/domain/routine';
 import { space } from '@/theme';
 import { EditTiles } from '@/ui/edit-block';
 import { Segments } from '@/ui/primitives';
@@ -51,7 +51,7 @@ export function DraftExerciseEditor({
           onMinus={() => ex.sets > 1 && onChange({ sets: ex.sets - 1 })}
           onPlus={() => onChange({ sets: ex.sets + 1 })}
         />
-        <RepsSteppers layout="half" range={ex} onChange={onChange} />
+        <RepsSteppers layout="half" range={ex} timed={isTimed(ex)} onChange={onChange} />
         {inPair === 'primero' ? null : (
           <Stepper
             layout="half"
@@ -62,7 +62,7 @@ export function DraftExerciseEditor({
           />
         )}
       </View>
-      <EffortPicker value={ex.effort} onChange={(effort) => onChange({ effort })} />
+      {isTimed(ex) ? null : <EffortPicker value={ex.effort} onChange={(effort) => onChange({ effort })} />}
       <EditTiles onPair={inPair ? undefined : onPair} onReplace={onReplace} onRemove={onRemove} />
     </>
   );

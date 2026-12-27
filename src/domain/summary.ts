@@ -2,6 +2,7 @@
 import { type Muscle } from './anatomy';
 import { type HistSet, type Rule, bestSet, isNewRecord } from './records';
 import { BEATS, type MuscleRank, RANKS, type Rank, atTop, beatsOf } from './ranks';
+import { TIME_STEP } from './timed';
 import type { WeightUnit } from './units';
 
 type Lift = Pick<HistSet, 'weightKg' | 'reps'>;
@@ -38,10 +39,11 @@ export function workTime(times: string[]): { from: string; to: string; minutes: 
   return { from: sorted[0], to: sorted[sorted.length - 1], minutes: Math.round(minutes), paused };
 }
 
-/** Kilos movidos en total: carga por repeticiones, con las dos mancuernas y con el cuerpo donde se mueve entero. */
+/** Kilos movidos en total: carga por repeticiones, con las dos mancuernas y con el cuerpo donde se mueve entero. Por tiempo no se cuentan. */
 export function volumeKg(lifts: Pick<DayLift, 'sets' | 'pair' | 'bodyKg' | 'rule'>[]): number {
   let total = 0;
   for (const l of lifts) {
+    if (l.rule.kind === 'tiempo') continue;
     for (const s of l.sets) {
       const load = l.rule.kind === 'ayuda' ? Math.max(0, l.bodyKg - s.weightKg) : l.bodyKg + s.weightKg;
       total += load * s.reps * (l.pair ? 2 : 1);
@@ -59,18 +61,22 @@ export function recordOf(lift: DayLift, date: string): DayRecord | null {
   return now && before && isNewRecord(now, lift.before, true, lift.rule, date) ? { lift, now, before } : null;
 }
 
-/** Más de estas repeticiones ya no es «casi». */
+/** Más de estas repeticiones ya no es «casi»; por tiempo, cada una vale 5 segundos. */
 const CLOSE_REPS = 3;
 
-/** El ejercicio al que le faltó menos para un récord, y cuántas repeticiones más hacían falta. */
+/** El ejercicio al que le faltó menos para un récord, y cuántas repeticiones (o segundos) más hacían falta. */
 export function closestToRecord(lifts: DayLift[], date: string): { lift: DayLift; reps: number } | null {
   let best: { lift: DayLift; reps: number } | null = null;
+  let least = CLOSE_REPS + 1;
   for (const lift of lifts) {
     const top = bestSet(lift.sets, lift.rule, date);
     if (!top || !lift.before.length) continue;
-    for (let reps = 1; reps < (best?.reps ?? CLOSE_REPS + 1); reps++) {
+    const each = lift.rule.kind === 'tiempo' ? TIME_STEP : 1;
+    for (let n = 1; n < least; n++) {
+      const reps = n * each;
       if (!isNewRecord({ ...top, reps: top.reps + reps }, lift.before, true, lift.rule, date)) continue;
       best = { lift, reps };
+      least = n;
       break;
     }
   }

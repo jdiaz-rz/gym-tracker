@@ -9,6 +9,7 @@ import type { Muscle } from '@/domain/anatomy';
 import { isAssisted } from '@/domain/catalog';
 import { loadText } from '@/domain/logging';
 import { MACHINE_ONLY, rankSource } from '@/domain/rank-lifts';
+import { formatClock } from '@/domain/rest';
 import { BEATS, type MuscleRank, RANKS, atTop, beatsOf, nextStep } from '@/domain/ranks';
 import { fromKg, toKg } from '@/domain/units';
 import { useT } from '@/i18n';
@@ -55,7 +56,7 @@ export function RankCard({ muscle, records, goals, ranks, today, onExercises }: 
           label={k.record}
           name={main.exercise.name}
           detail={main.variant.name}
-          value={`${bestText(main, t)}${main.heaviestKg > 0 ? ` × ${main.heaviestReps}` : ''}`}
+          value={`${bestText(main, t)}${main.heaviestKg > 0 ? ` × ${main.timed ? formatClock(main.heaviestReps) : main.heaviestReps}` : ''}`}
         />
       ) : null}
       {goal ? <GoalLine view={goal} /> : null}

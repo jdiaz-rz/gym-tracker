@@ -3,7 +3,14 @@ import { View } from 'react-native';
 
 import type { DayProgress } from '@/db/session';
 import type { CommitWhat } from '@/db/today';
-import { type RepRange, type Routine, type ScheduledExercise, formatReps, formatSetsReps } from '@/domain/routine';
+import {
+  type RepRange,
+  type Routine,
+  type ScheduledExercise,
+  formatSetsReps,
+  isTimed,
+  rangeToday,
+} from '@/domain/routine';
 import { type TodayItem, hasChanges, removeItem, updateItem } from '@/domain/today';
 import { useT } from '@/i18n';
 import type { Dict } from '@/i18n/es';
@@ -66,11 +73,7 @@ export function ExerciseEditor({
     if (sets !== ex.sets) onChange(updateItem(items, item.id, { sets }), t.today.change.setsToday(name, sets), what);
   };
   const setReps = (range: RepRange) =>
-    onChange(
-      updateItem(items, item.id, range),
-      t.today.change.repsToday(name, formatReps(range.repsMin, range.repsMax)),
-      what,
-    );
+    onChange(updateItem(items, item.id, range), rangeToday(name, range, isTimed(ex), t), what);
 
   return (
     <>
@@ -82,7 +85,7 @@ export function ExerciseEditor({
           onMinus={() => setSets(-1)}
           onPlus={() => setSets(1)}
         />
-        <RepsSteppers layout="tall" range={ex} onChange={setReps} />
+        <RepsSteppers layout="tall" range={ex} timed={isTimed(ex)} onChange={setReps} />
       </View>
       <EditTiles
         onPair={onPair}

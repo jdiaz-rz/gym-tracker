@@ -21,7 +21,7 @@ import { TORSO_MODELS } from './torso';
 import type { Machine3D } from './types';
 
 export { type Grip, gripOf, workingHand } from './grip';
-export { PART_SETTING, moved } from './types';
+export { PART_SETTING, moved, placedIn } from './types';
 export type { Cable, CableEnd, Finish, Machine3D, Motion, PartId, Person, Piece, Vec3 } from './types';
 
 const MODELS: Record<string, Machine3D> = {

@@ -1,6 +1,8 @@
 // Rutina: qué toca cada día y cómo se presenta. Funciones puras, sin base de datos.
 import type { Dict } from '@/i18n/es';
 
+import { TIME_STEP, formatTimeRange } from './timed';
+
 /** Día de la semana: 1 = lunes … 7 = domingo (la semana empieza el lunes). */
 export type Weekday = 1 | 2 | 3 | 4 | 5 | 6 | 7;
 
@@ -34,7 +36,21 @@ export type OptionMode = 'elegir' | 'alternar';
 
 export type Effort = { kind: 'fallo' } | { kind: 'reserva'; min: number; max: number };
 
-export type ScheduledOption = { exerciseId: string; exerciseName: string };
+export type ScheduledOption = {
+  exerciseId: string;
+  exerciseName: string;
+  /** Se mide por tiempo: el rango va en segundos. */
+  timed?: boolean;
+};
+
+export const optionOf = (exerciseId: string, exerciseName: string, timed?: boolean): ScheduledOption => ({
+  exerciseId,
+  exerciseName,
+  ...(timed ? { timed } : null),
+});
+
+/** ¿El rango de ese ejercicio son segundos? En un mismo puesto no se juntan los dos tipos. */
+export const isTimed = (ex: { options?: ScheduledOption[] }): boolean => ex.options?.[0]?.timed === true;
 
 export type ScheduledExercise = {
   id: string;
@@ -116,19 +132,21 @@ export function proposedOption(ex: ScheduledExercise, lastDoneExerciseId?: strin
   return ex.optionMode === 'alternar' ? ex.options[(i + 1) % ex.options.length] : ex.options[i];
 }
 
-export function formatReps(min: number, max: number): string {
+export function formatReps(min: number, max: number, timed = false): string {
+  if (timed) return formatTimeRange(min, max);
   return min === max ? `${min}` : `${min}–${max}`;
 }
 
 export type RepRange = Pick<ScheduledExercise, 'repsMin' | 'repsMax'>;
 
-/** Espacio mínimo que queda entre los dos lados al mover el izquierdo. */
+/** Espacio mínimo que queda entre los dos lados al mover el izquierdo; en un tiempo, dos toques. */
 const REPS_GAP = 2;
+const TIME_GAP = 2 * TIME_STEP;
 
 /** Cambia el lado izquierdo del rango: el derecho queda 2 más arriba, o con el espacio que ya tenía si era mayor. */
-export function withRepsMin(r: RepRange, min: number): RepRange {
+export function withRepsMin(r: RepRange, min: number, timed = false): RepRange {
   if (min < 1 || min === r.repsMin) return { repsMin: r.repsMin, repsMax: r.repsMax };
-  return { repsMin: min, repsMax: min + Math.max(REPS_GAP, r.repsMax - r.repsMin) };
+  return { repsMin: min, repsMax: min + Math.max(timed ? TIME_GAP : REPS_GAP, r.repsMax - r.repsMin) };
 }
 
 /** Cambia solo el lado derecho. Puede igualar al izquierdo (repeticiones fijas), pero no bajar de él. */
@@ -136,9 +154,25 @@ export function withRepsMax(r: RepRange, max: number): RepRange {
   return { repsMin: r.repsMin, repsMax: Math.max(r.repsMin, max) };
 }
 
-export function formatSetsReps(ex: Pick<ScheduledExercise, 'sets' | 'repsMin' | 'repsMax'>): string {
-  return `${ex.sets} × ${formatReps(ex.repsMin, ex.repsMax)}`;
+export function formatSetsReps(
+  ex: Pick<ScheduledExercise, 'sets' | 'repsMin' | 'repsMax'> & { options?: ScheduledOption[] },
+): string {
+  return `${ex.sets} × ${formatReps(ex.repsMin, ex.repsMax, isTimed(ex))}`;
 }
+
+/** «al fallo», «1–2 en reserva»; null en los que van por tiempo, donde no hay repeticiones que dejar en reserva. */
+export function effortLine(
+  ex: Pick<ScheduledExercise, 'effort'> & { options?: ScheduledOption[] },
+  t: Dict,
+): string | null {
+  if (isTimed(ex)) return null;
+  const text = formatEffort(ex.effort, t);
+  return text.charAt(0).toLowerCase() + text.slice(1);
+}
+
+/** Lo que cambió hoy en el rango, para el aviso. */
+export const rangeToday = (name: string, r: RepRange, timed: boolean, t: Dict): string =>
+  (timed ? t.today.change.timeToday : t.today.change.repsToday)(name, formatReps(r.repsMin, r.repsMax, timed));
 
 /** "2 min", "1,5 min", "75 s". */
 export function formatRest(sec: number, t: Dict): string {

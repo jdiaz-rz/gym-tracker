@@ -88,7 +88,7 @@ describe('cambios de hoy', () => {
 
   it('un ejercicio agregado hoy pasa a la rutina con sus series de hoy', async () => {
     const { db, routine, week, day, ctx } = await setup();
-    const items = addItem(week.todayItems, 'x1', 'curl-polea', 'Curl en polea');
+    const items = addItem(week.todayItems, 'x1', { id: 'curl-polea', name: 'Curl en polea' });
     await saveItems(db, WED, day.id, items);
     const adhoc = (await loadWeek(db, routine, WED)).todayDay!.exercises.at(-1)!;
     expect(adhoc.adhoc).toBe(true);
@@ -153,7 +153,7 @@ describe('cambios de hoy', () => {
       list.find((e) => e.id === id)!.supersetGroup;
     const free = day.exercises.filter((e) => e.supersetGroup === null).map((e) => e.id);
     let items = updateItem(week.todayItems, `r:${free[0]}`, { sets: 5 });
-    items = addItem(items, 'x1', 'curl-polea', 'Curl en polea');
+    items = addItem(items, 'x1', { id: 'curl-polea', name: 'Curl en polea' });
     items = pairItems(items, `r:${free[0]}`, 'x1');
     await saveItems(db, WED, day.id, items);
     const today = (await loadWeek(db, routine, WED)).todayDay!.exercises;

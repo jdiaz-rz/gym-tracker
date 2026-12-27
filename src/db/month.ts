@@ -37,6 +37,7 @@ type Row = {
   equipment: Equipment;
   unit: WeightUnit;
   dumbbell_pair: number;
+  timed: number;
   created_at: string;
 } & HistSet;
 
@@ -52,7 +53,7 @@ export async function loadMonth(
   const rows = await db.getAllAsync<Row>(
     `SELECT st.id, se.date, st.weight_kg AS weightKg, st.reps, st.created_at, st.exercise_id, e.name AS exercise_name,
             e.primary_muscle, e.secondary_muscles, st.variant_id, v.name AS variant_name, v.equipment, v.unit,
-            v.dumbbell_pair
+            v.dumbbell_pair, e.timed
      FROM exercise_set st JOIN session se ON se.id = st.session_id
        JOIN exercise e ON e.id = st.exercise_id JOIN variant v ON v.id = st.variant_id
      WHERE se.date <= ? ORDER BY se.date, st.created_at`,
@@ -68,7 +69,7 @@ export async function loadMonth(
   for (const r of rows) {
     let lift = lifts.get(r.variant_id);
     if (!lift) {
-      const variant = { id: r.variant_id, name: r.variant_name, equipment: r.equipment };
+      const variant = { id: r.variant_id, name: r.variant_name, equipment: r.equipment, timed: r.timed === 1 };
       const whole = movesWholeBody(r.exercise_id, isAssisted(variant) ? 'peso_corporal' : r.equipment);
       lift = {
         exerciseId: r.exercise_id,

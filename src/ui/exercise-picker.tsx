@@ -4,6 +4,7 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
+import type { Picked } from '@/domain/today';
 import { useT } from '@/i18n';
 import { type ExerciseSummary, listExercises } from '@/db/catalog';
 import { type Zone, zoneOf } from '@/domain/anatomy';
@@ -24,7 +25,7 @@ export function ExercisePicker({
   title: string;
   /** Al buscar la pareja de una biserie: primero los del mismo día, y sin ofrecer el propio ejercicio. */
   pair?: { choices: PairChoice[]; self: string[]; onPick: (choice: PairChoice) => void };
-  onPick: (e: { id: string; name: string }) => void;
+  onPick: (e: Picked) => void;
 }) {
   const db = useSQLiteContext();
   const t = useT();

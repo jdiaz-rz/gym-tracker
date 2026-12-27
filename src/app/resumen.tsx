@@ -8,9 +8,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { type DaySummary, loadSummary } from '@/db/summary';
 import type { Muscle } from '@/domain/anatomy';
 import { capitalize, longDate } from '@/domain/logging';
-import { nameToday } from '@/domain/rest';
+import { formatClock, nameToday } from '@/domain/rest';
 import { formatSetsReps } from '@/domain/routine';
-import { type RankNews, closestToRecord, recordOf, volumeKg } from '@/domain/summary';
+import { type DayLift, type RankNews, closestToRecord, recordOf, volumeKg } from '@/domain/summary';
+import { formatSeconds } from '@/domain/timed';
 import { useT } from '@/i18n';
 import { contentWidth, space, useTheme } from '@/theme';
 import { BodyOfDay } from '@/ui/body-mini';
@@ -22,6 +23,8 @@ import { Button, Card, IconButton, SectionLabel, Txt } from '@/ui/primitives';
 import { AllLifts, BigTime, Figure, LeftRow, RankPanel, RankUpPanel, RecordRow, clockRange } from '@/ui/summary-parts';
 import { useToday } from '@/ui/use-today';
 import { useWeek } from '@/ui/use-week';
+
+const isHold = (l: DayLift) => l.rule.kind === 'tiempo';
 
 export default function SummaryScreen() {
   const c = useTheme();
@@ -55,7 +58,10 @@ export default function SummaryScreen() {
   const left = planned.filter((e) => doneOf(e.id) < e.sets);
   const sets = lifts.reduce((n, l) => n + l.sets.length, 0);
   const kg = Math.round(volumeKg(lifts));
-  const reps = lifts.flatMap((l) => l.sets).reduce((n, x) => n + x.reps, 0);
+  // Los segundos de los que van por tiempo no se mezclan con las repeticiones.
+  const [timed, counted] = [lifts.filter(isHold), lifts.filter((l) => !isHold(l))].map((some) =>
+    some.flatMap((l) => l.sets).reduce((n, x) => n + x.reps, 0),
+  );
   const records = lifts.flatMap((l) => recordOf(l, today) ?? []);
   const nearest = records.length ? null : closestToRecord(lifts, today);
   const [top, ...rest] = data.ranks;
@@ -138,8 +144,10 @@ export default function SummaryScreen() {
               />
               {kg > 0 ? (
                 <Figure value={kg.toLocaleString(t.common.locale)} extra=" kg" label={s.total} />
+              ) : counted > 0 ? (
+                <Figure value={String(counted)} extra={` ${s.reps}`} label={s.total} />
               ) : (
-                <Figure value={String(reps)} extra={` ${s.reps}`} label={s.total} />
+                <Figure value={formatClock(timed)} extra="" label={s.total} />
               )}
             </View>
           ) : null}
@@ -156,7 +164,11 @@ export default function SummaryScreen() {
               <View style={{ flex: 1, gap: space.xs }}>
                 <Txt variant="subheading">{s.noRecords}</Txt>
                 <Txt variant="small" muted>
-                  {nearest ? s.closest(nearest.lift.exerciseName, nearest.reps) : s.keepGoing}
+                  {!nearest
+                    ? s.keepGoing
+                    : nearest.lift.rule.kind === 'tiempo'
+                      ? s.closestTime(nearest.lift.exerciseName, formatSeconds(nearest.reps))
+                      : s.closest(nearest.lift.exerciseName, nearest.reps)}
                 </Txt>
               </View>
             </Card>

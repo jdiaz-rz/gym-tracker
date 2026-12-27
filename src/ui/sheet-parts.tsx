@@ -96,7 +96,7 @@ export function Choices({
   );
 }
 
-export function PreviousTime({ sets, unit }: { sets: LoggedSet[]; unit: WeightUnit }) {
+export function PreviousTime({ sets, unit, timed }: { sets: LoggedSet[]; unit: WeightUnit; timed?: boolean }) {
   const t = useT();
   const k = t.session.sheet;
   return (
@@ -107,7 +107,7 @@ export function PreviousTime({ sets, unit }: { sets: LoggedSet[]; unit: WeightUn
       {sets.length ? (
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: space.md }}>
           <Txt variant="subheading" style={{ flex: 1 }}>
-            {summarizeSets(sets, unit, t)}
+            {summarizeSets(sets, unit, t, timed)}
           </Txt>
           <Txt variant="small" muted>
             {shortDate(sets[0].date, t)}
@@ -116,7 +116,7 @@ export function PreviousTime({ sets, unit }: { sets: LoggedSet[]; unit: WeightUn
       ) : (
         <View>
           <Txt style={{ fontWeight: '600' }}>{k.firstTime}</Txt>
-          <Txt muted>{k.firstTimeHint}</Txt>
+          <Txt muted>{timed ? t.session.hold.firstTime : k.firstTimeHint}</Txt>
         </View>
       )}
     </View>

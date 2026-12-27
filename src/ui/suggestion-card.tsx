@@ -8,6 +8,7 @@ import type { Advice } from '@/domain/advice';
 import { loadText } from '@/domain/logging';
 import { bestEstimate, workingSets } from '@/domain/progression';
 import { formatReps } from '@/domain/routine';
+import { TIME_RAISE, formatSeconds, formatTimeRange } from '@/domain/timed';
 import { toKg } from '@/domain/units';
 import type { BodyScope } from '@/domain/records';
 import { space, useTheme } from '@/theme';
@@ -26,7 +27,9 @@ const inUnits =
 
 /** La sugerencia en palabras: qué hacer y por qué. */
 export function adviceText(advice: Advice, t: Dict): { title: string; body: string } {
-  const { suggestion, repsMin, repsMax, plannedSets, assisted } = advice;
+  const { suggestion, repsMin, repsMax, plannedSets, assisted, timed } = advice;
+  /** Hasta dónde llegar: «12» o, por tiempo, «60 s». */
+  const amount = (n: number) => (timed ? formatSeconds(n) : String(n));
   const s = t.session.suggest;
   const a = t.assisted.suggest;
   const w = inUnits(advice, t);
@@ -35,11 +38,15 @@ export function adviceText(advice: Advice, t: Dict): { title: string; body: stri
   switch (suggestion.kind) {
     case 'subir':
       title = (assisted ? a.less : s.up)(w(suggestion.weightKg));
-      body = s.upWhy(repsMax) + (suggestion.expectedReps ? s.upExpect(suggestion.expectedReps) : '');
+      body = s.upWhy(amount(repsMax)) + (suggestion.expectedReps ? s.upExpect(suggestion.expectedReps) : '');
+      break;
+    case 'mas_tiempo':
+      title = s.longer(formatTimeRange(suggestion.reps.min, suggestion.reps.max));
+      body = s.upWhy(amount(repsMax));
       break;
     case 'bajar':
       title = (assisted ? a.more : s.down)(w(suggestion.weightKg));
-      body = s.downWhy(repsMin, w(suggestion.fromKg));
+      body = s.downWhy(amount(repsMin), w(suggestion.fromKg));
       break;
     case 'descarga':
       title = s.deloadTitle(w(suggestion.weightKg));
@@ -77,20 +84,24 @@ export function adviceText(advice: Advice, t: Dict): { title: string; body: stri
       title = bare ? s.keepBare : s.keep(w(suggestion.weightKg));
       body =
         bare && suggestion.why === 'en_rango'
-          ? s.bareWhen(repsMax, `${loadText(toKg(increment, unit), unit, t)} ${unit}`)
+          ? timed
+            ? s.longerWhen(amount(repsMax), TIME_RAISE)
+            : s.bareWhen(repsMax, `${loadText(toKg(increment, unit), unit, t)} ${unit}`)
           : suggestion.why === 'molestia'
             ? assisted
               ? a.discomfortKeep
               : t.discomfort.suggest.keep
             : suggestion.why === 'maximo'
-              ? s.keepMax
+              ? timed
+                ? s.keepMaxTime
+                : s.keepMax
               : suggestion.why === 'sin_ayuda'
                 ? a.keepNone
                 : suggestion.why === 'bajo_una_vez'
-                  ? (assisted ? a : s).keepOnce(repsMin)
+                  ? (assisted ? a : s).keepOnce(amount(repsMin))
                   : suggestion.why === 'incompleta'
-                    ? (assisted ? a : s).keepIncomplete(plannedSets, repsMax)
-                    : (assisted ? a : s).keepWhen(repsMax);
+                    ? (assisted ? a : s).keepIncomplete(plannedSets, amount(repsMax))
+                    : (assisted ? a : s).keepWhen(amount(repsMax));
     }
   }
   return { title, body };
@@ -103,6 +114,7 @@ export function SuggestionSection({
   scope,
   applied,
   onUse,
+  onLonger,
   children,
 }: {
   advice: Advice;
@@ -111,20 +123,22 @@ export function SuggestionSection({
   /** El peso sugerido ya está puesto en las series de hoy. */
   applied: boolean;
   onUse: () => void;
+  /** Pasar hoy a aguantar más tiempo; sin esto, solo se dice. */
+  onLonger?: (range: { repsMin: number; repsMax: number }) => void;
   /** Lo que se puede responder cuando está estancado. */
   children?: ReactNode;
 }) {
   const c = useTheme();
   const t = useT();
   const s = t.session.suggest;
-  const { suggestion, assisted, bodyweight, unit } = advice;
+  const { suggestion, assisted, timed, bodyweight, unit } = advice;
   const w = inUnits(advice, t);
   const { title, body } = adviceText(advice, t);
   const work = workingSets(previous, assisted);
   // Ni la ayuda ni el lastre solo dicen cuánta fuerza haces: falta contar tu cuerpo.
   const bodyKg = bodyweight ? bodyweight.kg : 0;
   const estimate =
-    work && !assisted && bodyKg !== null
+    work && !assisted && !timed && bodyKg !== null
       ? bestEstimate(work.sets.map((x) => ({ weightKg: x.weightKg + bodyKg, reps: x.reps })))
       : null;
 
@@ -144,7 +158,17 @@ export function SuggestionSection({
           </Txt>
         </View>
       </View>
-      {!applied && suggestion.kind !== 'mantener' && suggestion.kind !== 'estancado' ? (
+      {suggestion.kind === 'mas_tiempo' ? (
+        onLonger ? (
+          <View style={{ marginTop: space.md }}>
+            <Button
+              kind="secondary"
+              title={s.longerUse(formatTimeRange(suggestion.reps.min, suggestion.reps.max))}
+              onPress={() => onLonger({ repsMin: suggestion.reps.min, repsMax: suggestion.reps.max })}
+            />
+          </View>
+        ) : null
+      ) : !applied && suggestion.kind !== 'mantener' && suggestion.kind !== 'estancado' ? (
         <View style={{ marginTop: space.md }}>
           <Button kind="secondary" title={s.use(w(suggestion.weightKg))} onPress={onUse} />
         </View>

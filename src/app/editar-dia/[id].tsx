@@ -29,7 +29,7 @@ import {
 } from '@/domain/day-draft';
 import { localDate } from '@/domain/logging';
 import { formatClock, restFor, restsAfter } from '@/domain/rest';
-import { type RoutineDay, SAVED_ROUTINE_ID, formatEffort, formatSetsReps, toBlocks } from '@/domain/routine';
+import { type RoutineDay, SAVED_ROUTINE_ID, effortLine, formatSetsReps, toBlocks } from '@/domain/routine';
 import { contentWidth, space, useTheme } from '@/theme';
 import { DraftExerciseEditor, WeekdayPicker } from '@/ui/day-editor';
 import { DragList } from '@/ui/drag-list';
@@ -46,8 +46,6 @@ import { useRestTimer } from '@/ui/rest-timer';
 import { nextMondayDay } from '@/ui/routine-when';
 import { SaveBar } from '@/ui/save-bar';
 import { useWeek } from '@/ui/use-week';
-
-const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
 
 type Loaded = { day: RoutineDay; siblings: Sibling[]; routineId: string; cycle: boolean };
 /** Al venir de un ejercicio estancado: las repeticiones que se proponen, su variante y la última sesión. */
@@ -169,10 +167,10 @@ export default function EditDayScreen() {
           }
           onPick={(e) => {
             setPicker(null);
-            if (mode === 'replace') return setList(replaceDraftExercise(list, picker.exId, e.id, e.name));
+            if (mode === 'replace') return setList(replaceDraftExercise(list, picker.exId, e));
             const key = Crypto.randomUUID();
             setOpen(`${NEW_PREFIX}${key}`);
-            const added = addDraftExercise(list, key, e.id, e.name, state?.routine.normalRestSec ?? rest.normal);
+            const added = addDraftExercise(list, key, e, state?.routine.normalRestSec ?? rest.normal);
             setList(mode === 'pair' ? pairDraft(added, picker.exId, `${NEW_PREFIX}${key}`) : added);
           }}
         />
@@ -260,11 +258,7 @@ export default function EditDayScreen() {
                 onMove={(delta) => setList(moveDraftBlock(list, starts[bi], delta))}
                 onUnpair={() => setList(unpairDraft(list, b.items[0].supersetGroup!))}
                 detail={(ex) =>
-                  [
-                    formatSetsReps(ex),
-                    lowerFirst(formatEffort(ex.effort, t)),
-                    restsAfter(ex, list) ? formatClock(restFor(ex)) : null,
-                  ]
+                  [formatSetsReps(ex), effortLine(ex, t), restsAfter(ex, list) ? formatClock(restFor(ex)) : null]
                     .filter(Boolean)
                     .join(', ')
                 }>

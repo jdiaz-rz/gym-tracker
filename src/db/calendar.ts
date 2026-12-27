@@ -6,7 +6,7 @@ import { type CalendarMark, type DoneDay, markOf, scheduledDates } from '@/domai
 import type { WeightUnit } from '@/domain/units';
 import { type Routine, cleanDayName, isSavedDay } from '@/domain/routine';
 import { type Rule, recordIds, ruleFor } from '@/domain/records';
-import { ADDED_DEFAULTS } from '@/domain/today';
+import { REPS_DEFAULTS } from '@/domain/timed';
 import { type Mark, addDays, basePlan, weekStartOf, withStored } from '@/domain/week';
 
 import { exerciseName, routineText, variantName } from './factory-names';
@@ -50,8 +50,8 @@ export async function loadCalendar(db: SQLiteDatabase, from: string, to: string,
      FROM day_item i LEFT JOIN scheduled_exercise se ON se.id = i.scheduled_exercise_id
      WHERE i.date BETWEEN ? AND ? AND (i.scheduled_exercise_id IS NULL OR se.id IS NOT NULL)
      GROUP BY i.date, i.routine_day_id`,
-    ADDED_DEFAULTS.sets,
-    ADDED_DEFAULTS.sets,
+    REPS_DEFAULTS.sets,
+    REPS_DEFAULTS.sets,
     from,
     to,
   );
@@ -126,6 +126,8 @@ export type HistoryExercise = {
   exerciseName: string;
   variantName: string;
   unit: WeightUnit;
+  /** Se mide por tiempo: `reps` son segundos. */
+  timed: boolean;
   /** Calentamiento: se muestra, pero no cuenta. */
   warmups: { id: string; weightKg: number; reps: number }[];
   sets: { id: string; weightKg: number; reps: number; rir: number | null }[];
@@ -144,10 +146,11 @@ export async function loadDayHistory(db: SQLiteDatabase, date: string): Promise<
     variant_name: string;
     equipment: Equipment;
     unit: WeightUnit;
+    timed: number;
   };
   const rows = await db.getAllAsync<Names & { id: string; weight_kg: number; reps: number; rir: number | null }>(
     `SELECT st.id, st.exercise_id, e.name AS exercise_name, st.variant_id, v.name AS variant_name, v.equipment,
-            v.unit, st.weight_kg, st.reps, st.rir
+            v.unit, e.timed, st.weight_kg, st.reps, st.rir
      FROM exercise_set st JOIN session se ON se.id = st.session_id
        JOIN exercise e ON e.id = st.exercise_id JOIN variant v ON v.id = st.variant_id
      WHERE se.date = ? ORDER BY st.created_at`,
@@ -166,8 +169,13 @@ export async function loadDayHistory(db: SQLiteDatabase, date: string): Promise<
       exerciseName: exerciseName(r.exercise_id, r.exercise_name),
       variantName: variantName(r.variant_id, r.variant_name),
       unit: r.unit,
+      timed: r.timed === 1,
       variantId: r.variant_id,
-      rule: ruleFor({ id: r.variant_id, name: r.variant_name, equipment: r.equipment }, r.exercise_id, weights),
+      rule: ruleFor(
+        { id: r.variant_id, name: r.variant_name, equipment: r.equipment, timed: r.timed === 1 },
+        r.exercise_id,
+        weights,
+      ),
       warmups: [],
       sets: [],
       record: false,
@@ -178,7 +186,7 @@ export async function loadDayHistory(db: SQLiteDatabase, date: string): Promise<
   for (const r of rows) groupOf(r).sets.push({ id: r.id, weightKg: r.weight_kg, reps: r.reps, rir: r.rir });
   for (const w of await listWarmups(db, date)) {
     const names = await db.getFirstAsync<Names>(
-      `SELECT v.exercise_id, e.name AS exercise_name, v.id AS variant_id, v.name AS variant_name, v.equipment, v.unit
+      `SELECT v.exercise_id, e.name AS exercise_name, v.id AS variant_id, v.name AS variant_name, v.equipment, v.unit, e.timed
        FROM variant v JOIN exercise e ON e.id = v.exercise_id WHERE v.id = ?`,
       w.variantId,
     );

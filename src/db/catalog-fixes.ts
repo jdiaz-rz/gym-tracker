@@ -38,6 +38,22 @@ export async function insertCatalogSeed(db: SQLiteDatabase) {
   }
 }
 
+/** Migración 34: la medida de cada ejercicio, y los de fábrica que se miden por tiempo. */
+export async function addTimedExercises(db: SQLiteDatabase): Promise<void> {
+  await db.execAsync(`ALTER TABLE exercise ADD COLUMN timed INTEGER NOT NULL DEFAULT 0;`);
+  await insertCatalogSeed(db);
+  await markTimed(db);
+}
+
+/** Marca los de fábrica que se miden por tiempo (los recién agregados y los de una copia vieja); lo ya marcado no se toca. */
+export async function markTimed(db: SQLiteDatabase): Promise<void> {
+  for (const e of CATALOG_SEED.filter((x) => x.timed)) {
+    const { changes } = await db.runAsync(`UPDATE exercise SET timed = 1 WHERE id = ? AND timed = 0`, e.id);
+    if (!changes) continue;
+    await db.runAsync(`UPDATE variant SET dumbbell_pair = 1 WHERE exercise_id = ? AND equipment = 'mancuernas'`, e.id);
+  }
+}
+
 /**
  * Deja un solo ejercicio en cada puesto que juntaba varios. En cada rutina, los puestos con las mismas
  * opciones se reparten en orden de la semana: el primero se queda con la primera opción, el segundo con

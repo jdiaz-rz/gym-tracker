@@ -32,6 +32,7 @@ type Row = {
   equipment: Equipment;
   unit: WeightUnit;
   dumbbell_pair: number;
+  timed: number;
   deload: number;
   created_at: string;
 } & Pick<HistSet, 'weightKg' | 'reps'>;
@@ -39,7 +40,7 @@ type Row = {
 export async function loadSummary(db: SQLiteDatabase, date: string): Promise<DaySummary> {
   const rows = await db.getAllAsync<Row>(
     `SELECT st.exercise_id, e.name AS exercise_name, e.primary_muscle, st.variant_id, v.name AS variant_name, v.equipment,
-            v.unit, v.dumbbell_pair, se.deload, st.created_at, st.weight_kg AS weightKg, st.reps
+            v.unit, v.dumbbell_pair, e.timed, se.deload, st.created_at, st.weight_kg AS weightKg, st.reps
      FROM exercise_set st JOIN session se ON se.id = st.session_id
        JOIN exercise e ON e.id = st.exercise_id JOIN variant v ON v.id = st.variant_id
      WHERE se.date = ? ORDER BY st.created_at`,
@@ -51,7 +52,7 @@ export async function loadSummary(db: SQLiteDatabase, date: string): Promise<Day
   for (const r of rows) {
     let lift = byVariant.get(r.variant_id);
     if (!lift) {
-      const variant = { id: r.variant_id, name: r.variant_name, equipment: r.equipment };
+      const variant = { id: r.variant_id, name: r.variant_name, equipment: r.equipment, timed: r.timed === 1 };
       // En la máquina asistida se mueve el cuerpo menos la ayuda.
       const whole = movesWholeBody(r.exercise_id, isAssisted(variant) ? 'peso_corporal' : r.equipment);
       lift = {

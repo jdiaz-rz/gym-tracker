@@ -14,8 +14,8 @@ import {
   type Routine,
   type RoutineDay,
   type ScheduledExercise,
-  formatEffort,
   formatRestOf,
+  effortLine,
   formatSetsReps,
   proposedOption,
   toBlocks,
@@ -243,8 +243,8 @@ function ExerciseRow({
   const complete = (progress?.done ?? 0) >= ex.sets;
   const title =
     ex.optionMode === 'elegir' && !started ? ex.options.map((o) => o.exerciseName).join(p.or) : current.exerciseName;
-  const effort = formatEffort(ex.effort, t);
-  const details = [effort.charAt(0).toLowerCase() + effort.slice(1)];
+  const effort = effortLine(ex, t);
+  const details = effort ? [effort] : [];
   if (before && !started && before > ex.sets) details.unshift(p.before(before));
   if (showRest) details.push(t.today.change.rest(formatRestOf(ex, t)));
   const detail = details.join(', ');

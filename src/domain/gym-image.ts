@@ -5,6 +5,7 @@ import { type Muscle, zoneOf } from './anatomy';
 import { type GymImageData, type GymItem, type Picked, sharedUnit } from './gym-image-pick';
 import { capitalize, longDate, setText, loadText } from './logging';
 import { IMAGE_SIZES, type ImageShape, imageText, isColor } from './outing-image';
+import { formatClock } from './rest';
 import { fromKg } from './units';
 
 export type GymStat = 'sets' | 'time' | 'kg' | 'records' | 'list' | 'sum' | 'tops' | 'total' | 'rank';
@@ -106,7 +107,13 @@ export function gymImageText(data: GymImageData, picked: Picked, look: GymLook, 
   const on = new Set(statsOf(data, picked, look).filter((id) => look.stats[id]));
   const lineOf = ({ item, set }: { item: GymItem; set: { weightKg: number; reps: number } }): ImageLine => ({
     name: item.name,
-    value: setText(loadText(set.weightKg, item.unit, t), item.unit, String(set.reps), t),
+    value: setText(
+      loadText(set.weightKg, item.unit, t),
+      item.unit,
+      item.timed ? formatClock(set.reps) : String(set.reps),
+      t,
+      item.timed,
+    ),
   });
   const cut = (all: ImageLine[]): ImageLine[] => {
     const max = MAX_LIST[look.shape] - (on.has('total') ? 1 : 0);

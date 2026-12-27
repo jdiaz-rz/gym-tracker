@@ -6,9 +6,12 @@ import { View } from 'react-native';
 
 import { deleteDraft, saveDraft } from '@/db/set-draft';
 import { loadUnsaved, saveUnsaved } from '@/db/unsaved';
+import { setText } from '@/domain/logging';
 import type { RoutineDay } from '@/domain/routine';
 import { type UnsavedSet, positionOf } from '@/domain/set-draft';
+import { holdText } from '@/domain/timed';
 import { useT } from '@/i18n';
+import type { Dict } from '@/i18n/es';
 import { ZoneContext, space, useTheme } from '@/theme';
 import { NAME_LEFT } from '@/ui/day-plan';
 import { SmallButton, Txt } from '@/ui/primitives';
@@ -84,7 +87,9 @@ export function UnsavedSets({
   const missing = items.filter((i) => i.values === null);
   const what = !complete
     ? missing.every((i) => !i.draft.reps.trim())
-      ? k.noReps
+      ? missing[0].timed
+        ? k.noTime
+        : k.noReps
       : missing.every((i) => !i.draft.load.trim())
         ? k.noLoad
         : k.incomplete
@@ -101,7 +106,7 @@ export function UnsavedSets({
         <Row
           key={i.draft.key}
           name={positionOf(i.draft.key) === null ? k.changed(i.number) : t.session.row.name(i.number)}>
-          {written(i)}
+          {written(i, t)}
         </Row>
       ))}
       <ZoneContext value="panel">
@@ -141,11 +146,11 @@ export function DiscardedSets({ state, slotId }: { state: ReturnType<typeof useU
   return <UndoLine style={{ marginLeft: NAME_LEFT }} text={text} onUndo={() => state.restore(slotId)} />;
 }
 
-/** Lo que se alcanzó a escribir: «20 kg × 8», «40 kg» u «8 reps». */
-function written({ draft: d }: UnsavedSet): string {
+/** Lo que se alcanzó a escribir: «20 kg × 8», «40 kg», «8 reps» o «0:45». */
+function written({ draft: d, timed }: UnsavedSet, t: Dict): string {
   const load = d.load.trim() ? `${d.load.trim()} ${d.unit}` : '';
-  const reps = d.reps.trim();
-  return load && reps ? `${load} × ${reps}` : load || (reps ? `× ${reps}` : '');
+  const reps = timed ? holdText(d.reps.trim()) : d.reps.trim();
+  return load && reps ? setText(d.load.trim(), d.unit, reps, t, timed) : load || (reps ? `× ${reps}` : '');
 }
 
 function Row({ name, children }: { name: string; children: ReactNode }) {

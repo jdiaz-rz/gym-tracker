@@ -11,8 +11,10 @@ export type HistSet = { id: string; date: string; weightKg: number; reps: number
  * - ayuda (máquina asistida): menos es mejor.
  * - lastre (peso corporal): por fuerza estimada contando el cuerpo; sin saber el peso (`weights` vacío),
  *   más lastre o el mismo con más repeticiones.
+ * - tiempo: más carga o, con la misma, más segundos (van donde las repeticiones).
  */
-export type Rule = { kind: 'carga' } | { kind: 'ayuda' } | { kind: 'lastre'; weights: BodyWeight[] };
+export type Rule =
+  { kind: 'carga' } | { kind: 'ayuda' } | { kind: 'lastre'; weights: BodyWeight[] } | { kind: 'tiempo' };
 
 const LOAD: Rule = { kind: 'carga' };
 
@@ -20,10 +22,11 @@ const LOAD: Rule = { kind: 'carga' };
 export type BodyScope = 'total' | 'lastre';
 
 export function ruleFor(
-  variant: Pick<Variant, 'id' | 'name' | 'equipment'>,
+  variant: Pick<Variant, 'id' | 'name' | 'equipment' | 'timed'>,
   exerciseId: string,
   weights: BodyWeight[],
 ): Rule {
+  if (variant.timed) return { kind: 'tiempo' };
   if (isAssisted(variant)) return { kind: 'ayuda' };
   if (variant.equipment !== 'peso_corporal') return LOAD;
   return { kind: 'lastre', weights: movesWholeBody(exerciseId, variant.equipment) ? weights : [] };
@@ -38,7 +41,7 @@ type Lift = Pick<HistSet, 'weightKg' | 'reps'>;
 
 /** Fuerza estimada de una serie (con el cuerpo, si se mueve), o null si no se puede saber. */
 export function strengthOf(s: Lift, rule: Rule, date: string): number | null {
-  if (rule.kind === 'ayuda') return null;
+  if (rule.kind === 'ayuda' || rule.kind === 'tiempo') return null;
   if (rule.kind === 'carga') return s.weightKg > 0 ? epley(s.weightKg, s.reps) : null;
   const body = bodyFor(rule, date);
   return body === null ? null : epley(body + s.weightKg, s.reps);

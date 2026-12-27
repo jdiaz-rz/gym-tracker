@@ -37,6 +37,7 @@ async function itemsOf(db: SQLiteDatabase, lifts: Done[], date: string): Promise
         name: twice ? `${l.exerciseName} (${variantName(l.variantId, more.name)})` : l.exerciseName,
         unit: l.unit,
         assisted,
+        timed: l.rule.kind === 'tiempo',
         primary: more.primary_muscle,
         secondary: more.secondary_muscles.split('|').filter(isMuscle),
         sets: l.sets.length,

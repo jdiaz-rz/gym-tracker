@@ -10,6 +10,8 @@ import {
   withRepsMax,
   withRepsMin,
 } from '@/domain/routine';
+import { formatClock } from '@/domain/rest';
+import { TIME_STEP } from '@/domain/timed';
 import { useT } from '@/i18n';
 import { space } from '@/theme';
 import { IconButton, Segments, Txt } from '@/ui/primitives';
@@ -83,13 +85,16 @@ export function Stepper({
   );
 }
 
-/** El rango de repeticiones, cada lado por aparte. Al mover el izquierdo, el derecho se acomoda solo. */
+/** El rango de repeticiones (o de tiempo), cada lado por aparte. Al mover el izquierdo, el derecho se acomoda solo. */
 export function RepsSteppers({
   range,
   layout,
+  timed = false,
   onChange,
 }: {
   range: RepRange;
+  /** El rango es un tiempo en segundos. */
+  timed?: boolean;
   layout: Layout;
   onChange: (next: RepRange) => void;
 }) {
@@ -97,21 +102,23 @@ export function RepsSteppers({
   const change = (next: RepRange) => {
     if (next.repsMin !== range.repsMin || next.repsMax !== range.repsMax) onChange(next);
   };
-  const from = (d: number) => change(withRepsMin(range, range.repsMin + d));
-  const to = (d: number) => change(withRepsMax(range, range.repsMax + d));
+  const step = timed ? TIME_STEP : 1;
+  const shown = (n: number) => (timed ? formatClock(n) : `${n}`);
+  const from = (d: number) => change(withRepsMin(range, range.repsMin + d * step, timed));
+  const to = (d: number) => change(withRepsMax(range, range.repsMax + d * step));
   return (
     <>
       <Stepper
         layout={layout}
-        label={k.repsFrom}
-        value={`${range.repsMin}`}
+        label={timed ? k.timeFrom : k.repsFrom}
+        value={shown(range.repsMin)}
         onMinus={() => from(-1)}
         onPlus={() => from(1)}
       />
       <Stepper
         layout={layout}
-        label={k.repsTo}
-        value={`${range.repsMax}`}
+        label={timed ? k.timeTo : k.repsTo}
+        value={shown(range.repsMax)}
         onMinus={() => to(-1)}
         onPlus={() => to(1)}
       />

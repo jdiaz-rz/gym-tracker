@@ -10,6 +10,8 @@ import { type Variant, isAssisted } from '@/domain/catalog';
 import { type LoggedSet, loadText, parseLoad, proposedLoadKg, setText } from '@/domain/logging';
 import { barOf, loadingText, platesFor } from '@/domain/plates';
 import type { Suggestion } from '@/domain/progression';
+import { formatClock } from '@/domain/rest';
+import type { RepRange } from '@/domain/routine';
 import {
   type DraftText,
   type SetDraft,
@@ -38,11 +40,10 @@ type Props = {
   /** Calentamiento de hoy y el de la última vez. */
   warmups: WarmupSet[];
   lastWarmups: WarmupSet[];
-  /** Series que tocan hoy, y cómo son ("10–12"). */
+  /** Series que tocan hoy, y sus repeticiones o su tiempo: en palabras («10–12 reps») y en números. */
   planned: number;
-  reps: string;
-  /** Repeticiones que se proponen la primera vez que se hace. */
-  firstReps: number;
+  plan: string;
+  range: RepRange;
   showRir: boolean;
   /** Sugerencia que se pone ya en las series, o null para proponer lo de la vez anterior. */
   suggested: Suggestion | null;
@@ -69,7 +70,7 @@ type Props = {
 };
 
 export function SetsPanel(props: Props) {
-  const { variants, variant, today, previous, warmups, lastWarmups, planned, reps, showRir, suggested, capKg } = props;
+  const { variants, variant, today, previous, warmups, lastWarmups, planned, range, showRir, suggested, capKg } = props;
   const { place, slotId, drafts, onDrafts, onSave, onChanged, onPlanned } = props;
   const { date } = place;
   const { exerciseId } = variant;
@@ -96,6 +97,11 @@ export function SetsPanel(props: Props) {
     onDrafts(text ? [...others, { ...spot, ...text }] : others);
     await (text ? saveDraft(db, date, { ...spot, ...text }) : deleteDraft(db, date, spot));
   };
+  /** Las repeticiones de una serie, o su tiempo. */
+  const amount = (n: number) => (variant.timed ? formatClock(n) : String(n));
+  /** Una serie guardada, en palabras. */
+  const savedText = ({ initial, variant: v }: SetItem) =>
+    k.noted(setText(initial.load, v.unit, initial.reps, t, v.timed));
   const variantOf = (id: string) => variants.find((v) => v.id === id) ?? variant;
 
   const capped = (kg: number) => loadText(capKg !== null ? Math.min(kg, capKg) : kg, variant.unit, t);
@@ -132,7 +138,7 @@ export function SetsPanel(props: Props) {
     const w = warmups[n];
     const own = w ? variantOf(w.variantId) : variant;
     const key = w?.id ?? warmKey(n);
-    const repsHint = lastWarmups[n]?.reps ?? props.firstReps;
+    const repsHint = lastWarmups[n]?.reps ?? range.repsMin;
     return {
       key,
       warmup: true,
@@ -141,7 +147,7 @@ export function SetsPanel(props: Props) {
       variant: own,
       initial: {
         load: w ? loadText(w.weightKg, own.unit, t) : warmupIn(n),
-        reps: String(w?.reps ?? repsHint),
+        reps: amount(w?.reps ?? repsHint),
         rir: '',
       },
       repsHint,
@@ -159,7 +165,7 @@ export function SetsPanel(props: Props) {
       previous[n]?.reps ??
       previous.at(-1)?.reps ??
       today.at(-1)?.reps ??
-      props.firstReps;
+      range.repsMin;
     return {
       key,
       warmup: false,
@@ -167,8 +173,8 @@ export function SetsPanel(props: Props) {
       saved: s !== undefined,
       variant: own,
       initial: s
-        ? { load: loadText(s.weightKg, own.unit, t), reps: String(s.reps), rir: s.rir === null ? '' : String(s.rir) }
-        : { load: proposed(n), reps: String(repsHint), rir: '' },
+        ? { load: loadText(s.weightKg, own.unit, t), reps: amount(s.reps), rir: s.rir === null ? '' : String(s.rir) }
+        : { load: proposed(n), reps: amount(repsHint), rir: '' },
       repsHint,
       typed: typedIn(key, own),
     };
@@ -272,6 +278,7 @@ export function SetsPanel(props: Props) {
       item={active}
       title={active.saved ? null : titleOf(active)}
       side={active.warmup && !active.saved ? t.session.warmup.noCount : undefined}
+      range={range}
       showRir={showRir}
       note={notesOf(active)}
       onType={(text) => type(active.key, active.variant, text)}
@@ -306,7 +313,7 @@ export function SetsPanel(props: Props) {
             <SetLine
               key={i.key}
               item={i}
-              reps={reps}
+              plan={props.plan}
               onPress={() => pick(i.key)}
               onHold={i.saved ? () => setMenu(i) : undefined}
             />
@@ -342,7 +349,7 @@ export function SetsPanel(props: Props) {
       {menu ? (
         <HoldMenu
           title={menu.warmup ? k.warmup(menu.number) : t.session.row.name(menu.number)}
-          note={k.noted(setText(menu.initial.load, menu.variant.unit, menu.initial.reps, t))}
+          note={savedText(menu)}
           onClose={() => setMenu(null)}
           actions={[
             { icon: 'edit', title: k.correct, onPress: () => chosen(() => pick(menu.key)) },
@@ -367,7 +374,6 @@ export function SetsPanel(props: Props) {
     );
 
   // Al corregir una guardada, ella va en rojo y las demás quedan aparte, apagadas.
-  const { load, reps: noted } = active.initial;
   return (
     <>
       <Card style={{ marginTop: space.sm, backgroundColor: c.accent, padding: space.xs, paddingTop: 0 }}>
@@ -378,7 +384,7 @@ export function SetsPanel(props: Props) {
                 {titleOf(active)}
               </Txt>
               <Txt variant="small" style={{ color: c.onAccentMuted }}>
-                {k.noted(setText(load, active.variant.unit, noted, t))}
+                {savedText(active)}
               </Txt>
             </View>
             <IconButton icon="close" label={k.close} onPress={() => setPicked(null)} />

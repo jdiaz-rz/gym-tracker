@@ -29,14 +29,14 @@ describe('rangos', () => {
         }
   });
 
-  it('todas las variantes con carga dan rango, menos las asistidas y las de músculos unidos a otro', () => {
+  it('todas las variantes con carga dan rango, menos las asistidas, las de tiempo y las de músculos unidos a otro', () => {
     const all = new Map(CATALOG_SEED.flatMap((e) => e.variants.map((v) => [v.id, v.equipment] as const)));
     const machines = ['maquina', 'polea', 'smith', 'discos'];
     for (const [id, lift] of Object.entries(RANK_LIFTS)) {
       expect(all.has(id)).toBe(true);
       expect(machines.includes(all.get(id)!)).toBe(lift.source === 'maquina');
     }
-    const without = CATALOG_SEED.filter((e) => rankSource(e.primaryMuscle) === e.primaryMuscle)
+    const without = CATALOG_SEED.filter((e) => !e.timed && rankSource(e.primaryMuscle) === e.primaryMuscle)
       .flatMap((e) => e.variants.map((v) => v.id))
       .filter((id) => !RANK_LIFTS[id]);
     expect(without.sort()).toEqual([

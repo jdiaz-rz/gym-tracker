@@ -3,6 +3,7 @@ import * as Crypto from 'expo-crypto';
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import {
+  optionOf,
   type Effort,
   type OptionMode,
   type Routine,
@@ -32,7 +33,7 @@ type ScheduledRow = {
   superset_group: number | null;
   note: string;
 };
-type OptionRow = { scheduled_exercise_id: string; exercise_id: string; name: string };
+type OptionRow = { scheduled_exercise_id: string; exercise_id: string; name: string; timed: number };
 
 /** La rutina activa completa, o null si no hay ninguna. */
 /** Guarda el descanso elegido para un ejercicio programado. */
@@ -62,7 +63,7 @@ export async function getRoutine(db: SQLiteDatabase, routineId: string): Promise
     r.id,
   );
   const options = await db.getAllAsync<OptionRow>(
-    `SELECT o.scheduled_exercise_id, o.exercise_id, e.name FROM scheduled_option o
+    `SELECT o.scheduled_exercise_id, o.exercise_id, e.name, e.timed FROM scheduled_option o
      JOIN exercise e ON e.id = o.exercise_id
      JOIN scheduled_exercise se ON se.id = o.scheduled_exercise_id
      JOIN routine_day d ON d.id = se.routine_day_id
@@ -77,7 +78,7 @@ export async function getRoutine(db: SQLiteDatabase, routineId: string): Promise
       id: s.id,
       options: options
         .filter((o) => o.scheduled_exercise_id === s.id)
-        .map((o) => ({ exerciseId: o.exercise_id, exerciseName: exerciseName(o.exercise_id, o.name) })),
+        .map((o) => optionOf(o.exercise_id, exerciseName(o.exercise_id, o.name), o.timed === 1)),
       optionMode: s.option_mode,
       sets: s.sets,
       repsMin: s.reps_min,

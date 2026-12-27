@@ -2,8 +2,9 @@
 // Funciones puras, sin base de datos.
 import type { Dict } from '@/i18n/es';
 
-import type { RoutineDay, ScheduledExercise, Weekday } from './routine';
-import { ADDED_DEFAULTS, moveBlock, placeBlock } from './today';
+import { type RoutineDay, type ScheduledExercise, type Weekday, isTimed, optionOf } from './routine';
+import { defaultsFor } from './timed';
+import { type Picked, moveBlock, placeBlock } from './today';
 
 /** Prefijo de los ejercicios agregados en el borrador (todavía no existen en la rutina). */
 export const NEW_PREFIX = 'nuevo:';
@@ -38,14 +39,15 @@ export function updateDraftExercise(
   return list.map((e) => (e.id === id ? { ...e, ...patch } : e));
 }
 
-/** Cambia el ejercicio (o las opciones) por uno solo; series, repeticiones y descanso se conservan. */
-export function replaceDraftExercise(
-  list: ScheduledExercise[],
-  id: string,
-  exerciseId: string,
-  exerciseName: string,
-): ScheduledExercise[] {
-  return updateDraftExercise(list, id, { options: [{ exerciseId, exerciseName }], optionMode: 'elegir' });
+/** Cambia el ejercicio (o las opciones) por uno solo. Se conserva lo demás, salvo el rango si se mide distinto. */
+export function replaceDraftExercise(list: ScheduledExercise[], id: string, e: Picked): ScheduledExercise[] {
+  const was = list.find((x) => x.id === id);
+  const { repsMin, repsMax } = defaultsFor(e.timed);
+  return updateDraftExercise(list, id, {
+    options: [optionOf(e.id, e.name, e.timed)],
+    optionMode: 'elegir',
+    ...(was && isTimed(was) !== !!e.timed ? { repsMin, repsMax } : null),
+  });
 }
 
 /** Quita un ejercicio; si era parte de una biserie, su pareja queda como ejercicio normal. */
@@ -60,19 +62,16 @@ export function removeDraftExercise(list: ScheduledExercise[], id: string): Sche
 export function addDraftExercise(
   list: ScheduledExercise[],
   key: string,
-  exerciseId: string,
-  exerciseName: string,
+  e: Picked,
   normalRestSec: number,
 ): ScheduledExercise[] {
   return [
     ...list,
     {
       id: `${NEW_PREFIX}${key}`,
-      options: [{ exerciseId, exerciseName }],
+      options: [optionOf(e.id, e.name, e.timed)],
       optionMode: 'elegir',
-      sets: ADDED_DEFAULTS.sets,
-      repsMin: ADDED_DEFAULTS.repsMin,
-      repsMax: ADDED_DEFAULTS.repsMax,
+      ...defaultsFor(e.timed),
       effort: { kind: 'fallo' },
       normalRestSec,
       restSec: null,

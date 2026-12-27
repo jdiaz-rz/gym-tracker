@@ -9,6 +9,7 @@ const item = (id: string, weightKg: number, reps = 8, more: Partial<GymItem> = {
   name: id,
   unit: 'kg',
   assisted: false,
+  timed: false,
   primary: 'pecho',
   secondary: [],
   sets: 2,

@@ -7,6 +7,7 @@ import { useT } from '@/i18n';
 import { type Body, setOverride } from '@/db/discomfort';
 import type { Exercise } from '@/domain/catalog';
 import { type Discomfort, adviceFor, alternatives, seeProfessional } from '@/domain/discomfort';
+import type { Picked } from '@/domain/today';
 import { loadText, localDate, shortDate } from '@/domain/logging';
 import { space, useTheme } from '@/theme';
 import { LevelLine } from '@/ui/discomfort-ui';
@@ -29,7 +30,7 @@ export function DiscomfortCard({
   /** Máquina asistida: cuidarse es ponerle más ayuda, no menos peso. */
   assisted: boolean;
   /** Cambiarlo solo hoy; sin esto (ya hay series), no se ofrece. */
-  onSwap?: (e: { id: string; name: string }) => void;
+  onSwap?: (e: Picked) => void;
   /** Quitarlo de hoy; sin esto (ya hay series o es el único), no se ofrece. */
   onSkip?: () => void;
   onChanged: () => void;
@@ -115,7 +116,7 @@ export function DiscomfortCard({
           </Txt>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
             {options.map((e) => (
-              <Chip key={e.id} label={e.name} onPress={() => onSwap({ id: e.id, name: e.name })} />
+              <Chip key={e.id} label={e.name} onPress={() => onSwap({ id: e.id, name: e.name, timed: e.timed })} />
             ))}
           </View>
         </View>

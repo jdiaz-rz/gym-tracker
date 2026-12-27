@@ -1,14 +1,19 @@
 // La serie que se está anotando (o corrigiendo) en grande: carga y repeticiones con − y +, y Guardar.
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 import { type KeyboardTypeOptions, Pressable, TextInput, View } from 'react-native';
 
 import { type Variant, isAssisted } from '@/domain/catalog';
 import { parseCount, parseLoad, stepText } from '@/domain/logging';
+import type { RepRange } from '@/domain/routine';
 import { type DraftText, draftValues } from '@/domain/set-draft';
+import { stepHold } from '@/domain/timed';
+import { formatClock } from '@/domain/rest';
 import { useT } from '@/i18n';
 import { radius, space, useTheme } from '@/theme';
+import { HoldTimer } from '@/ui/hold-timer';
 import { Icon, type IconName } from '@/ui/icon';
 import { Button, IconButton, Segments, Txt, withTypeface } from '@/ui/primitives';
+import { useRestTimer } from '@/ui/rest-timer';
 
 export type SetValues = { weightKg: number; reps: number; rir: number | null };
 
@@ -35,6 +40,7 @@ export function SetEntry({
   item,
   title,
   side,
+  range,
   showRir,
   note,
   onType,
@@ -48,6 +54,8 @@ export function SetEntry({
   title: string | null;
   /** Al lado del título. */
   side?: string;
+  /** Lo que toca hoy: por tiempo, hasta dónde cuenta el cronómetro. */
+  range: RepRange;
   showRir: boolean;
   /** Discos por lado, peso sugerido u otra variante: una línea por cada una. */
   note: { icon?: IconName; text: string }[];
@@ -62,7 +70,14 @@ export function SetEntry({
 }) {
   const t = useT();
   const k = t.session.entry;
+  const h = t.session.hold;
+  const rest = useRestTimer();
+  /** Cuándo arrancó el cronómetro; null si no está contando. */
+  const [startedAt, setStartedAt] = useState<number | null>(null);
+  const [counted, setCounted] = useState(false);
   const { warmup, number, saved, variant, initial, typed, repsHint } = item;
+  const timed = variant.timed === true;
+  const hint = timed ? formatClock(repsHint) : String(repsHint);
   const { unit } = variant;
   const r = warmup ? t.session.warmup.row : t.session.row;
   const { load, reps, rir } = typed ?? initial;
@@ -71,11 +86,19 @@ export function SetEntry({
     const same = next.load === initial.load && next.reps === initial.reps && next.rir === initial.rir;
     onType(same ? null : next);
   };
-  const values = draftValues({ load, reps: reps.trim() || String(repsHint), rir, unit });
+  const values = draftValues({ load, reps: reps.trim() || hint, rir, unit }, timed);
   const canSave = values !== null && (!saved || typed !== null);
   const save = () => {
     if (canSave) onSave(values);
   };
+
+  const start = () => {
+    // Ya empezó la serie: el descanso que quede corriendo sobra.
+    rest.stop();
+    setStartedAt(Date.now());
+  };
+  /** Con el tiempo sin contar todavía, lo primero es Empezar; con él puesto, Guardar. */
+  const mustTime = timed && !saved && !counted && reps === initial.reps;
 
   const { sheet } = t.session;
   const loadLabel = isAssisted(variant)
@@ -83,6 +106,7 @@ export function SetEntry({
     : variant.equipment === 'peso_corporal'
       ? sheet.loadAdded
       : sheet.load;
+  const what = timed ? (warmup ? h.warmupTimeWhat : h.timeWhat)(number) : r.repsWhat(number);
   const loadValue = parseLoad(load);
   const decimal = (n: number) => String(Math.round(n * 10) / 10).replace('.', t.common.decimal);
   const step = `${String(variant.increment).replace('.', t.common.decimal)} ${unit}`;
@@ -112,65 +136,91 @@ export function SetEntry({
         </View>
       ) : null}
       {above}
-      <View style={{ flexDirection: 'row', gap: 20 }}>
-        <BigNumber
-          label={loadLabel(unit)}
-          a11y={r.load(number, unit)}
-          value={load}
-          placeholder="0"
-          keyboardType="decimal-pad"
-          onChange={(text) => type({ load: text })}
-          down={r.down(r.loadWhat(number, step))}
-          up={r.up(r.loadWhat(number, step))}
-          onStep={(sign) => type({ load: stepText(load, null, sign * variant.increment, 0, t, maxLoad) })}
+      {startedAt !== null ? (
+        <HoldTimer
+          startedAt={startedAt}
+          range={range}
+          onCancel={() => setStartedAt(null)}
+          onStop={(sec) => {
+            setStartedAt(null);
+            setCounted(true);
+            type({ reps: formatClock(sec) });
+          }}
         />
-        <BigNumber
-          label={t.session.sheet.reps}
-          a11y={r.reps(number)}
-          value={reps}
-          placeholder={String(repsHint)}
-          keyboardType="number-pad"
-          onChange={(text) => type({ reps: text })}
-          onSubmit={save}
-          down={r.down(r.repsWhat(number))}
-          up={r.up(r.repsWhat(number))}
-          onStep={(sign) => type({ reps: stepReps(reps, repsHint, sign) })}
-        />
-      </View>
-      {showRir && !warmup ? (
-        <View style={{ marginTop: space.lg, gap: space.sm }}>
-          <Txt variant="label" muted>
-            {k.reserve}
-          </Txt>
-          <Segments
-            options={rirs.map((n) => ({ value: n, label: n }))}
-            value={asked === null ? null : String(asked)}
-            onChange={(n) => type({ rir: n === String(asked) ? '' : n })}
-          />
-        </View>
-      ) : null}
-      {lines.length ? (
-        <View style={{ marginTop: space.md, gap: space.xs }}>
-          {lines.map((l) => (
-            <View key={l.text} style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-              {l.icon ? <Icon name={l.icon} size={20} /> : null}
-              <Txt variant="small" muted style={{ flex: 1 }}>
-                {l.text}
+      ) : (
+        <>
+          <View style={{ flexDirection: 'row', gap: 20 }}>
+            <BigNumber
+              label={loadLabel(unit)}
+              a11y={r.load(number, unit)}
+              value={load}
+              placeholder="0"
+              keyboardType="decimal-pad"
+              onChange={(text) => type({ load: text })}
+              down={r.down(r.loadWhat(number, step))}
+              up={r.up(r.loadWhat(number, step))}
+              onStep={(sign) => type({ load: stepText(load, null, sign * variant.increment, 0, t, maxLoad) })}
+            />
+            <BigNumber
+              label={timed ? h.time : t.session.sheet.reps}
+              a11y={timed ? (warmup ? h.warmupTimeOf : h.timeOf)(number) : r.reps(number)}
+              value={reps}
+              placeholder={hint}
+              keyboardType={timed ? 'decimal-pad' : 'number-pad'}
+              onChange={(text) => type({ reps: text })}
+              onSubmit={save}
+              down={r.down(what)}
+              up={r.up(what)}
+              onStep={(sign) => type({ reps: (timed ? stepHold : stepReps)(reps, repsHint, sign) })}
+            />
+          </View>
+          {showRir && !warmup ? (
+            <View style={{ marginTop: space.lg, gap: space.sm }}>
+              <Txt variant="label" muted>
+                {k.reserve}
               </Txt>
+              <Segments
+                options={rirs.map((n) => ({ value: n, label: n }))}
+                value={asked === null ? null : String(asked)}
+                onChange={(n) => type({ rir: n === String(asked) ? '' : n })}
+              />
             </View>
-          ))}
-        </View>
-      ) : null}
-      <View style={{ marginTop: space.lg }}>
-        <Button
-          icon="check"
-          title={saved ? k.saveChanges : warmup ? k.saveWarmup : k.save(number)}
-          accessibilityLabel={saved ? r.saveChanges(number) : r.save(number)}
-          disabled={!canSave}
-          onPress={save}
-        />
-      </View>
-      {children}
+          ) : null}
+          {lines.length ? (
+            <View style={{ marginTop: space.md, gap: space.xs }}>
+              {lines.map((l) => (
+                <View key={l.text} style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+                  {l.icon ? <Icon name={l.icon} size={20} /> : null}
+                  <Txt variant="small" muted style={{ flex: 1 }}>
+                    {l.text}
+                  </Txt>
+                </View>
+              ))}
+            </View>
+          ) : null}
+          {timed && !saved ? (
+            <View style={{ marginTop: space.lg }}>
+              <Button
+                icon="play"
+                kind={mustTime ? 'primary' : 'secondary'}
+                title={mustTime ? h.start : h.again}
+                onPress={start}
+              />
+            </View>
+          ) : null}
+          <View style={{ marginTop: timed && !saved ? space.sm : space.lg }}>
+            <Button
+              icon="check"
+              kind={mustTime ? 'secondary' : 'primary'}
+              title={saved ? k.saveChanges : warmup ? k.saveWarmup : k.save(number)}
+              accessibilityLabel={saved ? r.saveChanges(number) : r.save(number)}
+              disabled={!canSave}
+              onPress={save}
+            />
+          </View>
+          {children}
+        </>
+      )}
     </View>
   );
 }

@@ -80,18 +80,18 @@ type Row = {
 export type LiftSet = RankSet & { muscle: Muscle; lift: string };
 export type Lifts = { variants: LiftVariant[]; sets: LiftSet[] };
 
-/** Las variantes que se pueden comparar, sin las asistidas (ahí el peso es ayuda), y sus series sin las de descarga. */
+/** Las variantes que se pueden comparar, sin las asistidas (ahí el peso es ayuda) ni las que se miden por tiempo, y sus series sin las de descarga. */
 export async function loadLifts(db: SQLiteDatabase): Promise<Lifts> {
   const [rows, sets] = await Promise.all([
     db.getAllAsync<Row>(
       `SELECT v.id, v.exercise_id, v.like_id, v.name, e.name AS exercise_name, e.primary_muscle AS muscle, v.brand, v.ease,
               v.unit, v.increment, v.equipment, v.dumbbell_pair, v.archived
-       FROM variant v JOIN exercise e ON e.id = v.exercise_id`,
+       FROM variant v JOIN exercise e ON e.id = v.exercise_id WHERE e.timed = 0`,
     ),
     db.getAllAsync<RankSet & { muscle: Muscle }>(
       `SELECT DISTINCT st.variant_id AS variantId, se.date, st.weight_kg AS weightKg, st.reps, e.primary_muscle AS muscle
        FROM exercise_set st JOIN session se ON se.id = st.session_id JOIN exercise e ON e.id = st.exercise_id
-       WHERE se.deload = 0`,
+       WHERE se.deload = 0 AND e.timed = 0`,
     ),
   ]);
   const variants = rows

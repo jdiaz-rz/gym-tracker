@@ -1,7 +1,7 @@
 // Saca la figura pequeña y quieta de cada ejercicio (`assets/exercises/`), a partir de su dibujo en 3D.
 // Se corre después de agregar o cambiar un dibujo, con `npm run web` abierto en otra ventana:
 //   npm run pictures              todas
-//   npm run pictures -- remo-t    solo las que empiezan así
+//   npm run pictures -- remo-t    solo las que empiezan así (se pueden poner varias)
 // Usa Edge (o el navegador de BROWSER_PATH) sin mostrarlo, y pone por un momento una pantalla de paso en la app.
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
@@ -15,7 +15,7 @@ const LIST = path.join(ROOT, 'src/ui/exercise-pictures.ts');
 const BROWSER = process.env.BROWSER_PATH ?? 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
 const URL = 'http://figuras.localhost:8081/figuras-de-paso';
 const WORKERS = 3;
-const only = process.argv[2] ?? '';
+const only = process.argv.length > 2 ? process.argv.slice(2) : [''];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /** El punto queda como raya baja: en el nombre de un archivo separaría la extensión. */
@@ -90,7 +90,9 @@ try {
   browsers.push(await browser(0));
   browsers.push(...(await Promise.all(Array.from({ length: WORKERS - 1 }, (_, i) => browser(i + 1)))));
   const all = await browsers[0].run('window.pictureIds');
-  const jobs = all.filter((id) => id.startsWith(only)).flatMap((id) => ['hombre', 'mujer'].map((sex) => [id, sex]));
+  const jobs = all
+    .filter((id) => only.some((start) => id.startsWith(start)))
+    .flatMap((id) => ['hombre', 'mujer'].map((sex) => [id, sex]));
   let bytes = 0;
   const total = jobs.length;
   await Promise.all(
@@ -109,6 +111,8 @@ try {
   );
   const line = (id) =>
     `  '${id}': { hombre: require('../../assets/exercises/${fileOf(id, 'hombre')}'), mujer: require('../../assets/exercises/${fileOf(id, 'mujer')}') },`;
+  // Una sin imagen dejaría la app sin abrir.
+  const drawn = all.filter((id) => ['hombre', 'mujer'].every((sex) => fs.existsSync(path.join(OUT, fileOf(id, sex)))));
   fs.writeFileSync(
     LIST,
     `// Lo escribe \`scripts/exercise-pictures/make.mjs\`: no se edita a mano.
@@ -116,7 +120,7 @@ try {
 import type { Sex } from '@/domain/profile';
 
 export const EXERCISE_PICTURES: Record<string, Record<Sex, number>> = {
-${all.map(line).join('\n')}
+${drawn.map(line).join('\n')}
 };
 `,
   );

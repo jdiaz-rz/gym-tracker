@@ -23,6 +23,7 @@ export const summary = {
   noRecords: 'Hoy no hubo récords',
   closest: (name: string, reps: number) =>
     `Lo más cerca fue ${name}: con ${reps === 1 ? '1 repetición' : `${reps} repeticiones`} más superabas tu marca.`,
+  closestTime: (name: string, time: string) => `Lo más cerca fue ${name}: con ${time} más superabas tu marca.`,
   keepGoing: 'Sigue sumando sesiones: los récords no salen todos los días.',
   up: 'Subiste a ',
   first: 'Tu primer rango: ',

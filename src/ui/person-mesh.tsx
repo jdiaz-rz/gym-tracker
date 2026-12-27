@@ -195,19 +195,21 @@ export function PersonMesh({
 
   return (
     <group rotation-y={person.turn ?? 0}>
-      {faint ? <mesh geometry={geometry} material={mask} renderOrder={1} frustumCulled={false} /> : null}
-      <mesh geometry={geometry} material={faint ? ghost : solid} renderOrder={2} frustumCulled={false}>
-        <primitive attach="geometry-attributes-color" object={colors} />
-      </mesh>
-      {children.map((held, i) => (
-        <group
-          key={i}
-          ref={(g) => {
-            groups.current[i] = g;
-          }}>
-          {held}
-        </group>
-      ))}
+      <group rotation-x={person.tip ?? 0}>
+        {faint ? <mesh geometry={geometry} material={mask} renderOrder={1} frustumCulled={false} /> : null}
+        <mesh geometry={geometry} material={faint ? ghost : solid} renderOrder={2} frustumCulled={false}>
+          <primitive attach="geometry-attributes-color" object={colors} />
+        </mesh>
+        {children.map((held, i) => (
+          <group
+            key={i}
+            ref={(g) => {
+              groups.current[i] = g;
+            }}>
+            {held}
+          </group>
+        ))}
+      </group>
     </group>
   );
 }

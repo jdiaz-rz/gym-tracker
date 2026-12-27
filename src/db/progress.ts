@@ -44,6 +44,8 @@ export type ExerciseRecord = {
   otherVariants: number;
   /** Alguna serie lleva carga o ayuda; si no, lo que mejora son las repeticiones. */
   loaded: boolean;
+  /** Se mide por tiempo: las repeticiones son segundos. */
+  timed: boolean;
   /** El peso de trabajo de cada día (o las repeticiones, sin carga), en orden y sin las descargas si hay otros. */
   days: { date: string; value: number }[];
 };
@@ -57,6 +59,7 @@ type Row = {
   equipment: Variant['equipment'];
   unit: Variant['unit'];
   dumbbell_pair: number;
+  timed: number;
   date: string;
   deload: number;
   weight_kg: number;
@@ -76,7 +79,8 @@ function valueByDay(rows: Row[], assisted: boolean, loaded: boolean): ExerciseRe
 export async function listRecords(db: SQLiteDatabase): Promise<ExerciseRecord[]> {
   const rows = await db.getAllAsync<Row>(
     `SELECT e.id AS exercise_id, e.name AS exercise_name, e.primary_muscle, v.id AS variant_id,
-            v.name AS variant_name, v.equipment, v.unit, v.dumbbell_pair, se.date, se.deload, st.weight_kg, st.reps
+            v.name AS variant_name, v.equipment, v.unit, v.dumbbell_pair, e.timed, se.date, se.deload, st.weight_kg,
+            st.reps
      FROM exercise_set st
      JOIN session se ON se.id = st.session_id
      JOIN variant v ON v.id = st.variant_id
@@ -121,6 +125,7 @@ export async function listRecords(db: SQLiteDatabase): Promise<ExerciseRecord[]>
       lastDate: main.lastDate,
       otherVariants: variants.length - 1,
       loaded,
+      timed: r.timed === 1,
       days: valueByDay(main.rows, assisted, loaded),
     };
   });

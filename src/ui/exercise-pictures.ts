@@ -459,4 +459,28 @@ export const EXERCISE_PICTURES: Record<string, Record<Sex, number>> = {
     hombre: require('../../assets/exercises/elevacion-piernas_paralelas_h.webp'),
     mujer: require('../../assets/exercises/elevacion-piernas_paralelas_m.webp'),
   },
+  'plancha.suelo': {
+    hombre: require('../../assets/exercises/plancha_suelo_h.webp'),
+    mujer: require('../../assets/exercises/plancha_suelo_m.webp'),
+  },
+  'plancha-lateral.suelo': {
+    hombre: require('../../assets/exercises/plancha-lateral_suelo_h.webp'),
+    mujer: require('../../assets/exercises/plancha-lateral_suelo_m.webp'),
+  },
+  'hollow-hold.suelo': {
+    hombre: require('../../assets/exercises/hollow-hold_suelo_h.webp'),
+    mujer: require('../../assets/exercises/hollow-hold_suelo_m.webp'),
+  },
+  'colgarse-barra.colgado': {
+    hombre: require('../../assets/exercises/colgarse-barra_colgado_h.webp'),
+    mujer: require('../../assets/exercises/colgarse-barra_colgado_m.webp'),
+  },
+  'sentadilla-pared.pared': {
+    hombre: require('../../assets/exercises/sentadilla-pared_pared_h.webp'),
+    mujer: require('../../assets/exercises/sentadilla-pared_pared_m.webp'),
+  },
+  'paseo-granjero.mancuernas': {
+    hombre: require('../../assets/exercises/paseo-granjero_mancuernas_h.webp'),
+    mujer: require('../../assets/exercises/paseo-granjero_mancuernas_m.webp'),
+  },
 };

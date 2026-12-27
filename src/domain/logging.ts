@@ -1,6 +1,7 @@
 // Registro de series: fechas de sesión, lectura de lo que se escribe y resumen de "la vez anterior".
 import type { Dict } from '@/i18n/es';
 
+import { formatClock } from './rest';
 import { type WeightUnit, fromKg } from './units';
 
 export type LoggedSet = {
@@ -42,16 +43,24 @@ export function loadText(kg: number, unit: WeightUnit, t: Dict): string {
   return String(v).replace('.', t.common.decimal);
 }
 
-/** «60 kg × 6», o solo «6 reps» si no hay carga. `load` como está escrita. */
-export const setText = (load: string, unit: WeightUnit, reps: string, t: Dict): string =>
-  /[1-9]/.test(load) ? `${load} ${unit} × ${reps}` : t.common.reps(reps);
+/** «60 kg × 6», o solo «6 reps» si no hay carga; por tiempo, «20 kg × 0:40» o «1:15». `load` como está escrita. */
+export const setText = (load: string, unit: WeightUnit, reps: string, t: Dict, timed = false): string =>
+  /[1-9]/.test(load) ? `${load} ${unit} × ${reps}` : timed ? reps : t.common.reps(reps);
 
 /**
  * Resumen de una lista de series: agrupa las consecutivas con la misma carga.
  * 60, 60, 62.5 kg × 6, 6, 5 → "60 kg × 6, 6" y "62,5 kg × 5", cada carga en su renglón. Sin carga, solo las repeticiones.
+ * `timed`: las repeticiones son segundos.
  */
-export function summarizeSets(sets: Pick<LoggedSet, 'weightKg' | 'reps'>[], unit: WeightUnit, t: Dict): string {
-  if (sets.length && sets.every((s) => s.weightKg === 0)) return t.common.reps(sets.map((s) => s.reps).join(', '));
+export function summarizeSets(
+  sets: Pick<LoggedSet, 'weightKg' | 'reps'>[],
+  unit: WeightUnit,
+  t: Dict,
+  timed = false,
+): string {
+  const show = (reps: number[]) => reps.map((n) => (timed ? formatClock(n) : n)).join(', ');
+  if (sets.length && sets.every((s) => s.weightKg === 0))
+    return setText('0', unit, show(sets.map((s) => s.reps)), t, timed);
   const groups: { load: string; reps: number[] }[] = [];
   for (const s of sets) {
     const load = loadText(s.weightKg, unit, t);
@@ -59,7 +68,7 @@ export function summarizeSets(sets: Pick<LoggedSet, 'weightKg' | 'reps'>[], unit
     if (last && last.load === load) last.reps.push(s.reps);
     else groups.push({ load, reps: [s.reps] });
   }
-  return groups.map((g) => setText(g.load, unit, g.reps.join(', '), t)).join('\n');
+  return groups.map((g) => setText(g.load, unit, show(g.reps), t, timed)).join('\n');
 }
 
 /**

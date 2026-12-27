@@ -22,6 +22,8 @@ export type Advice = {
   perDumbbell: boolean;
   /** Máquina asistida: la carga es ayuda, así que mejorar es bajarla. */
   assisted: boolean;
+  /** Se mide por tiempo: `repsMin` y `repsMax` son segundos. */
+  timed: boolean;
   /** La carga es lastre; `kg` es el peso del cuerpo que se le suma, o null si no se sabe. */
   bodyweight?: { kg: number | null };
 };
@@ -45,10 +47,11 @@ export function adviseLoad(input: {
   // En una máquina asistida más peso es más ayuda: progresar es bajarlo.
   const assisted = isAssisted(variant);
   const bodyweight = variant.equipment === 'peso_corporal' ? { kg: input.bodyKg } : undefined;
+  const timed = variant.timed === true;
   const plan = { repsMin: scheduled.repsMin, repsMax: scheduled.repsMax, plannedSets: scheduled.sets };
   const normal = deload
     ? deloadSuggestion(previous, deload.mode, increment, unit, assisted)
-    : suggestLoad({ last: previous, beforeLast, ...plan, increment, unit, assisted, maxLoad, bodyweight });
+    : suggestLoad({ last: previous, beforeLast, ...plan, increment, unit, assisted, timed, maxLoad, bodyweight });
   const fresh =
     deload || flag
       ? normal
@@ -72,7 +75,7 @@ export function adviseLoad(input: {
   });
   if (!suggestion) return null;
   return {
-    advice: { suggestion, unit, ...plan, increment, perDumbbell: variant.dumbbellPair, assisted, bodyweight },
+    advice: { suggestion, unit, ...plan, increment, perDumbbell: variant.dumbbellPair, assisted, timed, bodyweight },
     avoid: flag?.stop != null || (flag?.level != null && adviceFor(flag.level) === 'evitar'),
   };
 }

@@ -48,6 +48,7 @@ export const PARTS = [
   'paralelas',
   'apoyoBrazos',
   'puntaFija',
+  'pared',
 ] as const;
 export type PartId = (typeof PARTS)[number];
 
@@ -184,6 +185,8 @@ export type Person = {
   held: Held[];
   /** Cuánto se voltea toda la persona, en radianes, si no mira hacia -x. */
   turn?: number;
+  /** Cuánto se tumba hacia su izquierda, en radianes, antes de voltearse. */
+  tip?: number;
   /** Con las manos abiertas. */
   openHands?: boolean;
   /** Partes del cuerpo que se pueden señalar y su consejo de postura. */
@@ -270,7 +273,18 @@ export type Cue =
   | 'cadera-quieta'
   | 'codos-altos'
   | 'manos-cara'
-  | 'torso-gira';
+  | 'torso-gira'
+  | 'codos-plancha'
+  | 'cadera-alta'
+  | 'espalda-piso'
+  | 'manos-atras'
+  | 'pies-juntos'
+  | 'manos-colgado'
+  | 'rodillas-pared'
+  | 'espalda-pared'
+  | 'manos-sueltas'
+  | 'espalda-caminar'
+  | 'pies-pasos';
 
 export type Machine3D = {
   /** Lo que no se mueve. */
@@ -280,6 +294,10 @@ export type Machine3D = {
   /** Se estiran solos entre sus dos puntas. */
   cables?: Cable[];
   person?: Person;
+  /** Se sostiene una posición: no hay movimiento que ver. */
+  still?: boolean;
+  /** No va y vuelve: da vueltas de 0 a 1, una cada tantos segundos. */
+  loop?: number;
   /** Desde dónde se ve al abrir, en radianes, cuando lo que trabaja queda por detrás. */
   yaw?: number;
   parts: PartId[];
@@ -289,6 +307,13 @@ export type Machine3D = {
   center: Vec3;
   radius: number;
 };
+
+/** Dónde queda en la escena un punto de la persona, después de tumbarla y voltearla. */
+export function placedIn({ turn = 0, tip = 0 }: Pick<Person, 'turn' | 'tip'>, [x, y, z]: Vec3): Vec3 {
+  const high = y * Math.cos(tip) - z * Math.sin(tip);
+  const side = y * Math.sin(tip) + z * Math.cos(tip);
+  return [x * Math.cos(turn) + side * Math.sin(turn), high, side * Math.cos(turn) - x * Math.sin(turn)];
+}
 
 /** La misma pieza a los dos lados. */
 export const both = (make: (side: 1 | -1) => Piece): Piece[] => [make(1), make(-1)];

@@ -3,7 +3,17 @@
 import { moveTo } from './drag';
 import type { LoggedSet } from './logging';
 import { restFor } from './rest';
-import { type Effort, type Routine, type RoutineDay, type ScheduledExercise, sameEffort, toBlocks } from './routine';
+import {
+  type Effort,
+  type Routine,
+  type RoutineDay,
+  type ScheduledExercise,
+  isTimed,
+  optionOf,
+  sameEffort,
+  toBlocks,
+} from './routine';
+import { defaultsFor } from './timed';
 
 /**
  * Una partida de la lista de hoy. Con `scheduledId` sale de la rutina (de hoy o sumada de otro día) y puede
@@ -15,6 +25,8 @@ export type TodayItem = {
   scheduledId: string | null;
   exerciseId: string | null;
   exerciseName: string | null;
+  /** Ese otro ejercicio se mide por tiempo. */
+  timed?: boolean;
   sets: number | null;
   repsMin: number | null;
   repsMax: number | null;
@@ -28,6 +40,7 @@ export type TodayItem = {
 export const NO_CHANGES = {
   exerciseId: null,
   exerciseName: null,
+  timed: undefined,
   sets: null,
   repsMin: null,
   repsMax: null,
@@ -50,9 +63,6 @@ export function hasChanges(it: TodayItem): boolean {
   );
 }
 
-/** Valores con que se agrega un ejercicio que no estaba. */
-export const ADDED_DEFAULTS = { sets: 3, repsMin: 8, repsMax: 12 } as const;
-
 /** Prefijo de los ejercicios agregados solo hoy (no existen en la rutina). */
 export const ADHOC_PREFIX = 'hoy:';
 
@@ -72,13 +82,16 @@ function groupOf(item: TodayItem, routine: Routine, dayId: string): number | nul
   return group === null || routine.days[di].id === dayId ? group : group + 100 * (di + 1);
 }
 
+/** ¿Hoy se cambió por uno que se mide distinto (de repeticiones a tiempo, o al revés)? El rango de la rutina no le sirve. */
+const changesMeasure = (it: TodayItem, ex: ScheduledExercise) => it.exerciseId !== null && !!it.timed !== isTimed(ex);
+
 /** Olvida los cambios que volvieron a lo que ya dice la rutina: así dejan de contar como cambios de hoy. */
 export function dropUnchanged(items: TodayItem[], routine: Routine, dayId: string): TodayItem[] {
   const all = routine.days.flatMap((d) => d.exercises);
   const inRoutine = (it: TodayItem) => groupOf({ ...it, pair: null }, routine, dayId);
   return items.map((it) => {
     const ex = all.find((e) => e.id === it.scheduledId);
-    if (!ex) return it;
+    if (!ex || changesMeasure(it, ex)) return it;
     const sameExercise = ex.options.length === 1 && ex.options[0].exerciseId === it.exerciseId;
     const sameReps = (it.repsMin ?? ex.repsMin) === ex.repsMin && (it.repsMax ?? ex.repsMax) === ex.repsMax;
     const group = inRoutine(it);
@@ -87,7 +100,7 @@ export function dropUnchanged(items: TodayItem[], routine: Routine, dayId: strin
       : group === null;
     return {
       ...it,
-      ...(sameExercise ? { exerciseId: null, exerciseName: null } : null),
+      ...(sameExercise ? { exerciseId: null, exerciseName: null, timed: undefined } : null),
       ...(sameReps ? { repsMin: null, repsMax: null } : null),
       ...(samePair ? { pair: null } : null),
       sets: it.sets === ex.sets ? null : it.sets,
@@ -138,28 +151,30 @@ export function buildList(items: TodayItem[], routine: Routine, dayId: string): 
     if (item.scheduledId) {
       const ex = all.find((e) => e.id === item.scheduledId);
       if (!ex) continue;
+      const range = changesMeasure(item, ex) ? defaultsFor(item.timed) : ex;
       list.push({
         ...ex,
         options:
           item.exerciseId && item.exerciseName
-            ? [{ exerciseId: item.exerciseId, exerciseName: item.exerciseName }]
+            ? [optionOf(item.exerciseId, item.exerciseName, item.timed)]
             : ex.options,
         optionMode: item.exerciseId ? 'elegir' : ex.optionMode,
         sets: item.sets ?? ex.sets,
-        repsMin: item.repsMin ?? ex.repsMin,
-        repsMax: item.repsMax ?? ex.repsMax,
+        repsMin: item.repsMin ?? range.repsMin,
+        repsMax: item.repsMax ?? range.repsMax,
         effort: item.effort ?? ex.effort,
         restSec: item.restSec ?? ex.restSec,
         supersetGroup: groupOf(item, routine, dayId),
       });
     } else if (item.exerciseId && item.exerciseName) {
+      const usual = defaultsFor(item.timed);
       list.push({
         id: `${ADHOC_PREFIX}${item.id}`,
-        options: [{ exerciseId: item.exerciseId, exerciseName: item.exerciseName }],
+        options: [optionOf(item.exerciseId, item.exerciseName, item.timed)],
         optionMode: 'elegir',
-        sets: item.sets ?? ADDED_DEFAULTS.sets,
-        repsMin: item.repsMin ?? ADDED_DEFAULTS.repsMin,
-        repsMax: item.repsMax ?? ADDED_DEFAULTS.repsMax,
+        sets: item.sets ?? usual.sets,
+        repsMin: item.repsMin ?? usual.repsMin,
+        repsMax: item.repsMax ?? usual.repsMax,
         effort: item.effort ?? { kind: 'fallo' },
         normalRestSec: routine.normalRestSec,
         restSec: item.restSec,
@@ -208,8 +223,24 @@ export function removeItem(items: TodayItem[], id: string): TodayItem[] {
   return items.filter((it) => it.id !== id);
 }
 
-export function addItem(items: TodayItem[], id: string, exerciseId: string, exerciseName: string): TodayItem[] {
-  return [...items, { id, scheduledId: null, ...NO_CHANGES, exerciseId, exerciseName }];
+/** Un ejercicio del catálogo, para ponerlo en la lista. */
+export type Picked = { id: string; name: string; timed?: boolean };
+
+export function addItem(items: TodayItem[], id: string, e: Picked): TodayItem[] {
+  return [
+    ...items,
+    { id, scheduledId: null, ...NO_CHANGES, exerciseId: e.id, exerciseName: e.name, timed: e.timed || undefined },
+  ];
+}
+
+/** Lo que cambia hoy al hacer otro ejercicio. Si `was` se medía distinto, las repeticiones o el tiempo que tenía no le sirven. */
+export function swapPatch(e: Picked, was: ScheduledExercise): Partial<Omit<TodayItem, 'id'>> {
+  return {
+    exerciseId: e.id,
+    exerciseName: e.name,
+    timed: e.timed || undefined,
+    ...(!!e.timed === isTimed(was) ? null : { repsMin: null, repsMax: null }),
+  };
 }
 
 /** ¿La lista de hoy tiene algo distinto de la rutina en los ejercicios propios del día? */

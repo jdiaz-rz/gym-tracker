@@ -24,6 +24,7 @@ export const summary: Dict['summary'] = {
   noRecords: 'No records today',
   closest: (name, reps) =>
     `The closest was ${name}: ${reps === 1 ? '1 more rep' : `${reps} more reps`} would have beaten your best.`,
+  closestTime: (name, time) => `The closest was ${name}: ${time} more would have beaten your best.`,
   keepGoing: "Keep adding sessions: records don't come every day.",
   up: 'You reached ',
   first: 'Your first rank: ',

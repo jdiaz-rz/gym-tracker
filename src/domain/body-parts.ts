@@ -121,6 +121,12 @@ export const FACTORY_JOINTS: Record<string, Joint[]> = {
   'elevacion-piernas': ['espalda_baja', 'cadera'],
   'elevacion-piernas-paralelas': ['espalda_baja', 'cadera', 'hombro'],
   'lenador-polea': ['espalda_baja'],
+  plancha: ['hombro', 'espalda_baja'],
+  'plancha-lateral': ['hombro', 'espalda_baja'],
+  'hollow-hold': ['espalda_baja', 'cuello'],
+  'colgarse-barra': ['hombro', 'codo', 'muneca'],
+  'sentadilla-pared': ['rodilla'],
+  'paseo-granjero': ['muneca', 'espalda_alta', 'espalda_baja'],
 };
 
 /** Para los ejercicios propios: la articulación que suele mover cada músculo. */

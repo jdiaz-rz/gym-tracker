@@ -184,6 +184,10 @@ _Evitar_: último entreno
 Cuántas repeticiones más se habrían podido hacer al terminar la serie. Mide la cercanía al fallo.
 _Evitar_: RIR (en la interfaz)
 
+**Ejercicio por tiempo**:
+El que se mide por lo que se aguanta y no por repeticiones (plancha, colgarse de la barra, paseo del granjero). Sus series llevan tiempo, y peso si se usa; su rango también es de tiempo. La medida es del ejercicio, no de la variante, y se elige al crearlo. En la plancha lateral es el tiempo por lado: se hacen los dos y se anota el menor.
+_Evitar_: isométrico (en la interfaz)
+
 ## Progreso
 
 **Calendario**:
@@ -191,7 +195,7 @@ Vista por mes (y por año) de cómo fue cada día: completo (todas las series qu
 _Evitar_: racha, historial (el historial es por variante)
 
 **Doble progresión**:
-Forma de progresar: con el mismo peso se suben repeticiones hasta el tope del rango en todas las series; entonces se sube el peso en el aumento mínimo y se vuelve a empezar desde abajo del rango.
+Forma de progresar: con el mismo peso se suben repeticiones hasta el tope del rango en todas las series; entonces se sube el peso en el aumento mínimo y se vuelve a empezar desde abajo del rango. Por tiempo y sin peso, en vez de subir el peso se proponen 10 segundos más en el rango.
 
 **Estancado**:
 Un ejercicio que lleva 3 semanas o más y al menos 4 entrenos con la misma variante sin mejorar: ni una serie mejor, ni más peso, ni más repeticiones en total con el mismo peso. Se compara con lo reciente: una pausa de más de 3 semanas empieza de cero. Las descargas no cuentan. Se propone bajar un 10 % y volver a subir, y si no sirve, otras repeticiones; con tres o más a la vez, una descarga.
@@ -208,7 +212,7 @@ Serie suave antes de las de verdad, marcada con una C. Queda anotada y se ve en 
 _Evitar_: aproximación
 
 **Fuerza estimada**:
-Carga máxima estimada para una repetición, calculada con la fórmula de Epley a partir de una serie. Permite comparar series con cargas y repeticiones distintas. En dominadas y fondos con el propio peso cuenta el cuerpo más el lastre; se puede mostrar el total o solo el lastre.
+Carga máxima estimada para una repetición, calculada con la fórmula de Epley a partir de una serie. Los ejercicios por tiempo no la tienen. Permite comparar series con cargas y repeticiones distintas. En dominadas y fondos con el propio peso cuenta el cuerpo más el lastre; se puede mostrar el total o solo el lastre.
 _Evitar_: 1RM (en la interfaz)
 
 **Ayuda**:
@@ -218,7 +222,7 @@ Lo que una máquina asistida (dominadas o fondos) le quita al peso del cuerpo. C
 La carga más alta levantada en una variante (al menos 1 repetición). Es lo primero que se muestra en los récords. En máquina asistida se muestra la menor ayuda.
 
 **Récord personal**:
-La mejor fuerza estimada lograda en una variante. Una serie que la supera es un nuevo récord (la primera vez con una variante no cuenta como nuevo récord). Con el propio peso, las dos series se comparan con el mismo peso corporal, así que cambiar de peso no cuenta; si no se sabe el peso corporal, es más lastre o más repeticiones. En máquina asistida es usar menos ayuda, o la misma con más repeticiones.
+La mejor fuerza estimada lograda en una variante. Una serie que la supera es un nuevo récord (la primera vez con una variante no cuenta como nuevo récord). Con el propio peso, las dos series se comparan con el mismo peso corporal, así que cambiar de peso no cuenta; si no se sabe el peso corporal, es más lastre o más repeticiones. En máquina asistida es usar menos ayuda, o la misma con más repeticiones. Por tiempo es aguantar más; con peso, más peso, o más tiempo con el mismo.
 _Evitar_: PR (en la interfaz)
 
 **Meta**:

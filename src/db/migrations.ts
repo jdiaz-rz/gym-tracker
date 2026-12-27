@@ -2,7 +2,7 @@
 // Solo se agregan: una migración publicada nunca se edita; cualquier cambio va en una nueva al final.
 import type { SQLiteDatabase } from 'expo-sqlite';
 
-import { fixCatalog, insertCatalogSeed, splitMixedSlots } from './catalog-fixes';
+import { addTimedExercises, fixCatalog, insertCatalogSeed, splitMixedSlots } from './catalog-fixes';
 import { NO_OWN_REST, fixRestRanges } from './rest';
 import { storeRoutineTextsInSpanish } from './factory-names';
 import { ARNOLD_SPLIT, type SeedRoutine } from './routine-seed';
@@ -373,6 +373,7 @@ const MIGRATIONS: Migration[] = [
     await db.execAsync(`ALTER TABLE variant ADD COLUMN max_load REAL;`);
   },
   createPlateauAnswer, // 33
+  addTimedExercises, // 34
 ];
 
 async function insertRoutineSeed(db: SQLiteDatabase, r: SeedRoutine) {

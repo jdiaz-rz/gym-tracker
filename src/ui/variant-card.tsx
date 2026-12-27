@@ -81,7 +81,7 @@ function LastTime({ variant, sets, onPress }: { variant: Variant; sets: HistSet[
       </Txt>
     );
   }
-  // Sin carga en ninguna serie, lo que mejora son las repeticiones.
+  // Sin carga en ninguna serie, lo que mejora son las repeticiones (o los segundos).
   const loaded = isAssisted(variant) || sets.some((s) => s.weightKg > 0);
   const line = sessions.map((s) => (loaded ? s.workingKg : Math.max(...s.sets.map((x) => x.reps))));
   return (
@@ -103,7 +103,7 @@ function LastTime({ variant, sets, onPress }: { variant: Variant; sets: HistSet[
         <Txt variant="small" muted>
           {t.catalog.sheet.last}, {shortDate(last.date, t)}
         </Txt>
-        <Txt variant="subheading">{summarizeSets(last.sets, variant.unit, t)}</Txt>
+        <Txt variant="subheading">{summarizeSets(last.sets, variant.unit, t, variant.timed)}</Txt>
       </View>
       {line.length > 1 ? <TrendLine values={line} /> : null}
       <Icon name="forward" size={20} color={c.textMuted} />

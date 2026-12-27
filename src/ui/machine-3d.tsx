@@ -346,7 +346,9 @@ function Viewer({
         {big ? (
           <View
             style={{ flexDirection: 'row', alignItems: 'center', paddingLeft: 10, paddingRight: 8, paddingBottom: 8 }}>
-            <SmallButton icon="play" title={playing ? k.pause : k.play} light onPress={() => setPlaying((p) => !p)} />
+            {machine.still ? null : (
+              <SmallButton icon="play" title={playing ? k.pause : k.play} light onPress={() => setPlaying((p) => !p)} />
+            )}
             <View style={{ flex: 1 }} />
             <IconButton icon="resetView" label={k.reset} onPress={() => lookFrom(START)} />
             {canShrink ? <IconButton icon="shrink" label={k.shrink} onPress={shrink} /> : null}

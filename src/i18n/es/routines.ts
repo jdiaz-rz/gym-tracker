@@ -169,6 +169,7 @@ export const routines = {
     pickTitle: (name: string) => `¿Cuál ejercicio es «${name}»?`,
     filled: (what: string) => `Faltaba ${what}: puse un valor normal.`,
     fields: { sets: 'series', reps: 'repeticiones', effort: 'esfuerzo', rest: 'descanso' },
+    time: 'tiempo',
     movedMissing: 'No decía el día de la semana: lo puse en el primero libre.',
     movedTaken: 'Ese día de la semana ya estaba: lo puse en el siguiente libre.',
     superset: 'Biserie con el anterior',
@@ -184,6 +185,8 @@ export const routines = {
       goal: string | null,
       level: string | null,
       body: string | null,
+      /** Los que se miden por tiempo. */
+      timed: string[],
     ) => `Quiero pasar una rutina de gimnasio a mi app. Respóndeme SOLO con la rutina en este formato, sin tablas, sin explicaciones y sin nada antes ni después:
 
 RUTINA: nombre de la rutina
@@ -193,7 +196,7 @@ Ejercicio | series | repeticiones | esfuerzo | descanso | nota
 Reglas:
 - Una línea DÍA por cada día de entrenamiento (lunes a domingo). Los días que no aparecen son de descanso.
 - Debajo de cada DÍA, una línea por ejercicio, en el orden en que se hacen.
-- Repeticiones como rango, por ejemplo 8-12.
+- Repeticiones como rango, por ejemplo 8-12.${timed.length ? ` Estos se miden por tiempo, y ahí van los segundos, por ejemplo 30-60 s: ${timed.join('; ')}.` : ''}
 - Esfuerzo: "al fallo" o "1-2 en reserva" (repeticiones que quedan sin hacer al terminar la serie).
 - Descanso como un solo tiempo, no un rango, por ejemplo 2 min o 90 s.
 - La nota es opcional (por ejemplo: con lastre).

@@ -28,6 +28,7 @@ type ItemRow = {
   scheduled_exercise_id: string | null;
   exercise_id: string | null;
   exercise_name: string | null;
+  timed: number | null;
   sets: number | null;
   reps_min: number | null;
   reps_max: number | null;
@@ -49,7 +50,7 @@ function effortOf(r: ItemRow): Effort | null {
 /** Lista de hoy guardada para ese día de rutina, o null si hoy no tiene cambios (o eran de otro día). */
 export async function loadItems(db: SQLiteDatabase, date: string, dayId: string): Promise<TodayItem[] | null> {
   const rows = await db.getAllAsync<ItemRow>(
-    `SELECT i.id, i.scheduled_exercise_id, i.exercise_id, e.name AS exercise_name, i.sets, i.reps_min, i.reps_max,
+    `SELECT i.id, i.scheduled_exercise_id, i.exercise_id, e.name AS exercise_name, e.timed, i.sets, i.reps_min, i.reps_max,
             i.effort, i.rir_min, i.rir_max, i.rest_sec, i.pair
      FROM day_item i LEFT JOIN exercise e ON e.id = i.exercise_id
      WHERE i.date = ? AND i.routine_day_id = ? ORDER BY i.position`,
@@ -62,6 +63,7 @@ export async function loadItems(db: SQLiteDatabase, date: string, dayId: string)
     scheduledId: r.scheduled_exercise_id,
     exerciseId: r.exercise_id,
     exerciseName: r.exercise_id && r.exercise_name ? exerciseName(r.exercise_id, r.exercise_name) : null,
+    timed: r.timed === 1 || undefined,
     sets: r.sets,
     repsMin: r.reps_min,
     repsMax: r.reps_max,
@@ -203,7 +205,8 @@ async function commitItem(db: SQLiteDatabase, ctx: CommitContext, items: TodayIt
     );
   } else {
     if (it.exerciseId) await replaceScheduledExercise(db, scheduledId, it.exerciseId);
-    if (it.sets !== null || it.repsMin !== null || it.repsMax !== null) {
+    // Otro ejercicio puede medirse distinto: su rango pasa con él.
+    if (it.exerciseId || it.sets !== null || it.repsMin !== null || it.repsMax !== null) {
       await setScheduledSetsReps(db, scheduledId, v.sets, v.repsMin, v.repsMax);
     }
   }

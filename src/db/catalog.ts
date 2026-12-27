@@ -24,6 +24,7 @@ type ExerciseRow = {
   secondary_muscles: string;
   kind: ExerciseKind;
   is_custom: number;
+  timed: number;
 };
 
 type VariantRow = {
@@ -42,6 +43,8 @@ type VariantRow = {
   like_id: string | null;
   drawing_id: string | null;
   max_load: number | null;
+  /** De su ejercicio. */
+  timed: number;
 };
 
 const split = (s: string) => (s ? s.split('|') : []);
@@ -55,6 +58,7 @@ function toExercise(r: ExerciseRow): Exercise {
     secondaryMuscles: split(r.secondary_muscles).filter(isMuscle),
     kind: r.kind,
     isCustom: r.is_custom === 1,
+    timed: r.timed === 1,
   };
 }
 
@@ -75,6 +79,7 @@ function toVariant(r: VariantRow): Variant {
     like: r.like_id ?? r.id,
     drawing: r.drawing_id,
     maxLoad: r.max_load,
+    timed: r.timed === 1,
   };
 }
 
@@ -118,7 +123,8 @@ export async function getExercise(
   const row = await db.getFirstAsync<ExerciseRow & { archived: number }>(`SELECT * FROM exercise WHERE id = ?`, id);
   if (!row) return null;
   const variants = await db.getAllAsync<VariantRow>(
-    `SELECT * FROM variant WHERE exercise_id = ? AND archived <= ? ORDER BY archived, sort_order, created_at`,
+    `SELECT *, ? AS timed FROM variant WHERE exercise_id = ? AND archived <= ? ORDER BY archived, sort_order, created_at`,
+    row.timed,
     id,
     withArchived ? 1 : 0,
   );
@@ -138,6 +144,8 @@ export type NewExercise = {
   name: string;
   primaryMuscle: Muscle;
   kind: ExerciseKind;
+  /** Se mide por tiempo. Se elige al crearlo y ya no cambia: sus series quedarían sin sentido. */
+  timed?: boolean;
   firstVariant: NewVariant;
 };
 
@@ -147,11 +155,12 @@ export async function addExercise(db: SQLiteDatabase, input: NewExercise): Promi
   const now = new Date().toISOString();
   await db.withTransactionAsync(async () => {
     await db.runAsync(
-      `INSERT INTO exercise (id, name, primary_muscle, kind, is_custom, created_at) VALUES (?, ?, ?, ?, 1, ?)`,
+      `INSERT INTO exercise (id, name, primary_muscle, kind, timed, is_custom, created_at) VALUES (?, ?, ?, ?, ?, 1, ?)`,
       id,
       input.name.trim(),
       input.primaryMuscle,
       input.kind,
+      input.timed ? 1 : 0,
       now,
     );
     await insertVariant(db, id, input.firstVariant, true, 0, now);
@@ -237,6 +246,9 @@ export async function isAssistedVariant(db: SQLiteDatabase, id: string): Promise
 }
 
 export async function getVariant(db: SQLiteDatabase, id: string): Promise<Variant | null> {
-  const row = await db.getFirstAsync<VariantRow>(`SELECT * FROM variant WHERE id = ?`, id);
+  const row = await db.getFirstAsync<VariantRow>(
+    `SELECT v.*, e.timed FROM variant v JOIN exercise e ON e.id = v.exercise_id WHERE v.id = ?`,
+    id,
+  );
   return row ? toVariant(row) : null;
 }

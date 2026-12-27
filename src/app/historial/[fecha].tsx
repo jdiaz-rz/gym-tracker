@@ -66,7 +66,7 @@ export default function DayHistoryScreen() {
       <GymCalories ruled date={fecha} style={{ marginBottom: space.md }} />
       {day?.exercises.length === 0 ? <Txt muted>{k.noSets}</Txt> : null}
       {day?.exercises.map((e, i) => {
-        const text = (s: { weightKg: number; reps: number }) => summarizeSets([s], e.unit, t);
+        const text = (s: { weightKg: number; reps: number }) => summarizeSets([s], e.unit, t, e.timed);
         return (
           <Pressable
             key={i}

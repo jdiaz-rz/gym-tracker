@@ -7,10 +7,12 @@ import {
   type Effort,
   type RepRange,
   type ScheduledExercise,
+  effortLine,
   formatEffort,
-  formatReps,
   formatRestOf,
   formatSetsReps,
+  isTimed,
+  rangeToday,
   sameEffort,
 } from '@/domain/routine';
 import type { TodayItem } from '@/domain/today';
@@ -23,8 +25,8 @@ import { EffortPicker, RepsSteppers, Stepper } from '@/ui/stepper';
 
 type Patch = Partial<Omit<TodayItem, 'id'>>;
 
-export function planText(ex: Pick<ScheduledExercise, 'sets' | 'repsMin' | 'repsMax' | 'effort'>, t: Dict): string {
-  return `${formatSetsReps(ex)}, ${lowerFirst(formatEffort(ex.effort, t))}`;
+export function planText(ex: ScheduledExercise, t: Dict): string {
+  return [formatSetsReps(ex), effortLine(ex, t)].filter(Boolean).join(', ');
 }
 
 export function TodayPlanLine({
@@ -54,7 +56,7 @@ export function TodayPlanLine({
     const sets = Math.max(1, done, ex.sets + d);
     if (sets !== ex.sets) onChange({ sets }, k.setsToday(name, sets));
   };
-  const setReps = (range: RepRange) => onChange(range, k.repsToday(name, formatReps(range.repsMin, range.repsMax)));
+  const setReps = (range: RepRange) => onChange(range, rangeToday(name, range, isTimed(ex), t));
   const setEffort = (e: Effort) => {
     if (!sameEffort(e, ex.effort)) onChange({ effort: e }, k.effortToday(name, formatEffort(e, t)));
   };
@@ -68,7 +70,7 @@ export function TodayPlanLine({
       <Txt variant="subheading" style={{ flex: 1, color: open ? c.onAccent : c.text }}>
         {formatSetsReps(ex)}
         <Txt variant="subheading" style={{ fontWeight: '400', color: open ? c.onAccentMuted : c.textMuted }}>
-          , {lowerFirst(formatEffort(ex.effort, t))}
+          {effortLine(ex, t) ? `, ${effortLine(ex, t)}` : ''}
         </Txt>
       </Txt>
       <Pressable
@@ -117,9 +119,9 @@ export function TodayPlanLine({
                 onMinus={() => setSets(-1)}
                 onPlus={() => setSets(1)}
               />
-              <RepsSteppers layout="tall" range={ex} onChange={setReps} />
+              <RepsSteppers layout="tall" range={ex} timed={isTimed(ex)} onChange={setReps} />
             </View>
-            <EffortPicker value={ex.effort} onChange={setEffort} />
+            {isTimed(ex) ? null : <EffortPicker value={ex.effort} onChange={setEffort} />}
           </FocusPanel>
         </FocusBox>
       </View>
@@ -127,5 +129,3 @@ export function TodayPlanLine({
     </View>
   );
 }
-
-const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);

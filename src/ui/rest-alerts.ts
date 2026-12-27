@@ -132,6 +132,15 @@ export async function testRestAlert(): Promise<boolean> {
   return true;
 }
 
+/** Vibra ya mismo, aunque el celular esté en silencio. En la web no hace nada. */
+export function buzz(pattern: number[]) {
+  if (!NATIVE) return;
+  try {
+    if (RestAlarm) RestAlarm.buzz(pattern);
+    else Vibration.vibrate(pattern);
+  } catch {}
+}
+
 export function vibrateWarn() {
   try {
     Vibration.vibrate(WARN_PATTERN);

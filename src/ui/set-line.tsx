@@ -2,6 +2,7 @@
 import { Pressable, View } from 'react-native';
 
 import { setText } from '@/domain/logging';
+import { holdText } from '@/domain/timed';
 import { useT } from '@/i18n';
 import { space, useTheme } from '@/theme';
 import { holding } from '@/ui/hold-menu';
@@ -10,12 +11,13 @@ import type { SetItem } from '@/ui/set-entry';
 
 export function SetLine({
   item,
-  reps,
+  plan,
   onPress,
   onHold,
 }: {
   item: SetItem;
-  reps: string;
+  /** Lo que toca, en palabras: «10–12 reps». */
+  plan: string;
   onPress: () => void;
   onHold?: () => void;
 }) {
@@ -26,10 +28,10 @@ export function SetLine({
   const shown = typed ?? initial;
   const written = saved || (typed !== null && typed.reps.trim() !== '');
   const value = written
-    ? setText(shown.load.trim(), variant.unit, shown.reps.trim(), t)
+    ? setText(shown.load.trim(), variant.unit, (variant.timed ? holdText : String)(shown.reps.trim()), t, variant.timed)
     : warmup
       ? ''
-      : k.repsRange(reps);
+      : plan;
   const rir = written && shown.rir.trim() ? k.rirShort(shown.rir.trim()) : '';
   const name = warmup ? k.warmup(number) : t.session.row.name(number);
   return (

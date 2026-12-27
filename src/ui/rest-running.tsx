@@ -1,18 +1,15 @@
 // El descanso corriendo, arriba de las series en la hoja de un ejercicio: el tiempo en grande dentro de su aro.
 // En los últimos segundos todo el panel pasa a rojo, y al terminar se quita solo.
 import { Pressable, View } from 'react-native';
-import Svg, { Circle } from 'react-native-svg';
 
 import { REST_STEP_SEC, WARN_BEFORE_SEC, formatClock } from '@/domain/rest';
 import { useT } from '@/i18n';
 import { ZoneContext, radius, space, useTheme } from '@/theme';
+import { ClockRing } from '@/ui/clock-ring';
 import { Card, Txt } from '@/ui/primitives';
 import { NextLine, REST_ALERT, RestStep } from '@/ui/rest-parts';
 import { useRestTimer } from '@/ui/rest-timer';
 
-const SIZE = 196;
-const R = 90;
-const LENGTH = 2 * Math.PI * R;
 const STEP = { width: 68, height: 50 };
 
 export function RestRunning({
@@ -31,7 +28,6 @@ export function RestRunning({
   if (!timer || remaining === 0) return null;
   const alert = remaining <= WARN_BEFORE_SEC;
   const share = timer.durationSec > 0 ? Math.min(1, remaining / timer.durationSec) : 0;
-  const soft = alert ? REST_ALERT.text : c.textMuted;
   return (
     <Card
       style={{
@@ -42,41 +38,15 @@ export function RestRunning({
         backgroundColor: alert ? c.accent : c.surface,
       }}>
       <ZoneContext value={alert ? 'red' : 'card'}>
-        {' '}
-        <View
-          style={{ width: SIZE, height: SIZE, alignSelf: 'center', alignItems: 'center', justifyContent: 'center' }}>
-          <Svg width={SIZE} height={SIZE} viewBox="0 0 196 196" style={{ position: 'absolute' }}>
-            <Circle
-              cx={98}
-              cy={98}
-              r={R}
-              fill="none"
-              stroke={alert ? REST_ALERT.track : c.tone('#262626')}
-              strokeWidth={12}
-            />
-            <Circle
-              cx={98}
-              cy={98}
-              r={R}
-              fill="none"
-              stroke={alert ? c.onAccent : c.accentBright}
-              strokeWidth={12}
-              strokeLinecap="round"
-              strokeDasharray={[LENGTH * share, LENGTH]}
-
-              transform="rotate(-90 98 98)"
-            />
-          </Svg>
-          <Txt variant="small" accessibilityLiveRegion="polite" style={{ color: soft }}>
-            {r.running}
-          </Txt>
-          <Txt
-            variant="hero"
-            accessibilityLabel={r.left(formatClock(remaining))}
-            style={{ fontSize: 58, lineHeight: 62, letterSpacing: -1.2, fontVariant: ['tabular-nums'] }}>
-            {formatClock(remaining)}
-          </Txt>
-        </View>
+        <ClockRing
+          label={r.running}
+          clock={formatClock(remaining)}
+          a11y={r.left(formatClock(remaining))}
+          share={share}
+          color={alert ? c.onAccent : c.accentBright}
+          track={alert ? REST_ALERT.track : c.tone('#262626')}
+          soft={alert ? REST_ALERT.text : c.textMuted}
+        />
         <View style={{ marginTop: 18 }}>
           <NextLine center next={timer.next} here={timer.next?.id === here} load={load} alert={alert} />
         </View>
@@ -100,7 +70,7 @@ export function RestRunning({
             <RestStep sign={1} label={r.plus} alert={alert} size={STEP} onPress={() => adjust(REST_STEP_SEC)} />
           </View>
         </View>
-      </ZoneContext>{' '}
+      </ZoneContext>
     </Card>
   );
 }

@@ -4,7 +4,7 @@ import { FREE_MODELS } from '../free-3d';
 import { BUILDS, FOREARM, NARROWER, UPPER_ARM, jointIndex, onTrunk, placed, solve } from '../figure-3d/rig';
 import { personSkin } from '../figure-3d/skin';
 import { length, sub } from '../figure-3d/space';
-import type { Vec3 } from '../machine-3d/types';
+import { type Vec3, placedIn } from '../machine-3d/types';
 import type { Sex } from '../profile';
 
 const IDS = Object.keys(FREE_MODELS);
@@ -45,7 +45,7 @@ describe('persona de los ejercicios libres', () => {
         // El pelo suelto sí se aplasta contra el piso al acostarse.
         if (muscles[i] === 'pelo') continue;
         const p: Vec3 = [points[i * 3], points[i * 3 + 1], points[i * 3 + 2]];
-        lowest = Math.min(lowest, placed(frame, p, joints[i], weights[i])[1]);
+        lowest = Math.min(lowest, placedIn(person, placed(frame, p, joints[i], weights[i]))[1]);
       }
       // Los discos de una barra tampoco se entierran.
       for (const { pieces, by, aim } of person.held) {

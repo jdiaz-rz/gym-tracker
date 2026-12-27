@@ -41,6 +41,7 @@ export default function AiRoutineScreen() {
   const k = t.routines.ai;
   const db = useSQLiteContext();
   const [names, setNames] = useState<string[]>([]);
+  const [timedNames, setTimedNames] = useState<string[]>([]);
   const [profile, setProfile] = useState<Profile | null>(null);
   const { body } = useBody();
   // Datos de salud: solo van en el texto si la persona marca la casilla.
@@ -62,9 +63,12 @@ export default function AiRoutineScreen() {
 
   useEffect(() => {
     let alive = true;
-    listExercises(db).then(
-      (list) => alive && setNames(list.map((e) => e.name).sort((a, b) => a.localeCompare(b, 'es'))),
-    );
+    listExercises(db).then((list) => {
+      if (!alive) return;
+      const sorted = [...list].sort((a, b) => a.name.localeCompare(b.name, 'es'));
+      setNames(sorted.map((e) => e.name));
+      setTimedNames(sorted.filter((e) => e.timed).map((e) => e.name));
+    });
     getProfile(db).then((p) => alive && setProfile(p));
     return () => {
       alive = false;
@@ -88,6 +92,7 @@ export default function AiRoutineScreen() {
     profile?.goal ? t.profile.goals[profile.goal] : null,
     profile?.level ? t.profile.levels[profile.level] : null,
     withBody && body ? bodyForAi(body, t) || null : null,
+    timedNames,
   );
   const review = async () => {
     const p = parseRoutineText(text);

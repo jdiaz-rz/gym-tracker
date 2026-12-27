@@ -28,6 +28,8 @@ export type Exercise = {
   secondaryMuscles: Muscle[];
   kind: ExerciseKind;
   isCustom: boolean;
+  /** Sus series se miden en segundos y no en repeticiones. */
+  timed?: boolean;
 };
 
 export type Variant = {
@@ -53,6 +55,8 @@ export type Variant = {
   like: string;
   /** Otra variante de fábrica elegida solo por su dibujo en 3D; null si usa el suyo. No cambia el rango. */
   drawing: string | null;
+  /** Como su ejercicio: se mide por tiempo. */
+  timed?: boolean;
 };
 
 /** «Máquina» → «Máquina 2», o el número que siga libre. */
@@ -66,9 +70,10 @@ export function copyName(name: string, taken: string[]): string {
 
 /**
  * ¿Es una máquina asistida (dominadas o fondos con ayuda)? Ahí más peso es más ayuda: mejorar es usar menos.
- * Las propias se reconocen por el nombre.
+ * Las propias se reconocen por el nombre. Por tiempo no hay ayuda que valga: ahí se compara lo que se aguanta.
  */
-export function isAssisted(v: Pick<Variant, 'id' | 'name'>): boolean {
+export function isAssisted(v: Pick<Variant, 'id' | 'name' | 'timed'>): boolean {
+  if (v.timed) return false;
   return v.id.endsWith('.asistida') || /asistid|assisted/i.test(v.name);
 }
 

@@ -15,6 +15,8 @@ export type GymItem = {
   unit: WeightUnit;
   /** Máquina asistida: más peso es más ayuda, así que no tiene peso máximo. */
   assisted: boolean;
+  /** Se mide por tiempo: las repeticiones son segundos. */
+  timed: boolean;
   primary: Muscle;
   secondary: Muscle[];
   sets: number;

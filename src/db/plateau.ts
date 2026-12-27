@@ -67,10 +67,12 @@ export async function loadPlateaus(
   for (const ex of routine.days.flatMap((d) => d.exercises)) {
     for (const o of ex.options) if (!scheduled.has(o.exerciseId)) scheduled.set(o.exerciseId, ex);
   }
+  // Los que se miden por tiempo no entran: ni bajar un 10 % ni pasar a otras repeticiones les sirve.
   const rows = await db.getAllAsync<SetRow>(
     `SELECT st.id, se.date, st.weight_kg AS weightKg, st.reps, st.variant_id, st.exercise_id, v.name, v.equipment
      FROM exercise_set st JOIN session se ON se.id = st.session_id JOIN variant v ON v.id = st.variant_id
-     WHERE v.archived = 0 AND se.date >= ? AND se.date <= ? ORDER BY se.date, st.created_at`,
+       JOIN exercise e ON e.id = st.exercise_id
+     WHERE v.archived = 0 AND e.timed = 0 AND se.date >= ? AND se.date <= ? ORDER BY se.date, st.created_at`,
     addDays(today, -LOOK_BACK_DAYS),
     input.beforeToday ? addDays(today, -1) : today,
   );

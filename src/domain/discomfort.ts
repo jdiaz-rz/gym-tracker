@@ -129,7 +129,7 @@ export function adjustSuggestion(
   if (input.level !== null) {
     const hold: Suggestion = { kind: 'mantener', weightKg: work.weightKg, why: 'molestia' };
     if (adviceFor(input.level) === 'mantener') {
-      if (s.kind === 'subir') s = hold;
+      if (s.kind === 'subir' || s.kind === 'mas_tiempo') s = hold;
     } else if (input.assisted) {
       s = { kind: 'molestia', weightKg: Math.max(work.weightKg + toKg(input.increment, input.unit), s.weightKg) };
     } else {

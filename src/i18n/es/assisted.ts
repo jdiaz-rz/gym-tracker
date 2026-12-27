@@ -5,10 +5,10 @@ export const assisted = {
     less: (w: string) => `Baja la ayuda a ${w}`,
     more: (w: string) => `Sube la ayuda a ${w}`,
     keepNone: 'Ya lo haces sin ayuda: prueba la variante de peso corporal.',
-    keepOnce: (reps: number) =>
+    keepOnce: (reps: string) =>
       `La vez anterior alguna serie quedó por debajo de ${reps}. Si se repite, conviene más ayuda.`,
-    keepIncomplete: (sets: number, reps: number) => `Para bajar la ayuda, haz las ${sets} series llegando a ${reps}.`,
-    keepWhen: (reps: number) => `Cuando llegues a ${reps} en todas las series, toca bajar la ayuda.`,
+    keepIncomplete: (sets: number, reps: string) => `Para bajar la ayuda, haz las ${sets} series llegando a ${reps}.`,
+    keepWhen: (reps: string) => `Cuando llegues a ${reps} en todas las series, toca bajar la ayuda.`,
     deloadLighter: 'Semana de descarga: un poco más de ayuda, menos series y sin llegar al fallo.',
     discomfort: 'Por tu molestia, más ayuda que la última vez.',
     discomfortKeep: 'Por tu molestia, no bajes la ayuda todavía.',

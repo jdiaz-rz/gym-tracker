@@ -2,14 +2,15 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { NORMAL_REST_SEC } from '@/domain/rest';
-import type { ScheduledExercise } from '@/domain/routine';
-import { type TextRoutine, findExercise } from '@/domain/routine-text';
+import { type ScheduledExercise, optionOf } from '@/domain/routine';
+import { type TextRoutine, amountOf, findExercise } from '@/domain/routine-text';
+import type { Picked } from '@/domain/today';
 
 import { listExercises } from './catalog';
 import { type RoutineSource, createRoutine } from './routines';
 
 /** Ejercicio del catálogo elegido para una línea del texto (por su número de línea). */
-export type Chosen = Record<number, { id: string; name: string }>;
+export type Chosen = Record<number, Picked>;
 
 /** Reconoce cada ejercicio del texto en el catálogo (también los propios y los nombres en inglés). */
 export async function matchExercises(db: SQLiteDatabase, parsed: TextRoutine): Promise<Chosen> {
@@ -17,7 +18,7 @@ export async function matchExercises(db: SQLiteDatabase, parsed: TextRoutine): P
   const chosen: Chosen = {};
   for (const e of parsed.days.flatMap((d) => d.exercises)) {
     const found = findExercise(e.name, catalog);
-    if (found) chosen[e.line] = { id: found.id, name: found.name };
+    if (found) chosen[e.line] = { id: found.id, name: found.name, timed: found.timed };
   }
   return chosen;
 }
@@ -38,13 +39,14 @@ export function sourceOfText(parsed: TextRoutine, chosen: Chosen, fallbackName: 
           if (prev.supersetGroup === null) prev.supersetGroup = ++group;
           supersetGroup = prev.supersetGroup;
         }
+        const { repsMin, repsMax } = amountOf(e, ex.timed);
         exercises.push({
           id: String(exercises.length),
-          options: [{ exerciseId: ex.id, exerciseName: ex.name }],
+          options: [optionOf(ex.id, ex.name, ex.timed)],
           optionMode: 'elegir',
           sets: e.sets,
-          repsMin: e.repsMin,
-          repsMax: e.repsMax,
+          repsMin,
+          repsMax,
           effort: e.effort,
           normalRestSec: NORMAL_REST_SEC,
           restSec: e.restSec,

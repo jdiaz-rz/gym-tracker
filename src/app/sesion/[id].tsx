@@ -16,8 +16,8 @@ import { drawingOf } from '@/domain/machine-3d';
 import { deloadExercise } from '@/domain/deload';
 import { type HistSet, bestSet, bodyFor, isNewRecord, strengthOf } from '@/domain/records';
 import { type NextSet, PAIR_REST_SEC, nameToday, nextExercise, nextSet, pairTurn } from '@/domain/rest';
-import { formatReps, formatRest } from '@/domain/routine';
-import { findScheduled } from '@/domain/today';
+import { formatReps, formatRest, isTimed, rangeToday } from '@/domain/routine';
+import { findScheduled, swapPatch } from '@/domain/today';
 import { contentWidth, space, useTheme } from '@/theme';
 import { BodyTotal } from '@/ui/body-total';
 import { DiscomfortCard } from '@/ui/discomfort-card';
@@ -159,13 +159,15 @@ function LogSheet({ id, logro, subio }: SheetParams) {
           ? k.loadBarbell
           : null;
 
+  const twoSided = exercise.id === 'plancha-lateral';
+
   const recordNote = (now: Lift, before: Lift): RecordNote => {
     const [a, b] = [now, before].map((s) => strengthOf(s, rule, date));
     if (a !== null && b !== null) {
       const text = (kg: number) => scopedText(kg, bodyKg, scope, variant.unit, t);
       return { what: k.recordStrength, now: text(a), before: text(b) };
     }
-    const sets = (s: Lift) => summarizeSets([s], variant.unit, t);
+    const sets = (s: Lift) => summarizeSets([s], variant.unit, t, variant.timed);
     return { what: (assisted ? t.assisted : t.added).record, now: sets(now), before: sets(before) };
   };
 
@@ -246,10 +248,7 @@ function LogSheet({ id, logro, subio }: SheetParams) {
               ? undefined
               : async (e) => {
                   setPick({});
-                  await changeToday(
-                    { exerciseId: e.id, exerciseName: e.name },
-                    t.today.edit.replaced(e.name, exercise.name),
-                  );
+                  await changeToday(swapPatch(e, ex), t.today.edit.replaced(e.name, exercise.name));
                 }
           }
           onSkip={
@@ -303,9 +302,13 @@ function LogSheet({ id, logro, subio }: SheetParams) {
           warmups={state.warmups}
           lastWarmups={state.lastWarmups}
           planned={ex.sets}
-          reps={formatReps(ex.repsMin, ex.repsMax)}
-          firstReps={ex.repsMin}
-          showRir={ex.effort.kind === 'reserva'}
+          plan={
+            isTimed(ex)
+              ? formatReps(ex.repsMin, ex.repsMax, true)
+              : t.session.entry.repsRange(formatReps(ex.repsMin, ex.repsMax))
+          }
+          range={ex}
+          showRir={ex.effort.kind === 'reserva' && !isTimed(ex)}
           suggested={useSuggested ? suggestion : null}
           suggestedText={advice ? adviceText(advice, t).title : null}
           capKg={assisted ? null : (flag?.cap?.maxKg ?? null)}
@@ -339,21 +342,22 @@ function LogSheet({ id, logro, subio }: SheetParams) {
             />,
           )}
 
-        {loadHint ? (
+        {loadHint || twoSided ? (
           <Txt variant="small" muted style={{ marginTop: space.lg }}>
-            {loadHint}
+            {[twoSided ? t.session.hold.perSide : null, loadHint].filter(Boolean).join(' ')}
           </Txt>
         ) : null}
         <BodyTotal exerciseId={exercise.id} variant={variant} today={today} />
 
-        <PreviousTime sets={previous} unit={variant.unit} />
+        <PreviousTime sets={previous} unit={variant.unit} timed={variant.timed} />
         {advice ? (
           <SuggestionSection
             advice={advice}
             previous={previous}
             scope={scope}
             applied={useSuggested || today.length > 0}
-            onUse={() => setAcceptedFor(variant.id)}>
+            onUse={() => setAcceptedFor(variant.id)}
+            onLonger={(range) => changeToday(range, rangeToday(exercise.name, range, true, t))}>
             {today.length ? null : (
               <PlateauActions
                 key={variant.id}

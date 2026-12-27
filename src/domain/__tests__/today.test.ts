@@ -76,7 +76,7 @@ describe('lista de hoy', () => {
   it('agrega y quita ejercicios', () => {
     let items = baseItems(['a', 'b', 'c', 'd']);
     items = removeItem(items, 'r:d');
-    items = addItem(items, 'x1', 'curl', 'Curl');
+    items = addItem(items, 'x1', { id: 'curl', name: 'Curl' });
     const list = buildList(items, routine, 'd1');
     expect(ids(list)).toEqual(['a', 'b', 'c', 'hoy:x1']);
     expect(list[3]).toMatchObject({ adhoc: true, sets: 3, repsMin: 8, repsMax: 12 });
@@ -90,7 +90,7 @@ describe('lista de hoy', () => {
   });
 
   it('une dos en biserie solo hoy, también con uno agregado', () => {
-    let items = pairItems(addItem(baseItems(['a', 'b', 'c', 'd']), 'x1', 'curl', 'Curl'), 'r:a', 'x1');
+    let items = pairItems(addItem(baseItems(['a', 'b', 'c', 'd']), 'x1', { id: 'curl', name: 'Curl' }), 'r:a', 'x1');
     const list = buildList(items, routine, 'd1');
     expect(ids(list)).toEqual(['a', 'hoy:x1', 'b', 'c', 'd']);
     expect(list[0].supersetGroup).not.toBeNull();
@@ -139,7 +139,11 @@ describe('lista de hoy', () => {
   });
 
   it('reconoce las series de cada ejercicio, también las de uno agregado solo hoy', () => {
-    const [, , , adhoc] = buildList(addItem(baseItems(['a', 'b', 'c']), 'x1', 'curl', 'Curl'), routine, 'd1');
+    const [, , , adhoc] = buildList(
+      addItem(baseItems(['a', 'b', 'c']), 'x1', { id: 'curl', name: 'Curl' }),
+      routine,
+      'd1',
+    );
     expect(belongsTo({ scheduledExerciseId: null, exerciseId: 'curl' }, adhoc)).toBe(true);
     expect(belongsTo({ scheduledExerciseId: 'a', exerciseId: 'curl' }, adhoc)).toBe(false);
     const a = routine.days[0].exercises[0];

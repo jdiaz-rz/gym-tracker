@@ -5,6 +5,7 @@ import * as back from './back';
 import * as body from './bodyweight';
 import * as chest from './chest';
 import * as deadlifts from './deadlifts';
+import * as holds from './holds';
 import * as legs from './legs';
 import * as shoulders from './shoulders';
 import * as triceps from './triceps';
@@ -67,6 +68,13 @@ const MODELS: Record<string, Machine3D> = {
   'curl-abdomen.suelo': body.crunch,
   'elevacion-piernas.colgado': body.hangingRaise,
   'elevacion-piernas.paralelas': body.parallelRaise,
+
+  'plancha.suelo': holds.plank,
+  'plancha-lateral.suelo': holds.sidePlank,
+  'hollow-hold.suelo': holds.hollowHold,
+  'colgarse-barra.colgado': holds.deadHang,
+  'sentadilla-pared.pared': holds.wallSit,
+  'paseo-granjero.mancuernas': holds.farmerWalk,
 };
 
 /** Cuántas mancuernas se usan y cómo se llevan. */

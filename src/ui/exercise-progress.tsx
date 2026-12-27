@@ -18,6 +18,8 @@ import {
   sessionsOf,
   topSet,
 } from '@/domain/records';
+import { formatClock } from '@/domain/rest';
+import { formatSeconds } from '@/domain/timed';
 import type { WarmupSet } from '@/domain/warmup';
 import { otherUnit } from '@/domain/units';
 import { useT } from '@/i18n';
@@ -34,7 +36,7 @@ import { adviceText } from '@/ui/suggestion-card';
 import { useBodyScope } from '@/ui/use-body-scope';
 import { useToday } from '@/ui/use-today';
 
-type Mode = 'fuerza' | 'peso';
+type Mode = 'fuerza' | 'peso' | 'tiempo';
 
 const DETAIL = { fontSize: 17, lineHeight: 23, letterSpacing: 0 };
 
@@ -69,7 +71,7 @@ export function ExerciseProgress({
   const k = t.progress.exercise;
   const today = useToday();
   const [setup] = usePlates();
-  const [mode, setMode] = useState<Mode>('peso');
+  const [mode, setMode] = useState<Mode | null>(null);
   const [scope, setScope] = useBodyScope();
   const [selected, setSelected] = useState<{ variantId: string; at: number } | null>(null);
 
@@ -96,11 +98,19 @@ export function ExerciseProgress({
   const workingOf = (s: SessionPoint) => s.workingKg + (total ? s.bodyKg! : 0);
   // Con una sola sesión no hay nada que comparar todavía.
   const start = sessions.length === 1;
-  const effectiveMode: Mode = weighted && !start ? mode : 'peso';
-  const chartSessions = sessions.filter((s) => effectiveMode === 'peso' || s.estimateKg !== null);
-  // Sin carga ni ayuda en ninguna serie, lo que mejora son las repeticiones.
+  const timed = variant.timed === true;
+  // Sin carga ni ayuda en ninguna serie, lo que mejora son las repeticiones (o el tiempo).
   const hasLoad = assisted || sets.some((s) => s.weightKg > 0);
-  const inReps = effectiveMode === 'peso' && !hasLoad;
+  const effectiveMode: Mode = timed
+    ? hasLoad && !start && mode === 'peso'
+      ? 'peso'
+      : 'tiempo'
+    : weighted && !start && mode === 'fuerza'
+      ? 'fuerza'
+      : 'peso';
+  const chartSessions = sessions.filter((s) => effectiveMode !== 'fuerza' || s.estimateKg !== null);
+  const inReps = effectiveMode === 'tiempo' || (effectiveMode === 'peso' && !hasLoad);
+  const amount = (n: number) => (timed ? formatClock(n) : t.progress.screen.reps(n));
   const valueOf = (s: SessionPoint) =>
     inReps ? Math.max(...s.sets.map((x) => x.reps)) : effectiveMode === 'fuerza' ? estimateOf(s) : workingOf(s);
   const points: ChartPoint[] = chartSessions.map((s) => ({ value: valueOf(s), label: shortDate(s.date, t) }));
@@ -122,7 +132,7 @@ export function ExerciseProgress({
   const changeTitle = (by: number) => {
     const size = Math.abs(by);
     if (size < SAME) return k.same;
-    const text = inReps ? t.progress.screen.reps(size) : w(size);
+    const text = !inReps ? w(size) : timed ? formatSeconds(size) : amount(size);
     if (assisted) return (by < 0 ? k.lessHelp : k.moreHelp)(text);
     return (by > 0 ? k.up : k.down)(text);
   };
@@ -170,7 +180,7 @@ export function ExerciseProgress({
             <Txt variant="small" muted style={{ marginBottom: space.md }}>
               {k.startText}
             </Txt>
-            <StartPoint value={inReps ? t.progress.screen.reps(maxReps) : w(valueOf(picked))} date={points[0].label} />
+            <StartPoint value={inReps ? amount(maxReps) : w(valueOf(picked))} date={points[0].label} />
           </View>
         ) : change ? (
           <View style={{ gap: space.xs, marginBottom: space.xs }}>
@@ -179,17 +189,34 @@ export function ExerciseProgress({
             </Txt>
             <Txt variant="small" muted>
               {k.span(change.days)}
-              {assisted ? k.ofHelp : inReps ? k.ofReps : effectiveMode === 'fuerza' ? k.ofEstimate : k.ofWorking}
+              {assisted
+                ? k.ofHelp
+                : inReps
+                  ? timed
+                    ? k.ofTime
+                    : k.ofReps
+                  : effectiveMode === 'fuerza'
+                    ? k.ofEstimate
+                    : k.ofWorking}
             </Txt>
           </View>
         ) : null}
-        {start ? null : weighted ? (
+        {start ? null : timed && hasLoad ? (
+          <Segments
+            options={[
+              { value: 'tiempo', label: k.maxTime },
+              { value: 'peso', label: k.working },
+            ]}
+            value={effectiveMode}
+            onChange={setMode}
+          />
+        ) : weighted ? (
           <Segments
             options={[
               { value: 'peso', label: hasLoad ? k.working : k.maxReps },
               { value: 'fuerza', label: k.estimate },
             ]}
-            value={mode}
+            value={effectiveMode}
             onChange={setMode}
           />
         ) : null}
@@ -205,7 +232,7 @@ export function ExerciseProgress({
             points={points}
             selected={pick}
             onSelect={(at) => setSelected({ variantId: variant.id, at })}
-            format={(v) => (inReps ? t.progress.screen.reps(Math.round(v)) : w(v))}
+            format={(v) => (inReps ? amount(Math.round(v)) : w(v))}
           />
         ) : null}
         {change || start ? null : (
@@ -213,7 +240,9 @@ export function ExerciseProgress({
             {assisted
               ? a.chartNote
               : inReps
-                ? k.noLoadNote
+                ? timed
+                  ? k.timeNote
+                  : k.noLoadNote
                 : effectiveMode === 'fuerza'
                   ? k.estimateNote
                   : k.workingNote}
@@ -233,11 +262,11 @@ export function ExerciseProgress({
                 {shortDate(picked.date, t)}
               </Txt>
               <Txt variant="heading" style={DETAIL}>
-                {summarizeSets(picked.sets, unit, t)}
+                {summarizeSets(picked.sets, unit, t, timed)}
               </Txt>
               {picked.sets.some((s) => s.weightKg > 0) ? (
                 <Txt variant="small" style={{ color: c.textSoft }}>
-                  {summarizeSets(picked.sets, other, t)}
+                  {summarizeSets(picked.sets, other, t, timed)}
                 </Txt>
               ) : null}
             </View>
@@ -247,7 +276,7 @@ export function ExerciseProgress({
                   {k.inTotal}
                 </Txt>
                 <Txt variant="heading" style={DETAIL}>
-                  {t.progress.screen.reps(repsOf(picked))}
+                  {amount(repsOf(picked))}
                 </Txt>
               </View>
             ) : inReps ? null : (
@@ -311,13 +340,13 @@ export function ExerciseProgress({
         {bareReps ? (
           <>
             <StatBox
-              label={k.mostReps}
-              value={t.progress.screen.reps(maxReps)}
+              label={timed ? k.mostTime : k.mostReps}
+              value={amount(maxReps)}
               note={onDate(sets.find((x) => x.reps === maxReps)!.date, k.inOneSetOn)}
             />
             <StatBox
               label={k.mostInDay}
-              value={t.progress.screen.reps(repsOf(biggestDay))}
+              value={amount(repsOf(biggestDay))}
               note={onDate(biggestDay.date, (d) => k.inSetsOn(biggestDay.sets.length, d))}
             />
           </>
@@ -325,7 +354,9 @@ export function ExerciseProgress({
           <>
             <StatBox
               label={assisted ? a.least : k.maxLoad}
-              value={heaviestSet ? `${w(heaviestKg)} × ${heaviestSet.reps}` : '—'}
+              value={
+                heaviestSet ? `${w(heaviestKg)} × ${timed ? formatClock(heaviestSet.reps) : heaviestSet.reps}` : '—'
+              }
               soft={
                 heaviestKg <= 0
                   ? undefined
@@ -333,7 +364,7 @@ export function ExerciseProgress({
                     ? heaviestSet!.weightKg > 0
                       ? t.added.withAdded(w(heaviestSet!.weightKg))
                       : t.added.none
-                    : `${inOther(heaviestKg)} × ${heaviestSet!.reps}`
+                    : `${inOther(heaviestKg)} × ${timed ? formatClock(heaviestSet!.reps) : heaviestSet!.reps}`
               }
               note={heaviestSet ? onDate(heaviestSet.date, assisted ? a.leastOn : k.heaviestOn) : ''}
             />
@@ -346,8 +377,8 @@ export function ExerciseProgress({
               />
             ) : (
               <StatBox
-                label={k.mostReps}
-                value={t.progress.screen.reps(maxReps)}
+                label={timed ? k.mostTime : k.mostReps}
+                value={amount(maxReps)}
                 note={start ? k.toBeat : k.inOneSet}
               />
             )}
@@ -355,7 +386,8 @@ export function ExerciseProgress({
         )}
       </View>
 
-      <SectionLabel>{k.goal}</SectionLabel>
+      {/* Las metas son de peso: sin peso y por tiempo no hay cuál poner. */}
+      {goal || !timed || hasLoad ? <SectionLabel>{k.goal}</SectionLabel> : null}
       {goal ? (
         <GoalBar
           first
@@ -364,7 +396,7 @@ export function ExerciseProgress({
           today={today}
           onPress={() => router.push({ pathname: '/meta', params: { id: goal.goal.id } })}
         />
-      ) : (
+      ) : timed && !hasLoad ? null : (
         <Button
           kind="secondary"
           icon="goal"
@@ -373,7 +405,7 @@ export function ExerciseProgress({
         />
       )}
 
-      <ExerciseHistory sessions={sessions} records={records} warmups={warmups} unit={unit} />
+      <ExerciseHistory sessions={sessions} records={records} warmups={warmups} unit={unit} timed={timed} />
     </>
   );
 }

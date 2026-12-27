@@ -1,5 +1,6 @@
 // Sugerencia de carga (doble progresión) y fuerza estimada (fórmula de Epley). Funciones puras.
 import type { LoggedSet } from './logging';
+import { TIME_RAISE } from './timed';
 import { type WeightUnit, toKg } from './units';
 
 type SetLike = Pick<LoggedSet, 'weightKg' | 'reps'>;
@@ -40,6 +41,8 @@ export type Suggestion =
       why: 'en_rango' | 'incompleta' | 'bajo_una_vez' | 'molestia' | 'sin_ayuda' | 'maximo';
     }
   | { kind: 'bajar'; weightKg: number; fromKg: number }
+  /** Por tiempo y sin carga: todas llegaron al tope, así que toca aguantar más (`reps`, en segundos). */
+  | { kind: 'mas_tiempo'; weightKg: number; reps: { min: number; max: number } }
   /** Descarga: el peso de trabajo de la última vez, o un 10 % menos (`lighter`). */
   | { kind: 'descarga'; weightKg: number; lighter: boolean }
   /** Por una molestia: menos que la última vez (en máquina asistida, más ayuda). */
@@ -68,6 +71,7 @@ export type Suggestion =
  * - Bajar el aumento mínimo si la vez anterior y la anterior a esa, con el mismo peso, alguna serie quedó
  *   por debajo del mínimo del rango.
  * - Si no, mantener.
+ * - Por tiempo es lo mismo con segundos; si no lleva carga, en vez de peso se sube el rango.
  * - Con el peso máximo de la máquina ya no se sube: se mantiene.
  * En máquina asistida es al revés: progresar es quitar ayuda y bajar es ponerle más.
  * `last` y `beforeLast` son las series de las dos sesiones anteriores (vacías si no hubo).
@@ -81,6 +85,8 @@ export function suggestLoad(input: {
   increment: number;
   unit: WeightUnit;
   assisted?: boolean;
+  /** Las repeticiones son segundos: la fuerza estimada no aplica. */
+  timed?: boolean;
   /** El peso más alto que trae la máquina, en `unit`: nunca se propone más. */
   maxLoad?: number | null;
   /**
@@ -100,12 +106,16 @@ export function suggestLoad(input: {
 
   const allAtTop = last.sets.length >= input.plannedSets && last.sets.every((s) => s.reps >= input.repsMax);
   if (allAtTop) {
+    if (input.timed && last.weightKg <= 0) {
+      const reps = { min: input.repsMin + TIME_RAISE, max: input.repsMax + TIME_RAISE };
+      return { kind: 'mas_tiempo', weightKg: 0, reps };
+    }
     if (atMax) return { kind: 'mantener', weightKg: last.weightKg, why: 'maximo' };
     if (assisted && last.weightKg <= 0) return { kind: 'mantener', weightKg: 0, why: 'sin_ayuda' };
     const weightKg = assisted ? Math.max(0, last.weightKg - step) : Math.min(maxKg, last.weightKg + step);
     const body = input.bodyweight ? input.bodyweight.kg : 0;
     const estimate =
-      assisted || body === null
+      assisted || input.timed || body === null
         ? null
         : bestEstimate(last.sets.map((s) => ({ weightKg: s.weightKg + body, reps: s.reps })));
     return {

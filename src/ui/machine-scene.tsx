@@ -18,7 +18,7 @@ import { BUILDS, solve } from '@/domain/figure-3d/rig';
 import type { Zone } from '@/domain/figure-3d/skin';
 import { mix, mix3 } from '@/domain/figure-3d/space';
 import type { Cable, CableEnd, Finish, Machine3D, Motion, PartId, Person, Piece, Vec3 } from '@/domain/machine-3d';
-import { moved, workingHand } from '@/domain/machine-3d';
+import { moved, placedIn, workingHand } from '@/domain/machine-3d';
 import type { Sex } from '@/domain/profile';
 import { useFigureSex } from '@/ui/current-figure';
 import { PersonMesh, type Worked } from '@/ui/person-mesh';
@@ -110,12 +110,7 @@ const NEAR_HAND = 0.24;
 
 /** Dónde está la mano que se mira de cerca: la que trabaja o, si son las dos, la más cercana a la cámara. */
 function handAt(person: Person, sex: Sex, k: number, yaw: number): Vec3 {
-  const { pose, turn = 0 } = person;
-  const spots = solve(pose(k), BUILDS[sex]).grips.map(({ at: [x, y, z] }): Vec3 => [
-    x * Math.cos(turn) + z * Math.sin(turn),
-    y,
-    z * Math.cos(turn) - x * Math.sin(turn),
-  ]);
+  const spots = solve(person.pose(k), BUILDS[sex]).grips.map(({ at }) => placedIn(person, at));
   const only = workingHand(person);
   if (only !== null) return spots[only];
   const near = ([x, , z]: Vec3) => x * Math.sin(yaw) + z * Math.cos(yaw);
@@ -198,16 +193,17 @@ function Moving({
   onDone: () => void;
   onFail: (e: unknown) => void;
 }) {
-  const { moving, cables = [] } = machine;
+  const { moving, cables = [], loop } = machine;
+  const total = loop ? Math.round((REP_SECONDS * REPS) / loop) * loop : REP_SECONDS * REPS;
   const groups = useRef<(Group | null)[]>([]);
   const lines = useRef<(Mesh | null)[]>([]);
-  const time = useRef((Math.acos(1 - 2 * start) / (2 * Math.PI)) * REP_SECONDS);
+  const time = useRef(loop ? start * loop : (Math.acos(1 - 2 * start) / (2 * Math.PI)) * REP_SECONDS);
   useSafeFrame((_, delta) => {
     // En un celular lento va a su ritmo real; solo se recorta un tirón largo.
     if (playing) time.current += Math.min(delta, 0.4);
-    const ended = time.current >= REP_SECONDS * REPS;
+    const ended = time.current >= total;
     if (ended) time.current = 0;
-    const k = (1 - Math.cos((time.current / REP_SECONDS) * 2 * Math.PI)) / 2;
+    const k = loop ? (time.current / loop) % 1 : (1 - Math.cos((time.current / REP_SECONDS) * 2 * Math.PI)) / 2;
     progressRef.current = k;
     moving.forEach((motion, i) => {
       const group = groups.current[i];

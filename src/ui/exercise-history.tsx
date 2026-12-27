@@ -15,12 +15,15 @@ export function ExerciseHistory({
   records,
   warmups,
   unit,
+  timed,
 }: {
   sessions: SessionPoint[];
   /** Series que fueron récord en su momento. */
   records: Set<string>;
   warmups: WarmupSet[];
   unit: WeightUnit;
+  /** Las repeticiones son segundos. */
+  timed: boolean | undefined;
 }) {
   const c = useTheme();
   const t = useT();
@@ -48,10 +51,10 @@ export function ExerciseHistory({
                 {shortDate(s.date, t)}
               </Txt>
               <View style={{ flex: 1 }}>
-                <Txt style={{ fontWeight: '600' }}>{summarizeSets(s.sets, unit, t)}</Txt>
+                <Txt style={{ fontWeight: '600' }}>{summarizeSets(s.sets, unit, t, timed)}</Txt>
                 {warm.length ? (
                   <Txt variant="small" muted>
-                    {t.progress.day.warmup}: {summarizeSets(warm, unit, t).split('\n').join(', ')}
+                    {t.progress.day.warmup}: {summarizeSets(warm, unit, t, timed).split('\n').join(', ')}
                   </Txt>
                 ) : null}
               </View>

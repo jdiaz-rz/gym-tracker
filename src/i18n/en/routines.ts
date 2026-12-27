@@ -168,6 +168,7 @@ export const routines: Dict['routines'] = {
     pickTitle: (name) => `Which exercise is “${name}”?`,
     filled: (what) => `${what} was missing: I used a typical value.`,
     fields: { sets: 'Sets', reps: 'Reps', effort: 'Effort', rest: 'Rest' },
+    time: 'Time',
     movedMissing: 'It didn’t say the weekday: I put it on the first free one.',
     movedTaken: 'That weekday was already taken: I put it on the next free one.',
     superset: 'Superset with the previous one',
@@ -183,6 +184,7 @@ export const routines: Dict['routines'] = {
       goal,
       level,
       body,
+      timed,
     ) => `I want to move a gym routine into my app. Reply ONLY with the routine in this format, with no tables, no explanations and nothing before or after:
 
 ROUTINE: routine name
@@ -192,7 +194,7 @@ Exercise | sets | reps | effort | rest | note
 Rules:
 - One DAY line for each training day (Monday to Sunday). Days that don't appear are rest days.
 - Under each DAY, one line per exercise, in the order they're done.
-- Reps as a range, for example 8-12.
+- Reps as a range, for example 8-12.${timed.length ? ` These are measured by time, so write seconds there, for example 30-60 s: ${timed.join('; ')}.` : ''}
 - Effort: "to failure" or "1-2 in reserve" (reps left undone when finishing the set).
 - Rest as a single time, not a range, for example 2 min or 90 s.
 - The note is optional (for example: weighted).
