@@ -56,3 +56,13 @@ export function moveTo<T>(list: T[], from: number, to: number): T[] {
   next.splice(to, 0, ...next.splice(from, 1));
   return next;
 }
+
+/** A esta distancia del borde la pantalla empieza a deslizarse sola, hasta esta velocidad por cuadro. */
+export const EDGE = 90;
+const MAX_SPEED = 12;
+
+/** Cuánto se desliza en un cuadro si el dedo entró `inside` en la franja del borde. */
+export function edgeSpeed(inside: number): number {
+  'worklet';
+  return Math.min(MAX_SPEED, (inside / EDGE) * MAX_SPEED);
+}

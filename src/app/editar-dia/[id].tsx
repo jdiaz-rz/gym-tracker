@@ -58,13 +58,14 @@ export default function EditDayScreen() {
   const t = useT();
   const k = t.week.editDay;
   const db = useSQLiteContext();
-  const { id } = useLocalSearchParams<{ id: string }>();
+  // Al sostener un ejercicio en el día: cuál se abre, o de qué puesto a cuál se llevó.
+  const { id, abierto, de, a } = useLocalSearchParams<{ id: string; abierto?: string; de?: string; a?: string }>();
   const { state } = useWeek();
   const [loaded, setLoaded] = useState<Loaded | null | undefined>(undefined);
   const [draft, setDraft] = useState<DayDraft | null>(null);
   const [picker, setPicker] = useState<Picker | null>(null);
   // El ejercicio abierto; al llegar, el primero.
-  const [open, setOpen] = useState<string | null | undefined>(undefined);
+  const [open, setOpen] = useState<string | null | undefined>(de ? null : abierto);
   /** El bloque que se lleva en el dedo: va cerrado. */
   const [dragging, setDragging] = useState<string | null>(null);
   const [asking, setAsking] = useState(false);
@@ -82,12 +83,13 @@ export default function EditDayScreen() {
       if (!alive) return;
       if (!routineId || !day) return setLoaded(null);
       setLoaded({ day, siblings: await siblingsOf(db, routineId), routineId, cycle: routine?.mode === 'ciclo' });
-      setDraft(draftOf(day));
+      const draft = draftOf(day);
+      setDraft(de && a ? { ...draft, exercises: placeDraftBlock(draft.exercises, +de, +a) } : draft);
     })();
     return () => {
       alive = false;
     };
-  }, [db, id]);
+  }, [db, id, de, a]);
 
   if (!loaded || !draft) {
     return (

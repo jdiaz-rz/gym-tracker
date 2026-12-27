@@ -15,7 +15,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { landingOf, moveTo, overOf, shiftOf, targetOf, topOf } from '@/domain/drag';
+import { EDGE, edgeSpeed, landingOf, moveTo, overOf, shiftOf, targetOf, topOf } from '@/domain/drag';
 import { radius, useTheme } from '@/theme';
 import { useDragScroll } from '@/ui/drag-scroll';
 import { CARD_BLEED } from '@/ui/primitives';
@@ -23,9 +23,6 @@ import { CARD_BLEED } from '@/ui/primitives';
 /** Cuánto se sostiene para agarrar un renglón. */
 const HOLD_MS = 300;
 const SLIDE = { duration: 160 };
-/** A esta distancia del borde la pantalla empieza a deslizarse sola, hasta esta velocidad por cuadro. */
-const EDGE = 90;
-const MAX_SPEED = 12;
 
 type Grip = {
   index: number;
@@ -175,9 +172,10 @@ export function DragList<T>({
       const end = topOf(h.length, h, gap) - gap - (h[from.get()] ?? 0);
       const above = view.pageY + EDGE - finger.get();
       const below = finger.get() - (view.pageY + view.height - EDGE);
-      const speed = (d: number) => Math.min(MAX_SPEED, (d / EDGE) * MAX_SPEED);
-      if (above > 0 && top.get() > 0) scrollTo(scroll.ref, 0, Math.max(0, scroll.offset.get() - speed(above)), false);
-      else if (below > 0 && top.get() < end) scrollTo(scroll.ref, 0, scroll.offset.get() + speed(below), false);
+      // `edgeSpeed` va aparte: una función escrita aquí adentro la saca el compilador, y en el celular cierra la app.
+      if (above > 0 && top.get() > 0)
+        scrollTo(scroll.ref, 0, Math.max(0, scroll.offset.get() - edgeSpeed(above)), false);
+      else if (below > 0 && top.get() < end) scrollTo(scroll.ref, 0, scroll.offset.get() + edgeSpeed(below), false);
     }
     place();
   }, false);

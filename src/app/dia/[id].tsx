@@ -1,5 +1,5 @@
 import { Stack, router, useLocalSearchParams } from 'expo-router';
-import { ScrollView } from 'react-native';
+import { useSQLiteContext } from 'expo-sqlite';
 
 import { useT } from '@/i18n';
 import { dayAsPlanned, todayChanged } from '@/db/week';
@@ -8,6 +8,8 @@ import { contentWidth, space, useTheme } from '@/theme';
 import { TitleWithBody, musclesOf, useMuscleOf } from '@/ui/body-mini';
 import { DayPlan, daySummary } from '@/ui/day-plan';
 import { DayActions } from '@/ui/day-actions';
+import { DragScroll } from '@/ui/drag-scroll';
+import { editDayFrom, editTodayFrom } from '@/ui/edit-from';
 import { IconButton, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { useWeek } from '@/ui/use-week';
@@ -16,6 +18,7 @@ import { useWeek } from '@/ui/use-week';
 export default function RoutineDayScreen() {
   const c = useTheme();
   const t = useT();
+  const db = useSQLiteContext();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { state } = useWeek();
   const muscleOf = useMuscleOf();
@@ -23,9 +26,12 @@ export default function RoutineDayScreen() {
   // Igual que en Hoy y en Semana: con los cambios de hoy o con la descarga.
   const day = state && base && dayAsPlanned(state.week, base);
   const changed = !!(state && base && state.week.todayDay?.id === id && todayChanged(state.week, base));
+  /** Se sostuvo un ejercicio. Si lo que se ve es la lista de hoy, se edita hoy; si no, el día de la rutina. */
+  const editFrom = (from: number, to: number) =>
+    changed ? editTodayFrom(db, state!.week, from, to) : editDayFrom(day!, from, to);
 
   return (
-    <ScrollView
+    <DragScroll
       style={{ flex: 1, backgroundColor: c.background }}
       contentContainerStyle={[
         contentWidth,
@@ -59,12 +65,12 @@ export default function RoutineDayScreen() {
               {t.week.day.changedToday}
             </Txt>
           ) : null}
-          <DayPlan day={day} />
+          <DayPlan day={day} onDrag={base && state ? editFrom : undefined} />
           {base && state ? <DayActions day={base} week={state.week} /> : null}
         </>
       ) : (
         <Txt muted>{state === undefined ? t.today.screen.loading : t.week.day.missing}</Txt>
       )}
-    </ScrollView>
+    </DragScroll>
   );
 }
