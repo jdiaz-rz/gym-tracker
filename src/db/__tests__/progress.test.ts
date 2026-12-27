@@ -61,7 +61,7 @@ describe('progreso', () => {
 
     await log('2027-03-01', barra, 100, 1);
     [view] = await listGoals(db);
-    expect(view).toMatchObject({ currentKg: 100, reachedOn: '2027-03-01' });
+    expect(view).toMatchObject({ current: 100, reachedOn: '2027-03-01' });
 
     // Cambiar la meta conserva el punto de partida; cambiar de variante lo vuelve a tomar.
     await saveGoal(db, { id, variantId: barra, targetKg: 110, deadline: '2028-01-01' }, '2027-03-02');
@@ -116,10 +116,10 @@ describe('progreso', () => {
     await saveGoal(db, { variantId, targetKg: 10, deadline: null }, '2026-12-20');
     let [view] = await listGoals(db);
     expect(view.goal.startKg).toBe(30);
-    expect([view.currentKg, view.reachedOn]).toEqual([30, null]);
+    expect([view.current, view.reachedOn]).toEqual([30, null]);
     await log('2027-01-10', 5, 6);
     [view] = await listGoals(db);
-    expect([view.currentKg, view.reachedOn]).toEqual([5, '2027-01-10']);
+    expect([view.current, view.reachedOn]).toEqual([5, '2027-01-10']);
 
     // La meta puede ser hacerlo sin ayuda.
     await saveGoal(db, { id: view.goal.id, variantId, targetKg: 0, deadline: null }, '2027-01-11');

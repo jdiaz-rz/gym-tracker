@@ -386,8 +386,7 @@ export function ExerciseProgress({
         )}
       </View>
 
-      {/* Las metas son de peso: sin peso y por tiempo no hay cuál poner. */}
-      {goal || !timed || hasLoad ? <SectionLabel>{k.goal}</SectionLabel> : null}
+      <SectionLabel>{k.goal}</SectionLabel>
       {goal ? (
         <GoalBar
           first
@@ -396,7 +395,7 @@ export function ExerciseProgress({
           today={today}
           onPress={() => router.push({ pathname: '/meta', params: { id: goal.goal.id } })}
         />
-      ) : timed && !hasLoad ? null : (
+      ) : (
         <Button
           kind="secondary"
           icon="goal"

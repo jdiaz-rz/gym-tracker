@@ -66,17 +66,17 @@ describe('metas', () => {
 
   it('a tiempo, atrasado, lograda y vencida', () => {
     const mid = '2027-06-20'; // la mitad del camino (182 de 365 días) → debería llevar ~90 kg
-    expect(goalStatus(goal, 92.5, mid)).toMatchObject({ state: 'a_tiempo', behindKg: 0 });
+    expect(goalStatus(goal, 92.5, mid)).toMatchObject({ state: 'a_tiempo', behind: 0 });
     const late = goalStatus(goal, 85, mid);
     expect(late.state).toBe('atrasado');
-    expect(late.behindKg).toBeCloseTo(4.97, 1);
+    expect(late.behind).toBeCloseTo(4.97, 1);
     expect(late.progress).toBeCloseTo(0.25, 2);
     expect(goalStatus(goal, 100, mid)).toMatchObject({ state: 'lograda', progress: 1 });
     expect(goalStatus(goal, 95, '2027-12-21')).toMatchObject({ state: 'vencida', daysLeft: -1 });
     expect(goalStatus(goal, 80, '2026-12-20')).toMatchObject({ state: 'a_tiempo', progress: 0, daysLeft: 365 });
     // Sin fecha límite no hay ritmo: solo pendiente o lograda.
     const open = { ...goal, deadline: null };
-    expect(goalStatus(open, 90, '2030-01-01')).toMatchObject({ state: 'sin_fecha', daysLeft: null, expectedKg: null });
+    expect(goalStatus(open, 90, '2030-01-01')).toMatchObject({ state: 'sin_fecha', daysLeft: null, expected: null });
     expect(goalStatus(open, 100, '2030-01-01')).toMatchObject({ state: 'lograda' });
   });
 });
@@ -116,10 +116,10 @@ describe('máquina asistida: menos ayuda es mejor', () => {
       startKg: 40,
     };
     const mid = '2027-06-20';
-    expect(goalStatus(goal, 10, mid, true)).toMatchObject({ state: 'a_tiempo', progress: 0.75, behindKg: 0 });
+    expect(goalStatus(goal, 10, mid, true)).toMatchObject({ state: 'a_tiempo', progress: 0.75, behind: 0 });
     const late = goalStatus(goal, 30, mid, true);
     expect(late.state).toBe('atrasado');
-    expect(late.behindKg).toBeCloseTo(9.95, 1);
+    expect(late.behind).toBeCloseTo(9.95, 1);
     expect(goalStatus(goal, 0, mid, true)).toMatchObject({ state: 'lograda', progress: 1 });
   });
 });
@@ -228,4 +228,19 @@ describe('helpTargets', () => {
     expect(helpTargets(5, 5)).toEqual([0]);
     expect(helpTargets(12.5, 5)).toEqual([0, 2.5]);
   });
+});
+
+it('una meta de tiempo se mide en segundos', () => {
+  const goal = {
+    id: 'g',
+    variantId: 'v',
+    targetKg: 0,
+    startKg: 0,
+    time: { start: 60, target: 120 },
+    deadline: '2026-12-21',
+    createdOn: '2026-12-01',
+  };
+  expect(goalStatus(goal, 90, '2026-12-11')).toMatchObject({ state: 'a_tiempo', progress: 0.5, expected: 90 });
+  expect(goalStatus(goal, 75, '2026-12-11')).toMatchObject({ state: 'atrasado', behind: 15 });
+  expect(goalStatus(goal, 120, '2026-12-11')).toMatchObject({ state: 'lograda' });
 });

@@ -174,7 +174,10 @@ export function recordIds(sets: HistSet[], rule: Rule = LOAD): Set<string> {
 export type Goal = {
   id: string;
   variantId: string;
+  /** El peso que se quiere levantar; en una meta de tiempo, con cuánto hay que aguantar (0 = con cualquiera). */
   targetKg: number;
+  /** Meta de tiempo: los segundos que se quieren aguantar y los que se aguantaban al crearla. */
+  time?: { target: number; start: number } | null;
   /** AAAA-MM-DD, o null si no tiene fecha límite. */
   deadline: string | null;
   /** Día en que se creó y la carga más alta que había entonces: el punto de partida de la línea recta. */
@@ -184,16 +187,21 @@ export type Goal = {
 
 export type GoalState = 'lograda' | 'a_tiempo' | 'atrasado' | 'vencida' | 'sin_fecha';
 
+/** De dónde sale una meta y a dónde llega: en segundos si es de tiempo, en kg si no. */
+export const goalEnds = (goal: Goal): { start: number; target: number } =>
+  goal.time ?? { start: goal.startKg, target: goal.targetKg };
+
+/** Avance de una meta, en la medida de `goalEnds`. */
 export type GoalStatus = {
-  currentKg: number;
+  current: number;
   /** De 0 a 1: cuánto del camino entre el punto de partida y la meta ya se recorrió. */
   progress: number;
   /** null si no tiene fecha límite. */
   daysLeft: number | null;
   /** Lo que debería llevar hoy según la línea recta (null sin fecha límite). */
-  expectedKg: number | null;
+  expected: number | null;
   /** Cuánto falta para ir a tiempo (0 si va a tiempo). */
-  behindKg: number;
+  behind: number;
   state: GoalState;
 };
 
@@ -207,28 +215,29 @@ export function daysBetween(a: string, b: string): number {
 }
 
 /** Avance de una meta. En máquina asistida la meta es llegar a esa ayuda o menos. */
-export function goalStatus(goal: Goal, currentKg: number, today: string, assisted = false): GoalStatus {
+export function goalStatus(goal: Goal, current: number, today: string, assisted = false): GoalStatus {
   const sign = assisted ? -1 : 1;
-  const span = sign * (goal.targetKg - goal.startKg);
-  const progress = span <= 0 ? 1 : Math.min(1, Math.max(0, (sign * (currentKg - goal.startKg)) / span));
-  const done = sign * (currentKg - goal.targetKg) >= -1e-9;
+  const { start, target } = goalEnds(goal);
+  const span = sign * (target - start);
+  const progress = span <= 0 ? 1 : Math.min(1, Math.max(0, (sign * (current - start)) / span));
+  const done = sign * (current - target) >= -1e-9;
   if (goal.deadline === null) {
     return {
-      currentKg,
+      current,
       progress,
       daysLeft: null,
-      expectedKg: null,
-      behindKg: 0,
+      expected: null,
+      behind: 0,
       state: done ? 'lograda' : 'sin_fecha',
     };
   }
   const total = Math.max(1, daysBetween(goal.createdOn, goal.deadline));
   const elapsed = Math.min(total, Math.max(0, daysBetween(goal.createdOn, today)));
-  const expectedKg = goal.startKg + (sign * span * elapsed) / total;
-  const behindKg = Math.max(0, sign * (expectedKg - currentKg));
+  const expected = start + (sign * span * elapsed) / total;
+  const behind = Math.max(0, sign * (expected - current));
   const daysLeft = daysBetween(today, goal.deadline);
-  const state: GoalState = done ? 'lograda' : daysLeft < 0 ? 'vencida' : behindKg > 1e-9 ? 'atrasado' : 'a_tiempo';
-  return { currentKg, progress, daysLeft, expectedKg, behindKg, state };
+  const state: GoalState = done ? 'lograda' : daysLeft < 0 ? 'vencida' : behind > 1e-9 ? 'atrasado' : 'a_tiempo';
+  return { current, progress, daysLeft, expected, behind, state };
 }
 
 /** Ayudas para elegir como meta en una máquina asistida: ninguna, y dos y tres aumentos menos que ahora. */

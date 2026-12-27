@@ -11,6 +11,7 @@ import { contentWidth, space, useTheme } from '@/theme';
 import { BodySection } from '@/ui/body-3d';
 import { BodyWeightChart } from '@/ui/body-weight-chart';
 import { MonthCalendar } from '@/ui/calendar';
+import { goalEnds } from '@/domain/records';
 import { GoalBar, drawingOf } from '@/ui/goal-bar';
 import { usePlates } from '@/ui/plates';
 import { PageTabs } from '@/ui/page-tabs';
@@ -74,7 +75,7 @@ export default function ProgressScreen() {
           onPress={() => router.push({ pathname: '/meta', params: { id: g.goal.id } })}
         />
       ))}
-      {data.goals.some((g) => g.goal.deadline && g.currentKg < g.goal.targetKg && !drawingOf(g, setup)) ? (
+      {data.goals.some((g) => g.goal.deadline && g.current < goalEnds(g.goal).target && !drawingOf(g, setup)) ? (
         <Txt variant="small" muted>
           {k.paceMark}
         </Txt>

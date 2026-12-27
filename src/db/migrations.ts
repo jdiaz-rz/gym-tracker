@@ -374,6 +374,13 @@ const MIGRATIONS: Migration[] = [
   },
   createPlateauAnswer, // 33
   addTimedExercises, // 34
+  // 35: metas de tiempo (los segundos que se quieren aguantar, y desde cuántos se empezó)
+  async (db) => {
+    await db.execAsync(`
+      ALTER TABLE goal ADD COLUMN target_sec INTEGER CHECK (target_sec > 0);
+      ALTER TABLE goal ADD COLUMN start_sec INTEGER;
+    `);
+  },
 ];
 
 async function insertRoutineSeed(db: SQLiteDatabase, r: SeedRoutine) {

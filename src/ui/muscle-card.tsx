@@ -8,6 +8,7 @@ import type { Ranks } from '@/db/ranks';
 import type { Muscle } from '@/domain/anatomy';
 import { isAssisted } from '@/domain/catalog';
 import { loadText } from '@/domain/logging';
+import { goalWords } from '@/ui/goal-bar';
 import { MACHINE_ONLY, rankSource } from '@/domain/rank-lifts';
 import { formatClock } from '@/domain/rest';
 import { BEATS, type MuscleRank, RANKS, atTop, beatsOf, nextStep } from '@/domain/ranks';
@@ -40,7 +41,7 @@ export function RankCard({ muscle, records, goals, ranks, today, onExercises }: 
     .sort((a, b) => isGoal(b) - isGoal(a) || b.sessions - a.sessions || b.lastDate.localeCompare(a.lastDate))[0];
   // La lista trae la variante que más se hace; si la meta es con otra, se dice lo más pesado con esa.
   const other =
-    goal && main?.variant.id !== goal.variant.id && goal.currentKg > 0 && !isAssisted(goal.variant) ? goal : null;
+    goal && main?.variant.id !== goal.variant.id && goal.current > 0 && !isAssisted(goal.variant) ? goal : null;
   return (
     <Panel>
       <RankPart muscle={muscle} ranks={ranks} today={today} />
@@ -49,7 +50,7 @@ export function RankCard({ muscle, records, goals, ranks, today, onExercises }: 
           label={k.record}
           name={other.exercise.name}
           detail={other.variant.name}
-          value={`${loadText(other.currentKg, other.variant.unit, t)} ${other.variant.unit}`}
+          value={goalWords(other, t).at(other.current)}
         />
       ) : main ? (
         <Line
@@ -193,14 +194,13 @@ function NextLine({ now, ranks, today }: NextProps) {
 
 function GoalLine({ view }: { view: GoalView }) {
   const t = useT();
-  const { goal, variant, exercise, currentKg, reachedOn } = view;
-  const w = (kg: number) => `${loadText(kg, variant.unit, t)} ${variant.unit}`;
-  const target = isAssisted(variant) ? t.assisted.help(w(goal.targetKg)) : w(goal.targetKg);
+  const { variant, current, reachedOn } = view;
+  const { at, target, name } = goalWords(view, t);
   return (
     <Line
       label={t.ranks.goal}
-      name={exercise.name}
-      detail={reachedOn ? t.ranks.goalDone(variant.name) : t.ranks.goalOf(variant.name, w(currentKg))}
+      name={name}
+      detail={reachedOn ? t.ranks.goalDone(variant.name) : t.ranks.goalOf(variant.name, at(current))}
       value={target}
     />
   );

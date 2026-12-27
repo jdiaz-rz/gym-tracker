@@ -4,18 +4,20 @@ import { useEffect, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
 import { getExercise, getVariant } from '@/db/catalog';
-import { deleteGoal, getGoal, heaviest, saveGoal } from '@/db/progress';
+import { deleteGoal, getGoal, getVariantSets, heaviest, saveGoal } from '@/db/progress';
 import { type Exercise, type Variant, isAssisted } from '@/domain/catalog';
 import { loadText, localDate, parseLoad, stepText } from '@/domain/logging';
-import { addMonths, helpTargets } from '@/domain/records';
+import { type HistSet, addMonths, helpTargets } from '@/domain/records';
+import { formatClock } from '@/domain/rest';
 import { fromKg, toKg } from '@/domain/units';
 import { texts, useT } from '@/i18n';
 import { contentWidth, space, useTheme } from '@/theme';
 import { ExercisePicker } from '@/ui/exercise-picker';
 import { LeaveDialog, useLeaveGuard } from '@/ui/leave-guard';
 import { BigStepField } from '@/ui/fields';
+import { GoalTime, readTimeGoal } from '@/ui/goal-time';
 import { Warning, Wide } from '@/ui/pieces';
-import { Button, Card, Chip, IconButton, SmallButton, Txt, ScreenTitle } from '@/ui/primitives';
+import { Button, Card, Chip, IconButton, ScreenTitle, Segments, SmallButton, Txt } from '@/ui/primitives';
 import { Confirm } from '@/ui/confirm';
 
 const QUICK = [
@@ -45,16 +47,28 @@ export default function GoalScreen() {
   const [variant, setVariant] = useState<Variant | null>(null);
   // Lo más pesado que ha levantado (o la menor ayuda); null si no hay series.
   const [maxKg, setMaxKg] = useState<number | null>(null);
+  const [sets, setSets] = useState<HistSet[]>([]);
   const [target, setTarget] = useState('');
+  // En un ejercicio por tiempo la meta puede ser de tiempo; `target` es entonces con cuánto peso.
+  const [time, setTime] = useState('');
+  const [byTime, setByTime] = useState(true);
   // null = sin fecha límite.
   const [deadline, setDeadline] = useState<string | null>(addMonths(today, 12));
   const [picking, setPicking] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [loaded, setLoaded] = useState(!id && !variante);
   // Como estaba al abrir, para saber si hay cambios sin guardar. Al crear, la variante no cuenta.
-  const [before, setBefore] = useState({ target: '', deadline, variantId: null as string | null });
+  const [before, setBefore] = useState({
+    target: '',
+    time: '',
+    byTime: true,
+    deadline,
+    variantId: null as string | null,
+  });
   const changed =
     target.trim() !== before.target ||
+    time.trim() !== before.time ||
+    (before.variantId !== null && byTime !== before.byTime) ||
     deadline !== before.deadline ||
     (before.variantId !== null && variant?.id !== before.variantId);
   const guard = useLeaveGuard(changed, picking && exercise ? () => setPicking(false) : null);
@@ -71,10 +85,13 @@ export default function GoalScreen() {
         setVariant(v);
       }
       if (goal && v) {
-        const text = loadText(goal.targetKg, v.unit, texts());
+        const text = goal.time && !goal.targetKg ? '' : loadText(goal.targetKg, v.unit, texts());
+        const clock = goal.time ? formatClock(goal.time.target) : '';
         setTarget(text);
+        setTime(clock);
+        setByTime(!!goal.time);
         setDeadline(goal.deadline);
-        setBefore({ target: text, deadline: goal.deadline, variantId: v.id });
+        setBefore({ target: text, time: clock, byTime: !!goal.time, deadline: goal.deadline, variantId: v.id });
       }
       setLoaded(true);
     })();
@@ -86,7 +103,11 @@ export default function GoalScreen() {
   useEffect(() => {
     if (!variant) return;
     let alive = true;
-    heaviest(db, variant.id).then((h) => alive && setMaxKg(h.kg));
+    Promise.all([heaviest(db, variant.id), getVariantSets(db, variant.id)]).then(([h, all]) => {
+      if (!alive) return;
+      setMaxKg(h.kg);
+      setSets(all);
+    });
     return () => {
       alive = false;
     };
@@ -111,6 +132,11 @@ export default function GoalScreen() {
           onPick={async (e) => {
             const found = await getExercise(db, e.id);
             if (!found) return;
+            // Un peso no sirve como meta de una plancha, ni al revés.
+            if (!!found.exercise.timed !== !!exercise?.exercise.timed) {
+              setTarget('');
+              setTime('');
+            }
             setExercise(found);
             setVariant(found.variants.find((v) => v.isDefault) ?? found.variants[0] ?? null);
             setPicking(false);
@@ -133,13 +159,19 @@ export default function GoalScreen() {
   const beats = targetKg !== null && best !== null && !reached ? Math.abs(targetKg - best) : null;
   const increment = variant?.increment ?? 2.5;
   const step = `${String(increment).replace('.', t.common.decimal)} ${unit}`;
-  const valid = variant !== null && validTarget && (deadline === null || deadline > today);
+  // Sin lastre, una plancha solo puede ser de tiempo; con peso se escoge.
+  const timed = !!variant?.timed && !assisted;
+  const withLoad = timed && (variant?.equipment !== 'peso_corporal' || best !== null || !!before.target);
+  const ofTime = timed && (byTime || !withLoad);
+  const held = ofTime ? readTimeGoal(time, target, unit) : null;
+  const valid = variant !== null && (ofTime ? held !== null : validTarget) && (deadline === null || deadline > today);
   // Con − y + se parte de dentro de un año si estaba sin fecha.
   const base = deadline ?? addMonths(today, 12);
 
   const save = async () => {
-    if (!valid || !variant || targetKg === null) return;
-    await saveGoal(db, { id, variantId: variant.id, targetKg, deadline }, today);
+    if (!valid || !variant) return;
+    const goal = held ? { targetKg: held.kg, targetSec: held.sec } : { targetKg: targetKg ?? 0 };
+    await saveGoal(db, { id, variantId: variant.id, ...goal, deadline }, today);
     guard.leave(finish);
   };
 
@@ -167,46 +199,70 @@ export default function GoalScreen() {
         </Card>
 
         <Card style={{ paddingVertical: 18, paddingHorizontal: space.lg, gap: space.md }}>
-          <Txt variant="subheading">{(assisted ? a : k).target(unit)}</Txt>
-          <BigStepField
-            value={target}
-            onChangeText={setTarget}
-            less={k.less(step)}
-            more={k.more(step)}
-            onStep={(sign) =>
-              setTarget(stepText(target, best === null ? null : fromKg(best, unit), sign * increment, 0, t))
-            }
-            keyboardType="decimal-pad"
-            placeholder={best === null ? '0' : loadText(best, unit, t)}
-            accessibilityLabel={assisted ? a.target(unit) : k.targetIn(unit)}
-          />
-          {assisted && best !== null && best > 0 ? (
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-              {helpTargets(fromKg(best, unit), increment).map((n) => (
-                <Chip
-                  key={n}
-                  label={n === 0 ? t.assisted.none : `${loadText(toKg(n, unit), unit, t)} ${unit}`}
-                  selected={value === n}
-                  onPress={() => setTarget(loadText(toKg(n, unit), unit, t))}
-                />
-              ))}
-            </View>
+          {withLoad ? (
+            <Segments
+              options={[
+                { value: 'tiempo', label: k.byTime },
+                { value: 'peso', label: k.byWeight },
+              ]}
+              value={byTime ? 'tiempo' : 'peso'}
+              onChange={(v) => setByTime(v === 'tiempo')}
+            />
           ) : null}
-          {beats !== null ? (
-            <Txt style={{ fontWeight: '600' }}>
-              {assisted && targetKg === 0
-                ? a.without(exercise.exercise.name)
-                : (assisted ? a : k).beats(`${loadText(beats, unit, t)} ${unit}`)}
-            </Txt>
-          ) : null}
-          <Txt variant="small" muted>
-            {assisted ? a.howReached : variant?.timed ? k.howReachedTime : k.howReached}
-            {best === null ? '' : (assisted ? a.least : k.heaviest)(`${loadText(best, unit, t)} ${unit}`)}
-            {variant?.dumbbellPair ? k.perDumbbell : ''}
-            {variant?.equipment === 'peso_corporal' ? t.added.goal : ''}
-          </Txt>
-          {assisted && best === null ? <Warning>{a.needsSet}</Warning> : null}
-          {reached ? <Warning>{(assisted ? a : k).alreadyDone}</Warning> : null}
+          {ofTime && variant ? (
+            <GoalTime
+              variant={variant}
+              sets={sets}
+              time={time}
+              load={target}
+              withLoad={withLoad}
+              onTime={setTime}
+              onLoad={setTarget}
+            />
+          ) : (
+            <>
+              <Txt variant="subheading">{(assisted ? a : k).target(unit)}</Txt>
+              <BigStepField
+                value={target}
+                onChangeText={setTarget}
+                less={k.less(step)}
+                more={k.more(step)}
+                onStep={(sign) =>
+                  setTarget(stepText(target, best === null ? null : fromKg(best, unit), sign * increment, 0, t))
+                }
+                keyboardType="decimal-pad"
+                placeholder={best === null ? '0' : loadText(best, unit, t)}
+                accessibilityLabel={assisted ? a.target(unit) : k.targetIn(unit)}
+              />
+              {assisted && best !== null && best > 0 ? (
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+                  {helpTargets(fromKg(best, unit), increment).map((n) => (
+                    <Chip
+                      key={n}
+                      label={n === 0 ? t.assisted.none : `${loadText(toKg(n, unit), unit, t)} ${unit}`}
+                      selected={value === n}
+                      onPress={() => setTarget(loadText(toKg(n, unit), unit, t))}
+                    />
+                  ))}
+                </View>
+              ) : null}
+              {beats !== null ? (
+                <Txt style={{ fontWeight: '600' }}>
+                  {assisted && targetKg === 0
+                    ? a.without(exercise.exercise.name)
+                    : (assisted ? a : k).beats(`${loadText(beats, unit, t)} ${unit}`)}
+                </Txt>
+              ) : null}
+              <Txt variant="small" muted>
+                {assisted ? a.howReached : variant?.timed ? k.howReachedTime : k.howReached}
+                {best === null ? '' : (assisted ? a.least : k.heaviest)(`${loadText(best, unit, t)} ${unit}`)}
+                {variant?.dumbbellPair ? k.perDumbbell : ''}
+                {variant?.equipment === 'peso_corporal' ? t.added.goal : ''}
+              </Txt>
+              {assisted && best === null ? <Warning>{a.needsSet}</Warning> : null}
+              {reached ? <Warning>{(assisted ? a : k).alreadyDone}</Warning> : null}
+            </>
+          )}
         </Card>
 
         <Card style={{ paddingVertical: 18, paddingHorizontal: space.lg, gap: space.md }}>

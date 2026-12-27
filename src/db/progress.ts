@@ -158,12 +158,30 @@ export async function heaviest(
   return { kg: max?.kg ?? null, reachedOn };
 }
 
+/** Lo más que se ha aguantado con ese peso o más, y desde qué día se llega a `targetSec`. */
+async function longest(
+  db: SQLiteDatabase,
+  variantId: string,
+  minKg: number,
+  targetSec: number,
+): Promise<{ sec: number; reachedOn: string | null }> {
+  const row = await db.getFirstAsync<{ sec: number | null; reached: string | null }>(
+    `SELECT MAX(st.reps) AS sec, MIN(CASE WHEN st.reps >= ? THEN se.date END) AS reached
+     FROM exercise_set st JOIN session se ON se.id = st.session_id WHERE st.variant_id = ? AND st.weight_kg >= ?`,
+    targetSec,
+    variantId,
+    minKg - 1e-9,
+  );
+  return { sec: row?.sec ?? 0, reachedOn: row?.reached ?? null };
+}
+
 export type GoalView = {
   goal: Goal;
   exercise: Exercise;
   variant: Variant;
-  currentKg: number;
-  /** Primer día en que se levantó la carga de la meta, o null. */
+  /** Hasta dónde va: kg, o segundos si la meta es de tiempo. */
+  current: number;
+  /** Primer día en que se cumplió, o null. */
   reachedOn: string | null;
 };
 
@@ -174,6 +192,8 @@ type GoalRow = {
   deadline: string | null;
   created_on: string;
   start_kg: number;
+  target_sec: number | null;
+  start_sec: number | null;
 };
 
 const toGoal = (r: GoalRow): Goal => ({
@@ -183,6 +203,7 @@ const toGoal = (r: GoalRow): Goal => ({
   deadline: r.deadline,
   createdOn: r.created_on,
   startKg: r.start_kg,
+  time: r.target_sec === null ? null : { target: r.target_sec, start: r.start_sec ?? 0 },
 });
 
 export async function getGoal(db: SQLiteDatabase, id: string): Promise<Goal | null> {
@@ -199,12 +220,17 @@ export async function listGoals(db: SQLiteDatabase): Promise<GoalView[]> {
     const variant = await getVariant(db, goal.variantId);
     const ex = variant ? await getExercise(db, variant.exerciseId) : null;
     if (!variant || !ex) continue;
+    if (goal.time) {
+      const { sec, reachedOn } = await longest(db, variant.id, goal.targetKg, goal.time.target);
+      views.push({ goal, exercise: ex.exercise, variant, current: sec, reachedOn });
+      continue;
+    }
     const h = await heaviest(db, variant.id, goal.targetKg);
     views.push({
       goal,
       exercise: ex.exercise,
       variant,
-      currentKg: h.kg ?? (isAssisted(variant) ? goal.startKg : 0),
+      current: h.kg ?? (isAssisted(variant) ? goal.startKg : 0),
       reachedOn: h.reachedOn,
     });
   }
@@ -212,47 +238,57 @@ export async function listGoals(db: SQLiteDatabase): Promise<GoalView[]> {
 }
 
 /**
- * Crea o cambia una meta. Al crearla, el punto de partida es hoy con la carga más alta que había.
- * Al cambiarla se conserva el punto de partida (si cambia de variante, se toma el de la nueva).
+ * Crea o cambia una meta. Con `targetSec` es de tiempo. Al crearla, el punto de partida es hoy con lo mejor que había.
+ * Al cambiarla se conserva el punto de partida, salvo que pase a medir otra cosa: otra variante, tiempo en vez de
+ * peso, o tiempo con otro peso.
  */
 export async function saveGoal(
   db: SQLiteDatabase,
-  input: { id?: string; variantId: string; targetKg: number; deadline: string | null },
+  input: { id?: string; variantId: string; targetKg: number; targetSec?: number | null; deadline: string | null },
   today: string,
 ): Promise<string> {
   const old = input.id ? await getGoal(db, input.id) : null;
-  if (old && old.variantId === input.variantId) {
+  const targetSec = input.targetSec ?? null;
+  const sameKind = targetSec === null ? !old?.time : !!old?.time && old.targetKg === input.targetKg;
+  if (old && old.variantId === input.variantId && sameKind) {
     await db.runAsync(
-      `UPDATE goal SET target_kg = ?, deadline = ? WHERE id = ?`,
+      `UPDATE goal SET target_kg = ?, target_sec = ?, deadline = ? WHERE id = ?`,
       input.targetKg,
+      targetSec,
       input.deadline,
       old.id,
     );
     return old.id;
   }
   const kg = (await heaviest(db, input.variantId)).kg ?? 0;
+  const sec = targetSec === null ? null : (await longest(db, input.variantId, input.targetKg, targetSec)).sec;
   if (old) {
     await db.runAsync(
-      `UPDATE goal SET variant_id = ?, target_kg = ?, deadline = ?, created_on = ?, start_kg = ? WHERE id = ?`,
+      `UPDATE goal SET variant_id = ?, target_kg = ?, target_sec = ?, deadline = ?, created_on = ?, start_kg = ?,
+         start_sec = ? WHERE id = ?`,
       input.variantId,
       input.targetKg,
+      targetSec,
       input.deadline,
       today,
       kg,
+      sec,
       old.id,
     );
     return old.id;
   }
   const id = Crypto.randomUUID();
   await db.runAsync(
-    `INSERT INTO goal (id, variant_id, target_kg, deadline, created_on, start_kg, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO goal (id, variant_id, target_kg, target_sec, deadline, created_on, start_kg, start_sec, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     id,
     input.variantId,
     input.targetKg,
+    targetSec,
     input.deadline,
     today,
     kg,
+    sec,
     new Date().toISOString(),
   );
   return id;

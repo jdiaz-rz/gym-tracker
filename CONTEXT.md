@@ -226,7 +226,7 @@ La mejor fuerza estimada lograda en una variante. Una serie que la supera es un 
 _Evitar_: PR (en la interfaz)
 
 **Meta**:
-Carga que se quiere levantar de verdad (al menos 1 repetición) en una variante, con o sin fecha límite (p. ej. 100 kg en press banca con barra en un año). El avance es la carga máxima. Con fecha límite se compara con una línea recta desde el día en que se creó para decir si va a tiempo; sin fecha solo se ve cuánto falta. En máquina asistida la meta es llegar a esa ayuda o menos.
+Carga que se quiere levantar de verdad (al menos 1 repetición) en una variante, con o sin fecha límite (p. ej. 100 kg en press banca con barra en un año). El avance es la carga máxima. Con fecha límite se compara con una línea recta desde el día en que se creó para decir si va a tiempo; sin fecha solo se ve cuánto falta. En máquina asistida la meta es llegar a esa ayuda o menos. En un ejercicio por tiempo puede ser aguantar cierto tiempo (p. ej. 2 minutos de plancha) y, si lleva peso, hacerlo con ese peso o más.
 _Evitar_: objetivo (es otra cosa: ver Perfil)
 
 **Rango**:
