@@ -160,6 +160,7 @@ export default function TodayScreen() {
                 </SectionLabel>
                 <DayPlan
                   day={day}
+                  source={week}
                   progress={progress}
                   flags={body?.flags}
                   before={week.deload ? setsBefore(state.routine) : undefined}

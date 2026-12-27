@@ -65,7 +65,7 @@ export default function RoutineDayScreen() {
               {t.week.day.changedToday}
             </Txt>
           ) : null}
-          <DayPlan day={day} onDrag={base && state ? editFrom : undefined} />
+          <DayPlan day={day} source={state} onDrag={base && state ? editFrom : undefined} />
           {base && state ? <DayActions day={base} week={state.week} /> : null}
         </>
       ) : (

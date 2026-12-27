@@ -88,6 +88,7 @@ export function DayPlan({
   below,
   after,
   onOpen = openCatalog,
+  source,
   onDrag,
 }: {
   day: RoutineDay;
@@ -101,6 +102,8 @@ export function DayPlan({
   /** Una línea debajo del ejercicio, sin panel. */
   after?: (ex: ScheduledExercise) => ReactNode;
   onOpen?: Open;
+  /** Lo que se leyó para armar el día (ver `DragList`). */
+  source?: unknown;
   /** Se sostuvo un bloque y se soltó en otro puesto, o en el mismo. Sin esto la lista no se arrastra. */
   onDrag?: (from: number, to: number) => void;
 }) {
@@ -126,7 +129,7 @@ export function DayPlan({
   );
   if (!onDrag) return <View>{blocks.map(card)}</View>;
   return (
-    <DragList items={blocks} keyOf={(b) => b.items[0].id} holdMs={HOLD_TO_EDIT_MS} onDrop={onDrag}>
+    <DragList items={blocks} keyOf={(b) => b.items[0].id} holdMs={HOLD_TO_EDIT_MS} source={source} onDrop={onDrag}>
       {card}
     </DragList>
   );

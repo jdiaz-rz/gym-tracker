@@ -81,6 +81,7 @@ export function DragList<T>({
   gap = 0,
   holdMs = HOLD_MS,
   onto,
+  source,
   onLift,
   onDrop,
   children,
@@ -91,6 +92,8 @@ export function DragList<T>({
   holdMs?: number;
   /** Para intercambiar en vez de ordenar: sobre cuáles se puede soltar cada uno. Sin ninguno, no se agarra. */
   onto?: number[][];
+  /** De dónde salió la lista. Al volver a leerla se olvida lo soltado: puede que no se haya guardado. */
+  source?: unknown;
   /** Se levantó. Si está abierto conviene cerrarlo; a los de arriba no, porque la lista se correría bajo el dedo. */
   onLift?: (item: T) => void;
   /** Se soltó. Si quedó donde estaba, `from` y `to` son iguales. */
@@ -101,12 +104,16 @@ export function DragList<T>({
   const scroll = useDragScroll();
   // El orden recién soltado, mientras llega el guardado.
   const [dropped, setDropped] = useState<{ was: string; order: string[] } | null>(null);
+  const [read, setRead] = useState(source);
   const [held, setHeld] = useState<string | null>(null);
   /** Al intercambiar, sobre cuál va. */
   const [over, setOver] = useState(-1);
   const swaps = onto !== undefined;
   const keys = items.map(keyOf);
-  const order = dropped?.was === keys.join() ? dropped.order : keys;
+  // Ya llegó otro orden, o se volvió a leer: manda lo que hay.
+  if (dropped && (dropped.was !== keys.join() || read !== source)) setDropped(null);
+  if (read !== source) setRead(source);
+  const order = dropped?.was === keys.join() && read === source ? dropped.order : keys;
   const shown = order.map((k) => items[keys.indexOf(k)]);
   const signature = order.join();
 

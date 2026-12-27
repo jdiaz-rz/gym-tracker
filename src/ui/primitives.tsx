@@ -283,6 +283,8 @@ export function Segments<T extends string>({
   onChange: (value: T) => void;
 }) {
   const c = useTheme();
+  // Los siete días de la semana solo caben en un celular repartidos por igual y sin aire a los lados.
+  const tight = options.length > 5;
   return (
     <View style={{ flexDirection: 'row', padding: 4, borderRadius: radius.md, backgroundColor: c.surfaceRaised }}>
       {options.map((o) => {
@@ -296,9 +298,10 @@ export function Segments<T extends string>({
             style={({ pressed }) => ({
               flexGrow: 1,
               flexShrink: 1,
-              minWidth: 46,
+              flexBasis: tight ? 0 : 'auto',
+              minWidth: tight ? 0 : 46,
               minHeight: 44,
-              paddingHorizontal: space.sm,
+              paddingHorizontal: tight ? 0 : space.sm,
               borderRadius: radius.sm,
               backgroundColor: on ? c.text : 'transparent',
               alignItems: 'center',
