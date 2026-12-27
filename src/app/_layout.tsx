@@ -19,6 +19,7 @@ import { useReminders } from '@/ui/plan-reminders';
 import { RestBar } from '@/ui/rest-bar';
 import { RestTimerProvider } from '@/ui/rest-timer';
 import { ScreenHeader } from '@/ui/screen-header';
+import { useWidget } from '@/ui/widget-sync';
 
 recallScheme();
 
@@ -33,6 +34,7 @@ async function init(db: SQLiteDatabase) {
 function Background() {
   useReminders();
   useAutoBackup();
+  useWidget();
   return null;
 }
 
@@ -63,6 +65,8 @@ export default function RootLayout() {
               <Stack screenOptions={{ header: (props) => <ScreenHeader {...props} /> }}>
                 <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
                 <Stack.Screen name="(deporte)" options={{ headerShown: false }} />
+                <Stack.Screen name="hoy" options={{ headerShown: false, animation: 'none' }} />
+                <Stack.Screen name="todo" options={{ headerShown: false }} />
                 <Stack.Screen name="bienvenida" options={{ headerShown: false }} />
                 <Stack.Screen name="salida" options={{ title: '' }} />
                 <Stack.Screen name="plan" options={{ title: t.plan.title }} />

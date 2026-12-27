@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Los textos de aquí son la muestra que se ve al elegir el widget. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+  android:id="@android:id/background"
+  android:layout_width="match_parent"
+  android:layout_height="match_parent"
+  android:background="@drawable/today_widget_background"
+  android:gravity="center_vertical"
+  android:orientation="vertical"
+  android:paddingStart="16dp"
+  android:paddingTop="10dp"
+  android:paddingEnd="16dp"
+  android:paddingBottom="10dp">
+
+  <LinearLayout
+    android:id="@+id/today_widget_top"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="2dp"
+    android:orientation="horizontal">
+
+    <TextView
+      android:id="@+id/today_widget_label"
+      android:layout_width="0dp"
+      android:layout_height="wrap_content"
+      android:layout_weight="1"
+      android:ellipsize="end"
+      android:maxLines="1"
+      android:text="@string/today_widget_sample_label"
+      android:textColor="@color/today_widget_muted"
+      android:textSize="13sp" />
+
+    <TextView
+      android:id="@+id/today_widget_count"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:ellipsize="end"
+      android:maxLines="1"
+      android:text="@string/today_widget_sample_count"
+      android:textColor="@color/today_widget_muted"
+      android:textSize="13sp" />
+  </LinearLayout>
+
+  <TextView
+    android:id="@+id/today_widget_title"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:ellipsize="end"
+    android:fontFamily="sans-serif-medium"
+    android:maxLines="2"
+    android:text="@string/today_widget_sample_title"
+    android:textColor="@color/today_widget_text"
+    android:textSize="20sp"
+    android:textStyle="bold" />
+
+  <ProgressBar
+    android:id="@+id/today_widget_bar"
+    style="?android:attr/progressBarStyleHorizontal"
+    android:layout_width="match_parent"
+    android:layout_height="6dp"
+    android:layout_marginTop="8dp"
+    android:layout_marginBottom="6dp"
+    android:max="18"
+    android:progress="6"
+    android:progressDrawable="@drawable/today_widget_bar" />
+
+  <TextView
+    android:id="@+id/today_widget_text"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:ellipsize="end"
+    android:maxLines="2"
+    android:text="@string/today_widget_sample_text"
+    android:textColor="@color/today_widget_soft"
+    android:textSize="14sp" />
+</LinearLayout>

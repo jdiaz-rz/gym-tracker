@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Los mismos de `src/theme`; los oscuros, en `values-night`. -->
+<resources>
+  <color name="today_widget_background">#FFFFFF</color>
+  <color name="today_widget_text">#0F0F0F</color>
+  <color name="today_widget_soft">#333333</color>
+  <color name="today_widget_muted">#585858</color>
+  <color name="today_widget_track">#E4E4E4</color>
+  <color name="today_widget_accent">#B32424</color>
+</resources>

@@ -1,10 +1,10 @@
 // Cambios de hoy: guarda la lista de ejercicios de una fecha y, si se pide, pasa los cambios a la rutina.
 import type { SQLiteDatabase } from 'expo-sqlite';
 
-import { setScheduledDropLast } from './drops';
 import type { Effort } from '@/domain/routine';
 import { NO_CHANGES, type TodayItem, hasChanges } from '@/domain/today';
 
+import { setScheduledDropLast } from './drops';
 import { exerciseName } from './factory-names';
 import {
   addScheduled,

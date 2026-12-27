@@ -6,8 +6,10 @@ import { useState } from 'react';
 import { Modal, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { countSports, loadActivities } from '@/db/all-sports';
 import { listOutings, saveSport } from '@/db/outings';
 import { getActiveRoutine } from '@/db/routine';
+import { MIN_SPORTS, allTotals } from '@/domain/all-sports';
 import { localDate } from '@/domain/logging';
 import { distanceText, durationText, totalsOf } from '@/domain/outings';
 import { OUTING_SPORTS, type SportId } from '@/domain/sports';
@@ -16,24 +18,37 @@ import { useT } from '@/i18n';
 import { contentWidth, radius, space, touch, useTheme } from '@/theme';
 import { setSport } from '@/ui/current-sport';
 import { Icon } from '@/ui/icon';
+import { openSport } from '@/ui/open-sport';
 import { IconButton, Txt } from '@/ui/primitives';
 
-const OPTIONS = [{ id: 'gym', icon: 'gym' }, ...OUTING_SPORTS] as const;
+const SPORTS = [{ id: 'gym', icon: 'gym' }, ...OUTING_SPORTS] as const;
+/** Todos juntos: no es un deporte, y la app no lo recuerda como el último. */
+const ALL = { id: 'todo', icon: 'allSports' } as const;
 
-export function SportMenu({ current }: { current: SportId }) {
+export type MenuId = SportId | 'todo';
+
+export function SportMenu({ current }: { current: MenuId }) {
   const c = useTheme();
   const t = useT();
   const db = useSQLiteContext();
   const insets = useSafeAreaInsets();
   const [open, setOpen] = useState(false);
   /** Lo que dice debajo de cada uno: la rutina de Gimnasio y lo de esta semana en los demás. */
-  const [details, setDetails] = useState<Partial<Record<SportId, string>>>({});
+  const [details, setDetails] = useState<Partial<Record<MenuId, string>>>({});
+  /** «Todo» sale cuando hay algo en más de un deporte. */
+  const [several, setSeveral] = useState(current === 'todo');
+  const options = several ? [...SPORTS, ALL] : SPORTS;
+  const nameOf = (id: MenuId) => (id === 'todo' ? t.allSports.name : t.sports.names[id]);
 
   const show = () => {
     setOpen(true);
     const monday = weekStartOf(localDate(new Date()));
+    countSports(db).then((n) => setSeveral(current === 'todo' || n >= MIN_SPORTS));
     Promise.all([
       getActiveRoutine(db).then((r) => ({ gym: r?.name })),
+      loadActivities(db, { from: monday, to: addDays(monday, 6) }).then((all) => ({
+        todo: t.allSports.menuDetail(allTotals(all).days),
+      })),
       ...OUTING_SPORTS.map(async (s) => {
         const total = totalsOf(await listOutings(db, s.id, monday, addDays(monday, 6)));
         return {
@@ -44,21 +59,21 @@ export function SportMenu({ current }: { current: SportId }) {
       }),
     ]).then((all) => setDetails(Object.assign({}, ...all)));
   };
-  const choose = (id: SportId) => {
+  const choose = (id: MenuId) => {
     setOpen(false);
     if (id === current) return;
+    if (id === 'todo') return router.replace('/todo');
+    if (id === 'gym' || current === 'gym' || current === 'todo') return openSport(db, id);
     setSport(id);
     saveSport(db, id);
     // Entre deportes por salidas las pantallas son las mismas: se queda en la pestaña en que estaba.
-    if (id === 'gym') router.replace('/');
-    else if (current === 'gym') router.replace('/registrar');
   };
 
   return (
     <>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={t.sports.menu.change(t.sports.names[current])}
+        accessibilityLabel={t.sports.menu.change(nameOf(current))}
         onPress={show}
         hitSlop={4}
         style={({ pressed }) => ({
@@ -71,7 +86,7 @@ export function SportMenu({ current }: { current: SportId }) {
           gap: 3,
           opacity: pressed ? 0.6 : 1,
         })}>
-        <Icon name={OPTIONS.find((o) => o.id === current)?.icon ?? 'gym'} size={28} />
+        <Icon name={[...SPORTS, ALL].find((o) => o.id === current)?.icon ?? 'gym'} size={28} />
         <Icon name="down" size={16} color={c.textMuted} />
       </Pressable>
       <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
@@ -102,7 +117,7 @@ export function SportMenu({ current }: { current: SportId }) {
                 </Txt>
                 <IconButton icon="close" label={t.sports.menu.close} onPress={() => setOpen(false)} />
               </View>
-              {OPTIONS.map((o) => {
+              {options.map((o) => {
                 const on = o.id === current;
                 const detail = details[o.id];
                 return (
@@ -125,7 +140,7 @@ export function SportMenu({ current }: { current: SportId }) {
                     <Icon name={o.icon} size={touch - 4} mono={on} color={on ? c.onAccent : c.text} />
                     <View style={{ flex: 1 }}>
                       <Txt variant="heading" style={{ fontSize: 21, color: on ? c.onAccent : c.text }}>
-                        {t.sports.names[o.id]}
+                        {nameOf(o.id)}
                       </Txt>
                       {detail ? (
                         <Txt variant="small" numberOfLines={2} style={{ color: on ? c.onAccentMuted : c.textMuted }}>

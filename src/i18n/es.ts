@@ -15,7 +15,9 @@ import { machine3d } from './es/machine3d';
 import { gymImage } from './es/gym-image';
 import { month } from './es/month';
 import { drops } from './es/drops';
+import { allSports } from './es/all-sports';
 import { plateau } from './es/plateau';
+import { widget } from './es/widget';
 import { plates } from './es/plates';
 import { profile } from './es/profile';
 import { progress } from './es/progress';
@@ -51,6 +53,8 @@ export const es = {
   gymImage,
   month,
   drops,
+  widget,
+  allSports,
   plateau,
   autoBackup,
   plates,

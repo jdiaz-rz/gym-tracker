@@ -1,7 +1,6 @@
 // Lo que se cuenta al terminar el entreno de una fecha.
 import type { SQLiteDatabase } from 'expo-sqlite';
 
-import { attachDrops } from './drops';
 import { type Equipment, isAssisted } from '@/domain/catalog';
 import type { Muscle } from '@/domain/anatomy';
 import { bodyOn, movesWholeBody } from '@/domain/profile';
@@ -10,6 +9,7 @@ import { type HistSet, ruleFor } from '@/domain/records';
 import { type DayLift, type RankNews, rankNews, workTime } from '@/domain/summary';
 import type { WeightUnit } from '@/domain/units';
 
+import { attachDrops } from './drops';
 import { exerciseName } from './factory-names';
 import { listBodyWeights } from './profile';
 import { getVariantSets } from './progress';

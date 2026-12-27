@@ -279,6 +279,16 @@ Carga máxima que un profesional permite en un ejercicio. La app nunca propone m
 **Resumen del mes**:
 Cómo fue un mes de gimnasio (días, series, tiempo, kilos y récords), comparado con el anterior; si el mes va en curso, hasta el mismo día de los dos. «Lo que más subió» pone la mejor serie del mes contra la del anterior o, si ese mes no se hizo, contra la primera vez de este. Incluye las salidas de los otros deportes. No se compara con un mes en que apenas se empezó a anotar.
 
+**Todo**:
+La pantalla que junta todos los deportes, solo para mirar: la semana día por día, el calendario y el mes. No es un deporte.
+_Evitar_: resumen general
+
+**Día activo**:
+Fecha con algo anotado en cualquier deporte. Dos cosas el mismo día son un solo día activo.
+
+**Widget de Hoy**:
+Cuadro en la pantalla de inicio del celular con el día que toca, cuántas series van y qué ejercicio sigue. No muestra pesos ni sirve para anotar.
+
 **Imagen del entreno**:
 Imagen para compartir de un entreno o de un mes: el cuerpo con los músculos trabajados, los totales y, si se quiere, los récords, el rango nuevo o la mejor serie de cada ejercicio. Cuenta solo los ejercicios marcados, y muestra los kilos movidos o el peso máximo. Se crea en el celular y nunca lleva el peso corporal, las molestias ni el perfil.
 

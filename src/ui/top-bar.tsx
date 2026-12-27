@@ -3,16 +3,15 @@
 import { router } from 'expo-router';
 import { View } from 'react-native';
 
-import type { SportId } from '@/domain/sports';
 import { useT } from '@/i18n';
 import { space, touch, useTheme } from '@/theme';
 import type { IconName } from '@/ui/icon';
 import { IconButton, Txt } from '@/ui/primitives';
-import { SportMenu } from '@/ui/sport-menu';
+import { type MenuId, SportMenu } from '@/ui/sport-menu';
 
 type Action = { icon: IconName; label: string; onPress: () => void };
 
-export function TopBar({ label, action, sport = 'gym' }: { label?: string; action?: Action; sport?: SportId }) {
+export function TopBar({ label, action, sport = 'gym' }: { label?: string; action?: Action; sport?: MenuId }) {
   const c = useTheme();
   const t = useT();
   return (

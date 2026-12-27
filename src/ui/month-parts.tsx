@@ -27,7 +27,7 @@ const valueText = (row: (typeof ROWS)[number], n: number, t: Dict) =>
   row === 'minutes' ? monthTime(n, t) : row === 'kg' ? `${n.toLocaleString(t.common.locale)} kg` : String(n);
 
 /** Un renglón con lo que es a la izquierda y el número a la derecha, cada uno con su detalle debajo. */
-function Line({
+export function Line({
   first,
   icon,
   title,
@@ -57,17 +57,21 @@ function Line({
       {icon}
       <View style={{ flex: 1 }}>
         <Txt variant="subheading">{title}</Txt>
-        <Txt variant="small" muted>
-          {detail}
-        </Txt>
+        {detail ? (
+          <Txt variant="small" muted>
+            {detail}
+          </Txt>
+        ) : null}
       </View>
       <View style={{ alignItems: 'flex-end' }}>
         <Txt variant="heading" style={{ fontSize: 19, lineHeight: 24 }}>
           {value}
         </Txt>
-        <Txt variant="small" muted>
-          {extra}
-        </Txt>
+        {extra ? (
+          <Txt variant="small" muted>
+            {extra}
+          </Txt>
+        ) : null}
       </View>
     </View>
   );

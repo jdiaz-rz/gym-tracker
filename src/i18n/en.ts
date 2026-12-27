@@ -15,7 +15,9 @@ import { autoBackup } from './en/auto-backup';
 import { gymImage } from './en/gym-image';
 import { month } from './en/month';
 import { drops } from './en/drops';
+import { allSports } from './en/all-sports';
 import { plateau } from './en/plateau';
+import { widget } from './en/widget';
 import { plates } from './en/plates';
 import { profile } from './en/profile';
 import { progress } from './en/progress';
@@ -53,6 +55,8 @@ export const en: Dict = {
   gymImage,
   month,
   drops,
+  widget,
+  allSports,
   plateau,
   autoBackup,
   plates,

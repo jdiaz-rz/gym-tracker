@@ -1,7 +1,6 @@
 // Calendario de entrenamientos: color de cada día de un rango y lo que se hizo un día.
 import type { SQLiteDatabase } from 'expo-sqlite';
 
-import { attachDrops } from './drops';
 import type { Equipment } from '@/domain/catalog';
 import { type CalendarMark, type DoneDay, markOf, scheduledDates } from '@/domain/calendar';
 import type { Drop } from '@/domain/drops';
@@ -11,6 +10,7 @@ import { type Rule, recordIds, ruleFor } from '@/domain/records';
 import { REPS_DEFAULTS } from '@/domain/timed';
 import { type Mark, addDays, basePlan, weekStartOf, withStored } from '@/domain/week';
 
+import { attachDrops } from './drops';
 import { exerciseName, routineText, variantName } from './factory-names';
 import { listBodyWeights } from './profile';
 import { getVariantSets } from './progress';

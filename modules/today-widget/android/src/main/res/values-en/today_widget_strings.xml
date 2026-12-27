@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="today_widget_name">Today</string>
+  <string name="today_widget_description">What\'s due today, how many sets you\'ve done and which exercise is next.</string>
+  <string name="today_widget_open">Open the app to see what\'s due.</string>
+  <string name="today_widget_sample_label">Today</string>
+  <string name="today_widget_sample_count">6 of 18 sets</string>
+  <string name="today_widget_sample_title">Chest and back</string>
+  <string name="today_widget_sample_text">Next: Incline press</string>
+</resources>

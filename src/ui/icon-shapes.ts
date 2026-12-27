@@ -568,6 +568,12 @@ export const ICON_SHAPES = {
     ['path', { d: 'M12 2.25v5M12 16.75v5M2.25 12h5M16.75 12h5' }],
     ['path', { fill: '#b32424', stroke: 'none', d: 'M12 9.5L14.5 12 12 14.5 9.5 12z' }],
   ],
+  allSports: [
+    ['rect', { x: 3.75, y: 3.75, width: 7, height: 7, rx: 2, fill: '#b32424', stroke: 'none' }],
+    ['rect', { x: 13.5, y: 3.75, width: 6.75, height: 6.75, rx: 2 }],
+    ['rect', { x: 3.75, y: 13.5, width: 6.75, height: 6.75, rx: 2 }],
+    ['rect', { x: 13.5, y: 13.5, width: 6.75, height: 6.75, rx: 2 }],
+  ],
   cycling: [
     ['circle', { cx: 5.25, cy: 17.75, r: 4, stroke: '#b32424', strokeWidth: 1.9 }],
     ['circle', { cx: 18.75, cy: 17.75, r: 4, stroke: '#b32424', strokeWidth: 1.9 }],
