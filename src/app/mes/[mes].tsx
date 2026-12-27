@@ -15,7 +15,7 @@ import { BodyOfDay } from '@/ui/body-mini';
 import { Comparison, MonthOutings, MuscleBars, shortMonthTime } from '@/ui/month-parts';
 import { Wide } from '@/ui/pieces';
 import { Button, Card, IconButton, SectionLabel, Txt } from '@/ui/primitives';
-import { Figure, RecordRow } from '@/ui/summary-parts';
+import { FIGURE_GAP, Figure, RecordRow } from '@/ui/summary-parts';
 import { useToday } from '@/ui/use-today';
 
 export default function MonthScreen() {
@@ -108,10 +108,13 @@ export default function MonthScreen() {
                 borderTopColor: c.border,
                 flexDirection: 'row',
                 justifyContent: 'space-between',
+                gap: FIGURE_GAP,
               }}>
-              <Figure first value={String(now.sets)} label={t.summary.setsLabel(now.sets)} />
-              {now.minutes ? <Figure value={shortMonthTime(now.minutes, t)} label={k.timeLabel} /> : null}
-              {now.kg ? <Figure value={now.kg.toLocaleString(t.common.locale)} extra=" kg" label={k.kgLabel} /> : null}
+              <Figure small first value={String(now.sets)} label={t.summary.setsLabel(now.sets)} />
+              {now.minutes ? <Figure small value={shortMonthTime(now.minutes, t)} label={k.timeLabel} /> : null}
+              {now.kg ? (
+                <Figure small value={now.kg.toLocaleString(t.common.locale)} extra=" kg" label={k.kgLabel} />
+              ) : null}
             </View>
           ) : null}
         </View>

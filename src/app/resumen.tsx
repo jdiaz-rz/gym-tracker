@@ -20,7 +20,17 @@ import { useDayProgress } from '@/ui/day-plan';
 import { Icon } from '@/ui/icon';
 import { Wide } from '@/ui/pieces';
 import { Button, Card, IconButton, SectionLabel, Txt } from '@/ui/primitives';
-import { AllLifts, BigTime, Figure, LeftRow, RankPanel, RankUpPanel, RecordRow, clockRange } from '@/ui/summary-parts';
+import {
+  FIGURE_GAP,
+  AllLifts,
+  BigTime,
+  Figure,
+  LeftRow,
+  RankPanel,
+  RankUpPanel,
+  RecordRow,
+  clockRange,
+} from '@/ui/summary-parts';
 import { useToday } from '@/ui/use-today';
 import { useWeek } from '@/ui/use-week';
 
@@ -130,6 +140,7 @@ export default function SummaryScreen() {
                 borderTopColor: c.border,
                 flexDirection: 'row',
                 justifyContent: 'space-between',
+                gap: FIGURE_GAP,
               }}>
               <Figure
                 first

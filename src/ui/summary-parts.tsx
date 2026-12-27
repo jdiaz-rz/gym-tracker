@@ -55,25 +55,31 @@ export function clockRange(from: string, to: string, t: Dict): string {
   return s.range(a.half === b.half ? a.time : `${a.time} ${a.half}`, `${b.time} ${b.half}`);
 }
 
-/** Un número con lo que es debajo; van de a tres en fila. */
+/** El espacio a cada lado de la línea que separa dos números. */
+export const FIGURE_GAP = 12;
+
+/** Un número con lo que es debajo; van de a tres en una fila con `gap: FIGURE_GAP`. */
 export function Figure({
   value,
   extra,
   label,
   first,
+  small,
 }: {
   value: string;
   extra?: string;
   label: string;
   first?: boolean;
+  /** Para números largos, como los de un mes. */
+  small?: boolean;
 }) {
   const c = useTheme();
   return (
-    <View style={first ? null : { borderLeftWidth: 1, borderLeftColor: c.border, paddingLeft: 14 }}>
-      <Txt variant="number" numberOfLines={1} style={{ fontSize: 24, lineHeight: 28 }}>
+    <View style={first ? null : { borderLeftWidth: 1, borderLeftColor: c.border, paddingLeft: FIGURE_GAP }}>
+      <Txt variant="number" numberOfLines={1} style={{ fontSize: small ? 21 : 24, lineHeight: 28, paddingRight: 1 }}>
         {value}
         {extra ? (
-          <Txt variant="small" muted>
+          <Txt variant="small" muted style={{ letterSpacing: 0 }}>
             {extra}
           </Txt>
         ) : null}
