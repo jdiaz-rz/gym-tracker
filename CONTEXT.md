@@ -268,6 +268,9 @@ Carga máxima que un profesional permite en un ejercicio. La app nunca propone m
 
 ## Datos
 
+**Resumen del mes**:
+Cómo fue un mes de gimnasio (días, series, tiempo, kilos y récords), comparado con el anterior; si el mes va en curso, hasta el mismo día de los dos. «Lo que más subió» pone la mejor serie del mes contra la del anterior o, si ese mes no se hizo, contra la primera vez de este. Incluye las salidas de los otros deportes. No se compara con un mes en que apenas se empezó a anotar.
+
 **Copia de seguridad**:
 Archivo con todos los datos de la persona (series, rutina con sus cambios, ejercicios y variantes, metas y ajustes) para guardarlo fuera del dispositivo. Importarla reemplaza todo lo que hay; lo anterior se guarda para poder deshacer la última importación.
 _Evitar_: respaldo, backup (en la interfaz)

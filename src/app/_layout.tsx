@@ -74,6 +74,7 @@ export default function RootLayout() {
                 <Stack.Screen name="ejercicio/[id]" options={{ title: '' }} />
                 <Stack.Screen name="sesion/[id]" options={{ title: '' }} />
                 <Stack.Screen name="resumen" options={{ headerShown: false }} />
+                <Stack.Screen name="mes/[mes]" options={{ headerShown: false }} />
                 <Stack.Screen name="ajustes" options={{ title: t.titles.settings }} />
                 <Stack.Screen name="ajuste/[seccion]" options={{ title: '' }} />
                 <Stack.Screen name="cambiar-dia" options={{ title: t.titles.changeDay }} />

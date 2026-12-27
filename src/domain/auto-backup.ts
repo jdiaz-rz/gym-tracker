@@ -10,7 +10,15 @@ export const OUTSIDE_AFTER_DAYS = 30;
 export const autoFileName = (date: string) => `fortka-auto-${date}.json`;
 
 /** Ajustes que cambian solos o solo dicen qué se estaba mirando: no son motivo para otra copia. */
-const NOT_DATA = ['sport', 'body_mode', 'body_view', 'machine_3d_loading', 'machine_3d_open', 'machine_3d_sheet'];
+const NOT_DATA = [
+  'sport',
+  'month_seen',
+  'body_mode',
+  'body_view',
+  'machine_3d_loading',
+  'machine_3d_open',
+  'machine_3d_sheet',
+];
 const isData = (key: string) => !key.startsWith('backup_') && !NOT_DATA.includes(key);
 
 /** Lo que dice si algo cambió desde la última: los datos, sin la fecha de la copia ni esos ajustes. */

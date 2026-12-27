@@ -185,13 +185,14 @@ function gain({ lift, now, before }: DayRecord, t: Dict): string {
   return t.summary.moreReps(Math.max(1, now.reps - before.reps));
 }
 
-export function RecordRow({ record, first }: { record: DayRecord; first: boolean }) {
+/** `quiet`: sin la copa, para una mejora que no es un récord. */
+export function RecordRow({ record, first, quiet }: { record: DayRecord; first: boolean; quiet?: boolean }) {
   const c = useTheme();
   const t = useT();
   const { lift, now, before } = record;
   return (
     <Row first={first} minHeight={78} onPress={() => openProgress(lift)}>
-      <Icon name="cup" size={32} color={c.warning} />
+      {quiet ? null : <Icon name="cup" size={32} color={c.warning} />}
       <View style={{ flex: 1 }}>
         <Txt variant="subheading">{lift.exerciseName}</Txt>
         <Txt variant="small" muted>
@@ -202,7 +203,7 @@ export function RecordRow({ record, first }: { record: DayRecord; first: boolean
         <Txt variant="heading" style={{ fontSize: 19, lineHeight: 24 }}>
           {summarizeSets([now], lift.unit, t)}
         </Txt>
-        <Txt variant="small" style={{ color: c.warning, fontWeight: '600' }}>
+        <Txt variant="small" style={{ color: quiet ? c.text : c.warning, fontWeight: '600' }}>
           {gain(record, t)}
         </Txt>
       </View>

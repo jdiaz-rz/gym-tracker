@@ -16,6 +16,7 @@ import { DayPlan, useDayProgress } from '@/ui/day-plan';
 import { DragScroll } from '@/ui/drag-scroll';
 import { editTodayFrom } from '@/ui/edit-from';
 import { MissedDay } from '@/ui/missed-day';
+import { MonthOffer } from '@/ui/month-parts';
 import { PlateauMany } from '@/ui/plateau';
 import { Button, Card, IconButton, SectionLabel, Txt } from '@/ui/primitives';
 import { RestDay } from '@/ui/rest-day';
@@ -117,6 +118,7 @@ export default function TodayScreen() {
           </Card>
         ) : (
           <>
+            <MonthOffer today={today} />
             <DeloadBanner week={week} onChanged={reload} />
             <PlateauMany
               plateaus={plateaus}

@@ -7,6 +7,7 @@ import { Pressable, View } from 'react-native';
 import { useT } from '@/i18n';
 import { type CalendarData, loadCalendar } from '@/db/calendar';
 import { type CalendarMark, markLabel, monthGrid, monthRange, shiftMonth, shownMarks } from '@/domain/calendar';
+import { monthKey } from '@/domain/month';
 import { space, useTheme } from '@/theme';
 import { useCalendarPrefs } from '@/ui/calendar-prefs';
 import { Card, IconButton, Segments, Txt } from '@/ui/primitives';
@@ -351,6 +352,13 @@ export function MonthCalendar({ initial }: { initial?: { year: number; month: nu
         <SizeSegments dots={prefs.dots} onChange={prefs.chooseDots} />
       </View>
       <SwitchRow title={k.simple} value={prefs.simple} onChange={prefs.chooseSimple} />
+      {data?.trained ? (
+        <LinkRow
+          strong
+          title={t.month.open(t.common.months[at.month - 1])}
+          onPress={() => router.push({ pathname: '/mes/[mes]', params: { mes: monthKey(at.year, at.month) } })}
+        />
+      ) : null}
       <LinkRow
         strong
         title={k.seeYear}
