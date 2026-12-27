@@ -197,6 +197,14 @@ export default function SummaryScreen() {
         <Wide style={{ marginTop: 20, gap: space.sm }}>
           <Button title={s.ready} onPress={close} />
           {sets && left.length ? <Button title={s.keepTraining} kind="secondary" onPress={close} /> : null}
+          {sets ? (
+            <Button
+              title={t.gymImage.create}
+              icon="gallery"
+              kind="secondary"
+              onPress={() => router.push({ pathname: '/imagen-gym/[cual]', params: { cual: today } })}
+            />
+          ) : null}
         </Wide>
       </View>
     </ScrollView>

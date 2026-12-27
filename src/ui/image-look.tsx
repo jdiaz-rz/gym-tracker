@@ -110,9 +110,9 @@ export function ImageLookEditor({
   );
 }
 
-const PANEL = { paddingHorizontal: space.lg, paddingVertical: 18, gap: space.md } as const;
+export const PANEL = { paddingHorizontal: space.lg, paddingVertical: 18, gap: space.md } as const;
 
-function PanelTitle({ icon, title }: { icon?: IconName; title: string }) {
+export function PanelTitle({ icon, title }: { icon?: IconName; title: string }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
       {icon ? <Icon name={icon} size={24} /> : null}
@@ -124,7 +124,7 @@ function PanelTitle({ icon, title }: { icon?: IconName; title: string }) {
 }
 
 /** `tight`: lo que sigue ya trae su propio aire. */
-function Line({ tight }: { tight?: boolean }) {
+export function Line({ tight }: { tight?: boolean }) {
   const c = useTheme();
   return <View style={{ height: 1, marginTop: 6, marginBottom: tight ? -space.md : 6, backgroundColor: c.border }} />;
 }

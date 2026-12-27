@@ -89,7 +89,7 @@ export function changeBack(look: ImageLook, change: Partial<Pick<ImageLook, 'bac
   return { ...next, textColor: turn(next.textColor), lineColor: turn(next.lineColor) };
 }
 
-const isColor = (v: unknown): v is string => typeof v === 'string' && /^#[0-9A-F]{6}$/i.test(v);
+export const isColor = (v: unknown): v is string => typeof v === 'string' && /^#[0-9A-F]{6}$/i.test(v);
 
 /** Lo que la persona eligió la última vez. Lo que falte o no se entienda queda como viene de fábrica. */
 export function readLook(text: string | null): ImageLook {

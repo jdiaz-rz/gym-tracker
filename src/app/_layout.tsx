@@ -70,6 +70,7 @@ export default function RootLayout() {
                 <Stack.Screen name="recorrido/[id]" options={{ title: '' }} />
                 <Stack.Screen name="mapa/[id]" options={{ headerShown: false }} />
                 <Stack.Screen name="imagen/[id]" options={{ title: '' }} />
+                <Stack.Screen name="imagen-gym/[cual]" options={{ title: '' }} />
                 <Stack.Screen name="dia/[id]" options={{ title: '' }} />
                 <Stack.Screen name="ejercicio/[id]" options={{ title: '' }} />
                 <Stack.Screen name="sesion/[id]" options={{ title: '' }} />

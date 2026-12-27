@@ -7,7 +7,7 @@ import type Svg from 'react-native-svg';
 
 import { getImageLook, getOuting, getTrack, saveImageLook } from '@/db/outings';
 import { HIDDEN_END_M, frameOf, hideEnds, placeIn } from '@/domain/map-frame';
-import { IMAGE_SCALE, IMAGE_SIZES, type ImageLook, onLightMap } from '@/domain/outing-image';
+import { IMAGE_SIZES, type ImageLook, onLightMap } from '@/domain/outing-image';
 import { type PathPoint, fitPath } from '@/domain/outing-path';
 import { type Outing, distanceText, durationText, speedText } from '@/domain/outings';
 import { outingSport } from '@/domain/sports';
@@ -15,15 +15,13 @@ import { useT } from '@/i18n';
 import { MAP } from '@/map/provider';
 import { useMapImage } from '@/map/use-map-image';
 import { contentWidth, space, useTheme } from '@/theme';
-import { CAN_SAVE_IMAGE, CAN_SHARE_IMAGE, saveImage, shareImage } from '@/ui/image-files';
+import { ImageActions, ImageFrame, previewWidth, useImageSend } from '@/ui/image-actions';
 import { ImageLookEditor } from '@/ui/image-look';
 import { MapTrouble } from '@/ui/map-parts';
 import { OutingImage, routePad } from '@/ui/outing-image';
-import { Warning, Wide } from '@/ui/pieces';
-import { Button, Card, ScreenTitle, Txt } from '@/ui/primitives';
+import { Warning } from '@/ui/pieces';
+import { Card, ScreenTitle, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
-import { Squares } from '@/ui/squares';
-import { svgToPng } from '@/ui/svg-png';
 
 type Loaded = { outing: Outing; path: PathPoint[][] };
 
@@ -38,9 +36,8 @@ export default function ImageScreen() {
   // Siempre empieza ocultando: mostrar dónde vive la persona se decide cada vez.
   const [hidden, setHidden] = useState(true);
   const [attempt, setAttempt] = useState(0);
-  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
-  const [busy, setBusy] = useState(false);
   const drawing = useRef<Svg>(null);
+  const sender = useImageSend(drawing, look?.shape ?? 'historia', `fortka-${data?.outing.sport}-${data?.outing.date}`);
 
   useEffect(() => {
     let alive = true;
@@ -88,29 +85,11 @@ export default function ImageScreen() {
   }
   const change = (next: ImageLook) => {
     setLook(next);
-    setMessage(null);
+    sender.clearMessage();
     saveImageLook(db, next);
   };
-  const send = async (how: 'save' | 'share') => {
-    if (!drawing.current || busy) return;
-    setBusy(true);
-    setMessage(null);
-    try {
-      const png = await svgToPng(drawing.current, size.width * IMAGE_SCALE, size.height * IMAGE_SCALE);
-      if (how === 'share') await shareImage(png);
-      else {
-        await saveImage(`fortka-${sport.id}-${outing.date}.png`, png);
-        setMessage({ ok: true, text: CAN_SHARE_IMAGE ? k.saved : k.downloaded });
-      }
-    } catch (e) {
-      setMessage({ ok: false, text: k.failed(e instanceof Error ? e.message : String(e)) });
-    } finally {
-      setBusy(false);
-    }
-  };
   // Con el mapa a medio cargar saldría sin fondo.
-  const waiting = busy || map.state === 'loading';
-  const shownWidth = look.shape === 'historia' ? 220 : 300;
+  const waiting = map.state === 'loading';
 
   return (
     <ScrollView
@@ -122,65 +101,29 @@ export default function ImageScreen() {
       {header}
       <ScreenTitle style={{ marginBottom: 18 }}>{k.title}</ScreenTitle>
       <Card style={{ padding: space.lg, gap: space.md, alignItems: 'center' }}>
-        <View
-          accessible
-          accessibilityRole="image"
-          accessibilityLabel={`${k.preview}. ${[distance, ...stats.map((s) => `${s.label}: ${s.value}`)].filter(Boolean).join(', ')}`}
-          style={{ borderRadius: 14, overflow: 'hidden', borderWidth: 1, borderColor: c.tone('#3A3A3A') }}>
-          {look.back === 'transparente' ? (
-            <Squares width={shownWidth} height={(shownWidth * size.height) / size.width} />
-          ) : null}
-          <View>
-            <OutingImage
-              ref={drawing}
-              shape={look.shape}
-              shownWidth={shownWidth}
-              background={look.back === 'transparente' ? null : onLightMap(look) ? '#F9F9F9' : '#0A0A0A'}
-              mapUri={map.uri}
-              lightMap={onLightMap(look)}
-              lines={frame ? placeIn(frame, pieces).map((l) => l.points) : []}
-              lineColor={look.lineColor}
-              textColor={look.textColor}
-              distance={distance}
-              stats={stats}
-            />
-          </View>
-        </View>
-        {look.back === 'transparente' ? (
-          <Txt variant="small" muted style={{ textAlign: 'center' }}>
-            {k.clear}
-          </Txt>
-        ) : null}
+        <ImageFrame
+          shape={look.shape}
+          clear={look.back === 'transparente'}
+          label={[distance, ...stats.map((s) => `${s.label}: ${s.value}`)].filter(Boolean).join(', ')}>
+          <OutingImage
+            ref={drawing}
+            shape={look.shape}
+            shownWidth={previewWidth(look.shape)}
+            background={look.back === 'transparente' ? null : onLightMap(look) ? '#F9F9F9' : '#0A0A0A'}
+            mapUri={map.uri}
+            lightMap={onLightMap(look)}
+            lines={frame ? placeIn(frame, pieces).map((l) => l.points) : []}
+            lineColor={look.lineColor}
+            textColor={look.textColor}
+            distance={distance}
+            stats={stats}
+          />
+        </ImageFrame>
         <MapTrouble state={map.state} onRetry={() => setAttempt((n) => n + 1)} />
         {frame ? null : <Warning>{k.hide.empty}</Warning>}
       </Card>
 
-      <Wide style={{ marginTop: space.sm, gap: space.sm }}>
-        <View style={{ flexDirection: 'row', gap: space.sm }}>
-          {CAN_SHARE_IMAGE ? (
-            <Button tight title={k.share} icon="share" disabled={waiting} onPress={() => send('share')} />
-          ) : null}
-          {CAN_SAVE_IMAGE ? (
-            <View style={{ flex: 1 }}>
-              <Button
-                tight={CAN_SHARE_IMAGE}
-                title={CAN_SHARE_IMAGE ? k.save : k.download}
-                icon="import"
-                kind={CAN_SHARE_IMAGE ? 'secondary' : 'primary'}
-                disabled={waiting}
-                onPress={() => send('save')}
-              />
-            </View>
-          ) : null}
-        </View>
-        {message?.ok ? (
-          <Txt accessibilityLiveRegion="polite" style={{ textAlign: 'center' }}>
-            {message.text}
-          </Txt>
-        ) : message ? (
-          <Warning>{message.text}</Warning>
-        ) : null}
-      </Wide>
+      <ImageActions sender={sender} waiting={waiting} />
 
       <ImageLookEditor
         look={look}
@@ -191,7 +134,7 @@ export default function ImageScreen() {
         hiddenMeters={HIDDEN_END_M}
         onHidden={(on) => {
           setHidden(on);
-          setMessage(null);
+          sender.clearMessage();
         }}
       />
     </ScrollView>

@@ -30,8 +30,8 @@ export async function saveImage(name: string, base64: string): Promise<void> {
 
 export async function shareImage(base64: string): Promise<void> {
   if (!(await Sharing.isAvailableAsync())) throw new Error(texts().backup.noShare);
-  // Siempre el mismo archivo: así no se van juntando recorridos sueltos.
-  const file = new File(Paths.cache, 'recorrido.png');
+  // Siempre el mismo archivo: así no se van juntando imágenes sueltas.
+  const file = new File(Paths.cache, 'fortka.png');
   file.create({ overwrite: true });
   await file.write(base64, { encoding: 'base64' });
   await Sharing.shareAsync(file.uri, { mimeType: PNG, dialogTitle: texts().image.share });

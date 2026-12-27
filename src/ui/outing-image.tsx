@@ -8,7 +8,7 @@ import { MAP } from '@/map/provider';
 import { FONT_FAMILY } from '@/theme';
 
 /** La letra de la app dentro de un dibujo. En Android el grosor va aparte y esa pieza le pega lo demás detrás. */
-function drawnType(weight: number, width: number) {
+export function drawnType(weight: number, width: number) {
   if (Platform.OS === 'web')
     return {
       style: { fontFamily: FONT_FAMILY, fontVariationSettings: `'wght' ${weight}, 'wdth' ${width}` } as TextStyle,

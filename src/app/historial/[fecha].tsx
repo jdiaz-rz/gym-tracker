@@ -10,7 +10,8 @@ import { capitalize, summarizeSets } from '@/domain/logging';
 import { contentWidth, space, useTheme } from '@/theme';
 import { TitleWithBody, useMuscleOf } from '@/ui/body-mini';
 import { GymCalories } from '@/ui/calories';
-import { Card, Txt } from '@/ui/primitives';
+import { Wide } from '@/ui/pieces';
+import { Button, Card, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { Icon } from '@/ui/icon';
 
@@ -113,6 +114,16 @@ export default function DayHistoryScreen() {
         <Txt variant="small" muted>
           {k.trophy}
         </Txt>
+      ) : null}
+      {n ? (
+        <Wide style={{ marginTop: space.md }}>
+          <Button
+            title={t.gymImage.create}
+            icon="gallery"
+            kind="secondary"
+            onPress={() => router.push({ pathname: '/imagen-gym/[cual]', params: { cual: fecha } })}
+          />
+        </Wide>
       ) : null}
     </ScrollView>
   );

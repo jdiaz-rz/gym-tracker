@@ -13,7 +13,8 @@ import { useT } from '@/i18n';
 import { contentWidth, space, useTheme } from '@/theme';
 import { BodyOfDay } from '@/ui/body-mini';
 import { Comparison, MonthOutings, MuscleBars, shortMonthTime } from '@/ui/month-parts';
-import { Card, IconButton, SectionLabel, Txt } from '@/ui/primitives';
+import { Wide } from '@/ui/pieces';
+import { Button, Card, IconButton, SectionLabel, Txt } from '@/ui/primitives';
 import { Figure, RecordRow } from '@/ui/summary-parts';
 import { useToday } from '@/ui/use-today';
 
@@ -167,6 +168,16 @@ export default function MonthScreen() {
             <SectionLabel>{k.outings}</SectionLabel>
             <MonthOutings outings={data.outings} />
           </>
+        ) : null}
+        {now.days ? (
+          <Wide style={{ marginTop: space.xl }}>
+            <Button
+              title={t.gymImage.create}
+              icon="gallery"
+              kind="secondary"
+              onPress={() => router.push({ pathname: '/imagen-gym/[cual]', params: { cual: mes } })}
+            />
+          </Wide>
         ) : null}
       </View>
     </ScrollView>
