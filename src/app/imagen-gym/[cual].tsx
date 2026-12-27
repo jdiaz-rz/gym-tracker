@@ -80,7 +80,8 @@ export default function GymImageScreen() {
             muscles={picked.muscles}
             textColor={look.textColor}
             bodyColor={look.bodyColor}
-            clear={look.back === 'transparente'}
+            back={look.back}
+            body={look.body}
           />
         </ImageFrame>
       </Card>

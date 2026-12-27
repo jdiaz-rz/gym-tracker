@@ -1,0 +1,30 @@
+// Lo que dicen los avisos del descanso. Va aparte de `rest.ts`, que `routine.ts` usa por debajo: juntos harían un círculo.
+import type { Dict } from '@/i18n/es';
+
+import type { NextSet } from './rest';
+import { type ScheduledExercise, formatReps, isTimed } from './routine';
+
+/** Le pone a lo que sigue su peso y las repeticiones de la rutina, para decirlos en el aviso. */
+export function withPlan(next: NextSet, exercises: ScheduledExercise[], load: string | null, t: Dict): NextSet {
+  const to = exercises.find((e) => e.id === next.id);
+  if (!to) return { ...next, load };
+  const { repsMin, repsMax } = to;
+  const reps = isTimed(to)
+    ? formatReps(repsMin, repsMax, true)
+    : t.session.rest.repsOf(String(repsMin), String(repsMax));
+  return { ...next, load, reps };
+}
+
+/** Lo que dice el aviso 10 segundos antes. */
+export function warnText(next: NextSet | null, t: Dict) {
+  const r = t.session.rest;
+  return { title: next ? r.getReady(next.exerciseName, next.load ?? '') : r.title, body: r.warn };
+}
+
+/** Lo que dice al acabarse: qué toca y con cuánto. */
+export function endText(next: Omit<NextSet, 'id'> | null, t: Dict) {
+  const r = t.session.rest;
+  if (!next) return { title: r.done, body: r.allDone };
+  const how = [next.load, next.reps].filter(Boolean).join(', ');
+  return { title: r.nowSet(next.exerciseName, next.set, next.of), body: how ? `${r.over} ${how}.` : r.over };
+}

@@ -51,6 +51,9 @@ export function LineChart({
     rawMax === rawMin ? (TOP + FLOOR) / 2 : TOP + ((rawMax - v) * (FLOOR - TOP)) / (rawMax - rawMin);
   const line = points.map((p, i) => `${x(i)},${y(p.value)}`);
 
+  // Con muchos puntos, más pequeños: pegados se verían como una raya gruesa.
+  const dot = points.length > 14 ? 2.5 : 4;
+
   const isFlat = (i: number) => flatFrom !== undefined && i >= flatFrom;
   const colorOf = (i: number) => (isFlat(i) ? c.warning : c.text);
 
@@ -133,7 +136,7 @@ export function LineChart({
                     key={i}
                     cx={x(i)}
                     cy={y(p.value)}
-                    r={i === selected ? 8 : 4}
+                    r={i === selected ? 8 : dot}
                     fill={i === selected && !isFlat(i) ? c.accentBright : colorOf(i)}
                     stroke={colorOf(i)}
                     strokeWidth={2}

@@ -188,6 +188,15 @@ export async function saveSplitAlerts(db: SQLiteDatabase, on: boolean): Promise<
   await setSetting(db, 'outing_split_alerts', on ? '1' : '0');
 }
 
+/** Avisar al llegar a lo que tocaba hoy. Viene prendido. */
+export async function getTargetAlert(db: SQLiteDatabase): Promise<boolean> {
+  return (await getSetting(db, 'outing_target_alert')) !== '0';
+}
+
+export async function saveTargetAlert(db: SQLiteDatabase, on: boolean): Promise<void> {
+  await setSetting(db, 'outing_target_alert', on ? '1' : '0');
+}
+
 /** Pausar sola la grabación al detenerse. Viene apagada y cada deporte recuerda la suya. */
 export async function getAutoPause(db: SQLiteDatabase, sport: OutingSportId): Promise<boolean> {
   return (await getSetting(db, `outing_auto_pause_${sport}`)) === '1';

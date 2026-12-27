@@ -9,6 +9,7 @@ import {
   getAutoPause,
   getOutingVoice,
   getSplitAlerts,
+  getTargetAlert,
   saveAutoPause,
   saveOutingVoice,
   saveSplitAlerts,
@@ -91,7 +92,8 @@ export function RecordStart({ sport }: { sport: OutingSport & { id: OutingSportI
     setBusy(true);
     setProblem(null);
     try {
-      const why = await startRecording(sport.id, { alerts, autoPause, voice, target: due });
+      const targetAlert = await getTargetAlert(db);
+      const why = await startRecording(sport.id, { alerts, autoPause, voice, target: due, targetAlert });
       if (why) setProblem(k.problems[why]);
     } catch (e) {
       setProblem(k.problems.error(e instanceof Error ? e.message : String(e)));

@@ -22,6 +22,9 @@ export type NextSet = {
   exerciseName: string;
   set: number;
   of: number;
+  /** Con cuánto peso y cuántas repeticiones, ya escrito, para decirlo en el aviso. */
+  load?: string | null;
+  reps?: string;
 };
 
 export type RestTimer = {

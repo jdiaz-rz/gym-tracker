@@ -3,9 +3,10 @@
 // no hay avisos con la app cerrada.
 import * as Notifications from 'expo-notifications';
 import { AndroidImportance, AndroidNotificationVisibility } from 'expo-notifications';
-import { Platform, Vibration } from 'react-native';
+import { Linking, Platform, Vibration } from 'react-native';
 
 import { type NextSet, type RestTimer, WARN_BEFORE_SEC, sheetOf } from '@/domain/rest';
+import { endText, warnText } from '@/domain/rest-notice';
 import { texts } from '@/i18n';
 import type { Dict } from '@/i18n/es';
 
@@ -64,6 +65,29 @@ export function prepareRestAlerts(): Promise<boolean> {
   return ready;
 }
 
+/** «no»: se puede pedir otra vez. «bloqueado»: solo desde los ajustes del celular. */
+export type Permission = 'si' | 'no' | 'bloqueado';
+
+export async function readPermission(): Promise<Permission> {
+  if (!NATIVE) return 'no';
+  const { granted, canAskAgain } = await Notifications.getPermissionsAsync();
+  return granted ? 'si' : canAskAgain ? 'no' : 'bloqueado';
+}
+
+/** Pide el permiso o, si el celular ya no deja pedirlo, abre los ajustes de la app. */
+export async function allowAlerts(): Promise<Permission> {
+  await prepareRestAlerts();
+  const now = await readPermission();
+  if (now !== 'no') {
+    if (now === 'bloqueado') await Linking.openSettings();
+    return now;
+  }
+  await Notifications.requestPermissionsAsync();
+  // Que el próximo descanso lo vuelva a mirar.
+  ready = null;
+  return readPermission();
+}
+
 async function schedule(channelId: string, title: string, body: string, inSec: number): Promise<string> {
   return Notifications.scheduleNotificationAsync({
     content: { title, body },
@@ -81,38 +105,40 @@ export function nextText(next: NextSet | null, t: Dict): string {
   return next ? r.next(next.exerciseName, next.set, next.of) : r.allDone;
 }
 
+/** Cuáles se escogieron en Ajustes. */
+export type RestAlertsOn = { warn: boolean; end: boolean };
+
 /**
  * Programa el aviso de "quedan 10 s" y el de fin. Devuelve los ids de las notificaciones para poder cancelarlas.
  * `isCurrent`: si el descanso ya cambió mientras se pedía el permiso, no se programa nada.
  */
-export async function scheduleRestAlerts(timer: RestTimer, now: number, isCurrent: () => boolean): Promise<string[]> {
+export async function scheduleRestAlerts(
+  timer: RestTimer,
+  now: number,
+  isCurrent: () => boolean,
+  on: RestAlertsOn,
+): Promise<string[]> {
+  if (!on.warn && !on.end) return [];
   const allowed = await prepareRestAlerts();
   if (!isCurrent()) return [];
-  const body = nextText(timer.next, texts());
+  const warnAt = timer.endsAt - WARN_BEFORE_SEC * 1000;
+  const warn = on.warn && warnAt > now + 1000 ? warnText(timer.next, texts()) : null;
+  const end = on.end ? endText(timer.next, texts()) : null;
   if (RestAlarm) {
-    // Sin permiso de notificaciones igual vibra.
-    const r = texts().session.rest;
-    const warnAt = timer.endsAt - WARN_BEFORE_SEC * 1000;
-    // Al tocar el aviso se abre el ejercicio que sigue.
+    // Sin permiso de notificaciones igual vibra. Al tocar el aviso se abre el ejercicio que sigue.
     const url = `gym://sesion/${encodeURIComponent(sheetOf(timer))}`;
-    RestAlarm.schedule(warnAt > now + 1000 ? { at: warnAt, title: r.warn, body, url, pattern: WARN_PATTERN } : null, {
-      at: timer.endsAt,
-      title: r.done,
-      body,
-      url,
-      pattern: END_PATTERN,
-    });
+    const first = warn && { ...warn, at: warnAt, url, pattern: WARN_PATTERN };
+    const last = end && { ...end, at: timer.endsAt, url, pattern: END_PATTERN };
+    // El último puesto siempre va lleno: si solo se quiere el de antes, va ahí.
+    if (last) RestAlarm.schedule(first, last);
+    else if (first) RestAlarm.schedule(null, first);
     return [];
   }
   if (!allowed) return [];
   const left = (timer.endsAt - now) / 1000;
   const ids: string[] = [];
-  if (left > WARN_BEFORE_SEC + 1) {
-    ids.push(await schedule(CHANNEL_WARN, texts().session.rest.warn, body, left - WARN_BEFORE_SEC));
-  }
-  if (left >= 1) {
-    ids.push(await schedule(CHANNEL_END, texts().session.rest.done, body, left));
-  }
+  if (warn) ids.push(await schedule(CHANNEL_WARN, warn.title, warn.body, left - WARN_BEFORE_SEC));
+  if (end && left >= 1) ids.push(await schedule(CHANNEL_END, end.title, end.body, left));
   return ids;
 }
 
@@ -126,7 +152,7 @@ export async function cancelRestAlerts(ids: string[]): Promise<void> {
 /** Prueba desde Ajustes: un aviso de fin en 10 segundos, para bloquear el celular y comprobar que llega. */
 export async function testRestAlert(): Promise<boolean> {
   if (!(await prepareRestAlerts())) return false;
-  const { testTitle: title, testBody: body } = texts().session.rest;
+  const { title, body } = endText(texts().settings.alerts.sample, texts());
   if (RestAlarm) RestAlarm.schedule(null, { at: Date.now() + 10_000, title, body, url: '', pattern: END_PATTERN });
   else await schedule(CHANNEL_END, title, body, 10);
   return true;

@@ -42,7 +42,6 @@ export default function SettingsScreen() {
   const [s, setS] = useState<Status | null>(null);
   const [prefill, togglePrefill] = useFlag('suggest_prefill');
   const [calories, toggleCalories] = useFlag(CALORIES_KEY);
-  const [ask, toggleAsk] = useFlag('today_changes_ask');
 
   useFocusEffect(
     useCallback(() => {
@@ -92,6 +91,7 @@ export default function SettingsScreen() {
           detail={rest.autostart ? k.detail.restAuto(time) : k.detail.restManual(time)}
           onPress={open('descanso')}
         />
+        <SettingRow icon="bell" title={k.sections.avisos} detail={k.alerts.detail} onPress={open('avisos')} />
         <SettingRow
           icon="plates"
           title={k.sections.discos}
@@ -110,13 +110,6 @@ export default function SettingsScreen() {
           detail={prefill ? k.suggest.on : k.suggest.off}
           on={prefill}
           onPress={togglePrefill}
-        />
-        <SettingRow
-          icon="todayChanges"
-          title={k.today.title}
-          detail={ask ? k.today.on : k.today.off}
-          on={ask}
-          onPress={toggleAsk}
         />
       </RowsCard>
 

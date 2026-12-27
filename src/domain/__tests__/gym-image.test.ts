@@ -1,6 +1,15 @@
 import { es } from '@/i18n/es';
 
-import { bodyPart, type GymLook, gymImageLayout, gymImageText, readGymLook, statsOf, tonesOf } from '../gym-image';
+import {
+  bodyPart,
+  type GymLook,
+  gymImageLayout,
+  gymImageText,
+  readGymLook,
+  statsOf,
+  tonesOf,
+  withBack,
+} from '../gym-image';
 import { type GymImageData, type GymItem, pickItems } from '../gym-image-pick';
 import type { RankNews } from '../summary';
 
@@ -44,6 +53,18 @@ const list: GymLook = { ...look, stats: { ...look.stats, list: true } };
 const textOf = (data: GymImageData, l: GymLook, out: string[] = []) =>
   gymImageText(data, pickItems(data, new Set(out)), l, es);
 const three = [item('press-banca.barra', 100, 1), item('sentadilla.barra', 120, 3), item('peso-muerto.barra', 140, 2)];
+
+describe('el fondo', () => {
+  it('cambia los colores para que se lean, menos los que se escogieron', () => {
+    expect(withBack(look, 'claro')).toMatchObject({ back: 'claro', textColor: '#0A0A0A', bodyColor: '#A31E1E' });
+    expect(withBack(withBack(look, 'rojo'), 'negro')).toEqual(look);
+    expect(withBack({ ...look, bodyColor: '#00AA00' }, 'rojo').bodyColor).toBe('#00AA00');
+  });
+  it('lo guardado antes de tener estos fondos sigue igual', () => {
+    expect(readGymLook('{"back":"transparente"}')).toMatchObject({ back: 'transparente', body: true });
+    expect(readGymLook('{"back":"azul"}').back).toBe('negro');
+  });
+});
 
 describe('con kilos movidos', () => {
   it('un entreno: fecha, día, hasta tres récords y los datos', () => {

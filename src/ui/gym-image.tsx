@@ -1,17 +1,29 @@
 // La imagen de un entreno o de un mes: el cuerpo con sus músculos encendidos y los datos debajo. Lo que se ve es lo que sale.
 import type { Ref } from 'react';
-import Svg, { ClipPath, Defs, G, Rect, TSpan, Text } from 'react-native-svg';
+import Svg, { ClipPath, Defs, G, Path, Rect, TSpan, Text } from 'react-native-svg';
 
 import { MUSCLES, type Muscle } from '@/domain/anatomy';
 import { FLAT_VIEW } from '@/domain/body-2d';
-import { type Box, type GymImageText, bodyPart, gymImageLayout, tonesOf } from '@/domain/gym-image';
+import { type Box, type GymBack, type GymImageText, bodyPart, gymImageLayout, tonesOf } from '@/domain/gym-image';
 import { IMAGE_SIZES, type ImageShape } from '@/domain/outing-image';
 import { FlatDrawing } from '@/ui/body-flat';
 import { COMPARE, OFF } from '@/ui/body-tones';
 import { useFigure } from '@/ui/current-figure';
+import { ICON_SHAPES } from '@/ui/icon-shapes';
 import { drawnType } from '@/ui/outing-image';
 import { previewWidth } from '@/ui/image-actions';
 import type { Tones } from '@/ui/rank-colors';
+
+/** El fondo y los músculos apagados. Sin fondo van en un gris más claro, que se distingue sobre una foto. */
+const BACKS: Record<GymBack, { fill: string | null; plain: Tones }> = {
+  negro: { fill: '#0A0A0A', plain: OFF.dark },
+  rojo: { fill: '#761414', plain: { base: '#5A0E0E', light: '#661212', shade: '#470A0A' } },
+  claro: { fill: '#F0F0F0', plain: OFF.light },
+  transparente: { fill: null, plain: COMPARE.light },
+};
+/** La marca de la app, arriba a la derecha, de un solo color. */
+const MARK: Record<ImageShape, number> = { historia: 26, cuadrada: 20 };
+const MARK_PATH = ICON_SHAPES.allSports.map(([, shape]) => ('d' in shape ? shape.d : '')).join('');
 
 /** Con menos alto que esto se ve solo la mitad del cuerpo que se trabajó: entero quedaría diminuto. */
 const SHORT = 190;
@@ -31,7 +43,8 @@ export function GymImage({
   muscles,
   textColor,
   bodyColor,
-  clear,
+  back,
+  body,
 }: {
   ref: Ref<Svg>;
   shape: ImageShape;
@@ -39,8 +52,9 @@ export function GymImage({
   muscles: Muscle[];
   textColor: string;
   bodyColor: string;
-  /** Sin fondo: el cuerpo va en un gris más claro, que se distingue sobre una foto. */
-  clear: boolean;
+  back: GymBack;
+  /** Se ve el cuerpo. */
+  body: boolean;
 }) {
   const { width, height } = IMAGE_SIZES[shape];
   const at = gymImageLayout(shape, text);
@@ -49,8 +63,11 @@ export function GymImage({
   const strong = { fill: textColor, ...drawnType(600, 110) };
   return (
     <Svg ref={ref} width={shown} height={(shown * height) / width} viewBox={`0 0 ${width} ${height}`}>
-      {clear ? null : <Rect width={width} height={height} fill="#0A0A0A" />}
-      <Bodies box={at.body} muscles={muscles} color={bodyColor} plain={clear ? COMPARE.light : OFF.dark} />
+      {BACKS[back].fill ? <Rect width={width} height={height} fill={BACKS[back].fill} /> : null}
+      {body ? <Bodies box={at.body} muscles={muscles} color={bodyColor} plain={BACKS[back].plain} /> : null}
+      <G transform={`translate(${at.right - MARK[shape]} ${at.side * 0.75}) scale(${MARK[shape] / 24})`}>
+        <Path d={MARK_PATH} fill={textColor} />
+      </G>
       <Text x={at.side} y={at.kickerY} fontSize={at.kickerSize} {...soft}>
         {text.kicker}
       </Text>

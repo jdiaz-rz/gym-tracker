@@ -16,6 +16,8 @@ export type SavedRecording = {
   voice: boolean;
   /** Lo que tocaba según el plan al empezar; null si nada. */
   target: PlanAmount | null;
+  /** Avisa al llegar a eso. */
+  targetAlert: boolean;
 };
 
 let opened: Promise<SQLiteDatabase> | null = null;
@@ -40,6 +42,8 @@ const open = () =>
         ALTER TABLE run ADD COLUMN voice INTEGER NOT NULL DEFAULT 0;
         ALTER TABLE pause ADD COLUMN auto INTEGER NOT NULL DEFAULT 0;
       `);
+    if (!columns.some((c) => c.name === 'target_alert'))
+      await db.execAsync(`ALTER TABLE run ADD COLUMN target_alert INTEGER NOT NULL DEFAULT 1;`);
     // La prueba del GPS de versiones anteriores dejaba aquí su recorrido.
     if (Platform.OS !== 'web') await deleteDatabaseAsync('gps-test.db').catch(() => undefined);
     return db;
@@ -55,6 +59,7 @@ export async function loadRecording(): Promise<SavedRecording | null> {
     voice: number;
     target_m: number | null;
     target_sec: number | null;
+    target_alert: number;
   }>(`SELECT * FROM run`);
   const sport = outingSport(run?.sport);
   if (!run || !sport) return null;
@@ -70,6 +75,7 @@ export async function loadRecording(): Promise<SavedRecording | null> {
     autoPause: run.auto_pause === 1,
     voice: run.voice === 1,
     target,
+    targetAlert: run.target_alert === 1,
   };
 }
 
@@ -79,13 +85,14 @@ export async function loadPoints(): Promise<GpsPoint[]> {
   );
 }
 
-export async function saveStart({ rec, alerts, autoPause, voice, target }: SavedRecording): Promise<void> {
+export async function saveStart(saved: SavedRecording): Promise<void> {
+  const { rec, alerts, autoPause, voice, target, targetAlert } = saved;
   await clearRecording();
   await (
     await open()
   ).runAsync(
-    `INSERT INTO run (id, sport, started_at, alerts, auto_pause, voice, target_m, target_sec)
-     VALUES (1, ?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO run (id, sport, started_at, alerts, auto_pause, voice, target_m, target_sec, target_alert)
+     VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?)`,
     rec.sport,
     rec.startedAt,
     alerts ? 1 : 0,
@@ -93,6 +100,7 @@ export async function saveStart({ rec, alerts, autoPause, voice, target }: Saved
     voice ? 1 : 0,
     target?.distanceM ?? null,
     target?.durationSec ?? null,
+    targetAlert ? 1 : 0,
   );
 }
 

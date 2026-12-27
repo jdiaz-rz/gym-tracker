@@ -105,7 +105,7 @@ export const plan: typeof es = {
     pm: (pm) => (pm ? 'PM' : 'AM'),
     denied: 'I can’t remind you without the notifications permission. Allow it in your phone’s settings.',
     channel: 'Reminder of your outings',
-    title: (sport) => `Today: ${sport}`,
+    title: (sport, what) => `Today, ${sport}: ${what}`,
     clock: (time, pm) => `${time} ${pm ? 'PM' : 'AM'}`,
   },
   live: {

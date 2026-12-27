@@ -84,11 +84,12 @@ export function PlateauActions({
       <View style={{ flexDirection: 'row', gap: space.sm }}>
         {lower !== null ? (
           <Answer>
-            <Button title={(assisted ? k.help : k.lower)(lower)} onPress={() => answer('bajar')} />
+            <Button tight title={(assisted ? k.help : k.lower)(lower)} onPress={() => answer('bajar')} />
           </Answer>
         ) : reps && slot ? (
           <Answer>
             <Button
+              tight
               title={k.reps(reps)}
               onPress={() =>
                 router.push({
@@ -107,7 +108,7 @@ export function PlateauActions({
           </Answer>
         ) : null}
         <Answer>
-          <Button kind="secondary" title={k.notNow} onPress={() => answer('no')} />
+          <Button tight kind="secondary" title={k.notNow} onPress={() => answer('no')} />
         </Answer>
       </View>
     </View>
@@ -187,7 +188,7 @@ export function PlateauMany({
       <NoticeText>{k.manyText}</NoticeText>
       <Pair>
         <Button title={k.manyStart} onPress={() => answer('descarga')} />
-        <Button kind="secondary" title={k.notNow} onPress={() => answer('no')} />
+        <Button tight kind="secondary" title={k.notNow} onPress={() => answer('no')} />
       </Pair>
     </Notice>
   );

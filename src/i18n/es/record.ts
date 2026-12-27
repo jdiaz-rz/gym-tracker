@@ -19,7 +19,8 @@ export const record = {
   autoPause: {
     title: 'Pausa automática',
     detail: 'Se pausa si te quedas quieto y sigue cuando te mueves.',
-    live: 'Te detuviste, así que el tiempo está en pausa. Sigue solo cuando te muevas.',
+    stopped: 'Te detuviste',
+    live: 'Sigue midiendo sola cuando arranques.',
   },
   voice: {
     title: 'Decirlo en voz alta',

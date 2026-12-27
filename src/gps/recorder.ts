@@ -111,7 +111,7 @@ const receive = (locations: Location.LocationObject[]) =>
     const next: RecorderState = { ...now, rec, live, lastAt: at, reached };
     set(next);
 
-    const arrived = reached && !now.reached;
+    const arrived = reached && !now.reached && now.targetAlert;
     const split = live.splits.length > now.live.splits.length;
     // Si coincide con un kilómetro, basta con una vibración: la de haber llegado.
     if (arrived) announceTarget(now.target!, movingMs(rec, at ?? rec.startedAt) / 1000);
@@ -155,7 +155,7 @@ async function stopUpdates() {
 /** Pide el permiso y empieza. Devuelve qué lo impide, o null si empezó. */
 export async function startRecording(
   sport: OutingSportId,
-  choices: Pick<SavedRecording, 'alerts' | 'autoPause' | 'voice' | 'target'>,
+  choices: Pick<SavedRecording, 'alerts' | 'autoPause' | 'voice' | 'target' | 'targetAlert'>,
 ): Promise<StartProblem | null> {
   const permission = await Location.requestForegroundPermissionsAsync();
   if (!permission.granted) return 'permiso';

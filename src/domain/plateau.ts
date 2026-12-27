@@ -26,7 +26,7 @@ export type PlateauFix = 'bajar' | 'reps';
 export type PlateauAnswer = { kind: PlateauFix | 'no'; on: string; after: string };
 
 export type PlateauState =
-  | { kind: 'estancado'; weeks: number; sessions: number; tried: PlateauFix | null; last: string }
+  | { kind: 'estancado'; weeks: number; sessions: number; tried: PlateauFix | null; since: string; last: string }
   /** Se aceptó probar algo y todavía no se ha entrenado con eso. */
   | { kind: 'reinicio'; fix: PlateauFix };
 
@@ -101,6 +101,7 @@ export function plateauOf(input: {
     weeks: Math.floor(daysBetween(since, today) / 7),
     sessions: after(since),
     tried,
+    since,
     last: last.date,
   };
 }
@@ -187,8 +188,8 @@ export function withPlateau(
   const stays = normal.kind === 'mantener' && (normal.why === 'en_rango' || normal.why === 'bajo_una_vez');
   if (!stays && normal.kind !== 'bajar') return normal;
   const lowerKg = state.tried === 'bajar' ? null : easierLoad(fromKg, input);
-  const { weeks, sessions, last } = state;
+  const { weeks, sessions, since, last } = state;
   const reps = lowerKg === null ? otherReps(input.repsMin, input.repsMax) : null;
   // Mientras no se acepte, el peso es el de siempre.
-  return { kind: 'estancado', weightKg: fromKg, lowerKg, reps, weeks, sessions, last };
+  return { kind: 'estancado', weightKg: fromKg, lowerKg, reps, weeks, sessions, since, last };
 }

@@ -11,7 +11,7 @@ jest.mock('expo-sqlite', () => ({
 
 const rec = { sport: 'running', startedAt: 1000, pauses: [] } as const;
 
-const off = { alerts: false, autoPause: false, voice: false };
+const off = { alerts: false, autoPause: false, voice: false, targetAlert: true };
 
 it('una base de antes sigue sirviendo, con la salida que estaba grabando', async () => {
   await mockDb.execAsync(`

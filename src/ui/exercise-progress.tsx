@@ -13,7 +13,6 @@ import {
   type HistSet,
   SAME,
   type SessionPoint,
-  daysBetween,
   recentChange,
   recordIds,
   ruleFor,
@@ -145,7 +144,7 @@ export function ExerciseProgress({
   const onDate = (date: string, text: (date: string) => string) => (start ? k.toBeat : text(shortDate(date, t)));
   const stuck = advice?.suggestion.kind === 'estancado' ? advice.suggestion : null;
   // Desde la última vez que mejoró.
-  const flatAt = stuck ? chartSessions.findIndex((s) => daysBetween(s.date, stuck.last) < (stuck.weeks + 1) * 7) : -1;
+  const flatAt = stuck ? chartSessions.findIndex((s) => s.date >= stuck.since) : -1;
   const flatFrom = flatAt < 0 ? undefined : flatAt;
 
   return (

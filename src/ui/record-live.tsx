@@ -20,7 +20,7 @@ import { HoldButton } from '@/ui/hold-button';
 import { Icon } from '@/ui/icon';
 import { TextButton, Warning, Wide } from '@/ui/pieces';
 import { syncReminders } from '@/ui/plan-reminders';
-import { Button, CheckMark, SectionLabel, SmallButton, Txt } from '@/ui/primitives';
+import { Button, Card, CheckMark, SectionLabel, SmallButton, Txt } from '@/ui/primitives';
 import { SplitRows } from '@/ui/split-rows';
 import { NO_NUMBER, useLiveNumbers } from '@/ui/use-live-numbers';
 import { Bar } from '@/ui/week-goal';
@@ -161,13 +161,21 @@ export function RecordLive({ recording }: { recording: RecorderState }) {
           />
           <HoldButton title={k.finish} icon="stop" hint={k.hold} disabled={busy} onDone={finish} />
         </View>
+        {recording.rec.pauses.at(-1)?.auto && paused ? (
+          // Debajo de los botones: sale sola, y arriba los movería justo al ir a tocarlos.
+          <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: space.lg }}>
+            <Icon name="pause" size={26} color={c.warning} mono />
+            <View style={{ flex: 1 }}>
+              <Txt style={{ fontWeight: '600' }}>{k.autoPause.stopped}</Txt>
+              <Txt variant="small" muted>
+                {k.autoPause.live}
+              </Txt>
+            </View>
+          </Card>
+        ) : null}
         <Txt variant="small" muted style={{ textAlign: 'center' }}>
           {k.hold}
         </Txt>
-        {recording.rec.pauses.at(-1)?.auto && paused ? (
-          // Debajo de los botones: sale sola, y arriba los movería justo al ir a tocarlos.
-          <Txt style={{ textAlign: 'center' }}>{k.autoPause.live}</Txt>
-        ) : null}
         {problem ? <Warning>{problem}</Warning> : null}
         {asking === 'descartar' ? (
           <Wide>

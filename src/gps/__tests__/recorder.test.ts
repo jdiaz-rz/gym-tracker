@@ -67,7 +67,13 @@ afterEach(async () => {
   jest.useRealTimers();
 });
 
-const on = { alerts: true, autoPause: true, voice: true, target: { distanceM: 2000, durationSec: null } } as const;
+const on = {
+  alerts: true,
+  autoPause: true,
+  voice: true,
+  target: { distanceM: 2000, durationSec: null },
+  targetAlert: true,
+} as const;
 
 it.each([1, 5, 45])('se pausa y sigue sola, y lo dice, con los puntos de a %d', async (size) => {
   await startRecording('running', on);

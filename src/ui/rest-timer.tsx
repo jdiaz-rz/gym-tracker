@@ -20,7 +20,7 @@ import {
 } from '@/domain/rest';
 import type { ScheduledExercise } from '@/domain/routine';
 
-import { cancelRestAlerts, scheduleRestAlerts, vibrateEnd, vibrateWarn } from './rest-alerts';
+import { type RestAlertsOn, cancelRestAlerts, scheduleRestAlerts, vibrateEnd, vibrateWarn } from './rest-alerts';
 
 type RestTimerContext = {
   timer: RestTimer | null;
@@ -29,6 +29,9 @@ type RestTimerContext = {
   /** El descanso arranca también solo, al guardar una serie. El botón «Descansar» está siempre. */
   autostart: boolean;
   setAutostart: (on: boolean) => void;
+  /** Qué avisos se quieren, y si no, tampoco vibra. */
+  alerts: RestAlertsOn;
+  setAlert: (which: keyof RestAlertsOn, on: boolean) => void;
   /** Descanso normal: el de los ejercicios que no tienen uno propio. */
   normal: number;
   setNormal: (sec: number) => Promise<void>;
@@ -50,6 +53,8 @@ type RestTimerContext = {
   refresh: () => void;
 };
 
+const ALERT_KEYS = { warn: 'rest_alert_warn', end: 'rest_alert_end' } as const;
+
 const Ctx = createContext<RestTimerContext | null>(null);
 
 export function useRestTimer(): RestTimerContext {
@@ -63,6 +68,7 @@ export function RestTimerProvider({ children }: { children: ReactNode }) {
   const [timer, setTimer] = useState<RestTimer | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const [autostart, setAutostartState] = useState(false);
+  const [alerts, setAlerts] = useState<RestAlertsOn>({ warn: true, end: true });
   const [normal, setNormalState] = useState(NORMAL_REST_SEC);
   const [overrides, setOverrides] = useState<Record<string, number>>({});
   const [panelInView, setPanelInView] = useState(false);
@@ -72,6 +78,9 @@ export function RestTimerProvider({ children }: { children: ReactNode }) {
   const readSettings = useCallback(() => {
     getSetting(db, 'rest_autostart').then((v) => setAutostartState(v === '1'));
     getNormalRest(db).then(setNormalState);
+    Promise.all([getSetting(db, ALERT_KEYS.warn), getSetting(db, ALERT_KEYS.end)]).then(([warn, end]) =>
+      setAlerts({ warn: warn !== '0', end: end !== '0' }),
+    );
   }, [db]);
   useEffect(readSettings, [readSettings]);
 
@@ -86,15 +95,15 @@ export function RestTimerProvider({ children }: { children: ReactNode }) {
       const active = AppState.currentState === 'active';
       if (phase.current === 'running' && left <= WARN_BEFORE_SEC && left > WARN_BEFORE_SEC - 2) {
         phase.current = 'warned';
-        if (active) vibrateWarn();
+        if (active && alerts.warn) vibrateWarn();
       }
       if (phase.current !== 'ended' && left <= 0) {
         phase.current = 'ended';
-        if (active && left > -2) vibrateEnd();
+        if (active && alerts.end && left > -2) vibrateEnd();
       }
     }, 250);
     return () => clearInterval(id);
-  }, [timer]);
+  }, [timer, alerts]);
 
   // Cada cambio cancela los avisos anteriores. Si un descanso cambia mientras se programan sus avisos,
   // los que lleguen tarde se cancelan al momento (la generación ya no coincide).
@@ -105,7 +114,7 @@ export function RestTimerProvider({ children }: { children: ReactNode }) {
     alertIds.current = [];
     cancelRestAlerts(old);
     if (!next) return;
-    scheduleRestAlerts(next, Date.now(), () => gen === generation.current).then((ids) => {
+    scheduleRestAlerts(next, Date.now(), () => gen === generation.current, alerts).then((ids) => {
       if (gen === generation.current) alertIds.current = ids;
       else if (ids.length) cancelRestAlerts(ids);
     });
@@ -136,6 +145,11 @@ export function RestTimerProvider({ children }: { children: ReactNode }) {
     setAutostart: (on) => {
       setAutostartState(on);
       setSetting(db, 'rest_autostart', on ? '1' : '0');
+    },
+    alerts,
+    setAlert: (which, on) => {
+      setAlerts({ ...alerts, [which]: on });
+      setSetting(db, ALERT_KEYS[which], on ? '1' : '0');
     },
     normal,
     setNormal: (sec) => {

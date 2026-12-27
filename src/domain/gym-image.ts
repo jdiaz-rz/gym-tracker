@@ -13,8 +13,19 @@ export type GymStat = 'sets' | 'time' | 'kg' | 'records' | 'list' | 'sum' | 'top
 const MOVED_STATS: GymStat[] = ['sets', 'time', 'kg', 'records', 'rank', 'list'];
 const MAX_STATS: GymStat[] = ['sets', 'time', 'tops', 'sum', 'total', 'rank'];
 export type GymWeight = 'movidos' | 'maximo';
+export const GYM_BACKS = ['negro', 'rojo', 'claro', 'transparente'] as const;
+export type GymBack = (typeof GYM_BACKS)[number];
+/** Con qué letra y qué músculos se lee bien cada fondo. */
+const COLORS: Record<GymBack, Pick<GymLook, 'textColor' | 'bodyColor'>> = {
+  negro: { textColor: '#FFFFFF', bodyColor: '#E03131' },
+  rojo: { textColor: '#FFFFFF', bodyColor: '#FFFFFF' },
+  claro: { textColor: '#0A0A0A', bodyColor: '#A31E1E' },
+  transparente: { textColor: '#FFFFFF', bodyColor: '#E03131' },
+};
 export type GymLook = {
-  back: 'negro' | 'transparente';
+  back: GymBack;
+  /** Se ve el cuerpo. */
+  body: boolean;
   shape: ImageShape;
   weight: GymWeight;
   textColor: string;
@@ -24,10 +35,10 @@ export type GymLook = {
 
 const FIRST: GymLook = {
   back: 'negro',
+  body: true,
   shape: 'historia',
   weight: 'movidos',
-  textColor: '#FFFFFF',
-  bodyColor: '#E03131',
+  ...COLORS.negro,
   stats: {
     sets: true,
     time: true,
@@ -40,6 +51,17 @@ const FIRST: GymLook = {
     rank: true,
   },
 };
+
+/** Cambia el fondo. Los colores que eran los de ese fondo pasan a los del nuevo; los que se escogieron se quedan. */
+export function withBack(look: GymLook, back: GymBack): GymLook {
+  const [from, to] = [COLORS[look.back], COLORS[back]];
+  return {
+    ...look,
+    back,
+    textColor: look.textColor === from.textColor ? to.textColor : look.textColor,
+    bodyColor: look.bodyColor === from.bodyColor ? to.bodyColor : look.bodyColor,
+  };
+}
 
 /** Lo que la persona eligió la última vez. Lo que falte o no se entienda queda como viene de fábrica. */
 export function readGymLook(text: string | null): GymLook {
@@ -54,12 +76,14 @@ export function readGymLook(text: string | null): GymLook {
     const on: unknown = saved.stats?.[id];
     return typeof on === 'boolean' ? on : FIRST.stats[id];
   };
+  const back = GYM_BACKS.find((b) => b === saved.back) ?? FIRST.back;
   return {
-    back: saved.back === 'transparente' ? 'transparente' : 'negro',
+    back,
+    body: saved.body !== false,
     shape: saved.shape === 'cuadrada' ? 'cuadrada' : 'historia',
     weight: saved.weight === 'maximo' ? 'maximo' : 'movidos',
-    textColor: isColor(saved.textColor) ? saved.textColor : FIRST.textColor,
-    bodyColor: isColor(saved.bodyColor) ? saved.bodyColor : FIRST.bodyColor,
+    textColor: isColor(saved.textColor) ? saved.textColor : COLORS[back].textColor,
+    bodyColor: isColor(saved.bodyColor) ? saved.bodyColor : COLORS[back].bodyColor,
     stats: Object.fromEntries((Object.keys(FIRST.stats) as GymStat[]).map((id) => [id, stat(id)])) as Record<
       GymStat,
       boolean

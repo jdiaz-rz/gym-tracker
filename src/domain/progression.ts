@@ -60,6 +60,8 @@ export type Suggestion =
       reps: { min: number; max: number } | null;
       weeks: number;
       sessions: number;
+      /** El día de la última mejora. */
+      since: string;
       last: string;
     }
   /** La primera vez después de aceptar lo que se propuso. */

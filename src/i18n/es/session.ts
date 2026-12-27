@@ -172,9 +172,12 @@ export const session = {
     stop: 'Parar descanso',
     channel: 'Avisos del descanso',
     channelWarn: 'Descanso: quedan 10 segundos',
-    warn: 'Quedan 10 s de descanso',
-    testTitle: 'Prueba de aviso',
-    testBody: 'Así te avisará el fin del descanso',
+    /** Los avisos: qué viene y con cuánto. */
+    getReady: (name: string, load: string) => `Alístate: ${name}${load && `, ${load}`}`,
+    warn: 'Quedan 10 segundos de descanso.',
+    nowSet: (name: string, n: number, of: number) => `${name}, serie ${n} de ${of}`,
+    over: 'Se acabó el descanso.',
+    repsOf: (min: string, max: string) => (min === max ? `${min} reps` : `de ${min} a ${max} reps`),
   },
   unsaved: {
     one: 'Sin guardar',

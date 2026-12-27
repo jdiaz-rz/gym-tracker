@@ -21,7 +21,8 @@ export const record: Dict['record'] = {
   autoPause: {
     title: 'Auto-pause',
     detail: 'It pauses if you stand still and goes on when you move.',
-    live: 'You stopped, so the time is paused. It goes on when you move.',
+    stopped: 'You stopped',
+    live: 'It keeps measuring by itself once you move.',
   },
   voice: {
     title: 'Say it out loud',

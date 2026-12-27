@@ -14,7 +14,9 @@ export const gymImage = {
   rankUp: (rank: string, muscle: string) => `Nuevo rango: ${rank} en ${low(muscle)}`,
   firstRank: (rank: string, muscle: string) => `Primer rango: ${rank} en ${low(muscle)}`,
   body: 'Músculos',
+  backs: { negro: 'Negro', rojo: 'Rojo', claro: 'Claro', transparente: 'Sin fondo' },
   chips: {
+    body: 'Cuerpo',
     sets: 'Series',
     time: 'Tiempo',
     kg: 'Kilos movidos',

@@ -124,7 +124,7 @@ export const plan = {
     pm: (pm: boolean): string => (pm ? 'p. m.' : 'a. m.'),
     denied: 'Sin el permiso de notificaciones no hay recordatorio. Actívalo para la app en los ajustes del celular.',
     channel: 'Recordatorio de tus salidas',
-    title: (sport: string) => `Hoy toca ${sport}`,
+    title: (sport: string, what: string) => `Hoy toca ${sport}: ${what}`,
     clock: (time: string, pm: boolean) => `${time} ${pm ? 'p. m.' : 'a. m.'}`,
   },
   live: {

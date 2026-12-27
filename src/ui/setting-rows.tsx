@@ -27,6 +27,7 @@ export function SettingRow({
   icon,
   title,
   detail,
+  value,
   on,
   ready,
   tight,
@@ -35,6 +36,8 @@ export function SettingRow({
   icon?: IconName;
   title: string;
   detail?: string;
+  /** Cómo está ahora, a la derecha. */
+  value?: string;
   on?: boolean;
   /** Con un visto a la derecha: ya está. */
   ready?: boolean;
@@ -78,6 +81,7 @@ export function SettingRow({
       onPress={onPress}
       style={({ pressed }) => [look as object, { opacity: pressed ? 0.6 : 1 }]}>
       {body}
+      {value ? <Txt style={{ fontWeight: '600' }}>{value}</Txt> : null}
       {isSwitch ? <Switch on={on} /> : <Icon name="forward" size={20} />}
     </Pressable>
   );

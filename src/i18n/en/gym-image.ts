@@ -16,7 +16,9 @@ export const gymImage: Dict['gymImage'] = {
   rankUp: (rank, muscle) => `New rank: ${rank} in ${low(muscle)}`,
   firstRank: (rank, muscle) => `First rank: ${rank} in ${low(muscle)}`,
   body: 'Muscles',
+  backs: { negro: 'Black', rojo: 'Red', claro: 'Light', transparente: 'None' },
   chips: {
+    body: 'Body',
     sets: 'Sets',
     time: 'Time',
     kg: 'Weight moved',

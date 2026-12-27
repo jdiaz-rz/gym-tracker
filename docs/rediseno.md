@@ -156,3 +156,12 @@ Sale del tablero «App de entrenamiento: interfaz premium» de Julián. Todo va 
 - **Mover un ejercicio:** el tablero solo lo muestra en Editar hoy; en la app también se sostiene en Hoy (medio segundo) y al soltar se abre Editar hoy. Con lector de pantalla se sube y se baja desde las acciones del renglón. Los días de una rutina «en orden» se arrastran y conservan Subir y Bajar en sus tres puntos.
 - **Palabras:** la casilla dice «Peso», «Lastre» o «Ayuda» según el ejercicio, no «Carga»; se dice «elegir», «borrar» y «mantener presionado», y la app no habla de sí misma en primera persona.
 - **Menú al sostener:** una serie guardada o una salida abren la ventana de siempre con tres renglones (corregir, cambiar, borrar). En Semana, el día que se lleva se ve como en los editores y el otro toma su lugar, cada uno con el día al que pasaría. El tablero no trae nada de esto.
+- **Todo:** conserva las flechas para cambiar de mes y la comparación con el anterior, que el tablero no trae.
+- **Series por tiempo:** se puede agregar peso («Agregar lastre»), aunque el tablero no lo muestre.
+- **Meta de tiempo:** conserva las flechas del mes y el botón para cambiar de ejercicio.
+- **Menú de una serie:** además de lo del tablero tiene «Pasar a calentamiento» y «Bajar el peso».
+- **Series por músculo:** sigue en Progreso, Cuerpo, «Esta semana», y no en una pantalla aparte; las series de apoyo cuentan la mitad.
+- **Estancado:** el último paso del plan dice «más que hoy» y no «tu récord».
+- **Imagen del entreno:** a los tres fondos del tablero se suma «Sin fondo», y siguen el tamaño, elegir ejercicios, el peso y los colores. No tiene el selector «Hoy / Noviembre»: se abre desde el entreno o desde el mes.
+- **Avisos:** la vista previa no lleva foto. «La cuenta en la pantalla bloqueada» y «Poner un widget» no están: necesitan código nuevo de Android y están propuestos en `docs/ideas.md`.
+- **Menú de deportes:** «Todo» dice cuántos días activos llevas en la semana, no «Tus deportes juntos».

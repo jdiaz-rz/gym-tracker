@@ -29,7 +29,14 @@ const FLAT: Entry[] = [0, 3, 7, 10, 14, 17, 21, 24].map((n) => [n, 65, [8, 8, 7]
 
 describe('estancado', () => {
   it('sale con 3 semanas y 4 entrenos sin mejorar, no antes', () => {
-    expect(at(FLAT, 25)).toEqual({ kind: 'estancado', weeks: 3, sessions: 7, tried: null, last: day(24) });
+    expect(at(FLAT, 25)).toEqual({
+      kind: 'estancado',
+      weeks: 3,
+      sessions: 7,
+      tried: null,
+      since: day(0),
+      last: day(24),
+    });
     expect(at(FLAT.slice(0, 6), 18)).toBeNull();
     // Una vez por semana: hacen falta cuatro entrenos.
     const weekly: Entry[] = [0, 7, 14, 21, 28].map((n) => [n, 65, [8, 8, 7]]);
@@ -132,7 +139,7 @@ describe('qué se propone', () => {
     name: 'Máquina',
   } as Variant;
   const last = [8, 8, 7].map((reps) => ({ weightKg: 65, reps }));
-  const stuck = { kind: 'estancado', weeks: 4, sessions: 7, tried: null, last: day(24) } as const;
+  const stuck = { kind: 'estancado', weeks: 4, sessions: 7, tried: null, since: day(0), last: day(24) } as const;
   const advise = (over: Partial<Parameters<typeof adviseLoad>[0]> = {}) =>
     adviseLoad({
       variant,

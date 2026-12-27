@@ -16,6 +16,7 @@ import { drawingOf } from '@/domain/machine-3d';
 import { deloadExercise } from '@/domain/deload';
 import { type HistSet, bestSet, bodyFor, isNewRecord, strengthOf } from '@/domain/records';
 import { type NextSet, PAIR_REST_SEC, nameToday, nextExercise, nextSet, pairTurn } from '@/domain/rest';
+import { withPlan } from '@/domain/rest-notice';
 import { endsDropping, formatReps, formatRest, isTimed, rangeToday } from '@/domain/routine';
 import { findScheduled, swapPatch } from '@/domain/today';
 import { contentWidth, space, useTheme } from '@/theme';
@@ -178,16 +179,17 @@ function LogSheet({ id, logro, subio }: SheetParams) {
   /** Lleva a lo de arriba: el descanso que corre y la serie que toca. */
   const toPanel = () => scroller.current?.scrollTo({ y: Math.max(0, panelTop.current - space.lg), animated: true });
   /** Descansa y deja dicho qué serie sigue: otra de este ejercicio, la de su pareja o la del siguiente. */
-  const beginRest = (next: NextSet | null, short: boolean) => {
+  const beginRest = (next: NextSet | null, short: boolean, savedKg?: number) => {
     if (!next) return;
-    rest.start(restEx, ex.id, next, short ? PAIR_REST_SEC : undefined);
+    const load = next.id === ex.id ? withUnit(savedKg ?? nextKg) : null;
+    rest.start(restEx, ex.id, withPlan(next, day.exercises, load, t), short ? PAIR_REST_SEC : undefined);
     toPanel();
   };
   const goTo = (to: string, params: Omit<SheetParams, 'id'> = {}) =>
     router.replace({ pathname: '/sesion/[id]', params: { id: to, ...params } });
 
   /** Terminó la serie: descansa si es automático y, en biserie, pasa al que le toca. */
-  const afterSet = async (params: Omit<SheetParams, 'id'> = {}) => {
+  const afterSet = async (params: Omit<SheetParams, 'id'> = {}, savedKg?: number) => {
     const done = await getDayProgress(db, day, date);
     const now = pairTurn(day.exercises, done, ex.id);
     // Si al otro ya le llevaba series de ventaja, le vuelve a tocar a este: ahí sí va el descanso completo.
@@ -195,7 +197,7 @@ function LogSheet({ id, logro, subio }: SheetParams) {
     setRepeats(again);
     // Después de la última del día no hay descanso; y uno que ya terminó sobra al guardar la siguiente.
     const next = nextSet(day.exercises, done, ex.id);
-    if (next && rest.autostart && (!now?.between || again)) beginRest(next, false);
+    if (next && rest.autostart && (!now?.between || again)) beginRest(next, false, savedKg);
     else if (!next || rest.remaining === 0) rest.stop();
     // En biserie se pasa solo al que le toca; al terminarla, se queda aquí.
     if (!now?.turn || again) return reload();
@@ -216,17 +218,21 @@ function LogSheet({ id, logro, subio }: SheetParams) {
     if ((best || rank) && Platform.OS !== 'web') Vibration.vibrate([0, 80, 60, 80]);
     if (more) reload();
     else
-      await afterSet({
-        logro: best ? JSON.stringify(ofExercise(recordNote(v, best))) : undefined,
-        subio: rank ? `${exercise.primaryMuscle}.${rank}` : undefined,
-      });
+      await afterSet(
+        {
+          logro: best ? JSON.stringify(ofExercise(recordNote(v, best))) : undefined,
+          subio: rank ? `${exercise.primaryMuscle}.${rank}` : undefined,
+        },
+        v.weightKg,
+      );
     return setId;
   };
 
   const resting = rest.timer !== null && rest.remaining > 0;
   const nextKg =
     suggestion && today.length === 0 ? suggestion.weightKg : proposedLoadKg(previous, today, today.length, variant.id);
-  const nextLoad = nextKg ? `${loadText(nextKg, variant.unit, t)} ${variant.unit}` : null;
+  const withUnit = (kg: number | null) => (kg ? `${loadText(kg, variant.unit, t)} ${variant.unit}` : null);
+  const nextLoad = withUnit(nextKg);
   const following = nextExercise(day.exercises, progress, ex.id);
   const setToday = (sets: number) => changeToday({ sets }, t.today.change.setsToday(exercise.name, sets));
 

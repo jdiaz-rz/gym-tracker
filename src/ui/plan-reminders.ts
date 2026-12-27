@@ -70,8 +70,8 @@ async function sync(db: SQLiteDatabase) {
       await Notifications.scheduleNotificationAsync({
         identifier: `${PREFIX}${sport}-${r.date}`,
         content: {
-          title: t.plan.reminder.title(t.sports.names[sport]),
-          body: whatText(r.values, t),
+          title: t.plan.reminder.title(t.sports.names[sport], whatText(r.values, t)),
+          body: t.plan.kindNotes[r.values.kind],
           data: { deporte: sport },
         },
         trigger: {

@@ -112,6 +112,8 @@ export async function loadMonth(
 }
 
 const SEEN = 'month_seen';
+/** Ofrecerlo en Hoy; '0' es que no. */
+export const MONTH_OFFER_KEY = 'month_offer';
 
 /** Ya se vio el resumen de ese mes, o se cerró su tarjeta. No borra uno más nuevo. */
 export async function markMonthSeen(db: SQLiteDatabase, year: number, month: number): Promise<void> {
@@ -122,6 +124,7 @@ export async function markMonthSeen(db: SQLiteDatabase, year: number, month: num
 /** El mes que acabó, para ofrecer su resumen en Hoy: si se entrenó y todavía no se ha visto. */
 export async function getMonthOffer(db: SQLiteDatabase, today: string): Promise<string | null> {
   const key = monthToOffer(today);
+  if (key && (await getSetting(db, MONTH_OFFER_KEY)) === '0') return null;
   if (!key || key <= ((await getSetting(db, SEEN)) ?? '')) return null;
   const row = await db.getFirstAsync<{ n: number }>(
     `SELECT EXISTS (SELECT 1 FROM exercise_set st JOIN session se ON se.id = st.session_id

@@ -4,6 +4,7 @@ import { ScrollView } from 'react-native';
 
 import { useT } from '@/i18n';
 import { contentWidth, space, useTheme } from '@/theme';
+import { AlertSettings } from '@/ui/alert-settings';
 import { DeloadSettings } from '@/ui/deload-ui';
 import { DiscomfortSection } from '@/ui/discomfort-section';
 import { PlateSettings } from '@/ui/plates';
@@ -16,6 +17,7 @@ const SECTIONS = {
   perfil: ProfileSection,
   molestias: DiscomfortSection,
   descanso: RestSettings,
+  avisos: AlertSettings,
   descarga: DeloadSettings,
   discos: PlateSettings,
 } as const;
