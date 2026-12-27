@@ -11,6 +11,7 @@ import { record } from './en/record';
 import { body3d } from './en/body3d';
 import { ranks } from './en/ranks';
 import { machine3d } from './en/machine3d';
+import { autoBackup } from './en/auto-backup';
 import { plateau } from './en/plateau';
 import { plates } from './en/plates';
 import { profile } from './en/profile';
@@ -47,6 +48,7 @@ export const en: Dict = {
   ranks,
   machine3d,
   plateau,
+  autoBackup,
   plates,
   plan,
   sports,

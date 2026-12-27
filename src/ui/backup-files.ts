@@ -127,7 +127,7 @@ export async function exportBackup(
     if (!(await Sharing.isAvailableAsync())) throw new Error(texts().backup.noShare);
     await Sharing.shareAsync(file.uri, { mimeType: JSON_MIME, dialogTitle: texts().backup.shareTitle });
   }
-  await markExported(db, now.toISOString());
+  await markExported(db, now.toISOString(), mode === 'share');
   return { name, folder };
 }
 

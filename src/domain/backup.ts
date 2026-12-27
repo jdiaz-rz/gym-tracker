@@ -136,9 +136,11 @@ export function shouldRemind(input: {
   newSets: boolean;
   /** Fecha hasta la que se calló el aviso, o null. */
   snoozedUntil: string | null;
+  /** Cada cuántos días. */
+  every?: number;
 }): boolean {
   if (!input.newSets || input.firstSet === null) return false;
   if (input.snoozedUntil !== null && input.today < input.snoozedUntil) return false;
   const since = input.lastBackup ?? input.firstSet;
-  return daysBetween(since, input.today) >= REMIND_AFTER_DAYS;
+  return daysBetween(since, input.today) >= (input.every ?? REMIND_AFTER_DAYS);
 }

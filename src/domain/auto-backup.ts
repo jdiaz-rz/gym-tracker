@@ -1,0 +1,22 @@
+// Copia automática: un archivo por día en una carpeta del celular. Funciones puras.
+import type { Backup } from './backup';
+
+/** Días con cambios que se conservan. */
+export const AUTO_KEEP = 5;
+/** Con la automática prendida, cada cuánto se recuerda guardar una fuera del celular. */
+export const OUTSIDE_AFTER_DAYS = 30;
+
+/** Empieza distinto que las que guarda la persona, para que al borrar las viejas nunca se toque una de esas. */
+export const autoFileName = (date: string) => `fortka-auto-${date}.json`;
+
+/** Ajustes que cambian solos o solo dicen qué se estaba mirando: no son motivo para otra copia. */
+const NOT_DATA = ['sport', 'body_mode', 'body_view', 'machine_3d_loading', 'machine_3d_open', 'machine_3d_sheet'];
+const isData = (key: string) => !key.startsWith('backup_') && !NOT_DATA.includes(key);
+
+/** Lo que dice si algo cambió desde la última: los datos, sin la fecha de la copia ni esos ajustes. */
+export function comparable({ schemaVersion, tables }: Backup): string {
+  return JSON.stringify({
+    schemaVersion,
+    tables: { ...tables, setting: (tables.setting ?? []).filter((r) => isData(String(r.key))) },
+  });
+}

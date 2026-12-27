@@ -90,6 +90,10 @@ describe('copia de seguridad', () => {
     expect((await getBackupStatus(db, '2026-12-20')).remind).toBe(true);
     const later = new Date().toISOString(); // después de anotar la serie
     await markExported(db, later);
-    expect(await getBackupStatus(db, '2027-01-10')).toEqual({ lastBackup: later, remind: false });
+    expect(await getBackupStatus(db, '2027-01-10')).toEqual({
+      lastBackup: later,
+      remind: false,
+      outside: null,
+    });
   });
 });

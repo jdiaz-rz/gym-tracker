@@ -272,6 +272,9 @@ Carga máxima que un profesional permite en un ejercicio. La app nunca propone m
 Archivo con todos los datos de la persona (series, rutina con sus cambios, ejercicios y variantes, metas y ajustes) para guardarlo fuera del dispositivo. Importarla reemplaza todo lo que hay; lo anterior se guarda para poder deshacer la última importación.
 _Evitar_: respaldo, backup (en la interfaz)
 
+**Copia automática**:
+Copia de seguridad que la app guarda sola en el mismo celular (Descargas > Fortka) al salir, si algo cambió. Hay una por día y se conservan las de los últimos 5 días con cambios; las que guarda la persona nunca se borran. Está apagada hasta que se acepta. Como no sale del celular, cada 30 días se recuerda guardar una fuera.
+
 ## Otros deportes
 
 **Deporte**:

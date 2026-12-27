@@ -6,6 +6,8 @@ type DownloadsModule = {
   available: boolean;
   /** Guarda el texto y devuelve el nombre con el que quedó: si ya había uno igual, Android le agrega «(1)». */
   save(name: string, mimeType: string, text: string): Promise<string>;
+  /** Guarda la copia automática en Descargas/Fortka, en lugar de la del mismo día, y deja solo las de los últimos `keep` días. */
+  saveAuto(name: string, text: string, keep: number): Promise<string>;
   /** Guarda un PNG (base64 sin prefijo) en la galería, en la carpeta Fortka. */
   saveImage(name: string, base64: string): Promise<string>;
 };

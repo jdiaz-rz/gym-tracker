@@ -1,6 +1,7 @@
 // Copia de seguridad: exportar todo, importar reemplazando (con lo anterior guardado para deshacer) y el aviso.
 import type { SQLiteDatabase } from 'expo-sqlite';
 
+import { OUTSIDE_AFTER_DAYS } from '@/domain/auto-backup';
 import {
   BACKUP_FORMAT,
   BACKUP_TABLES,
@@ -16,6 +17,7 @@ import { fixCatalog } from './catalog-fixes';
 import { storeRoutineTextsInSpanish } from './factory-names';
 import { linkVariants } from './machine-ease';
 import { fixRestRanges } from './rest';
+import { getAutoBackup, keepingAuto } from './auto-backup';
 import { getSetting, setSetting } from './settings';
 
 export async function schemaVersion(db: SQLiteDatabase): Promise<number> {
@@ -46,9 +48,10 @@ export async function currentSummary(db: SQLiteDatabase): Promise<BackupSummary>
   return row!;
 }
 
-/** Anota que se hizo una copia (para "Última copia" y el aviso). */
-export async function markExported(db: SQLiteDatabase, nowIso: string): Promise<void> {
+/** Anota que se hizo una copia (para "Última copia" y el aviso). `outside`: se compartió, puede estar fuera del celular. */
+export async function markExported(db: SQLiteDatabase, nowIso: string, outside = false): Promise<void> {
   await setSetting(db, 'backup_last', nowIso);
+  if (outside) await setSetting(db, 'backup_shared', nowIso);
   await db.runAsync(`DELETE FROM setting WHERE key = 'backup_snooze'`);
 }
 
@@ -80,7 +83,7 @@ async function replaceAll(db: SQLiteDatabase, backup: Backup): Promise<void> {
 export async function importData(db: SQLiteDatabase, backup: Backup, nowIso: string): Promise<void> {
   const before = await exportData(db, nowIso);
   await db.withTransactionAsync(async () => {
-    await replaceAll(db, backup);
+    await keepingAuto(db, () => replaceAll(db, backup));
     // Una copia de una versión vieja trae el catálogo y las rutinas de antes.
     await fixCatalog(db);
     await linkVariants(db);
@@ -107,7 +110,7 @@ export async function undoImport(db: SQLiteDatabase): Promise<boolean> {
   if (!row) return false;
   const before = JSON.parse(row.data) as Backup;
   await db.withTransactionAsync(async () => {
-    await replaceAll(db, before);
+    await keepingAuto(db, () => replaceAll(db, before));
     await db.runAsync(`DELETE FROM backup_snapshot`);
   });
   return true;
@@ -122,11 +125,20 @@ export async function editSnapshot(db: SQLiteDatabase, change: (tables: Backup['
   await db.runAsync(`UPDATE backup_snapshot SET data = ? WHERE id = 1`, JSON.stringify(saved));
 }
 
-export type BackupStatus = { lastBackup: string | null; remind: boolean };
+export type BackupStatus = {
+  lastBackup: string | null;
+  remind: boolean;
+  /** Con la automática prendida solo se recuerda guardar una fuera del celular; `shared`, la última que se compartió. */
+  outside: { shared: string | null } | null;
+};
 
 /** Última copia (ISO) y si toca recordarla en Hoy. */
 export async function getBackupStatus(db: SQLiteDatabase, today: string): Promise<BackupStatus> {
   const lastBackup = await getSetting(db, 'backup_last');
+  const auto = await getAutoBackup(db);
+  const shared = auto.on ? await getSetting(db, 'backup_shared') : null;
+  /** La que cuenta para el aviso. */
+  const counted = auto.on ? (shared ?? auto.since) : lastBackup;
   const snoozedUntil = await getSetting(db, 'backup_snooze');
   const first = await db.getFirstAsync<{ date: string | null }>(
     `SELECT MIN(date) AS date FROM (
@@ -137,17 +149,19 @@ export async function getBackupStatus(db: SQLiteDatabase, today: string): Promis
   const newer = await db.getFirstAsync<{ n: number }>(
     `SELECT (SELECT COUNT(*) FROM exercise_set WHERE created_at > ?) +
             (SELECT COUNT(*) FROM outing WHERE created_at > ?) AS n`,
-    lastBackup ?? '',
-    lastBackup ?? '',
+    counted ?? '',
+    counted ?? '',
   );
   return {
     lastBackup,
+    outside: auto.on ? { shared } : null,
     remind: shouldRemind({
       today,
-      lastBackup: lastBackup ? localDate(new Date(lastBackup)) : null,
+      lastBackup: counted ? localDate(new Date(counted)) : null,
       firstSet: first?.date ?? null,
       newSets: (newer?.n ?? 0) > 0,
       snoozedUntil,
+      every: auto.on ? OUTSIDE_AFTER_DAYS : undefined,
     }),
   };
 }
@@ -156,4 +170,12 @@ export async function getBackupStatus(db: SQLiteDatabase, today: string): Promis
 export async function snoozeReminder(db: SQLiteDatabase, until: string | null): Promise<void> {
   if (until) await setSetting(db, 'backup_snooze', until);
   else await db.runAsync(`DELETE FROM setting WHERE key = 'backup_snooze'`);
+}
+
+/** Ya hay alguna serie o salida: antes de eso no hay qué copiar. */
+export async function hasTrained(db: SQLiteDatabase): Promise<boolean> {
+  const row = await db.getFirstAsync<{ n: number }>(
+    `SELECT (EXISTS (SELECT 1 FROM exercise_set) OR EXISTS (SELECT 1 FROM outing)) AS n`,
+  );
+  return row?.n === 1;
 }

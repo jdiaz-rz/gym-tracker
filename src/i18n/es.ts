@@ -8,6 +8,7 @@ import { common, errors, labels, names } from './es/common';
 import { discomfort } from './es/discomfort';
 import { image } from './es/image';
 import { record } from './es/record';
+import { autoBackup } from './es/auto-backup';
 import { body3d } from './es/body3d';
 import { ranks } from './es/ranks';
 import { machine3d } from './es/machine3d';
@@ -45,6 +46,7 @@ export const es = {
   ranks,
   machine3d,
   plateau,
+  autoBackup,
   plates,
   plan,
   sports,

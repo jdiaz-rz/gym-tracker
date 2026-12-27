@@ -4,10 +4,12 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 import { Platform, View } from 'react-native';
 
+import { type AutoBackup, getAutoBackup, setAutoBackup } from '@/db/auto-backup';
 import { getProfile } from '@/db/profile';
 import { currentSummary, getBackupStatus, getSnapshotDate, importData, schemaVersion, undoImport } from '@/db/backup';
 import { type Backup, type BackupSummary, backupSummary, parseBackup } from '@/domain/backup';
 import { localDate, shortDate } from '@/domain/logging';
+import { clockText } from '@/domain/outing-reminder';
 import { daysBetween } from '@/domain/records';
 import { useT } from '@/i18n';
 import { ZoneContext, space, useTheme } from '@/theme';
@@ -21,11 +23,13 @@ import {
   savedFolder,
 } from '@/ui/backup-files';
 import { ImportPreview } from '@/ui/backup-import';
+import { CAN_AUTO_BACKUP, runAutoBackup, useAutoBackupVersion } from '@/ui/auto-backup';
 import { setFigure } from '@/ui/current-figure';
 import { Icon } from '@/ui/icon';
 import { TextButton } from '@/ui/pieces';
 import { Button, Card, Txt } from '@/ui/primitives';
 import { useRestTimer } from '@/ui/rest-timer';
+import { SettingRow } from '@/ui/setting-rows';
 
 type Message = { text: string; warn?: boolean };
 
@@ -51,22 +55,27 @@ export function BackupSection() {
   const [confirmUndo, setConfirmUndo] = useState(false);
   const [choosing, setChoosing] = useState(false);
   const [folder, setFolder] = useState<string | null>(null);
+  const [auto, setAuto] = useState<AutoBackup | null>(null);
   const [version, setVersion] = useState(0);
+  const autoVersion = useAutoBackupVersion();
 
   useFocusEffect(
     useCallback(() => {
-      if (version < 0) return;
+      if (version < 0 || autoVersion < 0) return;
       let alive = true;
-      Promise.all([getBackupStatus(db, today), getSnapshotDate(db), savedFolder(db)]).then(([s, snap, dir]) => {
-        if (!alive) return;
-        setLast(s.lastBackup);
-        setSnapshot(snap);
-        setFolder(dir);
-      });
+      Promise.all([getBackupStatus(db, today), getSnapshotDate(db), savedFolder(db), getAutoBackup(db)]).then(
+        ([s, snap, dir, a]) => {
+          if (!alive) return;
+          setLast(s.lastBackup);
+          setSnapshot(snap);
+          setFolder(dir);
+          setAuto(a);
+        },
+      );
       return () => {
         alive = false;
       };
-    }, [db, today, version]),
+    }, [db, today, version, autoVersion]),
   );
   const reload = () => setVersion((v) => v + 1);
 
@@ -131,19 +140,47 @@ export function BackupSection() {
       if (await undoImport(db)) await afterReplace(b.undone);
     });
 
+  const toggleAuto = () =>
+    run(async () => {
+      const on = !auto?.on;
+      await setAutoBackup(db, on, new Date().toISOString());
+      reload();
+      if (on) await runAutoBackup(db);
+    });
+
+  // La más nueva, sea automática o de las que guarda la persona; de la automática también la hora.
+  const autoLast = auto?.last && (!last || auto.last > last) ? auto.last : null;
+  const newest = autoLast ?? last;
+  const at = autoLast ? new Date(autoLast) : null;
+  const ago = newest ? t.common.ago(daysAgo(newest, today)) : '';
+  const lastText = at ? t.autoBackup.when(ago, clockText({ hour: at.getHours(), minute: at.getMinutes() }, t)) : ago;
+
   return (
     <Card style={{ padding: space.lg, gap: space.md }}>
       <View style={{ flexDirection: 'row', gap: 14, marginBottom: space.xs }}>
-        <Icon name={last ? 'check' : 'urgent'} size={28} color={last ? c.text : c.warning} mono={!last} />
+        <Icon name={newest ? 'check' : 'urgent'} size={28} color={newest ? c.text : c.warning} mono={!newest} />
         <View style={{ flex: 1, gap: space.xs }}>
-          <Txt variant="subheading" style={{ color: last ? c.text : c.warning }}>
-            {last ? t.settings.detail.lastBackup(t.common.ago(daysAgo(last, today))) : t.settings.detail.noBackup}
+          <Txt variant="subheading" style={{ color: newest ? c.text : c.warning }}>
+            {newest ? t.settings.detail.lastBackup(lastText) : t.settings.detail.noBackup}
           </Txt>
           <Txt variant="small" muted>
             {b.onlyHere(web)}
           </Txt>
         </View>
       </View>
+      {CAN_AUTO_BACKUP && auto && !pending ? (
+        <View style={{ borderTopWidth: 1, borderBottomWidth: 1, borderColor: c.border, paddingBottom: space.md }}>
+          <SettingRow
+            title={t.autoBackup.title}
+            detail={auto.on ? t.autoBackup.on : t.autoBackup.off}
+            on={auto.on === true}
+            onPress={toggleAuto}
+          />
+          <Txt variant="small" style={{ color: auto.on && auto.failed ? c.warning : c.textMuted }}>
+            {auto.on && auto.failed ? `${t.autoBackup.failed}. ${t.autoBackup.failedWhy}` : t.autoBackup.privacy}
+          </Txt>
+        </View>
+      ) : null}
       {pending && now ? (
         <ImportPreview
           date={localDate(new Date(pending.exportedAt))}

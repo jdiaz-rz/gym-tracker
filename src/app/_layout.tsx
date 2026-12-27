@@ -11,6 +11,7 @@ import { useT } from '@/i18n';
 import { FONT_FAMILY, useTheme } from '@/theme';
 import { recallScheme } from '@/theme/remember';
 import { setWelcome } from '@/ui/first-time';
+import { useAutoBackup } from '@/ui/auto-backup';
 import { KeyboardSpace } from '@/ui/keyboard-space';
 import { loadChoices } from '@/ui/load-choices';
 import { Opening } from '@/ui/opening';
@@ -29,8 +30,9 @@ async function init(db: SQLiteDatabase) {
 }
 
 /** Necesita la base y la navegación: por eso va adentro. */
-function Reminders() {
+function Background() {
   useReminders();
+  useAutoBackup();
   return null;
 }
 
@@ -96,7 +98,7 @@ export default function RootLayout() {
               </Stack>
             </KeyboardSpace>
             <RestBar />
-            <Reminders />
+            <Background />
           </ThemeProvider>
         </RestTimerProvider>
       </SQLiteProvider>
