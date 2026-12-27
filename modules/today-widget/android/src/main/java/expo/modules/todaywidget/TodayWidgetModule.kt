@@ -13,5 +13,7 @@ class TodayWidgetModule : Module() {
       WidgetContent.save(context, content)
       TodayWidget.refresh(context)
     }
+
+    Function("pin") { TodayWidget.pin(appContext.reactContext ?: throw Exceptions.ReactContextLost()) }
   }
 }

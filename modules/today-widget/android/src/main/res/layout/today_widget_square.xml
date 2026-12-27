@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout
+  xmlns:android="http://schemas.android.com/apk/res/android"
+  android:id="@android:id/background"
+  android:layout_width="match_parent"
+  android:layout_height="match_parent"
+  android:background="@drawable/today_widget_background">
+
+  <ImageView
+    android:id="@+id/today_widget_body"
+    android:layout_width="76dp"
+    android:layout_height="64dp"
+    android:layout_gravity="top|end"
+    android:layout_marginTop="4dp"
+    android:layout_marginEnd="14dp"
+    android:importantForAccessibility="no"
+    android:visibility="gone" />
+
+  <LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:paddingStart="16dp"
+    android:paddingTop="12dp"
+    android:paddingEnd="16dp"
+    android:paddingBottom="12dp"
+    android:orientation="vertical">
+
+    <TextView
+      android:id="@+id/today_widget_label"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:ellipsize="end"
+      android:includeFontPadding="false"
+      android:maxLines="1"
+      android:textColor="@color/today_widget_muted"
+      android:textSize="14sp" />
+
+    <FrameLayout
+      android:layout_width="match_parent"
+      android:layout_height="0dp"
+      android:layout_weight="1" />
+
+    <TextView
+      android:id="@+id/today_widget_title"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:ellipsize="end"
+      android:fontFamily="sans-serif-medium"
+      android:includeFontPadding="false"
+      android:maxLines="2"
+      android:textColor="@color/today_widget_text"
+      android:textSize="22sp"
+      android:textStyle="bold" />
+
+    <TextView
+      android:id="@+id/today_widget_count"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:ellipsize="end"
+      android:includeFontPadding="false"
+      android:layout_marginTop="3dp"
+      android:maxLines="1"
+      android:textColor="@color/today_widget_muted"
+      android:textSize="14sp" />
+
+    <TextView
+      android:id="@+id/today_widget_text"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:ellipsize="end"
+      android:includeFontPadding="false"
+      android:layout_marginTop="3dp"
+      android:maxLines="2"
+      android:textColor="@color/today_widget_soft"
+      android:textSize="14sp" />
+
+    <LinearLayout
+      android:id="@+id/today_widget_parts"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="9dp"
+      android:orientation="horizontal" />
+  </LinearLayout>
+</FrameLayout>

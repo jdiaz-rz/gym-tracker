@@ -6,5 +6,8 @@
   <string name="today_widget_sample_label">Today</string>
   <string name="today_widget_sample_count">6 of 18 sets</string>
   <string name="today_widget_sample_title">Chest and back</string>
-  <string name="today_widget_sample_text">Next: Incline press</string>
+  <string name="today_widget_minus">Remove 15 seconds</string>
+  <string name="today_widget_plus">Add 15 seconds</string>
+  <string name="today_widget_sample_next">Incline press</string>
+  <string name="today_widget_sample_set">Set 3 of 4</string>
 </resources>

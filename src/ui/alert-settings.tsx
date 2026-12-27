@@ -28,6 +28,8 @@ import { useRestTimer } from '@/ui/rest-timer';
 import { RowsCard, SettingRow } from '@/ui/setting-rows';
 import { useFlag } from '@/ui/settings-sections';
 
+import { TodayWidget } from '../../modules/today-widget';
+
 const NATIVE = Platform.OS !== 'web';
 
 type Outings = {
@@ -45,6 +47,7 @@ export function AlertSettings() {
   const [permission, setPermission] = useState<Permission>('si');
   const [outings, setOutings] = useState<Outings | null>(null);
   const [noVoice, setNoVoice] = useState(false);
+  const [byHand, setByHand] = useState(false);
   const [ask, toggleAsk] = useFlag('today_changes_ask');
   const [month, toggleMonth] = useFlag(MONTH_OFFER_KEY);
 
@@ -106,6 +109,13 @@ export function AlertSettings() {
           on={rest.alerts.end}
           onPress={() => rest.setAlert('end', !rest.alerts.end)}
         />
+        <SettingRow
+          icon="lock"
+          title={k.live}
+          detail={k.liveHint}
+          on={rest.alerts.live}
+          onPress={() => rest.setAlert('live', !rest.alerts.live)}
+        />
       </RowsCard>
 
       <SectionLabel>{k.groups.outings}</SectionLabel>
@@ -162,6 +172,21 @@ export function AlertSettings() {
         />
         <SettingRow icon="week" title={k.month} detail={k.monthHint} on={month} onPress={toggleMonth} />
       </RowsCard>
+
+      {TodayWidget ? (
+        <>
+          <SectionLabel>{k.groups.home}</SectionLabel>
+          <RowsCard>
+            <SettingRow
+              icon="today"
+              title={k.widget}
+              detail={k.widgetHint}
+              onPress={() => setByHand(!TodayWidget!.pin())}
+            />
+          </RowsCard>
+          {byHand ? <Warning>{k.widgetByHand}</Warning> : null}
+        </>
+      ) : null}
     </View>
   );
 }

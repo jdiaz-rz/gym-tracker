@@ -2,6 +2,7 @@
 import type { Dict } from '@/i18n/es';
 
 import { type PlanAmount, amountText } from './outing-plan';
+import { targetProgress } from './outing-reminder';
 import { durationText, speedText } from './outings';
 import type { OutingSport } from './sports';
 
@@ -34,6 +35,27 @@ export function splitNotice(sport: Pick<OutingSport, 'speed' | 'splitM'>, splits
   // En el primero, lo que se lleva es lo que ya dice el título.
   if (n > 1) lines.push(k.total(durationText(Math.round(at(n - 1)))));
   return { title, body: lines.join(' ') || k.first };
+}
+
+/** Lo que lleva una salida mientras se graba. `mps`: lo rápido que va ahora, o null si está quieto. */
+type Going = { meters: number; movingMs: number; mps: number | null; paused: boolean; target: PlanAmount | null };
+
+/** El aviso fijo de la salida (`LiveOuting` de `modules/rest-alarm`). En pausa el tiempo va escrito: no avanza. */
+export function outingNotice(sport: Pick<OutingSport, 'speed'>, now: Going, t: Dict) {
+  const k = t.record.going;
+  const { meters, movingMs, paused, target } = now;
+  const speed = !paused && now.mps && speedText({ distanceM: 1000, durationSec: 1000 / now.mps }, sport, t);
+  const time = paused ? durationText(Math.floor(movingMs / 1000)) : '%s';
+  return {
+    label: paused ? k.paused : k.recording,
+    amount: `${(meters / 1000).toFixed(2).replace('.', t.common.decimal)} km`,
+    line: speed ? k.line(speed, time) : k.time(time),
+    movingMs,
+    running: !paused,
+    body: target ? `${t.plan.due}: ${amountText(target, t)}` : '',
+    /** Cuánto lleva de lo que toca hoy, de 0 a 1. */
+    part: target ? targetProgress(target, meters, movingMs, t).part : undefined,
+  };
 }
 
 /** Llegó a lo que tocaba hoy: `sec`, lo que lleva grabando. */

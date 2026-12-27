@@ -24,6 +24,9 @@ function subscribe(listener: () => void) {
   };
 }
 
+/** Fuera de una pantalla. */
+export const figureSexNow = read;
+
 export const useFigureSex = (): Sex => useSyncExternalStore(subscribe, read, read);
 
 export const useFigure = (): Figure => FIGURES[useFigureSex()];

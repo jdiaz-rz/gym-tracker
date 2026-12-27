@@ -1,6 +1,6 @@
 import { es } from '@/i18n/es';
 
-import { endText, warnText, withPlan } from '../rest-notice';
+import { endText, liveText, warnText, withPlan } from '../rest-notice';
 import type { ScheduledExercise } from '../routine';
 
 const ex = (id: string, supersetGroup: number | null, restSec: number | null = null): ScheduledExercise => ({
@@ -18,6 +18,17 @@ const ex = (id: string, supersetGroup: number | null, restSec: number | null = n
 });
 
 describe('lo que dicen los avisos', () => {
+  it('la cuenta a la vista dice qué sigue, y con cuánto si se sabe', () => {
+    const next = { id: 'x', exerciseName: 'Press de pecho', set: 3, of: 3 };
+    const title = 'Press de pecho, serie 3 de 3';
+    expect(liveText({ ...next, load: '60 kg', reps: 'de 8 a 10 reps' }, es)).toEqual({
+      title,
+      body: '60 kg, de 8 a 10 reps',
+    });
+    expect(liveText({ ...next, load: null, reps: 'de 8 a 10 reps' }, es).body).toBe('De 8 a 10 reps');
+    expect(liveText(next, es)).toEqual({ title, body: '' });
+    expect(liveText(null, es)).toEqual({ title: 'Ya hiciste todo lo de hoy.', body: '' });
+  });
   const next = { id: 'x', exerciseName: 'Press de pecho', set: 3, of: 3 };
   it('dice qué toca y con cuánto', () => {
     const full = { ...next, load: '60 kg', reps: es.session.rest.repsOf('8', '10') };

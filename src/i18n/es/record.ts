@@ -42,6 +42,13 @@ export const record = {
     speed: (kmh: string) => `Velocidad: ${kmh} kilómetros por hora`,
     target: (amount: string) => `Completaste lo de hoy: ${amount}.`,
   },
+  /** El aviso fijo mientras graba. */
+  going: {
+    recording: 'Grabando',
+    paused: 'En pausa',
+    line: (speed: string, time: string) => `${speed}, llevas ${time}`,
+    time: (time: string) => `Llevas ${time}`,
+  },
   alert: {
     channel: 'Kilómetros de tus salidas',
     one: (km: number, time: string) => `Kilómetro ${km} en ${time}`,

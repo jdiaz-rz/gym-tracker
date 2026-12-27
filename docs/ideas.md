@@ -13,9 +13,7 @@ Hecho todo lo que se escogió: arrastrar para ordenar en Editar hoy, Editar día
 
 Para otro gesto así: que se sepa que existe, con un botón que haga lo mismo o un texto que lo diga, porque un gesto escondido no se descubre solo.
 
-## Avisos y widgets nuevos del tablero (2026-12-27, por decidir)
+## Widgets del tablero que faltan (2026-12-27)
 
-- La cuenta del descanso en vivo en la pantalla bloqueada, y la de la salida que se graba.
-- Widget de Hoy con la serie que sigue y, al descansar, la cuenta con −15, +15 y Saltar. El tablero muestra el peso; Julián había dicho que el widget no llevara pesos.
-- Widgets «Tu semana» (todos los deportes) y «Tu salida» (lo que toca y grabar).
-- Poner un widget desde Ajustes > Avisos.
+- «Tu semana» (todos los deportes) y «Tu salida» (lo que toca y grabar): después de que Julián pruebe el de Hoy.
+- Con más de uno, «Poner un widget» en Ajustes > Avisos abre la página del tablero para escoger cuál.

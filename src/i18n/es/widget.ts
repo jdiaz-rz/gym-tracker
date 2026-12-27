@@ -3,10 +3,13 @@ export const widget = {
   today: 'Hoy',
   rest: 'Descanso',
   skipped: (name: string) => `Saltaste ${name}`,
-  first: (exercise: string) => `Primero: ${exercise}`,
-  next: (exercise: string) => `Sigue: ${exercise}`,
+  /** «Primero, 4 × 4–6». */
+  first: (plan: string) => `Primero, ${plan}`,
   count: (done: number, total: number) => `${done} de ${total} series`,
-  finished: 'Terminado.',
+  finished: 'Listo por hoy',
+  records: (n: number): string => (n === 1 ? 'récord' : 'récords'),
+  /** Lo que dice el botón a quien no lo ve. */
+  open: (exercise: string) => `Abrir ${exercise}`,
   /** «Mañana: Piernas». */
   then: (when: string, name: string) => `${when}: ${name}`,
   nothingNext: 'Nada en los próximos días',

@@ -1,6 +1,6 @@
 import { es } from '@/i18n/es';
 
-import { splitNotice, targetNotice } from '../outing-notices';
+import { outingNotice, splitNotice, targetNotice } from '../outing-notices';
 import { outingSport } from '../sports';
 
 const run = outingSport('running')!;
@@ -33,4 +33,20 @@ it('al llegar a lo de hoy dice cuánto lleva, menos si la meta era un tiempo', (
     body: 'Llevas 22:06. La grabación sigue.',
   });
   expect(targetNotice({ distanceM: null, durationSec: 1800 }, 1800, es).body).toBe('La grabación sigue.');
+});
+
+it('el aviso fijo dice cuánto lleva; el tiempo lo pone Android, menos en pausa', () => {
+  const now = { meters: 3420, movingMs: 1_126_000, mps: 1000 / 324, paused: false, target: null };
+  expect(outingNotice(run, now, es)).toEqual({
+    label: 'Grabando',
+    amount: '3,42 km',
+    line: '5:24 min/km, llevas %s',
+    movingMs: 1_126_000,
+    running: true,
+    body: '',
+  });
+  expect(outingNotice(run, { ...now, mps: null }, es).line).toBe('Llevas %s');
+  const paused = outingNotice(run, { ...now, paused: true, target: { distanceM: 4000, durationSec: null } }, es);
+  expect(paused).toMatchObject({ label: 'En pausa', line: 'Llevas 18:46', running: false, body: 'Hoy toca: 4 km' });
+  expect(paused.part).toBeCloseTo(0.855);
 });

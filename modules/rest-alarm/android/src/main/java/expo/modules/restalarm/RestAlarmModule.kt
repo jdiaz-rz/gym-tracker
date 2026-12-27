@@ -7,14 +7,15 @@ import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 import expo.modules.kotlin.records.Field
 import expo.modules.kotlin.records.Record
+import org.json.JSONObject
 
-class RestAlert : Record {
-  @Field val at: Double = 0.0
-  @Field val title: String = ""
-  @Field val body: String = ""
-  @Field val url: String = ""
+data class RestAlert(
+  @Field val at: Double = 0.0,
+  @Field val title: String = "",
+  @Field val body: String = "",
+  @Field val url: String = "",
   @Field val pattern: List<Int> = emptyList()
-}
+) : Record
 
 class RestAlarmModule : Module() {
   private val context: Context
@@ -22,6 +23,10 @@ class RestAlarmModule : Module() {
 
   override fun definition() = ModuleDefinition {
     Name("RestAlarm")
+
+    Events(REST_CHANGE)
+
+    OnCreate { open = this@RestAlarmModule }
 
     Function("prepare") { channelName: String ->
       RestAlarm.createChannel(context, channelName)
@@ -31,6 +36,14 @@ class RestAlarmModule : Module() {
       RestAlarm.cancel(context)
       warn?.let { RestAlarm.schedule(context, RestAlarm.WARN, it) }
       RestAlarm.schedule(context, RestAlarm.END, end)
+    }
+
+    Function("start") { rest: String ->
+      RestNow.start(context, rest)
+    }
+
+    Function("outing") { live: String ->
+      LiveNotice.outing(context, JSONObject(live))
     }
 
     Function("announce") { channelName: String, alert: RestAlert ->
@@ -51,7 +64,18 @@ class RestAlarmModule : Module() {
     }
 
     OnDestroy {
+      if (open === this@RestAlarmModule) open = null
       appContext.reactContext?.applicationContext?.let(Voice::close)
+    }
+  }
+
+  companion object {
+    private const val REST_CHANGE = "onRestChange"
+    private var open: RestAlarmModule? = null
+
+    /** Se cambió desde el widget: si la app sigue viva, que lo sepa. Con `endsAt` en 0, se saltó. */
+    fun tell(endsAt: Long, durationSec: Int) {
+      open?.sendEvent(REST_CHANGE, mapOf("endsAt" to endsAt.toDouble(), "durationSec" to durationSec))
     }
   }
 }

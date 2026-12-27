@@ -7,15 +7,13 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.util.SizeF
-import android.view.View
 import android.widget.RemoteViews
 import java.util.Calendar
 
-/** El widget de Hoy: lo que toca, cuántas series van y qué sigue. */
+/** El widget de Hoy: cuándo se dibuja. Qué muestra está en `WidgetViews`. */
 class TodayWidget : AppWidgetProvider() {
   override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
     ids.forEach { draw(context, manager, it) }
@@ -28,7 +26,7 @@ class TodayWidget : AppWidgetProvider() {
 
   override fun onReceive(context: Context, intent: Intent) {
     when (intent.action) {
-      NEW_DAY, Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED -> refresh(context)
+      NEW_DAY, REST, Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED -> refresh(context)
       else -> super.onReceive(context, intent)
     }
   }
@@ -39,11 +37,8 @@ class TodayWidget : AppWidgetProvider() {
 
   companion object {
     private const val NEW_DAY = "expo.modules.todaywidget.NEW_DAY"
-    private const val FLAGS = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-    /** Desde este alto (dp) caben también la línea de arriba y nombres en dos renglones. */
-    private const val TALL = 100f
-    /** Desde este ancho (dp) caben «Hoy» y las series en el mismo renglón. */
-    private const val WIDE = 180f
+    /** Empezó, cambió o terminó un descanso (`RestNow` en `modules/rest-alarm`). */
+    private const val REST = "expo.modules.todaywidget.REST"
 
     /** Vuelve a dibujar los que estén puestos en la pantalla de inicio. */
     fun refresh(context: Context) {
@@ -55,50 +50,28 @@ class TodayWidget : AppWidgetProvider() {
     }
 
     private fun draw(context: Context, manager: AppWidgetManager, id: Int) {
-      val face = WidgetContent.today(context)
-      val views = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+      val views = WidgetViews(context)
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
         // Android escoge entre estos el que cabe, también mientras se cambia de tamaño.
-        RemoteViews(
-          listOf(110f to 40f, WIDE to 40f, 110f to TALL, WIDE to TALL).associate { (width, height) ->
-            SizeF(width, height) to viewsFor(context, face, width >= WIDE, height >= TALL)
-          }
-        )
-      } else {
-        val size = manager.getAppWidgetOptions(id)
-        val width = size.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, WIDE.toInt())
-        val height = size.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, TALL.toInt())
-        viewsFor(context, face, width >= WIDE, height >= TALL)
+        val bySize = Fit.entries.associate { SizeF(it.width, it.height) to views.of(it) }
+        return manager.updateAppWidget(id, RemoteViews(bySize))
       }
-      manager.updateAppWidget(id, views)
+      val size = manager.getAppWidgetOptions(id)
+      val width = size.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0)
+      val height = size.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0)
+      val fit = Fit.entries.filter { it.width <= width && it.height <= height }.maxByOrNull { it.width * it.height }
+      manager.updateAppWidget(id, views.of(fit ?: Fit.BAR))
     }
 
-    private fun viewsFor(context: Context, face: Face, wide: Boolean, tall: Boolean): RemoteViews =
-      RemoteViews(context.packageName, R.layout.today_widget).apply {
-        // Angosto, las series van en lugar de «Hoy».
-        val label = if (wide || face.count.isEmpty()) face.label else face.count
-        setTextViewText(R.id.today_widget_label, label)
-        setTextViewText(R.id.today_widget_count, if (wide) face.count else "")
-        setTextViewText(R.id.today_widget_title, face.title)
-        setTextViewText(R.id.today_widget_text, face.text)
-        setProgressBar(R.id.today_widget_bar, maxOf(face.total, 1), face.done, false)
-        setInt(R.id.today_widget_title, "setMaxLines", if (tall) 2 else 1)
-        setInt(R.id.today_widget_text, "setMaxLines", if (tall) 2 else 1)
-        show(R.id.today_widget_top, tall && label.isNotEmpty())
-        show(R.id.today_widget_bar, tall && face.total > 0)
-        show(R.id.today_widget_text, face.text.isNotEmpty())
-        openToday(context)?.let { setOnClickPendingIntent(android.R.id.background, it) }
-      }
-
-    private fun RemoteViews.show(id: Int, on: Boolean) = setViewVisibility(id, if (on) View.VISIBLE else View.GONE)
-
-    private fun openToday(context: Context): PendingIntent? =
-      context.packageManager.getLaunchIntentForPackage(context.packageName)?.let {
-        it.setAction(Intent.ACTION_VIEW).setData(Uri.parse("gym://hoy"))
-        PendingIntent.getActivity(context, 0, it, FLAGS)
-      }
+    /** Le pide al celular ponerlo en la pantalla de inicio: él pregunta dónde. Devuelve si sabe hacerlo. */
+    fun pin(context: Context): Boolean {
+      val manager = AppWidgetManager.getInstance(context) ?: return false
+      if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || !manager.isRequestPinAppWidgetSupported) return false
+      return manager.requestPinAppWidget(ComponentName(context, TodayWidget::class.java), null, null)
+    }
 
     private fun newDay(context: Context): PendingIntent =
-      PendingIntent.getBroadcast(context, 0, Intent(context, TodayWidget::class.java).setAction(NEW_DAY), FLAGS)
+      PendingIntent.getBroadcast(context, 0, Intent(context, TodayWidget::class.java).setAction(NEW_DAY), WidgetViews.FLAGS)
 
     /** Cambia al otro día sin despertar el celular: si está dormido, lo hace al encenderse la pantalla. */
     private fun wakeAtMidnight(context: Context) {

@@ -1,6 +1,15 @@
 // Estado del temporizador de descanso, compartido por toda la app (la barra se ve en cualquier pantalla).
 import { useSQLiteContext } from 'expo-sqlite';
-import { type ReactNode, createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import {
+  type ReactNode,
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+} from 'react';
 import { AppState } from 'react-native';
 
 import { getNormalRest, setNormalRest } from '@/db/rest';
@@ -20,7 +29,14 @@ import {
 } from '@/domain/rest';
 import type { ScheduledExercise } from '@/domain/routine';
 
-import { type RestAlertsOn, cancelRestAlerts, scheduleRestAlerts, vibrateEnd, vibrateWarn } from './rest-alerts';
+import {
+  type RestAlertsOn,
+  cancelRestAlerts,
+  onRestChange,
+  scheduleRestAlerts,
+  vibrateEnd,
+  vibrateWarn,
+} from './rest-alerts';
 
 type RestTimerContext = {
   timer: RestTimer | null;
@@ -53,7 +69,7 @@ type RestTimerContext = {
   refresh: () => void;
 };
 
-const ALERT_KEYS = { warn: 'rest_alert_warn', end: 'rest_alert_end' } as const;
+const ALERT_KEYS = { warn: 'rest_alert_warn', end: 'rest_alert_end', live: 'rest_alert_live' } as const;
 
 const Ctx = createContext<RestTimerContext | null>(null);
 
@@ -68,7 +84,7 @@ export function RestTimerProvider({ children }: { children: ReactNode }) {
   const [timer, setTimer] = useState<RestTimer | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const [autostart, setAutostartState] = useState(false);
-  const [alerts, setAlerts] = useState<RestAlertsOn>({ warn: true, end: true });
+  const [alerts, setAlerts] = useState<RestAlertsOn>({ warn: true, end: true, live: true });
   const [normal, setNormalState] = useState(NORMAL_REST_SEC);
   const [overrides, setOverrides] = useState<Record<string, number>>({});
   const [panelInView, setPanelInView] = useState(false);
@@ -78,8 +94,9 @@ export function RestTimerProvider({ children }: { children: ReactNode }) {
   const readSettings = useCallback(() => {
     getSetting(db, 'rest_autostart').then((v) => setAutostartState(v === '1'));
     getNormalRest(db).then(setNormalState);
-    Promise.all([getSetting(db, ALERT_KEYS.warn), getSetting(db, ALERT_KEYS.end)]).then(([warn, end]) =>
-      setAlerts({ warn: warn !== '0', end: end !== '0' }),
+    const { warn, end, live } = ALERT_KEYS;
+    Promise.all([warn, end, live].map((k) => getSetting(db, k))).then(([w, e, l]) =>
+      setAlerts({ warn: w !== '0', end: e !== '0', live: l !== '0' }),
     );
   }, [db]);
   useEffect(readSettings, [readSettings]);
@@ -137,6 +154,17 @@ export function RestTimerProvider({ children }: { children: ReactNode }) {
     setTimer(next);
     replaceAlerts(next);
   };
+
+  // Lo que se toca en el widget. La alarma y los avisos ya quedaron cambiados: aquí solo se pone al día la app.
+  const onWidget = useEffectEvent(({ endsAt, durationSec }: { endsAt: number; durationSec: number }) => {
+    if (!timer) return;
+    if (!endsAt) return setTimer(null);
+    const next = { ...timer, endsAt, durationSec };
+    if (!next.brief) setRest(next.scheduledExerciseId, durationSec);
+    phase.current = remainingSec(next, Date.now()) <= WARN_BEFORE_SEC ? 'warned' : 'running';
+    setTimer(next);
+  });
+  useEffect(() => onRestChange((change) => onWidget(change)), []);
 
   const value: RestTimerContext = {
     timer,

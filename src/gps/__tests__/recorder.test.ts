@@ -21,11 +21,13 @@ jest.mock('expo-location', () => ({
 }));
 jest.mock('@/ui/rest-alerts', () => ({ prepareRestAlerts: async () => true }));
 const mockHeard: string[] = [];
+let mockLive: object;
 jest.mock('../../../modules/rest-alarm', () => ({
   RestAlarm: {
     announce: (_: string, a: { title: string }) => mockHeard.push(`aviso ${a.title}`),
     buzz: (p: number[]) => mockHeard.push(p.length > 2 ? 'vibra al seguir' : 'vibra al pausar'),
     say: async (text: string) => !!mockHeard.push(text),
+    outing: (live: string) => void (mockLive = JSON.parse(live)),
   },
 }));
 
@@ -108,7 +110,9 @@ it('apagada no pausa ni habla, y la pausa a mano no se quita al moverse', async 
   await startRecording('running', on);
   jest.setSystemTime(T0 + 100_000);
   await send(fixes(100), 1);
+  expect(mockLive).toMatchObject({ amount: expect.stringMatching(/^0,(29|30) km$/), running: true });
   await pauseRecording();
+  expect(mockLive).toMatchObject({ running: false });
   await send(fixes(300).slice(100), 1);
   expect((await loadRecording())!.rec.pauses).toEqual([{ from: T0 + 100_000, to: null }]);
 });

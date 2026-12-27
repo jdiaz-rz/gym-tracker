@@ -48,8 +48,38 @@ it('cuenta las series de hoy y dice con qué se sigue', async () => {
     rir: null,
   });
   const [today, ...others] = await loadWidgetDays(db, MONDAY);
-  expect(today).toMatchObject({ kind: 'entreno', name: day.name, done: 1, next: exerciseName });
-  expect(others.every((d) => d.kind !== 'entreno' || d.done === 0)).toBe(true);
+  expect(today).toMatchObject({
+    kind: 'entreno',
+    name: day.name,
+    next: { id: first.id, name: exerciseName, set: 2, of: first.sets },
+  });
+  expect(today.kind === 'entreno' && today.parts[0]).toEqual([1, first.sets]);
+  expect(today.kind === 'entreno' && today.muscles.length).toBeGreaterThan(0);
+  expect(others.every((d) => d.kind !== 'entreno' || d.parts.every(([done]) => done === 0))).toBe(true);
+});
+
+it('en un descanso dice qué días de la semana se entrenó, y al terminar, cómo le fue', async () => {
+  const { db, routine } = await setup();
+  const day = routine.days.find((d) => d.weekday === 1)!;
+  for (const e of day.exercises) {
+    const { exerciseId } = e.options[0];
+    const variant = await db.getFirstAsync<{ id: string }>(`SELECT id FROM variant WHERE exercise_id = ?`, exerciseId);
+    for (let i = 0; i < e.sets; i++)
+      await addSet(db, {
+        date: MONDAY,
+        routineDayId: day.id,
+        scheduledExerciseId: e.id,
+        exerciseId,
+        variantId: variant!.id,
+        weightKg: 60,
+        reps: 8,
+        rir: null,
+      });
+  }
+  const days = await loadWidgetDays(db, MONDAY);
+  expect(days[0]).toMatchObject({ kind: 'entreno', next: null, end: { minutes: 0 } });
+  const rest = days.find((d) => d.kind === 'descanso')!;
+  expect(rest).toMatchObject({ trained: [true, false, false, false, false, false, false] });
 });
 
 it('un día saltado lo dice; sin rutina no hay nada', async () => {
@@ -57,7 +87,7 @@ it('un día saltado lo dice; sin rutina no hay nada', async () => {
   const week = weekStartOf(MONDAY);
   const day = routine.days.find((d) => d.weekday === 1)!;
   await saveWeek(db, week, setMark(basePlan(routine, week), day.id, 'saltado'));
-  expect((await loadWidgetDays(db, MONDAY))[0]).toEqual({ date: MONDAY, kind: 'saltado', name: day.name });
+  expect((await loadWidgetDays(db, MONDAY))[0]).toMatchObject({ date: MONDAY, kind: 'saltado', name: day.name });
   await db.runAsync(`DELETE FROM setting WHERE key = 'active_routine'`);
   expect(await loadWidgetDays(db, MONDAY)).toEqual([]);
 });

@@ -1,6 +1,7 @@
 // Lo que dicen los avisos del descanso. Va aparte de `rest.ts`, que `routine.ts` usa por debajo: juntos harían un círculo.
 import type { Dict } from '@/i18n/es';
 
+import { capitalize } from './logging';
 import type { NextSet } from './rest';
 import { type ScheduledExercise, formatReps, isTimed } from './routine';
 
@@ -13,6 +14,16 @@ export function withPlan(next: NextSet, exercises: ScheduledExercise[], load: st
     ? formatReps(repsMin, repsMax, true)
     : t.session.rest.repsOf(String(repsMin), String(repsMax));
   return { ...next, load, reps };
+}
+
+/** Lo que se queda a la vista mientras se descansa: qué sigue y con cuánto. */
+export function liveText(next: NextSet | null, t: Dict) {
+  const r = t.session.rest;
+  if (!next) return { title: r.allDone, body: '' };
+  return {
+    title: r.nowSet(next.exerciseName, next.set, next.of),
+    body: capitalize([next.load, next.reps].filter(Boolean).join(', ')),
+  };
 }
 
 /** Lo que dice el aviso 10 segundos antes. */

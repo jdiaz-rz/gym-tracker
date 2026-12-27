@@ -2,6 +2,7 @@ package expo.modules.restalarm
 
 import android.Manifest
 import android.app.AlarmManager
+import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -30,7 +31,7 @@ internal object RestAlarm {
   private const val NOTIFICATION_ID = 7301
   private const val SPLIT_CHANNEL = "salidas"
   private const val SPLIT_NOTIFICATION_ID = 7302
-  private const val ACCENT = 0xFF761414.toInt()
+  const val ACCENT = 0xFF761414.toInt()
 
   /** El que está vibrando por un descanso, para poder callarlo. */
   private var ringing: Vibrator? = null
@@ -76,6 +77,7 @@ internal object RestAlarm {
       alarms.cancel(PendingIntent.getBroadcast(context, kind, Intent(context, RestAlarmReceiver::class.java), FLAGS))
     }
     NotificationManagerCompat.from(context).cancel(NOTIFICATION_ID)
+    RestNow.clear(context)
     hush()
   }
 
@@ -111,11 +113,6 @@ internal object RestAlarm {
     channel: String = CHANNEL,
     id: Int = NOTIFICATION_ID
   ) {
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-      ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-    ) {
-      return
-    }
     val notification = NotificationCompat.Builder(context, channel)
       .setSmallIcon(R.drawable.rest_alarm_logo)
       .setColor(ACCENT)
@@ -127,6 +124,16 @@ internal object RestAlarm {
       .setContentIntent(openApp(context, url))
       .setAutoCancel(true)
       .build()
+    post(context, id, notification)
+  }
+
+  /** La muestra, si hay permiso de notificaciones. */
+  fun post(context: Context, id: Int, notification: Notification) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+      ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+    ) {
+      return
+    }
     NotificationManagerCompat.from(context).notify(id, notification)
   }
 
@@ -155,7 +162,7 @@ internal object RestAlarm {
   }
 
   /** Abre la app en la pantalla de `url` o, si va vacía, donde se había quedado. */
-  private fun openApp(context: Context, url: String): PendingIntent? =
+  fun openApp(context: Context, url: String): PendingIntent? =
     context.packageManager.getLaunchIntentForPackage(context.packageName)?.let {
       if (url.isNotEmpty()) it.setAction(Intent.ACTION_VIEW).setData(Uri.parse(url))
       PendingIntent.getActivity(context, 0, it, FLAGS)

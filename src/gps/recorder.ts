@@ -13,7 +13,7 @@ import { type OutingSportId, outingSport } from '@/domain/sports';
 import { texts } from '@/i18n';
 import { prepareRestAlerts } from '@/ui/rest-alerts';
 
-import { announcePause, announceSplit, announceTarget, sayTarget, saySplit } from './recorder-alerts';
+import { announcePause, announceSplit, announceTarget, sayTarget, saySplit, showOuting } from './recorder-alerts';
 import {
   type SavedRecording,
   clearRecording,
@@ -110,6 +110,7 @@ const receive = (locations: Location.LocationObject[]) =>
     const reached = now.reached || hasReached(now.target, live.meters, movingMs(rec, at ?? rec.startedAt));
     const next: RecorderState = { ...now, rec, live, lastAt: at, reached };
     set(next);
+    showOuting(next);
 
     const arrived = reached && !now.reached && now.targetAlert;
     const split = live.splits.length > now.live.splits.length;
@@ -185,7 +186,9 @@ export async function startRecording(
 async function changePause(now: RecorderState, pause: Pause, before: Pause[], live: Live) {
   await savePause(pause);
   recent = [];
-  set({ ...now, rec: { ...now.rec, pauses: [...before, pause] }, live });
+  const next = { ...now, rec: { ...now.rec, pauses: [...before, pause] }, live };
+  set(next);
+  showOuting(next);
 }
 
 export const pauseRecording = () =>

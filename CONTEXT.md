@@ -287,7 +287,7 @@ _Evitar_: resumen general
 Fecha con algo anotado en cualquier deporte. Dos cosas el mismo día son un solo día activo.
 
 **Widget de Hoy**:
-Cuadro en la pantalla de inicio del celular con el día que toca, cuántas series van y qué ejercicio sigue. No muestra pesos ni sirve para anotar.
+Cuadro en la pantalla de inicio del celular con el día que toca, cuántas series van y qué ejercicio y serie siguen. Mientras se descansa muestra la cuenta, que ahí mismo se puede alargar, acortar o saltar. No muestra pesos ni sirve para anotar.
 
 **Imagen del entreno**:
 Imagen para compartir de un entreno o de un mes: el cuerpo con los músculos trabajados, los totales y, si se quiere, los récords, el rango nuevo o la mejor serie de cada ejercicio. Cuenta solo los ejercicios marcados, y muestra los kilos movidos o el peso máximo. Se crea en el celular y nunca lleva el peso corporal, las molestias ni el perfil.

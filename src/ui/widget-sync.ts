@@ -1,21 +1,41 @@
 // Mantiene al día el widget de Hoy: al salir de la app, que es cuando se vuelve a ver, y al abrirla.
 import { type SQLiteDatabase, useSQLiteContext } from 'expo-sqlite';
 import { useEffect } from 'react';
-import { AppState } from 'react-native';
+import { AppState, Image } from 'react-native';
 
 import { loadWidgetDays } from '@/db/widget';
+import { FLAT_VIEW } from '@/domain/body-2d';
+import { FIGURES } from '@/domain/figures-2d';
 import { localDate } from '@/domain/logging';
-import { widgetContent } from '@/domain/widget';
+import { drawingOf } from '@/domain/machine-3d';
+import { type WidgetFace, widgetContent } from '@/domain/widget';
 import { texts } from '@/i18n';
 
 import { TodayWidget } from '../../modules/today-widget';
+import { LIT, OFF } from './body-tones';
+import { figureSexNow } from './current-figure';
+import { EXERCISE_PICTURES } from './exercise-pictures';
 
 /** Al abrir se espera un poco, para no frenar la primera pantalla. */
 const OPEN_WAIT_MS = 3000;
 
+/** Con qué nombre quedó la figura dentro de la app instalada; vacío si no tiene. */
+function pictureName(next: WidgetFace['next']): string {
+  const source = next?.picture && EXERCISE_PICTURES[drawingOf(next.picture)]?.[figureSexNow()];
+  return source ? (Image.resolveAssetSource(source)?.uri ?? '') : '';
+}
+
 async function sync(db: SQLiteDatabase): Promise<void> {
   const days = await loadWidgetDays(db, localDate(new Date()));
-  TodayWidget?.update(JSON.stringify(widgetContent(days, texts())));
+  const figure = FIGURES[figureSexNow()];
+  const content = widgetContent(days, figure, texts());
+  TodayWidget?.update(
+    JSON.stringify({
+      // El widget dibuja el cuerpo por su cuenta, para que siga al tema del celular.
+      figure: { front: figure.front, back: figure.back, view: FLAT_VIEW, lit: LIT, dark: OFF.dark, light: OFF.light },
+      days: content.days.map((d) => ({ ...d, next: d.next && { ...d.next, picture: pictureName(d.next) } })),
+    }),
+  );
 }
 
 export function useWidget() {

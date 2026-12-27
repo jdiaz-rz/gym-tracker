@@ -6,4 +6,5 @@
   <color name="today_widget_muted">#A3A3A3</color>
   <color name="today_widget_track">#303030</color>
   <color name="today_widget_accent">#B32424</color>
+  <color name="today_widget_raised">#262626</color>
 </resources>

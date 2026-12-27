@@ -168,6 +168,8 @@ export const session: Dict['session'] = {
     stop: 'Stop resting',
     channel: 'Rest alerts',
     channelWarn: 'Rest: 10 seconds left',
+    channelLive: 'Rest countdown',
+    skipShort: 'Skip',
     getReady: (name, load) => `Get ready: ${name}${load && `, ${load}`}`,
     warn: '10 seconds of rest left.',
     nowSet: (name, n, of) => `${name}, set ${n} of ${of}`,

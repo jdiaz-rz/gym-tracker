@@ -5,12 +5,13 @@ import * as Notifications from 'expo-notifications';
 import { AndroidImportance, AndroidNotificationVisibility } from 'expo-notifications';
 import { Linking, Platform, Vibration } from 'react-native';
 
+import { capitalize } from '@/domain/logging';
 import { type NextSet, type RestTimer, WARN_BEFORE_SEC, sheetOf } from '@/domain/rest';
-import { endText, warnText } from '@/domain/rest-notice';
+import { endText, liveText, warnText } from '@/domain/rest-notice';
 import { texts } from '@/i18n';
 import type { Dict } from '@/i18n/es';
 
-import { RestAlarm } from '../../modules/rest-alarm';
+import { RestAlarm, type RestNow } from '../../modules/rest-alarm';
 
 const NATIVE = Platform.OS !== 'web';
 const CHANNEL_WARN = 'descanso-aviso';
@@ -106,7 +107,7 @@ export function nextText(next: NextSet | null, t: Dict): string {
 }
 
 /** Cuáles se escogieron en Ajustes. */
-export type RestAlertsOn = { warn: boolean; end: boolean };
+export type RestAlertsOn = { warn: boolean; end: boolean; live: boolean };
 
 /**
  * Programa el aviso de "quedan 10 s" y el de fin. Devuelve los ids de las notificaciones para poder cancelarlas.
@@ -118,28 +119,47 @@ export async function scheduleRestAlerts(
   isCurrent: () => boolean,
   on: RestAlertsOn,
 ): Promise<string[]> {
-  if (!on.warn && !on.end) return [];
   const allowed = await prepareRestAlerts();
   if (!isCurrent()) return [];
-  const warnAt = timer.endsAt - WARN_BEFORE_SEC * 1000;
-  const warn = on.warn && warnAt > now + 1000 ? warnText(timer.next, texts()) : null;
-  const end = on.end ? endText(timer.next, texts()) : null;
+  const t = texts();
+  const warn = on.warn ? warnText(timer.next, t) : null;
+  const end = on.end ? endText(timer.next, t) : null;
   if (RestAlarm) {
     // Sin permiso de notificaciones igual vibra. Al tocar el aviso se abre el ejercicio que sigue.
     const url = `gym://sesion/${encodeURIComponent(sheetOf(timer))}`;
-    const first = warn && { ...warn, at: warnAt, url, pattern: WARN_PATTERN };
-    const last = end && { ...end, at: timer.endsAt, url, pattern: END_PATTERN };
-    // El último puesto siempre va lleno: si solo se quiere el de antes, va ahí.
-    if (last) RestAlarm.schedule(first, last);
-    else if (first) RestAlarm.schedule(null, first);
+    const r = t.session.rest;
+    const { next } = timer;
+    const rest: RestNow = {
+      endsAt: timer.endsAt,
+      durationSec: timer.durationSec,
+      url,
+      warn: warn && { ...warn, pattern: WARN_PATTERN, before: WARN_BEFORE_SEC * 1000 },
+      end: end && { ...end, pattern: END_PATTERN },
+      live: on.live ? { ...liveText(next, t), channel: r.channelLive, label: r.title } : null,
+      widget: {
+        label: r.title,
+        next: next ? r.nextLabel.replace(':', '') : '',
+        name: next?.exerciseName ?? r.allDone,
+        set: next ? capitalize(r.nextSet(next.set, next.of)) : '',
+        skip: r.skipShort,
+      },
+    };
+    RestAlarm.start(JSON.stringify(rest));
     return [];
   }
   if (!allowed) return [];
   const left = (timer.endsAt - now) / 1000;
   const ids: string[] = [];
-  if (warn) ids.push(await schedule(CHANNEL_WARN, warn.title, warn.body, left - WARN_BEFORE_SEC));
+  if (warn && left > WARN_BEFORE_SEC + 1)
+    ids.push(await schedule(CHANNEL_WARN, warn.title, warn.body, left - WARN_BEFORE_SEC));
   if (end && left >= 1) ids.push(await schedule(CHANNEL_END, end.title, end.body, left));
   return ids;
+}
+
+/** El widget puede alargar, acortar o saltar el descanso sin abrir la app. Con `endsAt` en 0, se saltó. */
+export function onRestChange(heard: (rest: { endsAt: number; durationSec: number }) => void): () => void {
+  const sub = RestAlarm?.addListener('onRestChange', heard);
+  return () => sub?.remove();
 }
 
 export async function cancelRestAlerts(ids: string[]): Promise<void> {

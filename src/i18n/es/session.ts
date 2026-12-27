@@ -172,6 +172,9 @@ export const session = {
     stop: 'Parar descanso',
     channel: 'Avisos del descanso',
     channelWarn: 'Descanso: quedan 10 segundos',
+    channelLive: 'La cuenta del descanso',
+    /** El botón del widget. */
+    skipShort: 'Saltar',
     /** Los avisos: qué viene y con cuánto. */
     getReady: (name: string, load: string) => `Alístate: ${name}${load && `, ${load}`}`,
     warn: 'Quedan 10 segundos de descanso.',

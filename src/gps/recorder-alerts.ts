@@ -1,14 +1,15 @@
 // Lo que avisa una salida mientras se graba, también con la pantalla apagada: vibra y, si se eligió, lo dice.
 import { Platform, Vibration } from 'react-native';
 
-import { type NoticeText, splitNotice, targetNotice } from '@/domain/outing-notices';
+import { speedNow } from '@/domain/live-track';
+import { type NoticeText, outingNotice, splitNotice, targetNotice } from '@/domain/outing-notices';
 import type { PlanAmount } from '@/domain/outing-plan';
-import { isPaused } from '@/domain/recording';
+import { isPaused, movingMs } from '@/domain/recording';
 import { splitSpeech, targetSpeech } from '@/domain/spoken';
 import { outingSport } from '@/domain/sports';
 import { currentLang, texts } from '@/i18n';
 
-import { RestAlarm } from '../../modules/rest-alarm';
+import { type LiveOuting, RestAlarm } from '../../modules/rest-alarm';
 import type { RecorderState } from './recorder';
 
 const SPLIT_PATTERN = [0, 350, 150, 350];
@@ -43,6 +44,17 @@ export async function say(text: string): Promise<boolean> {
   } catch {
     return false;
   }
+}
+
+/** Pone los números de ahora en el aviso fijo, que se ve en la pantalla bloqueada. El tiempo avanza solo. */
+export function showOuting({ rec, live, target }: RecorderState) {
+  if (!RestAlarm) return;
+  const ms = movingMs(rec, Date.now());
+  const now = { meters: live.meters, movingMs: ms, mps: speedNow(live, ms), paused: isPaused(rec), target };
+  const notice: LiveOuting = { ...outingNotice(outingSport(rec.sport)!, now, texts()), url: 'gym://grabar' };
+  try {
+    RestAlarm.outing(JSON.stringify(notice));
+  } catch {}
 }
 
 /** Llegó a lo que tocaba hoy. Sigue grabando. */

@@ -44,6 +44,12 @@ export const record: Dict['record'] = {
     speed: (kmh) => `Speed: ${kmh} kilometers per hour`,
     target: (amount) => `You completed today's goal: ${amount}.`,
   },
+  going: {
+    recording: 'Recording',
+    paused: 'Paused',
+    line: (speed, time) => `${speed}, ${time} so far`,
+    time: (time) => `${time} so far`,
+  },
   alert: {
     channel: 'Kilometers of your outings',
     one: (km, time) => `Kilometer ${km} in ${time}`,

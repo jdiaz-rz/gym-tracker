@@ -8,6 +8,7 @@ import { listExercises } from '@/db/catalog';
 import { MUSCLES, type Muscle, zoneOf } from '@/domain/anatomy';
 import { FLAT_VIEW, type FlatSide } from '@/domain/body-2d';
 import type { Spot } from '@/domain/body-spots';
+import { halfOf } from '@/domain/figures-2d';
 import { type RoutineDay, proposedOption } from '@/domain/routine';
 import { space, useTheme } from '@/theme';
 import { FlatDrawing, Hair, MIRROR, Spots } from '@/ui/body-flat';
@@ -205,7 +206,8 @@ export function BodyOfDay({
   /** Desde dónde se ve en un día de piernas. */
   legsTop?: number;
 }) {
-  const { front, back, legsUp } = useFigure();
+  const figure = useFigure();
+  const { front, back, legsUp } = figure;
   if (!lit.size) {
     return (
       <View style={{ ...WINDOW, overflow: 'hidden', alignItems: 'center', paddingTop: 34, pointerEvents: 'none' }}>
@@ -213,10 +215,9 @@ export function BodyOfDay({
       </View>
     );
   }
-  const shown = (side: FlatSide) =>
-    new Set(side.flatMap((p) => (p.muscle && lit.has(p.muscle) ? [p.muscle] : []))).size;
-  const side = shown(back) > shown(front) ? back : front;
-  const legs = [...lit].filter((m) => zoneOf(m) === 'piernas').length > lit.size / 2;
+  const half = halfOf(figure, lit);
+  const side = half.back ? back : front;
+  const { legs } = half;
   const height = (BODY_WIDTH * FLAT_VIEW.height) / FLAT_VIEW.width;
   if (short) {
     return (
