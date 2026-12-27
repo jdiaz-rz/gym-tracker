@@ -33,7 +33,7 @@ export const record = {
   pause: 'Pausar',
   resume: 'Seguir',
   finish: 'Terminar',
-  hold: 'Deja presionado «Terminar» para guardar la salida.',
+  hold: 'Mantén presionado «Terminar» para guardar la salida.',
   discard: 'Descartar esta salida',
   discardAsk: 'Se borra lo que llevas grabado y no se puede recuperar.',
   discardYes: 'Sí, descartar',
@@ -44,7 +44,7 @@ export const record = {
   },
   notice: { title: 'Grabando tu salida', body: 'Midiendo tu recorrido. Tócalo para volver a la app.' },
   problems: {
-    permiso: 'Sin el permiso de ubicación no se puede grabar. Dáselo a la app en los ajustes del celular.',
+    permiso: 'Sin el permiso de ubicación no se puede grabar. Actívalo para la app en los ajustes del celular.',
     aproximada: 'El permiso está en «Aproximada». Cámbialo a «Precisa» en los ajustes del celular.',
     apagado: 'La ubicación del celular está apagada. Enciéndela y vuelve a tocar «Iniciar».',
     error: (why: string) => `No se pudo empezar: ${why}`,

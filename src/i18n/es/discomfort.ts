@@ -148,7 +148,7 @@ export const discomfort = {
     previewNote: 'Así te lo recuerda en Hoy',
     muscleExercises: (muscle: string) => `Los ejercicios de ${muscle.toLowerCase()}`,
     maxWeight: 'Peso máximo',
-    maxHint: 'La carga como la anotas en la hoja (con mancuernas, la de una).',
+    maxHint: 'El mismo peso que anotas en tus series (con mancuernas, el de una).',
     text: '¿Qué te dijo?',
     textPlaceholder: 'Por ejemplo: movilidad de cadera, 5 minutos antes de entrenar',
     until: '¿Hasta cuándo?',

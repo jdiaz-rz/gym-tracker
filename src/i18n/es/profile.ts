@@ -21,7 +21,7 @@ export const profile = {
   usedInAi: 'Son opcionales. Se agregan a las instrucciones de «Crear con una IA». Toca el elegido para quitarlo.',
   compare: 'Con quién comparar tu fuerza',
   compareWhy:
-    'Es para tus rangos y es opcional. Sin elegir con quién, no hay rangos; sin tu fecha de nacimiento, no se ajustan por tu edad. Toca lo elegido para quitarlo.',
+    'Es opcional y sirve para tus rangos: sin elegir con quién, no hay. Con tu fecha de nacimiento, también se ajustan a tu edad. Toca lo elegido para quitarlo.',
   sexes: { hombre: 'Con hombres', mujer: 'Con mujeres' },
   birthDate: 'Fecha de nacimiento',
   day: 'Día',
@@ -29,7 +29,7 @@ export const profile = {
   year: 'Año',
   saveDate: 'Guardar la fecha',
   dateInvalid: 'Escribe el día, el mes y el año con números, por ejemplo 5, 3 y 1998.',
-  dateMinor: 'Solo guardamos la fecha de mayores de 18 años. Sin ella, tus rangos no se ajustan por la edad.',
+  dateMinor: 'La fecha solo se guarda si tienes 18 años o más. Sin ella, tus rangos no se ajustan a la edad.',
   dateSaved: 'Fecha guardada.',
   dateRemoved: 'Quitaste la fecha.',
   intro: 'Todo es opcional. Puedes corregirlo o borrarlo cuando quieras.',

@@ -7,7 +7,7 @@ export const plates = {
   or: ' o ',
   bar: (weight: string) => `Barra de ${weight}`,
   change: 'Cambiar',
-  ask: '¿Cuánto pesa esta barra? Dilo y verás qué discos poner',
+  ask: 'Di cuánto pesa la barra y verás qué discos poner',
   show: 'Ver qué discos poner por lado',
   title: '¿Cuánto pesa la barra?',
   weight: (unit: string) => `Peso de la barra en ${unit}`,
@@ -20,10 +20,10 @@ export const plates = {
   settings: {
     bars: 'Lo que pesa cada barra',
     unknown: 'No sé',
-    barsHint: 'Si dejas una vacía, te la pregunto al hacer un ejercicio con ella.',
+    barsHint: 'Si dejas una vacía, la app te pregunta cuando hagas un ejercicio con ella.',
     plate: (weight: string) => `Disco de ${weight}`,
     plates: 'Discos que hay en tu gimnasio',
-    platesHint: 'Quita los que no haya: la cuenta usa solo los marcados.',
+    platesHint: 'Desmarca los que no haya: la app usa solo los marcados.',
     detail: (bar: string | null, count: number) =>
       `${bar ? `Barra de ${bar}, ` : ''}${count} ${count === 1 ? 'disco' : 'discos'}`,
   },

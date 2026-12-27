@@ -61,7 +61,7 @@ export const plan: typeof es = {
   },
   propose: {
     ask: 'Not sure where to start?',
-    askNote: 'I’ll build one from your latest outings and your routine days. You see it before using it.',
+    askNote: 'It comes from your latest outings and your routine days. You see it before using it.',
     open: 'Let the app suggest one',
     another: 'Let the app suggest another',
     title: 'Suggested plan',

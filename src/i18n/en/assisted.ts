@@ -2,12 +2,12 @@
 import type { Dict } from '../es';
 
 export const assisted: Dict['assisted'] = {
-  loadHint: 'Load = help from the machine: with less weight you do more of the work',
+  loadHint: 'Log the help from the machine: with less, you do more of the work.',
   suggest: {
     less: (w) => `Lower the help to ${w}`,
     more: (w) => `Raise the help to ${w}`,
     keepNone: 'You already do it without help: try the bodyweight variant.',
-    keepOnce: (reps) => `Last time a set fell below ${reps}. If it happens again, I'll suggest more help.`,
+    keepOnce: (reps) => `Last time a set fell below ${reps}. If it happens again, use more help.`,
     keepIncomplete: (sets, reps) => `To lower the help, do all ${sets} sets reaching ${reps}.`,
     keepWhen: (reps) => `When you reach ${reps} in every set, it's time to lower the help.`,
     deloadLighter: 'Deload week: a bit more help, fewer sets and not to failure.',

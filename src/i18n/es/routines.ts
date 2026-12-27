@@ -57,8 +57,8 @@ export const routines = {
     dayN: (n: number) => `Día ${n}`,
     restLabel: 'Días de descanso después',
     cycleNote:
-      'Toca el día que sigue al último que hiciste, sin importar la fecha. Si un día no vas, te sigue tocando hasta que lo hagas o lo saltes.',
-    tapNote: 'Toca un día para editar sus ejercicios. Mantenlo pulsado para moverlo.',
+      'Los días van uno tras otro, sin importar la fecha. Si un día no vas, te sigue tocando hasta que lo hagas o lo saltes.',
+    tapNote: 'Toca un día para editar sus ejercicios. Para moverlo, mantenlo presionado y arrástralo.',
     tooManyDays: 'Para pasar a días de la semana, la rutina puede tener como mucho 7 días.',
     restAfter: (n: number) =>
       n === 0 ? 'Sin descanso después' : n === 1 ? '1 día de descanso después' : `${n} días de descanso después`,
@@ -117,7 +117,7 @@ export const routines = {
     seriesWeight: 'Menos series y menos peso',
     seriesHint: 'La mitad, con el mismo peso y sin llegar al fallo.',
     seriesWeightHint: 'Además, un 10 % menos, para cuando llegas muy cansado.',
-    howNote: 'Las sesiones de descarga no cuentan para la sugerencia de peso.',
+    howNote: 'Lo que hagas en descarga no cuenta para la sugerencia de peso.',
     inWeek: 'Para hacer una ahora, ve a Semana',
     detailNever: 'Solo cuando la pidas',
   },

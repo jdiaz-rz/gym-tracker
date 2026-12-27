@@ -23,7 +23,7 @@ export const welcome = {
   },
   routine: {
     title: '¿Cuántos días\nentrenas?',
-    text: 'Te proponemos una rutina para empezar. Después la cambias como quieras.',
+    text: 'Elige cuántos y verás una rutina para empezar. Después la cambias como quieras.',
     more: 'Ver más rutinas de ejemplo',
     scratch: 'Armar la mía desde cero',
     ai: 'Crear con una IA',
@@ -33,8 +33,8 @@ export const welcome = {
   },
   you: {
     title: 'Un poco\nde ti',
-    text: 'Todo es opcional. Con esto te decimos tu rango y te sugerimos mejor.',
-    weight: (unit: string) => `Lo usamos en tus rangos y en dominadas y fondos (${unit})`,
+    text: 'Todo es opcional. Sirve para darte un rango y mejores sugerencias.',
+    weight: (unit: string) => `Sirve para tus rangos y para dominadas y fondos (${unit})`,
     privacy:
       'Se guarda solo en este celular y, si la tienes activada, en la copia de Google de tu Android. Lo cambias o lo borras en Ajustes, Perfil.',
     done: 'Listo',

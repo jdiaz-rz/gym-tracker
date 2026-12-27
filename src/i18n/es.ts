@@ -116,13 +116,13 @@ export const es = {
     },
     suggest: {
       title: 'Poner el peso sugerido',
-      on: 'Las series ya lo traen; lo puedes cambiar.',
-      off: 'Las series traen el de la vez anterior y ves el consejo.',
+      on: 'Tus series ya salen con ese peso; lo puedes cambiar.',
+      off: 'Tus series salen con el peso de la vez anterior y el consejo va aparte.',
     },
     today: {
       title: 'Preguntar si un cambio de hoy va a la rutina',
-      on: 'Con «También en mi rutina» queda así siempre.',
-      off: 'Valen solo para hoy. En Editar hoy puedes pasarlos todos.',
+      on: 'Si tocas «También en mi rutina», queda así siempre.',
+      off: 'Los cambios valen solo para hoy. En Editar hoy los puedes pasar a tu rutina.',
     },
     alerts: {
       title: 'Avisos',
@@ -193,7 +193,7 @@ export const es = {
     noShare: 'Este celular no permite compartir archivos.',
     shareTitle: 'Guardar la copia',
     cantRead: 'no se pudo leer el archivo. Guárdalo primero en el celular (Descargas) y elígelo desde ahí.',
-    noCamera: 'la app no tiene permiso para usar la cámara. Dáselo en los ajustes del celular.',
+    noCamera: 'la app no tiene permiso para usar la cámara. Actívalo en los ajustes del celular.',
     photoFailed: 'no se pudo preparar la foto.',
     notNow: 'Ahora no',
   },

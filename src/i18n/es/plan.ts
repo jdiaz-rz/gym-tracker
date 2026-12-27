@@ -24,7 +24,7 @@ export const plan = {
   /** Con salidas por tiempo no se suman kilómetros: en grande va cuántas son. */
   count: (n: number) => (n === 1 ? '1 salida' : `${n} salidas`),
   weeklyCount: 'por semana',
-  pick: 'O escoge tú los días',
+  pick: 'O elige tú los días',
   addDay: 'Agregar otro día',
   form: {
     kind: 'Tipo de salida',
@@ -74,7 +74,7 @@ export const plan = {
   },
   propose: {
     ask: '¿No sabes por dónde empezar?',
-    askNote: 'Te armo uno con tus últimas salidas y los días de tu rutina. Lo ves antes de usarlo.',
+    askNote: 'Sale de tus últimas salidas y de los días de tu rutina. Lo ves antes de usarlo.',
     open: 'Que la app proponga uno',
     another: 'Que la app proponga otro',
     title: 'Plan propuesto',
@@ -88,7 +88,7 @@ export const plan = {
     legs: 'La larga queda lejos de tus días de pierna, si se puede.',
     replaces: 'Reemplaza el plan que tienes ahora.',
     use: 'Usar este plan',
-    pickOne: 'Escoge al menos un día',
+    pickOne: 'Elige al menos un día',
     writeIt: 'Escribe cuánto aguantas',
   },
   advice: {
@@ -104,7 +104,7 @@ export const plan = {
     },
     volver: {
       title: 'Vuelve más suave',
-      why: 'Llevas dos semanas o más sin salir. Baja el plan y, cada semana que cumplas, te propongo subir.',
+      why: 'Llevas dos semanas o más sin salir. Baja el plan y vuelve a subir de a poco, con cada semana que cumplas.',
       yes: 'Bajar el plan',
     },
     no: 'Dejarlo así',
@@ -122,13 +122,13 @@ export const plan = {
     more: { hour: 'Una hora más', minute: 'Cinco minutos más' },
     less: { hour: 'Una hora menos', minute: 'Cinco minutos menos' },
     pm: (pm: boolean): string => (pm ? 'p. m.' : 'a. m.'),
-    denied: 'Sin el permiso de notificaciones no te lo puedo recordar. Dáselo a la app en los ajustes del celular.',
+    denied: 'Sin el permiso de notificaciones no hay recordatorio. Actívalo para la app en los ajustes del celular.',
     channel: 'Recordatorio de tus salidas',
     title: (sport: string) => `Hoy toca ${sport}`,
     clock: (time: string, pm: boolean) => `${time} ${pm ? 'p. m.' : 'a. m.'}`,
   },
   live: {
-    notice: 'Te aviso al llegar. La grabación sigue hasta que la termines.',
+    notice: 'El celular te avisa al llegar. La grabación sigue hasta que la termines.',
     reached: (amount: string) => `Completaste los ${amount} de hoy`,
     alert: (amount: string) => `Llegaste a ${amount}`,
     alertBody: 'Completaste lo de hoy. La grabación sigue.',

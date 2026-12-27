@@ -6,7 +6,6 @@ Cambios e ideas que propuso Julián y todavía no se hacen. Al hacer una, se bor
 
 Julián decidió el 2026-12-21 dejarlas para cuando terminen las versiones.
 
-- **Mejorar textos e íconos** en general.
 
 ## Mantener pulsado (2026-12-26, idea de Julián)
 

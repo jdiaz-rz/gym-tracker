@@ -144,7 +144,7 @@ export const discomfort: Dict['discomfort'] = {
     previewNote: 'This is how it reminds you in Today',
     muscleExercises: (muscle) => `${muscle} exercises`,
     maxWeight: 'Maximum weight',
-    maxHint: 'The load as you log it on the sheet (with dumbbells, a single one).',
+    maxHint: 'The same weight you log in your sets (with dumbbells, a single one).',
     text: 'What did they tell you?',
     textPlaceholder: 'For example: hip mobility, 5 minutes before training',
     until: 'Until when?',

@@ -2,7 +2,7 @@
 import type { ReactNode } from 'react';
 import { type KeyboardTypeOptions, Pressable, TextInput, View } from 'react-native';
 
-import type { Variant } from '@/domain/catalog';
+import { type Variant, isAssisted } from '@/domain/catalog';
 import { parseCount, parseLoad, stepText } from '@/domain/logging';
 import { type DraftText, draftValues } from '@/domain/set-draft';
 import { useT } from '@/i18n';
@@ -77,6 +77,12 @@ export function SetEntry({
     if (canSave) onSave(values);
   };
 
+  const { sheet } = t.session;
+  const loadLabel = isAssisted(variant)
+    ? sheet.loadHelp
+    : variant.equipment === 'peso_corporal'
+      ? sheet.loadAdded
+      : sheet.load;
   const loadValue = parseLoad(load);
   const decimal = (n: number) => String(Math.round(n * 10) / 10).replace('.', t.common.decimal);
   const step = `${String(variant.increment).replace('.', t.common.decimal)} ${unit}`;
@@ -108,7 +114,7 @@ export function SetEntry({
       {above}
       <View style={{ flexDirection: 'row', gap: 20 }}>
         <BigNumber
-          label={t.session.sheet.load(unit)}
+          label={loadLabel(unit)}
           a11y={r.load(number, unit)}
           value={load}
           placeholder="0"

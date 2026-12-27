@@ -1,12 +1,12 @@
 // Textos de las máquinas asistidas: ahí el peso es ayuda, así que mejorar es usar menos.
 export const assisted = {
-  loadHint: 'Carga = ayuda de la máquina: con menos peso haces más fuerza tú',
+  loadHint: 'Anota la ayuda de la máquina: con menos, haces más fuerza tú.',
   suggest: {
     less: (w: string) => `Baja la ayuda a ${w}`,
     more: (w: string) => `Sube la ayuda a ${w}`,
     keepNone: 'Ya lo haces sin ayuda: prueba la variante de peso corporal.',
     keepOnce: (reps: number) =>
-      `La vez anterior alguna serie quedó por debajo de ${reps}. Si se repite, te sugeriré más ayuda.`,
+      `La vez anterior alguna serie quedó por debajo de ${reps}. Si se repite, conviene más ayuda.`,
     keepIncomplete: (sets: number, reps: number) => `Para bajar la ayuda, haz las ${sets} series llegando a ${reps}.`,
     keepWhen: (reps: number) => `Cuando llegues a ${reps} en todas las series, toca bajar la ayuda.`,
     deloadLighter: 'Semana de descarga: un poco más de ayuda, menos series y sin llegar al fallo.',

@@ -138,7 +138,7 @@ Hacer hoy otro día programado de la semana; el de hoy pasa a la fecha de ese ot
 _Evitar_: hacer otro día
 
 **Correr la semana**:
-Pasar un día programado al día siguiente y correr uno a uno los que siguen; el domingo recibe el último. Si no cabe, el último queda saltado.
+Pasar un día programado al día siguiente y correr uno a uno los que siguen; el domingo recibe el último. Si no cabe, el último queda saltado. En la interfaz: «Mover la semana».
 
 **Saltar día**:
 Marcar un día programado como no realizado esta semana. No modifica la rutina.
@@ -166,7 +166,7 @@ _Evitar_: set
 Lo que se escribió en una serie sin tocar ✓. Se conserva hasta el final del día y Hoy lo avisa, pero no cuenta para el progreso, los récords ni el historial hasta que se guarde.
 
 **Carga**:
-El peso anotado en una serie, en la unidad de la variante. Con barra es el total incluida la barra; con par de mancuernas, el de una mancuerna; en ejercicios con peso corporal, el lastre añadido (0 si no hay); en máquina asistida, la ayuda.
+El peso anotado en una serie, en la unidad de la variante. Con barra es el total incluida la barra; con par de mancuernas, el de una mancuerna; en ejercicios con peso corporal, el lastre añadido (0 si no hay); en máquina asistida, la ayuda. En la interfaz: «Peso»; «Lastre» en ejercicios con peso corporal y «Ayuda» en máquina asistida, para que nadie anote lo que pesa.
 _Evitar_: peso (cuando puede confundirse con el peso corporal)
 
 **Discos por lado**:

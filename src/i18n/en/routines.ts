@@ -60,7 +60,7 @@ export const routines: Dict['routines'] = {
     restLabel: 'Rest days after it',
     cycleNote:
       'You get the day after the last one you did, whatever the date. If you miss a day, it stays due until you do it or skip it.',
-    tapNote: 'Tap a day to edit its exercises. Press and hold it to move it.',
+    tapNote: 'Tap a day to edit its exercises. To move it, press and hold it, then drag.',
     tooManyDays: 'To switch to weekdays, the routine can have at most 7 days.',
     restAfter: (n) => (n === 0 ? 'No rest after' : n === 1 ? '1 rest day after' : `${n} rest days after`),
     lessRest: 'One rest day less',
