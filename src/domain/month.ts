@@ -112,6 +112,20 @@ function part({ lift, now, before }: DayRecord, date: string): number {
   return load || (now.reps - before.reps) / Math.max(before.reps, 1) / 30;
 }
 
+/** Todo lo que subió en el mes, de lo que más a lo que menos. */
+export function monthRises(
+  lifts: MonthLift[],
+  { year, month }: { year: number; month: number },
+  today: string,
+): DayRecord[] {
+  const span = monthSpan(year, month, today);
+  if (!span) return [];
+  const last = shiftMonth(year, month, -1);
+  const lastMonth = monthRange(last.year, last.month);
+  const rises = lifts.flatMap((l) => riseOf(l, span, lastMonth) ?? []);
+  return rises.sort((a, b) => part(b, span.to) - part(a, span.to));
+}
+
 export function monthSummary(
   lifts: MonthLift[],
   times: SetTime[],
@@ -126,11 +140,10 @@ export function monthSummary(
   const lastMonth = monthRange(last.year, last.month);
   const known = first !== null && daysBetween(lastMonth.from, first) <= LATE_START_DAYS;
   const same = spanBefore(year, month, today);
-  const rises = lifts.flatMap((l) => riseOf(l, span, lastMonth) ?? []);
   return {
     now: totalsIn(lifts, times, span),
     before: known ? { span: same, totals: totalsIn(lifts, times, same) } : null,
-    risen: rises.sort((a, b) => part(b, span.to) - part(a, span.to)).slice(0, RISEN),
+    risen: monthRises(lifts, { year, month }, today).slice(0, RISEN),
     work: workByMuscle(
       lifts.map((l) => ({
         primary: l.primary,

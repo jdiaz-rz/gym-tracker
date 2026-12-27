@@ -73,12 +73,18 @@ export function GymImage({
         </Text>
       ) : null}
       {text.linesTitle ? (
-        <Text x={at.side} y={at.linesTitleY} fontSize={at.stats.label} {...soft}>
+        <Text x={at.side} y={at.linesTitleY} fontSize={at.linesTitle} {...soft}>
           {text.linesTitle}
         </Text>
       ) : null}
       {at.lines.map((l, i) => (
-        <Text key={`n${i}`} x={at.side} y={l.y} fontSize={at.line} fill={textColor} {...drawnType(500, 100)}>
+        <Text
+          key={`n${i}`}
+          x={at.side}
+          y={l.y}
+          fontSize={at.line}
+          fill={textColor}
+          {...drawnType(l.strong ? 650 : 500, 100)}>
           {l.name}
         </Text>
       ))}

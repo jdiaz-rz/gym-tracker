@@ -2,16 +2,20 @@
 import type { Dict } from '@/i18n/es';
 
 import { type Muscle, zoneOf } from './anatomy';
+import { type GymImageData, type GymItem, type Picked, sharedUnit } from './gym-image-pick';
 import { capitalize, longDate, setText, loadText } from './logging';
 import { IMAGE_SIZES, type ImageShape, imageText, isColor } from './outing-image';
-import { bestSet } from './records';
-import type { DayLift, DayRecord, RankNews } from './summary';
+import { fromKg } from './units';
 
-export type GymStat = 'sets' | 'time' | 'kg' | 'records' | 'rank' | 'list';
-export const GYM_STATS: GymStat[] = ['sets', 'time', 'kg', 'records', 'rank', 'list'];
+export type GymStat = 'sets' | 'time' | 'kg' | 'records' | 'list' | 'sum' | 'tops' | 'total' | 'rank';
+/** Con «Kilos movidos» y con «Peso máximo» se pueden mostrar datos distintos. */
+const MOVED_STATS: GymStat[] = ['sets', 'time', 'kg', 'records', 'rank', 'list'];
+const MAX_STATS: GymStat[] = ['sets', 'time', 'tops', 'sum', 'total', 'rank'];
+export type GymWeight = 'movidos' | 'maximo';
 export type GymLook = {
   back: 'negro' | 'transparente';
   shape: ImageShape;
+  weight: GymWeight;
   textColor: string;
   bodyColor: string;
   stats: Record<GymStat, boolean>;
@@ -20,9 +24,20 @@ export type GymLook = {
 const FIRST: GymLook = {
   back: 'negro',
   shape: 'historia',
+  weight: 'movidos',
   textColor: '#FFFFFF',
   bodyColor: '#E03131',
-  stats: { sets: true, time: true, kg: true, records: true, rank: true, list: false },
+  stats: {
+    sets: true,
+    time: true,
+    kg: true,
+    records: true,
+    list: false,
+    sum: true,
+    tops: true,
+    total: true,
+    rank: true,
+  },
 };
 
 /** Lo que la persona eligió la última vez. Lo que falte o no se entienda queda como viene de fábrica. */
@@ -41,39 +56,35 @@ export function readGymLook(text: string | null): GymLook {
   return {
     back: saved.back === 'transparente' ? 'transparente' : 'negro',
     shape: saved.shape === 'cuadrada' ? 'cuadrada' : 'historia',
+    weight: saved.weight === 'maximo' ? 'maximo' : 'movidos',
     textColor: isColor(saved.textColor) ? saved.textColor : FIRST.textColor,
     bodyColor: isColor(saved.bodyColor) ? saved.bodyColor : FIRST.bodyColor,
-    stats: Object.fromEntries(GYM_STATS.map((id) => [id, stat(id)])) as Record<GymStat, boolean>,
+    stats: Object.fromEntries((Object.keys(FIRST.stats) as GymStat[]).map((id) => [id, stat(id)])) as Record<
+      GymStat,
+      boolean
+    >,
   };
 }
 
-type Common = { sets: number; minutes: number; kg: number; muscles: Muscle[]; records: DayRecord[] };
-export type GymImageData =
-  | (Common & {
-      kind: 'dia';
-      date: string;
-      /** El día de la rutina; null si no era de ninguna. */
-      name: string | null;
-      /** Solo si se subió de rango o se sacó el primero. */
-      rank: RankNews | null;
-      lifts: DayLift[];
-    })
-  | (Common & { kind: 'mes'; year: number; month: number; days: number });
-
-/** Lo que se puede mostrar u ocultar: solo lo que hay. La lista completa no cabe en la cuadrada. */
-export function statsOf(data: GymImageData, shape: ImageShape): GymStat[] {
+/** Lo que se puede mostrar u ocultar: solo lo que hay. La mejor serie de cada ejercicio no cabe en la cuadrada. */
+export function statsOf(data: GymImageData, picked: Picked, look: GymLook): GymStat[] {
+  // Con solo los tres del powerlifting, la suma y el total serían la misma cifra.
+  const same = picked.total !== null && look.stats.total && picked.sum?.count === 3;
   const has: Record<GymStat, boolean> = {
-    sets: data.sets > 0,
+    sets: picked.sets > 0,
     time: data.minutes > 0,
-    kg: data.kg > 0,
-    records: data.records.length > 0,
-    rank: data.kind === 'dia' && data.rank !== null,
-    list: data.kind === 'dia' && shape === 'historia',
+    kg: picked.kg > 0,
+    records: picked.records.length > 0,
+    list: picked.items.length > 0 && look.shape === 'historia',
+    sum: picked.sum !== null && !same,
+    tops: picked.tops.length > 0,
+    total: picked.total !== null,
+    rank: picked.rank !== null,
   };
-  return GYM_STATS.filter((id) => has[id]);
+  return (look.weight === 'maximo' ? MAX_STATS : MOVED_STATS).filter((id) => has[id]);
 }
 
-export type ImageLine = { name: string; value: string };
+export type ImageLine = { name: string; value: string; strong?: boolean };
 export type GymImageText = {
   /** La fecha, o el mes con su año. */
   kicker: string;
@@ -87,30 +98,37 @@ export type GymImageText = {
 };
 
 const MAX_RECORDS = 3;
-const MAX_LIST = 10;
+/** Renglones de ejercicios que caben, con el «y 4 más». El total ocupa uno. */
+const MAX_LIST: Record<ImageShape, number> = { historia: 10, cuadrada: 4 };
 
-export function gymImageText(data: GymImageData, look: GymLook, t: Dict): GymImageText {
+export function gymImageText(data: GymImageData, picked: Picked, look: GymLook, t: Dict): GymImageText {
   const k = t.gymImage;
-  const on = new Set(statsOf(data, look.shape).filter((id) => look.stats[id]));
-  const lineOf = (lift: DayLift, set: { weightKg: number; reps: number }): ImageLine => ({
-    name: lift.exerciseName,
-    value: setText(loadText(set.weightKg, lift.unit, t), lift.unit, String(set.reps), t),
+  const on = new Set(statsOf(data, picked, look).filter((id) => look.stats[id]));
+  const lineOf = ({ item, set }: { item: GymItem; set: { weightKg: number; reps: number } }): ImageLine => ({
+    name: item.name,
+    value: setText(loadText(set.weightKg, item.unit, t), item.unit, String(set.reps), t),
   });
+  const cut = (all: ImageLine[]): ImageLine[] => {
+    const max = MAX_LIST[look.shape] - (on.has('total') ? 1 : 0);
+    if (all.length <= max) return all;
+    return [...all.slice(0, max - 1), { name: k.more(all.length - max + 1), value: '' }];
+  };
+  const unit = sharedUnit(picked.tops.map((top) => top.item));
+  const weight = (kg: number) => `${(Math.round(fromKg(kg, unit) * 10) / 10).toLocaleString(t.common.locale)} ${unit}`;
   let lines: ImageLine[] = [];
   let linesTitle: string | null = null;
-  if (data.kind === 'dia' && on.has('list')) {
+  if (on.has('tops')) {
+    lines = cut(picked.tops.map(lineOf));
+    linesTitle = k.maxTitle;
+  } else if (on.has('list')) {
     // Con la lista ya salen los ejercicios de los récords.
-    const all = data.lifts.flatMap((l) => {
-      const best = bestSet(l.sets, l.rule, data.date) ?? l.sets[0];
-      return best ? [lineOf(l, best)] : [];
-    });
-    lines = all.length > MAX_LIST ? all.slice(0, MAX_LIST - 1) : all;
-    if (lines.length < all.length) lines.push({ name: k.more(all.length - lines.length), value: '' });
+    lines = cut(picked.items.flatMap((item) => (item.best ? [lineOf({ item, set: item.best })] : [])));
     linesTitle = k.bestSets;
   } else if (on.has('records')) {
-    lines = data.records.slice(0, MAX_RECORDS).map((r) => lineOf(r.lift, r.now));
-    linesTitle = data.kind === 'mes' ? t.month.risen : k.records(data.records.length);
+    lines = picked.records.slice(0, MAX_RECORDS).map(lineOf);
+    linesTitle = data.kind === 'mes' ? t.month.risen : k.records(picked.records.length);
   }
+  if (on.has('total')) lines.push({ name: k.total, value: weight(picked.total ?? 0), strong: true });
   const time = data.minutes < 600 ? data.minutes : Math.round(data.minutes / 60) * 60;
   return {
     kicker:
@@ -118,18 +136,19 @@ export function gymImageText(data: GymImageData, look: GymLook, t: Dict): GymIma
     title: data.kind === 'dia' ? (data.name ?? t.summary.workout).replace(/\s*\/\s*/g, '/') : null,
     big: data.kind === 'mes' ? { amount: String(data.days), unit: t.month.days(data.days) } : null,
     note:
-      data.kind === 'dia' && data.rank && on.has('rank')
-        ? (data.rank.kind === 'primero' ? k.firstRank : k.rankUp)(
-            t.ranks.names[data.rank.rank],
-            t.labels.muscles[data.rank.muscle],
+      picked.rank && on.has('rank')
+        ? (picked.rank.kind === 'primero' ? k.firstRank : k.rankUp)(
+            t.ranks.names[picked.rank.rank],
+            t.labels.muscles[picked.rank.muscle],
           )
         : null,
     linesTitle: lines.length ? linesTitle : null,
     lines,
     stats: [
-      on.has('sets') ? { label: capitalize(t.summary.setsLabel(data.sets)), value: String(data.sets) } : null,
+      on.has('sets') ? { label: capitalize(t.summary.setsLabel(picked.sets)), value: String(picked.sets) } : null,
       on.has('time') ? { label: t.month.rows.minutes, value: t.month.time(Math.floor(time / 60), time % 60) } : null,
-      on.has('kg') ? { label: k.moved, value: `${data.kg.toLocaleString(t.common.locale)} kg` } : null,
+      on.has('kg') ? { label: k.moved, value: `${picked.kg.toLocaleString(t.common.locale)} kg` } : null,
+      on.has('sum') && picked.sum ? { label: k.sum(picked.sum.count), value: weight(picked.sum.kg) } : null,
     ].filter((s) => s !== null),
   };
 }
@@ -145,10 +164,15 @@ const TEXT: Record<
 const [WIDE, NAME, VALUE] = [0.66, 0.51, 0.56];
 /** Lo que se separan los datos de abajo, en partes de su tamaño. */
 const APART = 1.1;
+const TIGHT = 0.45;
 /** Lo que ocupa una letra de esos números. */
 const NUMBER = 0.6;
+const LABEL = 0.55;
 /** Lo mínimo a que se achica un renglón antes de cortar el nombre. */
 const SHRINK = 0.75;
+/** Con más renglones que estos van más pequeños, para que el cuerpo no quede diminuto. */
+const MANY = 7;
+const CLOSER = 0.82;
 
 export type Box = { x: number; y: number; width: number; height: number };
 
@@ -165,16 +189,20 @@ export function gymImageLayout(shape: ImageShape, text: GymImageText) {
   const room = width - 2 * side;
   // Cada dato ocupa lo más ancho entre su nombre y su número: «Series» puede ser más largo que «6».
   const widths = text.stats.map((v) =>
-    Math.max(v.value.length * NUMBER * stats.value, v.label.length * NAME * stats.label),
+    Math.max(v.value.length * NUMBER * stats.value, v.label.length * LABEL * stats.label),
   );
   const used = widths.reduce((n, w) => n + w, 0);
   const gaps = Math.max(1, widths.length - 1);
-  const gap = Math.min(APART * stats.value, (room - used) / gaps);
-  const starts = widths.map((_, i) => side + widths.slice(0, i).reduce((x, w) => x + w + gap, 0));
+  // Si no caben, se achican todos por igual y queda un espacio mínimo entre ellos.
+  const fit = Math.min(1, (room - gaps * TIGHT * stats.value) / Math.max(1, used));
+  const gap = Math.min(APART * stats.value, (room - used * fit) / gaps);
+  const starts = widths.map((_, i) => side + widths.slice(0, i).reduce((x, w) => x + w * fit + gap, 0));
+  const row = { ...stats, starts, value: stats.value * fit, label: stats.label * fit };
   let y = text.stats.length ? stats.top - s.gap : stats.top;
 
   const longest = Math.max(1, ...text.lines.map((l) => l.name.length * NAME + l.value.length * VALUE + 1));
-  const line = Math.max(s.line * SHRINK, Math.min(s.line, room / longest));
+  const most = text.lines.length > MANY ? s.line * CLOSER : s.line;
+  const line = Math.max(s.line * SHRINK, Math.min(most, room / longest));
   const lines = text.lines.map((l) => {
     const fits = Math.floor((room / line - 1 - l.value.length * VALUE) / NAME);
     return { ...l, name: l.name.length > fits ? `${l.name.slice(0, fits - 1).trimEnd()}…` : l.name, y: 0 };
@@ -200,7 +228,7 @@ export function gymImageLayout(shape: ImageShape, text: GymImageText) {
   y -= kickerSize + s.gap;
   const body: Box = { x: side, y: s.top, width: room, height: Math.max(0, y - s.top) };
   return {
-    ...{ side, right: width - side, stats: { ...stats, starts }, line, lines, linesTitleY, noteSize, noteY },
+    ...{ side, right: width - side, stats: row, line, lines, linesTitle: stats.label, linesTitleY, noteSize, noteY },
     ...{ titleSize, titleY, bigSize, unit: s.unit, kickerSize, kickerY, body },
   };
 }

@@ -19,6 +19,8 @@ import { getSetting, setSetting } from './settings';
 
 export type MonthData = {
   gym: MonthSummary;
+  /** Cada ejercicio con sus series, también las de antes. */
+  lifts: MonthLift[];
   /** Primer día con series de siempre. */
   first: string | null;
   /** Solo los deportes con salidas ese mes. */
@@ -93,7 +95,7 @@ export async function loadMonth(
     const totals = totalsOf(await listOutings(db, sport, from, to));
     if (totals.count) outings.push({ sport, totals });
   }
-  return { gym, first, outings };
+  return { gym, lifts: [...lifts.values()], first, outings };
 }
 
 const SEEN = 'month_seen';

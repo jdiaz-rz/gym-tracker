@@ -1,110 +1,194 @@
 import { es } from '@/i18n/es';
 
-import { type GymImageData, bodyPart, gymImageLayout, gymImageText, readGymLook, statsOf, tonesOf } from '../gym-image';
-import type { DayLift } from '../summary';
+import { bodyPart, type GymLook, gymImageLayout, gymImageText, readGymLook, statsOf, tonesOf } from '../gym-image';
+import { type GymImageData, type GymItem, pickItems } from '../gym-image-pick';
+import type { RankNews } from '../summary';
 
-const lift = (exerciseName: string, weightKg: number, reps: number): DayLift => ({
-  exerciseId: exerciseName,
-  exerciseName,
-  variantId: exerciseName,
+const item = (id: string, weightKg: number, reps = 8, more: Partial<GymItem> = {}): GymItem => ({
+  id,
+  name: id,
   unit: 'kg',
-  bodyKg: 0,
-  pair: false,
-  rule: { kind: 'carga' },
-  sets: [
-    { weightKg: weightKg - 5, reps },
-    { weightKg, reps },
-  ],
-  before: [],
+  assisted: false,
+  primary: 'pecho',
+  secondary: [],
+  sets: 2,
+  kg: weightKg * reps * 2,
+  best: { weightKg, reps },
+  top: { weightKg, reps },
+  ...more,
 });
-const lifts = Array.from({ length: 12 }, (_, i) => lift(`Ejercicio ${i + 1}`, 60 + i, 8));
-const record = (l: DayLift) => ({ lift: l, now: l.sets[1], before: l.sets[0] });
-const day: GymImageData = {
+const many = Array.from({ length: 12 }, (_, i) => item(`Ejercicio ${i + 1}`, 60 + i));
+const rank = { muscle: 'dorsal', kind: 'subio', rank: 'oro' } as RankNews;
+const day = (items: GymItem[] = many, ranks: RankNews[] = []): GymImageData => ({
   kind: 'dia',
   date: '2026-12-26',
   name: 'Pecho / Espalda',
-  sets: 24,
   minutes: 72,
-  kg: 13752,
-  muscles: ['pecho', 'dorsal'],
-  records: lifts.slice(0, 4).map(record),
-  rank: null,
-  lifts,
-};
-const month: GymImageData = {
+  items,
+  records: items.slice(0, 4).map((i) => ({ id: i.id, set: i.best! })),
+  ranks,
+});
+const month = (items: GymItem[] = many): GymImageData => ({
   kind: 'mes',
   year: 2026,
   month: 12,
   days: 22,
-  sets: 412,
   minutes: 1500,
-  kg: 184320,
-  muscles: ['pecho'],
+  items,
   records: [],
-};
+});
 const look = readGymLook(null);
+const max: GymLook = { ...look, weight: 'maximo' };
+const list: GymLook = { ...look, stats: { ...look.stats, list: true } };
+const textOf = (data: GymImageData, l: GymLook, out: string[] = []) =>
+  gymImageText(data, pickItems(data, new Set(out)), l, es);
+const three = [item('press-banca.barra', 100, 1), item('sentadilla.barra', 120, 3), item('peso-muerto.barra', 140, 2)];
 
-describe('lo que dice la imagen', () => {
+describe('con kilos movidos', () => {
   it('un entreno: fecha, día, hasta tres récords y los datos', () => {
-    const text = gymImageText(day, look, es);
+    const text = textOf(day(), look);
     expect(text.title).toBe('Pecho/Espalda');
     expect(text.kicker).toMatch(/^Sábado/);
     expect(text.linesTitle).toBe('Récords');
     expect(text.lines).toHaveLength(3);
     expect(text.lines[0]).toEqual({ name: 'Ejercicio 1', value: '60 kg × 8' });
-    expect(text.stats.map((s) => s.value)).toEqual(['24', '1 h 12 min', expect.stringMatching(/^13.752 kg$/)]);
+    expect(text.stats.map((s) => s.value)).toEqual(['24', '1 h 12 min', expect.stringMatching(/^12.576 kg$/)]);
   });
   it('un mes: los días en grande y las horas sin minutos', () => {
-    const text = gymImageText(month, look, es);
+    const text = textOf(month(), look);
     expect(text.big).toEqual({ amount: '22', unit: 'días entrenados' });
     expect(text.stats[1].value).toBe('25 h');
     expect(text.lines).toEqual([]);
     expect(text.linesTitle).toBeNull();
   });
-  it('la lista completa reemplaza a los récords, con tope, y no cabe en la cuadrada', () => {
-    const all = { ...look, stats: { ...look.stats, list: true } };
-    const text = gymImageText(day, all, es);
+  it('la mejor serie de cada uno reemplaza a los récords, con tope, y no cabe en la cuadrada', () => {
+    const text = textOf(day(), list);
     expect(text.lines).toHaveLength(10);
     expect(text.lines[9]).toEqual({ name: 'y 3 más', value: '' });
-    expect(gymImageText(day, { ...all, shape: 'cuadrada' }, es).lines).toHaveLength(3);
+    expect(textOf(day(), { ...list, shape: 'cuadrada' }).linesTitle).toBe('Récords');
   });
   it('lo que se quita no sale, y solo se ofrece lo que hay', () => {
     const none = { ...look, stats: { ...look.stats, records: false, kg: false } };
-    expect(gymImageText(day, none, es).lines).toEqual([]);
-    expect(gymImageText(day, none, es).stats).toHaveLength(2);
-    expect(statsOf(month, 'historia')).toEqual(['sets', 'time', 'kg']);
-    expect(statsOf({ ...day, minutes: 0 }, 'historia')).toEqual(['sets', 'kg', 'records', 'list']);
+    expect(textOf(day(), none).lines).toEqual([]);
+    expect(textOf(day(), none).stats).toHaveLength(2);
+    const offered = (data: GymImageData, l = look) => statsOf(data, pickItems(data, new Set()), l);
+    expect(offered(month())).toEqual(['sets', 'time', 'kg', 'list']);
+    expect(offered({ ...day(), minutes: 0 })).toEqual(['sets', 'kg', 'records', 'list']);
+    expect(offered(day(), max)).toEqual(['sets', 'time', 'tops', 'sum']);
+  });
+});
+
+describe('con peso máximo', () => {
+  it('del más pesado al menos y con su suma, sin kilos movidos', () => {
+    const data = day([item('Press', 70), item('Inclinado', 40), item('Remo', 90)]);
+    const text = textOf(data, max);
+    expect(text.linesTitle).toBe('Peso máximo');
+    expect(text.lines.map((l) => l.value)).toEqual(['90 kg × 8', '70 kg × 8', '40 kg × 8']);
+    expect(text.stats.at(-1)).toEqual({ label: 'Suma de 3 máximos', value: '200 kg' });
+    expect(text.stats.map((s) => s.label)).not.toContain('Kilos movidos');
+  });
+  it('en la cuadrada caben tres y dice cuántos faltan, pero la suma los cuenta todos', () => {
+    const text = textOf(day(), { ...max, shape: 'cuadrada' });
+    expect(text.lines).toHaveLength(4);
+    expect(text.lines[3].name).toBe('y 9 más');
+    expect(text.stats.at(-1)!.label).toBe('Suma de 12 máximos');
+  });
+  it('la asistida no entra, y sin lastre sale con sus repeticiones pero no suma', () => {
+    const data = day([item('Press', 70), item('Asistida', 25, 10, { assisted: true }), item('Dominadas', 0, 9)]);
+    const text = textOf(data, max);
+    expect(text.lines.map((l) => [l.name, l.value])).toEqual([
+      ['Press', '70 kg × 8'],
+      ['Dominadas', '9 reps'],
+    ]);
+    expect(text.stats.map((s) => s.label)).toEqual(['Series', 'Tiempo']);
+  });
+  it('el total de powerlifting sale solo con los tres, y no con otros equipos', () => {
+    expect(textOf(day(three), max).lines.at(-1)).toEqual({
+      name: 'Total de powerlifting',
+      value: '360 kg',
+      strong: true,
+    });
+    // La suma sería la misma cifra: sale solo si se quita el total.
+    expect(textOf(day(three), max).stats).toHaveLength(2);
+    expect(textOf(day(three), { ...max, stats: { ...max.stats, total: false } }).stats.at(-1)!.value).toBe('360 kg');
+    expect(textOf(day(three), look).lines.some((l) => l.strong)).toBe(false);
+    expect(pickItems(day(three), new Set(['sentadilla.barra'])).total).toBeNull();
+    expect(pickItems(day([...three.slice(0, 2), item('peso-muerto-rumano.barra', 90)]), new Set()).total).toBeNull();
+    // Con las dos formas de peso muerto, vale la más pesada.
+    expect(pickItems(day([...three, item('peso-muerto-sumo.barra', 150)]), new Set()).total).toBe(370);
+  });
+  it('en libras solo si todos están en libras', () => {
+    const lb = { unit: 'lb' as const };
+    const kg100 = 45.359237;
+    const both = day([item('A', kg100, 5, lb), item('B', kg100 * 2, 5, lb)]);
+    expect(textOf(both, max).stats.at(-1)!.value).toBe('300 lb');
+    expect(textOf(day([item('A', 45, 5, lb), item('B', 55)]), max).stats.at(-1)!.value).toBe('100 kg');
+  });
+});
+
+describe('los ejercicios que se quitan', () => {
+  const data = day(
+    [item('Press', 70), item('Remo', 90, 8, { primary: 'dorsal' }), item('Jalón', 60, 8, { primary: 'dorsal' })],
+    [rank],
+  );
+  it('se llevan sus series, kilos, récord, rango y músculo, pero no el tiempo', () => {
+    const all = pickItems(data, new Set());
+    expect(all).toMatchObject({ sets: 6, kg: 3520, muscles: ['pecho', 'dorsal'], rank });
+    const some = pickItems(data, new Set(['Remo', 'Jalón']));
+    expect(some).toMatchObject({ sets: 2, kg: 1120, muscles: ['pecho'], rank: null, sum: null });
+    expect(some.records.map((r) => r.item.id)).toEqual(['Press']);
+    expect(textOf(data, look, ['Remo', 'Jalón']).stats[1].value).toBe('1 h 12 min');
+  });
+  it('el rango sigue si queda otro ejercicio de ese músculo', () => {
+    expect(pickItems(data, new Set(['Remo'])).rank).toBe(rank);
+  });
+  it('sin ninguno no falla', () => {
+    for (const d of [data, month()]) {
+      const text = textOf(
+        d,
+        max,
+        d.items.map((i) => i.id),
+      );
+      expect(text.lines).toEqual([]);
+      expect(gymImageLayout('historia', text).body.height).toBeGreaterThan(100);
+    }
+  });
+  it('en el mes se encienden los tres músculos más trabajados de los marcados', () => {
+    const items = [
+      item('A', 50, 8, { sets: 9 }),
+      item('B', 50, 8, { primary: 'dorsal', sets: 8 }),
+      item('C', 50, 8, { primary: 'biceps', sets: 7 }),
+      item('D', 50, 8, { primary: 'cuadriceps', sets: 6 }),
+    ];
+    expect(pickItems(month(items), new Set()).muscles).toEqual(['pecho', 'dorsal', 'biceps']);
+    expect(pickItems(month(items), new Set(['A'])).muscles).toEqual(['dorsal', 'biceps', 'cuadriceps']);
   });
 });
 
 describe('cómo se acomoda', () => {
   it('nada se sale ni se monta, tampoco con todo prendido', () => {
-    const all = { ...look, stats: { ...look.stats, list: true } };
+    const heavy = [...three, ...many].map((i) => ({ ...i, sets: 40, kg: 90000 }));
     for (const shape of ['historia', 'cuadrada'] as const)
-      for (const data of [day, month]) {
-        const text = gymImageText(data, { ...all, shape }, es);
-        const at = gymImageLayout(shape, text);
-        expect(at.body.height).toBeGreaterThan(100);
-        expect(at.kickerY).toBeGreaterThan(at.body.y + at.body.height);
-        expect(at.titleY).toBeGreaterThan(at.kickerY);
-        const ys = at.lines.map((l) => l.y);
-        expect([...ys].sort((a, b) => a - b)).toEqual(ys);
-        if (ys.length) expect(at.stats.labelY).toBeGreaterThan(ys[ys.length - 1]);
-        const { starts, value } = at.stats;
-        const last = text.stats.length - 1;
-        expect(starts[last] + text.stats[last].value.length * value * 0.6).toBeLessThanOrEqual(at.right + 0.01);
-      }
-  });
-  it('«Series» y «Tiempo» no quedan pegados aunque los números sean cortos', () => {
-    const at = gymImageLayout('historia', gymImageText({ ...day, sets: 6, minutes: 45, kg: 2520 }, look, es));
-    expect(at.stats.starts[1] - at.stats.starts[0]).toBeGreaterThan('Series'.length * at.stats.label * 0.5 + 15);
+      for (const base of [list, max])
+        for (const data of [day(heavy, [rank]), month(heavy)]) {
+          const text = textOf(data, { ...base, shape }, []);
+          const at = gymImageLayout(shape, text);
+          expect(at.body.height).toBeGreaterThan(85);
+          expect(at.kickerY).toBeGreaterThan(at.body.y + at.body.height);
+          expect(at.titleY).toBeGreaterThan(at.kickerY);
+          const ys = at.lines.map((l) => l.y);
+          expect([...ys].sort((a, b) => a - b)).toEqual(ys);
+          expect(at.stats.labelY).toBeGreaterThan(ys.at(-1) ?? 0);
+          const { starts, value, label } = at.stats;
+          text.stats.forEach((s, i) => {
+            const end = starts[i] + Math.max(s.value.length * value * 0.6, s.label.length * label * 0.55);
+            expect(end).toBeLessThanOrEqual((starts[i + 1] ?? at.right + 5.01) - 5);
+          });
+        }
   });
   it('un nombre muy largo se corta', () => {
-    const long = {
-      ...day,
-      records: [record(lift('Extensión de tríceps por encima de la cabeza con cuerda', 32.5, 12))],
-    };
-    const [line] = gymImageLayout('historia', gymImageText(long, look, es)).lines;
+    const long = day([item('Extensión de tríceps por encima de la cabeza con cuerda', 32.5, 12)]);
+    const [line] = gymImageLayout('historia', textOf(long, look)).lines;
     expect(line.name).toMatch(/…$/);
     expect(line.value).toBe('32,5 kg × 12');
   });
@@ -112,10 +196,8 @@ describe('cómo se acomoda', () => {
 
 it('lo guardado y dañado vuelve a lo de fábrica', () => {
   expect(readGymLook('{mal')).toEqual(look);
-  expect(readGymLook('{"textColor":"rojo","stats":{"list":true,"sets":3}}')).toEqual({
-    ...look,
-    stats: { ...look.stats, list: true },
-  });
+  expect(readGymLook('{"textColor":"rojo","weight":"otro","stats":{"list":true,"sets":3}}')).toEqual(list);
+  expect(readGymLook('{"weight":"maximo"}')).toEqual(max);
 });
 
 it('la mitad del cuerpo y los tonos', () => {

@@ -1,5 +1,5 @@
 // Lo que se puede cambiar de la imagen de un entreno o de un mes: fondo, tamaño, colores y datos.
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { View } from 'react-native';
 
 import type { GymLook, GymStat } from '@/domain/gym-image';
@@ -14,17 +14,20 @@ export function GymLookEditor({
   onChange,
   stats,
   month,
+  exercises,
 }: {
   look: GymLook;
   onChange: (look: GymLook) => void;
   /** Los datos que hay para mostrar. */
   stats: GymStat[];
   month: boolean;
+  /** Para elegir qué ejercicios cuentan, entre el tamaño y los datos. */
+  exercises: ReactNode;
 }) {
   const t = useT();
   const k = t.image;
   // Con la lista completa ya salen los de los récords: ese botón no cambiaría nada.
-  const all = stats.includes('list') && look.stats.list;
+  const all = look.weight === 'movidos' && stats.includes('list') && look.stats.list;
   const shown = stats.filter((id) => id !== 'records' || !all);
   const [part, setPart] = useState<'bodyColor' | 'textColor'>('bodyColor');
   return (
@@ -45,7 +48,19 @@ export function GymLookEditor({
         />
       </Card>
 
+      {exercises}
+
       <Card style={PANEL}>
+        <PanelTitle title={t.gymImage.weight.title} />
+        <Segments
+          options={(['movidos', 'maximo'] as const).map((value) => ({ value, label: t.gymImage.weight[value] }))}
+          value={look.weight}
+          onChange={(weight) => onChange({ ...look, weight })}
+        />
+        <Txt variant="small" muted>
+          {t.gymImage.weightHint[look.weight]}
+        </Txt>
+        <Line />
         <PanelTitle title={k.stats.title} />
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
           {shown.map((id) => (

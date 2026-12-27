@@ -6,10 +6,12 @@ import { ScrollView, View } from 'react-native';
 import type Svg from 'react-native-svg';
 
 import { getGymLook, loadGymImage, saveGymLook } from '@/db/gym-image';
-import { type GymImageData, type GymLook, gymImageText, statsOf } from '@/domain/gym-image';
+import { type GymLook, gymImageText, statsOf } from '@/domain/gym-image';
+import { type GymImageData, pickItems } from '@/domain/gym-image-pick';
 import { useT } from '@/i18n';
 import { contentWidth, space, useTheme } from '@/theme';
 import { GymImage } from '@/ui/gym-image';
+import { GymImageExercises } from '@/ui/gym-image-exercises';
 import { GymLookEditor } from '@/ui/gym-image-look';
 import { ImageActions, ImageFrame, useImageSend } from '@/ui/image-actions';
 import { Card, ScreenTitle, Txt } from '@/ui/primitives';
@@ -24,6 +26,8 @@ export default function GymImageScreen() {
   const today = useToday();
   const [data, setData] = useState<GymImageData | null>();
   const [look, setLook] = useState<GymLook | null>(null);
+  /** Los ejercicios que se quitaron. No se guarda: cada imagen empieza con todos. */
+  const [out, setOut] = useState<ReadonlySet<string>>(new Set());
   const drawing = useRef<Svg>(null);
   const month = data?.kind === 'mes';
   const sender = useImageSend(drawing, look?.shape ?? 'historia', `fortka-${month ? 'mes' : 'entreno'}-${cual}`);
@@ -49,7 +53,8 @@ export default function GymImageScreen() {
       </View>
     );
   }
-  const text = gymImageText(data, look, t);
+  const picked = pickItems(data, out);
+  const text = gymImageText(data, picked, look, t);
   const said = [
     text.kicker,
     text.title ?? `${text.big?.amount} ${text.big?.unit}`,
@@ -72,7 +77,7 @@ export default function GymImageScreen() {
             ref={drawing}
             shape={look.shape}
             text={text}
-            muscles={data.muscles}
+            muscles={picked.muscles}
             textColor={look.textColor}
             bodyColor={look.bodyColor}
             clear={look.back === 'transparente'}
@@ -82,8 +87,21 @@ export default function GymImageScreen() {
       <ImageActions sender={sender} />
       <GymLookEditor
         look={look}
-        stats={statsOf(data, look.shape)}
+        stats={statsOf(data, picked, look)}
         month={month}
+        exercises={
+          data.items.length > 1 ? (
+            <GymImageExercises
+              items={data.items}
+              out={out}
+              month={month}
+              onChange={(next) => {
+                setOut(next);
+                sender.clearMessage();
+              }}
+            />
+          ) : null
+        }
         onChange={(next) => {
           setLook(next);
           sender.clearMessage();

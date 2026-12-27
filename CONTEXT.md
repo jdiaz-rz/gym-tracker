@@ -272,7 +272,10 @@ Carga máxima que un profesional permite en un ejercicio. La app nunca propone m
 Cómo fue un mes de gimnasio (días, series, tiempo, kilos y récords), comparado con el anterior; si el mes va en curso, hasta el mismo día de los dos. «Lo que más subió» pone la mejor serie del mes contra la del anterior o, si ese mes no se hizo, contra la primera vez de este. Incluye las salidas de los otros deportes. No se compara con un mes en que apenas se empezó a anotar.
 
 **Imagen del entreno**:
-Imagen para compartir de un entreno o de un mes: el cuerpo con los músculos trabajados, los totales y, si se quiere, los récords, el rango nuevo o la mejor serie de cada ejercicio. Se crea en el celular y nunca lleva el peso corporal, las molestias ni el perfil.
+Imagen para compartir de un entreno o de un mes: el cuerpo con los músculos trabajados, los totales y, si se quiere, los récords, el rango nuevo o la mejor serie de cada ejercicio. Cuenta solo los ejercicios marcados, y muestra los kilos movidos o el peso máximo. Se crea en el celular y nunca lleva el peso corporal, las molestias ni el perfil.
+
+**Peso máximo**:
+El peso más alto que se levantó de verdad en un ejercicio ese día o ese mes, no uno calculado. La **suma de máximos** junta el de cada ejercicio; el **total de powerlifting**, solo sentadilla, press de banca y peso muerto con barra. Las máquinas asistidas no entran. Se ve solo en la imagen del entreno.
 
 **Copia de seguridad**:
 Archivo con todos los datos de la persona (series, rutina con sus cambios, ejercicios y variantes, metas y ajustes) para guardarlo fuera del dispositivo. Importarla reemplaza todo lo que hay; lo anterior se guarda para poder deshacer la última importación.
