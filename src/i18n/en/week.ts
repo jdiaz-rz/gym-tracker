@@ -8,6 +8,8 @@ export const week: Dict['week'] = {
     rest: 'Rest',
     tapForSaved: 'Tap to do a saved day',
     didNotFit: "Didn't fit",
+    hold: 'To move a day to another date, press and hold it, then drag it there.',
+    moveTo: (day) => `Move to ${day}`,
     changedToday: "with today's changes",
     movedFrom: (day) => `moved from ${day}`,
     savedOnly: 'saved day, this week only',

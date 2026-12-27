@@ -1,5 +1,6 @@
 // Lista que se ordena arrastrando: se sostiene un renglón por su `DragHandle`, el celular vibra corto, el renglón se
-// levanta y los demás se corren para abrirle espacio. Va dentro de un `DragScroll`.
+// levanta y los demás se corren para abrirle espacio; con `onto`, en cambio, se intercambia con el que tiene debajo.
+// Va dentro de un `DragScroll`.
 import { type ReactNode, createContext, useContext, useLayoutEffect, useRef, useState } from 'react';
 import { Platform, Vibration, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
@@ -14,7 +15,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { landingOf, moveTo, shiftOf, targetOf, topOf } from '@/domain/drag';
+import { landingOf, moveTo, overOf, shiftOf, targetOf, topOf } from '@/domain/drag';
 import { radius, useTheme } from '@/theme';
 import { useDragScroll } from '@/ui/drag-scroll';
 import { CARD_BLEED } from '@/ui/primitives';
@@ -82,6 +83,7 @@ export function DragList<T>({
   keyOf,
   gap = 0,
   holdMs = HOLD_MS,
+  onto,
   onLift,
   onDrop,
   children,
@@ -90,16 +92,22 @@ export function DragList<T>({
   keyOf: (item: T) => string;
   gap?: number;
   holdMs?: number;
+  /** Para intercambiar en vez de ordenar: sobre cuáles se puede soltar cada uno. Sin ninguno, no se agarra. */
+  onto?: number[][];
   /** Se levantó. Si está abierto conviene cerrarlo; a los de arriba no, porque la lista se correría bajo el dedo. */
   onLift?: (item: T) => void;
   /** Se soltó. Si quedó donde estaba, `from` y `to` son iguales. */
   onDrop: (from: number, to: number) => void;
-  children: (item: T, index: number) => ReactNode;
+  /** `slot`: al intercambiar, el puesto que tendría si se soltara ya. */
+  children: (item: T, index: number, slot: number) => ReactNode;
 }) {
   const scroll = useDragScroll();
   // El orden recién soltado, mientras llega el guardado.
   const [dropped, setDropped] = useState<{ was: string; order: string[] } | null>(null);
   const [held, setHeld] = useState<string | null>(null);
+  /** Al intercambiar, sobre cuál va. */
+  const [over, setOver] = useState(-1);
+  const swaps = onto !== undefined;
   const keys = items.map(keyOf);
   const order = dropped?.was === keys.join() ? dropped.order : keys;
   const shown = order.map((k) => items[keys.indexOf(k)]);
@@ -138,7 +146,11 @@ export function DragList<T>({
     const end = topOf(h.length, h, gap) - gap - (h[i] ?? 0);
     const y = Math.max(0, Math.min(end, finger.get() + scroll.offset.get() - grab.get()));
     top.set(y);
-    to.set(targetOf(i, y, h, gap));
+    if (!onto) return to.set(targetOf(i, y, h, gap));
+    const next = overOf(i, y, h, gap, onto[i] ?? []);
+    if (next === to.get()) return;
+    to.set(next);
+    scheduleOnRN(setOver, next);
   };
 
   const lift = (index: number) => {
@@ -148,7 +160,8 @@ export function DragList<T>({
   };
   const drop = (a: number, b: number) => {
     setHeld(null);
-    if (a === b) from.set(-1);
+    setOver(-1);
+    if (a === b || swaps) from.set(-1);
     else setDropped({ was: keys.join(), order: moveTo(order, a, b) });
     onDrop(a, b);
   };
@@ -197,17 +210,26 @@ export function DragList<T>({
     landing.set(true);
     const target = to.get();
     top.set(
-      withTiming(landingOf(index, target, heights.get(), gap), SLIDE, () => {
-        landing.set(false);
-        scheduleOnRN(drop, index, target);
-      }),
+      withTiming(
+        swaps ? topOf(target, heights.get(), gap) : landingOf(index, target, heights.get(), gap),
+        SLIDE,
+        () => {
+          landing.set(false);
+          scheduleOnRN(drop, index, target);
+        },
+      ),
     );
   };
+
+  const lifted = held === null ? -1 : order.indexOf(held);
+  const slotOf = (i: number) => (over < 0 ? i : i === lifted ? over : i === over ? lifted : i);
 
   return (
     <View style={{ gap }}>
       {shown.map((item, i) => (
-        <GripContext key={order[i]} value={{ index: i, holdMs, onStart, onMove, onEnd }}>
+        <GripContext
+          key={order[i]}
+          value={onto && !onto[i]?.length ? null : { index: i, holdMs, onStart, onMove, onEnd }}>
           <DragRow
             index={i}
             gap={gap}
@@ -216,8 +238,9 @@ export function DragList<T>({
             onHeight={(h) => measured(order[i], h)}
             from={from}
             to={to}
-            top={top}>
-            {children(item, i)}
+            top={top}
+            swaps={swaps}>
+            {children(item, i, slotOf(i))}
           </DragRow>
         </GripContext>
       ))}
@@ -234,6 +257,7 @@ function DragRow({
   from,
   to,
   top,
+  swaps,
   children,
 }: {
   index: number;
@@ -244,6 +268,7 @@ function DragRow({
   from: SharedValue<number>;
   to: SharedValue<number>;
   top: SharedValue<number>;
+  swaps: boolean;
   children: ReactNode;
 }) {
   const c = useTheme();
@@ -253,7 +278,12 @@ function DragRow({
     if (f === index) {
       return { transform: [{ translateY: top.get() - topOf(index, heights.get(), gap) }, { scale: 1.02 }] };
     }
-    const shift = shiftOf(index, f, to.get(), heights.get(), gap);
+    const h = heights.get();
+    const shift = !swaps
+      ? shiftOf(index, f, to.get(), h, gap)
+      : index === to.get()
+        ? topOf(f, h, gap) - topOf(index, h, gap)
+        : 0;
     return { transform: [{ translateY: withTiming(shift, SLIDE) }, { scale: 1 }] };
   });
   return (

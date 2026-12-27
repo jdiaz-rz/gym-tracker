@@ -38,6 +38,7 @@ export const session = {
     rirShort: (n: string) => `, ${n} en reserva`,
     repsRange: (reps: string) => `${reps} reps`,
     notSaved: 'Sin guardar',
+    correct: 'Corregir',
     remove: 'Borrar',
     toWarmup: 'Pasar a calentamiento',
     toSet: 'Contar como serie',

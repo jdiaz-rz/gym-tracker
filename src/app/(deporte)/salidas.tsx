@@ -41,16 +41,19 @@ function History({ sport, mes }: { sport: ReturnType<typeof useOutingSport>; mes
   const [at, setAt] = useState(() => readMonth(mes) ?? readMonth(thisMonth)!);
   const [day, setDay] = useState<string | null>(null);
   const [outings, setOutings] = useState<Outing[] | null>(null);
+  /** Cambia para volver a leer. */
+  const [version, setVersion] = useState(0);
 
   useFocusEffect(
     useCallback(() => {
+      if (version < 0) return;
       let alive = true;
       const { from, to } = monthRange(at.year, at.month);
       listOutings(db, sport.id, from, to).then((list) => alive && setOutings(list));
       return () => {
         alive = false;
       };
-    }, [db, sport.id, at]),
+    }, [db, sport.id, at, version]),
   );
 
   const marks: Record<string, CalendarMark> = {};
@@ -124,7 +127,7 @@ function History({ sport, mes }: { sport: ReturnType<typeof useOutingSport>; mes
             <Txt muted>{k.noneMonth}</Txt>
           </Card>
         ) : (
-          <OutingList outings={list} sport={sport} />
+          <OutingList outings={list} sport={sport} onChanged={() => setVersion((v) => v + 1)} />
         )}
       </View>
     </ScrollView>

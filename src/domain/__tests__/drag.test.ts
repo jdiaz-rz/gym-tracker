@@ -1,4 +1,4 @@
-import { landingOf, moveTo, shiftOf, targetOf, topOf } from '../drag';
+import { landingOf, moveTo, overOf, shiftOf, targetOf, topOf } from '../drag';
 
 // Tres renglones: 60, 100 y 60 de alto, con 10 entre ellos (empiezan en 0, 70 y 180).
 const heights = [60, 100, 60];
@@ -17,6 +17,15 @@ describe('arrastrar en una lista', () => {
     expect(targetOf(2, 121, heights, GAP)).toBe(2);
     expect(targetOf(2, 119, heights, GAP)).toBe(1);
     expect(targetOf(2, 0, heights, GAP)).toBe(0);
+  });
+
+  it('al intercambiar cae sobre el que tiene debajo, si se puede', () => {
+    expect(overOf(0, 0, heights, GAP, [1, 2])).toBe(0);
+    expect(overOf(0, 45, heights, GAP, [1, 2])).toBe(1);
+    expect(overOf(0, 45, heights, GAP, [2])).toBe(0);
+    expect(overOf(0, 160, heights, GAP, [2])).toBe(2);
+    // En el espacio entre dos no cae en ninguno.
+    expect(overOf(0, 143, heights, GAP, [1, 2])).toBe(0);
   });
 
   it('los demás se corren lo que mide el que se lleva', () => {

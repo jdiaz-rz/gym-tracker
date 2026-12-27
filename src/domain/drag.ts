@@ -39,6 +39,17 @@ export function landingOf(from: number, to: number, heights: number[], gap: numb
   return topOf(to, heights, gap) + heights[to] - (heights[from] ?? 0);
 }
 
+/** Al intercambiar: el renglón de `targets` sobre el que va el centro del que se lleva, o su propio puesto si no hay. */
+export function overOf(from: number, y: number, heights: number[], gap: number, targets: number[]): number {
+  'worklet';
+  const center = y + (heights[from] ?? 0) / 2;
+  for (const j of targets) {
+    const top = topOf(j, heights, gap);
+    if (center >= top && center < top + (heights[j] ?? 0)) return j;
+  }
+  return from;
+}
+
 /** La lista con lo de `from` puesto en `to`. */
 export function moveTo<T>(list: T[], from: number, to: number): T[] {
   const next = [...list];

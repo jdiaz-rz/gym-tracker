@@ -1,6 +1,6 @@
 // Piezas de las salidas que comparten Registrar e Historial: la lista y la línea de totales.
 import { router } from 'expo-router';
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { useT } from '@/i18n';
@@ -12,6 +12,8 @@ import type { OutingSport } from '@/domain/sports';
 import { weekDates, weekStartOf, weekdayOfDate } from '@/domain/week';
 import { space, touch, useTheme } from '@/theme';
 import { useCalorieWeights } from '@/ui/calories';
+import { holding } from '@/ui/hold-menu';
+import { OutingMenu } from '@/ui/outing-menu';
 import { Card, Txt } from '@/ui/primitives';
 import { Icon, type IconName } from '@/ui/icon';
 
@@ -105,10 +107,20 @@ export function WeekTotals({
   );
 }
 
-export function OutingList({ outings, sport }: { outings: Outing[]; sport: OutingSport }) {
+export function OutingList({
+  outings,
+  sport,
+  onChanged,
+}: {
+  outings: Outing[];
+  sport: OutingSport;
+  /** Se cambió o se borró una al sostenerla. */
+  onChanged: () => void;
+}) {
   const c = useTheme();
   const t = useT();
   const weights = useCalorieWeights();
+  const [held, setHeld] = useState<Outing | null>(null);
   return (
     <Card style={{ paddingHorizontal: space.lg }}>
       {outings.map((o, i) => {
@@ -125,6 +137,7 @@ export function OutingList({ outings, sport }: { outings: Outing[]; sport: Outin
             key={o.id}
             accessibilityRole="button"
             onPress={() => openOuting(o)}
+            {...holding(() => setHeld(o))}
             style={({ pressed }) => ({
               minHeight: touch,
               paddingVertical: 14,
@@ -161,6 +174,7 @@ export function OutingList({ outings, sport }: { outings: Outing[]; sport: Outin
           </Pressable>
         );
       })}
+      {held ? <OutingMenu outing={held} onChanged={onChanged} onClose={() => setHeld(null)} /> : null}
     </Card>
   );
 }

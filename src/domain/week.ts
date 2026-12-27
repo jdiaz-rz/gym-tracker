@@ -155,6 +155,36 @@ export function swapIntoToday(plan: PlannedDay[], dayId: string, today: string):
   });
 }
 
+/**
+ * Si un día se puede pasar a esa fecha (de hoy en adelante), cambiándolo con el que haya. `locked`: hoy ya tiene
+ * series y no se toca. A una fecha ocupada solo va uno que también esté por hacer: si no, el otro quedaría en el pasado.
+ */
+export function canSwapTo(
+  plan: PlannedDay[],
+  dayId: string,
+  date: string,
+  { done, today, locked }: { done: ReadonlySet<string>; today: string; locked: boolean },
+): boolean {
+  const day = plan.find((p) => p.dayId === dayId);
+  if (!day || done.has(dayId) || day.mark === 'en_parte') return false;
+  if (date < today || date === day.date) return false;
+  if (locked && (date === today || day.date === today)) return false;
+  if (plan.some((p) => p.date === date && done.has(p.dayId))) return false;
+  const there = plan.filter((p) => p.date === date && p.mark === 'normal');
+  if (there.length === 0) return true;
+  return there.length === 1 && day.mark === 'normal' && day.date !== null && day.date >= today;
+}
+
+/** Pasa un día a esa fecha; el que estaba ahí toma la suya. */
+export function swapDates(plan: PlannedDay[], dayId: string, date: string): PlannedDay[] {
+  const from = plan.find((p) => p.dayId === dayId)!.date;
+  const there = dayOn(plan, date);
+  return plan.map((p) => {
+    if (p.dayId === dayId) return { ...p, date, mark: 'normal' };
+    return p.dayId === there?.dayId ? { ...p, date: from } : p;
+  });
+}
+
 export function setMark(plan: PlannedDay[], dayId: string, mark: Mark): PlannedDay[] {
   return plan.map((p) => (p.dayId === dayId ? { ...p, mark } : p));
 }

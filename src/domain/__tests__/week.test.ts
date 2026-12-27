@@ -3,6 +3,7 @@ import {
   addDays,
   basePlan,
   borrowCandidates,
+  canSwapTo,
   dayOn,
   missedDays,
   moveTo,
@@ -12,8 +13,10 @@ import {
   setMark,
   statusOf,
   swapCandidates,
+  swapDates,
   swapIntoToday,
   unplaceDay,
+  weekDates,
   weekStartOf,
   withStored,
 } from '../week';
@@ -93,6 +96,36 @@ describe('semana', () => {
     const sunday = swapIntoToday(base, 'd6', '2026-12-20');
     expect(dateOf(sunday, 'd6')).toBe('2026-12-20');
     expect(dayOn(sunday, '2026-12-19')).toBeNull();
+  });
+
+  it('dice a qué fechas se puede pasar un día al arrastrarlo', () => {
+    const today = '2026-12-16';
+    const dates = (plan: typeof base, id: string, done = new Set<string>(), locked = false) =>
+      weekDates(MON)
+        .filter((d) => canSwapTo(plan, id, d, { done, today, locked }))
+        .map((d) => Number(d.slice(-2)));
+    expect(dates(base, 'd3')).toEqual([17, 18, 19, 20]);
+    expect(dates(base, 'd5')).toEqual([16, 17, 19, 20]);
+    // Uno que quedó sin hacer solo cabe en una fecha libre; uno hecho no se mueve.
+    expect(dates(base, 'd1')).toEqual([20]);
+    expect(dates(base, 'd1', new Set(['d1']))).toEqual([]);
+    // Con series de hoy, hoy no se toca.
+    expect(dates(base, 'd3', new Set(), true)).toEqual([]);
+    expect(dates(base, 'd5', new Set(), true)).toEqual([17, 19, 20]);
+    // Ni se cae sobre uno hecho antes de tiempo.
+    expect(dates(base, 'd5', new Set(['d4']))).toEqual([16, 19, 20]);
+    // Uno saltado vuelve si hay lugar, y el que cae sobre él no lo mueve.
+    const skipped = setMark(base, 'd4', 'saltado');
+    expect(dates(skipped, 'd4')).toEqual([20]);
+    expect(dates(skipped, 'd5')).toEqual([16, 17, 19, 20]);
+  });
+
+  it('cambia las fechas de dos días', () => {
+    const plan = swapDates(base, 'd5', '2026-12-17');
+    expect([dateOf(plan, 'd5'), dateOf(plan, 'd4')]).toEqual(['2026-12-17', '2026-12-18']);
+    const back = swapDates(setMark(base, 'd4', 'saltado'), 'd4', '2026-12-20');
+    expect(dayOn(back, '2026-12-20')?.dayId).toBe('d4');
+    expect(dayOn(back, '2026-12-17')).toBeNull();
   });
 
   it('ofrece para intercambiar solo días que vienen, salvo que hoy sea libre', () => {

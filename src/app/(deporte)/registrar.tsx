@@ -99,7 +99,11 @@ export default function LogScreen() {
             </View>
           )}
           <SectionLabel>{k.last}</SectionLabel>
-          {shown.last.length ? <OutingList outings={shown.last} sport={sport} /> : <Txt muted>{k.none}</Txt>}
+          {shown.last.length ? (
+            <OutingList outings={shown.last} sport={sport} onChanged={reload} />
+          ) : (
+            <Txt muted>{k.none}</Txt>
+          )}
         </>
       )}
     </ScrollView>

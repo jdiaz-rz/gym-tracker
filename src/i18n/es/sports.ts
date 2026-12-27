@@ -49,6 +49,15 @@ export const sports = {
     removeNote: 'No se puede recuperar.',
     removeYes: 'Sí, borrar',
   },
+  /** Al sostener una salida. */
+  held: {
+    correct: 'Corregir',
+    sport: 'Cambiar de deporte',
+    remove: 'Borrar',
+    moveTo: (name: string) => `Pasar a ${name}`,
+    sportNote: 'Sale de esta lista y queda en la de ese deporte, con su recorrido si lo tiene.',
+    losesClimb: 'Los metros de subida se borran.',
+  },
   progress: {
     none: 'Cuando tengas salidas, aquí verás tu distancia por semana y tus mejores marcas.',
     weeklyDistance: 'Distancia por semana',

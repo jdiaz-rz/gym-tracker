@@ -6,6 +6,8 @@ export const week = {
     rest: 'Descanso',
     tapForSaved: 'Toca para hacer un día guardado',
     didNotFit: 'No cupo',
+    hold: 'Para cambiar un día de fecha, mantenlo presionado y arrástralo a otro.',
+    moveTo: (day: string) => `Pasar al ${day.toLowerCase()}`,
     changedToday: 'con cambios de hoy',
     movedFrom: (day: string) => `movido desde el ${day.toLowerCase()}`,
     savedOnly: 'día guardado, solo esta semana',

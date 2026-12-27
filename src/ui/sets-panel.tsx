@@ -23,6 +23,7 @@ import {
 import { type WarmupSet, warmupLoad } from '@/domain/warmup';
 import { useT } from '@/i18n';
 import { ZoneContext, space, useTheme } from '@/theme';
+import { HoldMenu } from '@/ui/hold-menu';
 import { BarLine, usePlates } from '@/ui/plates';
 import { Card, IconButton, SmallButton, Txt } from '@/ui/primitives';
 import { SetEntry, type SetItem, type SetValues } from '@/ui/set-entry';
@@ -78,6 +79,8 @@ export function SetsPanel(props: Props) {
   const k = t.session.entry;
   /** La que se tocó en la lista; sin tocar ninguna, la que sigue. */
   const [picked, setPicked] = useState<string | null>(null);
+  /** La guardada que se sostuvo: abre su menú. */
+  const [menu, setMenu] = useState<SetItem | null>(null);
   // Calentamientos pedidos con los botones; mientras no se toquen, los de la última vez.
   const [asked, setAsked] = useState<number | null>(null);
   const [setup, saveSetup] = usePlates();
@@ -223,6 +226,11 @@ export function SetsPanel(props: Props) {
     setPicked(key);
     props.onPick();
   };
+  /** Lo que se escogió en el menú de sostener. */
+  const chosen = (run: () => void) => {
+    setMenu(null);
+    run();
+  };
   const askWarmup = () => {
     setAsked(shownWarmups + 1);
     pick(warmKey(shownWarmups));
@@ -295,7 +303,13 @@ export function SetsPanel(props: Props) {
         {items
           .filter((i) => i !== active)
           .map((i) => (
-            <SetLine key={i.key} item={i} reps={reps} onPress={() => pick(i.key)} />
+            <SetLine
+              key={i.key}
+              item={i}
+              reps={reps}
+              onPress={() => pick(i.key)}
+              onHold={i.saved ? () => setMenu(i) : undefined}
+            />
           ))}
       </View>
       <View style={{ flexDirection: 'row', gap: space.sm, marginTop: space.sm }}>
@@ -325,6 +339,23 @@ export function SetsPanel(props: Props) {
         <SmallButton icon="add" title={k.addWarmup} onPress={askWarmup} />
       </View>
       {setup && pendingSet ? <BarLine setup={setup} variant={variant} onChange={saveSetup} /> : null}
+      {menu ? (
+        <HoldMenu
+          title={menu.warmup ? k.warmup(menu.number) : t.session.row.name(menu.number)}
+          note={k.noted(setText(menu.initial.load, menu.variant.unit, menu.initial.reps, t))}
+          onClose={() => setMenu(null)}
+          actions={[
+            { icon: 'edit', title: k.correct, onPress: () => chosen(() => pick(menu.key)) },
+            {
+              icon: 'swapDay',
+              title: menu.warmup ? k.toSet : k.toWarmup,
+              disabled: menu.typed !== null,
+              onPress: () => chosen(() => swap(menu)),
+            },
+            { icon: 'trash', title: k.remove, onPress: () => chosen(() => remove(menu)) },
+          ]}
+        />
+      ) : null}
     </>
   );
   if (!active?.saved)

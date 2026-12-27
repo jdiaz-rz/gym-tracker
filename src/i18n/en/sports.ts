@@ -47,6 +47,14 @@ export const sports: Dict['sports'] = {
     removeNote: "It can't be recovered.",
     removeYes: 'Yes, delete',
   },
+  held: {
+    correct: 'Edit',
+    sport: 'Change sport',
+    remove: 'Delete',
+    moveTo: (name) => `Move to ${name}`,
+    sportNote: 'It leaves this list and goes to that sport, with its route if it has one.',
+    losesClimb: 'The climb will be deleted.',
+  },
   progress: {
     none: "Once you have outings, you'll see your distance per week and your best marks here.",
     weeklyDistance: 'Distance per week',

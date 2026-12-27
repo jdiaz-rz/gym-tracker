@@ -4,10 +4,21 @@ import { Pressable, View } from 'react-native';
 import { setText } from '@/domain/logging';
 import { useT } from '@/i18n';
 import { space, useTheme } from '@/theme';
+import { holding } from '@/ui/hold-menu';
 import { CheckMark, Txt } from '@/ui/primitives';
 import type { SetItem } from '@/ui/set-entry';
 
-export function SetLine({ item, reps, onPress }: { item: SetItem; reps: string; onPress: () => void }) {
+export function SetLine({
+  item,
+  reps,
+  onPress,
+  onHold,
+}: {
+  item: SetItem;
+  reps: string;
+  onPress: () => void;
+  onHold?: () => void;
+}) {
   const c = useTheme();
   const t = useT();
   const k = t.session.entry;
@@ -26,6 +37,7 @@ export function SetLine({ item, reps, onPress }: { item: SetItem; reps: string; 
       accessibilityRole="button"
       accessibilityLabel={`${name}. ${value}${rir}${typed && written ? `. ${k.notSaved}` : ''}`}
       onPress={onPress}
+      {...holding(onHold)}
       style={({ pressed }) => ({
         minHeight: 50,
         borderTopWidth: 1,

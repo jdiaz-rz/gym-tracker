@@ -40,6 +40,7 @@ export const session: Dict['session'] = {
     rirShort: (n) => `, ${n} in reserve`,
     repsRange: (reps) => `${reps} reps`,
     notSaved: 'Not saved',
+    correct: 'Edit',
     remove: 'Delete',
     toWarmup: 'Turn into warm-up',
     toSet: 'Count as a set',
