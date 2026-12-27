@@ -60,6 +60,15 @@ describe('descarga', () => {
     expect(await currentDeload(db, WED)).toEqual(was);
   });
 
+  it('dura 7 días aunque empiece a fin de semana', async () => {
+    const { db, routine } = await setup();
+    await startDeload(db, routine, '2026-12-26');
+    const monday = (await loadWeekState(db, NEXT_MON))!.week;
+    expect(monday.deload).toMatchObject({ start: '2026-12-26', end: '2027-01-01' });
+    expect(monday.todayDay!.exercises[0].sets).toBe(Math.ceil(routine.days[0].exercises[0].sets / 2));
+    expect((await loadWeekState(db, '2027-01-02'))!.week.deload).toBeNull();
+  });
+
   it('baja las series de todos los días que quedan dentro, no solo las de hoy', async () => {
     const { db, routine } = await setup();
     await startDeload(db, routine, WED);
@@ -100,7 +109,7 @@ describe('descarga', () => {
   it('a mano: empieza hoy, se puede terminar antes', async () => {
     const { db, routine } = await setup();
     await startDeload(db, routine, WED);
-    expect(await currentDeload(db, WED)).toMatchObject({ start: WED, end: '2026-12-27' });
+    expect(await currentDeload(db, WED)).toMatchObject({ start: WED, end: '2026-12-29' });
     await endDeload(db, '2026-12-24');
     expect(await currentDeload(db, '2026-12-24')).toBeNull();
     expect(await currentDeload(db, WED)).not.toBeNull();

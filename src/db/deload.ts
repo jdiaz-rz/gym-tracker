@@ -3,7 +3,7 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { type DeloadMode, type DeloadRow, autoDeloadStart, deloadActive } from '@/domain/deload';
 import type { Routine } from '@/domain/routine';
-import { addDays, weekStartOf } from '@/domain/week';
+import { addDays } from '@/domain/week';
 
 import { cycleDays } from './cycle';
 import { getSetting, setSetting } from './settings';
@@ -62,7 +62,7 @@ async function insert(db: SQLiteDatabase, routine: Routine, start: string): Prom
   await db.runAsync(
     `INSERT OR REPLACE INTO deload (start, end, cycle_days, created_at) VALUES (?, ?, ?, ?)`,
     start,
-    cycle ? null : addDays(weekStartOf(start), 6),
+    cycle ? null : addDays(start, 6),
     cycle ? Math.max(1, cycleDays(routine).length) : null,
     new Date().toISOString(),
   );
@@ -80,7 +80,7 @@ export async function applyDeload(db: SQLiteDatabase, routine: Routine, today: s
   await insert(db, routine, routine.mode === 'ciclo' ? today : start);
 }
 
-/** Empieza una descarga a mano desde hoy (hasta el domingo, o una vuelta del ciclo). */
+/** Empieza una descarga a mano desde hoy (7 días, aunque pase del domingo, o una vuelta del ciclo). */
 export async function startDeload(db: SQLiteDatabase, routine: Routine, today: string): Promise<void> {
   await insert(db, routine, today);
 }

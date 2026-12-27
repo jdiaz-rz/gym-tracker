@@ -83,7 +83,7 @@ Forma de una rutina en la que sus días se hacen en orden, sin día de la semana
 _Evitar_: rotación (eso es el turno de rutinas)
 
 **Descarga**:
-Semana más suave para recuperarse (en modo ciclo, una vuelta del ciclo): la mitad de las series, sin llegar al fallo y, si se elige, un 10 % menos de peso. Toca sola cada tantas semanas desde la última, o cuando se pide, y se puede terminar antes. Sus sesiones no cuentan para la sugerencia de peso.
+Siete días más suaves para recuperarse (en modo ciclo, una vuelta del ciclo): la mitad de las series, sin llegar al fallo y, si se elige, un 10 % menos de peso. Toca sola cada tantas semanas desde la última, o cuando se pide, y se puede terminar antes. Sus sesiones no cuentan para la sugerencia de peso.
 _Evitar_: deload, semana de recuperación
 
 **Turno de rutinas**:
@@ -188,6 +188,10 @@ _Evitar_: racha, historial (el historial es por variante)
 
 **Doble progresión**:
 Forma de progresar: con el mismo peso se suben repeticiones hasta el tope del rango en todas las series; entonces se sube el peso en el aumento mínimo y se vuelve a empezar desde abajo del rango.
+
+**Estancado**:
+Un ejercicio que lleva 3 semanas o más y al menos 4 entrenos con la misma variante sin mejorar: ni una serie mejor, ni más peso, ni más repeticiones en total con el mismo peso. Se compara con lo reciente: una pausa de más de 3 semanas empieza de cero. Las descargas no cuentan. Se propone bajar un 10 % y volver a subir, y si no sirve, otras repeticiones; con tres o más a la vez, una descarga.
+_Evitar_: meseta, plateau, bloqueo
 
 **Sugerencia de carga**:
 Lo que la app propone para la próxima sesión de una variante según la vez anterior: subir (todas las series al tope del rango), mantener, o bajar (dos sesiones seguidas por debajo del mínimo del rango).

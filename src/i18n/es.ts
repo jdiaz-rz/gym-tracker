@@ -11,6 +11,7 @@ import { record } from './es/record';
 import { body3d } from './es/body3d';
 import { ranks } from './es/ranks';
 import { machine3d } from './es/machine3d';
+import { plateau } from './es/plateau';
 import { plates } from './es/plates';
 import { profile } from './es/profile';
 import { progress } from './es/progress';
@@ -43,6 +44,7 @@ export const es = {
   body3d,
   ranks,
   machine3d,
+  plateau,
   plates,
   plan,
   sports,

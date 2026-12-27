@@ -10,6 +10,7 @@ import { addDrawing } from './machine-3d';
 import { createSetDrafts } from './set-draft';
 import { addMachineEase } from './machine-ease';
 import { createOutingPlan } from './outing-plan';
+import { createPlateauAnswer } from './plateau';
 import { createOutingTracks, createOutings } from './outings';
 import { addTodayPairs } from './today';
 import { createWarmupSets } from './warmup';
@@ -371,6 +372,7 @@ const MIGRATIONS: Migration[] = [
   async (db) => {
     await db.execAsync(`ALTER TABLE variant ADD COLUMN max_load REAL;`);
   },
+  createPlateauAnswer, // 33
 ];
 
 async function insertRoutineSeed(db: SQLiteDatabase, r: SeedRoutine) {

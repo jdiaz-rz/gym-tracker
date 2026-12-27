@@ -5,6 +5,7 @@ import { Platform, ScrollView, Vibration, View } from 'react-native';
 
 import { useT } from '@/i18n';
 import { type DayProgress, type LogState, addSet, getDayProgress, loadLogState } from '@/db/session';
+import { plateauFor } from '@/db/plateau';
 import { settleDraft } from '@/db/set-draft';
 import { getSetting } from '@/db/settings';
 import { withRankUp } from '@/db/ranks';
@@ -22,6 +23,7 @@ import { BodyTotal } from '@/ui/body-total';
 import { DiscomfortCard } from '@/ui/discomfort-card';
 import { MachineBlock } from '@/ui/machine-3d';
 import { EaseHint } from '@/ui/machine-ease';
+import { PlateauActions } from '@/ui/plateau';
 import { ScreenTitle, Txt } from '@/ui/primitives';
 import { LinkRow } from '@/ui/rows';
 import { RankUpCard, type RankUp, RecordCard, parseRankUp, type RecordNote, parseRecord } from '@/ui/record-card';
@@ -37,6 +39,7 @@ import { TodayNoticeBanner, useTodayNotice } from '@/ui/today-notice';
 import { TodayPlanLine } from '@/ui/today-plan';
 import { useBody } from '@/ui/use-body';
 import { scopedText, useBodyScope } from '@/ui/use-body-scope';
+import { usePlateaus } from '@/ui/use-plateaus';
 import { useWeek } from '@/ui/use-week';
 
 // Hoja para anotar las series de un ejercicio programado de hoy. `id` es el del ejercicio programado. Lo demás llega al
@@ -65,6 +68,7 @@ function LogSheet({ id, logro, subio }: SheetParams) {
   const edits = useTodayNotice(weekState, reloadWeek);
   const todayDay = weekState?.week.todayDay ?? null;
   const { body, reload: reloadBody } = useBody();
+  const { plateaus, reload: reloadPlateaus } = usePlateaus(weekState, body, { beforeToday: true });
   const [scope] = useBodyScope();
   const date = localDate(new Date());
 
@@ -106,7 +110,7 @@ function LogSheet({ id, logro, subio }: SheetParams) {
     }, [db, todayDay, id, date, pick, version]),
   );
 
-  if (!found || !state || !body) {
+  if (!found || !state || !body || !plateaus) {
     return (
       <View style={{ flex: 1, backgroundColor: c.background, padding: space.xl }}>
         <Txt muted>{weekState === null || (weekState && !found) ? k.notToday : t.today.screen.loading}</Txt>
@@ -127,12 +131,14 @@ function LogSheet({ id, logro, subio }: SheetParams) {
   const assisted = isAssisted(variant);
   // En dominadas y fondos se cuenta el cuerpo si se sabe cuánto pesa.
   const bodyKg = bodyFor(rule, date);
-  const advised = adviseLoad({ variant, scheduled: ex, previous, beforeLast, bodyKg, deload, flag });
+  const plateau = plateauFor(plateaus, variant.id);
+  const advised = adviseLoad({ variant, scheduled: ex, previous, beforeLast, bodyKg, deload, flag, plateau });
   const suggestion = advised?.advice.suggestion ?? null;
   // El peso sugerido se pone en las series de hoy mientras no haya ninguna anotada.
   const useSuggested = suggestion !== null && today.length === 0 && (prefill || acceptedFor === variant.id);
   const allInRoutine = weekState?.routine.days.flatMap((d) => d.exercises);
   const inRoutine = allInRoutine?.find((e) => e.id === ex.id);
+  const homeDay = weekState?.routine.days.find((d) => d.exercises.some((e) => e.id === ex.id));
   // En descarga se compara con la rutina ya reducida: la descarga no es un cambio de hoy.
   const routineEx = inRoutine && deload ? deloadExercise(inRoutine) : inRoutine;
   const changeToday = (patch: Parameters<typeof edits.changeExercise>[1], text: string) =>
@@ -347,8 +353,20 @@ function LogSheet({ id, logro, subio }: SheetParams) {
             previous={previous}
             scope={scope}
             applied={useSuggested || today.length > 0}
-            onUse={() => setAcceptedFor(variant.id)}
-          />
+            onUse={() => setAcceptedFor(variant.id)}>
+            {today.length ? null : (
+              <PlateauActions
+                key={variant.id}
+                advice={advice}
+                variantId={variant.id}
+                slot={homeDay ? { dayId: homeDay.id, exId: ex.id } : null}
+                onChanged={(what) => {
+                  if (what === 'bajar') setAcceptedFor(variant.id);
+                  reloadPlateaus();
+                }}
+              />
+            )}
+          </SuggestionSection>
         ) : null}
 
         <View style={{ marginTop: 30 }}>

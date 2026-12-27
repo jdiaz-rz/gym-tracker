@@ -45,7 +45,22 @@ export type Suggestion =
   /** Por una molestia: menos que la última vez (en máquina asistida, más ayuda). */
   | { kind: 'molestia'; weightKg: number }
   /** El máximo que puso un profesional. */
-  | { kind: 'tope'; weightKg: number };
+  | { kind: 'tope'; weightKg: number }
+  /**
+   * Varias semanas sin mejorar: se propone bajar a `lowerKg` o, si es null, pasar a `reps`. `last` es la última sesión.
+   * `weightKg` sigue siendo el de siempre: nada cambia sin aceptarlo.
+   */
+  | {
+      kind: 'estancado';
+      weightKg: number;
+      lowerKg: number | null;
+      reps: { min: number; max: number } | null;
+      weeks: number;
+      sessions: number;
+      last: string;
+    }
+  /** La primera vez después de aceptar lo que se propuso. */
+  | { kind: 'reinicio'; fix: 'bajar' | 'reps'; weightKg: number; expectedReps: number | null };
 
 /**
  * Doble progresión para la próxima sesión de una variante.

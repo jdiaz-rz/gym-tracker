@@ -31,6 +31,7 @@ export const BACKUP_TABLES = [
   'day_extra',
   'day_item',
   'goal',
+  'plateau_answer',
   'outing',
   'outing_track',
   'outing_plan',

@@ -27,6 +27,7 @@ import { GoalBar } from '@/ui/goal-bar';
 import { Icon } from '@/ui/icon';
 import { type ChartPoint, LineChart } from '@/ui/line-chart';
 import { BodyShare, HelpChart, StartPoint, StatBox } from '@/ui/progress-cases';
+import { PlateauActions } from '@/ui/plateau';
 import { usePlates } from '@/ui/plates';
 import { Button, Card, CARD_BLEED, SectionLabel, Segments, Txt } from '@/ui/primitives';
 import { adviceText } from '@/ui/suggestion-card';
@@ -46,6 +47,8 @@ export function ExerciseProgress({
   weights,
   deloads,
   advice,
+  slot,
+  onPlateau,
 }: {
   exercise: Exercise;
   variant: Variant;
@@ -55,8 +58,11 @@ export function ExerciseProgress({
   weights: BodyWeight[];
   /** Fechas de descarga: están en la gráfica, pero no cuentan para «Subiste…». */
   deloads: Set<string>;
-  /** Lo que toca la próxima vez, si está en la rutina. */
+  /** Lo que toca la próxima vez, si está en la rutina, y dónde está. */
   advice: Advice | null;
+  slot: { dayId: string; exId: string } | null;
+  /** Se respondió al aviso de estancado. */
+  onPlateau: () => void;
 }) {
   const c = useTheme();
   const t = useT();
@@ -275,19 +281,30 @@ export function ExerciseProgress({
       </Card>
 
       {next ? (
-        <Card style={{ marginTop: space.sm, padding: space.lg, flexDirection: 'row', gap: 14 }}>
-          <Icon name="suggested" size={30} />
-          <View style={{ flex: 1, gap: 3 }}>
-            <Txt variant="small" muted>
-              {k.nextTime}
-            </Txt>
-            <Txt accessibilityRole="header" variant="heading">
-              {next.title}
-            </Txt>
-            <Txt variant="small" muted>
-              {next.body}
-            </Txt>
+        <Card style={{ marginTop: space.sm, padding: space.lg }}>
+          <View style={{ flexDirection: 'row', gap: 14 }}>
+            <Icon name="suggested" size={30} />
+            <View style={{ flex: 1, gap: 3 }}>
+              <Txt variant="small" muted>
+                {k.nextTime}
+              </Txt>
+              <Txt accessibilityRole="header" variant="heading">
+                {next.title}
+              </Txt>
+              {next.body ? (
+                <Txt variant="small" muted>
+                  {next.body}
+                </Txt>
+              ) : null}
+            </View>
           </View>
+          <PlateauActions
+            key={variant.id}
+            advice={advice!}
+            variantId={variant.id}
+            slot={slot}
+            onChanged={() => onPlateau()}
+          />
         </Card>
       ) : null}
       <View style={{ flexDirection: 'row', gap: space.sm, marginTop: space.sm, marginHorizontal: -CARD_BLEED }}>

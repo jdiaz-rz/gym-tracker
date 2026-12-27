@@ -1,4 +1,5 @@
 // En la hoja del ejercicio: qué peso sugiere la doble progresión y la fuerza estimada de la vez anterior.
+import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
 import type { Dict } from '@/i18n/es';
@@ -6,6 +7,7 @@ import { useT } from '@/i18n';
 import type { Advice } from '@/domain/advice';
 import { loadText } from '@/domain/logging';
 import { bestEstimate, workingSets } from '@/domain/progression';
+import { formatReps } from '@/domain/routine';
 import { toKg } from '@/domain/units';
 import type { BodyScope } from '@/domain/records';
 import { space, useTheme } from '@/theme';
@@ -51,6 +53,23 @@ export function adviceText(advice: Advice, t: Dict): { title: string; body: stri
       title = t.discomfort.suggest.cap(w(suggestion.weightKg));
       body = t.discomfort.suggest.capWhy;
       break;
+    case 'estancado': {
+      const p = t.plateau;
+      const { lowerKg, reps } = suggestion;
+      title = p.title(suggestion.weeks);
+      body =
+        p.why(suggestion.sessions) +
+        (lowerKg !== null
+          ? (assisted ? p.tryHelp : p.tryLower)(w(lowerKg))
+          : reps
+            ? p.tryReps(formatReps(repsMin, repsMax), formatReps(reps.min, reps.max))
+            : '');
+      break;
+    }
+    case 'reinicio':
+      title = (assisted ? a.more : t.plateau.start)(w(suggestion.weightKg));
+      body = suggestion.fix === 'reps' ? t.plateau.startReps : assisted ? '' : t.plateau.startLower;
+      break;
     default: {
       // Sin nada de peso todavía: «mantén 0 kg» no se entiende.
       const bare = !assisted && suggestion.weightKg === 0;
@@ -84,6 +103,7 @@ export function SuggestionSection({
   scope,
   applied,
   onUse,
+  children,
 }: {
   advice: Advice;
   previous: SetLike[];
@@ -91,6 +111,8 @@ export function SuggestionSection({
   /** El peso sugerido ya está puesto en las series de hoy. */
   applied: boolean;
   onUse: () => void;
+  /** Lo que se puede responder cuando está estancado. */
+  children?: ReactNode;
 }) {
   const c = useTheme();
   const t = useT();
@@ -122,11 +144,12 @@ export function SuggestionSection({
           </Txt>
         </View>
       </View>
-      {!applied && suggestion.kind !== 'mantener' ? (
+      {!applied && suggestion.kind !== 'mantener' && suggestion.kind !== 'estancado' ? (
         <View style={{ marginTop: space.md }}>
           <Button kind="secondary" title={s.use(w(suggestion.weightKg))} onPress={onUse} />
         </View>
       ) : null}
+      {children}
     </View>
   );
 }

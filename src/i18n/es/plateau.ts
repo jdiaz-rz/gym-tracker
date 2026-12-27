@@ -1,0 +1,21 @@
+// Textos de cuando un ejercicio lleva semanas sin mejorar.
+export const plateau = {
+  title: (weeks: number) => `Llevas ${weeks} semanas igual`,
+  why: (sessions: number) => `En ${sessions} entrenos no has mejorado.`,
+  tryLower: (w: string) => ` Prueba bajar a ${w} y volver a subir poco a poco.`,
+  tryHelp: (w: string) => ` Prueba con ${w} de ayuda y vuelve a quitarla poco a poco.`,
+  tryReps: (from: string, to: string) => ` Prueba con otras repeticiones: de ${from} a ${to}.`,
+  lower: (w: string) => `Bajar a ${w}`,
+  help: (w: string) => `Usar ${w} de ayuda`,
+  reps: (to: string) => `Cambiar a ${to} reps`,
+  notNow: 'Ahora no',
+  lowered: 'Listo, empiezas con ese peso.',
+  silenced: 'Este aviso vuelve en 3 semanas si sigues igual.',
+  start: (w: string) => `Empieza con ${w}`,
+  startLower: 'Bajaste el peso para volver a subir poco a poco.',
+  startReps: 'Es un peso aproximado para tus repeticiones nuevas. Cámbialo si lo sientes muy fácil o muy pesado.',
+  mark: (weeks: number) => `Estancado ${weeks} semanas`,
+  many: (n: number) => `Llevas semanas igual en ${n} ejercicios`,
+  manyText: 'Puede ser cansancio acumulado. Una semana de descarga, con menos series, te ayuda a recuperarte.',
+  manyStart: 'Empezar la descarga',
+};

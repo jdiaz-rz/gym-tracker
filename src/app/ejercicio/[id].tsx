@@ -14,6 +14,7 @@ import {
 } from '@/db/catalog';
 import { originalExerciseName, originalVariantName } from '@/db/factory-names';
 import { setVariantBrand } from '@/db/machine-ease';
+import { plateauFor } from '@/db/plateau';
 import { listBodyWeights } from '@/db/profile';
 import { type GoalView, deloadDates, getVariantSets, listGoals } from '@/db/progress';
 import { renameExercise, renameVariant } from '@/db/rename';
@@ -24,6 +25,7 @@ import { type Exercise, type Variant, isAssisted } from '@/domain/catalog';
 import { localDate } from '@/domain/logging';
 import type { BodyWeight } from '@/domain/profile';
 import { type HistSet, bodyFor, ruleFor, sessionsOf } from '@/domain/records';
+import type { ScheduledExercise } from '@/domain/routine';
 import type { WarmupSet } from '@/domain/warmup';
 import { useT } from '@/i18n';
 import { contentWidth, space, touch, useTheme } from '@/theme';
@@ -39,6 +41,7 @@ import { Button, Chip, ScreenTitle, Segments, Txt } from '@/ui/primitives';
 import { RenameDialog } from '@/ui/rename-dialog';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { useBody } from '@/ui/use-body';
+import { usePlateaus } from '@/ui/use-plateaus';
 import { useWeek } from '@/ui/use-week';
 import { VariantCard } from '@/ui/variant-card';
 
@@ -68,6 +71,7 @@ export default function ExerciseScreen() {
   const k = t.catalog.sheet;
   const { state: weekState } = useWeek();
   const { body } = useBody();
+  const { plateaus, reload: reloadPlateaus } = usePlateaus(weekState, body);
   const [data, setData] = useState<Data | null>(null);
   /** Se borró, o el enlace es viejo. */
   const [missing, setMissing] = useState(false);
@@ -119,10 +123,10 @@ export default function ExerciseScreen() {
   };
 
   // Lo que toca la próxima vez, con las repeticiones y series de la rutina. Las descargas no cuentan.
+  const hasThis = (e: ScheduledExercise) => e.options.some((o) => o.exerciseId === id);
+  const homeDay = weekState?.routine.days.find((d) => d.exercises.some(hasThis));
+  const scheduled = homeDay?.exercises.find(hasThis);
   const adviceOf = (v: Variant) => {
-    const scheduled = weekState?.routine.days
-      .flatMap((d) => d.exercises)
-      .find((e) => e.options.some((o) => o.exerciseId === id));
     if (!scheduled || !body || archived || v.archived) return null;
     const sessions = sessionsOf(data.sets[v.id]).filter((s) => !data.deloads.has(s.date));
     const advised = adviseLoad({
@@ -133,6 +137,7 @@ export default function ExerciseScreen() {
       bodyKg: bodyFor(ruleFor(v, id, data.weights), localDate(new Date())),
       deload: weekState?.week.deload ?? null,
       flag: body.flags[id],
+      plateau: plateauFor(plateaus, v.id),
     });
     return advised && !advised.avoid ? advised.advice : null;
   };
@@ -228,6 +233,8 @@ export default function ExerciseScreen() {
       weights={data.weights}
       deloads={data.deloads}
       advice={adviceOf(shown)}
+      slot={homeDay && scheduled ? { dayId: homeDay.id, exId: scheduled.id } : null}
+      onPlateau={reloadPlateaus}
     />
   ) : null;
 

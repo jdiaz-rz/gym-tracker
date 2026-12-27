@@ -3,9 +3,10 @@ import { type Variant, isAssisted } from './catalog';
 import { type DeloadMode, deloadSuggestion } from './deload';
 import { type ExerciseFlag, adjustSuggestion, adviceFor } from './discomfort';
 import type { LoggedSet } from './logging';
+import { type PlateauState, withPlateau } from './plateau';
 import { type Suggestion, suggestLoad } from './progression';
 import type { ScheduledExercise } from './routine';
-import type { WeightUnit } from './units';
+import { type WeightUnit, toKg } from './units';
 
 type SetLike = Pick<LoggedSet, 'weightKg' | 'reps'>;
 
@@ -36,6 +37,8 @@ export function adviseLoad(input: {
   bodyKg: number | null;
   deload: { mode: DeloadMode } | null;
   flag: ExerciseFlag | undefined;
+  /** Si lleva semanas sin mejorar. En descarga o con una molestia o indicación no se mira. */
+  plateau?: PlateauState | null;
 }): { advice: Advice; avoid: boolean } | null {
   const { variant, scheduled, previous, beforeLast, deload, flag } = input;
   const { increment, unit, maxLoad } = variant;
@@ -46,7 +49,20 @@ export function adviseLoad(input: {
   const normal = deload
     ? deloadSuggestion(previous, deload.mode, increment, unit, assisted)
     : suggestLoad({ last: previous, beforeLast, ...plan, increment, unit, assisted, maxLoad, bodyweight });
-  const suggestion = adjustSuggestion(normal, {
+  const fresh =
+    deload || flag
+      ? normal
+      : withPlateau(normal, input.plateau, {
+          previous,
+          repsMin: plan.repsMin,
+          repsMax: plan.repsMax,
+          increment,
+          unit,
+          assisted,
+          bodyKg: bodyweight?.kg ?? null,
+          maxKg: maxLoad == null ? Infinity : toKg(maxLoad, unit),
+        });
+  const suggestion = adjustSuggestion(fresh, {
     previous,
     level: flag?.level ?? null,
     capKg: flag?.cap?.maxKg ?? null,

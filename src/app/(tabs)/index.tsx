@@ -16,6 +16,7 @@ import { DayPlan, useDayProgress } from '@/ui/day-plan';
 import { DragScroll } from '@/ui/drag-scroll';
 import { editTodayFrom } from '@/ui/edit-from';
 import { MissedDay } from '@/ui/missed-day';
+import { PlateauMany } from '@/ui/plateau';
 import { Button, Card, IconButton, SectionLabel, Txt } from '@/ui/primitives';
 import { RestDay } from '@/ui/rest-day';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
@@ -23,6 +24,7 @@ import { useRestTimer } from '@/ui/rest-timer';
 import { TodayHeader } from '@/ui/today-header';
 import { DiscardedSets, UnsavedSets, useUnsavedSets } from '@/ui/unsaved-sets';
 import { useBody } from '@/ui/use-body';
+import { usePlateaus } from '@/ui/use-plateaus';
 import { useToday } from '@/ui/use-today';
 import { useWeek } from '@/ui/use-week';
 
@@ -41,6 +43,7 @@ export default function TodayScreen() {
   const drafts = useUnsavedSets(day, today);
   const openSheet = (id: string) => router.push({ pathname: '/sesion/[id]', params: { id } });
   const { body, reload: reloadBody } = useBody(today);
+  const { plateaus, reload: reloadPlateaus } = usePlateaus(state, body, { today });
   const rest = useRestTimer();
   const cycle = week?.cycle ?? null;
 
@@ -115,6 +118,15 @@ export default function TodayScreen() {
         ) : (
           <>
             <DeloadBanner week={week} onChanged={reload} />
+            <PlateauMany
+              plateaus={plateaus}
+              routine={state.routine}
+              today={today}
+              onChanged={() => {
+                reload();
+                reloadPlateaus();
+              }}
+            />
             <DiscomfortToday body={body} onChanged={reloadBody} />
             {cycle ? <CycleNotice week={week} routine={state.routine} onChanged={reload} /> : null}
             {latest ? (

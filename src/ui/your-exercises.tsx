@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
+import type { Stuck } from '@/db/plateau';
 import type { ExerciseRecord } from '@/db/progress';
 import { type Zone, zoneOf } from '@/domain/anatomy';
 import { loadText } from '@/domain/logging';
@@ -16,9 +17,14 @@ import { Txt } from '@/ui/primitives';
 import { TrendLine } from '@/ui/trend-line';
 import { ZonePicker } from '@/ui/zone-picker';
 
-type Item = { record: ExerciseRecord; trend: Trend | null };
+type Item = {
+  record: ExerciseRecord;
+  trend: Trend | null;
+  /** Semanas sin mejorar, si está estancado. */
+  stuck?: number;
+};
 
-/** Sin filtrar se ven los que más cambiaron; el resto, al pedirlo. */
+/** Sin filtrar se ven los que más cambiaron y los estancados; el resto, al pedirlo. */
 const FIRST = 5;
 
 const WAYS = [1, 0, -1] as const;
@@ -29,7 +35,7 @@ const byChange = (a: Item, b: Item) =>
   Math.abs(b.trend?.by ?? 0) - Math.abs(a.trend?.by ?? 0) ||
   b.record.lastDate.localeCompare(a.record.lastDate);
 
-export function YourExercises({ records, today }: { records: ExerciseRecord[]; today: string }) {
+export function YourExercises({ records, stuck, today }: { records: ExerciseRecord[]; stuck: Stuck[]; today: string }) {
   const t = useT();
   const k = t.progress.yours;
   const [zone, setZone] = useState<Zone | null>(null);
@@ -47,10 +53,14 @@ export function YourExercises({ records, today }: { records: ExerciseRecord[]; t
   }
   const inZone = records
     .filter((r) => zone === null || zoneOf(r.exercise.primaryMuscle) === zone)
-    .map((record) => ({ record, trend: trendOf(record.days, today, record.assisted) }))
+    .map((record) => ({
+      record,
+      trend: trendOf(record.days, today, record.assisted),
+      stuck: stuck.find((s) => s.variantId === record.variant.id)?.weeks,
+    }))
     .sort(byChange);
   const found = inZone.filter((i) => way === null || i.trend?.way === way);
-  const shown = all || zone !== null || way !== null ? found : found.slice(0, FIRST);
+  const shown = all || zone !== null || way !== null ? found : found.filter((i, n) => n < FIRST || i.stuck);
   return (
     <>
       <Txt variant="small" muted style={{ marginTop: -space.sm, marginBottom: 14 }}>
@@ -139,7 +149,7 @@ function Count({
   );
 }
 
-function Row({ record: r, trend }: Item) {
+function Row({ record: r, trend, stuck }: Item) {
   const c = useTheme();
   const t = useT();
   const k = t.progress.yours;
@@ -183,6 +193,11 @@ function Row({ record: r, trend }: Item) {
           {variantText}
           {others}
         </Txt>
+        {stuck ? (
+          <Txt variant="small" style={{ fontWeight: '500', color: c.warning }}>
+            {t.plateau.mark(stuck)}
+          </Txt>
+        ) : null}
       </View>
       <TrendLine values={trend?.values ?? [0]} way={trend?.way ?? null} />
       <View style={{ minWidth: 74, alignItems: 'flex-end' }}>

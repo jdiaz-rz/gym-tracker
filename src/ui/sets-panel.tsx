@@ -155,7 +155,7 @@ export function SetsPanel(props: Props) {
     // Ya vienen puestas, para guardar con solo cambiar el peso: las de la vez anterior; si es la primera vez, las de la
     // última serie de hoy o las que tocan. Si se sube de peso, las que estima la fuerza estimada.
     const repsHint =
-      (suggested?.kind === 'subir' ? suggested.expectedReps : null) ??
+      (suggested?.kind === 'subir' || suggested?.kind === 'reinicio' ? suggested.expectedReps : null) ??
       previous[n]?.reps ??
       previous.at(-1)?.reps ??
       today.at(-1)?.reps ??

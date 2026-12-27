@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
 import { useT } from '@/i18n';
+import { answerPlateau } from '@/db/plateau';
 import { getRoutine } from '@/db/routine';
 import { type WeekdayFrom, routineOfDay, saveDay, siblingsOf } from '@/db/routine-edit';
 import {
@@ -26,6 +27,7 @@ import {
   unpairDraft,
   updateDraftExercise,
 } from '@/domain/day-draft';
+import { localDate } from '@/domain/logging';
 import { formatClock, restFor, restsAfter } from '@/domain/rest';
 import { type RoutineDay, SAVED_ROUTINE_ID, formatEffort, formatSetsReps, toBlocks } from '@/domain/routine';
 import { contentWidth, space, useTheme } from '@/theme';
@@ -48,6 +50,8 @@ import { useWeek } from '@/ui/use-week';
 const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
 
 type Loaded = { day: RoutineDay; siblings: Sibling[]; routineId: string; cycle: boolean };
+/** Al venir de un ejercicio estancado: las repeticiones que se proponen, su variante y la última sesión. */
+type FromPlateau = { min?: string; max?: string; estancado?: string; ultima?: string };
 type Picker =
   { mode: 'add' } | { mode: 'pair'; exId: string; name: string } | { mode: 'replace'; exId: string; name: string };
 
@@ -59,7 +63,9 @@ export default function EditDayScreen() {
   const k = t.week.editDay;
   const db = useSQLiteContext();
   // Al sostener un ejercicio en el día: cuál se abre, o de qué puesto a cuál se llevó.
-  const { id, abierto, de, a } = useLocalSearchParams<{ id: string; abierto?: string; de?: string; a?: string }>();
+  const { id, abierto, de, a, min, max, estancado, ultima } = useLocalSearchParams<
+    { id: string; abierto?: string; de?: string; a?: string } & FromPlateau
+  >();
   const { state } = useWeek();
   const [loaded, setLoaded] = useState<Loaded | null | undefined>(undefined);
   const [draft, setDraft] = useState<DayDraft | null>(null);
@@ -84,12 +90,16 @@ export default function EditDayScreen() {
       if (!routineId || !day) return setLoaded(null);
       setLoaded({ day, siblings: await siblingsOf(db, routineId), routineId, cycle: routine?.mode === 'ciclo' });
       const draft = draftOf(day);
-      setDraft(de && a ? { ...draft, exercises: placeDraftBlock(draft.exercises, +de, +a) } : draft);
+      const { exercises } = draft;
+      if (de && a) setDraft({ ...draft, exercises: placeDraftBlock(exercises, +de, +a) });
+      else if (abierto && min && max)
+        setDraft({ ...draft, exercises: updateDraftExercise(exercises, abierto, { repsMin: +min, repsMax: +max }) });
+      else setDraft(draft);
     })();
     return () => {
       alive = false;
     };
-  }, [db, id, de, a]);
+  }, [db, id, de, a, abierto, min, max]);
 
   if (!loaded || !draft) {
     return (
@@ -116,6 +126,11 @@ export default function EditDayScreen() {
         ? { weekStart: state.week.weekStart, today: state.week.today, plan: state.week.plan }
         : null;
     await saveDay(db, day.id, draft, { week, from });
+    // Quedó con otras repeticiones: es la respuesta al aviso de estancado.
+    const [was, now] = [day.exercises, list].map((exs) => exs.find((e) => e.id === abierto));
+    if (estancado && ultima && was && now && (was.repsMin !== now.repsMin || was.repsMax !== now.repsMax)) {
+      await answerPlateau(db, estancado, { kind: 'reps', on: localDate(new Date()), after: ultima });
+    }
     rest.refresh();
     guard.leave(() => router.back());
   };

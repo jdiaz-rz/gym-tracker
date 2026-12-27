@@ -19,7 +19,10 @@ import { Wide } from '@/ui/pieces';
 import { Button, SectionLabel, Txt, ScreenTitle } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { TopBar } from '@/ui/top-bar';
+import { useBody } from '@/ui/use-body';
+import { usePlateaus } from '@/ui/use-plateaus';
 import { useToday } from '@/ui/use-today';
+import { useWeek } from '@/ui/use-week';
 import { YourExercises } from '@/ui/your-exercises';
 
 const PAGES = ['cuerpo', 'calendario', 'avance'] as const;
@@ -36,6 +39,9 @@ export default function ProgressScreen() {
   const [data, setData] = useState<{ goals: GoalView[]; records: ExerciseRecord[] } | null>(null);
   const today = useToday();
   const [setup] = usePlates();
+  const { state: week } = useWeek(today);
+  const { body } = useBody(today);
+  const { plateaus } = usePlateaus(week, body, { today });
   // Al tocar un mes en la vista del año, el calendario abre ese mes (AAAA-MM).
   const { mes, pagina } = useLocalSearchParams<{ mes?: string; pagina?: string }>();
   const page = PAGES.find((p) => p === pagina) ?? 'cuerpo';
@@ -85,7 +91,7 @@ export default function ProgressScreen() {
       )}
 
       <SectionLabel>{t.progress.yours.title}</SectionLabel>
-      <YourExercises records={data.records} today={today} />
+      <YourExercises records={data.records} stuck={plateaus?.stuck ?? []} today={today} />
     </>
   );
 
