@@ -100,9 +100,3 @@ export function rebuildLive(r: Recording, points: GpsPoint[], now: number, split
   });
   return live;
 }
-
-/** Lo que tardó el último parcial, en segundos. */
-export function lastSplitSec(live: Live): number | null {
-  const n = live.splits.length;
-  return n ? Math.round((live.splits[n - 1] - (live.splits[n - 2] ?? 0)) / 1000) : null;
-}

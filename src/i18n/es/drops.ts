@@ -2,11 +2,13 @@
 export const drops = {
   start: (set: number) => `Bajar peso en la serie ${set}`,
   short: 'Bajar el peso',
-  finish: 'Terminar la serie',
+  finish: 'Terminar aquí',
   name: (n: number) => `Bajada ${n}`,
   of: (n: number, set: number) => `Serie ${set}, bajada ${n}`,
   fix: (n: number) => `Corregir bajada ${n}`,
-  noRest: 'Sigue sin descansar.',
+  noRest: 'Quita peso y sigue sin descansar.',
+  set: 'Serie',
+  to: 'Bajando a',
   save: (n: number) => `Guardar bajada ${n}`,
   remove: 'Borrar bajada',
   /** Debajo de las series en el historial. */

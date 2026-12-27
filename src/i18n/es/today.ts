@@ -6,7 +6,7 @@ export const today = {
     noRoutine: 'No hay una rutina activa.',
     missed: 'Quedó sin hacer',
     shiftWeek: 'Mover la semana',
-    addToToday: 'Sumar ejercicios a hoy',
+    addToToday: 'Sumar a hoy',
     skipIt: 'Saltarlo',
     alsoMissed: (list: string) => `También quedaron sin hacer: ${list}.`,
     skipThose: (n: number) => (n === 1 ? 'Saltar ese día' : `Saltar esos ${n} días`),

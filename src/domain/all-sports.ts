@@ -63,8 +63,10 @@ export function allTotals(activities: Activity[]): AllTotals {
   };
 }
 
+export type SportTotals = { sport: SportId; count: number; totals: AllTotals };
+
 /** Cada deporte con lo suyo, en el orden del menú; los que no se hicieron no salen. */
-export function bySport(activities: Activity[]): { sport: SportId; count: number; totals: AllTotals }[] {
+export function bySport(activities: Activity[]): SportTotals[] {
   const ids: SportId[] = ['gym', ...OUTING_SPORTS.map((s) => s.id)];
   return ids.flatMap((sport) => {
     const mine = activities.filter((a) => a.sport === sport);

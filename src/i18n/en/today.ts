@@ -8,7 +8,7 @@ export const today: Dict['today'] = {
     noRoutine: 'There is no active routine.',
     missed: 'Left undone',
     shiftWeek: 'Shift the week',
-    addToToday: 'Add exercises to today',
+    addToToday: 'Add to today',
     skipIt: 'Skip it',
     alsoMissed: (list) => `Also left undone: ${list}.`,
     skipThose: (n) => (n === 1 ? 'Skip that day' : `Skip those ${n} days`),

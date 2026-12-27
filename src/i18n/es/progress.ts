@@ -89,6 +89,8 @@ export const progress = {
     byWeight: 'Peso',
     byTime: 'Tiempo',
     targetTime: 'Tiempo que quieres aguantar',
+    wantHold: 'Quieres aguantar',
+    beyond: (time: string) => `${time} más que hoy`,
     withLoad: (unit: string) => `Con cuánto peso (${unit})`,
     howHeld: 'Se cumple cuando anotes una serie que llegue a ese tiempo.',
     howHeldWith: (w: string) => `Se cumple cuando anotes una serie que llegue a ese tiempo con ${w} o más.`,

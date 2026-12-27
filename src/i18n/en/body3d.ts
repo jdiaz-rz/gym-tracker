@@ -4,8 +4,6 @@ import type { Dict } from '../es';
 const sets = (n: number) => (n === 1 ? '1 set' : `${n} sets`);
 
 export const body3d: Dict['body3d'] = {
-  hint: 'Sets from this week, Monday to Sunday. Turn it with your finger and tap a muscle to see the details.',
-  hintFlat: 'Sets from this week, Monday to Sunday. Tap a muscle to see the details.',
   views: { plano: '2D', dibujo: '3D' },
   a11y: 'Your body, with each muscle colored by its sets that week',
   seeBack: 'See back',
@@ -15,12 +13,9 @@ export const body3d: Dict['body3d'] = {
   closedApp: 'The 3D was turned off because the app closed while showing it. You can try again.',
   howCounted: 'Monday to Sunday. Two support sets count as one, and warm-ups do not count.',
   countAs: (sets, total) => `${sets}, which count as ${total}`,
-  planLeft: (done, of) => `You have done ${done} of the ${of} your routine asks for.`,
-  planDone: (of) => `You already did the ${of} your routine asks for.`,
   ofPlan: (done, of) => `${done} of ${of}`,
   usual: (n) => `Your average is ${n} a week.`,
   than: { menos: 'Less than usual for you.', igual: 'The usual for you.', mas: 'More than usual for you.' },
-  thanShort: { menos: 'Less than usual', igual: 'Usual', mas: 'More than usual' },
   descarga: 'It was a deload week, so it is not compared.',
   sin_entrenar: 'You did not train that week.',
   few: 'It ended below 5 sets. If you want this muscle to grow, doing a few more usually helps.',
@@ -32,6 +27,12 @@ export const body3d: Dict['body3d'] = {
         : direct === 0
           ? `${sets(support)} as support`
           : `${sets(direct)} and ${support} as support`,
+  ofAll: (of) => `of ${of} sets`,
+  setsWord: (n) => (n === 1 ? 'set' : 'sets'),
+  left: (n) => (n === 1 ? '1 workout left.' : `${n} workouts left.`),
+  chart: 'Last 8 weeks, by the day each one started. Tap one to see it.',
+  planLine: (of) => `The line is what your routine asks for: ${of}.`,
+  noSets: (names) => `No sets: ${names}.`,
   exercises: 'See exercises',
   exercisesLabel: 'See exercises for this muscle',
 };

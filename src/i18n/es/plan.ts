@@ -130,8 +130,7 @@ export const plan = {
   live: {
     notice: 'El celular te avisa al llegar. La grabación sigue hasta que la termines.',
     reached: (amount: string) => `Completaste los ${amount} de hoy`,
-    alert: (amount: string) => `Llegaste a ${amount}`,
-    alertBody: 'Completaste lo de hoy. La grabación sigue.',
+    going: 'La grabación sigue.',
   },
   skipWeek: 'Saltar lo que queda',
   skipWeekAsk: '¿Saltar lo que queda de esta semana?',

@@ -168,7 +168,7 @@ export const discomfort: Dict['discomfort'] = {
     todayTitle: 'Instructions from your professional',
   },
   check: {
-    title: 'How is it going?',
+    of: (part) => `How is it going? ${part}`,
     was: (level) => `Last time it was ${level}/10.`,
     better: 'Better',
     same: 'Same',

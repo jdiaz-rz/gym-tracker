@@ -15,7 +15,7 @@ import { Card, Txt } from '@/ui/primitives';
 import { RANK_TONES, useRankColors } from '@/ui/rank-colors';
 import { RankEmblem } from '@/ui/rank-emblem';
 
-const openProgress = (lift: DayLift) =>
+export const openProgress = (lift: DayLift) =>
   router.push({
     pathname: '/ejercicio/[id]',
     params: { id: lift.exerciseId, variante: lift.variantId, pagina: 'progreso' },
@@ -64,19 +64,16 @@ export function Figure({
   extra,
   label,
   first,
-  small,
 }: {
   value: string;
   extra?: string;
   label: string;
   first?: boolean;
-  /** Para números largos, como los de un mes. */
-  small?: boolean;
 }) {
   const c = useTheme();
   return (
     <View style={first ? null : { borderLeftWidth: 1, borderLeftColor: c.border, paddingLeft: FIGURE_GAP }}>
-      <Txt variant="number" numberOfLines={1} style={{ fontSize: small ? 21 : 24, lineHeight: 28, paddingRight: 1 }}>
+      <Txt variant="number" numberOfLines={1} style={{ fontSize: 24, lineHeight: 28, paddingRight: 1 }}>
         {value}
         {extra ? (
           <Txt variant="small" muted style={{ letterSpacing: 0 }}>
@@ -185,7 +182,7 @@ export function RankPanel({ news }: { news: RankNews }) {
 }
 
 /** Lo que mejoró un récord: «+5 kg», «+1 rep», «+15 s» o «5 kg menos de ayuda». */
-function gain({ lift, now, before }: DayRecord, t: Dict): string {
+export function gain({ lift, now, before }: DayRecord, t: Dict): string {
   const kg = now.weightKg - before.weightKg;
   const w = `${loadText(Math.abs(kg), lift.unit, t)} ${lift.unit}`;
   if (lift.rule.kind === 'ayuda' && kg < -0.05) return t.summary.lessHelp(w);
@@ -194,14 +191,13 @@ function gain({ lift, now, before }: DayRecord, t: Dict): string {
   return lift.rule.kind === 'tiempo' ? `+${formatSeconds(more)}` : t.summary.moreReps(more);
 }
 
-/** `quiet`: sin la copa, para una mejora que no es un récord. */
-export function RecordRow({ record, first, quiet }: { record: DayRecord; first: boolean; quiet?: boolean }) {
+export function RecordRow({ record, first }: { record: DayRecord; first: boolean }) {
   const c = useTheme();
   const t = useT();
   const { lift, now, before } = record;
   return (
     <Row first={first} minHeight={78} onPress={() => openProgress(lift)}>
-      {quiet ? null : <Icon name="cup" size={32} color={c.warning} />}
+      <Icon name="cup" size={32} color={c.warning} />
       <View style={{ flex: 1 }}>
         <Txt variant="subheading">{lift.exerciseName}</Txt>
         <Txt variant="small" muted>
@@ -212,7 +208,7 @@ export function RecordRow({ record, first, quiet }: { record: DayRecord; first: 
         <Txt variant="heading" style={{ fontSize: 19, lineHeight: 24 }}>
           {summarizeSets([now], lift.unit, t, lift.rule.kind === 'tiempo')}
         </Txt>
-        <Txt variant="small" style={{ color: quiet ? c.text : c.warning, fontWeight: '600' }}>
+        <Txt variant="small" style={{ color: c.warning, fontWeight: '600' }}>
           {gain(record, t)}
         </Txt>
       </View>

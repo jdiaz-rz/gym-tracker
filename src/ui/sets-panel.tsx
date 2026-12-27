@@ -26,15 +26,17 @@ import { type WarmupSet, warmupLoad } from '@/domain/warmup';
 import { useT } from '@/i18n';
 import { space } from '@/theme';
 import { FixCard } from '@/ui/fix-card';
-import { HoldMenu } from '@/ui/hold-menu';
 import { BarLine, usePlates } from '@/ui/plates';
 import { Card, SmallButton } from '@/ui/primitives';
 import { SetEntry, type SetItem, type SetValues } from '@/ui/set-entry';
 import { SetLine } from '@/ui/set-line';
+import { SetMenu } from '@/ui/set-menu';
 import { useDrops } from '@/ui/use-drops';
 import { WarmupSteps, type WarmupStep } from '@/ui/warmup-steps';
 
 type Props = {
+  /** El nombre del ejercicio. */
+  exercise: string;
   variants: Variant[];
   variant: Variant;
   today: LoggedSet[];
@@ -304,6 +306,7 @@ export function SetsPanel(props: Props) {
   ) : active ? (
     <SetEntry
       key={active.key}
+      exercise={props.exercise}
       item={active}
       title={active.saved ? null : titleOf(active)}
       side={active.warmup && !active.saved ? t.session.warmup.noCount : undefined}
@@ -383,23 +386,16 @@ export function SetsPanel(props: Props) {
       </View>
       {setup && pendingSet ? <BarLine setup={setup} variant={variant} onChange={saveSetup} /> : null}
       {menu ? (
-        <HoldMenu
-          title={menu.warmup ? k.warmup(menu.number) : t.session.row.name(menu.number)}
-          note={savedText(menu)}
+        <SetMenu
+          item={menu}
+          canSwap={menu.typed === null && !savedOf(menu)?.drops}
+          onCorrect={() => chosen(() => pick(menu.key))}
+          onSwap={() => chosen(() => swap(menu))}
+          onDrop={
+            !menu.warmup && drops.next(savedOf(menu)) !== null ? () => chosen(() => drops.start(menu.key)) : undefined
+          }
+          onRemove={() => chosen(() => remove(menu))}
           onClose={() => setMenu(null)}
-          actions={[
-            { icon: 'edit', title: k.correct, onPress: () => chosen(() => pick(menu.key)) },
-            {
-              icon: 'swapDay',
-              title: menu.warmup ? k.toSet : k.toWarmup,
-              disabled: menu.typed !== null || !!savedOf(menu)?.drops,
-              onPress: () => chosen(() => swap(menu)),
-            },
-            ...(!menu.warmup && drops.next(savedOf(menu)) !== null
-              ? [{ icon: 'down' as const, title: t.drops.short, onPress: () => chosen(() => drops.start(menu.key)) }]
-              : []),
-            { icon: 'trash', title: k.remove, onPress: () => chosen(() => remove(menu)) },
-          ]}
         />
       ) : null}
     </>

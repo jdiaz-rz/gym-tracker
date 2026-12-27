@@ -52,8 +52,10 @@ export const sports = {
   /** Al sostener una salida. */
   held: {
     correct: 'Corregir',
-    sport: 'Cambiar de deporte',
-    remove: 'Borrar',
+    remove: 'Borrar salida',
+    share: 'Compartir imagen',
+    toOther: (names: string[]) => `Pasar a ${names.map((n) => n.toLowerCase()).join(' o ')}`,
+    doneIn: (distance: string, time: string) => `${distance} en ${time}`,
     moveTo: (name: string) => `Pasar a ${name}`,
     sportNote: 'Sale de esta lista y queda en la de ese deporte, con su recorrido si lo tiene.',
     losesClimb: 'Los metros de subida se borran.',

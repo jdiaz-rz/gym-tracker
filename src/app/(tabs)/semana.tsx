@@ -10,6 +10,7 @@ import { Txt, ScreenTitle } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { RotationStatus, useRotation } from '@/ui/rotation-status';
 import { CycleWeek } from '@/ui/cycle-week';
+import { NoticeStack } from '@/ui/notices';
 import { DeloadBanner, StartDeload } from '@/ui/deload-ui';
 import { DragScroll } from '@/ui/drag-scroll';
 import { WeekList } from '@/ui/week-list';
@@ -49,7 +50,9 @@ export default function WeekScreen() {
       ) : (
         <>
           <Shown routine={state.routine} week={state.week} onChanged={reload}>
-            <DeloadBanner week={state.week} onChanged={reload} />
+            <NoticeStack>
+              <DeloadBanner week={state.week} onChanged={reload} />
+            </NoticeStack>
             {turn.rotation ? (
               <View style={{ marginTop: space.md }}>
                 <RotationStatus

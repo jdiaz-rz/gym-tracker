@@ -1,10 +1,8 @@
 // Lo que avisa una salida mientras se graba, también con la pantalla apagada: vibra y, si se eligió, lo dice.
 import { Platform, Vibration } from 'react-native';
 
-import { lastSplitSec } from '@/domain/live-track';
+import { type NoticeText, splitNotice, targetNotice } from '@/domain/outing-notices';
 import type { PlanAmount } from '@/domain/outing-plan';
-import { amountText } from '@/domain/outing-plan';
-import { durationText, speedText } from '@/domain/outings';
 import { isPaused } from '@/domain/recording';
 import { splitSpeech, targetSpeech } from '@/domain/spoken';
 import { outingSport } from '@/domain/sports';
@@ -27,7 +25,7 @@ function vibrate(pattern: number[]) {
   } catch {}
 }
 
-function announce(title: string, body: string, pattern: number[]) {
+function announce({ title, body }: NoticeText, pattern: number[]) {
   if (RestAlarm) RestAlarm.announce(texts().record.alert.channel, { at: 0, title, body, url: 'gym://grabar', pattern });
   else vibrate(pattern);
 }
@@ -48,21 +46,13 @@ export async function say(text: string): Promise<boolean> {
 }
 
 /** Llegó a lo que tocaba hoy. Sigue grabando. */
-export function announceTarget(target: PlanAmount) {
-  const t = texts();
-  announce(t.plan.live.alert(amountText(target, t)), t.plan.live.alertBody, TARGET_PATTERN);
-}
+export const announceTarget = (target: PlanAmount, sec: number) =>
+  announce(targetNotice(target, sec, texts()), TARGET_PATTERN);
 
 export const sayTarget = (target: PlanAmount) => say(targetSpeech(target, texts()));
 
-export function announceSplit({ rec, live }: RecorderState) {
-  const sport = outingSport(rec.sport)!;
-  const sec = lastSplitSec(live) ?? 0;
-  const t = texts();
-  const speed = speedText({ durationSec: sec, distanceM: sport.splitM }, sport, t);
-  const title = t.record.alert.title((live.splits.length * sport.splitM) / 1000);
-  announce(title, speed ? `${durationText(sec)}, ${speed}` : durationText(sec), SPLIT_PATTERN);
-}
+export const announceSplit = ({ rec, live }: RecorderState) =>
+  announce(splitNotice(outingSport(rec.sport)!, live.splits, texts()), SPLIT_PATTERN);
 
 export const saySplit = ({ rec, live }: RecorderState) =>
   say(splitSpeech(outingSport(rec.sport)!, live.splits, texts()));

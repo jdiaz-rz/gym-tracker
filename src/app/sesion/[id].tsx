@@ -35,7 +35,7 @@ import type { SetValues } from '@/ui/set-entry';
 import { SetsPanel } from '@/ui/sets-panel';
 import { Choices, Finished, PairSwitch, PreviousTime, useRestInView } from '@/ui/sheet-parts';
 import { SuggestionSection, adviceText } from '@/ui/suggestion-card';
-import { TodayNoticeBanner, useTodayNotice } from '@/ui/today-notice';
+import { NOTICE_SPACE, TodayNoticeBanner, useTodayNotice } from '@/ui/today-notice';
 import { TodayPlanLine } from '@/ui/today-plan';
 import { useBody } from '@/ui/use-body';
 import { scopedText, useBodyScope } from '@/ui/use-body-scope';
@@ -238,7 +238,11 @@ function LogSheet({ id, logro, subio }: SheetParams) {
         style={{ flex: 1 }}
         contentContainerStyle={[
           contentWidth,
-          { padding: space.xl, paddingTop: edits.notice ? 96 : space.xs, paddingBottom: space.xxl + REST_BAR_SPACE },
+          {
+            padding: space.xl,
+            paddingTop: space.xs,
+            paddingBottom: space.xxl + REST_BAR_SPACE + (edits.notice?.what ? NOTICE_SPACE : 0),
+          },
         ]}
         keyboardShouldPersistTaps="handled">
         <Stack.Screen options={{ title: exercise.name }} />
@@ -304,6 +308,7 @@ function LogSheet({ id, logro, subio }: SheetParams) {
         {resting ? inView.panel(<RestRunning here={ex.id} load={nextLoad} />, [90, 180]) : null}
         <SetsPanel
           key={`series-${exercise.id}`}
+          exercise={exercise.name}
           variants={variants}
           variant={variant}
           today={today}
@@ -375,6 +380,7 @@ function LogSheet({ id, logro, subio }: SheetParams) {
                 key={variant.id}
                 advice={advice}
                 variantId={variant.id}
+                maxLoad={variant.maxLoad}
                 slot={homeDay ? { dayId: homeDay.id, exId: ex.id } : null}
                 onChanged={(what) => {
                   if (what === 'bajar') setAcceptedFor(variant.id);

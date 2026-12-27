@@ -97,6 +97,7 @@ export function useDrops({
       }
       range={range}
       platesOf={(load) => platesText(parseLoad(load))}
+      after={(load) => dropLoad(load, variant.increment, barWeight)}
       onSave={(v) => save(set, v)}
       onClose={stop}
       onRemove={drop && (() => remove(drop.id))}

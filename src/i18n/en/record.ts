@@ -43,7 +43,17 @@ export const record: Dict['record'] = {
     speed: (kmh) => `Speed: ${kmh} kilometers per hour`,
     target: (amount) => `You completed today's goal: ${amount}.`,
   },
-  alert: { channel: 'Kilometers of your outings', title: (km) => (km === 1 ? '1 kilometer' : `${km} kilometers`) },
+  alert: {
+    channel: 'Kilometers of your outings',
+    one: (km, time) => `Kilometer ${km} in ${time}`,
+    many: (km, last, time) => `${km} km: last ${last} in ${time}`,
+    faster: (by) => `${by} faster than the last one.`,
+    slower: (by) => `${by} slower than the last one.`,
+    same: 'Same as the last one.',
+    speed: (speed) => `At ${speed}.`,
+    total: (time) => `${time} so far.`,
+    first: 'Still recording.',
+  },
   privacy:
     'Your location is only used while you record. The route stays on this phone, in the backups you export and in the automatic Google backup. You can delete any outing.',
   screenOff: 'You can turn the screen off: it keeps measuring.',

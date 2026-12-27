@@ -7,7 +7,7 @@ import { View } from 'react-native';
 import { deleteOuting, updateOuting } from '@/db/outings';
 import { capitalize, longDate } from '@/domain/logging';
 import { type Outing, distanceText, durationText } from '@/domain/outings';
-import { OUTING_SPORTS } from '@/domain/sports';
+import { OUTING_SPORTS, outingSport } from '@/domain/sports';
 import { useT } from '@/i18n';
 import { space } from '@/theme';
 import { Confirm } from '@/ui/confirm';
@@ -39,10 +39,12 @@ export function OutingMenu({
     onChanged();
   };
   const time = durationText(outing.durationSec);
+  const others = OUTING_SPORTS.filter((s) => s.id !== outing.sport);
   return (
     <HoldMenu
-      title={capitalize(longDate(outing.date, t))}
-      note={outing.distanceM === null ? time : `${distanceText(outing.distanceM, t)}, ${time}`}
+      icon={outingSport(outing.sport)!.icon}
+      title={outing.distanceM === null ? time : k.doneIn(distanceText(outing.distanceM, t), time)}
+      note={capitalize(longDate(outing.date, t))}
       onClose={() => (step === 'menu' ? onClose() : setStep('menu'))}
       actions={[
         {
@@ -53,12 +55,28 @@ export function OutingMenu({
             router.push({ pathname: '/salida', params: { id: outing.id } });
           },
         },
-        { icon: 'swapDay', title: k.sport, onPress: () => setStep('deporte') },
-        { icon: 'trash', title: k.remove, onPress: () => setStep('borrar') },
+        {
+          icon: 'swapDay',
+          title: k.toOther(others.map((s) => t.sports.names[s.id])),
+          onPress: () => setStep('deporte'),
+        },
+        ...(outing.hasPath
+          ? [
+              {
+                icon: 'share' as const,
+                title: k.share,
+                onPress: () => {
+                  onClose();
+                  router.push({ pathname: '/imagen/[id]', params: { id: outing.id } });
+                },
+              },
+            ]
+          : []),
+        { icon: 'trash', title: k.remove, danger: true, onPress: () => setStep('borrar') },
       ]}>
       {step === 'deporte' ? (
         <>
-          {OUTING_SPORTS.filter((s) => s.id !== outing.sport).map((s, i) => (
+          {others.map((s, i) => (
             <MenuRow
               key={s.id}
               first={i === 0}

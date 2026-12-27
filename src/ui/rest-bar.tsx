@@ -23,12 +23,25 @@ export const REST_BAR_HEIGHT = 104;
 /** Espacio que las pantallas dejan al final para que la barra no tape su último contenido. */
 export const REST_BAR_SPACE = 136;
 
+/** Dónde empieza la barra, desde abajo. */
+function useBarBottom() {
+  const insets = useSafeAreaInsets();
+  const segments = useSegments();
+  return insets.bottom + space.sm + (segments[0] === '(tabs)' ? TAB_BAR : 0);
+}
+
+/** Dónde va otro aviso flotante, desde abajo: encima de la barra cuando está a la vista. */
+export function useAboveBar() {
+  const { timer, remaining, panelInView } = useRestTimer();
+  const hidden = !timer || (panelInView && remaining !== 0);
+  return useBarBottom() + (hidden ? 0 : REST_BAR_HEIGHT);
+}
+
 export function RestBar() {
   const c = useTheme();
   const t = useT();
   const r = t.session.rest;
-  const insets = useSafeAreaInsets();
-  const segments = useSegments();
+  const bottom = useBarBottom();
   const { timer, remaining, adjust, stop, panelInView } = useRestTimer();
   const openSheet = useOpenSheet();
   useRestEnd();
@@ -37,7 +50,6 @@ export function RestBar() {
 
   const warn = !done && remaining <= WARN_BEFORE_SEC;
   const progress = timer.durationSec > 0 ? remaining / timer.durationSec : 0;
-  const bottom = insets.bottom + space.sm + (segments[0] === '(tabs)' ? TAB_BAR : 0);
   // Últimos 10 s y final: toda la barra pasa a rojo con texto blanco.
   const alert = done || warn;
   const soft = alert ? REST_ALERT.text : c.textMuted;

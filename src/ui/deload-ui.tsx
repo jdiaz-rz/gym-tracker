@@ -22,7 +22,7 @@ import type { Routine } from '@/domain/routine';
 import { relativeDay } from '@/domain/week';
 import { space, useTheme } from '@/theme';
 import { Button, Card, Txt } from '@/ui/primitives';
-import { Icon } from '@/ui/icon';
+import { Notice, NoticeSlot, NoticeText } from '@/ui/notices';
 import { UndoLine } from '@/ui/undo-line';
 import { LinkRow } from '@/ui/rows';
 import { Choice } from '@/ui/setting-rows';
@@ -38,31 +38,25 @@ export function DeloadBanner({ week, onChanged }: { week: Week; onChanged: () =>
   if (!d) {
     if (!ended) return null;
     return (
-      <UndoLine
-        style={{ marginTop: space.md }}
-        text={k.ended}
-        onUndo={async () => {
-          await resumeDeload(db, ended);
-          setEnded(null);
-          onChanged();
-        }}
-      />
+      <NoticeSlot id="descarga">
+        <UndoLine
+          text={k.ended}
+          onUndo={async () => {
+            await resumeDeload(db, ended);
+            setEnded(null);
+            onChanged();
+          }}
+        />
+      </NoticeSlot>
     );
   }
   return (
-    <Card style={{ marginTop: 18, padding: space.lg, gap: 14 }}>
-      <View style={{ flexDirection: 'row', gap: 14 }}>
-        <Icon name="deload" size={34} />
-        <View style={{ flex: 1, gap: 3 }}>
-          <Txt variant="heading" style={{ fontSize: 19, lineHeight: 24 }}>
-            {d.cycleDays === null ? k.title : k.titleCycle}
-          </Txt>
-          <Txt variant="small" muted>
-            {d.mode === 'series_peso' ? k.whatLighter : k.what}
-            {d.end ? ` ${k.until(relativeDay(d.end, week.today, t))}` : ''}
-          </Txt>
-        </View>
-      </View>
+    <Notice
+      id="descarga"
+      icon="deload"
+      title={d.cycleDays === null ? k.title : k.titleCycle}
+      detail={d.end ? k.until(relativeDay(d.end, week.today, t)) : undefined}>
+      <NoticeText>{d.mode === 'series_peso' ? k.whatLighter : k.what}</NoticeText>
       <Button
         title={k.end}
         kind="secondary"
@@ -72,7 +66,7 @@ export function DeloadBanner({ week, onChanged }: { week: Week; onChanged: () =>
           onChanged();
         }}
       />
-    </Card>
+    </Notice>
   );
 }
 

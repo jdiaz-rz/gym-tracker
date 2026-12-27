@@ -1,10 +1,11 @@
 // El cuerpo de Progreso, en 2D o 3D: cada músculo se pinta con el color de su rango o, en «Esta semana», del gris
-// al rojo según sus series de la semana elegida, de lunes a domingo. Al tocar uno sale su tarjeta.
+// al rojo según sus series de la semana elegida, de lunes a domingo. Al tocar uno sale lo suyo.
 import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
+import { statusOf } from '@/domain/week';
 import { useT } from '@/i18n';
 import { BODY_3D_KEY } from '@/db/machine-3d';
 import type { Body } from '@/db/discomfort';
@@ -14,16 +15,7 @@ import { type Ranks, loadRanks } from '@/db/ranks';
 import { getSetting, setSetting } from '@/db/settings';
 import { MUSCLES, type Muscle } from '@/domain/anatomy';
 import type { MuscleRank } from '@/domain/ranks';
-import {
-  type MuscleWeek,
-  type Muscles,
-  type WorkLevel,
-  type Works,
-  levelOf,
-  openingWeek,
-  plannedWork,
-  totalOf,
-} from '@/domain/muscle-work';
+import { type MuscleWeek, type Muscles, type WorkLevel, levelOf, openingWeek, plannedWork } from '@/domain/muscle-work';
 import { space, touch, useTheme } from '@/theme';
 import { BodyFlat } from '@/ui/body-flat';
 import { BodyTurn } from '@/ui/body-turn';
@@ -34,7 +26,7 @@ import { RankGuide, RankList, WorkSquare } from '@/ui/rank-list';
 import { closedBy3D } from '@/ui/guard-3d';
 import { Icon } from '@/ui/icon';
 import type { WeekState } from '@/ui/use-week';
-import { WorkCard, WorkList, weekName } from '@/ui/work-card';
+import { WorkList, weekName } from '@/ui/work-card';
 
 const HEIGHT = 420;
 const LEVELS: WorkLevel[] = [0, 1, 2, 3];
@@ -78,6 +70,8 @@ export function BodySection({ records, goals, today, week: current, body }: Prop
   const plain3D = c.light ? '#D8D8D8' : '#5A5A5A';
   const [state, setState] = useState<State | null>(null);
   const [selected, setSelected] = useState<Muscle | null>(null);
+  /** El que se tocó en el cuerpo: va de primero en la lista de la semana. */
+  const [touched, setTouched] = useState<Muscle | null>(null);
   // Se recuerda el lunes y no la posición: si cambia la semana, sigue elegida la misma.
   const [monday, setMonday] = useState<string | null>(null);
   useFocusEffect(
@@ -119,14 +113,14 @@ export function BodySection({ records, goals, today, week: current, body }: Prop
     return now ? RANK_TONES[now.rank] : null;
   };
   // Siempre hay una tarjeta a la vista, como en el diseño: la del pecho o, si no tiene nada, la del que más tiene.
-  const shown =
-    selected ??
-    (week
-      ? (mostWorked(work) ?? (weeks.some((w) => w.trained) ? 'pecho' : null))
-      : ranks.muscles
-        ? firstMuscle(ranks.muscles)
-        : null);
-  const select = (m: Muscle | null) => setSelected((now) => (m === now ? null : m));
+  const shown = selected ?? (week || !ranks.muscles ? null : firstMuscle(ranks.muscles));
+  const select = (m: Muscle | null) => {
+    setTouched(m);
+    setSelected((now) => (m === now ? null : m));
+  };
+  const left = current
+    ? current.week.plan.filter((p) => p.date && statusOf(p, current.week.done, today) === 'pendiente').length
+    : 0;
   const openExercises = (m: Muscle) => router.navigate({ pathname: '/ejercicios', params: { musculo: m } });
   return (
     <View>
@@ -223,15 +217,18 @@ export function BodySection({ records, goals, today, week: current, body }: Prop
           />
         </Card>
       ) : null}
-      {shown && week ? (
-        <WorkCard
-          muscle={shown}
+      {week ? (
+        <WorkList
           weeks={weeks}
           at={at}
           planned={planned}
+          left={left}
+          first={touched}
+          open={selected}
+          onOpen={setSelected}
           hurt={!body || body.discomforts.length > 0 || body.indications.length > 0}
           onWeek={setMonday}
-          onExercises={() => openExercises(shown)}
+          onExercises={openExercises}
         />
       ) : shown ? (
         <RankCard
@@ -242,27 +239,13 @@ export function BodySection({ records, goals, today, week: current, body }: Prop
           today={today}
           onExercises={() => openExercises(shown)}
         />
-      ) : week ? (
-        <Txt variant="small" muted style={{ marginTop: space.md }}>
-          {view === 'plano' ? k.hintFlat : k.hint}
-        </Txt>
       ) : null}
       <View style={{ marginTop: space.md }}>
-        {week ? (
-          <WorkList weeks={weeks} at={at} planned={planned} onSelect={setSelected} />
-        ) : ranks.muscles ? (
-          <RankList ranks={ranks.muscles} onSelect={setSelected} />
-        ) : null}
+        {!week && ranks.muscles ? <RankList ranks={ranks.muscles} onSelect={setSelected} /> : null}
         {week ? null : <RankGuide note={ranks.person?.birthDate ? t.ranks.compared : t.ranks.comparedNoAge} />}
       </View>
     </View>
   );
-}
-
-function mostWorked(work: Works): Muscle | null {
-  const total = (m: Muscle) => totalOf(work[m]);
-  const best = MUSCLES.reduce((a, m) => (total(m) > total(a) ? m : a), 'pecho');
-  return total(best) > 0 ? best : null;
 }
 
 function firstMuscle(ranks: Record<Muscle, MuscleRank | null>): Muscle {

@@ -1,6 +1,6 @@
 import { adviseLoad } from '../advice';
 import type { Variant } from '../catalog';
-import { type PlateauAnswer, easierLoad, otherReps, plateauOf } from '../plateau';
+import { climbSteps, type PlateauAnswer, easierLoad, otherReps, plateauOf } from '../plateau';
 import type { HistSet, Rule } from '../records';
 import { addDays } from '../week';
 
@@ -173,5 +173,26 @@ describe('qué se propone', () => {
     expect(advise({ flag }).kind).toBe('mantener');
     expect(advise({ variant: { ...variant, maxLoad: 65 } }).kind).toBe('mantener');
     expect(advise({ previous: last.slice(0, 2) }).kind).toBe('mantener');
+  });
+});
+
+describe('volver a subir después de bajar', () => {
+  const kg = { increment: 2.5, unit: 'kg' as const, assisted: false, maxKg: Infinity };
+
+  test('baja, sube un paso y termina por encima de donde estaba', () => {
+    expect(climbSteps(60, 55, kg)).toEqual([55, 57.5, 62.5]);
+  });
+
+  test('si un paso ya llega a lo de hoy, lo de en medio es lo de hoy', () => {
+    expect(climbSteps(20, 17.5, kg)).toEqual([17.5, 20, 22.5]);
+  });
+
+  test('no pasa del tope de la máquina', () => {
+    expect(climbSteps(60, 55, { ...kg, maxKg: 60 })).toEqual([55, 57.5]);
+  });
+
+  test('con ayuda va al revés, y no baja de cero', () => {
+    expect(climbSteps(20, 30, { ...kg, increment: 5, assisted: true })).toEqual([30, 25, 15]);
+    expect(climbSteps(2.5, 7.5, { ...kg, increment: 5, assisted: true })).toEqual([7.5, 2.5]);
   });
 });

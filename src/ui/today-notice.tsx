@@ -4,6 +4,7 @@ import { useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useEffect, useState } from 'react';
 import { View } from 'react-native';
+import Animated, { Easing, ReduceMotion, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { useT } from '@/i18n';
 import { getSetting } from '@/db/settings';
@@ -14,9 +15,15 @@ import type { Week } from '@/db/week';
 import { ZoneContext, contentWidth, radius, space, useTheme } from '@/theme';
 import { Icon } from '@/ui/icon';
 import { Txt, IconButton, SmallButton } from '@/ui/primitives';
+import { useAboveBar } from '@/ui/rest-bar';
 import { isOwn } from '@/ui/today-editor';
 
 export type Notice = { text: string; what?: CommitWhat };
+
+/** Cuánto se queda: más si hay algo que decidir. */
+const shownMs = (notice: Notice) => (notice.what ? 10_000 : 4_000);
+/** Lo que las pantallas dejan de más al final mientras el aviso pregunta, para poder subir lo que tapa. */
+export const NOTICE_SPACE = 60;
 
 /** Ids de los ejercicios del día de hoy en la rutina (los que pueden pasar a la rutina). */
 export function dayIdsOf(routine: Routine, week: Week): string[] {
@@ -50,7 +57,7 @@ export function useTodayNotice(
   const [notice, setNotice] = useState<Notice | null>(arrived);
   useEffect(() => {
     if (!notice) return;
-    const timer = setTimeout(() => setNotice(null), notice.what ? 10_000 : 4_000);
+    const timer = setTimeout(() => setNotice(null), shownMs(notice));
     return () => clearTimeout(timer);
   }, [notice]);
   useFocusEffect(
@@ -114,7 +121,23 @@ export function useTodayNotice(
   return { notice: shown, setNotice, save, changeExercise, removeExercise, offer, toRoutine };
 }
 
-/** El aviso flotante arriba de la pantalla. */
+/** La línea que se acaba cuando el aviso se va. */
+function TimeLeft({ notice }: { notice: Notice }) {
+  const c = useTheme();
+  const left = useSharedValue(1);
+  useEffect(() => {
+    left.set(1);
+    left.set(withTiming(0, { duration: shownMs(notice), easing: Easing.linear, reduceMotion: ReduceMotion.Never }));
+  }, [left, notice]);
+  const style = useAnimatedStyle(() => ({ width: `${left.get() * 100}%` }));
+  return (
+    <View style={{ height: 4, backgroundColor: c.tone('#3A3A3A') }}>
+      <Animated.View style={[{ height: 4, backgroundColor: c.accentBright }, style]} />
+    </View>
+  );
+}
+
+/** El aviso flotante, abajo: ahí no tapa el título ni lo que se acaba de tocar, y queda cerca del pulgar. */
 export function TodayNoticeBanner({
   notice,
   onRoutine,
@@ -126,16 +149,18 @@ export function TodayNoticeBanner({
 }) {
   const c = useTheme();
   const t = useT();
+  const bottom = useAboveBar();
   if (!notice) return null;
   const { what } = notice;
   return (
-    <View pointerEvents="box-none" style={{ position: 'absolute', top: space.sm, left: space.md, right: space.md }}>
+    <View pointerEvents="box-none" style={{ position: 'absolute', bottom, left: space.md, right: space.md }}>
       <View
         accessibilityLiveRegion="polite"
         style={[
           contentWidth,
           {
             borderRadius: radius.lg,
+            overflow: 'hidden',
             borderWidth: 1,
             borderColor: c.tone('#3D3D3D'),
             backgroundColor: c.light ? c.floating : c.control,
@@ -173,6 +198,7 @@ export function TodayNoticeBanner({
             </View>
           </View>
         )}
+        <TimeLeft notice={notice} />
       </View>
     </View>
   );

@@ -11,7 +11,7 @@ import { type Routine, type ScheduledExercise, effortLine, formatSetsReps, withR
 import { amountOf, parseRoutineText } from '../routine-text';
 import { draftValues } from '../set-draft';
 import { closestToRecord, volumeKg } from '../summary';
-import { formatTimeRange, holdAt, holdText, parseHold, stepHold } from '../timed';
+import { bareHold, formatTimeRange, holdAt, holdText, parseHold, stepHold } from '../timed';
 import { addItem, baseItems, buildList, swapPatch, updateItem } from '../today';
 
 const plank: Variant = {
@@ -75,6 +75,9 @@ describe('leer y escribir un tiempo', () => {
     expect(stepHold('0:45', 30, 1)).toBe('0:50');
     expect(stepHold('0:05', 30, -1)).toBe('0:05');
     expect(stepHold('', 30, 1)).toBe('0:30');
+    expect(stepHold('0:42', 30, -1, 1)).toBe('0:41');
+    expect(stepHold('0:03', 30, -1)).toBe('0:03');
+    expect(['0:42', '0:05', '1:15', '42', ''].map(bareHold)).toEqual(['42', '5', '1:15', '42', '']);
   });
 
   it('el rango, corto en segundos y largo en minutos', () => {

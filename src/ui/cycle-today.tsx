@@ -7,8 +7,8 @@ import { chooseCycleDay, cycleDays, skipCycleDay, undoCycleSkip } from '@/db/cyc
 import { type Week, dayAsPlanned } from '@/db/week';
 import type { Routine } from '@/domain/routine';
 import { relativeDay } from '@/domain/week';
-import { ZoneContext, space, useTheme } from '@/theme';
-import { Button, Card, Txt } from '@/ui/primitives';
+import { Notice, NoticeSlot, NoticeText } from '@/ui/notices';
+import { Button } from '@/ui/primitives';
 import { RestDay } from '@/ui/rest-day';
 import { UndoLine } from '@/ui/undo-line';
 
@@ -18,7 +18,6 @@ const nameIn = (routine: Routine, id: string) => routine.days.find((d) => d.id =
 
 /** Aviso arriba de Hoy: el día pendiente desde antes, o el que se saltó hoy. */
 export function CycleNotice({ week, routine, onChanged }: Props) {
-  const c = useTheme();
   const t = useT();
   const y = t.routines.cycle;
   const db = useSQLiteContext();
@@ -26,38 +25,37 @@ export function CycleNotice({ week, routine, onChanged }: Props) {
   if (!cycle) return null;
   if (cycle.skippedToday) {
     return (
-      <UndoLine
-        style={{ marginTop: space.md }}
-        text={y.skipped(nameIn(routine, cycle.skippedToday))}
-        onUndo={async () => {
-          await undoCycleSkip(db, week.today);
-          onChanged();
-        }}
-      />
+      <NoticeSlot id="dia_sin_hacer">
+        <UndoLine
+          text={y.skipped(nameIn(routine, cycle.skippedToday))}
+          onUndo={async () => {
+            await undoCycleSkip(db, week.today);
+            onChanged();
+          }}
+        />
+      </NoticeSlot>
     );
   }
   const now = cycle.now;
   if (now.kind !== 'dia' || !now.dueSince || week.hasSetsToday || week.todayDay?.id !== now.dayId) return null;
   return (
-    <Card style={{ marginTop: space.md, padding: space.lg }}>
-      <Txt variant="subheading" style={{ color: c.warning }}>
-        {y.dueSince(relativeDay(now.dueSince, week.today, t))}
-      </Txt>
-      <Txt variant="small" muted style={{ marginTop: space.xs, marginBottom: 14 }}>
-        {y.dueText(nameIn(routine, now.dayId))}
-      </Txt>
-      <ZoneContext value="panel">
-        <Button
-          title={y.skipDay(nameIn(routine, now.dayId))}
-          icon="skip"
-          kind="secondary"
-          onPress={async () => {
-            await skipCycleDay(db, week.today, now.dayId);
-            onChanged();
-          }}
-        />
-      </ZoneContext>
-    </Card>
+    <Notice
+      id="dia_sin_hacer"
+      icon="urgent"
+      warn
+      title={nameIn(routine, now.dayId)}
+      detail={y.dueSince(relativeDay(now.dueSince, week.today, t))}>
+      <NoticeText>{y.dueText(nameIn(routine, now.dayId))}</NoticeText>
+      <Button
+        title={y.skipDay(nameIn(routine, now.dayId))}
+        icon="skip"
+        kind="secondary"
+        onPress={async () => {
+          await skipCycleDay(db, week.today, now.dayId);
+          onChanged();
+        }}
+      />
+    </Notice>
   );
 }
 

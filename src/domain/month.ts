@@ -59,6 +59,10 @@ export function spanBefore(year: number, month: number, today: string): Span {
   return { from: whole.from, to: sameDay < whole.to ? sameDay : whole.to };
 }
 
+/** Los días de un mes en que se guardó alguna serie. */
+export const trainedDates = (lifts: MonthLift[], span: Span): Set<string> =>
+  new Set(lifts.flatMap((l) => l.sets.flatMap((s) => (inside(span, s.date) ? [s.date] : []))).sort());
+
 function totalsIn(lifts: MonthLift[], times: SetTime[], span: Span): MonthTotals {
   const days = new Set<string>();
   let [sets, kg, records] = [0, 0, 0];
@@ -158,11 +162,18 @@ export type MuscleSets = { muscle: Muscle; total: number };
 /** Cuántos músculos van en «más» y en «menos». */
 const EDGE = 3;
 
+/** Los músculos con sus series, de más a menos, y aparte los que no tuvieron. */
+export function muscleTotals(work: Works): { done: MuscleSets[]; none: Muscle[] } {
+  const all = MUSCLES.map((muscle) => ({ muscle, total: totalOf(work[muscle]) }));
+  return {
+    done: all.filter((m) => m.total > 0).sort((a, b) => b.total - a.total),
+    none: all.filter((m) => m.total === 0).map((m) => m.muscle),
+  };
+}
+
 /** Los músculos con más series y los que menos, de más a menos. Con pocos entrenados van todos juntos en `most`. */
 export function muscleEdges(work: Works): { most: MuscleSets[]; least: MuscleSets[]; none: Muscle[] } {
-  const all = MUSCLES.map((muscle) => ({ muscle, total: totalOf(work[muscle]) }));
-  const done = all.filter((m) => m.total > 0).sort((a, b) => b.total - a.total);
-  const none = all.filter((m) => m.total === 0).map((m) => m.muscle);
+  const { done, none } = muscleTotals(work);
   return done.length > EDGE * 2
     ? { most: done.slice(0, EDGE), least: done.slice(-EDGE), none }
     : { most: done, least: [], none };

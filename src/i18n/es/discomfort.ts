@@ -172,7 +172,7 @@ export const discomfort = {
     todayTitle: 'Indicaciones de tu profesional',
   },
   check: {
-    title: '¿Cómo sigue?',
+    of: (part: string) => `¿Cómo sigue? ${part}`,
     was: (level: number) => `La última vez era ${level}/10.`,
     better: 'Mejor',
     same: 'Igual',

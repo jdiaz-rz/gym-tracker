@@ -49,8 +49,10 @@ export const sports: Dict['sports'] = {
   },
   held: {
     correct: 'Edit',
-    sport: 'Change sport',
-    remove: 'Delete',
+    remove: 'Delete outing',
+    share: 'Share image',
+    toOther: (names) => `Move to ${names.map((n) => n.toLowerCase()).join(' or ')}`,
+    doneIn: (distance, time) => `${distance} in ${time}`,
     moveTo: (name) => `Move to ${name}`,
     sportNote: 'It leaves this list and goes to that sport, with its route if it has one.',
     losesClimb: 'The climb will be deleted.',

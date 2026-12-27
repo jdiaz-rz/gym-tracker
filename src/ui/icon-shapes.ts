@@ -569,10 +569,30 @@ export const ICON_SHAPES = {
     ['path', { fill: '#b32424', stroke: 'none', d: 'M12 9.5L14.5 12 12 14.5 9.5 12z' }],
   ],
   allSports: [
-    ['rect', { x: 3.75, y: 3.75, width: 7, height: 7, rx: 2, fill: '#b32424', stroke: 'none' }],
-    ['rect', { x: 13.5, y: 3.75, width: 6.75, height: 6.75, rx: 2 }],
-    ['rect', { x: 3.75, y: 13.5, width: 6.75, height: 6.75, rx: 2 }],
-    ['rect', { x: 13.5, y: 13.5, width: 6.75, height: 6.75, rx: 2 }],
+    // La marca de la app: aquí está todo junto.
+    [
+      'path',
+      {
+        fill: 'currentColor',
+        stroke: 'none',
+        d: 'M12 0.2L1.35 8.82L4.55 17.98L6.6 10.65L12 5.95L17.4 10.65L19.45 17.98L22.65 8.82Z',
+      },
+    ],
+    [
+      'path',
+      {
+        fill: '#b32424',
+        stroke: 'none',
+        d: 'M12 7.45L7.68 11.2L7.93 21.2L9.78 14.5L12 12.72L14.22 14.5L16.07 21.2L16.32 11.2Z',
+      },
+    ],
+    ['path', { fill: 'currentColor', stroke: 'none', d: 'M12 14.22L10.38 16.52L12 23.9L13.62 16.52Z' }],
+  ],
+  share: [
+    ['path', { d: 'M8.3 10.8l7-3.9M8.3 13.2l7 3.9' }],
+    ['circle', { cx: 6, cy: 12, r: 2.75 }],
+    ['circle', { cx: 17.75, cy: 5.5, r: 2.9, fill: 'currentColor', stroke: 'none' }],
+    ['circle', { cx: 17.75, cy: 18.5, r: 2.9, fill: 'currentColor', stroke: 'none' }],
   ],
   cycling: [
     ['circle', { cx: 5.25, cy: 17.75, r: 4, stroke: '#b32424', strokeWidth: 1.9 }],

@@ -4,16 +4,22 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { type ReactNode, useCallback, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
-import { type MonthData, getMonthOffer, markMonthSeen } from '@/db/month';
+import { type MonthData, getMonthOffer, loadMonth, markMonthSeen } from '@/db/month';
+import type { Picture } from '@/db/pictures';
 import { readMonth } from '@/domain/calendar';
+import { loadText, summarizeSets } from '@/domain/logging';
 import type { MonthTotals, MuscleSets } from '@/domain/month';
 import { distanceText } from '@/domain/outings';
 import { outingSport } from '@/domain/sports';
+import type { DayRecord } from '@/domain/summary';
 import { useT } from '@/i18n';
 import type { Dict } from '@/i18n/es';
 import { space, useTheme } from '@/theme';
+import { ExercisePicture } from '@/ui/exercise-picture';
+import { Notice, Pair } from '@/ui/notices';
 import { Icon } from '@/ui/icon';
-import { Card, IconButton, Txt } from '@/ui/primitives';
+import { Button, Card, Txt } from '@/ui/primitives';
+import { gain, openProgress } from '@/ui/summary-parts';
 
 export const monthTime = (minutes: number, t: Dict) => t.month.time(Math.floor(minutes / 60), minutes % 60);
 
@@ -21,10 +27,29 @@ export const monthTime = (minutes: number, t: Dict) => t.month.time(Math.floor(m
 export const shortMonthTime = (minutes: number, t: Dict) =>
   monthTime(minutes < 600 ? minutes : Math.round(minutes / 60) * 60, t);
 
-const ROWS = ['days', 'sets', 'minutes', 'kg', 'records'] as const;
+/** Uno de los tres números del encabezado. */
+export function Total({ value, extra, label }: { value: string; extra?: string; label: string }) {
+  return (
+    <View>
+      <Txt variant="number" numberOfLines={1} maxFontSizeMultiplier={1.1} style={{ fontSize: 22, lineHeight: 27 }}>
+        {value}
+        {extra ? (
+          <Txt variant="small" maxFontSizeMultiplier={1.1} style={{ letterSpacing: 0 }}>
+            {extra}
+          </Txt>
+        ) : null}
+      </Txt>
+      <Txt variant="small" muted>
+        {label}
+      </Txt>
+    </View>
+  );
+}
+
+const ROWS = ['sets', 'minutes', 'kg', 'records'] as const;
 
 const valueText = (row: (typeof ROWS)[number], n: number, t: Dict) =>
-  row === 'minutes' ? monthTime(n, t) : row === 'kg' ? `${n.toLocaleString(t.common.locale)} kg` : String(n);
+  row === 'minutes' ? monthTime(n, t) : n.toLocaleString(t.common.locale);
 
 /** Un renglón con lo que es a la izquierda y el número a la derecha, cada uno con su detalle debajo. */
 export function Line({
@@ -77,7 +102,8 @@ export function Line({
   );
 }
 
-export function Comparison({ now, before }: { now: MonthTotals; before: MonthTotals }) {
+/** `last`: el nombre del mes anterior. */
+export function Comparison({ now, before, last }: { now: MonthTotals; before: MonthTotals; last: string }) {
   const t = useT();
   const k = t.month;
   // Con todo anotado de una vez no hay tiempo que comparar.
@@ -94,7 +120,7 @@ export function Comparison({ now, before }: { now: MonthTotals; before: MonthTot
           key={row}
           first={i === 0}
           title={k.rows[row]}
-          detail={k.was(valueText(row, before[row], t))}
+          detail={k.was(last, valueText(row, before[row], t))}
           value={valueText(row, now[row], t)}
           extra={change(row)}
         />
@@ -103,31 +129,80 @@ export function Comparison({ now, before }: { now: MonthTotals; before: MonthTot
   );
 }
 
-/** Los músculos con una barra que dice cuánto es contra el que más tuvo. */
-export function MuscleBars({ muscles, top }: { muscles: MuscleSets[]; top: number }) {
+/** Un ejercicio que subió: con qué se hacía antes, con qué se hizo este mes y cuánto fue. */
+export function RiseRow({ rise, picture, first }: { rise: DayRecord; picture: Picture | undefined; first: boolean }) {
   const c = useTheme();
   const t = useT();
+  const { lift, now, before } = rise;
+  const timed = lift.rule.kind === 'tiempo';
+  // Si cambió el peso, lo de antes va sin sus repeticiones: lo que se compara es la carga.
+  const was =
+    before.weightKg && before.weightKg !== now.weightKg
+      ? `${loadText(before.weightKg, lift.unit, t)} ${lift.unit}`
+      : summarizeSets([before], lift.unit, t, timed);
   return (
-    <View style={{ gap: space.md }}>
-      {muscles.map(({ muscle, total }) => (
-        <View key={muscle} style={{ gap: 6 }}>
-          <View style={{ flexDirection: 'row', gap: space.md }}>
-            <Txt style={{ flex: 1, fontWeight: '600' }}>{t.labels.muscles[muscle]}</Txt>
-            <Txt muted>{String(total).replace('.', t.common.decimal)}</Txt>
-          </View>
-          <View style={{ height: 8, borderRadius: 4, backgroundColor: c.border, overflow: 'hidden' }}>
+    <Pressable
+      accessibilityRole="button"
+      onPress={() => openProgress(lift)}
+      style={({ pressed }) => ({
+        minHeight: 84,
+        paddingVertical: space.md,
+        borderTopWidth: first ? 0 : 1,
+        borderTopColor: c.border,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 14,
+        opacity: pressed ? 0.6 : 1,
+      })}>
+      <ExercisePicture of={picture} />
+      <View style={{ flex: 1, gap: 3 }}>
+        <Txt variant="subheading">{lift.exerciseName}</Txt>
+        <Txt variant="small" muted>
+          {t.month.from(was)}
+          <Txt variant="small" style={{ fontWeight: '600' }}>
+            {/* Sin partirse: si no cabe, baja entera. */}
+            {summarizeSets([now], lift.unit, t, timed).replace(/ /g, '\u00A0')}
+          </Txt>
+        </Txt>
+      </View>
+      <Txt variant="heading" style={{ maxWidth: '36%', fontSize: 19, lineHeight: 24, textAlign: 'right' }}>
+        {gain(rise, t)}
+      </Txt>
+    </Pressable>
+  );
+}
+
+/** Las series de cada músculo, de más a menos. El que menos tuvo va en gris. */
+export function MuscleBars({ muscles, note }: { muscles: MuscleSets[]; note: string }) {
+  const c = useTheme();
+  const t = useT();
+  const top = muscles[0].total;
+  const [last, other] = [muscles.at(-1), muscles.at(-2)];
+  const quiet = muscles.length > 2 && last!.total < other!.total ? last : null;
+  return (
+    <Card style={{ padding: space.lg, gap: space.md }}>
+      {muscles.map((m) => (
+        <View key={m.muscle} style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+          <Txt style={{ width: 104, fontWeight: '600' }}>{t.labels.muscles[m.muscle]}</Txt>
+          <View style={{ flex: 1, height: 12, borderRadius: 4, backgroundColor: c.panel }}>
             <View
               style={{
-                width: `${Math.max(2, (total / top) * 100)}%`,
-                height: 8,
+                width: `${Math.max(2, (m.total / top) * 100)}%`,
+                height: 12,
                 borderRadius: 4,
-                backgroundColor: c.accent,
+                backgroundColor: m === quiet ? c.tone('#5C5C5C') : c.accentBright,
               }}
             />
           </View>
+          <Txt style={{ minWidth: 34, fontWeight: '600', textAlign: 'right' }}>
+            {String(m.total).replace('.', t.common.decimal)}
+          </Txt>
         </View>
       ))}
-    </View>
+      <Txt variant="small" muted style={{ marginTop: space.xs }}>
+        {note}
+      </Txt>
+    </Card>
   );
 }
 
@@ -158,50 +233,62 @@ export function MonthOffer({ today }: { today: string }) {
   const db = useSQLiteContext();
   const t = useT();
   const k = t.month;
-  const [key, setKey] = useState<string | null>(null);
+  const [offer, setOffer] = useState<{ key: string; totals: MonthTotals } | null>(null);
   useFocusEffect(
     useCallback(() => {
       let alive = true;
-      getMonthOffer(db, today).then((m) => alive && setKey(m));
+      (async () => {
+        const key = await getMonthOffer(db, today);
+        const at = readMonth(key ?? undefined);
+        const data = at && (await loadMonth(db, at.year, at.month, today));
+        if (alive) setOffer(key && data ? { key, totals: data.gym.now } : null);
+      })();
       return () => {
         alive = false;
       };
     }, [db, today]),
   );
-  const at = readMonth(key ?? undefined);
-  if (!key || !at) return null;
+  const at = readMonth(offer?.key);
+  if (!offer || !at) return null;
+  const { days, records, minutes } = offer.totals;
   return (
-    <Card style={{ marginTop: space.lg, paddingLeft: space.lg, paddingRight: 6, flexDirection: 'row' }}>
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => router.push({ pathname: '/mes/[mes]', params: { mes: key } })}
-        style={({ pressed }) => ({
-          flex: 1,
-          minHeight: 76,
-          paddingVertical: space.md,
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: 14,
-          opacity: pressed ? 0.6 : 1,
-        })}>
-        <Icon name="progress" size={32} />
-        <View style={{ flex: 1, gap: 1 }}>
-          <Txt variant="subheading">{k.offer(t.common.months[at.month - 1])}</Txt>
-          <Txt variant="small" muted>
-            {k.offerWhat}
-          </Txt>
+    <Notice
+      id="mes"
+      icon="week"
+      title={k.offer(t.common.months[at.month - 1])}
+      detail={days ? k.offerSum(days, records) : k.offerWhat}>
+      {days ? (
+        <View style={{ flexDirection: 'row' }}>
+          {[
+            [String(days), k.offerDays(days)],
+            [String(records), k.offerRecords(records)],
+            ...(minutes ? [[shortMonthTime(minutes, t), k.timeLabel]] : []),
+          ].map(([value, label]) => (
+            <View key={label} style={{ flex: 1 }}>
+              <Txt variant="number" style={{ fontSize: 24, lineHeight: 30 }}>
+                {value}
+              </Txt>
+              <Txt variant="small" muted>
+                {label}
+              </Txt>
+            </View>
+          ))}
         </View>
-      </Pressable>
-      <View style={{ justifyContent: 'center' }}>
-        <IconButton
-          icon="close"
-          label={k.offerClose}
+      ) : null}
+      <Pair>
+        <Button
+          title={k.offerSee}
+          onPress={() => router.push({ pathname: '/mes/[mes]', params: { mes: offer.key } })}
+        />
+        <Button
+          kind="secondary"
+          title={t.backup.notNow}
           onPress={() => {
-            setKey(null);
+            setOffer(null);
             markMonthSeen(db, at.year, at.month);
           }}
         />
-      </View>
-    </Card>
+      </Pair>
+    </Notice>
   );
 }

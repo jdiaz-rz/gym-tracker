@@ -1,24 +1,23 @@
-// Tarjeta discreta en Hoy: si pasaron 14 días con series nuevas sin copia, ofrece hacerla. También pregunta una vez por
+// Aviso en Hoy: si pasaron 14 días con series nuevas sin copia, ofrece hacerla. También pregunta una vez por
 // la automática y avisa si no se pudo guardar; con ella prendida, cada 30 días recuerda guardar una fuera del celular.
 import { useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { View } from 'react-native';
 
 import { type AutoBackup, getAutoBackup } from '@/db/auto-backup';
 import { type BackupStatus, getBackupStatus, hasTrained, snoozeReminder } from '@/db/backup';
 import { SNOOZE_DAYS } from '@/domain/backup';
 import { addDays, weekdayOfDate } from '@/domain/week';
-import { ZoneContext, space, touch, useTheme } from '@/theme';
+import { useTheme } from '@/theme';
 import { CAN_AUTO_BACKUP, useAutoBackupVersion } from '@/ui/auto-backup';
 import { AskAutoBackup, AutoBackupFailed } from '@/ui/auto-backup-cards';
 import { exportBackup } from '@/ui/backup-files';
 import { useT } from '@/i18n';
 import { daysAgo } from '@/ui/backup-section';
-import { TextButton } from '@/ui/pieces';
-import { Button, Card, CheckMark, SmallButton, Txt } from '@/ui/primitives';
+import { Notice, NoticeSlot, NoticeText, Pair } from '@/ui/notices';
+import { Button, Txt } from '@/ui/primitives';
+import { UndoLine } from '@/ui/undo-line';
 import { useToday } from '@/ui/use-today';
-import { Icon } from '@/ui/icon';
 
 export function BackupReminder() {
   const db = useSQLiteContext();
@@ -34,7 +33,7 @@ export function BackupReminder() {
   const [reads, setReads] = useState(0);
   /** Hasta cuándo se dejó para después, recién tocado «Ahora no». */
   const [later, setLater] = useState<string | null>(null);
-  const [done, setDone] = useState<string | null>(null);
+  const [done, setDone] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useFocusEffect(
@@ -54,54 +53,32 @@ export function BackupReminder() {
     }, [db, today, version, reads]),
   );
 
-  useFocusEffect(useCallback(() => () => setAnswered(false), []));
+  // Lo que ya quedó se quita al cambiar de pantalla.
+  useFocusEffect(
+    useCallback(
+      () => () => {
+        setAnswered(false);
+        setDone(false);
+      },
+      [],
+    ),
+  );
 
   if (later) {
     return (
-      <View
-        style={{ marginTop: space.sm, minHeight: touch, flexDirection: 'row', alignItems: 'center', gap: space.md }}>
-        <Txt variant="small" muted style={{ flex: 1 }}>
-          {t.backup.reminderAgain(t.common.weekdays[weekdayOfDate(later)])}
-        </Txt>
-        <TextButton
-          small
-          title={t.today.screen.undo}
-          onPress={async () => {
+      <NoticeSlot id="copia">
+        <UndoLine
+          text={t.backup.reminderAgain(t.common.weekdays[weekdayOfDate(later)])}
+          onUndo={async () => {
             await snoozeReminder(db, null);
             setLater(null);
           }}
         />
-      </View>
+      </NoticeSlot>
     );
   }
-  if (done) {
-    return (
-      <Card style={{ marginTop: space.lg, paddingTop: 20, padding: space.lg }}>
-        <View accessibilityLiveRegion="polite" style={{ flexDirection: 'row', gap: 14 }}>
-          <CheckMark on size={34} />
-          <View style={{ flex: 1, gap: 6 }}>
-            <Txt variant="heading" style={{ fontSize: 19, lineHeight: 24 }}>
-              {t.backup.reminderDone}
-            </Txt>
-            <Txt style={{ color: c.textSoft }}>{done}</Txt>
-            <Txt variant="small" muted>
-              {t.backup.reminderKeep}
-            </Txt>
-          </View>
-        </View>
-        <View style={{ marginTop: space.lg }}>
-          <Button
-            kind="secondary"
-            title={t.backup.close}
-            onPress={() => {
-              setDone(null);
-              setStatus(null);
-            }}
-          />
-        </View>
-      </Card>
-    );
-  }
+  if (done)
+    return <Notice id="copia" icon="export" done title={t.backup.reminderDone} detail={t.backup.reminderKeep} />;
   if (asking || answered)
     return (
       <AskAutoBackup
@@ -109,7 +86,6 @@ export function BackupReminder() {
           setAnswered(keep);
           setReads((n) => n + 1);
         }}
-        onEnd={() => setAnswered(false)}
       />
     );
   if (CAN_AUTO_BACKUP && auto?.on && auto.failed) return <AutoBackupFailed onEnd={() => setReads((n) => n + 1)} />;
@@ -118,58 +94,43 @@ export function BackupReminder() {
   const k = t.autoBackup;
 
   return (
-    <Card style={{ marginTop: space.lg, padding: space.lg, gap: space.md }}>
-      <View style={{ flexDirection: 'row', gap: 14 }}>
-        <Icon name="export" size={34} />
-        <View style={{ flex: 1, gap: 6 }}>
-          <Txt variant="heading" style={{ fontSize: 19, lineHeight: 24 }}>
-            {outside ? k.outside : t.backup.reminderTitle}
-          </Txt>
-          <Txt style={{ color: c.textSoft }}>
-            {outside
-              ? outside.shared
-                ? k.outsideLast(t.common.ago(daysAgo(outside.shared, today)))
-                : k.outsideNone
-              : status.lastBackup
-                ? t.backup.reminderLast(t.common.ago(daysAgo(status.lastBackup, today)))
-                : t.backup.reminderNone}
-          </Txt>
-          <Txt variant="small" muted>
-            {outside ? k.outsideWhy : t.backup.reminderWhy}
-          </Txt>
-        </View>
-      </View>
-      {error ? (
-        <Txt variant="small" style={{ color: c.warning }}>
-          {error}
-        </Txt>
-      ) : null}
-      <ZoneContext value="panel">
-        <View style={{ flexDirection: 'row', gap: space.sm }}>
-          <SmallButton
-            grow
-            accent
-            title={t.backup.reminderDo}
-            onPress={async () => {
-              try {
-                const copy = await exportBackup(db);
-                if (copy) setDone(copy.name);
-              } catch (e) {
-                setError(t.common.couldNot(e instanceof Error ? e.message : String(e)));
-              }
-            }}
-          />
-          <SmallButton
-            grow
-            title={t.backup.notNow}
-            onPress={async () => {
-              const until = addDays(today, SNOOZE_DAYS);
-              await snoozeReminder(db, until);
-              setLater(until);
-            }}
-          />
-        </View>
-      </ZoneContext>
-    </Card>
+    <Notice
+      id="copia"
+      icon={outside ? 'share' : 'export'}
+      title={outside ? k.outside : t.backup.reminderTitle}
+      detail={
+        outside
+          ? outside.shared
+            ? k.outsideLast(t.common.ago(daysAgo(outside.shared, today)))
+            : k.outsideNone
+          : status.lastBackup
+            ? t.backup.reminderLast(t.common.ago(daysAgo(status.lastBackup, today)))
+            : t.backup.reminderNone
+      }>
+      <NoticeText>{outside ? k.outsideWhy : t.backup.reminderWhy}</NoticeText>
+      {error ? <Txt style={{ color: c.warning }}>{error}</Txt> : null}
+      <Pair>
+        <Button
+          title={t.backup.reminderDo}
+          onPress={async () => {
+            try {
+              const copy = await exportBackup(db);
+              if (copy) setDone(true);
+            } catch (e) {
+              setError(t.common.couldNot(e instanceof Error ? e.message : String(e)));
+            }
+          }}
+        />
+        <Button
+          kind="secondary"
+          title={t.backup.notNow}
+          onPress={async () => {
+            const until = addDays(today, SNOOZE_DAYS);
+            await snoozeReminder(db, until);
+            setLater(until);
+          }}
+        />
+      </Pair>
+    </Notice>
   );
 }

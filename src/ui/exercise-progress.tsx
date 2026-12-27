@@ -13,6 +13,7 @@ import {
   type HistSet,
   SAME,
   type SessionPoint,
+  daysBetween,
   recentChange,
   recordIds,
   ruleFor,
@@ -27,13 +28,11 @@ import { useT } from '@/i18n';
 import { space, useTheme } from '@/theme';
 import { ExerciseHistory } from '@/ui/exercise-history';
 import { GoalBar } from '@/ui/goal-bar';
-import { Icon } from '@/ui/icon';
 import { type ChartPoint, LineChart } from '@/ui/line-chart';
 import { BodyShare, HelpChart, StartPoint, StatBox } from '@/ui/progress-cases';
-import { PlateauActions } from '@/ui/plateau';
+import { NextTime } from '@/ui/next-time';
 import { usePlates } from '@/ui/plates';
 import { Button, Card, CARD_BLEED, SectionLabel, Segments, Txt } from '@/ui/primitives';
-import { adviceText } from '@/ui/suggestion-card';
 import { useBodyScope } from '@/ui/use-body-scope';
 import { useToday } from '@/ui/use-today';
 
@@ -144,7 +143,10 @@ export function ExerciseProgress({
   const bareReps = !hasLoad && !total;
   const heaviestKg = (heaviestSet?.weightKg ?? 0) + heaviestBody;
   const onDate = (date: string, text: (date: string) => string) => (start ? k.toBeat : text(shortDate(date, t)));
-  const next = advice ? adviceText(advice, t) : null;
+  const stuck = advice?.suggestion.kind === 'estancado' ? advice.suggestion : null;
+  // Desde la última vez que mejoró.
+  const flatAt = stuck ? chartSessions.findIndex((s) => daysBetween(s.date, stuck.last) < (stuck.weeks + 1) * 7) : -1;
+  const flatFrom = flatAt < 0 ? undefined : flatAt;
 
   return (
     <>
@@ -182,6 +184,15 @@ export function ExerciseProgress({
               {k.startText}
             </Txt>
             <StartPoint value={inReps ? amount(maxReps) : w(valueOf(picked))} date={points[0].label} />
+          </View>
+        ) : stuck ? (
+          <View style={{ gap: space.xs, marginBottom: space.xs }}>
+            <Txt accessibilityRole="header" variant="heading" style={{ fontSize: 24, lineHeight: 30 }}>
+              {t.plateau.title(stuck.weeks)}
+            </Txt>
+            <Txt variant="small" muted>
+              {t.plateau.why(stuck.sessions)}
+            </Txt>
           </View>
         ) : change ? (
           <View style={{ gap: space.xs, marginBottom: space.xs }}>
@@ -234,9 +245,10 @@ export function ExerciseProgress({
             selected={pick}
             onSelect={(at) => setSelected({ variantId: variant.id, at })}
             format={(v) => (inReps ? amount(Math.round(v)) : w(v))}
+            flatFrom={flatFrom}
           />
         ) : null}
-        {change || start ? null : (
+        {change || start || stuck ? null : (
           <Txt variant="small" muted>
             {assisted
               ? a.chartNote
@@ -310,32 +322,8 @@ export function ExerciseProgress({
         ) : null}
       </Card>
 
-      {next ? (
-        <Card style={{ marginTop: space.sm, padding: space.lg }}>
-          <View style={{ flexDirection: 'row', gap: 14 }}>
-            <Icon name="suggested" size={30} />
-            <View style={{ flex: 1, gap: 3 }}>
-              <Txt variant="small" muted>
-                {k.nextTime}
-              </Txt>
-              <Txt accessibilityRole="header" variant="heading">
-                {next.title}
-              </Txt>
-              {next.body ? (
-                <Txt variant="small" muted>
-                  {next.body}
-                </Txt>
-              ) : null}
-            </View>
-          </View>
-          <PlateauActions
-            key={variant.id}
-            advice={advice!}
-            variantId={variant.id}
-            slot={slot}
-            onChanged={() => onPlateau()}
-          />
-        </Card>
+      {advice ? (
+        <NextTime key={variant.id} advice={advice} variant={variant} slot={slot} onPlateau={onPlateau} />
       ) : null}
       <View style={{ flexDirection: 'row', gap: space.sm, marginTop: space.sm, marginHorizontal: -CARD_BLEED }}>
         {bareReps ? (

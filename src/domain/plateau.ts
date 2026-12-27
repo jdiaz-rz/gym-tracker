@@ -145,6 +145,20 @@ function loadFor(sets: { weightKg: number; reps: number }[], min: number, max: n
 }
 
 /** Cambia la sugerencia normal si el ejercicio está estancado o si toca empezar lo que se aceptó probar. */
+/** De lo estancado hacia adelante: con cuánto sigue, lo que va después y el primer peso que ya es más que hoy. */
+export function climbSteps(
+  stuckKg: number,
+  lowerKg: number,
+  { increment, unit, assisted, maxKg }: Omit<Load, 'bodyKg'> & { maxKg: number },
+): number[] {
+  const step = toKg(increment, unit) * (assisted ? -1 : 1);
+  const back = lowerKg + step;
+  const beyond = stuckKg + step;
+  const between = assisted ? back > stuckKg + 1e-6 : back < stuckKg - 1e-6;
+  const possible = beyond > -1e-6 && beyond <= maxKg + 1e-6;
+  return [lowerKg, between ? back : stuckKg, ...(possible ? [Math.max(0, beyond)] : [])];
+}
+
 export function withPlateau(
   normal: Suggestion | null,
   state: PlateauState | null | undefined,

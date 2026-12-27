@@ -1,7 +1,7 @@
 // Gráfica de líneas sencilla: un punto por sesión, separados por igual. Tocar cerca de un punto lo elige.
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
-import Svg, { Circle, Line, Path, Polyline } from 'react-native-svg';
+import Svg, { Circle, Line, Path, Polyline, Rect } from 'react-native-svg';
 
 import { useT } from '@/i18n';
 import { space, useTheme } from '@/theme';
@@ -26,6 +26,7 @@ export function LineChart({
   onSelect,
   format,
   label,
+  flatFrom,
 }: {
   points: ChartPoint[];
   selected: number | null;
@@ -34,6 +35,8 @@ export function LineChart({
   format: (value: number) => string;
   /** Qué muestra, para el lector de pantalla. */
   label?: string;
+  /** Desde este punto no se ha mejorado: ese tramo va en amarillo. */
+  flatFrom?: number;
 }) {
   const c = useTheme();
   const t = useT();
@@ -47,6 +50,9 @@ export function LineChart({
   const y = (v: number) =>
     rawMax === rawMin ? (TOP + FLOOR) / 2 : TOP + ((rawMax - v) * (FLOOR - TOP)) / (rawMax - rawMin);
   const line = points.map((p, i) => `${x(i)},${y(p.value)}`);
+
+  const isFlat = (i: number) => flatFrom !== undefined && i >= flatFrom;
+  const colorOf = (i: number) => (isFlat(i) ? c.warning : c.text);
 
   const nearest = (px: number) => {
     let best = 0;
@@ -83,7 +89,18 @@ export function LineChart({
                 {RULES.map((r) => (
                   <Line key={r} x1={0} x2={width} y1={r} y2={r} stroke={c.tone('#262626')} strokeWidth={1} />
                 ))}
-                {points.length > 1 ? (
+                {flatFrom === undefined ? null : (
+                  <Rect
+                    x={Math.max(0, x(flatFrom) - PAD)}
+                    y={0}
+                    width={width - Math.max(0, x(flatFrom) - PAD)}
+                    height={HEIGHT}
+                    rx={10}
+                    fill={c.warning}
+                    fillOpacity={0.14}
+                  />
+                )}
+                {points.length > 1 && flatFrom === undefined ? (
                   <Path
                     d={`M${x(0)} ${FLOOR}L${line.join('L')}L${x(points.length - 1)} ${FLOOR}Z`}
                     fill={c.accent}
@@ -102,14 +119,23 @@ export function LineChart({
                     strokeLinejoin="round"
                   />
                 ) : null}
+                {flatFrom === undefined ? null : (
+                  <Polyline
+                    points={line.slice(flatFrom).join(' ')}
+                    fill="none"
+                    stroke={c.warning}
+                    strokeWidth={2.2}
+                    strokeLinejoin="round"
+                  />
+                )}
                 {points.map((p, i) => (
                   <Circle
                     key={i}
                     cx={x(i)}
                     cy={y(p.value)}
                     r={i === selected ? 8 : 4}
-                    fill={i === selected ? c.accentBright : c.text}
-                    stroke={c.text}
+                    fill={i === selected && !isFlat(i) ? c.accentBright : colorOf(i)}
+                    stroke={colorOf(i)}
                     strokeWidth={2}
                   />
                 ))}

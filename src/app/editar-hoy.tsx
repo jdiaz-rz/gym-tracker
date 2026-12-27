@@ -30,7 +30,7 @@ import { Wide } from '@/ui/pieces';
 import { Button, Card, Txt, ScreenTitle } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { ExerciseEditor, isOwn, todayDetail } from '@/ui/today-editor';
-import { TodayNoticeBanner, dayIdsOf, useTodayNotice } from '@/ui/today-notice';
+import { NOTICE_SPACE, TodayNoticeBanner, dayIdsOf, useTodayNotice } from '@/ui/today-notice';
 import { useWeek } from '@/ui/use-week';
 
 type Picker =
@@ -149,9 +149,9 @@ export default function EditTodayScreen() {
           contentWidth,
           {
             padding: space.xl,
-            paddingTop: notice ? 96 : space.xs,
+            paddingTop: space.xs,
             gap: space.md,
-            paddingBottom: space.xxl + REST_BAR_SPACE,
+            paddingBottom: space.xxl + REST_BAR_SPACE + (notice?.what ? NOTICE_SPACE : 0),
           },
         ]}>
         <ScreenTitle>{t.titles.editToday}</ScreenTitle>

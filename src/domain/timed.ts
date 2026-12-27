@@ -39,11 +39,16 @@ export function holdText(text: string): string {
   return sec === null ? text : formatClock(sec);
 }
 
-/** Botones − y +: con el campo vacío, el primer toque pone `hint`; después van de a 5 segundos. */
-export function stepHold(text: string, hint: number, sign: number): string {
+/** Botones − y +: con el campo vacío, el primer toque pone `hint`; después van de a `step` segundos. */
+export function stepHold(text: string, hint: number, sign: number, step = TIME_STEP): string {
   const now = parseHold(text);
-  return formatClock(now === null ? hint : Math.min(MAX_SEC, Math.max(TIME_STEP, now + sign * TIME_STEP)));
+  if (now === null) return formatClock(hint);
+  const least = Math.min(now, step);
+  return formatClock(Math.min(MAX_SEC, Math.max(least, now + sign * step)));
 }
+
+/** El tiempo como se muestra en grande: «0:42» es «42», y desde un minuto queda «1:15». */
+export const bareHold = (text: string): string => /^0:(\d\d)$/.exec(text)?.[1].replace(/^0(?=\d)/, '') ?? text;
 
 /** "45 s" (con espacio que no se parte entre renglones), y desde un minuto y medio "2:00": como se dice un tiempo en una frase. */
 export const formatSeconds = (sec: number): string => (sec <= 90 ? `${sec}\u00a0s` : formatClock(sec));

@@ -305,7 +305,7 @@ export default function GoalScreen() {
       </View>
 
       <Wide style={{ marginTop: space.lg, gap: space.sm }}>
-        <Button title={id ? k.saveChanges : k.create} disabled={!valid} onPress={save} />
+        <Button icon={id ? 'check' : 'goal'} title={id ? k.saveChanges : k.create} disabled={!valid} onPress={save} />
         {id ? (
           confirmDelete ? (
             <Confirm

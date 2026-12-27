@@ -16,6 +16,7 @@ import { DayPlan, useDayProgress } from '@/ui/day-plan';
 import { DragScroll } from '@/ui/drag-scroll';
 import { editTodayFrom } from '@/ui/edit-from';
 import { MissedDay } from '@/ui/missed-day';
+import { NoticeStack } from '@/ui/notices';
 import { MonthOffer } from '@/ui/month-parts';
 import { PlateauMany } from '@/ui/plateau';
 import { Button, Card, IconButton, SectionLabel, Txt } from '@/ui/primitives';
@@ -108,6 +109,36 @@ export default function TodayScreen() {
         onOpen={openSheet}
       />
       <View style={[contentWidth, { paddingHorizontal: space.xl }]}>
+        <NoticeStack>
+          {state && week ? (
+            <>
+              {cycle ? <CycleNotice week={week} routine={state.routine} onChanged={reload} /> : null}
+              {latest ? (
+                <MissedDay
+                  title={`${capitalize(relativeDay(latest.date!, week.today, t))}: ${nameOf(latest.dayId)}`}
+                  onShift={week.hasSetsToday ? undefined : () => changeDay('correr', latest.dayId)}
+                  onAdd={day ? () => changeDay('sumar', latest.dayId) : undefined}
+                  onSkip={() => mark(latest.dayId, 'saltado')}
+                  older={older.map((o) => relativeDay(o.date!, week.today, t))}
+                  onSkipOlder={skipOlder}
+                />
+              ) : null}
+              <PlateauMany
+                plateaus={plateaus}
+                routine={state.routine}
+                today={today}
+                onChanged={() => {
+                  reload();
+                  reloadPlateaus();
+                }}
+              />
+              <DiscomfortToday body={body} onChanged={reloadBody} />
+              <DeloadBanner week={week} onChanged={reload} />
+            </>
+          ) : null}
+          <BackupReminder />
+          <MonthOffer today={today} />
+        </NoticeStack>
         {state === undefined ? (
           <Txt muted style={{ marginTop: space.xl }}>
             {s.loading}
@@ -118,30 +149,6 @@ export default function TodayScreen() {
           </Card>
         ) : (
           <>
-            <MonthOffer today={today} />
-            <DeloadBanner week={week} onChanged={reload} />
-            <PlateauMany
-              plateaus={plateaus}
-              routine={state.routine}
-              today={today}
-              onChanged={() => {
-                reload();
-                reloadPlateaus();
-              }}
-            />
-            <DiscomfortToday body={body} onChanged={reloadBody} />
-            {cycle ? <CycleNotice week={week} routine={state.routine} onChanged={reload} /> : null}
-            {latest ? (
-              <MissedDay
-                title={`${capitalize(relativeDay(latest.date!, week.today, t))}: ${nameOf(latest.dayId)}`}
-                onShift={week.hasSetsToday ? undefined : () => changeDay('correr', latest.dayId)}
-                onAdd={day ? () => changeDay('sumar', latest.dayId) : undefined}
-                onSkip={() => mark(latest.dayId, 'saltado')}
-                older={older.map((o) => relativeDay(o.date!, week.today, t))}
-                onSkipOlder={skipOlder}
-              />
-            ) : null}
-
             {day ? (
               <>
                 <SectionLabel
@@ -212,7 +219,6 @@ export default function TodayScreen() {
             )}
           </>
         )}
-        <BackupReminder />
       </View>
     </DragScroll>
   );

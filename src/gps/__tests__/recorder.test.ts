@@ -77,11 +77,11 @@ it.each([1, 5, 45])('se pausa y sigue sola, y lo dice, con los puntos de a %d', 
   expect(Math.abs(done.durationSec - 700)).toBeLessThanOrEqual(3);
   expect(Math.abs(done.distanceM - 2100)).toBeLessThan(15);
   expect((await loadRecording())!.rec.pauses).toHaveLength(1);
-  const kilometers = mockHeard.filter((h) => /kilómetro|Llegaste|Completaste/.test(h));
+  const kilometers = mockHeard.filter((h) => /kilómetro|Completaste/i.test(h));
   expect(kilometers).toEqual([
-    'aviso 1 kilómetro',
+    expect.stringMatching(/^aviso Kilómetro 1 en 5:3\d$/),
     expect.stringMatching(/^1 kilómetro\. Tiempo: 5 minutos y 3\d segundos\.$/),
-    'aviso Llegaste a 2 km',
+    'aviso Completaste los 2 km de hoy',
     expect.stringMatching(
       /^2 kilómetros\. Tiempo: 11 minutos y \d+ segundos\. Este kilómetro: 5 minutos y 3\d segundos\.$/,
     ),
@@ -96,7 +96,7 @@ it('apagada no pausa ni habla, y la pausa a mano no se quita al moverse', async 
   await startRecording('running', { ...on, autoPause: false, voice: false, target: null });
   await send(fixes(500), 1);
   expect((await loadRecording())!.rec.pauses).toEqual([]);
-  expect(mockHeard).toEqual(['aviso 1 kilómetro']);
+  expect(mockHeard).toEqual([expect.stringMatching(/^aviso Kilómetro 1 en 5:3\d$/)]);
   await endRecording();
 
   await startRecording('running', on);

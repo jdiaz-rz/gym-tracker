@@ -6,11 +6,10 @@ import { View } from 'react-native';
 import { useT } from '@/i18n';
 import { type Body, checkDiscomfort, endDiscomfort } from '@/db/discomfort';
 import { type Discomfort, needsCheck } from '@/domain/discomfort';
-import { space } from '@/theme';
-import { LevelLine, LevelPicker } from '@/ui/discomfort-ui';
-import { Icon } from '@/ui/icon';
+import { LevelPicker } from '@/ui/discomfort-ui';
+import { Notice, NoticeText } from '@/ui/notices';
 import { LevelBar, TextButton } from '@/ui/pieces';
-import { Card, Txt, SmallButton } from '@/ui/primitives';
+import { SmallButton } from '@/ui/primitives';
 import { useToday } from '@/ui/use-today';
 
 const range = (from: number, to: number) => Array.from({ length: Math.max(0, to - from + 1) }, (_, i) => from + i);
@@ -27,26 +26,7 @@ export function DiscomfortToday({ body, onChanged }: { body: Body | null; onChan
     <>
       {due ? <CheckCard key={due.id} item={due} today={today} onChanged={onChanged} /> : null}
       {notes.length ? (
-        <Card
-          style={{
-            marginTop: space.sm,
-            paddingVertical: 18,
-            paddingHorizontal: space.lg,
-            flexDirection: 'row',
-            gap: 14,
-          }}>
-          <Icon name="indication" size={28} />
-          <View style={{ flex: 1, gap: 2 }}>
-            <Txt variant="small" muted>
-              {k.todayTitle}
-            </Txt>
-            {notes.map((i) => (
-              <Txt key={i.id} style={{ fontWeight: '600' }}>
-                {i.text}
-              </Txt>
-            ))}
-          </View>
-        </Card>
+        <Notice id="nota" icon="indication" title={notes.map((i) => i.text).join('\n')} detail={k.todayTitle} />
       ) : null}
     </>
   );
@@ -62,20 +42,13 @@ function CheckCard({ item, today, onChanged }: { item: Discomfort; today: string
     onChanged();
   };
   return (
-    <Card style={{ marginTop: space.md, paddingVertical: 18, paddingHorizontal: space.lg }}>
-      <View style={{ flexDirection: 'row', gap: 14 }}>
-        <Icon name="discomfort" size={28} />
-        <View style={{ flex: 1 }}>
-          <Txt variant="small" muted>
-            {k.title}
-          </Txt>
-          <LevelLine item={item} />
-        </View>
-      </View>
-      <LevelBar level={item.level} style={{ marginTop: space.md, marginBottom: 6 }} />
-      <Txt variant="small" muted style={{ marginBottom: 14 }}>
-        {asking ? k.nowHow : k.was(item.level)}
-      </Txt>
+    <Notice
+      id="molestia"
+      icon="discomfort"
+      title={k.of(t.discomfort.part(item.part, item.side))}
+      detail={k.was(item.level)}>
+      <LevelBar level={item.level} />
+      {asking ? <NoticeText>{k.nowHow}</NoticeText> : null}
       {asking ? (
         <LevelPicker value={null} options={asking} onChange={answer} />
       ) : (
@@ -90,11 +63,7 @@ function CheckCard({ item, today, onChanged }: { item: Discomfort; today: string
           <SmallButton grow title={k.over} onPress={() => endDiscomfort(db, item.id, today).then(onChanged)} />
         </View>
       )}
-      {asking ? (
-        <View style={{ marginTop: space.xs, marginBottom: -space.sm }}>
-          <TextButton small title={t.common.cancel} onPress={() => setAsking(null)} />
-        </View>
-      ) : null}
-    </Card>
+      {asking ? <TextButton small title={t.common.cancel} onPress={() => setAsking(null)} /> : null}
+    </Notice>
   );
 }

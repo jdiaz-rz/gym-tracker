@@ -114,7 +114,7 @@ const receive = (locations: Location.LocationObject[]) =>
     const arrived = reached && !now.reached;
     const split = live.splits.length > now.live.splits.length;
     // Si coincide con un kilómetro, basta con una vibración: la de haber llegado.
-    if (arrived) announceTarget(now.target!);
+    if (arrived) announceTarget(now.target!, movingMs(rec, at ?? rec.startedAt) / 1000);
     else if (next.alerts && split) announceSplit(next);
     if (next.voice && split) saySplit(next);
     if (next.voice && arrived) sayTarget(now.target!);

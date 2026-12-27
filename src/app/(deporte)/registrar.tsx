@@ -9,6 +9,7 @@ import { saveWeekGoal } from '@/db/outings';
 import { totalsOf } from '@/domain/outings';
 import { useRecording } from '@/gps/recorder';
 import { contentWidth, space, useTheme } from '@/theme';
+import { NoticeStack } from '@/ui/notices';
 import { BackupReminder } from '@/ui/backup-reminder';
 import { useOutingSport } from '@/ui/current-sport';
 import { GpsCard } from '@/ui/gps-card';
@@ -67,7 +68,9 @@ export default function LogScreen() {
           <Button title={k.byHand} icon="add" kind={sport.gps ? 'secondary' : 'primary'} onPress={byHand} />
         </Wide>
       ) : null}
-      <BackupReminder />
+      <NoticeStack>
+        <BackupReminder />
+      </NoticeStack>
       {!shown ? (
         <Txt muted style={{ marginTop: space.xl }}>
           {t.today.screen.loading}

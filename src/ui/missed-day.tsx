@@ -2,7 +2,8 @@
 import { View } from 'react-native';
 
 import { useT } from '@/i18n';
-import { space, useTheme } from '@/theme';
+import { space } from '@/theme';
+import { Notice } from '@/ui/notices';
 import { SmallButton, Txt } from '@/ui/primitives';
 import { Tile } from '@/ui/rows';
 
@@ -15,7 +16,7 @@ export function MissedDay({
   onSkipOlder,
 }: {
   title: string;
-  /** Correr la semana; no hay si ya se anotó algo hoy. */
+  /** Mover la semana; no hay si ya se anotó algo hoy. */
   onShift?: () => void;
   /** Sumarlo a lo de hoy; no hay si hoy es descanso. */
   onAdd?: () => void;
@@ -24,28 +25,23 @@ export function MissedDay({
   older: string[];
   onSkipOlder: () => void;
 }) {
-  const c = useTheme();
   const t = useT();
   const s = t.today.screen;
   return (
-    <View style={{ marginTop: 28 }}>
-      <Txt accessibilityRole="header" variant="subheading">
-        {title}
-      </Txt>
-      <Txt style={{ color: c.warning, marginTop: 2 }}>{s.missed}</Txt>
-      <View style={{ flexDirection: 'row', gap: space.sm, marginTop: space.lg }}>
-        {onShift ? <Tile icon="shiftWeek" title={s.shiftWeek} onPress={onShift} /> : null}
-        {onAdd ? <Tile icon="addToToday" title={s.addToToday} onPress={onAdd} /> : null}
-        <Tile icon="skip" title={s.skipIt} onPress={onSkip} />
+    <Notice id="dia_sin_hacer" icon="urgent" warn title={title} detail={s.missed}>
+      <View style={{ flexDirection: 'row', gap: 6 }}>
+        {onShift ? <Tile compact icon="shiftWeek" title={s.shiftWeek} onPress={onShift} /> : null}
+        {onAdd ? <Tile compact icon="addToToday" title={s.addToToday} onPress={onAdd} /> : null}
+        <Tile compact icon="skip" title={s.skipIt} onPress={onSkip} />
       </View>
       {older.length ? (
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, marginTop: space.md }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
           <Txt variant="small" muted style={{ flex: 1 }}>
             {s.alsoMissed(older.join(', '))}
           </Txt>
           <SmallButton title={s.skipThose(older.length)} onPress={onSkipOlder} />
         </View>
       ) : null}
-    </View>
+    </Notice>
   );
 }

@@ -1,4 +1,4 @@
-import { NEW_LIVE, addPoints, breakLive, freshPath, lastSplitSec, rebuildLive, speedNow } from '../live-track';
+import { NEW_LIVE, addPoints, breakLive, freshPath, rebuildLive, speedNow } from '../live-track';
 import { decodePath, encodePath, fitPath, paintPath, splitsOf } from '../outing-path';
 import { frameOf, placeIn } from '../map-frame';
 import { type GpsPoint, type Recording, finishRecording, isPaused, movingMs, spansOf } from '../recording';
@@ -239,7 +239,7 @@ describe('mientras se graba', () => {
     expect(Math.abs(live.meters - saved.distanceM) / saved.distanceM).toBeLessThan(0.02);
     expect(live.recent.length).toBeLessThanOrEqual(300);
     expect(live.splits.length).toBe(Math.floor(live.meters / 1000));
-    expect(Math.abs(lastSplitSec(live)! - 300)).toBeLessThan(15);
+    expect(Math.abs(live.splits.at(-1)! - live.splits.at(-2)! - 300_000)).toBeLessThan(15_000);
     expect(Math.abs(speedNow(live, 1_500_000)! - 3.33)).toBeLessThan(0.7);
     // Si dejan de llegar puntos, no se queda pegada la última velocidad.
     expect(speedNow(live, 1_530_000)).toBeNull();
@@ -249,7 +249,6 @@ describe('mientras se graba', () => {
     const live = rebuildLive(r, points, T0 + 1_500_000, 1000);
     const saved = finishRecording(r, points, T0 + 1_500_000);
     expect(Math.abs(live.meters - saved.distanceM) / saved.distanceM).toBeLessThan(0.02);
-    expect(lastSplitSec(NEW_LIVE)).toBeNull();
   });
 
   it('al seguir después de una pausa no suma lo que se movió', () => {

@@ -1,19 +1,16 @@
 // Lo que dice en Hoy la copia automática: la pregunta de una sola vez, y el aviso si no se pudo guardar.
 import { useSQLiteContext } from 'expo-sqlite';
 import { useState } from 'react';
-import { View } from 'react-native';
 
 import { getAutoBackup, hideAutoFailed, setAutoBackup } from '@/db/auto-backup';
 import { useT } from '@/i18n';
-import { ZoneContext, space, useTheme } from '@/theme';
 import { runAutoBackup } from '@/ui/auto-backup';
-import { Icon } from '@/ui/icon';
-import { Card, CheckMark, SmallButton, Txt } from '@/ui/primitives';
+import { Notice, NoticeText, Pair } from '@/ui/notices';
+import { Button } from '@/ui/primitives';
 
-/** `onAnswer`: ya se respondió, con `keep` en false si no hay nada más que decir aquí. `onEnd`: ya se leyó. */
-export function AskAutoBackup({ onAnswer, onEnd }: { onAnswer: (keep: boolean) => void; onEnd: () => void }) {
+/** `onAnswer`: ya se respondió, con `keep` en false si no hay nada más que decir aquí. */
+export function AskAutoBackup({ onAnswer }: { onAnswer: (keep: boolean) => void }) {
   const db = useSQLiteContext();
-  const c = useTheme();
   const t = useT();
   const k = t.autoBackup;
   const [answer, setAnswer] = useState<'si' | 'no' | null>(null);
@@ -31,71 +28,45 @@ export function AskAutoBackup({ onAnswer, onEnd }: { onAnswer: (keep: boolean) =
     setBusy(false);
   };
 
-  if (answer === 'no')
+  if (answer)
     return (
-      <Txt variant="small" muted style={{ marginTop: space.lg }}>
-        {k.declined}
-      </Txt>
+      <Notice
+        id="copia_sola"
+        icon="export"
+        done={answer === 'si'}
+        title={answer === 'si' ? k.done : k.declinedTitle}
+        detail={answer === 'si' ? `${k.doneWhere} ${k.doneLater}` : k.declined}
+      />
     );
   return (
-    <Card style={{ marginTop: space.lg, padding: space.lg, gap: space.md }}>
-      <View accessibilityLiveRegion="polite" style={{ flexDirection: 'row', gap: 14 }}>
-        {answer ? <CheckMark on size={34} /> : <Icon name="export" size={34} />}
-        <View style={{ flex: 1, gap: 6 }}>
-          <Txt variant="heading" style={{ fontSize: 19, lineHeight: 24 }}>
-            {answer ? k.done : k.ask}
-          </Txt>
-          <Txt style={{ color: c.textSoft }}>{answer ? k.doneWhere : k.askWhat}</Txt>
-          <Txt variant="small" muted>
-            {answer ? k.doneLater : k.privacy}
-          </Txt>
-        </View>
-      </View>
-      <ZoneContext value="panel">
-        <View style={{ flexDirection: 'row', gap: space.sm }}>
-          {answer ? (
-            <SmallButton grow title={t.backup.close} onPress={onEnd} />
-          ) : (
-            <>
-              <SmallButton grow accent title={k.yes} onPress={() => choose(true)} />
-              <SmallButton grow title={k.no} onPress={() => choose(false)} />
-            </>
-          )}
-        </View>
-      </ZoneContext>
-    </Card>
+    <Notice id="copia_sola" icon="export" title={k.ask} detail={k.askDetail}>
+      <NoticeText>{`${k.askWhat} ${k.privacy}`}</NoticeText>
+      <Pair>
+        <Button title={k.yes} onPress={() => choose(true)} />
+        <Button kind="secondary" title={k.no} onPress={() => choose(false)} />
+      </Pair>
+    </Notice>
   );
 }
 
 export function AutoBackupFailed({ onEnd }: { onEnd: () => void }) {
   const db = useSQLiteContext();
-  const c = useTheme();
   const t = useT();
   const k = t.autoBackup;
   return (
-    <Card style={{ marginTop: space.lg, padding: space.lg, gap: space.md }}>
-      <View style={{ flexDirection: 'row', gap: 14 }}>
-        <Icon name="urgent" size={34} color={c.warning} mono />
-        <View style={{ flex: 1, gap: 6 }}>
-          <Txt variant="heading" style={{ fontSize: 19, lineHeight: 24 }}>
-            {k.failed}
-          </Txt>
-          <Txt style={{ color: c.textSoft }}>{k.failedWhy}</Txt>
-        </View>
-      </View>
-      <ZoneContext value="panel">
-        <View style={{ flexDirection: 'row', gap: space.sm }}>
-          <SmallButton grow accent title={k.retry} onPress={() => runAutoBackup(db)} />
-          <SmallButton
-            grow
-            title={t.backup.notNow}
-            onPress={async () => {
-              await hideAutoFailed(db);
-              onEnd();
-            }}
-          />
-        </View>
-      </ZoneContext>
-    </Card>
+    <Notice id="copia_fallida" icon="urgent" warn title={k.failed} detail={k.failedDetail}>
+      <NoticeText>{k.failedWhy}</NoticeText>
+      <Pair>
+        <Button title={k.retry} onPress={() => runAutoBackup(db)} />
+        <Button
+          kind="secondary"
+          title={t.backup.notNow}
+          onPress={async () => {
+            await hideAutoFailed(db);
+            onEnd();
+          }}
+        />
+      </Pair>
+    </Notice>
   );
 }

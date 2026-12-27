@@ -111,8 +111,7 @@ export const plan: typeof es = {
   live: {
     notice: 'I’ll let you know when you get there. Recording goes on until you finish it.',
     reached: (amount) => `You completed today’s ${amount}`,
-    alert: (amount) => `You reached ${amount}`,
-    alertBody: 'You completed today’s outing. Still recording.',
+    going: 'Still recording.',
   },
   skipWeek: 'Skip the rest',
   skipWeekAsk: 'Skip the rest of this week?',

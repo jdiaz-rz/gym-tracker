@@ -43,7 +43,14 @@ export const record = {
   },
   alert: {
     channel: 'Kilómetros de tus salidas',
-    title: (km: number) => (km === 1 ? '1 kilómetro' : `${km} kilómetros`),
+    one: (km: number, time: string) => `Kilómetro ${km} en ${time}`,
+    many: (km: number, last: number, time: string) => `${km} km: los últimos ${last} en ${time}`,
+    faster: (by: string) => `${by} más rápido que el anterior.`,
+    slower: (by: string) => `${by} más lento que el anterior.`,
+    same: 'Igual que el anterior.',
+    speed: (speed: string) => `A ${speed}.`,
+    total: (time: string) => `Llevas ${time}.`,
+    first: 'La grabación sigue.',
   },
   privacy:
     'Tu ubicación se usa solo mientras grabas. El recorrido queda en este celular, en las copias que exportas y en la copia automática de Google. Puedes borrar cualquier salida.',

@@ -8,14 +8,15 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { type MonthData, loadMonth, markMonthSeen } from '@/db/month';
 import { monthRange, readMonth, shiftMonth } from '@/domain/calendar';
 import { dayMonth } from '@/domain/logging';
-import { monthSpan, muscleEdges } from '@/domain/month';
+import { monthSpan, muscleTotals, trainedDates } from '@/domain/month';
 import { useT } from '@/i18n';
 import { contentWidth, space, useTheme } from '@/theme';
 import { BodyOfDay } from '@/ui/body-mini';
-import { Comparison, MonthOutings, MuscleBars, shortMonthTime } from '@/ui/month-parts';
+import { usePictures } from '@/ui/exercise-picture';
+import { MonthDays } from '@/ui/month-days';
+import { Comparison, MonthOutings, MuscleBars, RiseRow, Total, shortMonthTime } from '@/ui/month-parts';
 import { Wide } from '@/ui/pieces';
 import { Button, Card, IconButton, SectionLabel, Txt } from '@/ui/primitives';
-import { FIGURE_GAP, Figure, RecordRow } from '@/ui/summary-parts';
 import { useToday } from '@/ui/use-today';
 
 export default function MonthScreen() {
@@ -28,6 +29,7 @@ export default function MonthScreen() {
   const { mes } = useLocalSearchParams<{ mes: string }>();
   const at = readMonth(mes);
   const [data, setData] = useState<MonthData | null>(null);
+  const pictures = usePictures();
   useFocusEffect(
     useCallback(() => {
       const month = readMonth(mes);
@@ -47,7 +49,12 @@ export default function MonthScreen() {
   const { now, before, risen, work } = data.gym;
   const current = monthSpan(at.year, at.month, today)?.current ?? false;
   const last = t.common.months[shiftMonth(at.year, at.month, -1).month - 1];
-  const { most, least, none } = muscleEdges(work);
+  const name = t.common.months[at.month - 1];
+  const { done, none } = muscleTotals(work);
+  const days = trainedDates(data.lifts, monthRange(at.year, at.month));
+  const more = before?.totals.days ? now.days - before.totals.days : null;
+  const versus =
+    more === null ? '' : more > 0 ? k.moreDays(more, last) : more < 0 ? k.lessDays(-more, last) : k.sameCount(last);
 
   return (
     <ScrollView
@@ -63,37 +70,40 @@ export default function MonthScreen() {
           overflow: 'hidden',
         }}>
         <View style={[contentWidth, { paddingHorizontal: space.xl }]}>
-          {/* El cuerpo empieza debajo del nombre: «Septiembre» ocupa casi todo el ancho. */}
-          <View
-            style={{
-              marginRight: -space.xl,
-              paddingRight: space.xl,
-              minHeight: now.days ? 292 : 0,
-              overflow: 'hidden',
-            }}>
+          <View style={{ marginRight: -space.xl, paddingRight: space.xl, minHeight: now.days ? 292 : 0 }}>
             {now.days ? (
-              <View style={{ position: 'absolute', right: space.sm, top: 116 }}>
-                <BodyOfDay lit={new Set(most.slice(0, 3).map((m) => m.muscle))} short legsTop={-190} />
+              <View style={{ position: 'absolute', right: -9, bottom: 0 }}>
+                <BodyOfDay lit={new Set(done.slice(0, 3).map((m) => m.muscle))} short legsTop={-190} />
               </View>
             ) : null}
             <View style={{ minHeight: 48, flexDirection: 'row', alignItems: 'center', marginRight: -space.md }}>
-              <Txt style={{ flex: 1, color: c.textSoft }}>{current ? k.soFar(at.year) : String(at.year)}</Txt>
+              <Txt muted style={{ flex: 1 }}>
+                {current ? k.soFar(at.year) : k.of(at.year)}
+              </Txt>
               <IconButton icon="close" label={k.close} onPress={close} />
             </View>
+            {/* Tamaño fijo: con el que se ajusta solo, Android partía «Noviembre». Así «Septiembre» no toca el cuerpo. */}
             <Txt
               accessibilityRole="header"
-              variant="hero"
-              style={{ marginTop: 20, paddingRight: space.xl }}
+              variant="title"
               numberOfLines={1}
-              adjustsFontSizeToFit>
-              {t.common.months[at.month - 1]}
+              maxFontSizeMultiplier={1.1}
+              style={{ marginTop: 6, fontSize: 35, lineHeight: 40 }}>
+              {name}
             </Txt>
             {now.days ? (
-              <View style={{ marginTop: 22 }}>
-                <Txt variant="hero" style={{ fontSize: 58, lineHeight: 62, letterSpacing: -1.2 }}>
+              <View style={{ marginTop: 18, marginBottom: 22 }}>
+                <Txt variant="number" maxFontSizeMultiplier={1.1} style={{ fontSize: 84, lineHeight: 90 }}>
                   {now.days}
                 </Txt>
-                <Txt style={{ color: c.textSoft }}>{k.days(now.days)}</Txt>
+                <Txt variant="subheading" style={{ marginTop: 2, fontWeight: '400', color: c.textSoft }}>
+                  {k.days(now.days)}
+                </Txt>
+                {versus ? (
+                  <Txt muted style={{ marginTop: 6 }}>
+                    {versus}
+                  </Txt>
+                ) : null}
               </View>
             ) : (
               <Txt style={{ marginTop: 6, color: c.textSoft }}>{current ? k.nothingYet : k.nothing}</Txt>
@@ -102,19 +112,16 @@ export default function MonthScreen() {
           {now.days ? (
             <View
               style={{
-                marginTop: 20,
                 paddingTop: space.lg,
                 borderTopWidth: 1,
                 borderTopColor: c.border,
                 flexDirection: 'row',
                 justifyContent: 'space-between',
-                gap: FIGURE_GAP,
+                gap: space.sm,
               }}>
-              <Figure small first value={String(now.sets)} label={t.summary.setsLabel(now.sets)} />
-              {now.minutes ? <Figure small value={shortMonthTime(now.minutes, t)} label={k.timeLabel} /> : null}
-              {now.kg ? (
-                <Figure small value={now.kg.toLocaleString(t.common.locale)} extra=" kg" label={k.kgLabel} />
-              ) : null}
+              <Total value={now.sets.toLocaleString(t.common.locale)} label={t.summary.setsLabel(now.sets)} />
+              {now.minutes ? <Total value={shortMonthTime(now.minutes, t)} label={k.timeLabel} /> : null}
+              {now.kg ? <Total value={now.kg.toLocaleString(t.common.locale)} extra=" kg" label={k.kgLabel} /> : null}
             </View>
           ) : null}
         </View>
@@ -123,10 +130,19 @@ export default function MonthScreen() {
       <View style={[contentWidth, { paddingHorizontal: space.xl }]}>
         {now.days ? (
           <>
+            <SectionLabel>{k.yourDays}</SectionLabel>
+            <Card
+              accessible
+              accessibilityRole="image"
+              accessibilityLabel={k.daysOf(name, [...days].map((d) => Number(d.slice(8))).join(', '))}
+              style={{ padding: space.lg }}>
+              <MonthDays year={at.year} month={at.month} height={34} today={today} done={(d) => days.has(d)} />
+            </Card>
+
             <SectionLabel>{k.versus(last)}</SectionLabel>
             {before?.totals.days ? (
               <>
-                <Comparison now={now} before={before.totals} />
+                <Comparison now={now} before={before.totals} last={last} />
                 {current ? (
                   <Txt variant="small" muted style={{ marginTop: space.sm }}>
                     {k.sameDays(Number(today.slice(8)))}
@@ -141,29 +157,28 @@ export default function MonthScreen() {
             {risen.length ? (
               <Card style={{ paddingHorizontal: space.lg }}>
                 {risen.map((r, i) => (
-                  <RecordRow key={r.lift.variantId} quiet record={r} first={i === 0} />
+                  <RiseRow key={r.lift.variantId} rise={r} picture={pictures?.get(r.lift.exerciseId)} first={i === 0} />
                 ))}
               </Card>
             ) : (
               <Txt muted>{k.noRisen}</Txt>
             )}
             <Txt variant="small" muted style={{ marginTop: space.sm }}>
-              {risen.length ? `${k.records(now.records)} ${k.risenNote(last)}` : k.records(now.records)}
-            </Txt>
-
-            <SectionLabel>{least.length ? k.most : k.muscles}</SectionLabel>
-            <MuscleBars muscles={most} top={most[0].total} />
-            {least.length ? (
-              <>
-                <SectionLabel>{k.least}</SectionLabel>
-                <MuscleBars muscles={least} top={most[0].total} />
-              </>
-            ) : null}
-            <Txt variant="small" muted style={{ marginTop: space.md }}>
-              {[none.length ? k.none(none.map((m) => t.labels.muscles[m]).join(', ')) : '', k.howCounted]
+              {[before?.totals.days ? '' : k.records(now.records), risen.length ? k.risenNote(last) : '']
                 .filter(Boolean)
                 .join(' ')}
             </Txt>
+
+            <SectionLabel>{k.muscles}</SectionLabel>
+            <MuscleBars
+              muscles={done}
+              note={[
+                none.length
+                  ? k.none(none.map((m) => t.labels.muscles[m]).join(', '))
+                  : k.leastWork(t.labels.muscles[done[done.length - 1].muscle]),
+                k.howCounted,
+              ].join(' ')}
+            />
           </>
         ) : null}
         {data.outings.length ? (
@@ -176,8 +191,7 @@ export default function MonthScreen() {
           <Wide style={{ marginTop: space.xl }}>
             <Button
               title={t.gymImage.create}
-              icon="gallery"
-              kind="secondary"
+              icon="share"
               onPress={() => router.push({ pathname: '/imagen-gym/[cual]', params: { cual: mes } })}
             />
           </Wide>

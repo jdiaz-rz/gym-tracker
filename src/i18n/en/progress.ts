@@ -91,6 +91,8 @@ export const progress: Dict['progress'] = {
     byWeight: 'Weight',
     byTime: 'Time',
     targetTime: 'Time you want to hold',
+    wantHold: 'You want to hold',
+    beyond: (time) => `${time} more than today`,
     withLoad: (unit) => `With how much weight (${unit})`,
     howHeld: "It's reached when you log a set that gets to that time.",
     howHeldWith: (w) => `It's reached when you log a set that gets to that time with ${w} or more.`,
