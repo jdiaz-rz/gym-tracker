@@ -64,12 +64,16 @@ export function addPoints(live: Live, r: Recording, points: GpsPoint[], splitM: 
   return { settledM, recent, meters, trail, splits, path };
 }
 
-/** Al pausar: lo que se camine hasta seguir no se une con lo de antes. */
-export function breakLive(live: Live): Live {
+/**
+ * Al pausar: lo que se camine hasta seguir no se une con lo de antes. `ms`: lo que llevaba en movimiento, que con la
+ * pausa automática es menos que lo ya contado, porque empieza cuando se detuvo.
+ */
+export function breakLive(live: Live, ms = Infinity): Live {
   const path = extend(live.path, measureTrack(live.recent));
   // Si no se movió desde la pausa anterior, no abre otro tramo.
   if (path.at(-1)!.length) path.push([]);
-  return { ...live, settledM: live.meters, recent: [], trail: live.trail.slice(-1), path };
+  const trail = live.trail.slice(-1).map((p) => ({ ...p, ms: Math.min(p.ms, ms) }));
+  return { ...live, settledM: live.meters, recent: [], trail, splits: live.splits.map((s) => Math.min(s, ms)), path };
 }
 
 /** Lo reciente del camino, unido a lo ya medido. Su último punto es donde va la persona. */

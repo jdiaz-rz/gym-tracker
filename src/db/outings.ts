@@ -188,6 +188,24 @@ export async function saveSplitAlerts(db: SQLiteDatabase, on: boolean): Promise<
   await setSetting(db, 'outing_split_alerts', on ? '1' : '0');
 }
 
+/** Pausar sola la grabación al detenerse. Viene apagada y cada deporte recuerda la suya. */
+export async function getAutoPause(db: SQLiteDatabase, sport: OutingSportId): Promise<boolean> {
+  return (await getSetting(db, `outing_auto_pause_${sport}`)) === '1';
+}
+
+export async function saveAutoPause(db: SQLiteDatabase, sport: OutingSportId, on: boolean): Promise<void> {
+  await setSetting(db, `outing_auto_pause_${sport}`, on ? '1' : '0');
+}
+
+/** Decir en voz alta cada parcial mientras se graba. Viene apagado. */
+export async function getOutingVoice(db: SQLiteDatabase): Promise<boolean> {
+  return (await getSetting(db, 'outing_voice')) === '1';
+}
+
+export async function saveOutingVoice(db: SQLiteDatabase, on: boolean): Promise<void> {
+  await setSetting(db, 'outing_voice', on ? '1' : '0');
+}
+
 /** Ver el mapa debajo del recorrido. Viene apagado: pedirlo le dice al proveedor qué zona se mira. */
 export async function getMapOn(db: SQLiteDatabase): Promise<boolean> {
   return (await getSetting(db, 'outing_map')) === '1';

@@ -5,11 +5,19 @@ import { useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { dueToday } from '@/db/outing-plan';
-import { getSplitAlerts, saveSplitAlerts } from '@/db/outings';
+import {
+  getAutoPause,
+  getOutingVoice,
+  getSplitAlerts,
+  saveAutoPause,
+  saveOutingVoice,
+  saveSplitAlerts,
+} from '@/db/outings';
 import { localDate } from '@/domain/logging';
 import { type PlanValues, whatText } from '@/domain/outing-plan';
 import type { OutingSport, OutingSportId } from '@/domain/sports';
 import { startRecording } from '@/gps/recorder';
+import { say } from '@/gps/recorder-alerts';
 import { useT } from '@/i18n';
 import { radius, space, useTheme } from '@/theme';
 import { Icon } from '@/ui/icon';
@@ -53,6 +61,9 @@ export function RecordStart({ sport }: { sport: OutingSport & { id: OutingSportI
   const db = useSQLiteContext();
   const error = useSignal();
   const [alerts, setAlerts] = useState(true);
+  const [autoPause, setAutoPause] = useState(false);
+  const [voice, setVoice] = useState(false);
+  const [noVoice, setNoVoice] = useState(false);
   /** Lo que toca hoy según el plan. */
   const [due, setDue] = useState<PlanValues | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
@@ -61,17 +72,26 @@ export function RecordStart({ sport }: { sport: OutingSport & { id: OutingSportI
   useEffect(() => {
     let alive = true;
     getSplitAlerts(db).then((on) => alive && setAlerts(on));
+    getAutoPause(db, sport.id).then((on) => alive && setAutoPause(on));
+    getOutingVoice(db).then((on) => alive && setVoice(on));
     dueToday(db, sport.id, localDate(new Date())).then((v) => alive && setDue(v));
     return () => {
       alive = false;
     };
   }, [db, sport.id]);
 
+  /** Al prenderla habla una vez: así se sabe si se oye. */
+  const switchVoice = async () => {
+    setVoice(!voice);
+    setNoVoice(false);
+    saveOutingVoice(db, !voice);
+    if (!voice) setNoVoice(!(await say(k.voice.sample)));
+  };
   const start = async () => {
     setBusy(true);
     setProblem(null);
     try {
-      const why = await startRecording(sport.id, alerts, due);
+      const why = await startRecording(sport.id, { alerts, autoPause, voice, target: due });
       if (why) setProblem(k.problems[why]);
     } catch (e) {
       setProblem(k.problems.error(e instanceof Error ? e.message : String(e)));
@@ -127,6 +147,16 @@ export function RecordStart({ sport }: { sport: OutingSport & { id: OutingSportI
       <RowsCard style={due ? { borderTopLeftRadius: 0, borderTopRightRadius: 0 } : null}>
         <SettingRow icon="signal" title={k.signal.title} detail={signal} ready={ready} />
         <SettingRow
+          icon="pause"
+          title={k.autoPause.title}
+          detail={k.autoPause.detail}
+          on={autoPause}
+          onPress={() => {
+            setAutoPause(!autoPause);
+            saveAutoPause(db, sport.id, !autoPause);
+          }}
+        />
+        <SettingRow
           icon="vibration"
           title={k.alerts.title(sport.splitM / 1000)}
           detail={k.alerts.detail}
@@ -135,6 +165,13 @@ export function RecordStart({ sport }: { sport: OutingSport & { id: OutingSportI
             setAlerts(!alerts);
             saveSplitAlerts(db, !alerts);
           }}
+        />
+        <SettingRow
+          icon="voice"
+          title={k.voice.title}
+          detail={noVoice ? k.voice.missing : k.voice.detail[sport.speed ?? 'ritmo']}
+          on={voice}
+          onPress={switchVoice}
         />
       </RowsCard>
       {problem ? <Warning style={{ marginTop: space.lg }}>{problem}</Warning> : null}

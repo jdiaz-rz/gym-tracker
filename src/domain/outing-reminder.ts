@@ -76,11 +76,6 @@ export function targetProgress(target: PlanAmount, meters: number, ms: number, t
   return { part, text: partText(done, target, t), reached: false };
 }
 
-/** Llegó a lo que tocaba justo entre estos dos momentos. */
-export function justReached(
-  target: PlanAmount | null,
-  before: { meters: number; ms: number },
-  after: { meters: number; ms: number },
-): boolean {
-  return !!target && doneOf(target, before.meters, before.ms) < 1 && doneOf(target, after.meters, after.ms) >= 1;
-}
+/** Ya llegó a lo que tocaba. */
+export const hasReached = (target: PlanAmount | null, meters: number, ms: number): boolean =>
+  !!target && doneOf(target, meters, ms) >= 1;

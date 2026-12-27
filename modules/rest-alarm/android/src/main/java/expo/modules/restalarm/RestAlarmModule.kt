@@ -1,6 +1,7 @@
 package expo.modules.restalarm
 
 import android.content.Context
+import expo.modules.kotlin.Promise
 import expo.modules.kotlin.exception.Exceptions
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
@@ -36,8 +37,21 @@ class RestAlarmModule : Module() {
       RestAlarm.announce(context, channelName, alert)
     }
 
+    Function("buzz") { pattern: List<Int> ->
+      RestAlarm.vibrate(context, pattern.map { it.toLong() }.toLongArray())
+      Unit
+    }
+
+    AsyncFunction("say") { text: String, language: String, promise: Promise ->
+      Voice.say(context, text, language) { promise.resolve(it) }
+    }
+
     Function("cancel") {
       RestAlarm.cancel(context)
+    }
+
+    OnDestroy {
+      appContext.reactContext?.applicationContext?.let(Voice::close)
     }
   }
 }

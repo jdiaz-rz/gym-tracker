@@ -202,6 +202,13 @@ export const ICON_SHAPES = {
     ['path', { d: 'M9.750 2.500h4.500M12 2.500v3.250M18 6.500l1.500 1.500M12 9v4.500h3.750' }],
     ['path', { strokeWidth: 1.2, strokeOpacity: 0.62, d: 'M12 18.750v1M6.750 13.500h-1M17.250 13.500h1' }],
   ],
+  // Este no viene del tablero: se dibujó aquí con el mismo estilo, mientras el diseño trae el suyo.
+  voice: [
+    ['path', { d: 'M3.500 9.250h3.750L12.250 5v14L7.250 14.750H3.500Z', fill: '#b32424', stroke: 'none' }],
+    ['path', { d: 'M3.500 9.250h3.750L12.250 5v14L7.250 14.750H3.500Z' }],
+    ['path', { d: 'M15.500 9.250a4 4 0 0 1 0 5.500' }],
+    ['path', { strokeWidth: 1.2, strokeOpacity: 0.62, d: 'M18.250 6.750a7.500 7.500 0 0 1 0 10.500' }],
+  ],
   vibration: [
     ['rect', { x: 7.5, y: 3, width: 9, height: 18, rx: 1.5 }],
     [

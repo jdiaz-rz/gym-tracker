@@ -3,26 +3,17 @@
 import * as Location from 'expo-location';
 import * as TaskManager from 'expo-task-manager';
 import { useEffect, useSyncExternalStore } from 'react';
-import { Platform, Vibration } from 'react-native';
+import { Platform } from 'react-native';
 
-import { type Live, NEW_LIVE, addPoints, breakLive, lastSplitSec, rebuildLive } from '@/domain/live-track';
-import { type PlanAmount, amountText } from '@/domain/outing-plan';
-import { justReached } from '@/domain/outing-reminder';
-import { durationText, speedText } from '@/domain/outings';
-import {
-  type Finished,
-  type GpsPoint,
-  type Recording,
-  finishRecording,
-  isPaused,
-  movingMs,
-  spansOf,
-} from '@/domain/recording';
+import { type Fix, autoPauses } from '@/domain/auto-pause';
+import { type Live, NEW_LIVE, addPoints, breakLive, rebuildLive } from '@/domain/live-track';
+import { hasReached } from '@/domain/outing-reminder';
+import { type Finished, type Pause, finishRecording, isPaused, movingMs, spansOf } from '@/domain/recording';
 import { type OutingSportId, outingSport } from '@/domain/sports';
 import { texts } from '@/i18n';
 import { prepareRestAlerts } from '@/ui/rest-alerts';
 
-import { RestAlarm } from '../../modules/rest-alarm';
+import { announcePause, announceSplit, announceTarget, sayTarget, saySplit } from './recorder-alerts';
 import {
   type SavedRecording,
   clearRecording,
@@ -30,18 +21,19 @@ import {
   loadRecording,
   savePause,
   savePoints,
-  saveResume,
   saveStart,
 } from './recording-store';
 
 const TASK = 'grabar-salida';
 const NATIVE = Platform.OS !== 'web';
-const SPLIT_PATTERN = [0, 350, 150, 350];
-/** Más larga, para distinguirla de la de cada kilómetro. */
-const TARGET_PATTERN = [0, 600, 200, 600, 200, 600];
-
 export type StartProblem = 'permiso' | 'aproximada' | 'apagado';
-export type RecorderState = SavedRecording & { live: Live; /** Cuándo llegó el último punto. */ lastAt: number | null };
+export type RecorderState = SavedRecording & {
+  live: Live;
+  /** Cuándo llegó el último punto. */
+  lastAt: number | null;
+  /** Ya llegó a lo que tocaba hoy: se avisa una sola vez. */
+  reached: boolean;
+};
 
 /** undefined: todavía no se ha leído si había algo grabándose. */
 let state: RecorderState | null | undefined;
@@ -67,43 +59,25 @@ async function load(): Promise<RecorderState | null> {
   if (saved) {
     const points = await loadPoints();
     const live = rebuildLive(saved.rec, points, Date.now(), splitM(saved.rec.sport));
-    set({ ...saved, live: isPaused(saved.rec) ? breakLive(live) : live, lastAt: points.at(-1)?.at ?? null });
+    const lastAt = points.at(-1)?.at ?? null;
+    const reached = hasReached(saved.target, live.meters, movingMs(saved.rec, lastAt ?? saved.rec.startedAt));
+    set({ ...saved, live: isPaused(saved.rec) ? breakLive(live) : live, lastAt, reached });
   } else set(null);
   return state ?? null;
 }
 
-function announce(title: string, body: string, pattern: number[]) {
-  if (RestAlarm) RestAlarm.announce(texts().record.alert.channel, { at: 0, title, body, url: 'gym://grabar', pattern });
-  else {
-    try {
-      Vibration.vibrate(pattern);
-    } catch {}
-  }
-}
-
-/** Llegó a lo que tocaba hoy. Sigue grabando. */
-function announceTarget(target: PlanAmount) {
-  const t = texts();
-  announce(t.plan.live.alert(amountText(target, t)), t.plan.live.alertBody, TARGET_PATTERN);
-}
-
-function announceSplit({ rec, live }: RecorderState) {
-  const sport = outingSport(rec.sport)!;
-  const sec = lastSplitSec(live) ?? 0;
-  const t = texts();
-  const k = t.record.alert;
-  const speed = speedText({ durationSec: sec, distanceM: sport.splitM }, sport, t);
-  const title = k.title((live.splits.length * sport.splitM) / 1000);
-  const body = speed ? `${durationText(sec)}, ${speed}` : durationText(sec);
-  announce(title, body, SPLIT_PATTERN);
-}
+/** Los últimos puntos, para saber si se detuvo o volvió a moverse. Solo en memoria. */
+let recent: Fix[] = [];
 
 const receive = (locations: Location.LocationObject[]) =>
   inOrder(async () => {
     const now = await load();
     if (!now) return;
-    const spans = spansOf(now.rec, Infinity);
-    const points: GpsPoint[] = locations
+    const lastAt = now.lastAt ?? 0;
+    const paused = isPaused(now.rec);
+    // El celular puede entregar primero una ubicación vieja.
+    const newest = Math.max(lastAt, recent.at(-1)?.at ?? 0);
+    const fixes: Fix[] = locations
       .map(({ timestamp, coords }) => ({
         at: Math.round(timestamp),
         lat: coords.latitude,
@@ -111,24 +85,40 @@ const receive = (locations: Location.LocationObject[]) =>
         accuracy: coords.accuracy,
         altitude: coords.altitude,
         altitudeError: coords.altitudeAccuracy,
+        speed: coords.speed !== null && coords.speed >= 0 ? coords.speed : null,
       }))
-      // El celular puede entregar primero una ubicación vieja; y lo caminado en pausa no se guarda.
-      .filter((p) => p.at > (now.lastAt ?? 0) && spans.some((s) => p.at >= s.from && p.at <= s.to));
-    if (!points.length) return;
+      .filter((p) => p.at > newest);
+    // Los que llegaron en pausa automática esperan aquí: si ya se movía, cuentan.
+    const waiting = [...recent.filter((p) => p.at > lastAt), ...fixes];
+    const auto = now.autoPause ? autoPauses(now.rec, recent, fixes) : { pauses: now.rec.pauses, recent: [] };
+    recent = auto.recent;
+    const rec = { ...now.rec, pauses: auto.pauses };
+    for (const p of auto.pauses) if (!now.rec.pauses.includes(p)) await savePause(p);
+
+    // Lo caminado en pausa no se guarda.
+    const spans = spansOf(rec, Infinity);
+    const points = waiting.filter((p) => spans.some((s) => p.at >= s.from && p.at <= s.to));
+    if (!points.length && auto.pauses === now.rec.pauses) return;
     await savePoints(points);
-    const last = spans.at(-1)!;
-    const fresh = isPaused(now.rec) ? [] : points.filter((p) => p.at >= last.from);
-    const live = addPoints(now.live, now.rec, fresh, splitM(now.rec.sport));
-    const next = { ...now, live, lastAt: points.at(-1)!.at };
+    let live = now.live;
+    for (const { from, to } of spans.slice(spansOf(now.rec, Infinity).length - (paused ? 0 : 1))) {
+      const fresh = points.filter((p) => p.at >= from && p.at <= to);
+      live = addPoints(live, rec, fresh, splitM(rec.sport));
+      if (to !== Infinity) live = breakLive(live, movingMs(rec, to));
+    }
+    const at = points.at(-1)?.at ?? now.lastAt;
+    const reached = now.reached || hasReached(now.target, live.meters, movingMs(rec, at ?? rec.startedAt));
+    const next: RecorderState = { ...now, rec, live, lastAt: at, reached };
     set(next);
-    // Si coincide con un kilómetro, basta con un aviso: el de haber llegado.
-    const reached = justReached(
-      now.target,
-      { meters: now.live.meters, ms: movingMs(now.rec, now.lastAt ?? now.rec.startedAt) },
-      { meters: live.meters, ms: movingMs(now.rec, next.lastAt) },
-    );
-    if (reached) announceTarget(now.target!);
-    else if (next.alerts && live.splits.length > now.live.splits.length) announceSplit(next);
+
+    const arrived = reached && !now.reached;
+    const split = live.splits.length > now.live.splits.length;
+    // Si coincide con un kilómetro, basta con una vibración: la de haber llegado.
+    if (arrived) announceTarget(now.target!);
+    else if (next.alerts && split) announceSplit(next);
+    if (next.voice && split) saySplit(next);
+    if (next.voice && arrived) sayTarget(now.target!);
+    if (isPaused(rec) !== paused) announcePause(next);
   });
 
 // Android entrega los puntos aquí aunque la pantalla esté apagada; por eso se define al abrir la app y no en la pantalla.
@@ -165,8 +155,7 @@ async function stopUpdates() {
 /** Pide el permiso y empieza. Devuelve qué lo impide, o null si empezó. */
 export async function startRecording(
   sport: OutingSportId,
-  alerts: boolean,
-  target: PlanAmount | null,
+  choices: Pick<SavedRecording, 'alerts' | 'autoPause' | 'voice' | 'target'>,
 ): Promise<StartProblem | null> {
   const permission = await Location.requestForegroundPermissionsAsync();
   if (!permission.granted) return 'permiso';
@@ -177,9 +166,10 @@ export async function startRecording(
   return inOrder(async () => {
     // Un doble toque no borra lo que ya empezó.
     if (await load()) return null;
-    const saved: SavedRecording = { rec: { sport, startedAt: Date.now(), pauses: [] }, alerts, target };
+    const saved: SavedRecording = { rec: { sport, startedAt: Date.now(), pauses: [] }, ...choices };
     await saveStart(saved);
-    set({ ...saved, live: NEW_LIVE, lastAt: null });
+    recent = [];
+    set({ ...saved, live: NEW_LIVE, lastAt: null, reached: false });
     try {
       await startUpdates();
     } catch (e) {
@@ -191,29 +181,26 @@ export async function startRecording(
   });
 }
 
-const changePauses = (now: RecorderState, pauses: Recording['pauses'], live: Live) =>
-  set({ ...now, rec: { ...now.rec, pauses }, live });
+/** A mano: lo que se venía mirando para la pausa automática empieza de nuevo. */
+async function changePause(now: RecorderState, pause: Pause, before: Pause[], live: Live) {
+  await savePause(pause);
+  recent = [];
+  set({ ...now, rec: { ...now.rec, pauses: [...before, pause] }, live });
+}
 
 export const pauseRecording = () =>
   inOrder(async () => {
     const now = await load();
     if (!now || isPaused(now.rec)) return;
-    const from = Date.now();
-    await savePause(from);
-    changePauses(now, [...now.rec.pauses, { from, to: null }], breakLive(now.live));
+    await changePause(now, { from: Date.now(), to: null }, now.rec.pauses, breakLive(now.live));
   });
 
 export const resumeRecording = () =>
   inOrder(async () => {
     const now = await load();
     if (!now || !isPaused(now.rec)) return;
-    const to = Date.now();
-    await saveResume(to);
-    changePauses(
-      now,
-      now.rec.pauses.map((p) => (p.to === null ? { ...p, to } : p)),
-      now.live,
-    );
+    const { pauses } = now.rec;
+    await changePause(now, { ...pauses.at(-1)!, to: Date.now() }, pauses.slice(0, -1), now.live);
   });
 
 /** Lo que quedaría guardado si se termina ahora. No borra ni detiene nada: eso lo hace `endRecording`. */

@@ -6,7 +6,7 @@ import {
   type Clock,
   clockCode,
   clockText,
-  justReached,
+  hasReached,
   moveClock,
   readClock,
   targetProgress,
@@ -82,12 +82,11 @@ describe('mientras se graba', () => {
     expect(targetProgress(km5, 6100, 0, es)).toEqual({ part: 1, text: 'Completaste los 5 km de hoy', reached: true });
   });
 
-  it('avisa una sola vez, al llegar', () => {
-    const at = (meters: number, ms = 0) => ({ meters, ms });
-    expect(justReached(km5, at(4990), at(5002))).toBe(true);
-    expect(justReached(km5, at(5002), at(5010))).toBe(false);
-    expect(justReached(km5, at(4000), at(4100))).toBe(false);
-    expect(justReached(min40, at(0, 2_399_000), at(0, 2_400_000))).toBe(true);
-    expect(justReached(null, at(0), at(9000))).toBe(false);
+  it('sabe si ya llegó a lo de hoy', () => {
+    expect(hasReached(km5, 4990, 0)).toBe(false);
+    expect(hasReached(km5, 5002, 0)).toBe(true);
+    expect(hasReached(min40, 0, 2_399_000)).toBe(false);
+    expect(hasReached(min40, 0, 2_400_000)).toBe(true);
+    expect(hasReached(null, 9000, 0)).toBe(false);
   });
 });

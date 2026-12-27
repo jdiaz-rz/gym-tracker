@@ -4,12 +4,16 @@ import { type SQLiteDatabase, deleteDatabaseAsync, openDatabaseAsync } from 'exp
 import { Platform } from 'react-native';
 
 import type { PlanAmount } from '@/domain/outing-plan';
-import type { GpsPoint, Recording } from '@/domain/recording';
+import type { GpsPoint, Pause, Recording } from '@/domain/recording';
 import { outingSport } from '@/domain/sports';
 
 export type SavedRecording = {
   rec: Recording;
   alerts: boolean;
+  /** Se pausa sola al detenerse. */
+  autoPause: boolean;
+  /** Lo dice en voz alta. */
+  voice: boolean;
   /** Lo que tocaba según el plan al empezar; null si nada. */
   target: PlanAmount | null;
 };
@@ -30,6 +34,12 @@ const open = () =>
     const columns = await db.getAllAsync<{ name: string }>(`PRAGMA table_info(run)`);
     if (!columns.some((c) => c.name === 'target_m'))
       await db.execAsync(`ALTER TABLE run ADD COLUMN target_m INTEGER; ALTER TABLE run ADD COLUMN target_sec INTEGER;`);
+    if (!columns.some((c) => c.name === 'auto_pause'))
+      await db.execAsync(`
+        ALTER TABLE run ADD COLUMN auto_pause INTEGER NOT NULL DEFAULT 0;
+        ALTER TABLE run ADD COLUMN voice INTEGER NOT NULL DEFAULT 0;
+        ALTER TABLE pause ADD COLUMN auto INTEGER NOT NULL DEFAULT 0;
+      `);
     // La prueba del GPS de versiones anteriores dejaba aquí su recorrido.
     if (Platform.OS !== 'web') await deleteDatabaseAsync('gps-test.db').catch(() => undefined);
     return db;
@@ -41,17 +51,26 @@ export async function loadRecording(): Promise<SavedRecording | null> {
     sport: string;
     started_at: number;
     alerts: number;
+    auto_pause: number;
+    voice: number;
     target_m: number | null;
     target_sec: number | null;
   }>(`SELECT * FROM run`);
   const sport = outingSport(run?.sport);
   if (!run || !sport) return null;
-  const pauses = await db.getAllAsync<{ from: number; to: number | null }>(
-    `SELECT from_at AS "from", to_at AS "to" FROM pause ORDER BY from_at`,
+  const rows = await db.getAllAsync<{ from: number; to: number | null; auto: number }>(
+    `SELECT from_at AS "from", to_at AS "to", auto FROM pause ORDER BY from_at`,
   );
+  const pauses = rows.map(({ from, to, auto }): Pause => (auto ? { from, to, auto: true } : { from, to }));
   const { target_m: distanceM, target_sec: durationSec } = run;
   const target = distanceM === null && durationSec === null ? null : ({ distanceM, durationSec } as PlanAmount);
-  return { rec: { sport: sport.id, startedAt: run.started_at, pauses }, alerts: run.alerts === 1, target };
+  return {
+    rec: { sport: sport.id, startedAt: run.started_at, pauses },
+    alerts: run.alerts === 1,
+    autoPause: run.auto_pause === 1,
+    voice: run.voice === 1,
+    target,
+  };
 }
 
 export async function loadPoints(): Promise<GpsPoint[]> {
@@ -60,26 +79,27 @@ export async function loadPoints(): Promise<GpsPoint[]> {
   );
 }
 
-export async function saveStart({ rec, alerts, target }: SavedRecording): Promise<void> {
+export async function saveStart({ rec, alerts, autoPause, voice, target }: SavedRecording): Promise<void> {
   await clearRecording();
   await (
     await open()
   ).runAsync(
-    `INSERT INTO run (id, sport, started_at, alerts, target_m, target_sec) VALUES (1, ?, ?, ?, ?, ?)`,
+    `INSERT INTO run (id, sport, started_at, alerts, auto_pause, voice, target_m, target_sec)
+     VALUES (1, ?, ?, ?, ?, ?, ?, ?)`,
     rec.sport,
     rec.startedAt,
     alerts ? 1 : 0,
+    autoPause ? 1 : 0,
+    voice ? 1 : 0,
     target?.distanceM ?? null,
     target?.durationSec ?? null,
   );
 }
 
-export async function savePause(from: number): Promise<void> {
-  await (await open()).runAsync(`INSERT OR IGNORE INTO pause (from_at) VALUES (?)`, from);
-}
-
-export async function saveResume(to: number): Promise<void> {
-  await (await open()).runAsync(`UPDATE pause SET to_at = ? WHERE to_at IS NULL`, to);
+export async function savePause({ from, to, auto }: Pause): Promise<void> {
+  await (
+    await open()
+  ).runAsync(`INSERT OR REPLACE INTO pause (from_at, to_at, auto) VALUES (?, ?, ?)`, from, to, auto ? 1 : 0);
 }
 
 export async function savePoints(points: GpsPoint[]): Promise<void> {

@@ -8,12 +8,15 @@ import {
   allOutings,
   deleteOuting,
   getOuting,
+  getAutoPause,
+  getOutingVoice,
   getSplitAlerts,
   getSport,
   getTrack,
   getWeekGoal,
   lastOutings,
   listOutings,
+  saveAutoPause,
   saveSplitAlerts,
   saveSport,
   saveWeekGoal,
@@ -178,5 +181,13 @@ describe('salidas con GPS', () => {
     expect(await getSplitAlerts(db)).toBe(true);
     await saveSplitAlerts(db, false);
     expect(await getSplitAlerts(db)).toBe(false);
+  });
+
+  it('la voz y la pausa automática vienen apagadas, y la pausa es de cada deporte', async () => {
+    const db = await fresh();
+    expect(await getOutingVoice(db)).toBe(false);
+    await saveAutoPause(db, 'ciclismo', true);
+    expect(await getAutoPause(db, 'ciclismo')).toBe(true);
+    expect(await getAutoPause(db, 'running')).toBe(false);
   });
 });

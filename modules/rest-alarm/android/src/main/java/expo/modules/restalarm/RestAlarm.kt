@@ -131,7 +131,7 @@ internal object RestAlarm {
   }
 
   /** Vibra como una alarma: también con el celular en silencio y con la app en segundo plano. */
-  private fun vibrate(context: Context, pattern: LongArray): Vibrator? {
+  fun vibrate(context: Context, pattern: LongArray): Vibrator? {
     if (pattern.isEmpty()) return null
     val vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
       context.getSystemService(VibratorManager::class.java).defaultVibrator

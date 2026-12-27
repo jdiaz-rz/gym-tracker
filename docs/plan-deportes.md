@@ -30,8 +30,13 @@ Acordado con Julián el 2026-12-25. Uno para Running y otro para Ciclismo; el gi
 2. Ayuda de la app: propone un plan según las últimas 4 semanas (si no hay salidas, pregunta cuánto aguanta hoy) y sugiere subir hasta 10 % si se cumplió la semana, con una más suave cada cuarta. En Running ninguna salida pasa en más de 10 % a la más larga de los últimos 30 días ([estudio con 5.200 corredores](https://pmc.ncbi.nlm.nih.gov/articles/PMC12421110)). Tras dos semanas o más sin salir, propone volver más suave. Nada cambia sin permiso. **Hecho el 2026-12-25** (probado en la web adelantando el reloj). Los porcentajes de la semana suave (70 %) y de volver (70 %, o la mitad tras cuatro semanas) son prudencia, no salen de un estudio.
 3. Avisos: recordatorio opcional, apagado al principio, a la hora que se elija; mientras se graba, «3,2 de 5 km» y un aviso al llegar. **Hecho el 2026-12-25** (la grabación, probada en la web con una salida simulada; las notificaciones solo existen en el celular y faltan por probar ahí). Se programan 3 semanas y se rehacen al abrir la app.
 
-No incluye: intervalos, planes para una carrera con fecha ni voz. No se preguntan ni se guardan lesiones o enfermedades.
+No incluye: intervalos ni planes para una carrera con fecha. No se preguntan ni se guardan lesiones o enfermedades.
 
 ## Para después
 
-Pausa automática, voz en cada kilómetro y traer salidas del reloj (Health Connect, V3).
+Traer salidas del reloj (Health Connect, V3).
+
+Hecho el 2026-12-26, las dos apagadas al principio:
+
+- **Pausa automática**, una opción por deporte: tras unos 10 segundos quieto, contando desde que se detuvo, y sigue sola al moverse. La pausa a mano solo se quita a mano. Vibra al pausar y al seguir. Sin señal no decide nada.
+- **Voz**: en cada parcial (1 km; 5 en bici) dice distancia, tiempo total y el ritmo de ese kilómetro, o la velocidad en bici; también al llegar a lo del plan, al pausar sola y al seguir. Usa la voz del celular, en el idioma de la app, y la música baja mientras habla.

@@ -1,0 +1,108 @@
+/// <reference types="node" />
+import { openTestDatabase } from '@/db/testing/node-sqlite';
+
+const mockDb = openTestDatabase();
+jest.mock('expo-sqlite', () => ({
+  openDatabaseAsync: async () => mockDb,
+  deleteDatabaseAsync: async () => undefined,
+}));
+let mockDeliver: (points: object[]) => Promise<void>;
+jest.mock('expo-task-manager', () => ({
+  defineTask: (_: string, run: (e: object) => Promise<void>) => {
+    mockDeliver = (locations) => run({ data: { locations }, error: null });
+  },
+}));
+jest.mock('expo-location', () => ({
+  Accuracy: { BestForNavigation: 6 },
+  requestForegroundPermissionsAsync: async () => ({ granted: true }),
+  hasServicesEnabledAsync: async () => true,
+  startLocationUpdatesAsync: async () => undefined,
+  hasStartedLocationUpdatesAsync: async () => false,
+}));
+jest.mock('@/ui/rest-alerts', () => ({ prepareRestAlerts: async () => true }));
+const mockHeard: string[] = [];
+jest.mock('../../../modules/rest-alarm', () => ({
+  RestAlarm: {
+    announce: (_: string, a: { title: string }) => mockHeard.push(`aviso ${a.title}`),
+    buzz: (p: number[]) => mockHeard.push(p.length > 2 ? 'vibra al seguir' : 'vibra al pausar'),
+    say: async (text: string) => !!mockHeard.push(text),
+  },
+}));
+
+// Después de los reemplazos de arriba.
+const { startRecording, measureRecording, endRecording, pauseRecording } =
+  jest.requireActual<typeof import('../recorder')>('../recorder');
+const { loadRecording } = jest.requireActual<typeof import('../recording-store')>('../recording-store');
+
+const T0 = 1_790_000_000_000;
+/** Corre a 3 m/s, con un semáforo entre los segundos 400 y 460. */
+const fixes = (seconds: number) => {
+  let m = 0;
+  return Array.from({ length: seconds }, (_, i) => {
+    const speed = i + 1 > 400 && i + 1 <= 460 ? 0 : 3;
+    m += speed;
+    return {
+      timestamp: T0 + (i + 1) * 1000,
+      coords: {
+        latitude: 4.65 + m / 111_194.93,
+        longitude: -74.05,
+        accuracy: 4,
+        altitude: null,
+        altitudeAccuracy: null,
+        speed,
+      },
+    };
+  });
+};
+const send = async (points: object[], size: number) => {
+  for (let i = 0; i < points.length; i += size) await mockDeliver(points.slice(i, i + size));
+};
+
+beforeEach(() => {
+  jest.useFakeTimers({ now: T0, doNotFake: ['nextTick', 'setImmediate', 'queueMicrotask'] });
+  mockHeard.length = 0;
+});
+afterEach(async () => {
+  await endRecording();
+  jest.useRealTimers();
+});
+
+const on = { alerts: true, autoPause: true, voice: true, target: { distanceM: 2000, durationSec: null } } as const;
+
+it.each([1, 5, 45])('se pausa y sigue sola, y lo dice, con los puntos de a %d', async (size) => {
+  await startRecording('running', on);
+  await send(fixes(760), size);
+  jest.setSystemTime(T0 + 760_000);
+  const done = (await measureRecording())!;
+  expect(Math.abs(done.durationSec - 700)).toBeLessThanOrEqual(3);
+  expect(Math.abs(done.distanceM - 2100)).toBeLessThan(15);
+  expect((await loadRecording())!.rec.pauses).toHaveLength(1);
+  const kilometers = mockHeard.filter((h) => /kilómetro|Llegaste|Completaste/.test(h));
+  expect(kilometers).toEqual([
+    'aviso 1 kilómetro',
+    expect.stringMatching(/^1 kilómetro\. Tiempo: 5 minutos y 3\d segundos\.$/),
+    'aviso Llegaste a 2 km',
+    expect.stringMatching(
+      /^2 kilómetros\. Tiempo: 11 minutos y \d+ segundos\. Este kilómetro: 5 minutos y 3\d segundos\.$/,
+    ),
+    'Completaste lo de hoy: 2 kilómetros.',
+  ]);
+  expect(mockHeard.filter((h) => !kilometers.includes(h))).toEqual(
+    size < 45 ? ['vibra al pausar', 'En pausa.', 'vibra al seguir', 'Seguimos.'] : expect.anything(),
+  );
+});
+
+it('apagada no pausa ni habla, y la pausa a mano no se quita al moverse', async () => {
+  await startRecording('running', { ...on, autoPause: false, voice: false, target: null });
+  await send(fixes(500), 1);
+  expect((await loadRecording())!.rec.pauses).toEqual([]);
+  expect(mockHeard).toEqual(['aviso 1 kilómetro']);
+  await endRecording();
+
+  await startRecording('running', on);
+  jest.setSystemTime(T0 + 100_000);
+  await send(fixes(100), 1);
+  await pauseRecording();
+  await send(fixes(300).slice(100), 1);
+  expect((await loadRecording())!.rec.pauses).toEqual([{ from: T0 + 100_000, to: null }]);
+});

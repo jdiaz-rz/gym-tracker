@@ -277,6 +277,9 @@ _Evitar_: sesión, actividad, carrera
 **Recorrido**:
 El camino de una salida que se grabó con el GPS, sin lo que se anduvo en pausa. Una salida anotada a mano no tiene.
 
+**Pausa automática**:
+La que pone la app al grabar una salida cuando la persona se queda quieta, contando desde que se detuvo; se quita sola al moverse. La pausa a mano solo se quita a mano.
+
 **Ritmo**:
 Minutos por kilómetro. Es la medida de Running y de Caminata; la de Ciclismo es la velocidad (km/h).
 

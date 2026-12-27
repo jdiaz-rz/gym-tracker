@@ -5,6 +5,13 @@
   <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
   <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
 
+  <!-- Desde Android 11 hay que decir que se va a usar la voz del celular, o no se deja encontrar. -->
+  <queries>
+    <intent>
+      <action android:name="android.intent.action.TTS_SERVICE" />
+    </intent>
+  </queries>
+
   <application>
     <receiver android:name=".RestAlarmReceiver" android:exported="false" />
   </application>

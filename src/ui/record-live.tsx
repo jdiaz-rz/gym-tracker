@@ -164,6 +164,10 @@ export function RecordLive({ recording }: { recording: RecorderState }) {
         <Txt variant="small" muted style={{ textAlign: 'center' }}>
           {k.hold}
         </Txt>
+        {recording.rec.pauses.at(-1)?.auto && paused ? (
+          // Debajo de los botones: sale sola, y arriba los movería justo al ir a tocarlos.
+          <Txt style={{ textAlign: 'center' }}>{k.autoPause.live}</Txt>
+        ) : null}
         {problem ? <Warning>{problem}</Warning> : null}
         {asking === 'descartar' ? (
           <Wide>

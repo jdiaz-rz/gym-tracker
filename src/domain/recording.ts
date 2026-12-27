@@ -10,8 +10,8 @@ export type GpsPoint = TrackPoint & {
   altitudeError: number | null;
 };
 
-/** `to` en null: sigue en pausa. */
-export type Pause = { from: number; to: number | null };
+/** `to` en null: sigue en pausa. `auto`: la puso la app porque la persona se detuvo, y se quita sola al moverse. */
+export type Pause = { from: number; to: number | null; auto?: boolean };
 
 export type Recording = {
   sport: OutingSportId;
