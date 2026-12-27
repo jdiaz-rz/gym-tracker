@@ -2,7 +2,7 @@
 import { Pressable, View } from 'react-native';
 
 import { MUSCLES, type Muscle } from '@/domain/anatomy';
-import { type Work, levelOf, type WorkLevel } from '@/domain/muscle-work';
+import type { WorkLevel } from '@/domain/muscle-work';
 import { rankSource } from '@/domain/rank-lifts';
 import { BEATS, type MuscleRank, RANKS, beatsOf } from '@/domain/ranks';
 import { useT } from '@/i18n';
@@ -60,37 +60,6 @@ export function RankList({ ranks, onSelect }: Props) {
           </Pressable>
         );
       })}
-    </Fold>
-  );
-}
-
-/** Los mismos músculos en «Esta semana», con sus series. */
-export function WorkList({ work, onSelect }: { work: Record<Muscle, Work>; onSelect: (muscle: Muscle) => void }) {
-  const t = useT();
-  const total = (m: Muscle) => work[m].direct + work[m].support / 2;
-  return (
-    <Fold title={t.ranks.all}>
-      {[...MUSCLES]
-        .sort((a, b) => total(b) - total(a))
-        .map((m) => (
-          <Pressable
-            key={m}
-            accessibilityRole="button"
-            onPress={() => onSelect(m)}
-            style={({ pressed }) => ({
-              minHeight: 50,
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: space.md,
-              opacity: pressed ? 0.6 : 1,
-            })}>
-            <WorkSquare level={levelOf(work[m])} />
-            <Txt style={{ flex: 1, fontWeight: '600' }}>{t.labels.muscles[m]}</Txt>
-            <Txt variant="small" muted>
-              {t.body3d.sets(work[m].direct, work[m].support)}
-            </Txt>
-          </Pressable>
-        ))}
     </Fold>
   );
 }

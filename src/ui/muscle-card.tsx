@@ -1,15 +1,13 @@
-// Tarjeta de un músculo en Progreso: su rango y lo que falta para subir, su récord, su meta y las series de la semana.
+// Tarjeta de un músculo en Progreso: su rango y lo que falta para subir, su récord y su meta.
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
-import type { MuscleExercise } from '@/db/muscle-work';
 import type { ExerciseRecord, GoalView } from '@/db/progress';
 import type { Ranks } from '@/db/ranks';
 import type { Muscle } from '@/domain/anatomy';
 import { isAssisted } from '@/domain/catalog';
 import { loadText } from '@/domain/logging';
-import type { Work } from '@/domain/muscle-work';
 import { MACHINE_ONLY, rankSource } from '@/domain/rank-lifts';
 import { BEATS, type MuscleRank, RANKS, atTop, beatsOf, nextStep } from '@/domain/ranks';
 import { fromKg, toKg } from '@/domain/units';
@@ -74,63 +72,13 @@ export function RankCard({ muscle, records, goals, ranks, today, onExercises }: 
   );
 }
 
-/** En «Esta semana»: con qué se trabajó el músculo los últimos 7 días. */
-export function WorkCard({
-  muscle,
-  work,
-  exercises,
-  onExercises,
-}: {
-  muscle: Muscle;
-  work: Work;
-  exercises: MuscleExercise[];
-  onExercises: () => void;
-}) {
-  const c = useTheme();
-  const t = useT();
-  return (
-    <Panel>
-      <View style={{ gap: 2 }}>
-        <Txt variant="heading">{t.labels.muscles[muscle]}</Txt>
-        <Txt variant="small" muted>
-          {t.body3d.sets(work.direct, work.support)}
-        </Txt>
-      </View>
-      <View>
-        {exercises.map((e) => (
-          <View
-            key={e.name}
-            style={{
-              minHeight: 54,
-              paddingVertical: space.sm,
-              borderTopWidth: 1,
-              borderTopColor: c.border,
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: space.md,
-            }}>
-            <Txt style={{ flex: 1 }}>{e.name}</Txt>
-            <Txt muted>{t.body3d.sets(e.sets, 0)}</Txt>
-          </View>
-        ))}
-        <Txt variant="small" muted style={{ marginTop: space.xs }}>
-          {t.body3d.lastDays}
-        </Txt>
-      </View>
-      <View style={{ flexDirection: 'row' }}>
-        <Half title={t.body3d.exercises} label={t.body3d.exercisesLabel} onPress={onExercises} />
-      </View>
-    </Panel>
-  );
-}
-
-function Panel({ children }: { children: ReactNode }) {
+export function Panel({ children }: { children: ReactNode }) {
   return (
     <Card style={{ marginTop: space.sm, paddingHorizontal: space.lg, paddingVertical: 18, gap: 14 }}>{children}</Card>
   );
 }
 
-function Half({ title, label, onPress }: { title: string; label?: string; onPress: () => void }) {
+export function Half({ title, label, onPress }: { title: string; label?: string; onPress: () => void }) {
   return (
     <View style={{ flex: 1 }}>
       <Button kind="filled" title={title} accessibilityLabel={label} onPress={onPress} />

@@ -118,7 +118,13 @@ export default function ProgressScreen() {
             value: 'cuerpo',
             content: (
               <View style={{ marginTop: 14 }}>
-                <BodySection records={data?.records ?? []} goals={data?.goals ?? []} today={today} />
+                <BodySection
+                  records={data?.records ?? []}
+                  goals={data?.goals ?? []}
+                  today={today}
+                  week={week}
+                  body={body}
+                />
               </View>
             ),
           },

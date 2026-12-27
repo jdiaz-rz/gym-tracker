@@ -60,7 +60,11 @@ Ejercicio que mueve una sola articulación (curl, extensión, elevación lateral
 Unidad anatómica que trabaja un ejercicio. Es la granularidad del mapa corporal.
 
 **Serie directa** y **serie de apoyo**:
-Una serie es directa para el músculo principal del ejercicio y de apoyo para los secundarios. En el cuerpo de Progreso, dos de apoyo cuentan como una directa.
+Una serie es directa para el músculo principal del ejercicio y de apoyo para los secundarios. En las series por músculo, dos de apoyo cuentan como una directa.
+
+**Series por músculo**:
+Las que tuvo cada músculo en una semana, de lunes a domingo, sin calentamientos. La semana en curso se compara con lo que pide la rutina; las terminadas, con **lo normal** de la persona: el promedio de sus últimas 4 semanas completas, sin las de descarga ni las que no entrenó, y desde que haya 2. Un día saltado deja la semana más baja y nada más.
+_Evitar_: volumen (son los kilos movidos)
 
 **Zona**:
 Agrupación de músculos para organizar y resumir: pecho, espalda, hombros, brazos, piernas y core. La zona de un ejercicio es la de su músculo principal.
