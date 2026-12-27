@@ -1,8 +1,10 @@
 // Calendario de entrenamientos: color de cada día de un rango y lo que se hizo un día.
 import type { SQLiteDatabase } from 'expo-sqlite';
 
+import { attachDrops } from './drops';
 import type { Equipment } from '@/domain/catalog';
 import { type CalendarMark, type DoneDay, markOf, scheduledDates } from '@/domain/calendar';
+import type { Drop } from '@/domain/drops';
 import type { WeightUnit } from '@/domain/units';
 import { type Routine, cleanDayName, isSavedDay } from '@/domain/routine';
 import { type Rule, recordIds, ruleFor } from '@/domain/records';
@@ -130,7 +132,7 @@ export type HistoryExercise = {
   timed: boolean;
   /** Calentamiento: se muestra, pero no cuenta. */
   warmups: { id: string; weightKg: number; reps: number }[];
-  sets: { id: string; weightKg: number; reps: number; rir: number | null }[];
+  sets: { id: string; weightKg: number; reps: number; rir: number | null; drops?: Drop[] }[];
   /** Alguna serie superó el récord de esa variante. */
   record: boolean;
 };
@@ -148,7 +150,7 @@ export async function loadDayHistory(db: SQLiteDatabase, date: string): Promise<
     unit: WeightUnit;
     timed: number;
   };
-  const rows = await db.getAllAsync<Names & { id: string; weight_kg: number; reps: number; rir: number | null }>(
+  const found = await db.getAllAsync<Names & { id: string; weight_kg: number; reps: number; rir: number | null }>(
     `SELECT st.id, st.exercise_id, e.name AS exercise_name, st.variant_id, v.name AS variant_name, v.equipment,
             v.unit, e.timed, st.weight_kg, st.reps, st.rir
      FROM exercise_set st JOIN session se ON se.id = st.session_id
@@ -156,6 +158,7 @@ export async function loadDayHistory(db: SQLiteDatabase, date: string): Promise<
      WHERE se.date = ? ORDER BY st.created_at`,
     date,
   );
+  const rows = await attachDrops(db, found);
   const day = await db.getFirstAsync<{ name: string }>(
     `SELECT d.name FROM session se JOIN routine_day d ON d.id = se.routine_day_id WHERE se.date = ?`,
     date,
@@ -183,7 +186,14 @@ export async function loadDayHistory(db: SQLiteDatabase, date: string): Promise<
     groups.set(key, g);
     return g;
   };
-  for (const r of rows) groupOf(r).sets.push({ id: r.id, weightKg: r.weight_kg, reps: r.reps, rir: r.rir });
+  for (const r of rows)
+    groupOf(r).sets.push({
+      id: r.id,
+      weightKg: r.weight_kg,
+      reps: r.reps,
+      rir: r.rir,
+      ...(r.drops && { drops: r.drops }),
+    });
   for (const w of await listWarmups(db, date)) {
     const names = await db.getFirstAsync<Names>(
       `SELECT v.exercise_id, e.name AS exercise_name, v.id AS variant_id, v.name AS variant_name, v.equipment, v.unit, e.timed

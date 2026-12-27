@@ -24,12 +24,14 @@ import {
 } from '@/domain/set-draft';
 import { type WarmupSet, warmupLoad } from '@/domain/warmup';
 import { useT } from '@/i18n';
-import { ZoneContext, space, useTheme } from '@/theme';
+import { space } from '@/theme';
+import { FixCard } from '@/ui/fix-card';
 import { HoldMenu } from '@/ui/hold-menu';
 import { BarLine, usePlates } from '@/ui/plates';
-import { Card, IconButton, SmallButton, Txt } from '@/ui/primitives';
+import { Card, SmallButton } from '@/ui/primitives';
 import { SetEntry, type SetItem, type SetValues } from '@/ui/set-entry';
 import { SetLine } from '@/ui/set-line';
+import { useDrops } from '@/ui/use-drops';
 import { WarmupSteps, type WarmupStep } from '@/ui/warmup-steps';
 
 type Props = {
@@ -58,8 +60,13 @@ type Props = {
   /** Lo escrito en este ejercicio sin guardar. */
   drafts: SetDraft[];
   onDrafts: (drafts: SetDraft[]) => void;
-  /** `key`: la serie que se guarda (ver `SetDraft`). */
-  onSave: (v: SetValues, key: string) => Promise<void>;
+  /** La última serie es descendente: al guardarla se abre la bajada. */
+  dropsLast: boolean;
+  /** `key`: la serie que se guarda (ver `SetDraft`). `more`: sigue con una bajada, todavía no se descansa. Da su id. */
+  onSave: (v: SetValues, key: string, more: boolean) => Promise<string>;
+  /** Empezó a bajar el peso, y terminó de hacerlo. */
+  onDropping: () => void;
+  onDropped: () => void;
   onChanged: () => void;
   /** Hacer hoy otra cantidad de series. */
   onPlanned: (sets: number) => void;
@@ -75,7 +82,6 @@ export function SetsPanel(props: Props) {
   const { date } = place;
   const { exerciseId } = variant;
   const db = useSQLiteContext();
-  const c = useTheme();
   const t = useT();
   const k = t.session.entry;
   /** La que se tocó en la lista; sin tocar ninguna, la que sigue. */
@@ -102,6 +108,7 @@ export function SetsPanel(props: Props) {
   /** Una serie guardada, en palabras. */
   const savedText = ({ initial, variant: v }: SetItem) =>
     k.noted(setText(initial.load, v.unit, initial.reps, t, v.timed));
+  const savedOf = (i: SetItem) => today.find((s) => s.id === i.key);
   const variantOf = (id: string) => variants.find((v) => v.id === id) ?? variant;
 
   const capped = (kg: number) => loadText(capKg !== null ? Math.min(kg, capKg) : kg, variant.unit, t);
@@ -180,6 +187,21 @@ export function SetsPanel(props: Props) {
     };
   });
 
+  const drops = useDrops({
+    today,
+    variant,
+    variantOf,
+    barWeight,
+    range,
+    platesText,
+    onOpen: () => {
+      setPicked(null);
+      props.onPick();
+    },
+    onStart: props.onDropping,
+    onEnd: props.onDropped,
+    onChanged,
+  });
   const items = [...warmupItems, ...setItems];
   // Con una serie ya hecha, un calentamiento que quedó sin hacer no se pone por delante.
   const due = items.find((i) => !i.saved && (!i.warmup || today.length === 0)) ?? null;
@@ -207,7 +229,10 @@ export function SetsPanel(props: Props) {
     const saved = { key, variantId: variant.id, load: capped(v.weightKg) };
     for (const d of followLoad(drafts, saved, proposed)) await saveDraft(db, date, d);
     setPicked(null);
-    await onSave(v, key);
+    const canDrop = drops.next({ variantId: variant.id, weightKg: v.weightKg }) !== null;
+    const more = props.dropsLast && today.length + 1 === planned && canDrop;
+    const setId = await onSave(v, key, more);
+    if (more) drops.follow(setId);
   };
   const remove = async (item: SetItem) => {
     if (item.typed) await deleteDraft(db, date, { key: item.key, slotId, exerciseId });
@@ -229,6 +254,7 @@ export function SetsPanel(props: Props) {
     changed();
   };
   const pick = (key: string) => {
+    drops.close();
     setPicked(key);
     props.onPick();
   };
@@ -257,6 +283,7 @@ export function SetsPanel(props: Props) {
       ...(i.variant.id !== variant.id ? [{ text: i.variant.name }] : []),
       ...(plates ? [{ icon: 'plates' as const, text: plates }] : []),
       ...(advice ? [{ icon: 'suggested' as const, text: advice }] : []),
+      ...(props.dropsLast && !i.saved && !i.warmup && i.number === planned ? [{ text: t.drops.lastIs }] : []),
     ];
   };
 
@@ -272,7 +299,9 @@ export function SetsPanel(props: Props) {
     }));
   };
 
-  const entry = active ? (
+  const entry = drops.entry ? (
+    drops.entry
+  ) : active ? (
     <SetEntry
       key={active.key}
       item={active}
@@ -291,7 +320,7 @@ export function SetsPanel(props: Props) {
           <SmallButton
             grow
             title={active.warmup ? k.toSet : k.toWarmup}
-            disabled={active.typed !== null}
+            disabled={active.typed !== null || !!savedOf(active)?.drops}
             onPress={() => swap(active)}
           />
         </View>
@@ -299,24 +328,31 @@ export function SetsPanel(props: Props) {
         <View style={{ marginTop: space.sm }}>
           <SmallButton icon="remove" title={k.dropWarmup} onPress={dropWarmup} />
         </View>
-      ) : null}
+      ) : (
+        drops.button
+      )}
     </SetEntry>
   ) : (
-    props.finished
+    <>
+      {props.finished}
+      {drops.button}
+    </>
   );
   const list = (
     <>
-      <View style={active?.saved ? { opacity: 0.6 } : { marginTop: space.md }}>
+      <View style={active?.saved && !drops.entry ? { opacity: 0.6 } : { marginTop: space.md }}>
         {items
-          .filter((i) => i !== active)
+          .filter((i) => i !== active || drops.entry)
           .map((i) => (
-            <SetLine
-              key={i.key}
-              item={i}
-              plan={props.plan}
-              onPress={() => pick(i.key)}
-              onHold={i.saved ? () => setMenu(i) : undefined}
-            />
+            <View key={i.key}>
+              <SetLine
+                item={i}
+                plan={props.plan}
+                onPress={() => pick(i.key)}
+                onHold={i.saved ? () => setMenu(i) : undefined}
+              />
+              {drops.linesOf(savedOf(i))}
+            </View>
           ))}
       </View>
       <View style={{ flexDirection: 'row', gap: space.sm, marginTop: space.sm }}>
@@ -356,16 +392,19 @@ export function SetsPanel(props: Props) {
             {
               icon: 'swapDay',
               title: menu.warmup ? k.toSet : k.toWarmup,
-              disabled: menu.typed !== null,
+              disabled: menu.typed !== null || !!savedOf(menu)?.drops,
               onPress: () => chosen(() => swap(menu)),
             },
+            ...(!menu.warmup && drops.next(savedOf(menu)) !== null
+              ? [{ icon: 'down' as const, title: t.drops.short, onPress: () => chosen(() => drops.start(menu.key)) }]
+              : []),
             { icon: 'trash', title: k.remove, onPress: () => chosen(() => remove(menu)) },
           ]}
         />
       ) : null}
     </>
   );
-  if (!active?.saved)
+  if (drops.entry || !active?.saved)
     return (
       <Card style={[PANEL, { paddingTop: space.lg }]}>
         {entry}
@@ -376,24 +415,9 @@ export function SetsPanel(props: Props) {
   // Al corregir una guardada, ella va en rojo y las demás quedan aparte, apagadas.
   return (
     <>
-      <Card style={{ marginTop: space.sm, backgroundColor: c.accent, padding: space.xs, paddingTop: 0 }}>
-        <ZoneContext value="red">
-          <View style={{ paddingVertical: 10, paddingLeft: space.md, flexDirection: 'row', alignItems: 'center' }}>
-            <View style={{ flex: 1 }}>
-              <Txt accessibilityRole="header" variant="heading" style={{ fontSize: 19, lineHeight: 24 }}>
-                {titleOf(active)}
-              </Txt>
-              <Txt variant="small" style={{ color: c.onAccentMuted }}>
-                {savedText(active)}
-              </Txt>
-            </View>
-            <IconButton icon="close" label={k.close} onPress={() => setPicked(null)} />
-          </View>
-        </ZoneContext>
-        <View style={{ padding: space.md, paddingTop: space.lg, borderRadius: 18, backgroundColor: c.tone('#1A1A1A') }}>
-          {entry}
-        </View>
-      </Card>
+      <FixCard title={titleOf(active)} text={savedText(active)} onClose={() => setPicked(null)}>
+        {entry}
+      </FixCard>
       <Card style={[PANEL, { paddingTop: 0 }]}>{list}</Card>
     </>
   );

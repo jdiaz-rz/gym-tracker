@@ -8,6 +8,7 @@ import {
   type RepRange,
   type ScheduledExercise,
   effortLine,
+  endsDropping,
   formatEffort,
   formatRestOf,
   formatSetsReps,
@@ -21,12 +22,13 @@ import { space, useTheme } from '@/theme';
 import { FocusBox, FocusPanel } from '@/ui/focus';
 import { Icon } from '@/ui/icon';
 import { CARD_BLEED, Txt } from '@/ui/primitives';
+import { SwitchRow } from '@/ui/rows';
 import { EffortPicker, RepsSteppers, Stepper } from '@/ui/stepper';
 
 type Patch = Partial<Omit<TodayItem, 'id'>>;
 
 export function planText(ex: ScheduledExercise, t: Dict): string {
-  return [formatSetsReps(ex), effortLine(ex, t)].filter(Boolean).join(', ');
+  return [formatSetsReps(ex), effortLine(ex, t), endsDropping(ex) && t.drops.line].filter(Boolean).join(', ');
 }
 
 export function TodayPlanLine({
@@ -71,6 +73,7 @@ export function TodayPlanLine({
         {formatSetsReps(ex)}
         <Txt variant="subheading" style={{ fontWeight: '400', color: open ? c.onAccentMuted : c.textMuted }}>
           {effortLine(ex, t) ? `, ${effortLine(ex, t)}` : ''}
+          {endsDropping(ex) ? `, ${t.drops.line}` : ''}
         </Txt>
       </Txt>
       <Pressable
@@ -121,7 +124,17 @@ export function TodayPlanLine({
               />
               <RepsSteppers layout="tall" range={ex} timed={isTimed(ex)} onChange={setReps} />
             </View>
-            {isTimed(ex) ? null : <EffortPicker value={ex.effort} onChange={setEffort} />}
+            {isTimed(ex) ? null : (
+              <>
+                <EffortPicker value={ex.effort} onChange={setEffort} />
+                <SwitchRow
+                  title={t.drops.toggle}
+                  detail={t.drops.toggleNote}
+                  value={endsDropping(ex)}
+                  onChange={(on) => onChange({ dropLast: on }, (on ? t.drops.onToday : t.drops.offToday)(name))}
+                />
+              </>
+            )}
           </FocusPanel>
         </FocusBox>
       </View>

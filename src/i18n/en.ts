@@ -14,6 +14,7 @@ import { machine3d } from './en/machine3d';
 import { autoBackup } from './en/auto-backup';
 import { gymImage } from './en/gym-image';
 import { month } from './en/month';
+import { drops } from './en/drops';
 import { plateau } from './en/plateau';
 import { plates } from './en/plates';
 import { profile } from './en/profile';
@@ -51,6 +52,7 @@ export const en: Dict = {
   machine3d,
   gymImage,
   month,
+  drops,
   plateau,
   autoBackup,
   plates,

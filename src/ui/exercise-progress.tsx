@@ -6,6 +6,7 @@ import { View } from 'react-native';
 import type { GoalView } from '@/db/progress';
 import type { Advice } from '@/domain/advice';
 import { type Exercise, type Variant, isAssisted } from '@/domain/catalog';
+import { summarizeWithDrops } from '@/domain/drops';
 import { loadText, shortDate, summarizeSets } from '@/domain/logging';
 import { type BodyWeight, movesWholeBody } from '@/domain/profile';
 import {
@@ -262,7 +263,7 @@ export function ExerciseProgress({
                 {shortDate(picked.date, t)}
               </Txt>
               <Txt variant="heading" style={DETAIL}>
-                {summarizeSets(picked.sets, unit, t, timed)}
+                {summarizeWithDrops(picked.sets, unit, t, timed)}
               </Txt>
               {picked.sets.some((s) => s.weightKg > 0) ? (
                 <Txt variant="small" style={{ color: c.textSoft }}>

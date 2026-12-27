@@ -1,9 +1,11 @@
 // Historial de una variante: puntos de la gráfica, récords personales y metas. Funciones puras.
+import type { Drop } from './drops';
 import { type Variant, isAssisted } from './catalog';
 import { type BodyWeight, bodyOn, movesWholeBody } from './profile';
 import { epley, workingSets } from './progression';
 
-export type HistSet = { id: string; date: string; weightKg: number; reps: number };
+/** `drops`: las bajadas, si fue descendente. No se comparan: solo se muestran y suman kilos. */
+export type HistSet = { id: string; date: string; weightKg: number; reps: number; drops?: Drop[] };
 
 /**
  * Cómo se comparan las series de una variante:

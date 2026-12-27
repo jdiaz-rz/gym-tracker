@@ -1,4 +1,5 @@
 // Registro de series: fechas de sesión, lectura de lo que se escribe y resumen de "la vez anterior".
+import type { Drop } from './drops';
 import type { Dict } from '@/i18n/es';
 
 import { formatClock } from './rest';
@@ -14,6 +15,8 @@ export type LoggedSet = {
   weightKg: number;
   reps: number;
   rir: number | null;
+  /** Si fue descendente: con qué siguió, sin descansar. */
+  drops?: Drop[];
 };
 
 /** Fecha local AAAA-MM-DD (la sesión es "de hoy" según el reloj del teléfono, no UTC). */

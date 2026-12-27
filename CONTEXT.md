@@ -207,6 +207,10 @@ Lo que la app propone para la próxima sesión de una variante según la vez ant
 **Peso de trabajo**:
 La carga más alta usada en una sesión de una variante; las series con menos carga (bajadas) no cuentan para la sugerencia.
 
+**Serie descendente**:
+Serie en la que, al terminar, se baja el peso y se sigue sin descansar. Cada vez que se baja es una **bajada** (hasta 3). Todo cuenta como una sola serie: las bajadas suman en los kilos movidos, pero no en los récords ni en la sugerencia de carga. No hay en los ejercicios por tiempo ni en las máquinas asistidas.
+_Evitar_: drop set, dropset
+
 **Calentamiento**:
 Serie suave antes de las de verdad, marcada con una C. Queda anotada y se ve en el historial, pero no cuenta para las series del día, los récords, las metas, las gráficas, el calendario ni la sugerencia de carga. Una serie puede pasar a calentamiento y al revés.
 _Evitar_: aproximación

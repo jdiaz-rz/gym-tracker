@@ -1,6 +1,7 @@
 // Cambios de hoy: guarda la lista de ejercicios de una fecha y, si se pide, pasa los cambios a la rutina.
 import type { SQLiteDatabase } from 'expo-sqlite';
 
+import { setScheduledDropLast } from './drops';
 import type { Effort } from '@/domain/routine';
 import { NO_CHANGES, type TodayItem, hasChanges } from '@/domain/today';
 
@@ -36,6 +37,7 @@ type ItemRow = {
   rir_min: number | null;
   rir_max: number | null;
   rest_sec: number | null;
+  drop_last: number | null;
   pair: number | null;
 };
 
@@ -51,7 +53,7 @@ function effortOf(r: ItemRow): Effort | null {
 export async function loadItems(db: SQLiteDatabase, date: string, dayId: string): Promise<TodayItem[] | null> {
   const rows = await db.getAllAsync<ItemRow>(
     `SELECT i.id, i.scheduled_exercise_id, i.exercise_id, e.name AS exercise_name, e.timed, i.sets, i.reps_min, i.reps_max,
-            i.effort, i.rir_min, i.rir_max, i.rest_sec, i.pair
+            i.effort, i.rir_min, i.rir_max, i.rest_sec, i.drop_last, i.pair
      FROM day_item i LEFT JOIN exercise e ON e.id = i.exercise_id
      WHERE i.date = ? AND i.routine_day_id = ? ORDER BY i.position`,
     date,
@@ -69,6 +71,7 @@ export async function loadItems(db: SQLiteDatabase, date: string, dayId: string)
     repsMax: r.reps_max,
     effort: effortOf(r),
     restSec: r.rest_sec,
+    dropLast: r.drop_last === null ? null : r.drop_last === 1,
     pair: r.pair,
   }));
 }
@@ -84,8 +87,8 @@ export async function writeItems(db: SQLiteDatabase, date: string, dayId: string
   for (const [i, it] of items.entries()) {
     await db.runAsync(
       `INSERT INTO day_item (date, id, routine_day_id, position, scheduled_exercise_id, exercise_id, sets, reps_min,
-         reps_max, effort, rir_min, rir_max, rest_sec, pair)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+         reps_max, effort, rir_min, rir_max, rest_sec, drop_last, pair)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       date,
       it.id,
       dayId,
@@ -99,6 +102,7 @@ export async function writeItems(db: SQLiteDatabase, date: string, dayId: string
       it.effort?.kind === 'reserva' ? it.effort.min : null,
       it.effort?.kind === 'reserva' ? it.effort.max : null,
       it.restSec,
+      it.dropLast === null ? null : it.dropLast ? 1 : 0,
       it.pair,
     );
   }
@@ -212,5 +216,6 @@ async function commitItem(db: SQLiteDatabase, ctx: CommitContext, items: TodayIt
   }
   if (it.effort) await setScheduledEffort(db, scheduledId, it.effort);
   if (it.restSec !== null) await setScheduledRest(db, scheduledId, it.restSec);
+  if (it.dropLast !== null) await setScheduledDropLast(db, scheduledId, it.dropLast);
   return items.map((x) => (x.id === it.id ? { ...x, scheduledId, ...NO_CHANGES, pair: x.pair } : x));
 }

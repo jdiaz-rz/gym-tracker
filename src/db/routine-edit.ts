@@ -145,13 +145,14 @@ export async function writeScheduled(
     ex.restSec,
     ex.supersetGroup,
     storedText(ex.note),
+    ex.dropLast ? 1 : 0,
   ];
   if (insert) {
     await db.runAsync(
       `INSERT INTO scheduled_exercise
          (position, option_mode, sets, reps_min, reps_max, effort, rir_min, rir_max,
-          rest_min_sec, rest_max_sec, rest_sec, superset_group, note, id, routine_day_id)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          rest_min_sec, rest_max_sec, rest_sec, superset_group, note, drop_last, id, routine_day_id)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       ...values,
       ex.id,
       dayId,
@@ -160,7 +161,7 @@ export async function writeScheduled(
     await db.runAsync(
       `UPDATE scheduled_exercise SET
          position = ?, option_mode = ?, sets = ?, reps_min = ?, reps_max = ?, effort = ?, rir_min = ?, rir_max = ?,
-         rest_min_sec = ?, rest_max_sec = ?, rest_sec = ?, superset_group = ?, note = ?
+         rest_min_sec = ?, rest_max_sec = ?, rest_sec = ?, superset_group = ?, note = ?, drop_last = ?
        WHERE id = ? AND routine_day_id = ?`,
       ...values,
       ex.id,

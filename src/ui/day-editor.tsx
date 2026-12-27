@@ -3,10 +3,11 @@ import { View } from 'react-native';
 
 import { useT } from '@/i18n';
 import { REST_STEP_SEC, clampRest, formatClock, restFor } from '@/domain/rest';
-import { type ScheduledExercise, WEEKDAYS, type Weekday, isTimed } from '@/domain/routine';
+import { type ScheduledExercise, WEEKDAYS, type Weekday, endsDropping, isTimed } from '@/domain/routine';
 import { space } from '@/theme';
 import { EditTiles } from '@/ui/edit-block';
 import { Segments } from '@/ui/primitives';
+import { SwitchRow } from '@/ui/rows';
 import { EffortPicker, RepsSteppers, Stepper } from '@/ui/stepper';
 
 type Patch = Partial<Omit<ScheduledExercise, 'id'>>;
@@ -62,7 +63,17 @@ export function DraftExerciseEditor({
           />
         )}
       </View>
-      {isTimed(ex) ? null : <EffortPicker value={ex.effort} onChange={(effort) => onChange({ effort })} />}
+      {isTimed(ex) ? null : (
+        <>
+          <EffortPicker value={ex.effort} onChange={(effort) => onChange({ effort })} />
+          <SwitchRow
+            title={t.drops.toggle}
+            detail={t.drops.toggleNote}
+            value={endsDropping(ex)}
+            onChange={(on) => onChange({ dropLast: on || undefined })}
+          />
+        </>
+      )}
       <EditTiles onPair={inPair ? undefined : onPair} onReplace={onReplace} onRemove={onRemove} />
     </>
   );

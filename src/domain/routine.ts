@@ -67,6 +67,8 @@ export type ScheduledExercise = {
   /** Ejercicios consecutivos con el mismo número forman una biserie. */
   supersetGroup: number | null;
   note: string;
+  /** La última serie es descendente: al terminarla se ofrece bajar el peso y seguir. */
+  dropLast?: boolean;
   /** Agregado solo hoy: no existe en la rutina y sus series no llevan ejercicio programado. */
   adhoc?: boolean;
 };
@@ -169,6 +171,10 @@ export function effortLine(
   const text = formatEffort(ex.effort, t);
   return text.charAt(0).toLowerCase() + text.slice(1);
 }
+
+/** ¿Toca terminar bajando el peso? Por tiempo no hay descendentes. */
+export const endsDropping = (ex: Pick<ScheduledExercise, 'dropLast' | 'options'>): boolean =>
+  ex.dropLast === true && !isTimed(ex);
 
 /** Lo que cambió hoy en el rango, para el aviso. */
 export const rangeToday = (name: string, r: RepRange, timed: boolean, t: Dict): string =>

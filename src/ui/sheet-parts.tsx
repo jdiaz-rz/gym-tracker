@@ -4,7 +4,8 @@ import { type ReactNode, useCallback, useRef } from 'react';
 import type { LayoutChangeEvent, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 import { Pressable, View } from 'react-native';
 
-import { type LoggedSet, shortDate, summarizeSets } from '@/domain/logging';
+import { summarizeWithDrops } from '@/domain/drops';
+import { type LoggedSet, shortDate } from '@/domain/logging';
 import type { WeightUnit } from '@/domain/units';
 import { useT } from '@/i18n';
 import { radius, space, useTheme } from '@/theme';
@@ -107,7 +108,7 @@ export function PreviousTime({ sets, unit, timed }: { sets: LoggedSet[]; unit: W
       {sets.length ? (
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: space.md }}>
           <Txt variant="subheading" style={{ flex: 1 }}>
-            {summarizeSets(sets, unit, t, timed)}
+            {summarizeWithDrops(sets, unit, t, timed)}
           </Txt>
           <Txt variant="small" muted>
             {shortDate(sets[0].date, t)}

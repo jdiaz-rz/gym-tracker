@@ -2,6 +2,7 @@
 // Solo se agregan: una migración publicada nunca se edita; cualquier cambio va en una nueva al final.
 import type { SQLiteDatabase } from 'expo-sqlite';
 
+import { createDropSets } from './drops';
 import { addTimedExercises, fixCatalog, insertCatalogSeed, splitMixedSlots } from './catalog-fixes';
 import { NO_OWN_REST, fixRestRanges } from './rest';
 import { storeRoutineTextsInSpanish } from './factory-names';
@@ -381,6 +382,7 @@ const MIGRATIONS: Migration[] = [
       ALTER TABLE goal ADD COLUMN start_sec INTEGER;
     `);
   },
+  createDropSets, // 36
 ];
 
 async function insertRoutineSeed(db: SQLiteDatabase, r: SeedRoutine) {

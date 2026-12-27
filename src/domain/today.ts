@@ -32,6 +32,8 @@ export type TodayItem = {
   repsMax: number | null;
   effort: Effort | null;
   restSec: number | null;
+  /** Terminar hoy bajando el peso (ver `ScheduledExercise`). */
+  dropLast: boolean | null;
   /** Biserie de hoy: null = como en la rutina, 0 = hoy va suelto, otro número = va con la partida que tenga el mismo. */
   pair: number | null;
 };
@@ -46,6 +48,7 @@ export const NO_CHANGES = {
   repsMax: null,
   effort: null,
   restSec: null,
+  dropLast: null,
   pair: null,
 } as const;
 
@@ -59,6 +62,7 @@ export function hasChanges(it: TodayItem): boolean {
     it.repsMax !== null ||
     it.effort !== null ||
     it.restSec !== null ||
+    it.dropLast !== null ||
     it.pair !== null
   );
 }
@@ -106,6 +110,7 @@ export function dropUnchanged(items: TodayItem[], routine: Routine, dayId: strin
       sets: it.sets === ex.sets ? null : it.sets,
       effort: it.effort && sameEffort(it.effort, ex.effort) ? null : it.effort,
       restSec: it.restSec === restFor(ex) ? null : it.restSec,
+      dropLast: it.dropLast === !!ex.dropLast ? null : it.dropLast,
     };
   });
 }
@@ -164,6 +169,7 @@ export function buildList(items: TodayItem[], routine: Routine, dayId: string): 
         repsMax: item.repsMax ?? range.repsMax,
         effort: item.effort ?? ex.effort,
         restSec: item.restSec ?? ex.restSec,
+        dropLast: (item.dropLast ?? ex.dropLast) || undefined,
         supersetGroup: groupOf(item, routine, dayId),
       });
     } else if (item.exerciseId && item.exerciseName) {
@@ -178,6 +184,7 @@ export function buildList(items: TodayItem[], routine: Routine, dayId: string): 
         effort: item.effort ?? { kind: 'fallo' },
         normalRestSec: routine.normalRestSec,
         restSec: item.restSec,
+        dropLast: item.dropLast || undefined,
         supersetGroup: groupOf(item, routine, dayId),
         note: '',
         adhoc: true,

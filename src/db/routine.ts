@@ -32,6 +32,7 @@ type ScheduledRow = {
   rest_sec: number | null;
   superset_group: number | null;
   note: string;
+  drop_last: number;
 };
 type OptionRow = { scheduled_exercise_id: string; exercise_id: string; name: string; timed: number };
 
@@ -88,6 +89,7 @@ export async function getRoutine(db: SQLiteDatabase, routineId: string): Promise
       restSec: s.rest_sec,
       supersetGroup: s.superset_group,
       note: routineText(s.note),
+      ...(s.drop_last === 1 && { dropLast: true }),
     };
   };
 

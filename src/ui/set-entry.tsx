@@ -39,6 +39,7 @@ const RIR = ['0', '1', '2', '3', '4'];
 export function SetEntry({
   item,
   title,
+  saveTitle,
   side,
   range,
   showRir,
@@ -52,6 +53,8 @@ export function SetEntry({
   item: SetItem;
   /** null: ya lo dice el encabezado de afuera. */
   title: string | null;
+  /** Lo que dice el botón de guardar; sin esto, «Guardar serie n». */
+  saveTitle?: string;
   /** Al lado del título. */
   side?: string;
   /** Lo que toca hoy: por tiempo, hasta dónde cuenta el cronómetro. */
@@ -212,8 +215,8 @@ export function SetEntry({
             <Button
               icon="check"
               kind={mustTime ? 'secondary' : 'primary'}
-              title={saved ? k.saveChanges : warmup ? k.saveWarmup : k.save(number)}
-              accessibilityLabel={saved ? r.saveChanges(number) : r.save(number)}
+              title={saveTitle ?? (saved ? k.saveChanges : warmup ? k.saveWarmup : k.save(number))}
+              accessibilityLabel={saveTitle ?? (saved ? r.saveChanges(number) : r.save(number))}
               disabled={!canSave}
               onPress={save}
             />

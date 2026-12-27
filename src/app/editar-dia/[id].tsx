@@ -29,7 +29,14 @@ import {
 } from '@/domain/day-draft';
 import { localDate } from '@/domain/logging';
 import { formatClock, restFor, restsAfter } from '@/domain/rest';
-import { type RoutineDay, SAVED_ROUTINE_ID, effortLine, formatSetsReps, toBlocks } from '@/domain/routine';
+import {
+  type RoutineDay,
+  SAVED_ROUTINE_ID,
+  effortLine,
+  endsDropping,
+  formatSetsReps,
+  toBlocks,
+} from '@/domain/routine';
 import { contentWidth, space, useTheme } from '@/theme';
 import { DraftExerciseEditor, WeekdayPicker } from '@/ui/day-editor';
 import { DragList } from '@/ui/drag-list';
@@ -258,7 +265,12 @@ export default function EditDayScreen() {
                 onMove={(delta) => setList(moveDraftBlock(list, starts[bi], delta))}
                 onUnpair={() => setList(unpairDraft(list, b.items[0].supersetGroup!))}
                 detail={(ex) =>
-                  [formatSetsReps(ex), effortLine(ex, t), restsAfter(ex, list) ? formatClock(restFor(ex)) : null]
+                  [
+                    formatSetsReps(ex),
+                    effortLine(ex, t),
+                    endsDropping(ex) && t.drops.line,
+                    restsAfter(ex, list) ? formatClock(restFor(ex)) : null,
+                  ]
                     .filter(Boolean)
                     .join(', ')
                 }>

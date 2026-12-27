@@ -11,6 +11,7 @@ import { belongsTo } from '@/domain/today';
 import type { WarmupSet } from '@/domain/warmup';
 
 import { getExercise } from './catalog';
+import { attachDrops } from './drops';
 import { listBodyWeights } from './profile';
 import { getVariantSets } from './progress';
 import { listDrafts } from './set-draft';
@@ -137,7 +138,7 @@ export async function deleteSet(db: SQLiteDatabase, id: string): Promise<void> {
 /** Todas las series de la sesión de esa fecha, en el orden en que se anotaron. */
 export async function getSetsForDate(db: SQLiteDatabase, date: string): Promise<LoggedSet[]> {
   const rows = await db.getAllAsync<SetRow>(`${SELECT_SETS} WHERE se.date = ? ORDER BY st.created_at`, date);
-  return rows.map(toSet);
+  return attachDrops(db, rows.map(toSet));
 }
 
 /** La vez anterior: series de la sesión más reciente antes de `beforeDate` con esa variante. */
@@ -158,7 +159,7 @@ export async function getPreviousSets(
     variantId,
     beforeDate,
   );
-  return rows.map(toSet);
+  return attachDrops(db, rows.map(toSet));
 }
 
 /** Variante usada la última vez en ese ejercicio (sin contar las borradas), si alguna vez se hizo. */

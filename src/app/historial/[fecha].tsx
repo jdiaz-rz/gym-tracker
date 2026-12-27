@@ -6,6 +6,7 @@ import { Pressable, ScrollView, View } from 'react-native';
 
 import { useT } from '@/i18n';
 import { type DayHistory, loadDayHistory } from '@/db/calendar';
+import { dropsText } from '@/domain/drops';
 import { capitalize, summarizeSets } from '@/domain/logging';
 import { contentWidth, space, useTheme } from '@/theme';
 import { TitleWithBody, useMuscleOf } from '@/ui/body-mini';
@@ -101,6 +102,13 @@ export default function DayHistoryScreen() {
                   })),
                 ]}
               />
+              {e.sets.map((s, si) =>
+                s.drops ? (
+                  <Txt key={s.id} variant="small" muted>
+                    {k.set(si + 1)}. {t.drops.then(dropsText(s.drops, e.unit, t))}
+                  </Txt>
+                ) : null,
+              )}
             </Card>
           </Pressable>
         );

@@ -1,6 +1,7 @@
 // Lo que se cuenta al terminar el entreno de una fecha.
 import type { SQLiteDatabase } from 'expo-sqlite';
 
+import { attachDrops } from './drops';
 import { type Equipment, isAssisted } from '@/domain/catalog';
 import type { Muscle } from '@/domain/anatomy';
 import { bodyOn, movesWholeBody } from '@/domain/profile';
@@ -35,17 +36,18 @@ type Row = {
   timed: number;
   deload: number;
   created_at: string;
-} & Pick<HistSet, 'weightKg' | 'reps'>;
+} & Pick<HistSet, 'id' | 'weightKg' | 'reps'>;
 
 export async function loadSummary(db: SQLiteDatabase, date: string): Promise<DaySummary> {
-  const rows = await db.getAllAsync<Row>(
-    `SELECT st.exercise_id, e.name AS exercise_name, e.primary_muscle, st.variant_id, v.name AS variant_name, v.equipment,
+  const found = await db.getAllAsync<Row>(
+    `SELECT st.id, st.exercise_id, e.name AS exercise_name, e.primary_muscle, st.variant_id, v.name AS variant_name, v.equipment,
             v.unit, v.dumbbell_pair, e.timed, se.deload, st.created_at, st.weight_kg AS weightKg, st.reps
      FROM exercise_set st JOIN session se ON se.id = st.session_id
        JOIN exercise e ON e.id = st.exercise_id JOIN variant v ON v.id = st.variant_id
      WHERE se.date = ? ORDER BY st.created_at`,
     date,
   );
+  const rows = await attachDrops(db, found);
   const warmups = await listWarmups(db, date);
   const weights = await listBodyWeights(db);
   const byVariant = new Map<string, DayLift>();
@@ -68,7 +70,7 @@ export async function loadSummary(db: SQLiteDatabase, date: string): Promise<Day
       };
       byVariant.set(r.variant_id, lift);
     }
-    lift.sets.push({ weightKg: r.weightKg, reps: r.reps });
+    lift.sets.push({ weightKg: r.weightKg, reps: r.reps, ...(r.drops && { drops: r.drops }) });
   }
   const muscles = [...new Set(rows.map((r) => r.primary_muscle))];
   // Una descarga no cuenta para los rangos.

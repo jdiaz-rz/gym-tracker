@@ -2,10 +2,11 @@
 import { type Muscle } from './anatomy';
 import { type HistSet, type Rule, bestSet, isNewRecord } from './records';
 import { BEATS, type MuscleRank, RANKS, type Rank, atTop, beatsOf } from './ranks';
+import { allEfforts } from './drops';
 import { TIME_STEP } from './timed';
 import type { WeightUnit } from './units';
 
-type Lift = Pick<HistSet, 'weightKg' | 'reps'>;
+type Lift = Pick<HistSet, 'weightKg' | 'reps' | 'drops'>;
 
 /** Lo que se hizo hoy con una variante y lo que se había hecho antes. */
 export type DayLift = {
@@ -39,12 +40,12 @@ export function workTime(times: string[]): { from: string; to: string; minutes: 
   return { from: sorted[0], to: sorted[sorted.length - 1], minutes: Math.round(minutes), paused };
 }
 
-/** Kilos movidos en total: carga por repeticiones, con las dos mancuernas y con el cuerpo donde se mueve entero. Por tiempo no se cuentan. */
+/** Kilos movidos en total: carga por repeticiones, con las dos mancuernas y con el cuerpo donde se mueve entero. Las bajadas de una descendente suman. Por tiempo no se cuentan. */
 export function volumeKg(lifts: Pick<DayLift, 'sets' | 'pair' | 'bodyKg' | 'rule'>[]): number {
   let total = 0;
   for (const l of lifts) {
     if (l.rule.kind === 'tiempo') continue;
-    for (const s of l.sets) {
+    for (const s of allEfforts(l.sets)) {
       const load = l.rule.kind === 'ayuda' ? Math.max(0, l.bodyKg - s.weightKg) : l.bodyKg + s.weightKg;
       total += load * s.reps * (l.pair ? 2 : 1);
     }

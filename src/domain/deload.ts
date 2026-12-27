@@ -19,6 +19,7 @@ export function deloadExercise(ex: ScheduledExercise): ScheduledExercise {
     ...ex,
     sets: Math.ceil(ex.sets / 2),
     effort: { kind: 'reserva', min: DELOAD_RIR.min, max: DELOAD_RIR.max },
+    dropLast: undefined,
   };
 }
 

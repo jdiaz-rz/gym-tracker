@@ -1,6 +1,7 @@
 // Lee lo que se necesita para el resumen de un mes. Se calcula al abrir, no se guarda.
 import type { SQLiteDatabase } from 'expo-sqlite';
 
+import { attachDrops } from './drops';
 import { type Muscle, isMuscle } from '@/domain/anatomy';
 import { monthRange } from '@/domain/calendar';
 import { type Equipment, isAssisted } from '@/domain/catalog';
@@ -50,7 +51,7 @@ export async function loadMonth(
 ): Promise<MonthData | null> {
   const { from, to } = monthRange(year, month);
   // Todas las de antes también: dicen qué era récord en su momento.
-  const rows = await db.getAllAsync<Row>(
+  const found = await db.getAllAsync<Row>(
     `SELECT st.id, se.date, st.weight_kg AS weightKg, st.reps, st.created_at, st.exercise_id, e.name AS exercise_name,
             e.primary_muscle, e.secondary_muscles, st.variant_id, v.name AS variant_name, v.equipment, v.unit,
             v.dumbbell_pair, e.timed
@@ -59,6 +60,7 @@ export async function loadMonth(
      WHERE se.date <= ? ORDER BY se.date, st.created_at`,
     to,
   );
+  const rows = await attachDrops(db, found);
   const warmups = await db.getAllAsync<SetTime>(
     `SELECT date, created_at AS at FROM warmup_set WHERE date >= ? AND date <= ?`,
     `${year - 1}-01-01`,
@@ -85,7 +87,7 @@ export async function loadMonth(
       };
       lifts.set(r.variant_id, lift);
     }
-    lift.sets.push({ id: r.id, date: r.date, weightKg: r.weightKg, reps: r.reps });
+    lift.sets.push({ id: r.id, date: r.date, weightKg: r.weightKg, reps: r.reps, ...(r.drops && { drops: r.drops }) });
   }
   const first = await firstTrainingDate(db);
   const times = [...rows.map((r) => ({ date: r.date, at: r.created_at })), ...warmups];

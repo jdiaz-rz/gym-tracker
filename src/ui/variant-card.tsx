@@ -3,7 +3,8 @@
 import { Pressable, View } from 'react-native';
 
 import { EQUIPMENT, type Variant, isAssisted, isMachine } from '@/domain/catalog';
-import { shortDate, summarizeSets } from '@/domain/logging';
+import { summarizeWithDrops } from '@/domain/drops';
+import { shortDate } from '@/domain/logging';
 import { type HistSet, ruleFor, sessionsOf } from '@/domain/records';
 import { useT } from '@/i18n';
 import { space, touch, useTheme } from '@/theme';
@@ -103,7 +104,7 @@ function LastTime({ variant, sets, onPress }: { variant: Variant; sets: HistSet[
         <Txt variant="small" muted>
           {t.catalog.sheet.last}, {shortDate(last.date, t)}
         </Txt>
-        <Txt variant="subheading">{summarizeSets(last.sets, variant.unit, t, variant.timed)}</Txt>
+        <Txt variant="subheading">{summarizeWithDrops(last.sets, variant.unit, t, variant.timed)}</Txt>
       </View>
       {line.length > 1 ? <TrendLine values={line} /> : null}
       <Icon name="forward" size={20} color={c.textMuted} />

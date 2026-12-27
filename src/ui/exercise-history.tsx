@@ -2,6 +2,7 @@
 import { View } from 'react-native';
 
 import { shortDate, summarizeSets } from '@/domain/logging';
+import { summarizeWithDrops } from '@/domain/drops';
 import type { SessionPoint } from '@/domain/records';
 import type { WeightUnit } from '@/domain/units';
 import type { WarmupSet } from '@/domain/warmup';
@@ -51,7 +52,7 @@ export function ExerciseHistory({
                 {shortDate(s.date, t)}
               </Txt>
               <View style={{ flex: 1 }}>
-                <Txt style={{ fontWeight: '600' }}>{summarizeSets(s.sets, unit, t, timed)}</Txt>
+                <Txt style={{ fontWeight: '600' }}>{summarizeWithDrops(s.sets, unit, t, timed)}</Txt>
                 {warm.length ? (
                   <Txt variant="small" muted>
                     {t.progress.day.warmup}: {summarizeSets(warm, unit, t, timed).split('\n').join(', ')}

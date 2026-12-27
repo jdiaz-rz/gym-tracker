@@ -4,6 +4,7 @@ import { type ReactNode, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import type { DayLift, DayRecord, RankNews } from '@/domain/summary';
+import { summarizeWithDrops } from '@/domain/drops';
 import { loadText, summarizeSets } from '@/domain/logging';
 import { formatSeconds } from '@/domain/timed';
 import { useT } from '@/i18n';
@@ -291,7 +292,7 @@ export function AllLifts({ lifts }: { lifts: DayLift[] }) {
               style={{ minHeight: 52, paddingVertical: 6, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
               <Txt style={{ flex: 1, color: c.textSoft }}>{l.exerciseName}</Txt>
               <Txt style={{ maxWidth: '55%', fontWeight: '600', textAlign: 'right' }}>
-                {summarizeSets(l.sets, l.unit, t, l.rule.kind === 'tiempo')}
+                {summarizeWithDrops(l.sets, l.unit, t, l.rule.kind === 'tiempo')}
               </Txt>
             </View>
           ))}

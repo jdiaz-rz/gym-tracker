@@ -16,7 +16,7 @@ import { drawingOf } from '@/domain/machine-3d';
 import { deloadExercise } from '@/domain/deload';
 import { type HistSet, bestSet, bodyFor, isNewRecord, strengthOf } from '@/domain/records';
 import { type NextSet, PAIR_REST_SEC, nameToday, nextExercise, nextSet, pairTurn } from '@/domain/rest';
-import { formatReps, formatRest, isTimed, rangeToday } from '@/domain/routine';
+import { endsDropping, formatReps, formatRest, isTimed, rangeToday } from '@/domain/routine';
 import { findScheduled, swapPatch } from '@/domain/today';
 import { contentWidth, space, useTheme } from '@/theme';
 import { BodyTotal } from '@/ui/body-total';
@@ -186,17 +186,8 @@ function LogSheet({ id, logro, subio }: SheetParams) {
   const goTo = (to: string, params: Omit<SheetParams, 'id'> = {}) =>
     router.replace({ pathname: '/sesion/[id]', params: { id: to, ...params } });
 
-  const save = async (v: SetValues, key: string) => {
-    // Se compara con lo mejor de antes de hoy y con las series de hoy ya anotadas en esta variante.
-    const before = [...earlier, ...today.filter((s) => s.variantId === variant.id)];
-    const best = isNewRecord(v, before, earlier.length > 0, rule, date) ? bestSet(before, rule, date) : null;
-    const rank = await withRankUp(db, variant.id, exercise.primaryMuscle, () =>
-      addSet(db, { ...place, exerciseId: exercise.id, variantId: variant.id, ...v }),
-    );
-    setRanked(rank ? { muscle: exercise.primaryMuscle, rank } : null);
-    await settleDraft(db, date, { key, slotId: ex.id, exerciseId: exercise.id }, today.length);
-    setRecord(best ? { variantId: variant.id, now: v, before: best } : null);
-    if ((best || rank) && Platform.OS !== 'web') Vibration.vibrate([0, 80, 60, 80]);
+  /** Terminó la serie: descansa si es automático y, en biserie, pasa al que le toca. */
+  const afterSet = async (params: Omit<SheetParams, 'id'> = {}) => {
     const done = await getDayProgress(db, day, date);
     const now = pairTurn(day.exercises, done, ex.id);
     // Si al otro ya le llevaba series de ventaja, le vuelve a tocar a este: ahí sí va el descanso completo.
@@ -208,10 +199,28 @@ function LogSheet({ id, logro, subio }: SheetParams) {
     else if (!next || rest.remaining === 0) rest.stop();
     // En biserie se pasa solo al que le toca; al terminarla, se queda aquí.
     if (!now?.turn || again) return reload();
-    goTo(now.turn, {
-      logro: best ? JSON.stringify(ofExercise(recordNote(v, best))) : undefined,
-      subio: rank ? `${exercise.primaryMuscle}.${rank}` : undefined,
+    goTo(now.turn, params);
+  };
+
+  const save = async (v: SetValues, key: string, more: boolean) => {
+    // Se compara con lo mejor de antes de hoy y con las series de hoy ya anotadas en esta variante.
+    const before = [...earlier, ...today.filter((s) => s.variantId === variant.id)];
+    const best = isNewRecord(v, before, earlier.length > 0, rule, date) ? bestSet(before, rule, date) : null;
+    let setId = '';
+    const rank = await withRankUp(db, variant.id, exercise.primaryMuscle, async () => {
+      setId = await addSet(db, { ...place, exerciseId: exercise.id, variantId: variant.id, ...v });
     });
+    setRanked(rank ? { muscle: exercise.primaryMuscle, rank } : null);
+    await settleDraft(db, date, { key, slotId: ex.id, exerciseId: exercise.id }, today.length);
+    setRecord(best ? { variantId: variant.id, now: v, before: best } : null);
+    if ((best || rank) && Platform.OS !== 'web') Vibration.vibrate([0, 80, 60, 80]);
+    if (more) reload();
+    else
+      await afterSet({
+        logro: best ? JSON.stringify(ofExercise(recordNote(v, best))) : undefined,
+        subio: rank ? `${exercise.primaryMuscle}.${rank}` : undefined,
+      });
+    return setId;
   };
 
   const resting = rest.timer !== null && rest.remaining > 0;
@@ -316,7 +325,10 @@ function LogSheet({ id, logro, subio }: SheetParams) {
           slotId={ex.id}
           drafts={state.drafts}
           onDrafts={(drafts) => setState((s) => s && { ...s, drafts })}
+          dropsLast={endsDropping(ex)}
           onSave={save}
+          onDropping={rest.stop}
+          onDropped={afterSet}
           onChanged={reload}
           onPlanned={setToday}
           onPick={toPanel}

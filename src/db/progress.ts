@@ -7,16 +7,18 @@ import { workingSets } from '@/domain/progression';
 import { type Goal, type HistSet, topSet } from '@/domain/records';
 
 import { getExercise, getVariant, isAssistedVariant } from './catalog';
+import { attachDrops } from './drops';
 import { exerciseName, variantName } from './factory-names';
 
 /** Todas las series de una variante, de la más vieja a la más nueva. */
 export async function getVariantSets(db: SQLiteDatabase, variantId: string): Promise<HistSet[]> {
-  return db.getAllAsync<HistSet>(
+  const sets = await db.getAllAsync<HistSet>(
     `SELECT st.id, se.date, st.weight_kg AS weightKg, st.reps
      FROM exercise_set st JOIN session se ON se.id = st.session_id
      WHERE st.variant_id = ? ORDER BY se.date, st.created_at`,
     variantId,
   );
+  return attachDrops(db, sets);
 }
 
 /** Días de descarga: no dicen cuánto se progresó ni qué peso toca. */
