@@ -1,4 +1,4 @@
-import { type Part, type RawWorkout, amountIn, searchFrom, usefulWorkouts } from '../watch';
+import { type Part, type RawWorkout, amountIn, gymOnWatch, gymSearch, searchFrom, usefulWorkouts } from '../watch';
 
 const MIN = 60_000;
 const T0 = 1_790_000_000_000;
@@ -80,6 +80,43 @@ describe('los entrenos que sirven', () => {
     expect(usefulWorkouts([workout(0, 60, { avgBpm: 0, maxBpm: 255 })], [])).toMatchObject([
       { avgBpm: null, maxBpm: null },
     ]);
+  });
+});
+
+describe('lo que midió el reloj de un entreno', () => {
+  const at = (...minutes: number[]) => minutes.map((m) => T0 + m * MIN);
+  const seen = (...list: RawWorkout[]) => usefulWorkouts(list, []);
+  const gym = (from: number, to: number, avgBpm: number | null, kcal: number) =>
+    workout(from, to, { avgBpm, maxBpm: avgBpm && avgBpm + 40, kcal: [part(from, to, kcal)] });
+
+  it('es el que andaba mientras se anotaban las series', () => {
+    const all = seen(gym(-300, -240, 90, 200), gym(0, 110, 118, 812));
+    expect(gymOnWatch(all, at(5, 60, 108))).toEqual({
+      startedAt: T0,
+      endedAt: T0 + 110 * MIN,
+      minutes: 110,
+      avgBpm: 118,
+      maxBpm: 158,
+      kcal: 812,
+    });
+  });
+  it('si se anotó todo al terminar, es el que acababa de pasar', () => {
+    const all = seen(gym(-150, -90, 90, 200), gym(0, 60, 118, 400));
+    expect(gymOnWatch(all, at(65, 66, 67))).toMatchObject({ kcal: 400 });
+    // Cinco horas después ya no se sabe si era ese.
+    expect(gymOnWatch(all, at(360))).toBeNull();
+  });
+  it('dos seguidos se suman, y el promedio pesa según lo que duró cada uno', () => {
+    const all = seen(gym(0, 60, 100, 300), gym(70, 90, 140, 120));
+    expect(gymOnWatch(all, at(10, 80))).toMatchObject({ minutes: 80, avgBpm: 110, maxBpm: 180, kcal: 420 });
+    // El pulso de uno todavía no llega: cuenta el del otro.
+    const half = seen(gym(0, 60, null, 300), gym(70, 90, 140, 120));
+    expect(gymOnWatch(half, at(10, 80))).toMatchObject({ avgBpm: 140, kcal: 420 });
+  });
+  it('una caminata a esa hora no es el entreno, y sin series no hay nada', () => {
+    expect(gymOnWatch(seen(workout(0, 60, { type: 53 })), at(10))).toBeNull();
+    expect(gymOnWatch(seen(gym(0, 60, 100, 300)), [])).toBeNull();
+    expect(gymSearch([])).toBeNull();
   });
 });
 

@@ -125,3 +125,48 @@ const RECENT_DAYS = 7;
 /** Desde cuándo buscar. `last`: el más nuevo que ya está guardado. */
 export const searchFrom = (now: number, last: number | null): number =>
   Math.max(now - FIRST_DAYS * DAY_MS, last === null ? 0 : Math.min(last, now - RECENT_DAYS * DAY_MS));
+
+/** Las series se pueden anotar un rato después de parar el reloj, o empezar poco antes de prenderlo. */
+const LATE_MS = 3 * 60 * 60 * 1000;
+const EARLY_MS = 15 * 60 * 1000;
+
+/** Entre qué horas buscar los que podrían ser del entreno de esas series; null sin series. */
+export const gymSearch = (setTimes: number[]): { from: number; to: number } | null =>
+  setTimes.length ? { from: Math.min(...setTimes) - LATE_MS, to: Math.max(...setTimes) + EARLY_MS } : null;
+
+export type GymWatch = {
+  startedAt: number;
+  endedAt: number;
+  /** Con el reloj andando: si se paró a mitad, sin ese hueco. */
+  minutes: number;
+  avgBpm: number | null;
+  maxBpm: number | null;
+  kcal: number | null;
+};
+
+/**
+ * Lo que midió el reloj del entreno con esas series, o null. Si en alguno se estaban anotando series, son esos; si no,
+ * el más cercano que terminó antes de anotarlas. Varios (el reloj se paró y se volvió a prender) se suman.
+ */
+export function gymOnWatch(workouts: WatchWorkout[], setTimes: number[]): GymWatch | null {
+  const gym = workouts.filter((w) => w.kind === 'gym').sort((a, b) => a.startedAt - b.startedAt);
+  const during = gym.filter((w) => setTimes.some((at) => at >= w.startedAt - EARLY_MS && at <= w.endedAt));
+  const before = gym.filter((w) => setTimes.some((at) => at > w.endedAt && at - w.endedAt <= LATE_MS));
+  const mine = during.length ? during : before.slice(-1);
+  if (!mine.length) return null;
+  const sum = (list: number[]) => list.reduce((n, x) => n + x, 0);
+  const length = (w: WatchWorkout) => w.endedAt - w.startedAt;
+  const beating = mine.filter((w) => w.avgBpm !== null);
+  const kcal = mine.flatMap((w) => w.kcal ?? []);
+  const highest = mine.flatMap((w) => w.maxBpm ?? []);
+  return {
+    startedAt: mine[0].startedAt,
+    endedAt: Math.max(...mine.map((w) => w.endedAt)),
+    minutes: Math.round(sum(mine.map(length)) / 60_000),
+    avgBpm: beating.length
+      ? Math.round(sum(beating.map((w) => w.avgBpm! * length(w))) / sum(beating.map(length)))
+      : null,
+    maxBpm: highest.length ? Math.max(...highest) : null,
+    kcal: kcal.length ? sum(kcal) : null,
+  };
+}

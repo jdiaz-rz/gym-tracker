@@ -42,6 +42,15 @@ export const watch = {
   kcal: (n: string) => `${n} kcal`,
   steps: (n: string) => `${n} pasos`,
   withRoute: 'con recorrido',
+  /** Debajo de un entreno. */
+  gym: {
+    title: 'Según tu reloj',
+    waiting: 'Si entrenaste con él, aparece aquí cuando se sincronice con el celular.',
+    bpm: 'ppm',
+    average: 'Pulso promedio',
+    max: 'Pulso máximo',
+    calories: 'Calorías',
+  },
   leave: 'Desconectar',
   leaveAsk: '¿Desconectar tu reloj?',
   leaveKeeps: 'Lo que ya trajo.',

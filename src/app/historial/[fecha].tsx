@@ -15,6 +15,7 @@ import { Wide } from '@/ui/pieces';
 import { Button, Card, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { Icon } from '@/ui/icon';
+import { GymWatch } from '@/ui/watch-gym';
 
 function longDate(date: string, locale: string): string {
   const [y, m, d] = date.split('-').map(Number);
@@ -65,6 +66,7 @@ export default function DayHistoryScreen() {
         style={{ marginBottom: space.md }}
       />
       <GymCalories ruled date={fecha} style={{ marginBottom: space.md }} />
+      <GymWatch date={fecha} style={{ marginBottom: space.md }} />
       {day?.exercises.length === 0 ? <Txt muted>{k.noSets}</Txt> : null}
       {day?.exercises.map((e, i) => {
         const text = (s: { weightKg: number; reps: number }) => summarizeSets([s], e.unit, t, e.timed);

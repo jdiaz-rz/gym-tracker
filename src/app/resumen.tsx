@@ -33,6 +33,7 @@ import {
 } from '@/ui/summary-parts';
 import { useToday } from '@/ui/use-today';
 import { useWeek } from '@/ui/use-week';
+import { GymWatch } from '@/ui/watch-gym';
 
 const isHold = (l: DayLift) => l.rule.kind === 'tiempo';
 
@@ -163,6 +164,7 @@ export default function SummaryScreen() {
             </View>
           ) : null}
           <GymCalories ruled date={today} style={{ marginTop: space.lg }} />
+          {sets ? <GymWatch fresh date={today} style={{ marginTop: 14 }} /> : null}
         </View>
       </View>
 

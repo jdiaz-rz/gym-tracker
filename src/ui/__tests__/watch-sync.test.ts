@@ -1,7 +1,10 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { exportData, importData } from '@/db/backup';
+import { CALORIES_KEY } from '@/db/calories';
 import { migrate } from '@/db/migrations';
+import { addSet } from '@/db/session';
+import { setSetting } from '@/db/settings';
 import { openTestDatabase } from '@/db/testing/node-sqlite';
 import {
   CONSENT_VERSION,
@@ -11,6 +14,7 @@ import {
   isWatchOn,
   lastWatchWorkouts,
   leaveWatch,
+  loadGymWatch,
   saveWatchWorkouts,
 } from '@/db/watch';
 import type { RawWorkout, WatchWorkout } from '@/domain/watch';
@@ -99,6 +103,32 @@ it('si se desconecta mientras lee, no guarda', async () => {
   });
   expect(await readWatch(db)).toBe('apagado');
   expect(await countWatchWorkouts(db)).toBe(0);
+});
+
+it('el entreno de un día lleva lo que midió el reloj a esa hora', async () => {
+  const date = '2026-12-20';
+  await addSet(db, {
+    date,
+    routineDayId: null,
+    scheduledExerciseId: null,
+    exerciseId: 'press-banca',
+    variantId: 'press-banca.barra',
+    weightKg: 40,
+    reps: 8,
+    rir: null,
+  });
+  const at = (hour: number) => Date.parse(`2026-12-20T${hour}:00:00Z`);
+  await db.runAsync('UPDATE exercise_set SET created_at = ?', new Date(at(16) + 60_000).toISOString());
+  expect(await loadGymWatch(db, date)).toBeNull();
+  const none = { distanceM: null, steps: null, hasRoute: false, avgBpm: 118, maxBpm: 156 };
+  await saveWatchWorkouts(db, [
+    { ...none, id: 'antes', kind: 'gym', startedAt: at(10), endedAt: at(11), kcal: 99 },
+    { ...none, id: 'ese', kind: 'gym', startedAt: at(16), endedAt: at(17), kcal: 400 },
+  ]);
+  expect(await loadGymWatch(db, date)).toMatchObject({ startedAt: at(16), minutes: 60, avgBpm: 118, kcal: 400 });
+  expect(await loadGymWatch(db, '2026-12-21')).toBeNull();
+  await setSetting(db, CALORIES_KEY, '0');
+  expect(await loadGymWatch(db, date)).toMatchObject({ avgBpm: 118, kcal: null });
 });
 
 it('va en la copia de seguridad', async () => {

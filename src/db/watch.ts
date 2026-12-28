@@ -2,8 +2,9 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { localDate } from '@/domain/logging';
-import type { WatchWorkout } from '@/domain/watch';
+import { type GymWatch, type WatchWorkout, gymOnWatch, gymSearch } from '@/domain/watch';
 
+import { CALORIES_KEY } from './calories';
 import { getSetting, setSetting } from './settings';
 
 /** Migración 37. */
@@ -134,4 +135,23 @@ export async function saveWatchWorkouts(db: SQLiteDatabase, workouts: WatchWorko
       );
     }
   });
+}
+
+/** Lo que midió el reloj del entreno de un día; null si no se anotaron series o el reloj no midió nada en ese rato. */
+export async function loadGymWatch(db: SQLiteDatabase, date: string): Promise<GymWatch | null> {
+  const rows = await db.getAllAsync<{ at: string }>(
+    `SELECT st.created_at AS at FROM exercise_set st JOIN session se ON se.id = st.session_id WHERE se.date = ?`,
+    date,
+  );
+  const times = rows.map((r) => Date.parse(r.at));
+  const search = gymSearch(times);
+  if (!search) return null;
+  const workouts = await db.getAllAsync<WatchRow>(
+    `SELECT ${COLUMNS} FROM watch_workout WHERE kind = 'gym' AND ended_at >= ? AND started_at <= ?`,
+    new Date(search.from).toISOString(),
+    new Date(search.to).toISOString(),
+  );
+  const measured = gymOnWatch(workouts.map(read), times);
+  // Quien quitó las calorías en Ajustes tampoco quiere las del reloj.
+  return measured && (await getSetting(db, CALORIES_KEY)) === '0' ? { ...measured, kcal: null } : measured;
 }
