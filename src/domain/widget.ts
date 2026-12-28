@@ -141,6 +141,8 @@ function trainedCard(day: WidgetDay & { kind: 'entreno' }, next: Then | null, fi
       },
       medium: {
         ...base,
+        // Al lado de los cuerpos no cabe «Listo por hoy».
+        label: k.finishedShort,
         title: inTwo(day.name),
         size: 22,
         gap: 8,

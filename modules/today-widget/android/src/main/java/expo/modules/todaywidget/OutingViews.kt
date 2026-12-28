@@ -22,9 +22,11 @@ internal class OutingViews(context: Context) : WidgetViews(context) {
     setTextViewText(R.id.today_widget_unit, live.unit)
   }
 
-  // En pausa el tiempo va escrito: así no avanza.
-  private fun RemoteViews.clock(id: Int, live: Live, format: String) =
+  private fun RemoteViews.clock(id: Int, live: Live, format: String) {
     setChronometer(id, SystemClock.elapsedRealtime() - live.movingMs, format, live.running)
+    // En pausa va escrito: la cuenta, aun parada, se pone al día cuando Android vuelve a dibujar el widget.
+    if (!live.running) setTextViewText(id, format)
+  }
 
   private fun line(fit: Fit, live: Live): RemoteViews {
     val views = start(live, R.layout.today_widget_live_bar, R.layout.today_widget_paused_bar)

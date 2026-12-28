@@ -18,10 +18,12 @@ internal class CardViews(context: Context, private val card: Card) : WidgetViews
     views.iconIn(R.id.today_widget_icon, line.icon, LINE_ICON, sizeOf(line.icon), red)
     views.figure(R.id.today_widget_picture, line.picture)
     views.setTextViewText(R.id.today_widget_title, breakable(line.title))
-    // En dos celdas el nombre va en dos renglones; con el icono al lado, si no dice nada más.
-    val twoLines = !fit.isLow && fit.isNarrow && (line.icon.isEmpty() || line.text.isEmpty())
+    // Un nombre largo va en dos renglones; en dos celdas y con el icono al lado, solo si no dice nada más.
+    val twoLines = !fit.isLow && (!fit.isNarrow || line.icon.isEmpty() || line.text.isEmpty())
     views.setInt(R.id.today_widget_title, "setMaxLines", if (twoLines) 2 else 1)
     views.text(R.id.today_widget_text, line.text)
+    // Con lo que viene al lado queda poco ancho.
+    views.setInt(R.id.today_widget_text, "setMaxLines", if (!fit.isLow && fit.isWide && line.side != null) 2 else 1)
     val side = line.side.takeIf { fit.isWide }
     views.show(R.id.today_widget_side, side != null)
     views.text(R.id.today_widget_when, side?.on ?: "")
@@ -78,8 +80,8 @@ internal class CardViews(context: Context, private val card: Card) : WidgetViews
     val isBeside = record != null && fit.isWide && (panel.then != null || panel.parts.isNotEmpty())
     val foot = panel.then != null || panel.parts.isNotEmpty() || panel.line.isNotEmpty() || panel.lineBold.isNotEmpty()
     views.show(R.id.today_widget_foot, foot)
-    // Un cuerpo entero o un recorrido grande llegan hasta abajo.
-    val isLong = fit.isWide && (panel.corner?.what == WHOLE || panel.corner?.what == ROUTE)
+    // Un cuerpo entero llega hasta abajo; un recorrido, no.
+    val isLong = fit.isWide && panel.corner?.what == WHOLE
     val hasButtons = panel.buttons.isNotEmpty() && !isBeside
     views.setViewPadding(R.id.today_widget_foot, 0, 0, if (isLong) px(beside) else 0, if (hasButtons) px(10f) else 0)
     views.press(R.id.today_widget_go, record.takeIf { isBeside }, words = true)
@@ -126,7 +128,7 @@ internal class CardViews(context: Context, private val card: Card) : WidgetViews
     text(R.id.today_widget_when, then.on)
     text(R.id.today_widget_then, breakable(then.name))
     val isShort = fit.isSquare && then.play != null
-    setInt(R.id.today_widget_then, "setMaxLines", if (isShort) 2 else 1)
+    setInt(R.id.today_widget_then, "setMaxLines", if (isShort || (fit.isTall && !fit.isSquare)) 2 else 1)
     size(R.id.today_widget_then, if (isShort) 14f else if (fit.isSquare) 15f else 16f)
     text(R.id.today_widget_then_text, then.text)
     press(R.id.today_widget_play, then.play)

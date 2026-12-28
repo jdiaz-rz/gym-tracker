@@ -29,6 +29,8 @@ internal class TodayViews(context: Context) : WidgetViews(context) {
     views.text(R.id.today_widget_next_name, if (fit.isWide && !fit.isBar) rest.line else rest.name)
     if (fit.isBar && fit.isNarrow) {
       views.show(R.id.today_widget_next_name, !fit.isLow)
+      // Con la cuenta más pequeña cabe un nombre de dos renglones.
+      views.size(R.id.today_widget_clock, if (fit.isLow) 35f else 31f)
       return views
     }
     views.text(R.id.today_widget_next_label, if (fit.isLow) "" else rest.next)
@@ -40,10 +42,10 @@ internal class TodayViews(context: Context) : WidgetViews(context) {
     }
     views.setTextViewText(R.id.today_widget_label, rest.label)
     if (fit.isSquare) {
-      views.size(R.id.today_widget_clock, if (fit.isTall) 45f else 38f)
+      views.size(R.id.today_widget_clock, if (fit.isTall) 42f else 38f)
       return views
     }
-    views.size(R.id.today_widget_clock, if (!fit.isTall) 46f else if (fit.isWide) 60f else 56f)
+    views.size(R.id.today_widget_clock, if (!fit.isTall) 44f else if (fit.isWide) 55f else 51f)
     // La tarjeta de hoy ya sabe qué figura le va al que sigue.
     val picture = card?.bar?.takeIf { fit.isWide && it.title == rest.name }?.picture ?: ""
     views.figure(R.id.today_widget_picture, picture)

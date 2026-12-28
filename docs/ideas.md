@@ -15,7 +15,7 @@ Para otro gesto así: que se sepa que existe, con un botón que haga lo mismo o 
 
 ## Widgets: lo que falta ver (2026-12-27)
 
-- Los del segundo diseño (2026-12-28) compilan y pasan sus pruebas, pero no se han visto en ningún celular. Falta verlos en todos sus tamaños, en claro y oscuro, descansando, grabando, en pausa, con la app cerrada a la mitad de una salida, y en la cuadrícula de Samsung.
+- Los del segundo diseño (2026-12-28) se vieron en el celular simulado: todos los estados, descansando, grabando y en pausa. Falta: con la app cerrada a la mitad de una salida, y en la cuadrícula de Samsung.
 
 ## Fortka en iPhone (lo preguntó el 27 de diciembre de 2026)
 

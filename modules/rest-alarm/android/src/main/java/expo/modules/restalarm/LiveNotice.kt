@@ -55,7 +55,10 @@ internal object LiveNotice {
         setTextViewText(R.id.live_amount, live.getString("amount"))
         setViewVisibility(R.id.live_time, View.VISIBLE)
         val base = SystemClock.elapsedRealtime() - live.getLong("movingMs")
-        setChronometer(R.id.live_time, base, live.getString("line"), live.getBoolean("running"))
+        val running = live.getBoolean("running")
+        setChronometer(R.id.live_time, base, live.getString("line"), running)
+        // En pausa va escrito: la cuenta, aun parada, se pone al día cuando Android vuelve a dibujar el aviso.
+        if (!running) setTextViewText(R.id.live_time, live.getString("line"))
         if (layout == R.layout.live_big && part >= 0) {
           setViewVisibility(R.id.live_bar, View.VISIBLE)
           setProgressBar(R.id.live_bar, STEPS, (part * STEPS).toInt(), false)
