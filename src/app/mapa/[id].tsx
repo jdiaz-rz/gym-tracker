@@ -52,11 +52,7 @@ function OutingMap({ id }: { id: string }) {
   const begin = pieces[0]?.points[0];
   const end = pieces.at(-1)?.points.at(-1);
   if (!begin || !end) return <Message text={t.image.missing} />;
-  return (
-    <BigMap pieces={pieces} marks={{ begin, end }}>
-      <RouteLegend fast={pieces.some((p) => p.fast)} />
-    </BigMap>
-  );
+  return <BigMap pieces={pieces} marks={{ begin, end }} legend={(m) => <RouteLegend pieces={pieces} colors={m} />} />;
 }
 
 function RecordingMap() {

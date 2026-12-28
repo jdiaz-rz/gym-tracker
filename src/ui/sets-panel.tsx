@@ -7,7 +7,7 @@ import { type SetPlace, deleteSet, toWarmup, toWorkingSet, updateSet } from '@/d
 import { deleteDraft, saveDraft, settleDraft } from '@/db/set-draft';
 import { addWarmup, deleteWarmup, updateWarmup } from '@/db/warmup';
 import { type Variant, isAssisted } from '@/domain/catalog';
-import { type LoggedSet, loadText, parseLoad, proposedLoadKg, setText } from '@/domain/logging';
+import { type LoggedSet, loadText, parseLoad, proposedLoadKg, proposedReps, setText } from '@/domain/logging';
 import { barOf, loadingText, platesFor } from '@/domain/plates';
 import type { Suggestion } from '@/domain/progression';
 import { formatClock } from '@/domain/rest';
@@ -167,13 +167,11 @@ export function SetsPanel(props: Props) {
     const s = today[n];
     const own = s ? variantOf(s.variantId) : variant;
     const key = s?.id ?? newKey(n);
-    // Ya vienen puestas, para guardar con solo cambiar el peso: las de la vez anterior; si es la primera vez, las de la
-    // última serie de hoy o las que tocan. Si se sube de peso, las que estima la fuerza estimada.
+    // Ya vienen puestas, para guardar con solo cambiar el peso. En la primera, si se sube de peso, las que estima la
+    // fuerza estimada; si nunca se ha hecho, las que tocan.
     const repsHint =
       (suggested?.kind === 'subir' || suggested?.kind === 'reinicio' ? suggested.expectedReps : null) ??
-      previous[n]?.reps ??
-      previous.at(-1)?.reps ??
-      today.at(-1)?.reps ??
+      proposedReps(previous, today, n, variant.id) ??
       range.repsMin;
     return {
       key,

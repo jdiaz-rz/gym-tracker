@@ -64,6 +64,10 @@ export const record = {
   privacy:
     'Tu ubicación se usa solo mientras grabas. El recorrido queda en este celular, en las copias que exportas y en la copia automática de Google. Puedes borrar cualquier salida.',
   screenOff: 'Puedes apagar la pantalla: sigue midiendo.',
+  saver: {
+    text: 'Está encendido el ahorro de batería: al apagar la pantalla, el celular apaga el GPS y el recorrido queda incompleto. Quítalo mientras dura la salida.',
+    open: 'Abrir ese ajuste',
+  },
   go: 'Iniciar',
   recording: 'Grabando',
   paused: 'En pausa',
@@ -106,6 +110,8 @@ export const record = {
     begin: 'Inicio',
     end: 'Final',
     fast: 'Lo más rápido',
+    gap: 'Sin GPS',
+    gapNote: 'Donde va punteado el GPS no dio tu ubicación. Ahí se mide en línea recta, así que pudiste andar más.',
     splits: (km: number) => (km === 1 ? 'Cada kilómetro' : `Cada ${km} km`),
     split: (km: string, value: string) => `Kilómetro ${km}: ${value}`,
     climb: 'Subida',

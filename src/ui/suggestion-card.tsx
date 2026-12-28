@@ -91,17 +91,21 @@ export function adviceText(advice: Advice, t: Dict): { title: string; body: stri
             ? assisted
               ? a.discomfortKeep
               : t.discomfort.suggest.keep
-            : suggestion.why === 'maximo'
-              ? timed
-                ? s.keepMaxTime
-                : s.keepMax
-              : suggestion.why === 'sin_ayuda'
-                ? a.keepNone
-                : suggestion.why === 'bajo_una_vez'
-                  ? (assisted ? a : s).keepOnce(amount(repsMin))
-                  : suggestion.why === 'incompleta'
-                    ? (assisted ? a : s).keepIncomplete(plannedSets, amount(repsMax))
-                    : (assisted ? a : s).keepWhen(amount(repsMax));
+            : suggestion.why === 'mas_cansado'
+              ? s.keepTired
+              : suggestion.why === 'mas_fresco'
+                ? s.keepFresh
+                : suggestion.why === 'maximo'
+                  ? timed
+                    ? s.keepMaxTime
+                    : s.keepMax
+                  : suggestion.why === 'sin_ayuda'
+                    ? a.keepNone
+                    : suggestion.why === 'bajo_una_vez'
+                      ? (assisted ? a : s).keepOnce(amount(repsMin))
+                      : suggestion.why === 'incompleta'
+                        ? (assisted ? a : s).keepIncomplete(plannedSets, amount(repsMax))
+                        : (assisted ? a : s).keepWhen(amount(repsMax));
     }
   }
   return { title, body };

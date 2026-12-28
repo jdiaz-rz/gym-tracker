@@ -48,11 +48,12 @@ export function frameOf(places: Place[], width: number, height: number, pad: Pad
 }
 
 /** Los tramos del recorrido en puntos del cuadro. */
-export function placeIn(frame: Frame, pieces: Piece[]): { fast: boolean; points: [number, number][] }[] {
+export function placeIn(frame: Frame, pieces: Piece[]): { fast: boolean; gap: boolean; points: [number, number][] }[] {
   const [cx, cy] = flat(frame);
   const scale = TILE * 2 ** frame.zoom;
   return pieces.map((piece) => ({
     fast: piece.fast,
+    gap: piece.gap === true,
     points: piece.points.map((p) => {
       const [x, y] = flat(p);
       return [frame.width / 2 + (x - cx) * scale, frame.height / 2 + (y - cy) * scale];

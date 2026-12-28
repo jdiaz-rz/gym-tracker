@@ -59,6 +59,8 @@ type RestAlarmModule = {
   outing(live: string): void;
   /** Ya no se graba: el widget vuelve a lo de siempre. */
   outingEnded(): void;
+  /** El ahorro de batería está prendido y apaga el GPS con la pantalla. Falta en los APK de antes. */
+  gpsSleeps?(): boolean;
   /** El descanso se cambió desde el widget. Con `endsAt` en 0, se saltó. */
   addListener(
     event: 'onRestChange',

@@ -106,13 +106,19 @@ const FAST_SHARE = 0.25;
 const MIN_PIECE_M = 100;
 const PIECES = 40;
 
-export type Piece = { fast: boolean; points: { lat: number; lon: number }[] };
+/** Sin un punto en este rato (segundos) y habiendo avanzado esto (metros), no se sabe por dónde fue. */
+const GAP_SEC = 30;
+const GAP_M = 40;
+const isGap = (a: PathPoint, b: PathPoint) => b.sec - a.sec >= GAP_SEC && b.m - a.m >= GAP_M;
 
-/** El recorrido en tramos, con los más rápidos marcados. Los tramos seguidos iguales van juntos. */
+/** `gap`: el GPS no dio puntos y va en línea recta de uno al otro. */
+export type Piece = { fast: boolean; gap?: boolean; points: { lat: number; lon: number }[] };
+
+/** El recorrido en tramos, con los más rápidos y los que quedaron sin GPS marcados. Los tramos seguidos iguales van juntos. */
 export function paintPath(path: PathPoint[][]): Piece[] {
   const total = path.at(-1)?.at(-1)?.m ?? 0;
   const pieceM = Math.max(MIN_PIECE_M, total / PIECES);
-  const parts: { points: PathPoint[]; speed: number; joined: boolean }[] = [];
+  const parts: { points: PathPoint[]; speed: number; joined: boolean; gap?: boolean }[] = [];
   for (const span of path) {
     let points: PathPoint[] = [];
     let joined = false;
@@ -123,20 +129,32 @@ export function paintPath(path: PathPoint[][]): Piece[] {
       joined = true;
     };
     for (const p of span) {
+      const before = points.at(-1);
+      if (before && isGap(before, p)) {
+        if (points.length > 1) close();
+        parts.push({ points: [before, p], joined: true, speed: 0, gap: true });
+        points = [p];
+        continue;
+      }
       points.push(p);
       if (p.m - points[0].m >= pieceM) close();
     }
     if (points.length > 1) close();
   }
   // Con muy pocos tramos no hay con qué comparar.
-  const speeds = parts.map((p) => p.speed).sort((a, b) => b - a);
-  const count = parts.length < 4 ? 0 : Math.max(1, Math.round(parts.length * FAST_SHARE));
+  const known = parts.filter((p) => !p.gap);
+  const speeds = known.map((p) => p.speed).sort((a, b) => b - a);
+  const count = known.length < 4 ? 0 : Math.max(1, Math.round(known.length * FAST_SHARE));
   const limit = count ? speeds[count - 1] : Infinity;
   const pieces: Piece[] = [];
   for (const p of parts) {
+    if (p.gap) {
+      pieces.push({ fast: false, gap: true, points: p.points });
+      continue;
+    }
     const fast = p.speed >= limit;
     const last = pieces.at(-1);
-    if (last && p.joined && last.fast === fast) last.points.push(...p.points.slice(1));
+    if (last && !last.gap && p.joined && last.fast === fast) last.points.push(...p.points.slice(1));
     else pieces.push({ fast, points: [...p.points] });
   }
   return pieces;

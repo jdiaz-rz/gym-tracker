@@ -58,8 +58,9 @@ export function RouteDrawing({ path, onOpen }: { path: PathPoint[][]; onOpen: ()
                     points={text(l.points)}
                     fill="none"
                     stroke={fast ? m.tone('#E03131') : m.tone(map.uri ? '#F2F2F2' : '#A3A3A3')}
-                    strokeWidth={fast ? 5.5 : 4}
-                    strokeLinecap="round"
+                    strokeWidth={fast ? 5.5 : l.gap ? 3 : 4}
+                    strokeDasharray={l.gap ? '4.5 6' : undefined}
+                    strokeLinecap={l.gap ? 'butt' : 'round'}
                     strokeLinejoin="round"
                   />
                 )),
@@ -82,7 +83,7 @@ export function RouteDrawing({ path, onOpen }: { path: PathPoint[][]; onOpen: ()
           <Icon name="expand" size={18} />
         </View>
       </Pressable>
-      <RouteLegend fast={lines.some((l) => l.fast)} />
+      <RouteLegend pieces={pieces} colors={m} />
       {map.uri && MAP ? (
         <Pressable accessibilityRole="link" onPress={() => Linking.openURL(MAP!.creditUrl)}>
           <Txt variant="small" style={{ color: c.textFaint, fontSize: 11, lineHeight: 15 }}>

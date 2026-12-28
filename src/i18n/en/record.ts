@@ -65,6 +65,10 @@ export const record: Dict['record'] = {
   privacy:
     'Your location is only used while you record. The route stays on this phone, in the backups you export and in the automatic Google backup. You can delete any outing.',
   screenOff: 'You can turn the screen off: it keeps measuring.',
+  saver: {
+    text: 'Battery saver is on: when the screen turns off, the phone turns off the GPS and the route is left incomplete. Turn it off during the outing.',
+    open: 'Open that setting',
+  },
   go: 'Start',
   recording: 'Recording',
   paused: 'Paused',
@@ -107,6 +111,9 @@ export const record: Dict['record'] = {
     begin: 'Start',
     end: 'End',
     fast: 'Fastest parts',
+    gap: 'No GPS',
+    gapNote:
+      'Where it’s dashed, the GPS didn’t give your location. It’s measured in a straight line, so you may have gone further.',
     splits: (km) => (km === 1 ? 'Every kilometer' : `Every ${km} km`),
     split: (km, value) => `Kilometer ${km}: ${value}`,
     climb: 'Climb',

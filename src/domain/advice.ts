@@ -1,10 +1,11 @@
 // Qué peso toca con una variante: la doble progresión (o la descarga), ajustada por molestias. Funciones puras.
 import { type Variant, isAssisted } from './catalog';
 import { type DeloadMode, deloadSuggestion } from './deload';
+import { type OrderNote, withOrder } from './exercise-order';
 import { type ExerciseFlag, adjustSuggestion, adviceFor } from './discomfort';
 import type { LoggedSet } from './logging';
 import { type PlateauState, withPlateau } from './plateau';
-import { type Suggestion, suggestLoad } from './progression';
+import { type Suggestion, suggestLoad, workingSets } from './progression';
 import type { ScheduledExercise } from './routine';
 import { type WeightUnit, toKg } from './units';
 
@@ -41,6 +42,8 @@ export function adviseLoad(input: {
   flag: ExerciseFlag | undefined;
   /** Si lleva semanas sin mejorar. En descarga o con una molestia o indicación no se mira. */
   plateau?: PlateauState | null;
+  /** Cómo llega hoy frente a `previous`, si no hubo un día en un momento parecido del entreno. */
+  order?: OrderNote;
 }): { advice: Advice; avoid: boolean } | null {
   const { variant, scheduled, previous, beforeLast, deload, flag } = input;
   const { increment, unit, maxLoad } = variant;
@@ -52,9 +55,10 @@ export function adviseLoad(input: {
   const normal = deload
     ? deloadSuggestion(previous, deload.mode, increment, unit, assisted)
     : suggestLoad({ last: previous, beforeLast, ...plan, increment, unit, assisted, timed, maxLoad, bodyweight });
+  const order = input.order ?? 'igual';
   const fresh =
-    deload || flag
-      ? normal
+    deload || flag || order !== 'igual'
+      ? withOrder(normal, order, workingSets(previous, assisted)?.weightKg ?? null)
       : withPlateau(normal, input.plateau, {
           previous,
           repsMin: plan.repsMin,

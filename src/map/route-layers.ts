@@ -29,14 +29,14 @@ const collection = (features: GeoJSON.Feature[]): GeoJSON.FeatureCollection => (
   type: 'FeatureCollection',
   features,
 });
-const line = (points: Place[], fast = false): GeoJSON.Feature => ({
+const line = (points: Place[], fast = false, gap = false): GeoJSON.Feature => ({
   type: 'Feature',
-  properties: { fast },
+  properties: { fast, gap },
   geometry: { type: 'LineString', coordinates: points.map(at) },
 });
 
 export const piecesData = (pieces: Piece[]) =>
-  collection(pieces.filter((p) => p.points.length > 1).map((p) => line(p.points, p.fast)));
+  collection(pieces.filter((p) => p.points.length > 1).map((p) => line(p.points, p.fast, p.gap)));
 
 export const tailData = (tail: Place[]) => collection(tail.length > 1 ? [line(tail)] : []);
 
@@ -72,9 +72,16 @@ export function routeLayers(c: MapColors) {
         id: 'fortka-line',
         source: 'fortka-pieces',
         type: 'line',
-        filter: ['==', ['get', 'fast'], false],
+        filter: ['all', ['==', ['get', 'fast'], false], ['==', ['get', 'gap'], false]],
         layout: ROUND,
         paint: { 'line-color': c.line, 'line-width': 4 },
+      },
+      {
+        id: 'fortka-gap',
+        source: 'fortka-pieces',
+        type: 'line',
+        filter: ['==', ['get', 'gap'], true],
+        paint: { 'line-color': c.line, 'line-width': 3, 'line-dasharray': [1.5, 2] },
       },
       {
         id: 'fortka-fast',

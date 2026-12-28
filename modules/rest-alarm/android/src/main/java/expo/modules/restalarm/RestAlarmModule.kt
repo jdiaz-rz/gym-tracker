@@ -1,6 +1,8 @@
 package expo.modules.restalarm
 
 import android.content.Context
+import android.os.Build
+import android.os.PowerManager
 import expo.modules.kotlin.Promise
 import expo.modules.kotlin.exception.Exceptions
 import expo.modules.kotlin.modules.Module
@@ -48,6 +50,12 @@ class RestAlarmModule : Module() {
 
     Function("outingEnded") { OutingNow.clear(context) }
 
+    Function("gpsSleeps") {
+      val power = context.getSystemService(Context.POWER_SERVICE) as PowerManager
+      // Con el ahorro de batería, según el celular, el GPS se apaga junto con la pantalla. Antes de Android 9 no se sabe.
+      power.isPowerSaveMode && (Build.VERSION.SDK_INT < Build.VERSION_CODES.P || power.locationPowerSaveMode in SCREEN_OFF)
+    }
+
     Function("announce") { channelName: String, alert: RestAlert ->
       RestAlarm.announce(context, channelName, alert)
     }
@@ -72,6 +80,10 @@ class RestAlarmModule : Module() {
   }
 
   companion object {
+    private val SCREEN_OFF = listOf(
+      PowerManager.LOCATION_MODE_GPS_DISABLED_WHEN_SCREEN_OFF,
+      PowerManager.LOCATION_MODE_ALL_DISABLED_WHEN_SCREEN_OFF
+    )
     private const val REST_CHANGE = "onRestChange"
     private var open: RestAlarmModule? = null
 

@@ -107,7 +107,7 @@ function LogSheet({ id, logro, subio, luego, ocupados }: SheetParams) {
   }
 
   const { ex, day, partner } = found;
-  const { exercise, variants, variant, today, previous, beforeLast, earlier, rule } = state;
+  const { exercise, variants, variant, today, previous, beforeLast, order, earlier, rule } = state;
   const deload = weekState?.week.deload ?? null;
   const place = {
     date,
@@ -120,7 +120,7 @@ function LogSheet({ id, logro, subio, luego, ocupados }: SheetParams) {
   // En dominadas y fondos se cuenta el cuerpo si se sabe cuánto pesa.
   const bodyKg = bodyFor(rule, date);
   const plateau = plateauFor(plateaus, variant.id);
-  const advised = adviseLoad({ variant, scheduled: ex, previous, beforeLast, bodyKg, deload, flag, plateau });
+  const advised = adviseLoad({ variant, scheduled: ex, previous, beforeLast, bodyKg, deload, flag, plateau, order });
   const fresh: Suggestion | null =
     start?.variantId === variant.id && previous.length === 0
       ? { kind: 'mantener', weightKg: start.kg, why: 'en_rango' }
@@ -403,7 +403,7 @@ function LogSheet({ id, logro, subio, luego, ocupados }: SheetParams) {
           style={{ marginTop: space.lg }}
         />
 
-        <PreviousTime sets={previous} unit={variant.unit} timed={variant.timed} />
+        <PreviousTime sets={previous} unit={variant.unit} timed={variant.timed} skipped={state.skipped} />
         {advice ? (
           <SheetAdvice
             advice={advice}

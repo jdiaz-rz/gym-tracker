@@ -13,6 +13,7 @@ import {
   setVariantUnit,
 } from '@/db/catalog';
 import { originalExerciseName, originalVariantName } from '@/db/factory-names';
+import { loadPastDays, loadWorks } from '@/db/exercise-order';
 import { setVariantBrand } from '@/db/machine-ease';
 import { plateauFor } from '@/db/plateau';
 import { listBodyWeights } from '@/db/profile';
@@ -22,11 +23,14 @@ import { variantWarmups } from '@/db/warmup';
 import { adviseLoad } from '@/domain/advice';
 import { zoneOf } from '@/domain/anatomy';
 import { type Exercise, type Variant, isAssisted } from '@/domain/catalog';
+import { type PastDay, comparableDays, tiredBefore } from '@/domain/exercise-order';
 import { localDate } from '@/domain/logging';
 import type { BodyWeight } from '@/domain/profile';
 import { type HistSet, bodyFor, ruleFor, sessionsOf } from '@/domain/records';
-import type { ScheduledExercise } from '@/domain/routine';
+import { type ScheduledExercise, proposedOption } from '@/domain/routine';
+import type { Work } from '@/domain/short-day';
 import type { WarmupSet } from '@/domain/warmup';
+import { addDays } from '@/domain/week';
 import { useT } from '@/i18n';
 import { contentWidth, space, touch, useTheme } from '@/theme';
 import { BodyOfExercise } from '@/ui/body-mini';
@@ -58,6 +62,9 @@ type Data = {
   goals: GoalView[];
   weights: BodyWeight[];
   deloads: Set<string>;
+  works: Map<string, Work>;
+  /** Por variante: en qué momento del entreno se hizo cada día. */
+  past: Record<string, PastDay[]>;
 };
 
 // Un ejercicio en dos páginas: la ficha (su máquina y sus ajustes) y el progreso de la variante elegida. Desde la
@@ -89,6 +96,8 @@ export default function ExerciseScreen() {
       const byVariant = async <T,>(read: (variantId: string) => Promise<T>) =>
         Object.fromEntries(await Promise.all(found.variants.map(async (v) => [v.id, await read(v.id)] as const)));
       const goals = await listGoals(db);
+      const works = await loadWorks(db);
+      const before = addDays(localDate(new Date()), 1);
       setData({
         ...found,
         sets: await byVariant((v) => getVariantSets(db, v)),
@@ -96,6 +105,15 @@ export default function ExerciseScreen() {
         goals: goals.filter((g) => g.exercise.id === id),
         weights: await listBodyWeights(db),
         deloads: await deloadDates(db),
+        works,
+        past: Object.fromEntries(
+          await Promise.all(
+            found.variants.map(async (v) => {
+              const what = { variantId: v.id, exerciseId: id, before, assisted: isAssisted(v) };
+              return [v.id, await loadPastDays(db, what, works)] as const;
+            }),
+          ),
+        ),
       });
       setVersion((n) => n + 1);
     })();
@@ -129,11 +147,17 @@ export default function ExerciseScreen() {
   const adviceOf = (v: Variant) => {
     if (!scheduled || !body || archived || v.archived) return null;
     const sessions = sessionsOf(data.sets[v.id]).filter((s) => !data.deloads.has(s.date));
+    // Se compara con un día en que se hizo donde lo tiene la rutina: de primero no rinde igual que después de otros.
+    const planned = homeDay!.exercises.slice(0, homeDay!.exercises.indexOf(scheduled));
+    const tired = tiredBefore([...planned.map((e) => proposedOption(e).exerciseId), id], id, data.works);
+    const { days, order } = comparableDays(data.past[v.id], tired, localDate(new Date()), isAssisted(v));
+    const on = (day?: PastDay) => sessions.find((s) => s.date === day?.date)?.sets;
     const advised = adviseLoad({
       variant: v,
       scheduled,
-      previous: sessions.at(-1)?.sets ?? [],
-      beforeLast: sessions.at(-2)?.sets ?? [],
+      previous: on(days[0]) ?? sessions.at(-1)?.sets ?? [],
+      beforeLast: on(days[1]) ?? [],
+      order,
       bodyKg: bodyFor(ruleFor(v, id, data.weights), localDate(new Date())),
       deload: weekState?.week.deload ?? null,
       flag: body.flags[id],

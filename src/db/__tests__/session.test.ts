@@ -4,6 +4,7 @@ import { migrate } from '../migrations';
 import { getActiveRoutine } from '../routine';
 import { addSet, deleteSet, getDayProgress, getPreviousSets, loadLogState, updateSet } from '../session';
 import { openTestDatabase } from '../testing/node-sqlite';
+import { type ScheduledExercise, optionOf } from '@/domain/routine';
 
 jest.mock('expo-crypto', () => ({
   randomUUID: () => jest.requireActual<typeof import('node:crypto')>('node:crypto').randomUUID(),
@@ -109,6 +110,30 @@ describe('series y la vez anterior', () => {
     const next = await loadLogState(db, alt, '2026-12-23', {});
     expect(next?.exercise.id).toBe('hip-thrust');
     expect(next?.variant.id).toBe('hip-thrust.maquina');
+  });
+
+  it('se compara con el día en que se hizo en el mismo momento del entreno', async () => {
+    const { db } = await setup();
+    const ex = { id: 'x', sets: 3, options: [optionOf('press-banca', 'Press de banca')] } as ScheduledExercise;
+    let n = 0;
+    const set = async (date: string, exerciseId: string, variantId: string, weightKg: number, reps = 8) => {
+      const id = await addSet(db, { ...base, date, scheduledExerciseId: null, exerciseId, variantId, weightKg, reps });
+      await db.runAsync(`UPDATE exercise_set SET created_at = ? WHERE id = ?`, `${date}T10:00:0${n++}.000Z`, id);
+    };
+    const bench = (date: string, kg: number) => set(date, 'press-banca', 'press-banca.barra', kg);
+    const tiring = (date: string) => set(date, 'press-inclinado', 'press-inclinado.barra', 50);
+    await tiring('2026-12-07');
+    await bench('2026-12-07', 70);
+    await bench('2026-12-14', 80);
+
+    const first = await loadLogState(db, ex, '2026-12-21', {});
+    expect(first).toMatchObject({ order: 'igual', skipped: null });
+    expect(first?.previous[0].weightKg).toBe(80);
+    // Ese día ya hizo otro de pecho antes: vale el día en que también iba cansado.
+    await tiring('2026-12-21');
+    const later = await loadLogState(db, ex, '2026-12-21', {});
+    expect(later?.previous[0].weightKg).toBe(70);
+    expect(later?.skipped).toEqual({ date: '2026-12-14', fresher: false });
   });
 
   it('el progreso del día cuenta las series de hoy por ejercicio programado', async () => {

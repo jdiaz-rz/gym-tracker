@@ -1,5 +1,6 @@
 // El recorrido en grande, en un mapa que se mueve y se acerca. Sin las calles funciona igual, y sin internet.
 import { router } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { type ComponentType, type ReactNode, useEffect, useState } from 'react';
 import { ActivityIndicator, AppState, Linking, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -11,7 +12,7 @@ import { type MapStyle, loadStyle, plainStyle } from '@/map/map-style';
 import { MAP } from '@/map/provider';
 import { useMapChoices } from '@/map/use-map-choices';
 import type { MapMark, RouteMapProps } from '@/map/route-layers';
-import { contentWidth, space, touch, useTheme } from '@/theme';
+import { type Palette, contentWidth, space, touch, useTheme } from '@/theme';
 import { Icon, type IconName } from '@/ui/icon';
 import { MapChips, MapTrouble } from '@/ui/map-parts';
 import { Warning } from '@/ui/pieces';
@@ -65,6 +66,7 @@ export function BigMap({
   follow,
   top,
   children,
+  legend,
 }: {
   pieces: Piece[];
   tail?: Place[];
@@ -75,6 +77,8 @@ export function BigMap({
   top?: ReactNode;
   /** Lo que va debajo del mapa. */
   children?: ReactNode;
+  /** Qué es cada marca, con los colores del mapa. */
+  legend?: (colors: Palette) => ReactNode;
 }) {
   const c = useTheme();
   const t = useT();
@@ -142,6 +146,8 @@ export function BigMap({
           />
         </View>
       </View>
+      {/* La hora y la batería van sobre el mapa. */}
+      <StatusBar style={m.light ? 'dark' : 'light'} />
       <MapTop>{top}</MapTop>
       <View
         style={{
@@ -159,6 +165,7 @@ export function BigMap({
             { paddingTop: 18, paddingHorizontal: 20, paddingBottom: insets.bottom + space.lg, gap: space.lg },
           ]}>
           {children}
+          {legend?.(m)}
           <MapTrouble state={streets.state} onRetry={() => setAttempt((n) => n + 1)} />
           <View style={{ paddingTop: space.lg, borderTopWidth: 1, borderTopColor: c.border }}>
             <MapChips choices={choices} live={!!follow} />

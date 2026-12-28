@@ -37,7 +37,7 @@ export function OutingImage({
   background: string | null;
   mapUri: string | null;
   lightMap: boolean;
-  lines: [number, number][][];
+  lines: { gap: boolean; points: [number, number][] }[];
   lineColor: string;
   textColor: string;
   /** «5,47 km», en grande; null si se quitó. */
@@ -69,14 +69,16 @@ export function OutingImage({
           <Rect y={height * 0.42} width={width} height={height * 0.58} fill="url(#shade)" />
         </>
       ) : null}
-      {lines.map((points, i) => (
+      {lines.map(({ gap, points }, i) => (
         <Polyline
           key={i}
           points={points.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ')}
           fill="none"
           stroke={lineColor}
           strokeWidth={shape === 'historia' ? 6.5 : 4.8}
-          strokeLinecap="round"
+          // Donde el GPS no dio puntos.
+          strokeDasharray={gap ? '9 11' : undefined}
+          strokeLinecap={gap ? 'butt' : 'round'}
           strokeLinejoin="round"
         />
       ))}

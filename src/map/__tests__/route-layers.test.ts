@@ -12,7 +12,7 @@ describe('capas del recorrido', () => {
       { fast: false, points: [b] },
     ]);
     expect(features).toHaveLength(1);
-    expect(features[0].properties).toEqual({ fast: true });
+    expect(features[0].properties).toEqual({ fast: true, gap: false });
     expect(features[0].geometry).toEqual({
       type: 'LineString',
       coordinates: [

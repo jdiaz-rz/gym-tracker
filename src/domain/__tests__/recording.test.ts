@@ -223,6 +223,29 @@ describe('recorrido guardado', () => {
     const gap = paintPath(paused.path);
     expect(gap.length).toBeGreaterThanOrEqual(2);
   });
+  it('un rato sin GPS queda aparte, y no se pinta como rápido', () => {
+    const all = trip(900, () => 1.4);
+    // Con la pantalla apagada no llegó nada durante cinco minutos.
+    const done = finishRecording(
+      rec(),
+      all.filter((p) => p.at < T0 + 300_000 || p.at > T0 + 600_000),
+      T0 + 900_000,
+    );
+    const pieces = paintPath(decodePath(encodePath(done.path)));
+    const gaps = pieces.filter((p) => p.gap);
+    expect(gaps).toHaveLength(1);
+    expect(gaps[0].fast).toBe(false);
+    expect(gaps[0].points).toHaveLength(2);
+    expect(pieces.at(0)?.gap).toBeUndefined();
+    expect(pieces.at(-1)?.gap).toBeUndefined();
+    // Parado un rato no es un hueco, y con todos los puntos no hay ninguno.
+    const stopped = finishRecording(
+      rec(),
+      trip(900, (s) => (s > 300 && s < 500 ? 0 : 1.4)),
+      T0 + 900_000,
+    );
+    expect(paintPath(stopped.path).some((p) => p.gap)).toBe(false);
+  });
   it('cabe en el cuadro', () => {
     const pieces = paintPath(path);
     const pad = { top: 16, right: 16, bottom: 16, left: 16 };

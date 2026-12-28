@@ -4,6 +4,7 @@ import { type ReactNode, useCallback, useRef } from 'react';
 import type { LayoutChangeEvent, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 import { Pressable, View } from 'react-native';
 
+import type { LogState } from '@/db/session';
 import { summarizeWithDrops } from '@/domain/drops';
 import { type LoggedSet, shortDate } from '@/domain/logging';
 import type { WeightUnit } from '@/domain/units';
@@ -97,13 +98,24 @@ export function Choices({
   );
 }
 
-export function PreviousTime({ sets, unit, timed }: { sets: LoggedSet[]; unit: WeightUnit; timed?: boolean }) {
+export function PreviousTime({
+  sets,
+  unit,
+  timed,
+  skipped,
+}: {
+  sets: LoggedSet[];
+  unit: WeightUnit;
+  timed?: boolean;
+  /** La de verdad anterior, que no se compara porque fue en otro momento del entreno. */
+  skipped: LogState['skipped'];
+}) {
   const t = useT();
   const k = t.session.sheet;
   return (
     <View style={{ marginTop: 30, gap: 6 }}>
       <Txt accessibilityRole="header" variant="heading">
-        {k.previous}
+        {skipped ? k.alike : k.previous}
       </Txt>
       {sets.length ? (
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: space.md }}>
@@ -120,6 +132,11 @@ export function PreviousTime({ sets, unit, timed }: { sets: LoggedSet[]; unit: W
           <Txt muted>{timed ? t.session.hold.firstTime : k.firstTimeHint}</Txt>
         </View>
       )}
+      {skipped ? (
+        <Txt variant="small" muted>
+          {(skipped.fresher ? k.skippedTired : k.skippedFresh)(shortDate(skipped.date, t))}
+        </Txt>
+      ) : null}
     </View>
   );
 }

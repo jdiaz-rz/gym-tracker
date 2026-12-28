@@ -88,6 +88,20 @@ export function proposedLoadKg(
   return (own.at(-1) ?? previous[n] ?? previous.at(-1))?.weightKg ?? null;
 }
 
+/**
+ * Repeticiones con que aparece la serie n (desde 0) de hoy: las de la última que ya se hizo hoy con esa variante, igual
+ * que la carga. Las de la vez anterior solo valen para la primera: eran con otra carga y otro cansancio.
+ */
+export function proposedReps(
+  previous: Pick<LoggedSet, 'reps'>[],
+  today: Pick<LoggedSet, 'reps' | 'variantId'>[],
+  n: number,
+  variantId: string,
+): number | null {
+  const own = today.filter((s) => s.variantId === variantId);
+  return (own.at(-1) ?? previous[n] ?? previous.at(-1) ?? today.at(-1))?.reps ?? null;
+}
+
 /** "lun 14 dic" ("Mon, Dec 14") a partir de AAAA-MM-DD. */
 export function shortDate(date: string, t: Dict): string {
   const [y, m, d] = date.split('-').map(Number);

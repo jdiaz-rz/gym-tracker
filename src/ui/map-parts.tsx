@@ -1,11 +1,12 @@
 // El interruptor del mapa y lo que se dice mientras carga o si falla. Sin proveedor de mapa no muestran nada.
 import { Pressable, View } from 'react-native';
 
+import type { Piece } from '@/domain/outing-path';
 import { useLang, useT } from '@/i18n';
 import { MAP } from '@/map/provider';
 import type { useMapChoices } from '@/map/use-map-choices';
 import type { MapImage } from '@/map/use-map-image';
-import { radius, space, touch, useTheme } from '@/theme';
+import { type Palette, radius, space, touch, useTheme } from '@/theme';
 import { Icon, type IconName } from '@/ui/icon';
 import { Warning } from '@/ui/pieces';
 import { SmallButton, Txt } from '@/ui/primitives';
@@ -116,26 +117,53 @@ export function MapTrouble({ state, onRetry }: { state: MapImage['state']; onRet
   );
 }
 
-/** Qué es cada marca del recorrido. */
-export function RouteLegend({ fast }: { fast: boolean }) {
+/** Qué es cada marca del recorrido. `colors`: los del mapa, que puede ir claro con la app oscura. */
+export function RouteLegend({ pieces, colors: m }: { pieces: Piece[]; colors: Palette }) {
   const c = useTheme();
   const k = useT().record.route;
+  // Si no va como la app, lleva el fondo del mapa: así cada marca se ve igual que en él.
+  const apart = m.surface !== c.surface;
+  const ink = m.textMuted;
   return (
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: space.lg, rowGap: space.xs }}>
-      <Legend text={k.begin} style={{ borderRadius: 6, borderWidth: 2.5, borderColor: c.text }} />
-      <Legend text={k.end} style={{ borderRadius: 6, backgroundColor: c.text }} />
-      {fast ? (
-        <Legend text={k.fast} style={{ width: 18, height: 6, borderRadius: 3, backgroundColor: c.tone('#E03131') }} />
+    <View style={{ gap: space.sm }}>
+      <View
+        style={[
+          { flexDirection: 'row', flexWrap: 'wrap', columnGap: space.lg, rowGap: space.xs },
+          apart
+            ? { paddingVertical: 10, paddingHorizontal: space.md, borderRadius: radius.sm, backgroundColor: m.surface }
+            : null,
+        ]}>
+        <Legend text={k.begin} ink={ink} style={{ borderRadius: 6, borderWidth: 2.5, borderColor: m.text }} />
+        <Legend text={k.end} ink={ink} style={{ borderRadius: 6, backgroundColor: m.text }} />
+        {pieces.some((p) => p.fast) ? (
+          <Legend
+            text={k.fast}
+            ink={ink}
+            style={{ width: 18, height: 6, borderRadius: 3, backgroundColor: m.tone('#E03131') }}
+          />
+        ) : null}
+        {pieces.some((p) => p.gap) ? (
+          <Legend
+            text={k.gap}
+            ink={ink}
+            style={{ width: 20, height: 0, borderTopWidth: 3, borderStyle: 'dashed', borderColor: m.text }}
+          />
+        ) : null}
+      </View>
+      {pieces.some((p) => p.gap) ? (
+        <Txt variant="small" muted>
+          {k.gapNote}
+        </Txt>
       ) : null}
     </View>
   );
 }
 
-function Legend({ text, style }: { text: string; style: object }) {
+function Legend({ text, ink, style }: { text: string; ink: string; style: object }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
       <View style={[{ width: 12, height: 12 }, style]} />
-      <Txt variant="small" muted>
+      <Txt variant="small" style={{ color: ink }}>
         {text}
       </Txt>
     </View>

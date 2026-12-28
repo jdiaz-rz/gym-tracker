@@ -38,7 +38,8 @@ export type Suggestion =
   | {
       kind: 'mantener';
       weightKg: number;
-      why: 'en_rango' | 'incompleta' | 'bajo_una_vez' | 'molestia' | 'sin_ayuda' | 'maximo';
+      why:
+        'en_rango' | 'incompleta' | 'bajo_una_vez' | 'molestia' | 'sin_ayuda' | 'maximo' | 'mas_cansado' | 'mas_fresco';
     }
   | { kind: 'bajar'; weightKg: number; fromKg: number }
   /** Por tiempo y sin carga: todas llegaron al tope, así que toca aguantar más (`reps`, en segundos). */

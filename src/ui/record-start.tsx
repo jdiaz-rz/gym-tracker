@@ -25,6 +25,7 @@ import { Icon } from '@/ui/icon';
 import { Warning } from '@/ui/pieces';
 import { KIND_ICON } from '@/ui/plan-kind';
 import { CARD_BLEED, ScreenTitle, Txt } from '@/ui/primitives';
+import { SaverWarning, useGpsSleeps } from '@/ui/saver-warning';
 import { RowsCard, SettingRow } from '@/ui/setting-rows';
 
 /** Con este error o menos (metros) la distancia sale bien desde el primer momento. */
@@ -61,6 +62,7 @@ export function RecordStart({ sport }: { sport: OutingSport & { id: OutingSportI
   const k = t.record;
   const db = useSQLiteContext();
   const error = useSignal();
+  const gpsSleeps = useGpsSleeps();
   const [alerts, setAlerts] = useState(true);
   const [autoPause, setAutoPause] = useState(false);
   const [voice, setVoice] = useState(false);
@@ -176,6 +178,7 @@ export function RecordStart({ sport }: { sport: OutingSport & { id: OutingSportI
           onPress={switchVoice}
         />
       </RowsCard>
+      {gpsSleeps ? <SaverWarning style={{ marginTop: space.lg }} /> : null}
       {problem ? <Warning style={{ marginTop: space.lg }}>{problem}</Warning> : null}
       <View style={{ flex: 1, minHeight: 232, alignItems: 'center', justifyContent: 'center' }}>
         <View
@@ -211,7 +214,7 @@ export function RecordStart({ sport }: { sport: OutingSport & { id: OutingSportI
       <View style={{ flexDirection: 'row', gap: 14 }}>
         <Icon name="lock" size={28} />
         <View style={{ flex: 1, gap: 6 }}>
-          <Txt style={{ fontWeight: '600' }}>{k.screenOff}</Txt>
+          {gpsSleeps ? null : <Txt style={{ fontWeight: '600' }}>{k.screenOff}</Txt>}
           <Txt variant="small" muted>
             {k.privacy}
           </Txt>

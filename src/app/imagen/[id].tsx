@@ -8,7 +8,7 @@ import type Svg from 'react-native-svg';
 import { getImageLook, getOuting, getTrack, saveImageLook } from '@/db/outings';
 import { HIDDEN_END_M, frameOf, hideEnds, placeIn } from '@/domain/map-frame';
 import { IMAGE_SIZES, type ImageLook, onLightMap } from '@/domain/outing-image';
-import { type PathPoint, fitPath } from '@/domain/outing-path';
+import { type PathPoint, fitPath, paintPath } from '@/domain/outing-path';
 import { type Outing, distanceText, durationText, speedText } from '@/domain/outings';
 import { outingSport } from '@/domain/sports';
 import { useT } from '@/i18n';
@@ -54,7 +54,7 @@ export default function ImageScreen() {
   const sport = outingSport(data?.outing.sport);
   const size = IMAGE_SIZES[look?.shape ?? 'historia'];
   const path = data ? (hidden ? hideEnds(data.path) : data.path) : [];
-  const pieces = path.map((points) => ({ fast: false, points }));
+  const pieces = paintPath(path);
   const outing = data?.outing;
   const speed = outing && sport ? speedText(outing, sport, t) : null;
   const speedLabel = sport?.speed === 'velocidad' ? t.sports.form.speed : t.sports.form.pace;
@@ -112,7 +112,7 @@ export default function ImageScreen() {
             background={look.back === 'transparente' ? null : onLightMap(look) ? '#F9F9F9' : '#0A0A0A'}
             mapUri={map.uri}
             lightMap={onLightMap(look)}
-            lines={frame ? placeIn(frame, pieces).map((l) => l.points) : []}
+            lines={frame ? placeIn(frame, pieces) : []}
             lineColor={look.lineColor}
             textColor={look.textColor}
             distance={distance}

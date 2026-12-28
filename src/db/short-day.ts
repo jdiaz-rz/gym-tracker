@@ -1,8 +1,6 @@
 // «Tengo menos»: qué trabaja cada ejercicio de hoy, el ritmo de la persona y lo recortado, para poder devolverlo.
 import type { SQLiteDatabase } from 'expo-sqlite';
 
-import { type Muscle, isMuscle } from '@/domain/anatomy';
-import type { ExerciseKind } from '@/domain/catalog';
 import type { RoutineDay } from '@/domain/routine';
 import {
   SET_SEC,
@@ -18,6 +16,7 @@ import { workTime } from '@/domain/summary';
 import type { TodayItem } from '@/domain/today';
 import { addDays } from '@/domain/week';
 
+import { loadWorks } from './exercise-order';
 import { getNormalRest } from './rest';
 import { getSetting, setSetting } from './settings';
 import { saveItems } from './today';
@@ -27,15 +26,6 @@ const KEY = 'short_day';
 const LAST = 6;
 const ENOUGH_SETS = 8;
 const DAYS = 56;
-
-async function loadWorks(db: SQLiteDatabase): Promise<Map<string, Work>> {
-  const rows = await db.getAllAsync<{ id: string; kind: ExerciseKind; primary: Muscle; secondary: string }>(
-    `SELECT id, kind, primary_muscle AS "primary", secondary_muscles AS secondary FROM exercise`,
-  );
-  return new Map(
-    rows.map((r) => [r.id, { kind: r.kind, primary: r.primary, secondary: r.secondary.split('|').filter(isMuscle) }]),
-  );
-}
 
 type SetRow = {
   session: string;

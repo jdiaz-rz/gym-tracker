@@ -25,6 +25,7 @@ import { SplitRows } from '@/ui/split-rows';
 import { NO_NUMBER, useLiveNumbers } from '@/ui/use-live-numbers';
 import { Bar } from '@/ui/week-goal';
 import { Window } from '@/ui/window';
+import { SaverWarning, useGpsSleeps } from '@/ui/saver-warning';
 
 export function RecordLive({ recording }: { recording: RecorderState }) {
   const c = useTheme();
@@ -58,6 +59,7 @@ export function RecordLive({ recording }: { recording: RecorderState }) {
     await endRecording();
     router.back();
   };
+  const gpsSleeps = useGpsSleeps();
   const finish = async () => {
     setBusy(true);
     setProblem(null);
@@ -103,6 +105,7 @@ export function RecordLive({ recording }: { recording: RecorderState }) {
         <Icon name={sport.icon} size={46} />
       </View>
 
+      {gpsSleeps ? <SaverWarning style={{ marginTop: space.lg }} /> : null}
       <View accessible accessibilityLabel={`${k.distance}: ${amount} km`} style={{ marginTop: 20 }}>
         <Amount
           text={`${amount} km`}

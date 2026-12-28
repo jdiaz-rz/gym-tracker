@@ -165,6 +165,9 @@ El entreno de hoy recortado para que quepa en el tiempo que se tiene («Tengo me
 **Ritmo**:
 Cuánto más o menos tarda la persona que el cálculo de la app, según las horas de sus últimos entrenos. Con menos de 3 no se usa.
 
+**Orden del ejercicio**:
+Cuántos ejercicios que cansan lo mismo se hicieron antes ese día. El peso sugerido sale del último día en que se hizo en un orden parecido; si no lo hay, más cansado no se sube y más descansado no se baja.
+
 ## Ejecución
 
 **Sesión**:
@@ -332,6 +335,9 @@ _Evitar_: modo, página, actividad
 **Salida**:
 Registro de una vez que se hizo un deporte distinto de Gym, con GPS o anotada a mano. Se puede pasar a otro deporte. No es una sesión: puede haber varias en una fecha y no cuenta para la rutina.
 _Evitar_: sesión, actividad, carrera
+
+**Tramo sin GPS**:
+Parte del recorrido en que el celular no dio la ubicación. Se dibuja punteado y se mide en línea recta.
 
 **Recorrido**:
 El camino de una salida que se grabó con el GPS, sin lo que se anduvo en pausa. Una salida anotada a mano no tiene.

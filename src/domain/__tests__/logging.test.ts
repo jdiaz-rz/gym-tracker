@@ -1,4 +1,13 @@
-import { loadText, localDate, parseCount, parseLoad, proposedLoadKg, stepText, summarizeSets } from '../logging';
+import {
+  loadText,
+  localDate,
+  parseCount,
+  parseLoad,
+  proposedLoadKg,
+  proposedReps,
+  stepText,
+  summarizeSets,
+} from '../logging';
 import { toKg } from '../units';
 import { es } from '@/i18n/es';
 
@@ -94,4 +103,18 @@ describe('anotar series', () => {
     expect(summarizeSets([{ weightKg: 100, reps: 6 }], 'lb', es)).toBe('220,5 lb × 6');
     expect(summarizeSets([{ weightKg: toKg(50, 'lb'), reps: 10 }], 'kg', es)).toBe('22,7 kg × 10');
   });
+});
+
+it('las repeticiones que siguen son las de hoy, no las de la vez anterior con otro peso', () => {
+  const previous = [{ reps: 12 }, { reps: 11 }, { reps: 10 }];
+  const did = (reps: number, variantId = 'barra') => ({ reps, variantId });
+  expect(proposedReps(previous, [], 0, 'barra')).toBe(12);
+  expect(proposedReps(previous, [], 1, 'barra')).toBe(11);
+  // Hoy subió de peso y le salieron 8: la siguiente no vuelve a 11.
+  expect(proposedReps(previous, [did(8)], 1, 'barra')).toBe(8);
+  expect(proposedReps(previous, [did(8), did(7)], 2, 'barra')).toBe(7);
+  // Con otra máquina hoy, manda la vez anterior de esta.
+  expect(proposedReps(previous, [did(15, 'maquina')], 1, 'barra')).toBe(11);
+  expect(proposedReps([], [did(15, 'maquina')], 1, 'barra')).toBe(15);
+  expect(proposedReps([], [], 0, 'barra')).toBeNull();
 });

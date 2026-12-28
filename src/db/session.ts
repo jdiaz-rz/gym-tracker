@@ -2,16 +2,19 @@
 import * as Crypto from 'expo-crypto';
 import type { SQLiteDatabase } from 'expo-sqlite';
 
-import type { Exercise, Variant } from '@/domain/catalog';
+import { type Exercise, type Variant, isAssisted } from '@/domain/catalog';
+import { type OrderNote, comparableDays, tiredBefore } from '@/domain/exercise-order';
 import type { LoggedSet } from '@/domain/logging';
 import { type HistSet, type Rule, ruleFor } from '@/domain/records';
 import { type RoutineDay, type ScheduledExercise, proposedOption } from '@/domain/routine';
 import { type SetDraft, positionOf, unsavedSets } from '@/domain/set-draft';
 import { belongsTo } from '@/domain/today';
 import type { WarmupSet } from '@/domain/warmup';
+import { addDays } from '@/domain/week';
 
 import { getExercise } from './catalog';
 import { attachDrops } from './drops';
+import { loadPastDays, loadWorks } from './exercise-order';
 import { listBodyWeights } from './profile';
 import { getVariantSets } from './progress';
 import { listDrafts } from './set-draft';
@@ -200,6 +203,10 @@ export type LogState = {
   previous: LoggedSet[];
   /** Series de la sesión anterior a `previous` con esa variante (para saber si quedó corto dos veces seguidas). */
   beforeLast: LoggedSet[];
+  /** Hoy va más cansado o más descansado que en `previous`. */
+  order: OrderNote;
+  /** La vez anterior, si no es `previous`: fue en otro momento del entreno, y hoy va más descansado o más cansado. */
+  skipped: { date: string; fresher: boolean } | null;
   /** Series de esta variante antes de hoy (para avisar un nuevo récord). */
   earlier: HistSet[];
   /** Cómo se comparan las series de esta variante. */
@@ -221,7 +228,8 @@ export async function loadLogState(
   date: string,
   pick: { exerciseId?: string; variantId?: string },
 ): Promise<LogState | null> {
-  const mine = (await getSetsForDate(db, date)).filter((s) => belongsTo(s, scheduled));
+  const all = await getSetsForDate(db, date);
+  const mine = all.filter((s) => belongsTo(s, scheduled));
   const waiting = unsavedSets(scheduled, mine, await listDrafts(db, date)).map((u) => u.draft);
   const warm = await warmupsOf(db, scheduled, date);
   let exerciseId = pick.exerciseId ?? waiting.at(-1)?.exerciseId ?? mine.at(-1)?.exerciseId ?? warm.at(-1)?.exerciseId;
@@ -253,8 +261,19 @@ export async function loadLogState(
     (await getLastVariantId(db, exerciseId));
   const variant = variants.find((v) => v.id === wanted) ?? variants.find((v) => v.isDefault) ?? variants[0];
   // Las descargas no cuentan: la vez anterior y la sugerencia miran las sesiones normales.
-  const previous = await getPreviousSets(db, variant.id, date, true);
-  const beforeLast = previous.length ? await getPreviousSets(db, variant.id, previous[0].date, true) : [];
+  // Se compara con un día en que se hizo en un momento parecido del entreno, si lo hay.
+  const works = await loadWorks(db);
+  const assisted = isAssisted(variant);
+  const past = await loadPastDays(db, { variantId: variant.id, exerciseId, before: date, assisted }, works);
+  const tired = tiredBefore(
+    all.map((s) => s.exerciseId),
+    exerciseId,
+    works,
+  );
+  const { days, order, skipped } = comparableDays(past, tired, date, assisted);
+  const setsOn = (day: string) => getPreviousSets(db, variant.id, addDays(day, 1), true);
+  const previous = days[0] ? await setsOn(days[0].date) : await getPreviousSets(db, variant.id, date, true);
+  const beforeLast = days[1] ? await setsOn(days[1].date) : [];
   const earlier = (await getVariantSets(db, variant.id)).filter((s) => s.date < date);
   return {
     exercise: catalog.exercise,
@@ -263,6 +282,8 @@ export async function loadLogState(
     today,
     previous,
     beforeLast,
+    order,
+    skipped: skipped && { date: skipped.date, fresher: tired < skipped.tired },
     earlier,
     rule: ruleFor(variant, exerciseId, await listBodyWeights(db)),
     warmups,
