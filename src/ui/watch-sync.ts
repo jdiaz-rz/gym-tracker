@@ -4,14 +4,14 @@ import { useEffect, useSyncExternalStore } from 'react';
 import { AppState } from 'react-native';
 
 import { isWatchOn, lastWatchWorkouts, saveWatchWorkouts, setTimesSince } from '@/db/watch';
-import { searchFrom, usefulWorkouts } from '@/domain/watch';
+import { type UnusedWorkout, searchFrom, unusedWorkouts, usefulWorkouts } from '@/domain/watch';
 
 import { Watch } from '../../modules/watch';
 
 /** Al abrir se espera un poco, para no frenar la primera pantalla. */
 const OPEN_WAIT_MS = 3000;
 
-/** Sube cada vez que se guarda algo, para que las pantallas abiertas lo vuelvan a leer. */
+/** Sube cada vez que llega algo, para que las pantallas abiertas lo vuelvan a leer. */
 let version = 0;
 const listeners = new Set<() => void>();
 const subscribe = (fn: () => void) => {
@@ -25,6 +25,10 @@ export type WatchRead = 'listo' | 'apagado' | 'sin_permiso' | 'falla';
 
 /** De a una: abrir y volver rápido no lee dos veces a la vez. */
 let queue: Promise<unknown> = Promise.resolve();
+/** Lo que llegó en la última búsqueda y no se usa. No se guarda. */
+let unused: UnusedWorkout[] = [];
+export const lastUnused = () => unused;
+
 export function readWatch(db: SQLiteDatabase): Promise<WatchRead> {
   const next = queue.then(() => run(db)).catch((): WatchRead => 'falla');
   queue = next;
@@ -39,9 +43,11 @@ async function run(db: SQLiteDatabase): Promise<WatchRead> {
   const raw = await Watch.read(from, now);
   // Si se desconectó mientras leía, no se guarda.
   if (!(await isWatchOn(db))) return 'apagado';
-  const found = usefulWorkouts(raw, await setTimesSince(db, from));
-  if (found.length) {
-    await saveWatchWorkouts(db, found);
+  const setTimes = await setTimesSince(db, from);
+  const found = usefulWorkouts(raw, setTimes);
+  unused = unusedWorkouts(raw, setTimes);
+  if (found.length) await saveWatchWorkouts(db, found);
+  if (raw.length) {
     version++;
     listeners.forEach((fn) => fn());
   }

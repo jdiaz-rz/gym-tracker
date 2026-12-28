@@ -1,4 +1,20 @@
 // Textos de la conexión con el reloj.
+/** Los que un reloj marca más seguido; el número es el de Android. */
+const TYPES: Partial<Record<number, string>> = {
+  5: 'Bicicleta estática',
+  8: 'Calistenia',
+  10: 'Baile',
+  20: 'Intervalos intensos',
+  41: 'Fútbol',
+  44: 'Escaleras',
+  46: 'Estiramientos',
+  48: 'Natación',
+  49: 'Natación',
+  57: 'Yoga',
+  59: 'Escaladora',
+  60: 'Elíptica',
+};
+
 export const watch = {
   row: 'Datos del reloj',
   rowOn: 'Conectado',
@@ -20,14 +36,14 @@ export const watch = {
   connect: 'Conectar mi reloj',
   connectHint: 'Android te va a preguntar qué datos dejas leer. Puedes desconectarlo cuando quieras.',
   /** En Samsung Health. */
-  first: 'Antes, abre Samsung Health > Ajustes > Health Connect y permite compartir tus datos.',
+  first: 'Antes, abre Samsung Health > Ajustes > Health Connect y permite que Samsung Health escriba tus datos ahí.',
   /** Android 13 o anterior, o la web. */
   unavailable: 'Solo se puede en un celular con Android 14 o más nuevo.',
   on: 'Reloj conectado',
   found: (n: number) => (n === 0 ? 'Todavía no llega nada' : n === 1 ? '1 entreno traído' : `${n} entrenos traídos`),
   searching: 'Buscando…',
   search: 'Buscar ahora',
-  none: 'No llegó ningún entreno de los últimos 30 días. Revisa que Samsung Health comparta con Health Connect y que el reloj ya se haya sincronizado con el celular.',
+  none: 'No llegó ningún entreno de los últimos 30 días. Revisa que Samsung Health tenga permiso de escribir en Health Connect y que el reloj ya se haya sincronizado con el celular.',
   late: 'Llegan cuando el reloj se sincroniza con el celular. El pulso puede tardar más.',
   noPermission: 'Android no deja leer tus entrenos. Da el permiso para que lleguen.',
   allow: 'Dar permiso',
@@ -42,6 +58,13 @@ export const watch = {
   kcal: (n: string) => `${n} kcal`,
   steps: (n: string) => `${n} pasos`,
   withRoute: 'con recorrido',
+  unused: {
+    title: 'Llegó, pero no se usa',
+    only: 'Llegó algo, pero nada que se use',
+    name: (type: number): string => TYPES[type] ?? 'Otro ejercicio',
+    corto: 'Dura menos de un minuto.',
+    otro: 'No es un deporte de la app, y a esa hora no anotaste series.',
+  },
   /** Debajo de un entreno. */
   gym: {
     title: 'Según tu reloj',

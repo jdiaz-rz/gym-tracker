@@ -1,5 +1,20 @@
 import type { Dict } from '../es';
 
+const TYPES: Partial<Record<number, string>> = {
+  5: 'Stationary bike',
+  8: 'Calisthenics',
+  10: 'Dancing',
+  20: 'High-intensity intervals',
+  41: 'Soccer',
+  44: 'Stairs',
+  46: 'Stretching',
+  48: 'Swimming',
+  49: 'Swimming',
+  57: 'Yoga',
+  59: 'Stair climber',
+  60: 'Elliptical',
+};
+
 export const watch: Dict['watch'] = {
   row: 'Watch data',
   rowOn: 'Connected',
@@ -20,13 +35,13 @@ export const watch: Dict['watch'] = {
     'Only on this phone. It goes into your backup, which is a file without a password: keep it where only you can see it.',
   connect: 'Connect my watch',
   connectHint: 'Android will ask which data you let it read. You can disconnect it whenever you want.',
-  first: 'First, open Samsung Health > Settings > Health Connect and allow sharing your data.',
+  first: 'First, open Samsung Health > Settings > Health Connect and let Samsung Health write your data there.',
   unavailable: 'Only possible on a phone with Android 14 or newer.',
   on: 'Watch connected',
   found: (n) => (n === 0 ? 'Nothing has arrived yet' : n === 1 ? '1 workout brought in' : `${n} workouts brought in`),
   searching: 'Searching…',
   search: 'Search now',
-  none: 'No workout from the last 30 days arrived. Check that Samsung Health shares with Health Connect and that the watch has already synced with the phone.',
+  none: 'No workout from the last 30 days arrived. Check that Samsung Health is allowed to write to Health Connect and that the watch has already synced with the phone.',
   late: 'They arrive when the watch syncs with the phone. Heart rate may take longer.',
   noPermission: 'Android does not allow reading your workouts. Give permission so they can arrive.',
   allow: 'Give permission',
@@ -40,6 +55,13 @@ export const watch: Dict['watch'] = {
   kcal: (n) => `${n} kcal`,
   steps: (n) => `${n} steps`,
   withRoute: 'with route',
+  unused: {
+    title: 'Arrived, but not used',
+    only: 'Something arrived, but nothing to use',
+    name: (type) => TYPES[type] ?? 'Another exercise',
+    corto: 'It lasts less than a minute.',
+    otro: 'It is not a sport in the app, and you logged no sets at that time.',
+  },
   gym: {
     title: 'According to your watch',
     waiting: 'If you trained with it, this shows up here once it syncs with the phone.',

@@ -20,7 +20,7 @@ import {
 import type { RawWorkout, WatchWorkout } from '@/domain/watch';
 
 import { Watch } from '../../../modules/watch';
-import { readWatch } from '../watch-sync';
+import { lastUnused, readWatch } from '../watch-sync';
 
 jest.mock('expo-crypto', () => ({
   randomUUID: () => jest.requireActual<typeof import('node:crypto')>('node:crypto').randomUUID(),
@@ -73,6 +73,17 @@ it('trae los entrenos, y volver a leer no los repite ni pierde lo que esta vez n
   watch.read.mockResolvedValue([{ ...raw, id: 'b' }]);
   await readWatch(db);
   expect((await lastWatchWorkouts(db, 9)).map((w) => w.id)).toEqual(['b']);
+});
+
+it('lo que llega y no se usa queda dicho, y no se guarda', async () => {
+  await acceptWatch(db, '2026-12-27T10:00:00Z');
+  watch.read.mockResolvedValue([{ ...raw, type: 57 }]);
+  expect(await readWatch(db)).toBe('listo');
+  expect(await countWatchWorkouts(db)).toBe(0);
+  expect(lastUnused()).toMatchObject([{ id: 'a', type: 57, why: 'otro' }]);
+  watch.read.mockResolvedValue([raw]);
+  await readWatch(db);
+  expect(lastUnused()).toEqual([]);
 });
 
 it('si Android falla, lo dice y no borra nada', async () => {

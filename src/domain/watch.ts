@@ -37,7 +37,7 @@ export type WatchWorkout = {
   hasRoute: boolean;
 };
 
-const KINDS: Record<number, WatchKind> = {
+const KINDS: Partial<Record<number, WatchKind>> = {
   45: 'gym', // fuerza
   55: 'gym', // levantar pesas
   33: 'running',
@@ -46,6 +46,10 @@ const KINDS: Record<number, WatchKind> = {
   21: 'caminata', // senderismo
   4: 'ciclismo',
 };
+/** «Desconocido» y «otro entrenamiento». */
+const UNNAMED = [0, 58];
+/** Las series se pueden anotar un rato después de parar el reloj. */
+const LATE_MS = 3 * 60 * 60 * 1000;
 /** El reloj del que se habló al hacer esto: si dos apps anotaron lo mismo, vale lo suyo. */
 const SAMSUNG = 'com.sec.android.app.shealth';
 /** Menos que esto (milisegundos) fue empezar sin querer. */
@@ -89,11 +93,32 @@ const better = (a: RawWorkout, b: RawWorkout) =>
  * Los que sirven aquí, del más viejo al más nuevo: los de los deportes de la app, los de pesas y cualquier otro en el
  * que se estaban anotando series (`setTimes`), porque el reloj puede llamar de otra forma a un entreno en el gimnasio.
  */
+const kindOf = (w: RawWorkout, setTimes: number[]): WatchKind | null => {
+  // El reloj no dijo qué era: también vale si las series se anotaron un rato después.
+  const until = w.endedAt + (UNNAMED.includes(w.type) ? LATE_MS : 0);
+  return KINDS[w.type] ?? (setTimes.some((at) => at >= w.startedAt && at <= until) ? 'gym' : null);
+};
+
+export type UnusedWorkout = Pick<RawWorkout, 'id' | 'type' | 'startedAt' | 'endedAt'> & {
+  /** Si es un deporte de la app; solo falla por corto. */
+  kind: WatchKind | null;
+  why: 'corto' | 'otro';
+};
+
+/** Los que llegaron y no se usan, el más nuevo primero: para decirlo en vez de callarlo. */
+export const unusedWorkouts = (raw: RawWorkout[], setTimes: number[]): UnusedWorkout[] =>
+  raw
+    .flatMap(({ id, type, startedAt, endedAt }, i): UnusedWorkout[] => {
+      const kind = kindOf(raw[i], setTimes);
+      const why = endedAt - startedAt < MIN_MS ? 'corto' : kind ? null : 'otro';
+      return why ? [{ id, type, kind, startedAt, endedAt, why }] : [];
+    })
+    .sort((a, b) => b.startedAt - a.startedAt);
+
 export function usefulWorkouts(raw: RawWorkout[], setTimes: number[]): WatchWorkout[] {
   const kept: { w: RawWorkout; kind: WatchKind }[] = [];
   for (const w of [...raw].sort(better)) {
-    const known = KINDS[w.type] as WatchKind | undefined;
-    const kind = known ?? (setTimes.some((at) => at >= w.startedAt && at <= w.endedAt) ? 'gym' : null);
+    const kind = kindOf(w, setTimes);
     const length = w.endedAt - w.startedAt;
     if (!kind || length < MIN_MS) continue;
     // Más de la mitad del corto en el mismo rato: es el mismo entreno anotado por dos apps.
@@ -126,8 +151,7 @@ const RECENT_DAYS = 7;
 export const searchFrom = (now: number, last: number | null): number =>
   Math.max(now - FIRST_DAYS * DAY_MS, last === null ? 0 : Math.min(last, now - RECENT_DAYS * DAY_MS));
 
-/** Las series se pueden anotar un rato después de parar el reloj, o empezar poco antes de prenderlo. */
-const LATE_MS = 3 * 60 * 60 * 1000;
+/** Las series pueden empezar poco antes de prender el reloj. */
 const EARLY_MS = 15 * 60 * 1000;
 
 /** Entre qué horas buscar los que podrían ser del entreno de esas series; null sin series. */

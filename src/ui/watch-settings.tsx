@@ -6,7 +6,7 @@ import { AppState, View } from 'react-native';
 import { acceptWatch, countWatchWorkouts, isWatchOn, lastWatchWorkouts, leaveWatch } from '@/db/watch';
 import { localDate, shortDate } from '@/domain/logging';
 import { distanceText, durationText } from '@/domain/outings';
-import type { WatchWorkout } from '@/domain/watch';
+import type { UnusedWorkout, WatchWorkout } from '@/domain/watch';
 import type { Dict } from '@/i18n/es';
 import { useT } from '@/i18n';
 import { space, useTheme } from '@/theme';
@@ -15,7 +15,8 @@ import { Icon, type IconName } from '@/ui/icon';
 import { Warning, Wide } from '@/ui/pieces';
 import { Button, Card, SectionLabel, SmallButton, Txt } from '@/ui/primitives';
 import { RowsCard, SettingRow } from '@/ui/setting-rows';
-import { type WatchRead, readWatch, useWatchVersion } from '@/ui/watch-sync';
+import { clockRange } from '@/ui/summary-parts';
+import { type WatchRead, lastUnused, readWatch, useWatchVersion } from '@/ui/watch-sync';
 
 import { Watch, type WatchPermission } from '../../modules/watch';
 
@@ -24,12 +25,12 @@ const SHOWN = 5;
 const READS = { entrenos: 'watch', pulso: 'pulse', calorias: 'calories', pasos: 'walking' } as const;
 const PERMISSIONS: WatchPermission[] = ['entrenos', 'pulso', 'calorias', 'distancia', 'pasos'];
 
-type State = { on: boolean; count: number; last: WatchWorkout[]; missing: WatchPermission[] };
+type State = { on: boolean; count: number; last: WatchWorkout[]; missing: WatchPermission[]; unused: UnusedWorkout[] };
 
 async function readState(db: SQLiteDatabase): Promise<State> {
   const [on, count, last] = await Promise.all([isWatchOn(db), countWatchWorkouts(db), lastWatchWorkouts(db, SHOWN)]);
   const given = Watch?.granted() ?? [];
-  return { on, count, last, missing: PERMISSIONS.filter((p) => !given.includes(p)) };
+  return { on, count, last, missing: PERMISSIONS.filter((p) => !given.includes(p)), unused: on ? lastUnused() : [] };
 }
 
 export function WatchSettings() {
@@ -140,7 +141,7 @@ export function WatchSettings() {
           <View style={{ flex: 1 }}>
             <Txt variant="subheading">{k.on}</Txt>
             <Txt variant="small" muted>
-              {busy ? k.searching : k.found(state.count)}
+              {busy ? k.searching : !state.count && state.unused.length ? k.unused.only : k.found(state.count)}
             </Txt>
           </View>
         </View>
@@ -157,7 +158,7 @@ export function WatchSettings() {
         {blocked ? null : (
           <>
             {result === 'falla' ? <Warning>{k.failed}</Warning> : null}
-            {result === 'listo' && !state.count ? <Warning>{k.none}</Warning> : null}
+            {result === 'listo' && !state.count && !state.unused.length ? <Warning>{k.none}</Warning> : null}
             <Txt variant="small" muted>
               {k.late}
             </Txt>
@@ -172,6 +173,32 @@ export function WatchSettings() {
           <RowsCard>
             {state.last.map((w) => (
               <WorkoutRow key={w.id} workout={w} />
+            ))}
+          </RowsCard>
+        </>
+      ) : null}
+
+      {state.unused.length ? (
+        <>
+          <SectionLabel>{k.unused.title}</SectionLabel>
+          <RowsCard>
+            {state.unused.slice(0, SHOWN).map((w) => (
+              <View key={w.id} style={{ paddingVertical: 14 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: space.sm }}>
+                  <Txt variant="subheading" style={{ flex: 1 }}>
+                    {w.kind ? t.sports.names[w.kind] : k.unused.name(w.type)}
+                  </Txt>
+                  <Txt variant="small" muted>
+                    {shortDate(localDate(new Date(w.startedAt)), t)}
+                  </Txt>
+                </View>
+                <Txt variant="small" muted>
+                  {clockRange(new Date(w.startedAt).toISOString(), new Date(w.endedAt).toISOString(), t)}
+                </Txt>
+                <Txt variant="small" muted>
+                  {k.unused[w.why]}
+                </Txt>
+              </View>
             ))}
           </RowsCard>
         </>

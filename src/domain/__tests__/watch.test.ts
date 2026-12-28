@@ -1,4 +1,13 @@
-import { type Part, type RawWorkout, amountIn, gymOnWatch, gymSearch, searchFrom, usefulWorkouts } from '../watch';
+import {
+  type Part,
+  type RawWorkout,
+  amountIn,
+  gymOnWatch,
+  gymSearch,
+  searchFrom,
+  unusedWorkouts,
+  usefulWorkouts,
+} from '../watch';
 
 const MIN = 60_000;
 const T0 = 1_790_000_000_000;
@@ -62,10 +71,23 @@ describe('los entrenos que sirven', () => {
   });
 
   it('otro ejercicio solo cuenta si en ese rato se anotaban series', () => {
+    const yoga = workout(0, 60, { type: 57 });
+    expect(usefulWorkouts([yoga], [])).toEqual([]);
+    expect(usefulWorkouts([yoga], [T0 + 90 * MIN])).toEqual([]);
+    expect(usefulWorkouts([yoga], [T0 + 30 * MIN])).toMatchObject([{ kind: 'gym' }]);
+    // Sin nombre: también si se anotó todo un rato después de parar el reloj.
     const other = workout(0, 60, { type: 58 });
-    expect(usefulWorkouts([other], [])).toEqual([]);
-    expect(usefulWorkouts([other], [T0 + 90 * MIN])).toEqual([]);
+    expect(usefulWorkouts([other], [T0 + 90 * MIN])).toMatchObject([{ kind: 'gym' }]);
+    expect(usefulWorkouts([other], [T0 + 300 * MIN])).toEqual([]);
     expect(usefulWorkouts([other], [T0 + 30 * MIN])).toMatchObject([{ kind: 'gym' }]);
+  });
+
+  it('lo que llega y no se usa se puede decir', () => {
+    const list = [workout(0, 60), workout(100, 160, { type: 57 }), workout(200, 200.5)];
+    expect(unusedWorkouts(list, []).map((w) => [w.id, w.why])).toEqual([
+      ['200-200.5', 'corto'],
+      ['100-160', 'otro'],
+    ]);
   });
 
   it('si dos apps anotaron lo mismo queda uno, el de Samsung', () => {
