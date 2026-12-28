@@ -14,15 +14,18 @@ import { adviseLoad } from '@/domain/advice';
 import { loadText, localDate, proposedLoadKg, summarizeSets } from '@/domain/logging';
 import { drawingOf } from '@/domain/machine-3d';
 import { deloadExercise } from '@/domain/deload';
+import type { Suggestion } from '@/domain/progression';
 import { type HistSet, bestSet, bodyFor, isNewRecord, strengthOf } from '@/domain/records';
 import { type NextSet, PAIR_REST_SEC, nameToday, nextExercise, nextSet, pairTurn } from '@/domain/rest';
 import { withPlan } from '@/domain/rest-notice';
 import { endsDropping, formatReps, formatRest, isTimed, rangeToday } from '@/domain/routine';
-import { findScheduled, swapPatch } from '@/domain/today';
+import { type Picked, findScheduled, swapPatch } from '@/domain/today';
 import { contentWidth, space, useTheme } from '@/theme';
 import { BodyTotal } from '@/ui/body-total';
+import { BusyButton, PickInstead } from '@/ui/busy';
 import { DiscomfortCard } from '@/ui/discomfort-card';
 import { MachineBlock } from '@/ui/machine-3d';
+import { useLeaveGuard } from '@/ui/leave-guard';
 import { EaseHint } from '@/ui/machine-ease';
 import { PlateauActions } from '@/ui/plateau';
 import { ScreenTitle, Txt } from '@/ui/primitives';
@@ -83,6 +86,10 @@ function LogSheet({ id, logro, subio }: SheetParams) {
   // Ajuste: poner ya el peso sugerido (por defecto) o solo mostrarlo con un botón "Usar".
   const [prefill, setPrefill] = useState(true);
   const [acceptedFor, setAcceptedFor] = useState<string | null>(null);
+  // «Está ocupada»: el peso calculado del reemplazo que se escogió, y buscar otro en la lista completa.
+  const [start, setStart] = useState<{ variantId: string; kg: number } | null>(null);
+  const [searching, setSearching] = useState(false);
+  useLeaveGuard(false, searching ? () => setSearching(false) : null);
   // Nuevo récord de la última serie guardada y la mejor serie que tenía antes, para el aviso.
   type Lift = Pick<HistSet, 'weightKg' | 'reps'>;
   const [ranked, setRanked] = useState<RankUp | null>(null);
@@ -134,14 +141,20 @@ function LogSheet({ id, logro, subio }: SheetParams) {
   const bodyKg = bodyFor(rule, date);
   const plateau = plateauFor(plateaus, variant.id);
   const advised = adviseLoad({ variant, scheduled: ex, previous, beforeLast, bodyKg, deload, flag, plateau });
-  const suggestion = advised?.advice.suggestion ?? null;
+  const fresh: Suggestion | null =
+    start?.variantId === variant.id && previous.length === 0
+      ? { kind: 'mantener', weightKg: start.kg, why: 'en_rango' }
+      : null;
+  const suggestion = advised?.advice.suggestion ?? fresh;
   // El peso sugerido se pone en las series de hoy mientras no haya ninguna anotada.
-  const useSuggested = suggestion !== null && today.length === 0 && (prefill || acceptedFor === variant.id);
+  const useSuggested = suggestion !== null && today.length === 0 && (prefill || !!fresh || acceptedFor === variant.id);
   const allInRoutine = weekState?.routine.days.flatMap((d) => d.exercises);
   const inRoutine = allInRoutine?.find((e) => e.id === ex.id);
   const homeDay = weekState?.routine.days.find((d) => d.exercises.some((e) => e.id === ex.id));
   // En descarga se compara con la rutina ya reducida: la descarga no es un cambio de hoy.
   const routineEx = inRoutine && deload ? deloadExercise(inRoutine) : inRoutine;
+  /** Hoy va en lugar del que dice la rutina. */
+  const instead = !!inRoutine && !inRoutine.options.some((o) => o.exerciseId === exercise.id);
   const changeToday = (patch: Parameters<typeof edits.changeExercise>[1], text: string) =>
     edits.changeExercise(ex.id, patch, text);
   // En biserie el descanso es del último de los dos; entre uno y otro, el botón da solo una pausa corta.
@@ -236,6 +249,23 @@ function LogSheet({ id, logro, subio }: SheetParams) {
   const following = nextExercise(day.exercises, progress, ex.id);
   const setToday = (sets: number) => changeToday({ sets }, t.today.change.setsToday(exercise.name, sets));
 
+  const swapFor = (e: Picked, variantId?: string) => {
+    setPick({ variantId });
+    return changeToday(swapPatch(e, ex), t.today.edit.replaced(e.name, exercise.name));
+  };
+
+  if (searching) {
+    return (
+      <PickInstead
+        name={exercise.name}
+        onPick={(e) => {
+          setSearching(false);
+          swapFor(e);
+        }}
+      />
+    );
+  }
+
   return (
     <View style={{ flex: 1, backgroundColor: c.background }}>
       <ScrollView
@@ -256,20 +286,30 @@ function LogSheet({ id, logro, subio }: SheetParams) {
         <ScreenTitle>{exercise.name}</ScreenTitle>
         <TodayPlanLine ex={ex} name={exercise.name} routineEx={routineEx} done={today.length} onChange={changeToday} />
         {ex.note ? <Txt muted>{ex.note}</Txt> : null}
+        {today.length ? null : (
+          <BusyButton
+            key={`ocupada-${variant.id}`}
+            variantId={variant.id}
+            ex={ex}
+            others={[...day.exercises, ...(instead ? [inRoutine] : [])]}
+            body={body}
+            weights={!deload}
+            onPick={(r) => {
+              setStart(!deload && r.load?.kind === 'aprox' ? { variantId: r.id, kg: r.load.kg } : null);
+              if (ex.options.some((o) => o.exerciseId === r.exerciseId))
+                setPick({ exerciseId: r.exerciseId, variantId: r.id });
+              else swapFor({ id: r.exerciseId, name: r.exerciseName, timed: r.timed }, r.id);
+            }}
+            onSearch={() => setSearching(true)}
+          />
+        )}
 
         <DiscomfortCard
           key={exercise.id}
           exercise={exercise}
           body={body}
           assisted={assisted}
-          onSwap={
-            today.length
-              ? undefined
-              : async (e) => {
-                  setPick({});
-                  await changeToday(swapPatch(e, ex), t.today.edit.replaced(e.name, exercise.name));
-                }
-          }
+          onSwap={today.length ? undefined : (e) => swapFor(e)}
           onSkip={
             today.length || day.exercises.length === 1
               ? undefined
@@ -301,7 +341,13 @@ function LogSheet({ id, logro, subio }: SheetParams) {
           value={variant.id}
           onChange={(variantId) => setPick({ exerciseId: exercise.id, variantId })}
         />
-        {flag || deload ? null : <EaseHint variantId={variant.id} version={version} />}
+        {flag || deload ? null : (
+          <EaseHint
+            variantId={variant.id}
+            version={version}
+            instead={instead ? { min: ex.repsMin, max: ex.repsMax } : null}
+          />
+        )}
 
         {record && record.variantId === variant.id ? (
           <RecordCard note={recordNote(record.now, record.before)} />

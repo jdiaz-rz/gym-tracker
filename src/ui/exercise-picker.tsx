@@ -85,7 +85,7 @@ export function ExercisePicker({
             name={e.name}
             detail={t.labels.muscles[e.primaryMuscle]}
             picture={e.picture}
-            onPress={() => onPick({ id: e.id, name: e.name })}
+            onPress={() => onPick({ id: e.id, name: e.name, timed: e.timed })}
           />
         ))}
         {shown.length === 0 ? (

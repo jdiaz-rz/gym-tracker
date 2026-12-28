@@ -3,6 +3,7 @@ import { added } from './en/added';
 import { assisted } from './en/assisted';
 import { calories } from './en/calories';
 import { catalog } from './en/catalog';
+import { busy } from './en/busy';
 import { ease } from './en/ease';
 import { common, errors, labels, names } from './en/common';
 import { discomfort } from './en/discomfort';
@@ -67,6 +68,7 @@ export const en: Dict = {
   summary,
   catalog,
   ease,
+  busy,
   dayEdit: {
     swapNoWeekday: (name) => `${name} is left without a weekday.`,
     swapTo: (name, to) => `${name} moves ${to}.`,

@@ -34,7 +34,7 @@ export const ease: typeof es = {
   fixQuestion: (here, name) => `What does ${here} here feel like on ${name}?`,
   fixBody: 'Count your body weight too.',
   start: (from, set, here) => `From what you did on ${from} (${set}), here it would be about ${here}.`,
-  rough: 'It’s approximate: start with less.',
+  rough: 'It’s approximate: if it feels heavy, go lighter.',
   first: 'First time on this machine: start light.',
   firstMore: 'Once you use both within the same 4 weeks, they get compared.',
   brand: 'Brand',

@@ -61,7 +61,7 @@ const MOVES: RegExp[] = [
   /^(zancadas|sentadilla-bulgara)\./,
   /^hip-thrust\./,
 ];
-const sameMove = (a: string, b: string) => MOVES.some((m) => m.test(a) && m.test(b));
+export const sameMove = (a: string, b: string) => MOVES.some((m) => m.test(a) && m.test(b));
 const family = (lift: string) => lift.split('.')[0];
 
 const isFree = (lift: string) => lift in RANK_LIFTS && RANK_LIFTS[lift].source !== 'maquina';

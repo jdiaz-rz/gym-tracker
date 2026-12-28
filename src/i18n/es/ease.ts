@@ -36,7 +36,7 @@ export const ease = {
   fixBody: 'Cuenta también lo que pesas.',
   start: (from: string, set: string, here: string) =>
     `Con lo que hiciste en ${from} (${set}), aquí serían unos ${here}.`,
-  rough: 'Es aproximado: empieza con menos.',
+  rough: 'Es aproximado: si se siente pesado, baja.',
   first: 'Primera vez en esta máquina: empieza suave.',
   firstMore: 'Cuando uses las dos en las mismas 4 semanas, se comparan solas.',
   brand: 'Marca',

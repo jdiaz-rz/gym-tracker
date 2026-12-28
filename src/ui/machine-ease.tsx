@@ -6,6 +6,7 @@ import { type ReactNode, useCallback, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { type LiftVariant, loadEases, setVariantEase } from '@/db/machine-ease';
+import { type RepsWanted, type Start, startFor } from '@/domain/busy';
 import { isMachine } from '@/domain/catalog';
 import {
   type Hint,
@@ -22,7 +23,7 @@ import {
 import { MACHINE_ONLY, RANK_LIFTS } from '@/domain/rank-lifts';
 import { movesBody } from '@/domain/ranks';
 import { loadText } from '@/domain/logging';
-import { fromKg, toKg } from '@/domain/units';
+import { roundLoad, toKg } from '@/domain/units';
 import { useT } from '@/i18n';
 import type { Dict } from '@/i18n/es';
 import { space, useTheme } from '@/theme';
@@ -48,10 +49,6 @@ function useEases(version: number) {
   return data;
 }
 
-/** A una carga que se pueda poner. */
-const rounded = (kg: number, v: LiftVariant) =>
-  toKg(Math.max(1, Math.round(fromKg(kg, v.unit) / v.increment)) * v.increment, v.unit);
-
 const weightOf = (kg: number, v: LiftVariant, t: Dict) => {
   const load = `${loadText(kg, v.unit, t)} ${v.unit}`;
   return v.dumbbellPair ? t.ease.each(load) : load;
@@ -71,7 +68,7 @@ const nameOf = (v: LiftVariant, from: LiftVariant) => {
 const equalText = (hereKg: number, here: LiftVariant, thereKg: number, there: LiftVariant, t: Dict) =>
   (movesBody(there.lift) ? t.ease.equalBody : t.ease.equal)(
     weightOf(hereKg, here, t),
-    weightOf(rounded(thereKg, there), there, t),
+    weightOf(roundLoad(thereKg, there), there, t),
     nameOf(there, here),
   );
 
@@ -148,12 +145,12 @@ export function EaseSection({ variantId, version }: { variantId: string; version
   const load = (weightKg: number, x: LiftVariant) => `${loadText(weightKg, x.unit, t)} ${x.unit}`;
   const extra = other ? (movesBody(other.lift) ? k.withBody : other.dumbbellPair ? k.eachHand : '') : '';
   const there = other ? nameOf(other, v) + extra : '';
-  const right = own ? (kg === null || !other ? null : load(rounded(kg, other), other)) : null;
+  const right = own ? (kg === null || !other ? null : load(roundLoad(kg, other), other)) : null;
   const sides: [Side, Side] =
     theirs && other
       ? [
           { value: load(theirs.weightKg, other), name: k.on(there) },
-          { value: start === null ? null : load(rounded(start, v), v), name: k.here },
+          { value: start === null ? null : load(roundLoad(start, v), v), name: k.here },
         ]
       : [
           { value: own ? load(own.weightKg, v) : null, name: k.here },
@@ -163,7 +160,7 @@ export function EaseSection({ variantId, version }: { variantId: string; version
     own && other && kg !== null
       ? equalText(own.weightKg, v, kg, other, t)
       : theirs && other && start !== null
-        ? k.equalThere(weightOf(theirs.weightKg, other, t), weightOf(rounded(start, v), v, t), nameOf(other, v))
+        ? k.equalThere(weightOf(theirs.weightKg, other, t), weightOf(roundLoad(start, v), v, t), nameOf(other, v))
         : undefined;
   // Con una de las dos sin saber no hay qué comparar: basta con decir cómo se mide.
   const comparable = sides.every((s) => s.value !== null);
@@ -177,7 +174,7 @@ export function EaseSection({ variantId, version }: { variantId: string; version
         {canFix && draft === null ? (
           <Pressable
             accessibilityRole="button"
-            onPress={() => setDraft(start === null || !to ? '' : loadText(rounded(start, to), to.unit, t))}
+            onPress={() => setDraft(start === null || !to ? '' : loadText(roundLoad(start, to), to.unit, t))}
             style={({ pressed }) => ({
               minHeight: 44,
               marginRight: -10,
@@ -325,20 +322,43 @@ function hintText(hint: Hint, v: LiftVariant, data: Data, t: Dict): string {
   const text = t.ease.start(
     nameOf({ ...other, equipment: 'maquina' }, v),
     weightOf(hint.set.weightKg, other, t) + reps,
-    weightOf(rounded(hint.kg, v), v, t) + reps,
+    weightOf(roundLoad(hint.kg, v), v, t) + reps,
   );
   return hint.rough ? `${text} ${t.ease.rough}` : text;
 }
 
-/** En la hoja de hoy, debajo de las variantes. `version` cambia al anotar. */
-export function EaseHint({ variantId, version }: { variantId: string; version: number }) {
+/** Un ejercicio que hoy reemplaza a otro y nunca se ha hecho: con cuánto empezar y de dónde sale. */
+function startText(start: Start, v: LiftVariant, data: Data, t: Dict): string {
+  const other = data.variants.find((x) => x.id === start.other.id)!;
+  const text = t.ease.start(
+    nameOf(other, v),
+    `${weightOf(start.set.weightKg, other, t)} × ${start.set.reps}`,
+    `${weightOf(roundLoad(start.kg, v), v, t)} × ${start.reps}`,
+  );
+  return `${text} ${t.ease.rough}`;
+}
+
+/**
+ * En la hoja de hoy, debajo de las variantes. `version` cambia al anotar. `instead`: las repeticiones que tocan, si hoy
+ * reemplaza a otro ejercicio.
+ */
+export function EaseHint({
+  variantId,
+  version,
+  instead,
+}: {
+  variantId: string;
+  version: number;
+  instead?: RepsWanted | null;
+}) {
   const t = useT();
   const c = useTheme();
   const data = useEases(version);
   const v = data?.variants.find((x) => x.id === variantId);
   const hint = data && v ? hintFor(v, data) : null;
-  if (!data || !v || !hint) return null;
-  const isNew = hint.kind === 'nueva';
+  const start = data && v && !hint && instead ? startFor(v, instead, data) : null;
+  if (!data || !v || (!hint && !start)) return null;
+  const isNew = hint?.kind === 'nueva';
   return (
     <View style={{ marginTop: 10, flexDirection: 'row', gap: 10 }}>
       <Icon name="about" size={20} mono={isNew} color={isNew ? c.tone('#8F8F8F') : undefined} />
@@ -348,7 +368,7 @@ export function EaseHint({ variantId, version }: { variantId: string; version: n
             {t.ease.first}{' '}
           </Txt>
         ) : null}
-        {hintText(hint, v, data, t)}
+        {hint ? hintText(hint, v, data, t) : start && startText(start, v, data, t)}
       </Txt>
     </View>
   );

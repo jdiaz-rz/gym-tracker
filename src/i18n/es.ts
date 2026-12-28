@@ -3,6 +3,7 @@ import { added } from './es/added';
 import { assisted } from './es/assisted';
 import { calories } from './es/calories';
 import { catalog } from './es/catalog';
+import { busy } from './es/busy';
 import { ease } from './es/ease';
 import { common, errors, labels, names } from './es/common';
 import { discomfort } from './es/discomfort';
@@ -65,6 +66,7 @@ export const es = {
   summary,
   catalog,
   ease,
+  busy,
   welcome,
   dayEdit: {
     swapNoWeekday: (name: string) => `${name} queda sin día de la semana.`,
