@@ -14,6 +14,7 @@ import { GymCalories } from '@/ui/calories';
 import { Wide } from '@/ui/pieces';
 import { Button, Card, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
+import { ExercisePicture, usePictures } from '@/ui/exercise-picture';
 import { Icon } from '@/ui/icon';
 import { GymWatch } from '@/ui/watch-gym';
 
@@ -35,6 +36,7 @@ export default function DayHistoryScreen() {
   const db = useSQLiteContext();
   const { fecha } = useLocalSearchParams<{ fecha: string }>();
   const muscleOf = useMuscleOf();
+  const pictures = usePictures();
   const [day, setDay] = useState<DayHistory | null>(null);
 
   useFocusEffect(
@@ -69,7 +71,11 @@ export default function DayHistoryScreen() {
       <GymWatch date={fecha} style={{ marginBottom: space.md }} />
       {day?.exercises.length === 0 ? <Txt muted>{k.noSets}</Txt> : null}
       {day?.exercises.map((e, i) => {
-        const text = (s: { weightKg: number; reps: number }) => summarizeSets([s], e.unit, t, e.timed);
+        const text = (s: { weightKg: number; reps: number }) => {
+          const whole = summarizeSets([s], e.unit, t, e.timed);
+          // En kilos la unidad sobra; en libras o placas sí hay que decirla.
+          return whole.replace(' kg ×', ' ×');
+        };
         return (
           <Pressable
             key={i}
@@ -82,7 +88,8 @@ export default function DayHistoryScreen() {
             }
             style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}>
             <Card style={{ paddingVertical: 14, paddingHorizontal: space.lg, gap: 10 }}>
-              <View style={{ flexDirection: 'row', gap: space.md }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+                <ExercisePicture of={pictures?.get(e.exerciseId)} size={52} />
                 <View style={{ flex: 1 }}>
                   <Txt variant="subheading">{e.exerciseName}</Txt>
                   <Txt variant="small" muted>
@@ -141,10 +148,11 @@ export default function DayHistoryScreen() {
 
 type Box = { id: string; text: string; note: string; /** No cuenta. */ quiet: boolean };
 
-/** Las series en cuadros, de a tres por fila (de a dos desde «32,5 kg × 12», que ya no cabe). */
+/** Las series en cuadros: de a cuatro por fila si caben («80 × 6»), y si no, de a tres o de a dos. */
 function SetBoxes({ sets }: { sets: Box[] }) {
   const c = useTheme();
-  const columns = sets.some((s) => s.text.length > 11) ? 2 : 3;
+  const longest = Math.max(...sets.map((s) => s.text.length));
+  const columns = longest <= 7 ? 4 : longest <= 11 ? 3 : 2;
   const rows = Array.from({ length: Math.ceil(sets.length / columns) }, (_, i) =>
     sets.slice(i * columns, (i + 1) * columns),
   );
@@ -158,8 +166,9 @@ function SetBoxes({ sets }: { sets: Box[] }) {
               style={{
                 flex: 1,
                 paddingVertical: 9,
-                paddingHorizontal: 10,
+                paddingHorizontal: columns === 4 ? 4 : 10,
                 borderRadius: 12,
+                alignItems: 'center',
                 backgroundColor: c.panel,
               }}>
               <Txt

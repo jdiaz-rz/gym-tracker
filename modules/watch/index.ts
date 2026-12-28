@@ -12,6 +12,8 @@ type WatchModule = {
   granted(): WatchPermission[];
   /** Abre la pregunta de Android. Si ya dijo que no dos veces, no sale nada. */
   ask(): Promise<unknown>;
+  /** Abre Samsung Health; false si no está instalada. */
+  openSamsungHealth(): boolean;
   /** Abre la pantalla de Android donde se dan y se quitan. */
   manage(): void;
   /** Los entrenos que empezaron entre esas horas, en milisegundos. */

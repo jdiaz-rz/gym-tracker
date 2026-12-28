@@ -58,7 +58,7 @@ const MIN_MS = 60_000;
 const BPM = { min: 30, max: 240 };
 
 /** Milisegundos que comparten dos ratos. */
-const shared = (a: { startedAt: number; endedAt: number }, b: { startedAt: number; endedAt: number }) =>
+export const shared = (a: { startedAt: number; endedAt: number }, b: { startedAt: number; endedAt: number }) =>
   Math.min(a.endedAt, b.endedAt) - Math.max(a.startedAt, b.startedAt);
 
 /**
@@ -159,7 +159,7 @@ const EARLY_MS = 15 * 60 * 1000;
 export const gymSearch = (setTimes: number[]): { from: number; to: number } | null =>
   setTimes.length ? { from: Math.min(...setTimes) - LATE_MS, to: Math.max(...setTimes) + EARLY_MS } : null;
 
-export type GymWatch = {
+export type Measured = {
   startedAt: number;
   endedAt: number;
   /** Con el reloj andando: si se paró a mitad, sin ese hueco. */
@@ -173,19 +173,23 @@ export type GymWatch = {
  * Lo que midió el reloj del entreno con esas series, o null. Si en alguno se estaban anotando series, son esos; si no,
  * el más cercano que terminó antes de anotarlas. Varios (el reloj se paró y se volvió a prender) se suman.
  */
-export function gymOnWatch(workouts: WatchWorkout[], setTimes: number[]): GymWatch | null {
+export function gymOnWatch(workouts: WatchWorkout[], setTimes: number[]): Measured | null {
   const gym = workouts.filter((w) => w.kind === 'gym').sort((a, b) => a.startedAt - b.startedAt);
   const during = gym.filter((w) => setTimes.some((at) => at >= w.startedAt - EARLY_MS && at <= w.endedAt));
   const before = gym.filter((w) => setTimes.some((at) => at > w.endedAt && at - w.endedAt <= LATE_MS));
   const mine = during.length ? during : before.slice(-1);
-  if (!mine.length) return null;
+  return mine.length ? sumUp(mine) : null;
+}
+
+/** Lo de varios seguidos, como uno solo. */
+export function sumUp(mine: WatchWorkout[]): Measured {
   const sum = (list: number[]) => list.reduce((n, x) => n + x, 0);
   const length = (w: WatchWorkout) => w.endedAt - w.startedAt;
   const beating = mine.filter((w) => w.avgBpm !== null);
   const kcal = mine.flatMap((w) => w.kcal ?? []);
   const highest = mine.flatMap((w) => w.maxBpm ?? []);
   return {
-    startedAt: mine[0].startedAt,
+    startedAt: Math.min(...mine.map((w) => w.startedAt)),
     endedAt: Math.max(...mine.map((w) => w.endedAt)),
     minutes: Math.round(sum(mine.map(length)) / 60_000),
     avgBpm: beating.length

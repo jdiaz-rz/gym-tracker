@@ -16,6 +16,7 @@ import { createOutingTracks, createOutings } from './outings';
 import { addTodayPairs } from './today';
 import { createWarmupSets } from './warmup';
 import { createWatchWorkouts } from './watch';
+import { createWatchOutings } from './watch-outings';
 
 type Migration = (db: SQLiteDatabase) => Promise<void>;
 
@@ -385,6 +386,7 @@ const MIGRATIONS: Migration[] = [
   },
   createDropSets, // 36
   createWatchWorkouts, // 37
+  createWatchOutings, // 38
 ];
 
 async function insertRoutineSeed(db: SQLiteDatabase, r: SeedRoutine) {

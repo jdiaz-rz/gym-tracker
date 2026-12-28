@@ -2,10 +2,12 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { localDate } from '@/domain/logging';
-import { type GymWatch, type WatchWorkout, gymOnWatch, gymSearch } from '@/domain/watch';
+import { workTime } from '@/domain/summary';
+import { type Measured, type WatchWorkout, gymOnWatch, gymSearch } from '@/domain/watch';
 
 import { CALORIES_KEY } from './calories';
 import { getSetting, setSetting } from './settings';
+import { WATCH_COLUMNS, type WatchRow, readWatchRow } from './watch-rows';
 
 /** Migración 37. */
 export async function createWatchWorkouts(db: SQLiteDatabase): Promise<void> {
@@ -27,8 +29,8 @@ export async function createWatchWorkouts(db: SQLiteDatabase): Promise<void> {
   `);
 }
 
-/** Sube cuando cambia lo que se lee o para qué: hay que volver a preguntar. */
-export const CONSENT_VERSION = 1;
+/** Sube cuando cambia lo que se lee o para qué, para saber con cuál texto aceptó. */
+export const CONSENT_VERSION = 2;
 const ON = 'watch';
 const CONSENT = 'watch_consent';
 
@@ -56,31 +58,20 @@ export async function leaveWatch(db: SQLiteDatabase, nowIso: string, erase: bool
   await db.withTransactionAsync(async () => {
     await setSetting(db, ON, '0');
     if (consent && !consent.until) await setSetting(db, CONSENT, JSON.stringify({ ...consent, until: nowIso }));
-    if (erase) await db.runAsync(`DELETE FROM watch_workout`);
+    if (erase) {
+      await db.runAsync(`DELETE FROM watch_workout`);
+      await db.runAsync(`DELETE FROM watch_outing WHERE outing_id IS NULL`);
+    }
   });
 }
-
-const COLUMNS = `id, kind, started_at AS startedAt, ended_at AS endedAt, avg_bpm AS avgBpm, max_bpm AS maxBpm, kcal,
-  distance_m AS distanceM, steps, has_route AS hasRoute`;
-type WatchRow = Omit<WatchWorkout, 'startedAt' | 'endedAt' | 'hasRoute'> & {
-  startedAt: string;
-  endedAt: string;
-  hasRoute: number;
-};
-const read = (r: WatchRow): WatchWorkout => ({
-  ...r,
-  startedAt: Date.parse(r.startedAt),
-  endedAt: Date.parse(r.endedAt),
-  hasRoute: r.hasRoute === 1,
-});
 
 /** Los últimos, del más nuevo al más viejo. */
 export async function lastWatchWorkouts(db: SQLiteDatabase, limit: number): Promise<WatchWorkout[]> {
   const rows = await db.getAllAsync<WatchRow>(
-    `SELECT ${COLUMNS} FROM watch_workout ORDER BY started_at DESC LIMIT ?`,
+    `SELECT ${WATCH_COLUMNS} FROM watch_workout ORDER BY started_at DESC LIMIT ?`,
     limit,
   );
-  return rows.map(read);
+  return rows.map(readWatchRow);
 }
 
 export async function countWatchWorkouts(db: SQLiteDatabase): Promise<number> {
@@ -137,6 +128,11 @@ export async function saveWatchWorkouts(db: SQLiteDatabase, workouts: WatchWorko
   });
 }
 
+export type GymWatch = Measured & {
+  /** Desde la primera serie hasta la última, para comparar. */
+  sets: { from: number; to: number; minutes: number };
+};
+
 /** Lo que midió el reloj del entreno de un día; null si no se anotaron series o el reloj no midió nada en ese rato. */
 export async function loadGymWatch(db: SQLiteDatabase, date: string): Promise<GymWatch | null> {
   const rows = await db.getAllAsync<{ at: string }>(
@@ -147,11 +143,15 @@ export async function loadGymWatch(db: SQLiteDatabase, date: string): Promise<Gy
   const search = gymSearch(times);
   if (!search) return null;
   const workouts = await db.getAllAsync<WatchRow>(
-    `SELECT ${COLUMNS} FROM watch_workout WHERE kind = 'gym' AND ended_at >= ? AND started_at <= ?`,
+    `SELECT ${WATCH_COLUMNS} FROM watch_workout WHERE kind = 'gym' AND ended_at >= ? AND started_at <= ?`,
     new Date(search.from).toISOString(),
     new Date(search.to).toISOString(),
   );
-  const measured = gymOnWatch(workouts.map(read), times);
+  const measured = gymOnWatch(workouts.map(readWatchRow), times);
+  if (!measured) return null;
+  const work = workTime(rows.map((r) => r.at))!;
+  const sets = { from: Date.parse(work.from), to: Date.parse(work.to), minutes: work.minutes };
   // Quien quitó las calorías en Ajustes tampoco quiere las del reloj.
-  return measured && (await getSetting(db, CALORIES_KEY)) === '0' ? { ...measured, kcal: null } : measured;
+  const kcal = (await getSetting(db, CALORIES_KEY)) === '0' ? null : measured.kcal;
+  return { ...measured, kcal, sets };
 }

@@ -43,8 +43,8 @@ export function BigTime({ minutes }: { minutes: number }) {
   );
 }
 
-/** «6:10 a 7:22 p. m.»: la mañana o la tarde se dice una sola vez si es la misma. */
-export function clockRange(from: string, to: string, t: Dict): string {
+/** «6:10» y «7:22 p. m.»: la mañana o la tarde se dice una sola vez si es la misma. */
+export function clockPair(from: string, to: string, t: Dict): [string, string] {
   const s = t.summary;
   const part = (iso: string) => {
     const d = new Date(iso);
@@ -52,8 +52,11 @@ export function clockRange(from: string, to: string, t: Dict): string {
     return { time, half: d.getHours() < 12 ? s.am : s.pm };
   };
   const [a, b] = [part(from), part(to)];
-  return s.range(a.half === b.half ? a.time : `${a.time} ${a.half}`, `${b.time} ${b.half}`);
+  return [a.half === b.half ? a.time : `${a.time} ${a.half}`, `${b.time} ${b.half}`];
 }
+
+/** «De 6:10 a 7:22 p. m.» */
+export const clockRange = (from: string, to: string, t: Dict): string => t.summary.range(...clockPair(from, to, t));
 
 /** El espacio a cada lado de la línea que separa dos números. */
 export const FIGURE_GAP = 12;

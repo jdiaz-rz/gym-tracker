@@ -21,6 +21,7 @@ import { TextButton, Wide } from '@/ui/pieces';
 import { syncReminders } from '@/ui/plan-reminders';
 import { Button, Card, SectionLabel, Segments, Txt, ScreenTitle, withTypeface } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
+import { OutingWatchCard } from '@/ui/watch-outing';
 
 const finish = () => (router.canGoBack() ? router.back() : router.replace('/registrar'));
 
@@ -198,6 +199,7 @@ export default function OutingScreen() {
         ) : null}
       </View>
 
+      {id ? <OutingWatchCard id={id} style={{ marginTop: space.sm }} /> : null}
       {id ? (
         <>
           <SectionLabel>{k.sport}</SectionLabel>

@@ -16,6 +16,8 @@ export type Outing = {
   climbM: number | null;
   /** Se grabó con GPS: tiene recorrido. */
   hasPath: boolean;
+  /** El reloj también la midió (`unida`) o solo la midió él (`agregada`). */
+  watch?: 'unida' | 'agregada';
 };
 
 export type OutingValues = Pick<Outing, 'date' | 'durationSec' | 'distanceM' | 'climbM'>;

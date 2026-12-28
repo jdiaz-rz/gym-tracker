@@ -164,13 +164,13 @@ export default function SummaryScreen() {
             </View>
           ) : null}
           <GymCalories ruled date={today} style={{ marginTop: space.lg }} />
-          {sets ? <GymWatch fresh date={today} style={{ marginTop: 14 }} /> : null}
         </View>
       </View>
 
       <View style={[contentWidth, { paddingHorizontal: space.xl }]}>
         <View style={{ marginTop: space.md, gap: space.sm }}>
           {big ? <RankUpPanel news={big} by={how(big)} /> : null}
+          {sets ? <GymWatch fresh date={today} /> : null}
           {sets && !records.length ? (
             <Card style={{ paddingVertical: 18, paddingHorizontal: space.lg, flexDirection: 'row', gap: 14 }}>
               <Icon name="cup" size={32} color={c.tone('#8F8F8F')} mono />

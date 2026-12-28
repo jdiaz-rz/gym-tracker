@@ -23,6 +23,7 @@ import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { TopBar } from '@/ui/top-bar';
 import { useOutingWeek } from '@/ui/use-outing-week';
 import { useToday } from '@/ui/use-today';
+import { WatchOffer } from '@/ui/watch-outing';
 import { WeekGoal } from '@/ui/week-goal';
 
 export default function LogScreen() {
@@ -52,6 +53,7 @@ export default function LogScreen() {
           <GpsCard recording={recording} onPress={() => router.push('/grabar')} />
         </Wide>
       ) : null}
+      {shown ? <WatchOffer sport={sport.id} today={today} onChanged={reload} /> : null}
       {shown?.hasPlan ? (
         <View style={{ marginTop: recording ? space.sm : 0, gap: space.sm }}>
           {recording ? null : (

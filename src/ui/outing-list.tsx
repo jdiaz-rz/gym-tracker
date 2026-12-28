@@ -127,7 +127,11 @@ export function OutingList({
         const time = durationText(o.durationSec);
         const kcal = roundCalories(outingCalories(o, sport.effort, weights ?? []) ?? 0);
         const details: { icon: IconName; text: string | null }[] = [
-          { icon: 'rest', text: o.distanceM === null ? null : time },
+          {
+            icon: 'rest',
+            // Cuando solo la midió el reloj se dice, porque ni se grabó ni se escribió.
+            text: o.watch === 'agregada' ? `${time}, ${t.watch.offer.byWatch}` : o.distanceM === null ? null : time,
+          },
           { icon: 'pace', text: speedText(o, sport, t) },
           { icon: 'climb', text: o.climbM === null ? null : `${o.climbM} m` },
           { icon: 'calories', text: kcal ? t.calories.amount(kcal.toLocaleString(t.common.locale)) : null },

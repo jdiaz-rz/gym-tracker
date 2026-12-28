@@ -6,6 +6,11 @@
   <uses-permission android:name="android.permission.health.READ_DISTANCE" />
   <uses-permission android:name="android.permission.health.READ_STEPS" />
 
+  <!-- Sin esto, Android no deja saber si está instalada para abrirla. -->
+  <queries>
+    <package android:name="com.sec.android.app.shealth" />
+  </queries>
+
   <application>
     <!-- Lo que Android abre al preguntar para qué quiere la app esos datos. Sin esto no deja pedir el permiso. -->
     <activity

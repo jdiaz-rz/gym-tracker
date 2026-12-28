@@ -118,6 +118,47 @@ export function LinkRow({
   );
 }
 
+/** Lo mismo dentro de un panel: con su icono y una línea que lo resume. La raya la pone `RowsCard`. */
+export function FoldRow({
+  icon,
+  title,
+  detail,
+  children,
+}: {
+  icon: IconName;
+  title: string;
+  detail: string;
+  children: ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  return (
+    <View>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ expanded: open }}
+        onPress={() => setOpen(!open)}
+        style={({ pressed }) => ({
+          minHeight: 72,
+          paddingVertical: space.md,
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 14,
+          opacity: pressed ? 0.6 : 1,
+        })}>
+        <Icon name={icon} size={30} />
+        <View style={{ flex: 1, gap: 1 }}>
+          <Txt variant="subheading">{title}</Txt>
+          <Txt variant="small" muted>
+            {detail}
+          </Txt>
+        </View>
+        <Icon name={open ? 'up' : 'down'} size={20} />
+      </Pressable>
+      {open ? <View style={{ paddingLeft: 44, paddingBottom: space.lg, gap: space.sm }}>{children}</View> : null}
+    </View>
+  );
+}
+
 /** Renglón que se abre y muestra lo que lleva dentro. */
 export function Fold({
   title,

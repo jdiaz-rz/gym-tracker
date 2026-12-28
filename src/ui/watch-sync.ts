@@ -4,6 +4,7 @@ import { useEffect, useSyncExternalStore } from 'react';
 import { AppState } from 'react-native';
 
 import { isWatchOn, lastWatchWorkouts, saveWatchWorkouts, setTimesSince } from '@/db/watch';
+import { settleWatchOutings } from '@/db/watch-outings';
 import { type UnusedWorkout, searchFrom, unusedWorkouts, usefulWorkouts } from '@/domain/watch';
 
 import { Watch } from '../../modules/watch';
@@ -28,6 +29,9 @@ let queue: Promise<unknown> = Promise.resolve();
 /** Lo que llegó en la última búsqueda y no se usa. No se guarda. */
 let unused: UnusedWorkout[] = [];
 export const lastUnused = () => unused;
+/** Cuándo se buscó por última vez desde que se abrió la app. */
+let searchedAt: number | null = null;
+export const lastSearch = () => searchedAt;
 
 export function readWatch(db: SQLiteDatabase): Promise<WatchRead> {
   const next = queue.then(() => run(db)).catch((): WatchRead => 'falla');
@@ -47,6 +51,8 @@ async function run(db: SQLiteDatabase): Promise<WatchRead> {
   const found = usefulWorkouts(raw, setTimes);
   unused = unusedWorkouts(raw, setTimes);
   if (found.length) await saveWatchWorkouts(db, found);
+  await settleWatchOutings(db);
+  searchedAt = Date.now();
   if (raw.length) {
     version++;
     listeners.forEach((fn) => fn());

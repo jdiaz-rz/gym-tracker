@@ -1,4 +1,4 @@
-// Lo que suma el mes en «Todo»: el tiempo repartido por deporte y los números grandes, con los del mes anterior.
+// Lo que suma el mes en «Todo»: el tiempo de cada deporte con su barra y los números grandes, con los del mes anterior.
 import { Pressable, View } from 'react-native';
 
 import type { AllTotals, SportTotals } from '@/domain/all-sports';
@@ -8,18 +8,10 @@ import type { SportId } from '@/domain/sports';
 import { useT } from '@/i18n';
 import type { Dict } from '@/i18n/es';
 import { space, useTheme } from '@/theme';
-import type { Tone } from '@/theme/light-tones';
 import { sportIcon } from '@/ui/all-sports-parts';
 import { Icon } from '@/ui/icon';
 import { monthTime } from '@/ui/month-parts';
 import { Card, Txt } from '@/ui/primitives';
-
-/** Cada deporte tiene siempre su color, aunque cambie de puesto. */
-const TONES: Record<Exclude<SportId, 'gym'>, Tone> = {
-  ciclismo: '#F2F2F2',
-  running: '#8F8F8F',
-  caminata: '#5A5A5A',
-};
 
 /** Qué tanto de cada deporte: «18 entrenos, 160.420 kg» o «5 salidas, 27,9 km». */
 function amountOf({ sport, count, totals }: SportTotals, t: Dict): string {
@@ -46,8 +38,8 @@ export function TimeCard({
   const c = useTheme();
   const t = useT();
   const k = t.allSports;
-  const colorOf = (sport: SportId) => (sport === 'gym' ? c.accentBright : c.tone(TONES[sport]));
-  const timed = sports.filter((s) => s.totals.minutes > 0);
+  /** La barra de cada uno se mide con el que tuvo más tiempo. Con uno solo no hay nada que comparar. */
+  const longest = sports.length > 1 ? Math.max(...sports.map((s) => s.totals.minutes)) : 0;
   return (
     <Card style={{ marginTop: space.sm, paddingHorizontal: space.lg, paddingTop: 18, paddingBottom: space.xs }}>
       <Txt variant="small" muted>
@@ -61,22 +53,6 @@ export function TimeCard({
           {before}
         </Txt>
       ) : null}
-      {timed.length > 1 ? (
-        <View aria-hidden style={{ marginTop: space.lg, marginBottom: space.sm, flexDirection: 'row', gap: 3 }}>
-          {timed.map(({ sport, totals }) => (
-            <View
-              key={sport}
-              style={{
-                flex: totals.minutes,
-                height: 14,
-                minWidth: 6,
-                borderRadius: 5,
-                backgroundColor: colorOf(sport),
-              }}
-            />
-          ))}
-        </View>
-      ) : null}
       {sports.map((s, i) => (
         <Pressable
           key={s.sport}
@@ -84,8 +60,8 @@ export function TimeCard({
           accessibilityHint={k.open(t.sports.names[s.sport])}
           onPress={() => onSport(s.sport)}
           style={({ pressed }) => ({
-            minHeight: 68,
-            paddingVertical: space.sm,
+            minHeight: 86,
+            paddingVertical: space.md,
             borderTopWidth: i ? 1 : 0,
             borderTopColor: c.border,
             flexDirection: 'row',
@@ -94,18 +70,30 @@ export function TimeCard({
             opacity: pressed ? 0.6 : 1,
           })}>
           <Icon name={sportIcon(s.sport)} size={34} />
-          <View style={{ flex: 1, gap: 2 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-              <Txt variant="subheading">{t.sports.names[s.sport]}</Txt>
-              {timed.length > 1 && s.totals.minutes ? (
-                <View style={{ width: 12, height: 12, borderRadius: 4, backgroundColor: colorOf(s.sport) }} />
-              ) : null}
+          <View style={{ flex: 1 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: space.sm }}>
+              <Txt variant="subheading" style={{ flex: 1 }}>
+                {t.sports.names[s.sport]}
+              </Txt>
+              {s.totals.minutes ? <Txt variant="subheading">{monthTime(s.totals.minutes, t)}</Txt> : null}
             </View>
             <Txt variant="small" muted>
               {amountOf(s, t)}
             </Txt>
+            {longest ? (
+              <View aria-hidden style={{ marginTop: space.sm, height: 8, borderRadius: 4, backgroundColor: c.panel }}>
+                <View
+                  style={{
+                    width: `${(s.totals.minutes / longest) * 100}%`,
+                    minWidth: s.totals.minutes ? 8 : 0,
+                    height: 8,
+                    borderRadius: 4,
+                    backgroundColor: c.accentBright,
+                  }}
+                />
+              </View>
+            ) : null}
           </View>
-          {s.totals.minutes ? <Txt style={{ fontWeight: '600' }}>{monthTime(s.totals.minutes, t)}</Txt> : null}
         </Pressable>
       ))}
     </Card>

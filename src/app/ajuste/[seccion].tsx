@@ -1,6 +1,7 @@
 // Un apartado de Ajustes en su propia pantalla.
 import { Stack, useLocalSearchParams } from 'expo-router';
-import { ScrollView } from 'react-native';
+import { useRef } from 'react';
+import { ScrollView, type ScrollViewInstance } from 'react-native';
 
 import { useT } from '@/i18n';
 import { contentWidth, space, useTheme } from '@/theme';
@@ -31,9 +32,11 @@ export default function SettingsSectionScreen() {
   const t = useT();
   const { seccion } = useLocalSearchParams<{ seccion: string }>();
   const id = seccion in SECTIONS ? (seccion as SectionId) : null;
-  const Body = id ? SECTIONS[id] : null;
+  const Body = id && id !== 'reloj' ? SECTIONS[id] : null;
+  const scroll = useRef<ScrollViewInstance>(null);
   return (
     <ScrollView
+      ref={scroll}
       style={{ flex: 1, backgroundColor: c.background }}
       contentContainerStyle={[
         contentWidth,
@@ -46,7 +49,13 @@ export default function SettingsSectionScreen() {
           {t.routines.deload.intro}
         </Txt>
       ) : null}
-      {Body ? <Body /> : <Txt muted>{t.settings.missing}</Txt>}
+      {id === 'reloj' ? (
+        <WatchSettings toTop={() => scroll.current?.scrollTo({ y: 0 })} />
+      ) : Body ? (
+        <Body />
+      ) : (
+        <Txt muted>{t.settings.missing}</Txt>
+      )}
     </ScrollView>
   );
 }

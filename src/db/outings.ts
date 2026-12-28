@@ -38,10 +38,15 @@ export async function createOutingTracks(db: SQLiteDatabase): Promise<void> {
 }
 
 const COLUMNS = `id, sport, date, duration_sec AS durationSec, distance_m AS distanceM, climb_m AS climbM,
-  EXISTS (SELECT 1 FROM outing_track WHERE outing_id = outing.id) AS hasPath`;
+  EXISTS (SELECT 1 FROM outing_track WHERE outing_id = outing.id) AS hasPath,
+  (SELECT MAX(added) FROM watch_outing WHERE outing_id = outing.id) AS added`;
 
-type OutingRow = Omit<Outing, 'hasPath'> & { hasPath: number };
-const read = (row: OutingRow): Outing => ({ ...row, hasPath: row.hasPath === 1 });
+type OutingRow = Omit<Outing, 'hasPath' | 'watch'> & { hasPath: number; added: number | null };
+const read = ({ added, ...row }: OutingRow): Outing => ({
+  ...row,
+  hasPath: row.hasPath === 1,
+  ...(added === null ? null : { watch: added ? 'agregada' : 'unida' }),
+});
 
 /** Las salidas de un deporte entre dos fechas (incluidas), la más nueva primero. */
 export async function listOutings(
@@ -90,7 +95,13 @@ export async function getOuting(db: SQLiteDatabase, id: string): Promise<Outing 
   return row && read(row);
 }
 
-export async function addOuting(db: SQLiteDatabase, sport: OutingSportId, v: OutingValues): Promise<string> {
+export async function addOuting(
+  db: SQLiteDatabase,
+  sport: OutingSportId,
+  v: OutingValues,
+  /** Cuándo terminó; sin decirlo, ahora. */
+  at = new Date().toISOString(),
+): Promise<string> {
   const id = Crypto.randomUUID();
   await db.runAsync(
     `INSERT INTO outing (id, sport, date, duration_sec, distance_m, climb_m, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)`,
@@ -100,7 +111,7 @@ export async function addOuting(db: SQLiteDatabase, sport: OutingSportId, v: Out
     v.durationSec,
     v.distanceM,
     v.climbM,
-    new Date().toISOString(),
+    at,
   );
   return id;
 }

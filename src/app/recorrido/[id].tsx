@@ -20,6 +20,7 @@ import { Button, ScreenTitle, SectionLabel, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { RouteDrawing } from '@/ui/route-drawing';
 import { SplitRows } from '@/ui/split-rows';
+import { OutingWatchCard } from '@/ui/watch-outing';
 
 type Loaded = { outing: Outing; path: PathPoint[][]; climbFromGps: boolean };
 
@@ -133,6 +134,7 @@ export default function RouteScreen() {
         ))}
       </View>
       {weights?.length === 0 ? <NeedsWeight style={{ marginTop: space.md }} /> : null}
+      <OutingWatchCard id={id} style={{ marginTop: space.lg }} />
 
       {path.length ? (
         <>

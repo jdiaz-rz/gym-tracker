@@ -68,20 +68,28 @@ const EXTRA = {
     ['path', { strokeWidth: 1.2, strokeOpacity: 0.62, d: 'M9 4v13.500M15 6.500V20' }],
     ['path', { stroke: '#b32424', strokeWidth: 1.9, d: 'M5.500 15l3.500-4 6 3.500 3.500-5' }],
   ],
+  /** El reloj y el pulso, del tablero «Tu reloj». */
   watch: [
-    ['path', { d: 'M8.6 7l.65-4h5.5l.65 4M8.6 17l.65 4h5.5l.65-4' }],
-    ['circle', { cx: 12, cy: 12, r: 6.25 }],
-    ['path', { fill: 'currentColor', fillOpacity: 0.18, stroke: 'none', d: 'M12 5.750a6.250 6.250 0 0 1 0 12.500z' }],
-    ['path', { stroke: '#b32424', strokeWidth: 1.7, d: 'M8 12.250h1.700l1.300-2.750 1.900 5 1.300-2.250H16' }],
+    ['path', { d: 'M8.500 6l.7-3.500h5.600L15.500 6M8.500 18l.7 3.500h5.600L15.500 18' }],
+    ['path', { d: 'M12 5.500l5.500 3.200v6.600L12 18.500l-5.500-3.200V8.700z' }],
+    ['path', { stroke: '#b32424', strokeWidth: 1.7, d: 'M8.500 12.200h1.700l1.300-2.700 1.500 5 1.100-2.300h1.400' }],
   ],
   pulse: [
+    ['path', { d: 'M12 20L3.500 11.500V7L7 4l5 3 5-3 3.500 3v4.500z' }],
+    ['path', { stroke: '#b32424', strokeWidth: 1.7, d: 'M3.800 11.800h4.700l1.500-3 2.500 5.500 1.500-2.500h6' }],
+  ],
+  /** Algo que llegó y no se sabe qué es. */
+  unknown: [
+    ['rect', { x: 3, y: 5, width: 13, height: 16, rx: 1.5 }],
+    ['path', { strokeWidth: 1.2, strokeOpacity: 0.62, d: 'M6 13.500h7M6 17h5' }],
+    ['circle', { cx: 17, cy: 7, r: 5, fill: '#b32424', stroke: 'none' }],
     [
       'path',
       {
-        d: 'M12 20.250C6.500 16.500 3.250 13 3.250 9.250a4.600 4.600 0 0 1 8.750-2 4.600 4.600 0 0 1 8.750 2c0 3.750-3.250 7.250-8.750 11z',
+        stroke: '#ffffff',
+        d: 'M15.500 5.900c0-1 .7-1.500 1.500-1.500s1.500.5 1.500 1.300c0 1-1.500 1.100-1.500 2.200M17 9v1',
       },
     ],
-    ['path', { stroke: '#b32424', strokeWidth: 1.9, d: 'M3.500 12.250h4.250l1.750-3.500 2.750 6.500 2-3h6.250' }],
   ],
   /** La copa: metas y récords. */
   cup: [

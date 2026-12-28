@@ -1,17 +1,19 @@
-// Lo que midió el reloj de un entreno, aparte de lo que calcula la app.
+// Lo que midió el reloj de un entreno, aparte de lo que calcula la app, y por qué los dos tiempos no son iguales.
 import { useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useEffect, useState } from 'react';
 import { type StyleProp, View, type ViewStyle } from 'react-native';
 
-import { loadGymWatch } from '@/db/watch';
-import type { GymWatch as Measured } from '@/domain/watch';
+import { type GymWatch as Measured, loadGymWatch } from '@/db/watch';
 import { useT } from '@/i18n';
 import { space, useTheme } from '@/theme';
-import { Icon } from '@/ui/icon';
-import { Txt } from '@/ui/primitives';
-import { FIGURE_GAP, Figure, clockRange } from '@/ui/summary-parts';
+import { monthTime } from '@/ui/month-parts';
+import { Card, Txt } from '@/ui/primitives';
+import { clockPair } from '@/ui/summary-parts';
+import { Rule, WatchCard, WatchHead, watchFigures } from '@/ui/watch-parts';
 import { readWatch, useWatchVersion } from '@/ui/watch-sync';
+
+const LABEL_WIDTH = 84;
 
 export function GymWatch({
   date,
@@ -23,10 +25,9 @@ export function GymWatch({
   fresh?: boolean;
   style?: StyleProp<ViewStyle>;
 }) {
-  const c = useTheme();
   const db = useSQLiteContext();
   const t = useT();
-  const k = t.watch.gym;
+  const k = t.watch.measured;
   const version = useWatchVersion();
   const [m, setMeasured] = useState<Measured | null>(null);
   // Solo se espera si se pudo leer: sin permiso no va a llegar.
@@ -50,41 +51,85 @@ export function GymWatch({
       };
     }, [db, date, version]),
   );
-  if (!m && !waiting) return null;
+  if (m)
+    return (
+      <WatchCard
+        title={k.title}
+        note={m.avgBpm === null ? undefined : k.note}
+        figures={watchFigures(m, t)}
+        style={style}>
+        <Rule />
+        <TwoTimes measured={m} />
+      </WatchCard>
+    );
+  return waiting ? (
+    <Card style={[{ padding: space.lg }, style]}>
+      <WatchHead title={k.title} note={k.waiting} />
+    </Card>
+  ) : null;
+}
+
+/** El tiempo del reloj y el de las series, cada uno en su lugar de la misma línea. */
+function TwoTimes({ measured: { startedAt, endedAt, minutes, sets } }: { measured: Measured }) {
+  const c = useTheme();
+  const t = useT();
+  const k = t.watch.measured;
+  const from = Math.min(startedAt, sets.from);
+  const to = Math.max(endedAt, sets.to);
+  const place = (a: number, b: number) => ({ before: a - from, length: Math.max(1, b - a), after: to - b });
+  const bars = [
+    { label: k.watch, minutes, color: c.tone('#4A4A4A'), ink: c.text, at: place(startedAt, endedAt) },
+    { label: k.sets, minutes: sets.minutes, color: c.accent, ink: c.onAccent, at: place(sets.from, sets.to) },
+  ];
   const iso = (at: number) => new Date(at).toISOString();
-  const figures = m
-    ? [
-        { value: m.avgBpm, extra: ` ${k.bpm}`, label: k.average },
-        { value: m.maxBpm, extra: ` ${k.bpm}`, label: k.max },
-        { value: m.kcal, extra: ' kcal', label: k.calories },
-      ].filter((f) => f.value !== null)
-    : [];
+  const hours = clockPair(iso(from), iso(to), t);
   return (
-    <View style={[{ paddingTop: 14, borderTopWidth: 1, borderTopColor: c.border, gap: space.md }, style]}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
-        <Icon name="watch" size={26} />
-        <View style={{ flex: 1 }}>
-          <Txt style={{ fontWeight: '600' }}>{k.title}</Txt>
-          <Txt variant="small" muted>
-            {m
-              ? `${clockRange(iso(m.startedAt), iso(m.endedAt), t)}, ${t.month.time(Math.floor(m.minutes / 60), m.minutes % 60)}`
-              : k.waiting}
+    <View style={{ gap: space.sm }}>
+      {bars.map(({ label, minutes: time, color, ink, at }) => {
+        const wide = at.length > (to - from) * 0.35;
+        const text = (
+          <Txt
+            variant="small"
+            numberOfLines={1}
+            style={{ fontSize: 13, fontWeight: '600', color: wide ? ink : c.text }}>
+            {monthTime(time, t)}
           </Txt>
-        </View>
+        );
+        return (
+          <View key={label} accessible style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <Txt variant="small" muted style={{ width: LABEL_WIDTH }}>
+              {label}
+            </Txt>
+            <View style={{ flex: 1, flexDirection: 'row' }}>
+              <View style={{ flex: at.before }} />
+              <View
+                style={{
+                  flex: at.length,
+                  minWidth: 6,
+                  height: 26,
+                  borderRadius: 8,
+                  backgroundColor: color,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}>
+                {wide ? text : null}
+              </View>
+              <View style={{ flex: at.after }} />
+            </View>
+            {wide ? null : <View style={{ paddingLeft: space.sm }}>{text}</View>}
+          </View>
+        );
+      })}
+      <View style={{ paddingLeft: LABEL_WIDTH, flexDirection: 'row', justifyContent: 'space-between' }}>
+        {hours.map((hour) => (
+          <Txt key={hour} variant="small" muted style={{ fontSize: 13 }}>
+            {hour}
+          </Txt>
+        ))}
       </View>
-      {figures.length ? (
-        <View style={{ flexDirection: 'row', gap: FIGURE_GAP }}>
-          {figures.map((f, i) => (
-            <Figure
-              key={f.label}
-              first={i === 0}
-              value={f.value!.toLocaleString(t.common.locale)}
-              extra={f.extra}
-              label={f.label}
-            />
-          ))}
-        </View>
-      ) : null}
+      <Txt variant="small" muted style={{ marginTop: 6 }}>
+        {k.why}
+      </Txt>
     </View>
   );
 }

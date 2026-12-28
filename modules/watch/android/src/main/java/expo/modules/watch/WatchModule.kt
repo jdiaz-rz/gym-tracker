@@ -44,6 +44,13 @@ class WatchModule : Module() {
       )
     }
 
+    // Abre Samsung Health; false si no está instalada.
+    Function("openSamsungHealth") {
+      val open = context.packageManager.getLaunchIntentForPackage("com.sec.android.app.shealth")
+      if (open != null) context.startActivity(open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+      open != null
+    }
+
     // La pantalla de Android donde se dan y se quitan estos permisos.
     Function("manage") {
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
