@@ -13,9 +13,9 @@ Hecho todo lo que se escogió: arrastrar para ordenar en Editar hoy, Editar día
 
 Para otro gesto así: que se sepa que existe, con un botón que haga lo mismo o un texto que lo diga, porque un gesto escondido no se descubre solo.
 
-## Widgets: falta verlos en un celular (2026-12-27)
+## Widgets: lo que falta ver (2026-12-27)
 
-- Los estados nuevos de Hoy, «Tu semana» y «Tu salida» están hechos y sin ver en pantalla: en cada tamaño, claro y oscuro, y grabando (pausa, terminar, y que se cierre la app a la mitad).
+- Vistos en el celular simulado en todos sus tamaños, y grabando. Falta: en pausa, con la app cerrada a la mitad de una salida, y en la cuadrícula de Samsung.
 
 ## Fortka en iPhone (lo preguntó el 27 de diciembre de 2026)
 
