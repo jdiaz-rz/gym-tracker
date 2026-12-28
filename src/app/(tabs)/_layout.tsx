@@ -7,7 +7,8 @@ import { useT } from '@/i18n';
 import { useTheme } from '@/theme';
 import { currentSport } from '@/ui/current-sport';
 import { welcomePending } from '@/ui/first-time';
-import { StatusShade, tabBarOptions, tabOptions } from '@/ui/tab-options';
+import { tabBarOptions, tabOptions } from '@/ui/tab-options';
+import { WithTopBar } from '@/ui/top-bar';
 
 // Hoy queda en el centro y es donde abre la app; a la izquierda lo de planear, a la derecha lo de ver.
 export const unstable_settings = { initialRouteName: 'index' };
@@ -27,10 +28,9 @@ export default function TabsLayout() {
       backBehavior="initialRoute"
       screenOptions={tabBarOptions(c, insets.bottom)}
       screenLayout={({ children, route }) => (
-        <>
+        <WithTopBar sport="gym" raised={route.name === 'index'}>
           {children}
-          <StatusShade raised={route.name === 'index'} />
-        </>
+        </WithTopBar>
       )}>
       <Tabs.Screen name="semana" options={tabOptions(t.tabs.week, 'week', c)} />
       <Tabs.Screen name="rutinas" options={tabOptions(t.tabs.routines, 'routines', c)} />

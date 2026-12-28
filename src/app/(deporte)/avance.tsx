@@ -3,7 +3,6 @@ import { useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useT } from '@/i18n';
 import type { Dict } from '@/i18n/es';
@@ -18,7 +17,6 @@ import { contentWidth, space, useTheme } from '@/theme';
 import { useOutingSport } from '@/ui/current-sport';
 import { Card, SectionLabel, Txt, ScreenTitle } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
-import { TopBar } from '@/ui/top-bar';
 import { useToday } from '@/ui/use-today';
 import { WeekBars } from '@/ui/week-bars';
 import { Icon, type IconName } from '@/ui/icon';
@@ -34,7 +32,6 @@ function Progress({ sport }: { sport: ReturnType<typeof useOutingSport> }) {
   const t = useT();
   const k = t.sports.progress;
   const db = useSQLiteContext();
-  const insets = useSafeAreaInsets();
   const today = useToday();
   const [outings, setOutings] = useState<Outing[] | null>(null);
   const [goal, setGoal] = useState<number | null>(null);
@@ -61,10 +58,9 @@ function Progress({ sport }: { sport: ReturnType<typeof useOutingSport> }) {
       style={{ flex: 1, backgroundColor: c.background }}
       contentContainerStyle={[
         contentWidth,
-        { paddingTop: insets.top + space.md, paddingHorizontal: space.xl, paddingBottom: space.xxl + REST_BAR_SPACE },
+        { paddingTop: space.md, paddingHorizontal: space.xl, paddingBottom: space.xxl + REST_BAR_SPACE },
       ]}>
-      <TopBar sport={sport.id} />
-      <ScreenTitle style={{ marginTop: space.lg }}>{t.tabs.progress}</ScreenTitle>
+      <ScreenTitle>{t.tabs.progress}</ScreenTitle>
       {outings === null ? (
         <Txt muted style={{ marginTop: space.xl }}>
           {t.today.screen.loading}

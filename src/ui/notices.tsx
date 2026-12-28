@@ -32,7 +32,8 @@ type Stack = {
 };
 const StackContext = createContext<Stack | null>(null);
 
-export function NoticeStack({ children }: { children: ReactNode }) {
+/** `flush`: sin espacio encima, si ya lo pone la pantalla. */
+export function NoticeStack({ flush, children }: { flush?: boolean; children: ReactNode }) {
   const [shown, setShown] = useState<Shown>({});
   /** Lo que se abrió a mano; null es que se cerró todo. */
   const [picked, setPicked] = useState<NoticeId | null | undefined>(undefined);
@@ -54,7 +55,7 @@ export function NoticeStack({ children }: { children: ReactNode }) {
   const some = Object.keys(shown).length > 0;
   return (
     <StackContext value={value}>
-      <Card style={{ display: some ? 'flex' : 'none', marginTop: space.md, paddingHorizontal: space.lg }}>
+      <Card style={{ display: some ? 'flex' : 'none', marginTop: flush ? 0 : space.md, paddingHorizontal: space.lg }}>
         {children}
       </Card>
     </StackContext>

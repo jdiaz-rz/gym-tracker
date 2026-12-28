@@ -3,7 +3,6 @@ import { useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 import { ScrollView, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { firstActivityDate, loadActivities } from '@/db/all-sports';
 import { type Activity, allTotals, bySport, comparedSpan, sportsByDate, within } from '@/domain/all-sports';
@@ -21,7 +20,7 @@ import { monthTime } from '@/ui/month-parts';
 import { openSport } from '@/ui/open-sport';
 import { Card, ScreenTitle, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
-import { TopBar } from '@/ui/top-bar';
+import { WithTopBar } from '@/ui/top-bar';
 import { useToday } from '@/ui/use-today';
 
 export default function AllSportsScreen() {
@@ -29,7 +28,6 @@ export default function AllSportsScreen() {
   const t = useT();
   const k = t.allSports;
   const db = useSQLiteContext();
-  const insets = useSafeAreaInsets();
   const today = useToday();
   const [at, setAt] = useState(() => readMonth(today.slice(0, 7))!);
   const [day, setDay] = useState<string | null>(today);
@@ -84,95 +82,96 @@ export default function AllSportsScreen() {
   };
 
   return (
-    <ScrollView
-      style={{ flex: 1, backgroundColor: c.background }}
-      contentContainerStyle={[
-        contentWidth,
-        { paddingTop: insets.top + space.md, paddingHorizontal: space.xl, paddingBottom: space.xxl + REST_BAR_SPACE },
-      ]}>
-      <TopBar sport="todo" />
-      <ScreenTitle style={{ marginTop: space.lg }}>{k.name}</ScreenTitle>
+    <WithTopBar sport="todo">
+      <ScrollView
+        style={{ flex: 1, backgroundColor: c.background }}
+        contentContainerStyle={[
+          contentWidth,
+          { paddingTop: space.md, paddingHorizontal: space.xl, paddingBottom: space.xxl + REST_BAR_SPACE },
+        ]}>
+        <ScreenTitle>{k.name}</ScreenTitle>
 
-      <Card style={{ marginTop: 18, padding: space.lg }}>
-        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: space.md }}>
-          <Txt accessibilityRole="header" variant="heading" style={{ flex: 1 }}>
-            {k.week}
-          </Txt>
-          <Txt variant="small" muted>
-            {k.activeDays(allTotals(week).days)}
-          </Txt>
-        </View>
-        <WeekStrip dates={dates} sports={sportsByDate(week)} today={today} chosen={day} onDay={choose} />
-      </Card>
-
-      <Card style={{ marginTop: space.sm, padding: space.lg, paddingTop: space.sm }}>
-        <MonthHeader
-          year={at.year}
-          month={at.month}
-          detail={ready ? (shown === 'todos' ? k.activeDays(count) : k.days(count)) : ' '}
-          last={key >= today.slice(0, 7)}
-          onMove={(delta) => {
-            const next = shiftMonth(at.year, at.month, delta);
-            setAt(next);
-            setDay(monthKey(next.year, next.month) === today.slice(0, 7) ? today : null);
-          }}
-        />
-        {sports.length > 1 ? (
-          <View style={{ marginTop: space.md }}>
-            <FilterRow sports={sports} value={shown} onChange={setFilter} />
+        <Card style={{ marginTop: 18, padding: space.lg }}>
+          <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: space.md }}>
+            <Txt accessibilityRole="header" variant="heading" style={{ flex: 1 }}>
+              {k.week}
+            </Txt>
+            <Txt variant="small" muted>
+              {k.activeDays(allTotals(week).days)}
+            </Txt>
           </View>
-        ) : null}
-        <View style={{ marginTop: 14 }}>
-          <MonthDays
+          <WeekStrip dates={dates} sports={sportsByDate(week)} today={today} chosen={day} onDay={choose} />
+        </Card>
+
+        <Card style={{ marginTop: space.sm, padding: space.lg, paddingTop: space.sm }}>
+          <MonthHeader
             year={at.year}
             month={at.month}
-            height={43}
-            today={today}
-            done={(date) => !!seenDays[date]}
-            double={(date) => (seenDays[date]?.length ?? 0) > 1}
-            onDay={{ chosen: day, label: (date) => dayLabel(date, allDays[date] ?? [], t), choose: setDay }}
+            detail={ready ? (shown === 'todos' ? k.activeDays(count) : k.days(count)) : ' '}
+            last={key >= today.slice(0, 7)}
+            onMove={(delta) => {
+              const next = shiftMonth(at.year, at.month, delta);
+              setAt(next);
+              setDay(monthKey(next.year, next.month) === today.slice(0, 7) ? today : null);
+            }}
           />
-        </View>
-        {Object.values(seenDays).some((s) => s.length > 1) ? (
-          <Txt variant="small" muted style={{ marginTop: 14 }}>
-            {k.twoLines}
-          </Txt>
-        ) : null}
-        {ready && day?.slice(0, 7) === key ? (
-          <ChosenDay date={day} activities={inMonth.filter((a) => a.date === day)} today={today} />
-        ) : now.days ? (
-          <Txt variant="small" muted style={{ marginTop: 14 }}>
-            {k.dayNote}
-          </Txt>
-        ) : null}
-      </Card>
+          {sports.length > 1 ? (
+            <View style={{ marginTop: space.md }}>
+              <FilterRow sports={sports} value={shown} onChange={setFilter} />
+            </View>
+          ) : null}
+          <View style={{ marginTop: 14 }}>
+            <MonthDays
+              year={at.year}
+              month={at.month}
+              height={43}
+              today={today}
+              done={(date) => !!seenDays[date]}
+              double={(date) => (seenDays[date]?.length ?? 0) > 1}
+              onDay={{ chosen: day, label: (date) => dayLabel(date, allDays[date] ?? [], t), choose: setDay }}
+            />
+          </View>
+          {Object.values(seenDays).some((s) => s.length > 1) ? (
+            <Txt variant="small" muted style={{ marginTop: 14 }}>
+              {k.twoLines}
+            </Txt>
+          ) : null}
+          {ready && day?.slice(0, 7) === key ? (
+            <ChosenDay date={day} activities={inMonth.filter((a) => a.date === day)} today={today} />
+          ) : now.days ? (
+            <Txt variant="small" muted style={{ marginTop: 14 }}>
+              {k.dayNote}
+            </Txt>
+          ) : null}
+        </Card>
 
-      {ready && !now.days ? (
-        <Txt muted style={{ marginTop: space.lg }}>
-          {current ? k.nothingYet : k.nothing}
-        </Txt>
-      ) : null}
-      {now.days ? (
-        <>
-          <TimeCard
-            month={name}
-            minutes={now.minutes}
-            before={before?.minutes ? t.month.was(lastName, monthTime(before.minutes, t)) : null}
-            sports={parts}
-            onSport={(sport) => openSport(db, sport)}
-          />
-          <TotalTiles now={now} before={before?.days ? { totals: before, name: lastName } : null} sports={sports} />
-          <Txt variant="small" muted style={{ marginTop: space.md }}>
-            {!before
-              ? t.month.tooNew(dayMonth(ready!.first!, t))
-              : !before.days
-                ? k.noneBefore(lastName)
-                : current
-                  ? t.month.sameDays(Number(today.slice(8)))
-                  : ''}
+        {ready && !now.days ? (
+          <Txt muted style={{ marginTop: space.lg }}>
+            {current ? k.nothingYet : k.nothing}
           </Txt>
-        </>
-      ) : null}
-    </ScrollView>
+        ) : null}
+        {now.days ? (
+          <>
+            <TimeCard
+              month={name}
+              minutes={now.minutes}
+              before={before?.minutes ? t.month.was(lastName, monthTime(before.minutes, t)) : null}
+              sports={parts}
+              onSport={(sport) => openSport(db, sport)}
+            />
+            <TotalTiles now={now} before={before?.days ? { totals: before, name: lastName } : null} sports={sports} />
+            <Txt variant="small" muted style={{ marginTop: space.md }}>
+              {!before
+                ? t.month.tooNew(dayMonth(ready!.first!, t))
+                : !before.days
+                  ? k.noneBefore(lastName)
+                  : current
+                    ? t.month.sameDays(Number(today.slice(8)))
+                    : ''}
+            </Txt>
+          </>
+        ) : null}
+      </ScrollView>
+    </WithTopBar>
   );
 }

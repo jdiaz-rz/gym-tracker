@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useT } from '@/i18n';
 import type { Week } from '@/db/week';
@@ -14,14 +13,12 @@ import { NoticeStack } from '@/ui/notices';
 import { DeloadBanner, StartDeload } from '@/ui/deload-ui';
 import { DragScroll } from '@/ui/drag-scroll';
 import { WeekList } from '@/ui/week-list';
-import { TopBar } from '@/ui/top-bar';
 import { useToday } from '@/ui/use-today';
 import { useWeek } from '@/ui/use-week';
 
 // Pantalla "Semana": qué día de rutina cae en cada fecha de la semana en curso y cómo va cada uno.
 export default function WeekScreen() {
   const c = useTheme();
-  const insets = useSafeAreaInsets();
   const { state, reload } = useWeek(useToday());
   const turn = useRotation();
   const t = useT();
@@ -32,13 +29,12 @@ export default function WeekScreen() {
       contentContainerStyle={[
         contentWidth,
         {
-          paddingTop: insets.top + space.md,
+          paddingTop: space.md,
           paddingHorizontal: space.xl,
           paddingBottom: space.xxl + REST_BAR_SPACE,
         },
       ]}>
-      <TopBar />
-      <ScreenTitle style={{ marginTop: space.lg }}>{t.week.screen.title}</ScreenTitle>
+      <ScreenTitle>{t.week.screen.title}</ScreenTitle>
       {state === undefined ? (
         <Txt muted style={{ marginTop: space.xl }}>
           {t.today.screen.loading}

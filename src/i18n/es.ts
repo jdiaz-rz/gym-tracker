@@ -19,6 +19,7 @@ import { month } from './es/month';
 import { drops } from './es/drops';
 import { allSports } from './es/all-sports';
 import { notes } from './es/notes';
+import { notices } from './es/notices';
 import { plateau } from './es/plateau';
 import { widget } from './es/widget';
 import { plates } from './es/plates';
@@ -70,6 +71,7 @@ export const es = {
   ease,
   busy,
   notes,
+  notices,
   short,
   welcome,
   dayEdit: {

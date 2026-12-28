@@ -1,6 +1,5 @@
 // Encabezado de Hoy: el día con su cuerpo encendido, cuánto es y el botón para empezar o seguir.
 import { Pressable, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { DayProgress } from '@/db/session';
 import type { Muscle } from '@/domain/anatomy';
@@ -12,7 +11,6 @@ import { BodyOfDay, musclesOf, useMuscleOf } from '@/ui/body-mini';
 import { commonRest } from '@/ui/day-plan';
 import { Icon } from '@/ui/icon';
 import { Button, Txt } from '@/ui/primitives';
-import { TopBar } from '@/ui/top-bar';
 
 const NONE = new Set<Muscle>();
 
@@ -44,7 +42,6 @@ export function TodayHeader({
   const c = useTheme();
   const t = useT();
   const s = t.today.screen;
-  const insets = useSafeAreaInsets();
   const muscleOf = useMuscleOf();
   // En un descanso va el cuerpo sin nada encendido.
   const shown = day ?? skipped?.day;
@@ -72,27 +69,21 @@ export function TodayHeader({
         backgroundColor: c.surface,
         borderBottomLeftRadius: 28,
         borderBottomRightRadius: 28,
-        paddingTop: insets.top + space.md,
+        paddingTop: space.md,
         paddingBottom: space.xl,
         overflow: 'hidden',
       }}>
       <View style={[contentWidth, { paddingHorizontal: space.xl }]}>
         {lit && (lit.size || !day) ? (
-          <View style={{ position: 'absolute', right: 0, top: 48, opacity: skipped ? 0.55 : 1 }}>
+          <View style={{ position: 'absolute', right: 0, top: 0, opacity: skipped ? 0.55 : 1 }}>
             <BodyOfDay lit={lit} short={finished} />
           </View>
         ) : null}
-        {/* El encabezado es una tarjeta más, aunque llegue de lado a lado. */}
-        <ZoneContext value="card">
-          <TopBar label={dateLabel} />
-        </ZoneContext>
+        <Txt style={{ color: c.textSoft }}>{dateLabel}</Txt>
         <Txt
           accessibilityRole="header"
           variant="hero"
-          style={[
-            { marginTop: day || text ? space.xxl : space.xl },
-            text ? { maxWidth: 210, fontSize: 36, lineHeight: 38 } : null,
-          ]}>
+          style={[{ marginTop: space.md }, text ? { maxWidth: 210, fontSize: 36, lineHeight: 38 } : null]}>
           {/* Un nombre doble («Brazo/Hombro») va en dos líneas, para dejarle sitio al cuerpo. */}
           {title.replace(/\s*\/\s*/g, '/\n')}
         </Txt>

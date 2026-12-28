@@ -2,7 +2,6 @@ import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 import { ScrollView, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useT } from '@/i18n';
 import { type ExerciseRecord, type GoalView, listGoals, listRecords } from '@/db/progress';
@@ -19,7 +18,6 @@ import { Pages } from '@/ui/pages';
 import { Wide } from '@/ui/pieces';
 import { Button, SectionLabel, Txt, ScreenTitle } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
-import { TopBar } from '@/ui/top-bar';
 import { useBody } from '@/ui/use-body';
 import { usePlateaus } from '@/ui/use-plateaus';
 import { useToday } from '@/ui/use-today';
@@ -34,7 +32,6 @@ type Page = (typeof PAGES)[number];
 export default function ProgressScreen() {
   const c = useTheme();
   const db = useSQLiteContext();
-  const insets = useSafeAreaInsets();
   const t = useT();
   const k = t.progress.screen;
   const [data, setData] = useState<{ goals: GoalView[]; records: ExerciseRecord[] } | null>(null);
@@ -101,10 +98,9 @@ export default function ProgressScreen() {
       style={{ flex: 1, backgroundColor: c.background }}
       contentContainerStyle={[
         contentWidth,
-        { paddingTop: insets.top + space.md, paddingHorizontal: space.xl, paddingBottom: space.xxl + REST_BAR_SPACE },
+        { paddingTop: space.md, paddingHorizontal: space.xl, paddingBottom: space.xxl + REST_BAR_SPACE },
       ]}>
-      <TopBar />
-      <ScreenTitle style={{ marginTop: space.lg }}>{k.title}</ScreenTitle>
+      <ScreenTitle>{k.title}</ScreenTitle>
 
       <PageTabs<Page>
         options={PAGES.map((p) => ({ value: p, label: k.pages[p] }))}

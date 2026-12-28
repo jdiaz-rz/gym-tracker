@@ -6,19 +6,15 @@ import { useT } from '@/i18n';
 import { type Week, dayAsPlanned, saveWeek } from '@/db/week';
 import { capitalize, longDate } from '@/domain/logging';
 import type { Routine } from '@/domain/routine';
-import { type Mark, missedDays, relativeDay, setMark } from '@/domain/week';
+import { type Mark, relativeDay, setMark } from '@/domain/week';
 import { contentWidth, space, useTheme } from '@/theme';
-import { BackupReminder } from '@/ui/backup-reminder';
-import { CycleNotice, CycleRest } from '@/ui/cycle-today';
-import { DeloadBanner } from '@/ui/deload-ui';
-import { DiscomfortToday } from '@/ui/discomfort-today';
+import { CycleRest } from '@/ui/cycle-today';
 import { DayPlan, useDayProgress } from '@/ui/day-plan';
 import { DragScroll } from '@/ui/drag-scroll';
 import { editTodayFrom } from '@/ui/edit-from';
-import { MissedDay } from '@/ui/missed-day';
+import { GymNotices, changeDay } from '@/ui/gym-notices';
+import { countNotices } from '@/ui/notice-count';
 import { NoticeStack } from '@/ui/notices';
-import { MonthOffer } from '@/ui/month-parts';
-import { PlateauMany } from '@/ui/plateau';
 import { Button, Card, IconButton, SectionLabel, Txt } from '@/ui/primitives';
 import { RestDay } from '@/ui/rest-day';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
@@ -27,7 +23,6 @@ import { ShortDay } from '@/ui/short-day';
 import { TodayHeader } from '@/ui/today-header';
 import { DiscardedSets, UnsavedSets, useUnsavedSets } from '@/ui/unsaved-sets';
 import { useBody } from '@/ui/use-body';
-import { usePlateaus } from '@/ui/use-plateaus';
 import { useToday } from '@/ui/use-today';
 import { useWeek } from '@/ui/use-week';
 
@@ -46,40 +41,31 @@ export default function TodayScreen() {
   const drafts = useUnsavedSets(day, today);
   const openSheet = (id: string) => router.push({ pathname: '/sesion/[id]', params: { id } });
   const { body, reload: reloadBody } = useBody(today);
-  const { plateaus, reload: reloadPlateaus } = usePlateaus(state, body, { today });
   const rest = useRestTimer();
   const cycle = week?.cycle ?? null;
 
-  const changeDay = (paso: string, dia?: string) =>
-    router.push({ pathname: '/cambiar-dia', params: dia ? { paso, dia } : { paso } });
+  const changed = () => {
+    reload();
+    countNotices(db);
+  };
+  const bodyChanged = () => {
+    reloadBody();
+    countNotices(db);
+  };
   /** Se sostuvo un ejercicio: queda en su puesto nuevo y se pasa a Editar hoy. */
   const editFrom = (from: number, to: number) => week && editTodayFrom(db, week, from, to);
   const mark = async (dayId: string, m: Mark) => {
     if (!week) return;
     await saveWeek(db, week.weekStart, setMark(week.plan, dayId, m));
-    reload();
+    changed();
   };
   const done = day && progress ? day.exercises.map((e) => (progress[e.id]?.done ?? 0) / e.sets) : [];
   const started = done.some((d) => d > 0);
   const finished = started && done.every((d) => d >= 1);
-  const missed = week ? missedDays(week.plan, week.done, week.today) : [];
-  // Se muestra completo solo el más reciente; los anteriores se pueden saltar juntos.
-  const latest = missed.at(-1);
-  const older = missed.slice(0, -1);
-  const skipOlder = async () => {
-    if (!week) return;
-    await saveWeek(
-      db,
-      week.weekStart,
-      older.reduce((plan, p) => setMark(plan, p.dayId, 'saltado'), week.plan),
-    );
-    reload();
-  };
   const dayOf = (dayId: string) => {
     const day = state?.routine.days.find((d) => d.id === dayId);
     return state && day && dayAsPlanned(state.week, day);
   };
-  const nameOf = (dayId: string) => dayOf(dayId)?.name ?? '';
   const restToday = cycle?.now.kind === 'descanso' ? cycle.now : null;
   const next = week ? nextOf(week) : undefined;
   // Lo que se dice arriba cuando no hay entrenamiento.
@@ -112,33 +98,15 @@ export default function TodayScreen() {
       <View style={[contentWidth, { paddingHorizontal: space.xl }]}>
         <NoticeStack>
           {state && week ? (
-            <>
-              {cycle ? <CycleNotice week={week} routine={state.routine} onChanged={reload} /> : null}
-              {latest ? (
-                <MissedDay
-                  title={`${capitalize(relativeDay(latest.date!, week.today, t))}: ${nameOf(latest.dayId)}`}
-                  onShift={week.hasSetsToday ? undefined : () => changeDay('correr', latest.dayId)}
-                  onAdd={day ? () => changeDay('sumar', latest.dayId) : undefined}
-                  onSkip={() => mark(latest.dayId, 'saltado')}
-                  older={older.map((o) => relativeDay(o.date!, week.today, t))}
-                  onSkipOlder={skipOlder}
-                />
-              ) : null}
-              <PlateauMany
-                plateaus={plateaus}
-                routine={state.routine}
-                today={today}
-                onChanged={() => {
-                  reload();
-                  reloadPlateaus();
-                }}
-              />
-              <DiscomfortToday body={body} onChanged={reloadBody} />
-              <DeloadBanner week={week} onChanged={reload} />
-            </>
+            <GymNotices
+              notes
+              routine={state.routine}
+              week={week}
+              body={body}
+              onChanged={changed}
+              onBody={bodyChanged}
+            />
           ) : null}
-          <BackupReminder />
-          <MonthOffer today={today} />
         </NoticeStack>
         {state === undefined ? (
           <Txt muted style={{ marginTop: space.xl }}>

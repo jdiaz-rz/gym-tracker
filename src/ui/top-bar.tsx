@@ -1,34 +1,49 @@
-// Línea superior de las pestañas: el menú de deportes, una acción opcional de la pestaña (p. ej. "Nuevo ejercicio") y
-// el botón de Ajustes, siempre en el mismo sitio. `label` va junto al menú (p. ej. la fecha en Hoy).
+// La barra de arriba de las pestañas: el menú de deportes, los avisos y Ajustes. Va fuera de lo que se desliza, para
+// que siempre esté a la mano.
 import { router } from 'expo-router';
+import type { ReactNode } from 'react';
 import { View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useT } from '@/i18n';
-import { space, touch, useTheme } from '@/theme';
-import type { IconName } from '@/ui/icon';
-import { IconButton, Txt } from '@/ui/primitives';
+import { ZoneContext, contentWidth, space, touch, useTheme } from '@/theme';
+import { NoticeBell } from '@/ui/notice-bell';
+import { IconButton } from '@/ui/primitives';
 import { type MenuId, SportMenu } from '@/ui/sport-menu';
 
-type Action = { icon: IconName; label: string; onPress: () => void };
-
-export function TopBar({ label, action, sport = 'gym' }: { label?: string; action?: Action; sport?: MenuId }) {
+/** `raised`: en Hoy sigue el color de su encabezado. */
+export function WithTopBar({ sport, raised, children }: { sport: MenuId; raised?: boolean; children: ReactNode }) {
   const c = useTheme();
   const t = useT();
+  const { top } = useSafeAreaInsets();
   return (
-    <View
-      style={{ minHeight: touch, flexDirection: 'row', alignItems: 'center', gap: space.md, marginRight: -space.md }}>
-      <SportMenu current={sport} />
-      <Txt numberOfLines={1} style={{ flex: 1, color: c.textSoft }}>
-        {label}
-      </Txt>
-      <View style={{ flexDirection: 'row' }}>
-        {action ? (
-          <View style={{ marginRight: space.xs, borderRadius: touch / 2, backgroundColor: c.accent }}>
-            <IconButton icon={action.icon} label={action.label} color={c.onAccent} onPress={action.onPress} />
+    <View style={{ flex: 1, backgroundColor: c.background }}>
+      <ZoneContext value={raised ? 'card' : 'page'}>
+        <View
+          style={{
+            paddingTop: top + space.sm,
+            paddingBottom: space.xs,
+            backgroundColor: raised ? c.surface : c.background,
+          }}>
+          <View
+            style={[
+              contentWidth,
+              {
+                minHeight: touch,
+                paddingLeft: space.xl,
+                paddingRight: space.xl - space.md,
+                flexDirection: 'row',
+                alignItems: 'center',
+              },
+            ]}>
+            <SportMenu current={sport} />
+            <View style={{ flex: 1 }} />
+            <NoticeBell />
+            <IconButton icon="settings" label={t.titles.settings} onPress={() => router.push('/ajustes')} />
           </View>
-        ) : null}
-        <IconButton icon="settings" label={t.titles.settings} onPress={() => router.push('/ajustes')} />
-      </View>
+        </View>
+      </ZoneContext>
+      <View style={{ flex: 1 }}>{children}</View>
     </View>
   );
 }

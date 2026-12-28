@@ -2,7 +2,6 @@ import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useRef, useState } from 'react';
 import { ScrollView, type ScrollViewInstance, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useT } from '@/i18n';
 import { getRoutine } from '@/db/routine';
@@ -32,7 +31,6 @@ import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { type RoutinePanel, RoutineCard } from '@/ui/routine-card';
 import { RotationSection } from '@/ui/rotation-section';
 import { SavedDaysSection } from '@/ui/saved-days-section';
-import { TopBar } from '@/ui/top-bar';
 import { useToday } from '@/ui/use-today';
 import { useWeek } from '@/ui/use-week';
 
@@ -44,7 +42,6 @@ export default function MyRoutinesScreen() {
   const c = useTheme();
   const t = useT();
   const k = t.routines.list;
-  const insets = useSafeAreaInsets();
   const db = useSQLiteContext();
   const [list, setList] = useState<RoutineSummary[] | undefined>(undefined);
   /** Cada rutina completa, para ver los músculos de sus días. */
@@ -115,7 +112,7 @@ export default function MyRoutinesScreen() {
 
   if (!list) {
     return (
-      <View style={{ flex: 1, backgroundColor: c.background, padding: space.xl, paddingTop: insets.top + space.md }}>
+      <View style={{ flex: 1, backgroundColor: c.background, padding: space.xl }}>
         <Txt muted>{t.today.screen.loading}</Txt>
       </View>
     );
@@ -130,15 +127,12 @@ export default function MyRoutinesScreen() {
         contentWidth,
         {
           padding: space.xl,
-          paddingTop: insets.top + space.md,
+          paddingTop: space.md,
           gap: space.sm,
           paddingBottom: space.xxl + REST_BAR_SPACE,
         },
       ]}>
-      <View>
-        <TopBar />
-        <ScreenTitle style={{ marginTop: space.lg, marginBottom: space.md }}>{t.titles.myRoutines}</ScreenTitle>
-      </View>
+      <ScreenTitle style={{ marginBottom: space.md }}>{t.titles.myRoutines}</ScreenTitle>
       {pending && pendingName ? (
         <Card style={{ padding: space.lg, flexDirection: 'row', gap: 14 }}>
           <Icon name="week" size={30} />

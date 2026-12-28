@@ -2,15 +2,12 @@
 import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { ScrollView, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useT } from '@/i18n';
 import { saveWeekGoal } from '@/db/outings';
 import { totalsOf } from '@/domain/outings';
 import { useRecording } from '@/gps/recorder';
 import { contentWidth, space, useTheme } from '@/theme';
-import { NoticeStack } from '@/ui/notices';
-import { BackupReminder } from '@/ui/backup-reminder';
 import { useOutingSport } from '@/ui/current-sport';
 import { GpsCard } from '@/ui/gps-card';
 import { OutingList, WeekTotals } from '@/ui/outing-list';
@@ -20,7 +17,6 @@ import { PlanToday } from '@/ui/plan-today';
 import { PlanWeek } from '@/ui/plan-week';
 import { Button, SectionLabel, Txt, ScreenTitle } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
-import { TopBar } from '@/ui/top-bar';
 import { useOutingWeek } from '@/ui/use-outing-week';
 import { useToday } from '@/ui/use-today';
 import { WatchOffer } from '@/ui/watch-outing';
@@ -31,7 +27,6 @@ export default function LogScreen() {
   const t = useT();
   const k = t.sports.log;
   const db = useSQLiteContext();
-  const insets = useSafeAreaInsets();
   const today = useToday();
   const sport = useOutingSport();
   const recording = useRecording();
@@ -44,10 +39,9 @@ export default function LogScreen() {
       style={{ flex: 1, backgroundColor: c.background }}
       contentContainerStyle={[
         contentWidth,
-        { paddingTop: insets.top + space.md, paddingHorizontal: space.xl, paddingBottom: space.xxl + REST_BAR_SPACE },
+        { paddingTop: space.md, paddingHorizontal: space.xl, paddingBottom: space.xxl + REST_BAR_SPACE },
       ]}>
-      <TopBar sport={sport.id} />
-      <ScreenTitle style={{ marginTop: space.lg, marginBottom: space.xl }}>{t.sports.tabs.log}</ScreenTitle>
+      <ScreenTitle style={{ marginBottom: space.xl }}>{t.sports.tabs.log}</ScreenTitle>
       {recording ? (
         <Wide>
           <GpsCard recording={recording} onPress={() => router.push('/grabar')} />
@@ -70,9 +64,6 @@ export default function LogScreen() {
           <Button title={k.byHand} icon="add" kind={sport.gps ? 'secondary' : 'primary'} onPress={byHand} />
         </Wide>
       ) : null}
-      <NoticeStack>
-        <BackupReminder />
-      </NoticeStack>
       {!shown ? (
         <Txt muted style={{ marginTop: space.xl }}>
           {t.today.screen.loading}

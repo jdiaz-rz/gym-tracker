@@ -2,25 +2,22 @@ import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useMemo, useState } from 'react';
 import { Pressable, SectionList, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useT } from '@/i18n';
 import { type ExerciseSummary, listExercises } from '@/db/catalog';
 import { type Zone, isMuscle, zoneOf } from '@/domain/anatomy';
 import { groupByZone, matchesSearch } from '@/domain/catalog';
-import { contentWidth, space, useTheme } from '@/theme';
+import { contentWidth, space, touch, useTheme } from '@/theme';
 import { ExercisePicture } from '@/ui/exercise-picture';
 import { SearchField } from '@/ui/fields';
-import { ScreenTitle, SmallButton, Txt } from '@/ui/primitives';
+import { IconButton, ScreenTitle, SmallButton, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
-import { TopBar } from '@/ui/top-bar';
 import { ZonePicker } from '@/ui/zone-picker';
 import { Icon } from '@/ui/icon';
 
 export default function CatalogScreen() {
   const db = useSQLiteContext();
   const c = useTheme();
-  const insets = useSafeAreaInsets();
   const t = useT();
   const k = t.catalog.list;
   const [exercises, setExercises] = useState<ExerciseSummary[]>([]);
@@ -50,10 +47,21 @@ export default function CatalogScreen() {
   }, [exercises, query, zone, muscle, t]);
 
   return (
-    <View style={{ flex: 1, backgroundColor: c.background, paddingTop: insets.top + space.md }}>
+    <View style={{ flex: 1, backgroundColor: c.background, paddingTop: space.md }}>
       <View style={[contentWidth, { paddingHorizontal: space.xl, gap: space.md }]}>
-        <TopBar action={{ icon: 'add', label: k.newExercise, onPress: () => router.push('/ejercicio/nuevo') }} />
-        <ScreenTitle style={{ marginTop: space.xs, marginBottom: space.xs }}>{k.title}</ScreenTitle>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, marginBottom: space.xs }}>
+          <ScreenTitle room={312 - touch - space.md} style={{ flex: 1 }}>
+            {k.title}
+          </ScreenTitle>
+          <View style={{ borderRadius: touch / 2, backgroundColor: c.accent }}>
+            <IconButton
+              icon="add"
+              label={k.newExercise}
+              color={c.onAccent}
+              onPress={() => router.push('/ejercicio/nuevo')}
+            />
+          </View>
+        </View>
         <SearchField placeholder={k.search} value={query} onChangeText={setQuery} />
       </View>
 

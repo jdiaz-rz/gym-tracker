@@ -82,6 +82,8 @@ function originName(from: Origin, t: ReturnType<typeof useT>): string | null {
       }
     case '(deporte)':
       return tab === 'salidas' ? t.sports.tabs.history : tab === 'avance' ? t.tabs.progress : t.sports.tabs.log;
+    case 'avisos':
+      return t.notices.title;
     case 'ajustes':
       return t.titles.settings;
     case 'calendario/[anio]':

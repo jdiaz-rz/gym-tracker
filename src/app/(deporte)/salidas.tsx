@@ -3,7 +3,6 @@ import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 import { ScrollView, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useT } from '@/i18n';
 import { listOutings } from '@/db/outings';
@@ -18,7 +17,6 @@ import { OutingList, totalsText } from '@/ui/outing-list';
 import { Card, SectionLabel, Txt, SmallButton, ScreenTitle } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { LinkRow } from '@/ui/rows';
-import { TopBar } from '@/ui/top-bar';
 import { useToday } from '@/ui/use-today';
 
 export default function HistoryScreen() {
@@ -34,7 +32,6 @@ function History({ sport, mes }: { sport: ReturnType<typeof useOutingSport>; mes
   const t = useT();
   const k = t.sports.history;
   const db = useSQLiteContext();
-  const insets = useSafeAreaInsets();
   const today = useToday();
   const prefs = useCalendarPrefs();
   const thisMonth = today.slice(0, 7);
@@ -67,10 +64,9 @@ function History({ sport, mes }: { sport: ReturnType<typeof useOutingSport>; mes
       style={{ flex: 1, backgroundColor: c.background }}
       contentContainerStyle={[
         contentWidth,
-        { paddingTop: insets.top + space.md, paddingHorizontal: space.xl, paddingBottom: space.xxl + REST_BAR_SPACE },
+        { paddingTop: space.md, paddingHorizontal: space.xl, paddingBottom: space.xxl + REST_BAR_SPACE },
       ]}>
-      <TopBar sport={sport.id} />
-      <ScreenTitle style={{ marginTop: space.lg }}>{t.sports.tabs.history}</ScreenTitle>
+      <ScreenTitle>{t.sports.tabs.history}</ScreenTitle>
 
       <SectionLabel>{k.calendar}</SectionLabel>
       <Card style={{ paddingHorizontal: space.md, paddingTop: 14, paddingBottom: space.xs }}>
