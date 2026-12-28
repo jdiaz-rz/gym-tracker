@@ -1,22 +1,20 @@
-import { Stack, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { type ComponentRef, useCallback, useRef, useState } from 'react';
+import { type ComponentRef, useRef, useState } from 'react';
 import { Platform, ScrollView, Vibration, View } from 'react-native';
 
 import { useT } from '@/i18n';
-import { type DayProgress, type LogState, addSet, getDayProgress, loadLogState } from '@/db/session';
+import { addSet, getDayProgress } from '@/db/session';
 import { plateauFor } from '@/db/plateau';
 import { settleDraft } from '@/db/set-draft';
-import { getSetting } from '@/db/settings';
 import { withRankUp } from '@/db/ranks';
-import { isAssisted, isMachine } from '@/domain/catalog';
+import { isAssisted } from '@/domain/catalog';
 import { adviseLoad } from '@/domain/advice';
-import { loadText, localDate, proposedLoadKg, summarizeSets } from '@/domain/logging';
-import { drawingOf } from '@/domain/machine-3d';
+import { loadText, localDate, proposedLoadKg } from '@/domain/logging';
 import { laterFor } from '@/domain/later';
 import { deloadExercise } from '@/domain/deload';
 import type { Suggestion } from '@/domain/progression';
-import { type HistSet, bestSet, bodyFor, isNewRecord, strengthOf } from '@/domain/records';
+import { bestSet, bodyFor, isNewRecord } from '@/domain/records';
 import { type NextSet, PAIR_REST_SEC, nameToday, nextExercise, nextSet, nextSetOf, pairTurn } from '@/domain/rest';
 import { withPlan } from '@/domain/rest-notice';
 import { endsDropping, formatReps, formatRest, isTimed, rangeToday } from '@/domain/routine';
@@ -25,26 +23,27 @@ import { contentWidth, space, useTheme } from '@/theme';
 import { BodyTotal } from '@/ui/body-total';
 import { BusyButton, PickInstead } from '@/ui/busy';
 import { DiscomfortCard } from '@/ui/discomfort-card';
-import { MachineBlock } from '@/ui/machine-3d';
 import { useLeaveGuard } from '@/ui/leave-guard';
 import { EaseHint } from '@/ui/machine-ease';
-import { PlateauActions } from '@/ui/plateau';
 import { ScreenTitle, Txt } from '@/ui/primitives';
-import { LinkRow } from '@/ui/rows';
 import { RankUpCard, type RankUp, RecordCard, parseRankUp, type RecordNote, parseRecord } from '@/ui/record-card';
+import { type Lift, recordNoteOf } from '@/ui/record-note';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { RestControl } from '@/ui/rest-control';
 import { RestRunning } from '@/ui/rest-running';
 import { useRestTimer } from '@/ui/rest-timer';
 import type { SetValues } from '@/ui/set-entry';
 import { SetsPanel } from '@/ui/sets-panel';
+import { SheetAdvice } from '@/ui/sheet-advice';
+import { LoadHint, SheetFoot } from '@/ui/sheet-foot';
 import { Choices, Finished, PairSwitch, PreviousTime, useRestInView } from '@/ui/sheet-parts';
-import { SuggestionSection, adviceText } from '@/ui/suggestion-card';
+import { adviceText } from '@/ui/suggestion-card';
 import { NOTICE_SPACE, TodayNoticeBanner, useTodayNotice } from '@/ui/today-notice';
 import { TodayPlanLine } from '@/ui/today-plan';
 import { useBody } from '@/ui/use-body';
-import { scopedText, useBodyScope } from '@/ui/use-body-scope';
+import { useBodyScope } from '@/ui/use-body-scope';
 import { usePlateaus } from '@/ui/use-plateaus';
+import { useSheetState } from '@/ui/use-sheet-state';
 import { useWeek } from '@/ui/use-week';
 
 // Hoja para anotar las series de un ejercicio programado de hoy. `id` es el del ejercicio programado. Lo demás llega al
@@ -87,45 +86,16 @@ function LogSheet({ id, logro, subio, luego, ocupados }: SheetParams) {
 
   const found = findScheduled(todayDay, id);
 
-  const [pick, setPick] = useState<{ exerciseId?: string; variantId?: string }>({});
-  const [state, setState] = useState<LogState | null>(null);
-  const [progress, setProgress] = useState<DayProgress>({});
+  const { state, setState, progress, setPick, version, reload, prefill } = useSheetState(todayDay, id, date);
   const [repeats, setRepeats] = useState(false);
-  const [version, setVersion] = useState(0);
-  // Ajuste: poner ya el peso sugerido (por defecto) o solo mostrarlo con un botón "Usar".
-  const [prefill, setPrefill] = useState(true);
   const [acceptedFor, setAcceptedFor] = useState<string | null>(null);
   // «Está ocupada»: el peso calculado del reemplazo que se escogió, y buscar otro en la lista completa.
   const [start, setStart] = useState<{ variantId: string; kg: number } | null>(null);
   const [searching, setSearching] = useState(false);
   useLeaveGuard(false, searching ? () => setSearching(false) : null);
   // Nuevo récord de la última serie guardada y la mejor serie que tenía antes, para el aviso.
-  type Lift = Pick<HistSet, 'weightKg' | 'reps'>;
   const [ranked, setRanked] = useState<RankUp | null>(null);
   const [record, setRecord] = useState<{ variantId: string; now: Lift; before: Lift } | null>(null);
-  useFocusEffect(
-    useCallback(() => {
-      getSetting(db, 'suggest_prefill').then((v) => setPrefill(v !== '0'));
-    }, [db]),
-  );
-  const reload = () => setVersion((v) => v + 1);
-
-  useFocusEffect(
-    useCallback(() => {
-      const scheduled = findScheduled(todayDay, id)?.ex;
-      // `version` cambia al guardar o borrar una serie y fuerza esta recarga.
-      if (!todayDay || !scheduled || version < 0) return;
-      let alive = true;
-      Promise.all([loadLogState(db, scheduled, date, pick), getDayProgress(db, todayDay, date)]).then(([s, p]) => {
-        if (!alive) return;
-        setState(s);
-        setProgress(p);
-      });
-      return () => {
-        alive = false;
-      };
-    }, [db, todayDay, id, date, pick, version]),
-  );
 
   if (!found || !state || !body || !plateaus) {
     return (
@@ -172,31 +142,13 @@ function LogSheet({ id, logro, subio, luego, ocupados }: SheetParams) {
   const restEx = pair?.last ?? ex;
   // Si lo mejor es no hacerlo hoy, no se sugiere un peso.
   const advice = advised && !advised.avoid ? advised.advice : null;
-  const loadHint = assisted
-    ? t.assisted.loadHint
-    : variant.equipment === 'peso_corporal'
-      ? k.loadBodyweight
-      : variant.dumbbellPair
-        ? k.loadDumbbell
-        : variant.equipment === 'barra' || variant.equipment === 'barra_ez'
-          ? k.loadBarbell
-          : null;
-
-  const twoSided = exercise.id === 'plancha-lateral';
-
-  const recordNote = (now: Lift, before: Lift): RecordNote => {
-    const [a, b] = [now, before].map((s) => strengthOf(s, rule, date));
-    if (a !== null && b !== null) {
-      const text = (kg: number) => scopedText(kg, bodyKg, scope, variant.unit, t);
-      return { what: k.recordStrength, now: text(a), before: text(b) };
-    }
-    const sets = (s: Lift) => summarizeSets([s], variant.unit, t, variant.timed);
-    return { what: (assisted ? t.assisted : t.added).record, now: sets(now), before: sets(before) };
-  };
+  const recordNote = (now: Lift, before: Lift): RecordNote =>
+    recordNoteOf(now, before, { rule, date, bodyKg, scope, variant }, t);
 
   // Al pasar al otro de la biserie se dice de cuál fue.
   const ofExercise = (n: RecordNote) => ({ ...n, what: `${exercise.name}, ${n.what.toLowerCase()}` });
-  const achieved = parseRecord(logro);
+  const mine = record?.variantId === variant.id ? record : null;
+  const shownRecord = mine ? recordNote(mine.now, mine.before) : record ? null : parseRecord(logro);
 
   /** Lleva a lo de arriba: el descanso que corre y la serie que toca. */
   const toPanel = () => scroller.current?.scrollTo({ y: Math.max(0, panelTop.current - space.lg), animated: true });
@@ -377,11 +329,7 @@ function LogSheet({ id, logro, subio, luego, ocupados }: SheetParams) {
           />
         )}
 
-        {record && record.variantId === variant.id ? (
-          <RecordCard note={recordNote(record.now, record.before)} />
-        ) : achieved && !record ? (
-          <RecordCard note={achieved} />
-        ) : null}
+        {shownRecord ? <RecordCard note={shownRecord} /> : null}
         {ranked ? <RankUpCard {...ranked} /> : arrived ? <RankUpCard {...arrived} /> : null}
 
         <View onLayout={(e) => (panelTop.current = e.nativeEvent.layout.y)} />
@@ -439,60 +387,26 @@ function LogSheet({ id, logro, subio, luego, ocupados }: SheetParams) {
             />,
           )}
 
-        {loadHint || twoSided ? (
-          <Txt variant="small" muted style={{ marginTop: space.lg }}>
-            {[twoSided ? t.session.hold.perSide : null, loadHint].filter(Boolean).join(' ')}
-          </Txt>
-        ) : null}
+        <LoadHint exerciseId={exercise.id} variant={variant} />
         <BodyTotal exerciseId={exercise.id} variant={variant} today={today} />
 
         <PreviousTime sets={previous} unit={variant.unit} timed={variant.timed} />
         {advice ? (
-          <SuggestionSection
+          <SheetAdvice
             advice={advice}
             previous={previous}
             scope={scope}
-            applied={useSuggested || today.length > 0}
+            variant={variant}
+            slot={homeDay ? { dayId: homeDay.id, exId: ex.id } : null}
+            started={today.length > 0}
+            applied={useSuggested}
             onUse={() => setAcceptedFor(variant.id)}
-            onLonger={(range) => changeToday(range, rangeToday(exercise.name, range, true, t))}>
-            {today.length ? null : (
-              <PlateauActions
-                key={variant.id}
-                advice={advice}
-                variantId={variant.id}
-                maxLoad={variant.maxLoad}
-                slot={homeDay ? { dayId: homeDay.id, exId: ex.id } : null}
-                onChanged={(what) => {
-                  if (what === 'bajar') setAcceptedFor(variant.id);
-                  reloadPlateaus();
-                }}
-              />
-            )}
-          </SuggestionSection>
+            onLonger={(range) => changeToday(range, rangeToday(exercise.name, range, true, t))}
+            onPlateau={reloadPlateaus}
+          />
         ) : null}
 
-        <View style={{ marginTop: 30 }}>
-          <MachineBlock
-            key={variant.id}
-            variantId={variant.id}
-            like={drawingOf(variant)}
-            isMachine={isMachine(variant.equipment)}
-          />
-          <LinkRow
-            wide
-            icon="discomfort"
-            title={t.discomfort.sheet.hurts}
-            onPress={() => router.push({ pathname: '/molestia', params: { ejercicio: exercise.id } })}
-          />
-          <LinkRow
-            wide
-            icon="card"
-            title={k.sheetOf(exercise.name, t.labels.equipment[variant.equipment])}
-            onPress={() =>
-              router.push({ pathname: '/ejercicio/[id]', params: { id: exercise.id, variante: variant.id } })
-            }
-          />
-        </View>
+        <SheetFoot exercise={exercise} variant={variant} />
       </ScrollView>
       <TodayNoticeBanner notice={edits.notice} onRoutine={edits.toRoutine} onClose={() => edits.setNotice(null)} />
     </View>
