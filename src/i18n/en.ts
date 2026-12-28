@@ -27,6 +27,7 @@ import { progress } from './en/progress';
 import { routines } from './en/routines';
 import { session } from './en/session';
 import { plan } from './en/plan';
+import { short } from './en/short';
 import { sports } from './en/sports';
 import { summary } from './en/summary';
 import { today } from './en/today';
@@ -71,6 +72,7 @@ export const en: Dict = {
   ease,
   busy,
   notes,
+  short,
   dayEdit: {
     swapNoWeekday: (name) => `${name} is left without a weekday.`,
     swapTo: (name, to) => `${name} moves ${to}.`,

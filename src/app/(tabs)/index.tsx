@@ -23,6 +23,7 @@ import { Button, Card, IconButton, SectionLabel, Txt } from '@/ui/primitives';
 import { RestDay } from '@/ui/rest-day';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { useRestTimer } from '@/ui/rest-timer';
+import { ShortDay } from '@/ui/short-day';
 import { TodayHeader } from '@/ui/today-header';
 import { DiscardedSets, UnsavedSets, useUnsavedSets } from '@/ui/unsaved-sets';
 import { useBody } from '@/ui/use-body';
@@ -167,6 +168,7 @@ export default function TodayScreen() {
                   }>
                   {s.list}
                 </SectionLabel>
+                {progress ? <ShortDay week={week} day={day} progress={progress} onChanged={reload} /> : null}
                 <DayPlan
                   day={day}
                   source={week}

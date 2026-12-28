@@ -159,6 +159,12 @@ Modificar el entrenamiento de hoy: cambiar el orden, cambiar un ejercicio por ot
 **Hacerlo después**:
 Pasar hoy un ejercicio un puesto atrás porque está ocupado: el siguiente que falta va antes que él. Sus series se conservan y no se ofrece para la rutina. Una biserie se mueve completa.
 
+**Día corto**:
+El entreno de hoy recortado para que quepa en el tiempo que se tiene («Tengo menos»). Baja series y quita ejercicios, primero los de un solo músculo; no toca lo hecho, los pesos ni los descansos. Vale solo hoy, cuenta como día hecho y «Día completo» devuelve lo recortado.
+
+**Ritmo**:
+Cuánto más o menos tarda la persona que el cálculo de la app, según las horas de sus últimos entrenos. Con menos de 3 no se usa.
+
 ## Ejecución
 
 **Sesión**:
