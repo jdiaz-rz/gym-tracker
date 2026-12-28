@@ -1,7 +1,13 @@
 // En Windows, ninja no acepta rutas de más de 260 letras y las de los módulos nativos las pasan. Con un archivo
 // "unity" por cada fuente se compila lo mismo, pero con nombres cortos.
+//
+// Además, cada APK lleva un número de versión nuevo (los minutos desde 1970): `expo-image` guarda los dibujos con el
+// número que les da Android al compilar, y si la versión no cambia, al actualizar puede mostrar el de otro ejercicio.
 allprojects { project ->
   project.plugins.withId('com.android.application') {
+    project.androidComponents.finalizeDsl { dsl ->
+      dsl.defaultConfig.versionCode = (int) System.currentTimeMillis().intdiv(60000)
+    }
     project.android.defaultConfig.externalNativeBuild.cmake.arguments(
       '-DCMAKE_UNITY_BUILD=ON', '-DCMAKE_UNITY_BUILD_BATCH_SIZE=1')
   }

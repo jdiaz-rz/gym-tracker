@@ -54,13 +54,13 @@ export function TodaySample() {
   const k = t.widget;
   return (
     <Frame>
-      <View style={{ position: 'absolute', right: 16, top: 16, height: 61, overflow: 'hidden' }}>
-        <BodyPair lit={LIT} width={50} gap={8} />
+      <View style={{ position: 'absolute', right: 16, top: 16, height: 54, overflow: 'hidden' }}>
+        <BodyPair lit={LIT} width={44} gap={8} />
       </View>
       <Txt variant="small" muted style={{ lineHeight: 17 }}>
         {k.today}
       </Txt>
-      <Txt variant="heading" numberOfLines={1} style={{ fontSize: 24, lineHeight: 28, marginRight: 112 }}>
+      <Txt variant="heading" numberOfLines={1} style={{ fontSize: 20, lineHeight: 26, marginRight: 100 }}>
         {k.page.sample.day}
       </Txt>
       <Txt variant="small" muted style={{ lineHeight: 18, marginTop: 2 }}>
