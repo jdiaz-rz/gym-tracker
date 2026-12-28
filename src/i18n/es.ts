@@ -9,6 +9,7 @@ import { discomfort } from './es/discomfort';
 import { image } from './es/image';
 import { record } from './es/record';
 import { autoBackup } from './es/auto-backup';
+import { watch } from './es/watch';
 import { body3d } from './es/body3d';
 import { ranks } from './es/ranks';
 import { machine3d } from './es/machine3d';
@@ -57,6 +58,7 @@ export const es = {
   allSports,
   plateau,
   autoBackup,
+  watch,
   plates,
   plan,
   sports,
@@ -93,6 +95,7 @@ export const es = {
       avisos: 'Avisos',
       descarga: 'Descarga',
       discos: 'Barras y discos',
+      reloj: 'Tu reloj',
     },
     theme: {
       title: 'Apariencia',

@@ -9,6 +9,7 @@ import { type Body, loadBody } from '@/db/discomfort';
 import { getProfile } from '@/db/profile';
 import { CALORIES_KEY } from '@/db/calories';
 import { getSetting } from '@/db/settings';
+import { isWatchOn } from '@/db/watch';
 import { localDate } from '@/domain/logging';
 import { type PlateSetup, parseSetup, plateText } from '@/domain/plates';
 import type { Profile } from '@/domain/profile';
@@ -28,7 +29,9 @@ import { RowsCard, SettingRow } from '@/ui/setting-rows';
 import { CalendarSettings, LanguageSettings, Machine3DSettings, useFlag } from '@/ui/settings-sections';
 import { ThemeSettings } from '@/ui/theme-settings';
 
-type Status = { deload: DeloadSettings; profile: Profile; body: Body; plates: PlateSetup };
+import { Watch } from '../../modules/watch';
+
+type Status = { deload: DeloadSettings; profile: Profile; body: Body; plates: PlateSetup; watch: boolean };
 
 const open = (seccion: string) => () => router.push({ pathname: '/ajuste/[seccion]', params: { seccion } });
 
@@ -46,8 +49,15 @@ export default function SettingsScreen() {
   useFocusEffect(
     useCallback(() => {
       let alive = true;
-      Promise.all([getDeloadSettings(db), getProfile(db), loadBody(db, today), getSetting(db, PLATES_KEY)]).then(
-        ([deload, profile, body, plates]) => alive && setS({ deload, profile, body, plates: parseSetup(plates) }),
+      Promise.all([
+        getDeloadSettings(db),
+        getProfile(db),
+        loadBody(db, today),
+        getSetting(db, PLATES_KEY),
+        isWatchOn(db),
+      ]).then(
+        ([deload, profile, body, plates, watch]) =>
+          alive && setS({ deload, profile, body, plates: parseSetup(plates), watch }),
       );
       return () => {
         alive = false;
@@ -129,6 +139,20 @@ export default function SettingsScreen() {
           onPress={toggleCalories}
         />
       </RowsCard>
+
+      {Watch ? (
+        <>
+          <SectionLabel>{k.sections.reloj}</SectionLabel>
+          <RowsCard>
+            <SettingRow
+              icon="watch"
+              title={t.watch.row}
+              detail={s?.watch ? t.watch.rowOn : t.watch.rowOff}
+              onPress={open('reloj')}
+            />
+          </RowsCard>
+        </>
+      ) : null}
 
       <SectionLabel>{k.groups.machines3d}</SectionLabel>
       <Machine3DSettings />

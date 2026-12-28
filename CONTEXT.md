@@ -258,6 +258,12 @@ Peso corporal más el lastre, en los ejercicios donde se mueve el cuerpo entero 
 **Calorías**:
 Lo que se gasta de más por entrenar o por salir, sin contar lo que se gastaría en reposo en ese rato. Es una aproximación según el peso corporal, el tiempo y, en una salida, la velocidad. Solo informa: no hay metas ni comida.
 
+**Entreno del reloj**:
+El resumen de un entreno o una salida que midió el reloj: duración, pulso promedio y máximo, calorías y, en una salida, distancia y pasos. Acompaña a lo que se anotó en la app y no lo reemplaza. Sus calorías se muestran aparte, como «según tu reloj».
+
+**Cadencia**:
+Pasos por minuto en una caminata o una carrera.
+
 ## Molestias
 
 **Molestia**:

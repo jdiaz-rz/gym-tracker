@@ -12,6 +12,7 @@ import { Txt, ScreenTitle } from '@/ui/primitives';
 import { ProfileSection } from '@/ui/profile-section';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { RestSettings } from '@/ui/settings-sections';
+import { WatchSettings } from '@/ui/watch-settings';
 
 const SECTIONS = {
   perfil: ProfileSection,
@@ -20,6 +21,7 @@ const SECTIONS = {
   avisos: AlertSettings,
   descarga: DeloadSettings,
   discos: PlateSettings,
+  reloj: WatchSettings,
 } as const;
 
 type SectionId = keyof typeof SECTIONS;

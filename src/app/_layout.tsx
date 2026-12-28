@@ -12,6 +12,7 @@ import { FONT_FAMILY, useTheme } from '@/theme';
 import { recallScheme } from '@/theme/remember';
 import { setWelcome } from '@/ui/first-time';
 import { useAutoBackup } from '@/ui/auto-backup';
+import { useWatchSync } from '@/ui/watch-sync';
 import { KeyboardSpace } from '@/ui/keyboard-space';
 import { loadChoices } from '@/ui/load-choices';
 import { Opening } from '@/ui/opening';
@@ -34,6 +35,7 @@ async function init(db: SQLiteDatabase) {
 function Background() {
   useReminders();
   useAutoBackup();
+  useWatchSync();
   useWidget();
   return null;
 }

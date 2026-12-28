@@ -3,7 +3,8 @@ export const autoBackup = {
   title: 'Copia automática',
   on: 'Al salir de la app, si algo cambió. En Descargas > Fortka quedan las de los últimos 5 días con cambios.',
   off: 'Guarda una sola al salir de la app, en Descargas > Fortka.',
-  privacy: 'El archivo no lleva contraseña: trae tu peso, tus molestias, las fotos de las máquinas y tus recorridos.',
+  privacy:
+    'El archivo no lleva contraseña: trae tu peso, tus molestias, las fotos de las máquinas, tus recorridos y lo que haya medido tu reloj.',
   when: (ago: string, time: string) => `${ago}, ${time}`,
   ask: '¿Guardar una copia sola?',
   askDetail: 'Todavía no tienes ninguna automática',

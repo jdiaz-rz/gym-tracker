@@ -12,6 +12,7 @@ import { body3d } from './en/body3d';
 import { ranks } from './en/ranks';
 import { machine3d } from './en/machine3d';
 import { autoBackup } from './en/auto-backup';
+import { watch } from './en/watch';
 import { gymImage } from './en/gym-image';
 import { month } from './en/month';
 import { drops } from './en/drops';
@@ -59,6 +60,7 @@ export const en: Dict = {
   allSports,
   plateau,
   autoBackup,
+  watch,
   plates,
   plan,
   sports,
@@ -94,6 +96,7 @@ export const en: Dict = {
       avisos: 'Alerts',
       descarga: 'Deload',
       discos: 'Bars and plates',
+      reloj: 'Your watch',
     },
     theme: {
       title: 'Appearance',

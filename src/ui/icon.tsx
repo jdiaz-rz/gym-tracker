@@ -68,6 +68,21 @@ const EXTRA = {
     ['path', { strokeWidth: 1.2, strokeOpacity: 0.62, d: 'M9 4v13.500M15 6.500V20' }],
     ['path', { stroke: '#b32424', strokeWidth: 1.9, d: 'M5.500 15l3.500-4 6 3.500 3.500-5' }],
   ],
+  watch: [
+    ['path', { d: 'M8.6 7l.65-4h5.5l.65 4M8.6 17l.65 4h5.5l.65-4' }],
+    ['circle', { cx: 12, cy: 12, r: 6.25 }],
+    ['path', { fill: 'currentColor', fillOpacity: 0.18, stroke: 'none', d: 'M12 5.750a6.250 6.250 0 0 1 0 12.500z' }],
+    ['path', { stroke: '#b32424', strokeWidth: 1.7, d: 'M8 12.250h1.700l1.300-2.750 1.900 5 1.300-2.250H16' }],
+  ],
+  pulse: [
+    [
+      'path',
+      {
+        d: 'M12 20.250C6.500 16.500 3.250 13 3.250 9.250a4.600 4.600 0 0 1 8.750-2 4.600 4.600 0 0 1 8.750 2c0 3.750-3.250 7.250-8.750 11z',
+      },
+    ],
+    ['path', { stroke: '#b32424', strokeWidth: 1.9, d: 'M3.500 12.250h4.250l1.750-3.500 2.750 6.500 2-3h6.250' }],
+  ],
   /** La copa: metas y récords. */
   cup: [
     ['path', { fill: '#b32424', stroke: 'none', d: 'M6.75 3H12v10.5H9.5L6.75 9z' }],
