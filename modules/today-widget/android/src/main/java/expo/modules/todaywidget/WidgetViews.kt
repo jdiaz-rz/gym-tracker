@@ -9,27 +9,37 @@ import android.graphics.drawable.Icon
 import android.net.Uri
 import android.os.Build
 import android.os.SystemClock
+import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 
 /** Lo que cabe en un tamaño, en dp. Los diseños están en `res/layout`. */
-internal enum class Fit(val width: Float, val height: Float) {
-  /** Un renglón: lo que sigue y su botón. */
+internal enum class Fit(val width: Float, val height: Float, val nameLines: Int = 1) {
+  /** Un renglón: lo que sigue. Angosto no cabe el botón, y todo el widget hace lo mismo. */
   BAR(110f, 40f),
+  TALL_BAR(110f, 76f, nameLines = 2),
   WIDE_BAR(230f, 40f),
+  WIDE_TALL_BAR(230f, 76f, nameLines = 2),
   /** Dos celdas de ancho: qué toca y por dónde va. */
   SMALL_SQUARE(110f, 100f),
   SQUARE(110f, 156f),
   /** El nombre y lo que sigue, sin lo demás. */
   SHORT(230f, 100f),
   FULL(230f, 156f),
-  FULL_WITH_BODY(300f, 156f);
+  FULL_WITH_BODY(300f, 156f),
+  TALL(230f, 180f, nameLines = 2),
+  TALL_WITH_BODY(300f, 180f, nameLines = 2);
 
-  val isBar get() = this == BAR || this == WIDE_BAR
+  val isNarrowBar get() = this == BAR || this == TALL_BAR
+  val isBar get() = isNarrowBar || this == WIDE_BAR || this == WIDE_TALL_BAR
   val isSquare get() = this == SMALL_SQUARE || this == SQUARE
+  val hasBody get() = this == SQUARE || this == FULL_WITH_BODY || this == TALL_WITH_BODY
 }
 
-/** Arma los diseños del widget: el de hoy y, mientras se descansa, el rojo con la cuenta. */
+/**
+ * Arma los diseños del widget: el de hoy y, mientras se descansa, el rojo con la cuenta. Al cambiar de tamaño, Android
+ * escribe encima del diseño que ya está: lo que un tamaño esconde o cambia, los demás deben volver a ponerlo.
+ */
 internal class WidgetViews(private val context: Context) {
   private val face = WidgetContent.today(context)
   private val rest = WidgetContent.rest(context)
@@ -43,6 +53,9 @@ internal class WidgetViews(private val context: Context) {
     rest != null -> resting(fit, rest)
     face == null -> layout(R.layout.today_widget_closed).apply {
       setTextViewText(R.id.today_widget_title, context.applicationInfo.loadLabel(context.packageManager))
+      val narrow = fit.isNarrowBar || fit.isSquare
+      val text = if (narrow) R.string.today_widget_open_short else R.string.today_widget_open
+      setTextViewText(R.id.today_widget_text, context.getString(text))
       setOnClickPendingIntent(android.R.id.background, open("gym://hoy"))
     }
     else -> today(fit, face)
@@ -63,7 +76,11 @@ internal class WidgetViews(private val context: Context) {
     if (fit.isBar) {
       views.show(R.id.today_widget_whole, face.next == null)
       views.text(R.id.today_widget_text, face.text)
-      views.next(face.next, picture = fit == Fit.WIDE_BAR)
+      views.next(face.next, fit, picture = !fit.isNarrowBar)
+      views.show(R.id.today_widget_play, !fit.isNarrowBar)
+      if (fit.isNarrowBar && face.next != null) {
+        views.setOnClickPendingIntent(android.R.id.background, open(face.next.url))
+      }
       return views
     }
     val short = fit == Fit.SHORT || fit == Fit.SMALL_SQUARE
@@ -74,7 +91,7 @@ internal class WidgetViews(private val context: Context) {
     views.setInt(R.id.today_widget_title, "setMaxLines", if (fit == Fit.SQUARE) 2 else 1)
     views.parts(if (fit == Fit.SHORT) emptyList() else face.parts)
     views.text(R.id.today_widget_text, face.text)
-    val body = face.body != null && (fit == Fit.FULL_WITH_BODY || fit == Fit.SQUARE)
+    val body = face.body != null && fit.hasBody
     views.show(R.id.today_widget_body, body)
     if (body) views.body()
     if (fit.isSquare) return views
@@ -101,15 +118,16 @@ internal class WidgetViews(private val context: Context) {
         setTextViewText(R.id.today_widget_day_letter, it.label)
       }
     }
-    views.next(face.next, picture = true)
+    views.next(face.next, fit, picture = true)
     return views
   }
 
   /** El renglón del ejercicio que sigue. El botón abre su hoja; lo demás abre Hoy. */
-  private fun RemoteViews.next(next: Next?, picture: Boolean) {
+  private fun RemoteViews.next(next: Next?, fit: Fit, picture: Boolean) {
     show(R.id.today_widget_row, next != null)
     if (next == null) return
     setTextViewText(R.id.today_widget_next_name, next.name)
+    setInt(R.id.today_widget_next_name, "setMaxLines", fit.nameLines)
     setTextViewText(R.id.today_widget_next_text, next.text)
     setContentDescription(R.id.today_widget_play, next.open)
     setOnClickPendingIntent(R.id.today_widget_play, open(next.url))
@@ -140,9 +158,9 @@ internal class WidgetViews(private val context: Context) {
   private fun resting(fit: Fit, rest: Rest): RemoteViews {
     val views = layout(
       when {
+        fit.isSquare || fit == Fit.TALL_BAR -> R.layout.today_widget_rest_square
         // Bajo no caben los botones debajo: todo en un renglón.
         fit.isBar || fit == Fit.SHORT -> R.layout.today_widget_rest_bar
-        fit.isSquare -> R.layout.today_widget_rest_square
         else -> R.layout.today_widget_rest
       }
     )
@@ -152,8 +170,10 @@ internal class WidgetViews(private val context: Context) {
     views.setChronometer(R.id.today_widget_clock, base, null, true)
     views.text(R.id.today_widget_next_name, rest.name)
     views.text(R.id.today_widget_next_text, rest.set)
-    if (fit.isSquare) {
-      val small = fit == Fit.SMALL_SQUARE
+    if (fit.isSquare || fit == Fit.TALL_BAR) {
+      val small = fit != Fit.SQUARE
+      views.clock(if (small) 30f else 44f)
+      if (fit == Fit.TALL_BAR) views.show(R.id.today_widget_next_text, false)
       views.text(R.id.today_widget_label, if (small) "" else rest.label)
       views.text(R.id.today_widget_next_label, if (small) "" else rest.next)
       views.setInt(R.id.today_widget_next_name, "setMaxLines", if (small) 1 else 2)
@@ -161,12 +181,14 @@ internal class WidgetViews(private val context: Context) {
     }
     views.setTextViewText(R.id.today_widget_skip, rest.skip)
     views.setOnClickPendingIntent(R.id.today_widget_skip, tellRest("SKIP", 0))
-    if (fit == Fit.BAR) {
-      // Tan angosto solo cabe la cuenta.
-      views.show(R.id.today_widget_next, false)
-      views.show(R.id.today_widget_skip, false)
-    }
-    if (fit == Fit.FULL || fit == Fit.FULL_WITH_BODY) {
+    // Tan angosto solo cabe la cuenta.
+    views.show(R.id.today_widget_next, fit != Fit.BAR)
+    views.show(R.id.today_widget_skip, fit != Fit.BAR)
+    if (fit.isBar || fit == Fit.SHORT) {
+      views.setInt(R.id.today_widget_next_name, "setMaxLines", if (fit == Fit.WIDE_BAR) 1 else 2)
+    } else {
+      // Con tres celdas de ancho, la cuenta grande no deja leer el nombre.
+      views.clock(if (fit == Fit.FULL || fit == Fit.TALL) 40f else 52f)
       views.setTextViewText(R.id.today_widget_label, rest.label)
       views.text(R.id.today_widget_next_label, rest.next)
       views.setOnClickPendingIntent(R.id.today_widget_minus, tellRest("SHIFT", -STEP_SEC))
@@ -178,6 +200,9 @@ internal class WidgetViews(private val context: Context) {
   private fun layout(id: Int) = RemoteViews(context.packageName, id)
 
   private fun px(dimen: Int) = context.resources.getDimensionPixelSize(dimen)
+
+  private fun RemoteViews.clock(sp: Float) =
+    setTextViewTextSize(R.id.today_widget_clock, TypedValue.COMPLEX_UNIT_SP, sp)
 
   private fun RemoteViews.show(id: Int, on: Boolean) = setViewVisibility(id, if (on) View.VISIBLE else View.GONE)
 

@@ -145,6 +145,8 @@ async function startUpdates() {
     deferredUpdatesInterval: 5000,
     foregroundService: { notificationTitle: title, notificationBody: body },
   });
+  // El aviso del GPS tarda un momento en salir. Sin esto no se vería bloqueado mientras busca señal.
+  setTimeout(() => state && showOuting(state), 1500);
 }
 
 async function stopUpdates() {

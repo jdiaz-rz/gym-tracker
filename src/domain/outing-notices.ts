@@ -47,6 +47,7 @@ export function outingNotice(sport: Pick<OutingSport, 'speed'>, now: Going, t: D
   const speed = !paused && now.mps && speedText({ distanceM: 1000, durationSec: 1000 / now.mps }, sport, t);
   const time = paused ? durationText(Math.floor(movingMs / 1000)) : '%s';
   return {
+    channel: k.channel,
     label: paused ? k.paused : k.recording,
     amount: `${(meters / 1000).toFixed(2).replace('.', t.common.decimal)} km`,
     line: speed ? k.line(speed, time) : k.time(time),

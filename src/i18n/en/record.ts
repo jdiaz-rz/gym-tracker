@@ -45,6 +45,7 @@ export const record: Dict['record'] = {
     target: (amount) => `You completed today's goal: ${amount}.`,
   },
   going: {
+    channel: 'Your outing in progress',
     recording: 'Recording',
     paused: 'Paused',
     line: (speed, time) => `${speed}, ${time} so far`,

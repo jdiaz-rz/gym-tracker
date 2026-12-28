@@ -14,6 +14,8 @@ import org.json.JSONObject
 /** Los avisos que se quedan a la vista y cambian solos, también en la pantalla bloqueada. No suenan ni vibran. */
 internal object LiveNotice {
   private const val CHANNEL = "en-vivo"
+  /** El GPS pone su aviso como silencioso, y así Android 16 lo esconde en la pantalla bloqueada: pasa a este. */
+  private const val OUTING_CHANNEL = "salida-en-vivo"
   private const val REST_ID = 7303
   private const val STEPS = 1000
 
@@ -21,7 +23,7 @@ internal object LiveNotice {
   fun rest(context: Context, live: JSONObject, endsAt: Long, url: String) {
     val left = endsAt - System.currentTimeMillis()
     if (left <= 0) return
-    createChannel(context, live.getString("channel"))
+    createChannel(context, CHANNEL, live.getString("channel"))
     val views = { layout: Int ->
       viewsOf(context, layout, live.getString("title"), live.getString("body")).apply {
         setViewVisibility(R.id.live_clock, View.VISIBLE)
@@ -45,7 +47,7 @@ internal object LiveNotice {
   fun outing(context: Context, live: JSONObject) {
     val fixed = context.getSystemService(NotificationManager::class.java).activeNotifications
       .find { it.notification.flags and Notification.FLAG_FOREGROUND_SERVICE != 0 } ?: return
-    val channel = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) fixed.notification.channelId else CHANNEL
+    createChannel(context, OUTING_CHANNEL, live.getString("channel"))
     val part = live.optDouble("part", -1.0)
     val views = { layout: Int ->
       viewsOf(context, layout, "", live.getString("body")).apply {
@@ -60,17 +62,21 @@ internal object LiveNotice {
         }
       }
     }
-    val notice = noticeOf(context, channel, live.getString("label"), live.getString("url"), views)
+    val notice = noticeOf(context, OUTING_CHANNEL, live.getString("label"), live.getString("url"), views)
       .setCategory(NotificationCompat.CATEGORY_WORKOUT)
       .build()
     RestAlarm.post(context, fixed.id, notice)
   }
 
-  /** Todo escondido menos los textos que haya: cada aviso muestra lo suyo. */
+  /**
+   * Todo escondido menos los textos que haya: cada aviso muestra lo suyo. Plegado va sin `body`: lo principal usa los
+   * dos renglones que caben.
+   */
   private fun viewsOf(context: Context, layout: Int, title: String, body: String) =
     RemoteViews(context.packageName, layout).apply {
+      val more = if (layout == R.layout.live_big) body else ""
       for (id in listOf(R.id.live_clock, R.id.live_amount, R.id.live_time)) setViewVisibility(id, View.GONE)
-      for ((id, text) in listOf(R.id.live_title to title, R.id.live_body to body)) {
+      for ((id, text) in listOf(R.id.live_title to title, R.id.live_body to more)) {
         setTextViewText(id, text)
         setViewVisibility(id, if (text.isEmpty()) View.GONE else View.VISIBLE)
       }
@@ -91,9 +97,9 @@ internal object LiveNotice {
       .setOnlyAlertOnce(true)
 
   /** Importancia normal: con menos, algunos celulares lo esconden en la pantalla bloqueada. */
-  private fun createChannel(context: Context, name: String) {
+  private fun createChannel(context: Context, id: String, name: String) {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
-    val channel = NotificationChannel(CHANNEL, name, NotificationManager.IMPORTANCE_DEFAULT).apply {
+    val channel = NotificationChannel(id, name, NotificationManager.IMPORTANCE_DEFAULT).apply {
       setSound(null, null)
       enableVibration(false)
       setShowBadge(false)

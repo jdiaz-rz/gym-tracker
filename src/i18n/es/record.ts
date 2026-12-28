@@ -44,6 +44,7 @@ export const record = {
   },
   /** El aviso fijo mientras graba. */
   going: {
+    channel: 'Tu salida en curso',
     recording: 'Grabando',
     paused: 'En pausa',
     line: (speed: string, time: string) => `${speed}, llevas ${time}`,

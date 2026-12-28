@@ -32,13 +32,15 @@
       android:id="@+id/live_title"
       style="@style/LiveTitle"
       android:layout_width="match_parent"
-      android:layout_height="wrap_content" />
+      android:layout_height="wrap_content"
+      android:maxLines="2" />
 
     <Chronometer
       android:id="@+id/live_time"
       style="@style/LiveTitle"
       android:layout_width="match_parent"
-      android:layout_height="wrap_content" />
+      android:layout_height="wrap_content"
+      android:maxLines="2" />
 
     <TextView
       android:id="@+id/live_body"

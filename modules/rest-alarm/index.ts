@@ -21,6 +21,8 @@ export type RestNow = {
 };
 /** Los números de la salida que se graba, para su aviso fijo. En `line`, `%s` es el tiempo, que avanza solo. */
 export type LiveOuting = {
+  /** Cómo se llama en los avisos del celular. */
+  channel: string;
   label: string;
   amount: string;
   line: string;

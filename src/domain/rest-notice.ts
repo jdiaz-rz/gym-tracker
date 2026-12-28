@@ -36,6 +36,6 @@ export function warnText(next: NextSet | null, t: Dict) {
 export function endText(next: Omit<NextSet, 'id'> | null, t: Dict) {
   const r = t.session.rest;
   if (!next) return { title: r.done, body: r.allDone };
-  const how = [next.load, next.reps].filter(Boolean).join(', ');
+  const how = capitalize([next.load, next.reps].filter(Boolean).join(', '));
   return { title: r.nowSet(next.exerciseName, next.set, next.of), body: how ? `${r.over} ${how}.` : r.over };
 }

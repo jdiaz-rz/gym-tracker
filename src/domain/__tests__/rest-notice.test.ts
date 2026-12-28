@@ -40,6 +40,7 @@ describe('lo que dicen los avisos', () => {
       title: 'Press de pecho, serie 3 de 3',
       body: 'Se acabó el descanso. 60 kg, de 8 a 10 reps.',
     });
+    expect(endText({ ...full, load: null }, es).body).toBe('Se acabó el descanso. De 8 a 10 reps.');
   });
   it('toma las repeticiones de la rutina, y en los que van por tiempo, los segundos', () => {
     const plank = {

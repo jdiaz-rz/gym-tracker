@@ -38,6 +38,7 @@ it('al llegar a lo de hoy dice cuánto lleva, menos si la meta era un tiempo', (
 it('el aviso fijo dice cuánto lleva; el tiempo lo pone Android, menos en pausa', () => {
   const now = { meters: 3420, movingMs: 1_126_000, mps: 1000 / 324, paused: false, target: null };
   expect(outingNotice(run, now, es)).toEqual({
+    channel: 'Tu salida en curso',
     label: 'Grabando',
     amount: '3,42 km',
     line: '5:24 min/km, llevas %s',
