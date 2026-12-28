@@ -71,7 +71,8 @@ export function finishRecording(r: Recording, points: GpsPoint[], end: number): 
       );
       done += steps.at(-1)!.m;
     }
-    const up = climbMeters(span);
+    // La altura de una ubicación vieja del comienzo contaría como subida.
+    const up = climbMeters(steps.length ? span.filter((p) => p.at >= steps[0].at) : span);
     if (up !== null) climb = (climb ?? 0) + up;
   }
   return {

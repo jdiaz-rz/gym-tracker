@@ -37,6 +37,11 @@ const MIN_CLIMB = 6;
 const ALTITUDE_DOUBT = 3;
 /** Más rápido que esto (m/s, 126 km/h) es un salto del GPS, no alguien corriendo o en bici. */
 const MAX_SPEED = 35;
+/**
+ * Tantos puntos seguidos que coinciden entre sí no son saltos: si además son más que los de antes, los malos eran esos.
+ * Pasa al empezar, cuando el celular entrega primero una ubicación vieja.
+ */
+const AGREEING = 5;
 const EARTH_RADIUS = 6_371_000;
 
 /** Metros en línea recta entre dos puntos. */
@@ -48,22 +53,38 @@ export function metersBetween(a: Pick<TrackPoint, 'lat' | 'lon'>, b: Pick<TrackP
   return 2 * EARTH_RADIUS * Math.asin(Math.min(1, Math.sqrt(h)));
 }
 
+/** Los puntos precisos y sin saltos. `points` va por hora. */
+function goodPoints(points: TrackPoint[]): Measured[] {
+  let good: Measured[] = [];
+  /** Los últimos que parecen saltos, mientras coincidan entre sí. */
+  let apart: Measured[] = [];
+  const follows = (last: Measured | undefined, p: Measured) =>
+    !last || metersBetween(last, p) / ((p.at - last.at) / 1000) <= MAX_SPEED;
+  let at = -Infinity;
+  for (const { accuracy, ...rest } of points) {
+    if (accuracy === null || accuracy > MAX_ACCURACY || rest.at <= at) continue;
+    const p = { ...rest, accuracy };
+    at = p.at;
+    if (follows(good.at(-1), p)) {
+      good.push(p);
+      apart = [];
+      continue;
+    }
+    apart = follows(apart.at(-1), p) ? [...apart, p] : [p];
+    if (apart.length >= AGREEING && apart.length > good.length) {
+      good = apart;
+      apart = [];
+    }
+  }
+  return good;
+}
+
 /**
  * El recorrido punto por punto. Primero quita los puntos imprecisos y los saltos, y luego suaviza el camino: sumar los puntos tal
  * cual cuenta también el zigzag del error (una caminata de 1 km daba 1,12). `points` va por hora.
  */
 export function measureTrack(points: TrackPoint[]): TrackStep[] {
-  const good: Measured[] = [];
-  let last: TrackPoint | null = null;
-  for (const p of points) {
-    if (p.accuracy === null || p.accuracy > MAX_ACCURACY) continue;
-    if (last) {
-      const seconds = (p.at - last.at) / 1000;
-      if (seconds <= 0 || metersBetween(last, p) / seconds > MAX_SPEED) continue;
-    }
-    good.push({ ...p, accuracy: p.accuracy });
-    last = p;
-  }
+  const good = goodPoints(points);
   if (good.length === 0) return [];
   // En metros desde el primer punto: a esta escala la Tierra es plana.
   const rad = Math.PI / 180;

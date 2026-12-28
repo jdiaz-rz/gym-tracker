@@ -32,6 +32,20 @@ describe('recorrido', () => {
     expect(Math.abs(trackMeters(points) - 28)).toBeLessThan(2);
   });
 
+  it.each([600_000, 1000])('si el primer punto sale a %i m, vale lo que dicen los demás', (away) => {
+    const walk = Array.from({ length: 121 }, (_, s) => at(s, s * 1.4));
+    // Una o varias ubicaciones viejas antes de las buenas.
+    for (const wrong of [1, 4]) {
+      const points = walk.map((p, i) => (i < wrong ? { ...p, lat: north(away) } : p));
+      expect(Math.abs(trackMeters(points) - 168)).toBeLessThan(10);
+    }
+  });
+
+  it('en plena salida, varios puntos lejos no borran lo recorrido', () => {
+    const walk = Array.from({ length: 121 }, (_, s) => at(s, s * 1.4 + (s >= 60 && s < 70 ? 2000 : 0)));
+    expect(Math.abs(trackMeters(walk) - 168)).toBeLessThan(10);
+  });
+
   it('un corte de señal cuenta en línea recta', () => {
     expect(Math.abs(trackMeters([at(0, 0), at(300, 420)]) - 420)).toBeLessThan(3);
   });

@@ -56,6 +56,23 @@ describe('tiempo de una grabación', () => {
 });
 
 describe('lo que se guarda al terminar', () => {
+  it('una ubicación vieja al empezar no cambia la distancia, la subida ni el mapa', () => {
+    const points = trip(600, () => 1.4);
+    const wrong = points.map((p, i) => (i < 2 ? { ...p, lat: 48.85, lon: 2.35, altitude: 35 } : p));
+    const done = finishRecording(rec(), wrong, T0 + 600_000);
+    expect(Math.abs(done.distanceM - 840)).toBeLessThan(15);
+    expect(done.climbM).toBe(0);
+    expect(done.path).toHaveLength(1);
+    expect(done.path[0].every((p) => p.lat < 5)).toBe(true);
+    // Mientras se graba, a los pocos segundos ya mide bien.
+    const live = rebuildLive(rec(), wrong, T0 + 600_000, 500);
+    expect(Math.abs(live.meters - 840)).toBeLessThan(15);
+    expect(live.splits).toHaveLength(1);
+    expect([...live.path.flat(), ...freshPath(live)].every((p) => p.lat < 5)).toBe(true);
+    const soon = addPoints(NEW_LIVE, rec(), wrong.slice(0, 21), 500);
+    expect(Math.abs(soon.meters - 25)).toBeLessThan(8);
+  });
+
   it('mide distancia, tiempo y kilómetros con el error normal del GPS', () => {
     // 5 km a 5:00 por kilómetro, menos el tercero, a 4:00.
     let m = 0;
