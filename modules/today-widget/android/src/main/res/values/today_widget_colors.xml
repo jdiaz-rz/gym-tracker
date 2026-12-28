@@ -7,6 +7,9 @@
   <color name="today_widget_muted">#585858</color>
   <color name="today_widget_track">#E4E4E4</color>
   <color name="today_widget_accent">#B32424</color>
+  <color name="today_widget_outline">#8A8A8A</color>
+  <color name="today_widget_faint">#8F8F8F</color>
+  <color name="today_widget_pause">#8A5A00</color>
   <color name="today_widget_raised">#ECECEC</color>
   <!-- El rojo de la marca, igual en los dos temas. -->
   <color name="today_widget_brand">#761414</color>

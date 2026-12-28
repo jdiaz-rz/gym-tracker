@@ -40,68 +40,102 @@ const of = (id: OutingSportId, planned: WeekOuting[], done: Outing[] = []): Spor
 const long = plan(SATURDAY, 'pendiente', { kind: 'larga', distanceM: 6000 });
 
 describe('tu salida', () => {
-  it('si toca hoy va roja, con cómo hacerla y cuántas van', () => {
+  it('si toca hoy va roja, con cómo hacerla y cuál es de la semana', () => {
     const all = [of('running', [plan(MONDAY, 'hecha'), plan(WEDNESDAY), long])];
-    expect(outingCard(all, WEDNESDAY, false, t)).toMatchObject({
-      red: true,
-      icon: 'running',
-      big: { label: 'Hoy toca', title: 'Suave, 4\u00a0km', text: 'A un ritmo en el que puedas conversar' },
-      progress: { text: '1 de 3 salidas esta semana', parts: [true, false, false] },
-      play: { label: 'Grabar', url: 'gym://grabar?deporte=running' },
+    expect(outingCard(all, WEDNESDAY, t)).toMatchObject({
+      red: 'running',
+      wide: {
+        label: 'Hoy toca',
+        title: 'Suave, 4\u00a0km',
+        text: 'A un ritmo en el que puedas conversar',
+        line: ['Salida 2 de 3 de la semana', ''],
+        parts: [
+          [1, 1],
+          [0, 1],
+          [0, 1],
+        ],
+        buttons: [{ kind: 'grabar', label: 'Grabar', url: 'gym://grabar?deporte=running' }],
+      },
+      medium: { text: 'A ritmo tranquilo', parts: [] },
+      square: { title: 'Suave,\n4\u00a0km' },
     });
   });
 
   it('en los otros deportes lo normal dice cuál es', () => {
-    const title = (id: OutingSportId) => outingCard([of(id, [plan(MONDAY)])], MONDAY, false, t).big.title;
-    expect([title('caminata'), title('ciclismo')]).toEqual(['Caminata, 4\u00a0km', 'Ciclismo, 4\u00a0km']);
+    const wide = (id: OutingSportId) => outingCard([of(id, [plan(MONDAY)])], MONDAY, t).wide;
+    expect([wide('caminata').title, wide('ciclismo').title]).toEqual(['Caminata, 4\u00a0km', 'Ciclismo, 4\u00a0km']);
+    expect(wide('caminata').text).toBe('A paso cómodo');
   });
 
   it('ya hecha dice cómo fue y cuál sigue, o que la semana está completa', () => {
-    const first = plan(MONDAY, 'hecha');
-    const run = (...planned: WeekOuting[]) => outingCard([of('running', planned, [out(MONDAY)])], MONDAY, false, t);
-    expect(run(first, long)).toMatchObject({
-      icon: 'check',
-      big: { label: 'Listo por hoy', title: '4,1\u00a0km', text: '22:40, a 5:32 min/km' },
-      bar: { small: 'en 22:40', side: { when: 'Semana', name: '1 de 2' } },
-      progress: { text: 'Próxima: sábado, Larga 6\u00a0km', short: 'Sábado: Larga, 6\u00a0km' },
+    const monday = plan(MONDAY, 'hecha');
+    const run = (...planned: WeekOuting[]) => outingCard([of('running', planned, [out(MONDAY)])], MONDAY, t);
+    expect(run(monday, long)).toMatchObject({
+      wide: {
+        label: 'Saliste hoy',
+        title: '4,1\u00a0km',
+        text: '22:40, a 5:32 por km',
+        line: ['Próxima: ', 'sábado, 6 km'],
+        then: null,
+      },
+      medium: { text: 'en 22:40' },
+      square: { under: '1 de 2 salidas' },
+      bar: { side: { when: 'Semana', name: '1 de 2' } },
     });
-    expect(run(first).progress).toMatchObject({ text: 'Semana completa, 1 de 1', parts: [true] });
+    expect(run(monday).wide.line).toEqual(['', 'Semana completa']);
   });
 
-  it('si no toca dice cuándo, y que descansas solo si tampoco hay gimnasio', () => {
-    const all = [of('running', [plan(MONDAY, 'hecha'), long])];
-    expect(outingCard(all, TUESDAY, false, t)).toMatchObject({
-      red: false,
-      icon: 'running',
-      big: { label: 'Hoy no toca salida', title: 'Sábado:\nLarga, 6\u00a0km' },
-      square: { label: 'Próxima', title: 'Sábado', text: 'Larga, 6\u00a0km' },
-    });
-    expect(outingCard(all, addDays(SATURDAY, -1), true, t)).toMatchObject({
-      icon: 'moon',
-      sport: 'running',
-      big: { label: 'Hoy descansas', title: 'Mañana:\nLarga, 6\u00a0km' },
-    });
-  });
-
-  it('sin plan ofrece grabar el deporte de la última salida', () => {
-    const all = [of('running', []), of('ciclismo', [], [out(MONDAY, 5200)]), of('caminata', [])];
-    const card = outingCard(all, TUESDAY, false, t);
+  it('ya hecha y sin plan dice cuánto lleva en la semana', () => {
+    const card = outingCard([of('running', [], [out(MONDAY), out(TUESDAY)])], TUESDAY, t);
     expect(card).toMatchObject({
-      red: false,
-      icon: 'ciclismo',
-      big: { label: 'Sin plan', title: 'Grabar salida' },
-      line: 'La última: 5,2\u00a0km, ayer',
-      play: { url: 'gym://grabar?deporte=ciclismo' },
+      wide: { then: { when: 'Esta semana', name: '8,2\u00a0km en 2 salidas' }, parts: [], line: ['', ''] },
+      square: { then: { name: '8,2\u00a0km' }, under: '' },
+      bar: { side: { when: 'Semana', name: '8,2\u00a0km' } },
     });
-    expect(outingCard(all, addDays(MONDAY, 9), false, t).line).toBe('La última: 5,2\u00a0km, hace 9 días');
-    expect(
-      outingCard(
-        OUTING_SPORTS.map((s) => of(s.id, [])),
-        MONDAY,
-        false,
-        t,
-      ),
-    ).toMatchObject({ line: '' });
+  });
+
+  it('con el dibujo del recorrido si lo hay, y si no con el deporte', () => {
+    const s = of('running', [], [out(MONDAY)]);
+    expect(outingCard([s], MONDAY, t).wide.corner).toEqual({ what: 'running', size: 44 });
+    expect(outingCard([{ ...s, route: [[0, 0, 9, 9]] }], MONDAY, t)).toMatchObject({
+      wide: { corner: { what: 'recorrido', size: 128 } },
+      route: [[0, 0, 9, 9]],
+    });
+  });
+
+  it('si no toca dice cuándo es la próxima y cómo va la semana', () => {
+    const all = [of('running', [plan(MONDAY, 'hecha'), long])];
+    expect(outingCard(all, TUESDAY, t)).toMatchObject({
+      red: null,
+      wide: {
+        label: 'Próxima salida',
+        title: 'Sábado',
+        strong: 'Larga, 6\u00a0km',
+        line: ['1 de 2 salidas esta semana', ''],
+      },
+      square: { label: 'Próxima', under: '1 de 2 salidas' },
+      bar: { title: 'Sábado: Larga, 6\u00a0km', text: 'Hoy no te toca salir' },
+      small: { title: 'Sábado', text: '6 km' },
+    });
+    expect(outingCard(all, addDays(SATURDAY, -1), t).wide.title).toBe('Mañana');
+  });
+
+  it('sin plan pregunta si sale, con el deporte de la última, y ofrece armar uno', () => {
+    const all = [of('running', []), of('ciclismo', [], [out(MONDAY, 5200)]), of('caminata', [])];
+    const card = outingCard(all, TUESDAY, t);
+    expect(card).toMatchObject({
+      red: null,
+      wide: { title: '¿Sales hoy?', text: 'La última: 5,2\u00a0km, ayer', corner: { what: 'ciclismo' } },
+      medium: { text: 'La última: 5,2\u00a0km' },
+      small: { title: 'Grabar salida' },
+    });
+    expect(card.wide.buttons.map((b) => b.url)).toEqual([
+      'gym://grabar?deporte=ciclismo',
+      'gym://plan?deporte=ciclismo',
+    ]);
+    expect(outingCard(all, addDays(MONDAY, 9), t).wide.text).toBe('La última: 5,2\u00a0km, hace 9 días');
+    const none = OUTING_SPORTS.map((s) => of(s.id, []));
+    expect(outingCard(none, MONDAY, t).wide.text).toBe('');
   });
 });
 
@@ -123,7 +157,12 @@ describe('tu semana', () => {
 
   it('cada día dice sus deportes, y el de descanso no parece perdido', () => {
     const week = weekFace(WEDNESDAY, byDate, gym([MONDAY, TUESDAY, SATURDAY]), [], t);
-    expect(week).toMatchObject({ count: '2 días activos', number: '2', sports: ['gym', 'running', 'ciclismo'] });
+    expect(week).toMatchObject({
+      count: '2 días activos',
+      number: '2',
+      unit: 'días',
+      sports: ['gym', 'running', 'ciclismo'],
+    });
     expect(week.days.map((d) => d.icons.join('+'))).toEqual(['gym', 'gym+running', 'moon', '', '', '', '']);
     expect(week.days[2]).toMatchObject({ today: true, active: false });
     expect(week.complete).toBeNull();
@@ -131,6 +170,8 @@ describe('tu semana', () => {
 
   it('un día que tocaba y no se hizo queda vacío; sin nada planeado no hay descansos', () => {
     const icons = (g: GymWeek | null) => weekFace(WEDNESDAY, {}, g, [], t).days.map((d) => d.icons[0] ?? '');
+    const missed = weekFace(WEDNESDAY, {}, gym([MONDAY, SATURDAY]), [], t).days.map((d) => d.missed);
+    expect(missed).toEqual([true, false, false, false, false, false, false]);
     expect(icons(gym([MONDAY, SATURDAY]))).toEqual(['', 'moon', 'moon', '', '', '', '']);
     expect(icons(null)).toEqual(['', '', '', '', '', '', '']);
     // En ciclo solo se sabe lo de hoy.
@@ -140,7 +181,11 @@ describe('tu semana', () => {
   it('está completa cuando se hizo todo lo que tocaba, en todos los deportes', () => {
     const face = (g: GymWeek | null, ...o: SportOutings[]) => weekFace(TUESDAY, byDate, g, o, t);
     const done = gym([MONDAY, TUESDAY], true);
-    expect(face(done).complete).toEqual({ title: 'Semana completa', text: '2 entrenos y 2 salidas' });
+    expect(face(done)).toMatchObject({
+      title: 'Semana completa',
+      count: '2 días activos',
+      complete: { short: 'Completa' },
+    });
     expect(face(done).days.map((d) => d.icons[0])).toEqual(['gym', 'gym', 'moon', 'moon', 'moon', 'moon', 'moon']);
     expect(face(done, of('running', [plan(TUESDAY, 'hecha')])).complete).not.toBeNull();
     for (const status of ['pendiente', 'corta', 'saltada'] as const)

@@ -3,7 +3,7 @@ import { es as t } from '@/i18n/es';
 import { FIGURES } from '../figures-2d';
 import type { WeekOuting } from '../outing-plan';
 import { outingSport } from '../sports';
-import { type WidgetDay, WIDGET_DAYS, todayFaces } from '../widget';
+import { type WidgetDay, WIDGET_DAYS, todayCards } from '../widget';
 import type { SportOutings } from '../widget-card';
 
 // 2026-12-28 es lunes.
@@ -47,98 +47,147 @@ const running = (planned: WeekOuting[], ran = false): SportOutings => ({
   last: null,
   route: null,
 });
-const all = (days: WidgetDay[], ...outings: SportOutings[]) => todayFaces(days, outings, FIGURES.hombre, t);
+const all = (days: WidgetDay[], ...outings: SportOutings[]) => todayCards(days, outings, FIGURES.hombre, t);
 const first = (...days: WidgetDay[]) => all(days)[0];
 
-it('sin empezar dice cuánto es y el primero, sin avance', () => {
-  expect(first(chest(0, true)).now).toMatchObject({
-    label: 'Hoy',
-    title: 'Pecho',
-    count: '2 ejercicios, 18 series',
-    parts: [],
-    next: { name: 'Press de banca', text: 'Primero, 4 × 4–6', url: 'gym://sesion/p%201' },
-    body: { lit: ['pecho'], back: false },
+it('sin empezar dice cuánto es, por dónde se empieza y una barra vacía por ejercicio', () => {
+  const card = first(chest(0, true));
+  const open = { label: 'Abrir Press de banca', url: 'gym://sesion/p%201' };
+  expect(card).toMatchObject({
+    red: null,
+    wide: {
+      label: 'Hoy',
+      title: 'Pecho',
+      text: '2 ejercicios, 18 series',
+      parts: [
+        [0, 4],
+        [0, 14],
+      ],
+      then: { when: '', name: 'Press de banca', text: 'Empieza aquí, 4 × 4–6', play: open },
+      corner: { what: 'busto' },
+    },
+    medium: { corner: null },
+    square: { then: { text: '' } },
+    bar: { title: 'Press de banca', play: open },
+    small: { title: 'Press de banca', text: '4 × 4–6', play: open },
+    body: { lit: ['pecho'], top: 8 },
   });
 });
 
 it('a mitad dice la serie que sigue, sin el peso, y el avance por ejercicio', () => {
-  expect(first(chest(6, true)).now).toMatchObject({
-    count: '6 de 18 series',
+  const card = first(chest(6, true));
+  expect(card.wide).toMatchObject({
+    text: '6 de 18 series',
     parts: [
       [4, 4],
       [2, 14],
     ],
-    next: { text: 'Serie 3 de 4' },
+    then: { text: 'Serie 3 de 4' },
   });
+  expect(card.small.text).toBe('Serie 3 de 4');
 });
 
 it('al terminar dice cómo le fue y el próximo entreno, con los récords solo si hubo', () => {
-  const { card } = first(chest(18, false), legs);
+  const card = first(chest(18, false), legs);
+  const then = { when: 'El jueves', name: 'Piernas' };
   expect(card).toMatchObject({
-    red: false,
-    icon: 'check',
-    big: { label: 'Listo por hoy', title: 'Pecho', text: '18 series, 1 h 5 min, ' },
-    strong: '2 récords',
-    square: { label: 'Listo' },
-    bar: { text: '18 series, 1 h 5 min', small: '18 series', side: { when: 'El jueves', name: 'Piernas' } },
-    then: { picture: { like: 'x' } },
-    body: { lit: ['pecho'], view: 'entero' },
+    red: null,
+    wide: {
+      marks: ['check'],
+      label: 'Listo por hoy',
+      figures: [
+        { n: '18', unit: 'series' },
+        { n: '65', unit: 'min' },
+        { n: '2', unit: 'récords' },
+      ],
+      corner: { what: 'cuerpo' },
+      then,
+    },
+    medium: { text: '18 series\nen 65 min' },
+    square: { text: '18 series', then, divider: true },
+    bar: { text: '18 series en 65 min', side: then },
+    small: { title: '¡Listo!', text: '18 series' },
   });
-  expect(first(chest(18, false, 0)).card).toMatchObject({ big: { text: '18 series, 1 h 5 min' }, strong: '' });
+  expect(first(chest(18, false, 0)).wide.figures).toHaveLength(2);
+  expect(first(chest(18, false))).toMatchObject({ wide: { then: null, line: ['Nada en los próximos días', ''] } });
+});
+
+it('un nombre doble va en dos renglones donde no cabe en uno', () => {
+  const card = first({ ...chest(6, true), name: 'Pecho / Espalda' } as WidgetDay);
+  expect([card.wide.title, card.square.title]).toEqual(['Pecho / Espalda', 'Pecho/\nEspalda']);
 });
 
 it('al descansar dice lo último que se entrenó y el próximo entreno, visto desde ese día', () => {
   const trained = { date: MONDAY, name: 'Pecho', sets: 18, muscles: ['pecho' as const], others: ['biceps' as const] };
   const days = all([{ date: '2026-12-29', kind: 'descanso', trained }, rest('2026-12-30'), legs]);
-  expect(days[0].card).toMatchObject({
-    icon: 'moon',
-    big: { title: 'Descanso', text: 'Ayer: Pecho, 18 series' },
-    square: { title: 'Día de descanso' },
-    bar: { text: 'El jueves: Piernas' },
+  expect(days[0]).toMatchObject({
+    wide: { marks: ['moon'], title: 'Descanso', text: 'Ayer: Pecho', then: { picture: { like: 'x' } } },
+    medium: { marks: [], corner: { what: 'moon' } },
+    square: { title: 'Día de\ndescanso' },
+    bar: { title: 'Descanso', text: 'Hoy no toca', side: { when: 'El jueves', name: 'Piernas' } },
     body: { lit: ['pecho'], dim: ['biceps'] },
   });
-  expect(days[1].card).toMatchObject({ big: { text: '' }, then: { line: 'Mañana: Piernas' }, body: null });
-  expect(first(rest('2026-12-29')).card).toMatchObject({ then: null, line: 'Nada en los próximos días' });
+  // Sin nada entrenado no hay cuerpo que mostrar: va la luna.
+  expect(days[1]).toMatchObject({
+    wide: { marks: [], text: '', corner: { what: 'moon' }, then: { when: 'Mañana' } },
+    body: null,
+  });
 });
 
-it('un día de piernas muestra el cuerpo desde la cadera, y si se saltó, a todo el alto', () => {
-  expect(first(legs).now!.body!.top).toBeGreaterThan(150);
-  const skip = (name: string, muscles: ('pecho' | 'cuadriceps')[]) =>
-    first({ date: MONDAY, kind: 'saltado', name, muscles }, legs).card;
-  expect(skip('Pecho', ['pecho'])).toMatchObject({
-    big: { title: 'Saltaste Pecho' },
-    bar: { title: 'Saltaste Pecho', short: 'Día saltado', small: '' },
-    body: { top: 4, view: 'alto' },
+it('un día de piernas muestra el cuerpo desde la cadera', () => {
+  expect(first(legs).body!.top).toBeGreaterThan(150);
+});
+
+it('si se saltó lo dice sin la luna, apagado, y deja deshacerlo o mover la semana', () => {
+  const card = first({ date: MONDAY, kind: 'saltado', name: 'Pecho', muscles: ['pecho'] }, legs);
+  expect(card).toMatchObject({
+    faded: true,
+    wide: { marks: ['skip'], label: 'Lo saltaste hoy', title: 'Pecho', text: 'El jueves: Piernas' },
+    square: { label: 'Saltado', then: { name: 'Piernas' } },
+    small: { icon: 'skip', title: 'Saltado', text: 'por hoy' },
   });
-  expect(skip('Pierna', ['cuadriceps'])).toMatchObject({ line: 'El jueves: Piernas', body: { top: 130 } });
+  expect(card.wide.buttons.map((b) => [b.label, b.url])).toEqual([
+    ['Deshacer', 'gym://hoy?hacer=deshacer'],
+    ['Mover la semana', 'gym://hoy?hacer=mover'],
+  ]);
+  expect(card.medium.buttons).toHaveLength(1);
 });
 
 it('si hoy ya no falta gimnasio pero toca salir, muestra la salida', () => {
   const plan = running([due(MONDAY)]);
-  expect(all([rest(MONDAY), legs], plan)[0].card).toMatchObject({
-    red: true,
-    big: { label: 'Descansas del gimnasio, hoy toca', title: 'Suave, 4\u00a0km' },
-    then: { name: 'Piernas' },
-    play: { url: 'gym://grabar?deporte=running' },
+  expect(all([chest(18, false), legs], plan)[0]).toMatchObject({
+    red: 'running',
+    wide: { label: 'Gimnasio listo', title: 'Te falta la salida', text: 'Suave, 4\u00a0km', then: { name: 'Piernas' } },
+    square: { label: 'Te falta', title: 'Suave,\n4\u00a0km', then: null },
+    bar: { button: { label: 'Grabar', url: 'gym://grabar?deporte=running' } },
+    url: 'gym://grabar?deporte=running',
   });
-  expect(all([chest(18, false)], plan)[0].card!.big.label).toBe('Gimnasio listo, ahora toca');
+  expect(all([rest(MONDAY)], plan)[0].wide).toMatchObject({
+    label: 'Hoy toca',
+    title: 'Suave, 4\u00a0km',
+    text: 'Hoy descansas del gimnasio',
+  });
   // Mientras falte el gimnasio, lo de hoy es el gimnasio.
-  expect(all([chest(6, true)], plan)[0].now!.title).toBe('Pecho');
+  expect(all([chest(6, true)], plan)[0].wide.title).toBe('Pecho');
 });
 
 it('con las dos cosas hechas dice que todo está listo; con solo la salida, cómo fue', () => {
   const plan = running([due(MONDAY, 'hecha')], true);
-  expect(all([chest(18, false), legs], plan)[0].card).toMatchObject({
-    big: { title: 'Todo listo' },
-    bar: { text: 'Gimnasio y 4,1\u00a0km', small: '2 de 2 hoy' },
-    rows: [
-      { icon: 'gym', name: 'Pecho', text: '18 series, 1 h 5 min' },
-      { icon: 'running', name: '4,1\u00a0km', text: 'en 22:40' },
-    ],
+  expect(all([chest(18, false), legs], plan)[0]).toMatchObject({
+    wide: {
+      title: 'Todo listo',
+      rows: [
+        { icon: 'gym', name: 'Pecho', text: '18 series' },
+        { icon: 'running', name: '4,1\u00a0km', text: 'en 22:40' },
+      ],
+      line: ['El jueves: ', 'Piernas'],
+    },
+    square: { marks: ['gym', 'running'], text: '2 de 2 hoy' },
+    bar: { text: 'Gimnasio y 4,1\u00a0km' },
   });
-  expect(all([rest(MONDAY), legs], plan)[0].card).toMatchObject({
-    big: { title: '4,1\u00a0km', text: '22:40, a 5:32 min/km' },
-    then: { name: 'Piernas' },
+  expect(all([rest(MONDAY), legs], plan)[0]).toMatchObject({
+    wide: { title: '4,1\u00a0km', text: '22:40, a 5:32 por km', then: { name: 'Piernas' }, parts: [] },
+    bar: { side: { name: 'Piernas' } },
   });
 });
 

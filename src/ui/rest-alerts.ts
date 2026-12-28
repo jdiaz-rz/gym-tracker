@@ -5,7 +5,6 @@ import * as Notifications from 'expo-notifications';
 import { AndroidImportance, AndroidNotificationVisibility } from 'expo-notifications';
 import { Linking, Platform, Vibration } from 'react-native';
 
-import { capitalize } from '@/domain/logging';
 import { type NextSet, type RestTimer, WARN_BEFORE_SEC, sheetOf } from '@/domain/rest';
 import { endText, liveText, warnText } from '@/domain/rest-notice';
 import { texts } from '@/i18n';
@@ -137,10 +136,10 @@ export async function scheduleRestAlerts(
       end: end && { ...end, pattern: END_PATTERN },
       live: on.live ? { ...liveText(next, t), channel: r.channelLive, label: r.title } : null,
       widget: {
-        label: r.title,
+        label: t.widget.resting,
         next: next ? r.nextLabel.replace(':', '') : '',
         name: next?.exerciseName ?? r.allDone,
-        set: next ? capitalize(r.nextSet(next.set, next.of)) : '',
+        line: next ? `${next.exerciseName}, ${r.nextSet(next.set, next.of)}` : r.allDone,
         skip: r.skipShort,
       },
     };

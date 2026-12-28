@@ -46,8 +46,7 @@ internal abstract class WidgetViews(protected val context: Context) {
   /** Varios días sin abrir la app, o nunca. */
   protected fun closed(fit: Fit): RemoteViews = layout(R.layout.today_widget_closed).apply {
     setTextViewText(R.id.today_widget_title, context.applicationInfo.loadLabel(context.packageManager))
-    val narrow = fit.isNarrowBar || fit.isSquare
-    val text = if (narrow) R.string.today_widget_open_short else R.string.today_widget_open
+    val text = if (fit.isNarrow) R.string.today_widget_open_short else R.string.today_widget_open
     setTextViewText(R.id.today_widget_text, context.getString(text))
     setOnClickPendingIntent(android.R.id.background, open("gym://hoy"))
   }
@@ -59,15 +58,25 @@ internal abstract class WidgetViews(protected val context: Context) {
 
   protected fun RemoteViews.size(id: Int, sp: Float) = setTextViewTextSize(id, TypedValue.COMPLEX_UNIT_SP, sp)
 
-  /** Un nombre en grande: uno doble («Pecho/Espalda») se puede partir después de la raya. */
-  protected fun RemoteViews.title(title: String, sp: Float, lines: Int) {
-    text(R.id.today_widget_title, title.replace("/", "/\u200B"))
-    size(R.id.today_widget_title, sp)
-    setInt(R.id.today_widget_title, "setMaxLines", lines)
+  /** Un nombre doble («Pecho/Espalda») se puede partir después de la raya. */
+  protected fun breakable(name: String) = name.replace("/", "/\u200B")
+
+  /**
+   * El título: si no cabe en los renglones que trae, primero baja la letra y después se parte en dos.
+   * `room`: el ancho que tiene, en dp.
+   */
+  protected fun RemoteViews.title(title: String, sp: Float, room: Float) {
+    val lines = title.split('\n')
+    val sizes = generateSequence(sp) { it - 2f }.takeWhile { it >= minOf(sp, SMALL_TITLE) }
+    val whole = sizes.firstOrNull { size -> lines.all { fitsLine(it, size, room) } }
+    val broken = sizes.firstOrNull { size -> title.split(' ', '\n', '/').all { fitsLine("$it/", size, room) } }
+    text(R.id.today_widget_title, breakable(title))
+    size(R.id.today_widget_title, whole ?: broken ?: SMALL_TITLE)
+    setInt(R.id.today_widget_title, "setMaxLines", if (whole != null) lines.size else 2)
   }
 
   /** Si un nombre en negrita cabe en un renglón de ese ancho. */
-  protected fun fitsLine(text: String, sp: Float, widthDp: Float): Boolean {
+  private fun fitsLine(text: String, sp: Float, widthDp: Float): Boolean {
     val pen = Paint().apply {
       typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
       textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sp, context.resources.displayMetrics)
@@ -90,30 +99,54 @@ internal abstract class WidgetViews(protected val context: Context) {
   }
 
   /** Una barra en pedazos: cuánto va de cada uno. */
-  protected fun RemoteViews.parts(parts: List<Pair<Int, Int>>, red: Boolean = false) =
+  protected fun RemoteViews.parts(parts: List<Pair<Int, Int>>, piece: Int) =
     fill(R.id.today_widget_parts, parts) { (done, total) ->
-      layout(if (red) R.layout.today_widget_part_red else R.layout.today_widget_part).apply {
-        setProgressBar(R.id.today_widget_part, maxOf(total, 1), done, false)
-      }
+      layout(piece).apply { setProgressBar(R.id.today_widget_part, maxOf(total, 1), done, false) }
     }
 
-  /** El icono de un deporte o la luna; vacío, no se muestra. */
+  /** Un botón; sin él, no se muestra. `words`: lleva escrito lo que hace. */
+  protected fun RemoteViews.press(id: Int, button: Button?, words: Boolean = false) {
+    show(id, button != null)
+    if (button == null) return
+    if (words) setTextViewText(id, button.label) else setContentDescription(id, button.label)
+    setOnClickPendingIntent(id, open(button.url))
+  }
+
+  /** El icono de un deporte, la luna u otro; vacío, no se muestra. */
   protected fun RemoteViews.icon(id: Int, name: String, red: Boolean = false) {
     val drawable = iconOf(name, red)
     show(id, drawable != 0)
     if (drawable != 0) setImageViewResource(id, drawable)
   }
 
-  protected fun iconOf(name: String, red: Boolean): Int = when (name) {
+  /** Lo mismo en un cuadro de `box` dp donde se ve de `size`; `right` y `top`, lo que lo separa de esos bordes. */
+  protected fun RemoteViews.iconIn(id: Int, name: String, box: Float, size: Float, red: Boolean, right: Int? = null, top: Int = 0) {
+    icon(id, name, red)
+    if (name.isEmpty()) return
+    val spare = px(box - size)
+    if (right == null) setViewPadding(id, 0, spare / 2, spare, spare - spare / 2)
+    else setViewPadding(id, maxOf(spare - right, 0), top, right, maxOf(spare - top, 0))
+  }
+
+  /** El recorrido del fondo; vacío, no va. */
+  protected fun RemoteViews.deco(sport: String) {
+    show(R.id.today_widget_deco, sport.isNotEmpty())
+    if (sport.isNotEmpty()) setImageViewResource(R.id.today_widget_deco, decoOf(sport))
+  }
+
+  private fun iconOf(name: String, red: Boolean): Int = when (name) {
     "gym" -> if (red) R.drawable.today_widget_gym_on_red else R.drawable.today_widget_gym
     "running" -> if (red) R.drawable.today_widget_running_on_red else R.drawable.today_widget_running
     "caminata" -> if (red) R.drawable.today_widget_caminata_on_red else R.drawable.today_widget_caminata
     "ciclismo" -> if (red) R.drawable.today_widget_ciclismo_on_red else R.drawable.today_widget_ciclismo
     "moon" -> R.drawable.today_widget_moon
+    "skip" -> R.drawable.today_widget_skip
+    "check" -> R.drawable.today_widget_checked
+    "dash" -> R.drawable.today_widget_dash
     else -> 0
   }
 
-  protected fun decoOf(sport: String): Int = when (sport) {
+  private fun decoOf(sport: String): Int = when (sport) {
     "caminata" -> R.drawable.today_widget_deco_caminata
     "ciclismo" -> R.drawable.today_widget_deco_ciclismo
     else -> R.drawable.today_widget_deco_running
@@ -134,6 +167,8 @@ internal abstract class WidgetViews(protected val context: Context) {
     }
 
   companion object {
+    /** Un título no baja de aquí, en sp. */
+    private const val SMALL_TITLE = 17f
     const val FLAGS = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
   }
 }

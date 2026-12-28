@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Los colores que cambian entre lo normal y lo rojo: los usan los diseños que comparten los dos. -->
+<resources>
+  <attr name="today_widget_ink" format="reference|color" />
+  <attr name="today_widget_muted" format="reference|color" />
+  <attr name="today_widget_divider" format="reference|color" />
+  <attr name="today_widget_picture" format="reference|color" />
+  <attr name="today_widget_round" format="reference|color" />
+  <attr name="today_widget_play" format="reference|color" />
+  <attr name="today_widget_pill" format="reference|color" />
+  <attr name="today_widget_pill_play" format="reference|color" />
+  <attr name="today_widget_pill_ink" format="reference|color" />
+  <attr name="today_widget_live_ink" format="reference|color" />
+  <attr name="today_widget_live_label" format="reference|color" />
+  <attr name="today_widget_live_note" format="reference|color" />
+  <attr name="today_widget_live_mark" format="reference|color" />
+  <attr name="today_widget_live_bar" format="reference|color" />
+  <style name="TodayWidget">
+    <item name="today_widget_ink">@color/today_widget_text</item>
+    <item name="today_widget_muted">@color/today_widget_muted</item>
+    <item name="today_widget_divider">@color/today_widget_track</item>
+    <item name="today_widget_picture">@drawable/today_widget_picture</item>
+    <item name="today_widget_round">@drawable/today_widget_circle</item>
+    <item name="today_widget_play">@drawable/today_widget_play</item>
+    <item name="today_widget_pill">@drawable/today_widget_pill</item>
+    <item name="today_widget_pill_play">@drawable/today_widget_go_play</item>
+    <item name="today_widget_pill_ink">@color/today_widget_on_brand</item>
+    <item name="today_widget_live_ink">@color/today_widget_muted</item>
+    <item name="today_widget_live_label">@color/today_widget_pause</item>
+    <item name="today_widget_live_note">@color/today_widget_pause</item>
+    <item name="today_widget_live_mark">@drawable/today_widget_pause</item>
+    <item name="today_widget_live_bar">@drawable/today_widget_bar_paused</item>
+  </style>
+  <style name="TodayWidgetRed">
+    <item name="today_widget_ink">@color/today_widget_on_brand</item>
+    <item name="today_widget_muted">@color/today_widget_brand_soft</item>
+    <item name="today_widget_divider">@color/today_widget_brand_dark</item>
+    <item name="today_widget_picture">@drawable/today_widget_rest_button</item>
+    <item name="today_widget_round">@drawable/today_widget_go_red</item>
+    <item name="today_widget_play">@drawable/today_widget_play_red</item>
+    <item name="today_widget_pill">@drawable/today_widget_pill_white</item>
+    <item name="today_widget_pill_play">@drawable/today_widget_go_play_red</item>
+    <item name="today_widget_pill_ink">@color/today_widget_brand</item>
+    <item name="today_widget_live_ink">@color/today_widget_on_brand</item>
+    <item name="today_widget_live_label">@color/today_widget_on_brand</item>
+    <item name="today_widget_live_note">@color/today_widget_brand_soft</item>
+    <item name="today_widget_live_mark">@drawable/today_widget_recording</item>
+    <item name="today_widget_live_bar">@drawable/today_widget_bar_red</item>
+  </style>
+</resources>

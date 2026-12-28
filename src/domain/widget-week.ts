@@ -17,15 +17,15 @@ export type GymWeek = {
 
 export type WidgetWeek = {
   title: string;
-  /** "4 días activos", en pedazos para cada tamaño. */
+  /** "4 días activos", y en pedazos: "4" y "días". */
   count: string;
   number: string;
   unit: string;
-  shortUnit: string;
   sports: SportId[];
-  days: { letter: string; icons: (SportId | 'moon')[]; active: boolean; today: boolean }[];
-  /** Todo lo que tocaba ya está: los días hechos van en rojo. */
-  complete: { title: string; text: string } | null;
+  /** `missed`: ya pasó y no se hizo nada. */
+  days: { letter: string; icons: (SportId | 'moon')[]; active: boolean; missed: boolean; today: boolean }[];
+  /** Todo lo que tocaba ya está: los días hechos van en rojo. `title` ya lo dice; `short`, para dos celdas. */
+  complete: { short: string } | null;
 };
 
 /** En un cuadro no caben más. */
@@ -57,14 +57,11 @@ export function weekFace(
     !gym?.planned.includes(d) &&
     (!gym || gym.fixed || d === date) &&
     !weekPlan.some((w) => w.date === d && w.status !== 'saltada');
-  const [workouts, trips] = [done.filter((s) => s === 'gym').length, done.filter((s) => s !== 'gym').length];
-  const what = [workouts && t.allSports.workouts(workouts), trips && t.plan.count(trips)].filter(Boolean) as string[];
   return {
-    title: k.title,
+    title: complete ? k.complete : k.title,
     count: `${active} ${t.allSports.daysLabel(active)}`,
     number: String(active),
-    unit: t.allSports.daysLabel(active),
-    shortUnit: k.days(active),
+    unit: k.days(active),
     sports: (['gym', ...OUTING_SPORTS.map((s) => s.id)] as SportId[]).filter((s) => done.includes(s)),
     days: dates.map((d, i) => {
       const icons = byDate[d] ?? [];
@@ -72,9 +69,10 @@ export function weekFace(
         letter: t.common.weekdayInitials[i],
         icons: icons.length ? icons.slice(0, MAX_ICONS) : rested(d) ? ['moon'] : [],
         active: icons.length > 0,
+        missed: d < date && !icons.length && !rested(d),
         today: d === date,
       };
     }),
-    complete: complete ? { title: k.complete, text: t.allSports.joined(what) } : null,
+    complete: complete ? { short: k.completeShort } : null,
   };
 }

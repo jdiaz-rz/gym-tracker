@@ -1,0 +1,287 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Todo lo que puede llevar un tamaño de dos filas, de arriba abajo. `CardViews` esconde lo que no aplica. -->
+<merge xmlns:android="http://schemas.android.com/apk/res/android">
+  <ImageView
+      android:id="@+id/today_widget_art"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:layout_gravity="top|end"
+      android:importantForAccessibility="no"
+      android:scaleType="matrix" />
+  <ImageView
+      android:id="@+id/today_widget_corner"
+      android:layout_width="80dp"
+      android:layout_height="80dp"
+      android:layout_gravity="top|end"
+      android:importantForAccessibility="no" />
+  <LinearLayout
+      android:id="@+id/today_widget_panel"
+      android:layout_width="match_parent"
+      android:layout_height="match_parent"
+      android:padding="16dp"
+      android:orientation="vertical">
+    <LinearLayout
+        android:id="@+id/today_widget_head"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+      <LinearLayout
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:gravity="center_vertical"
+          android:orientation="horizontal">
+        <LinearLayout
+            android:id="@+id/today_widget_marks"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="6dp"
+            android:orientation="horizontal" />
+        <TextView
+            android:id="@+id/today_widget_label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:textColor="?attr/today_widget_muted"
+            android:textSize="14sp" />
+      </LinearLayout>
+      <TextView
+          android:id="@+id/today_widget_title"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:ellipsize="end"
+          android:includeFontPadding="false"
+          android:maxLines="2"
+          android:fontFamily="sans-serif-medium"
+          android:textStyle="bold"
+          android:textColor="?attr/today_widget_ink"
+          android:textSize="24sp" />
+      <TextView
+          android:id="@+id/today_widget_strong"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:layout_marginTop="2dp"
+          android:ellipsize="end"
+          android:includeFontPadding="false"
+          android:maxLines="1"
+          android:fontFamily="sans-serif-medium"
+          android:textColor="?attr/today_widget_ink"
+          android:textSize="17sp" />
+      <TextView
+          android:id="@+id/today_widget_text"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:layout_marginTop="3dp"
+          android:ellipsize="end"
+          android:includeFontPadding="false"
+          android:maxLines="2"
+          android:textColor="?attr/today_widget_muted"
+          android:textSize="14sp" />
+    </LinearLayout>
+    <LinearLayout
+        android:id="@+id/today_widget_figures"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="11dp"
+        android:orientation="horizontal" />
+    <LinearLayout
+        android:id="@+id/today_widget_rows"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:orientation="vertical" />
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"/>
+    <ImageView
+        android:id="@+id/today_widget_divider"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginBottom="9dp"
+        android:importantForAccessibility="no"
+        android:background="?attr/today_widget_divider" />
+    <LinearLayout
+        android:id="@+id/today_widget_foot"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="bottom"
+        android:orientation="horizontal">
+      <LinearLayout
+          android:layout_width="0dp"
+          android:layout_height="wrap_content"
+          android:layout_weight="1"
+          android:orientation="vertical">
+        <LinearLayout
+            android:id="@+id/today_widget_line_box"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+          <TextView
+              android:id="@+id/today_widget_line"
+              android:layout_width="wrap_content"
+              android:layout_height="wrap_content"
+              android:ellipsize="end"
+              android:includeFontPadding="false"
+              android:maxLines="1"
+              android:textColor="?attr/today_widget_muted"
+              android:textSize="14sp" />
+          <TextView
+              android:id="@+id/today_widget_line_bold"
+              android:layout_width="0dp"
+              android:layout_height="wrap_content"
+              android:layout_weight="1"
+              android:ellipsize="end"
+              android:includeFontPadding="false"
+              android:maxLines="1"
+              android:fontFamily="sans-serif-medium"
+              android:textColor="?attr/today_widget_ink"
+              android:textSize="14sp" />
+        </LinearLayout>
+        <LinearLayout
+            android:id="@+id/today_widget_parts"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="7dp"
+            android:orientation="horizontal" />
+        <TextView
+            android:id="@+id/today_widget_under"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="7dp"
+            android:ellipsize="end"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:textColor="?attr/today_widget_muted"
+            android:textSize="13sp" />
+        <LinearLayout
+            android:id="@+id/today_widget_then_box"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+          <ImageView
+              android:id="@+id/today_widget_picture"
+              android:layout_width="48dp"
+              android:layout_height="48dp"
+              android:layout_marginEnd="12dp"
+              android:importantForAccessibility="no"
+              android:background="?attr/today_widget_picture" />
+          <LinearLayout
+              android:layout_width="0dp"
+              android:layout_height="wrap_content"
+              android:layout_weight="1"
+              android:orientation="vertical">
+            <TextView
+                android:id="@+id/today_widget_when"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="?attr/today_widget_muted"
+                android:textSize="13sp" />
+            <TextView
+                android:id="@+id/today_widget_then"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="1dp"
+                android:ellipsize="end"
+                android:includeFontPadding="false"
+                android:maxLines="2"
+                android:fontFamily="sans-serif-medium"
+                android:textColor="?attr/today_widget_ink"
+                android:textSize="16sp" />
+            <TextView
+                android:id="@+id/today_widget_then_text"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="1dp"
+                android:ellipsize="end"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="?attr/today_widget_muted"
+                android:textSize="13sp" />
+          </LinearLayout>
+          <ImageView
+              android:id="@+id/today_widget_play"
+              android:layout_width="48dp"
+              android:layout_height="48dp"
+              android:layout_marginStart="10dp"
+              android:padding="15dp"
+              android:background="?attr/today_widget_round"
+              android:src="?attr/today_widget_play" />
+        </LinearLayout>
+      </LinearLayout>
+      <TextView
+          android:id="@+id/today_widget_go"
+          android:layout_width="wrap_content"
+          android:layout_height="48dp"
+          android:layout_marginStart="14dp"
+          android:paddingStart="18dp"
+          android:paddingEnd="18dp"
+          android:ellipsize="end"
+          android:includeFontPadding="false"
+          android:maxLines="1"
+          android:fontFamily="sans-serif-medium"
+          android:gravity="center"
+          android:textColor="?attr/today_widget_pill_ink"
+          android:textSize="16sp"
+          android:background="?attr/today_widget_pill"
+          android:drawableStart="?attr/today_widget_pill_play"
+          android:drawablePadding="9dp" />
+    </LinearLayout>
+    <LinearLayout
+        android:id="@+id/today_widget_buttons"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+      <FrameLayout
+          android:id="@+id/today_widget_go_wide"
+          android:layout_width="0dp"
+          android:layout_height="48dp"
+          android:layout_weight="1"
+          android:background="?attr/today_widget_pill">
+        <TextView
+            android:id="@+id/today_widget_go_text"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:layout_gravity="center"
+            android:ellipsize="end"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center"
+            android:textColor="?attr/today_widget_pill_ink"
+            android:textSize="16sp"
+            android:drawableStart="?attr/today_widget_pill_play"
+            android:drawablePadding="9dp" />
+      </FrameLayout>
+      <TextView
+          android:id="@+id/today_widget_other"
+          android:layout_width="0dp"
+          android:layout_height="48dp"
+          android:layout_weight="1"
+          android:ellipsize="end"
+          android:includeFontPadding="false"
+          android:maxLines="1"
+          android:fontFamily="sans-serif-medium"
+          android:gravity="center"
+          android:textColor="?attr/today_widget_ink"
+          android:textSize="16sp"
+          android:background="@drawable/today_widget_outlined" />
+      <TextView
+          android:id="@+id/today_widget_last"
+          android:layout_width="0dp"
+          android:layout_height="48dp"
+          android:layout_marginStart="8dp"
+          android:layout_weight="1.4"
+          android:ellipsize="end"
+          android:includeFontPadding="false"
+          android:maxLines="1"
+          android:fontFamily="sans-serif-medium"
+          android:gravity="center"
+          android:textColor="?attr/today_widget_ink"
+          android:textSize="16sp"
+          android:background="@drawable/today_widget_outlined" />
+    </LinearLayout>
+  </LinearLayout>
+</merge>

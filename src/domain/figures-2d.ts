@@ -16,10 +16,12 @@ export const FIGURES: Record<Sex, Figure> = {
   mujer: { front: WOMAN_FRONT, back: WOMAN_BACK, legsUp: 22 },
 };
 
+/** Un día sobre todo de piernas: se ve de la cadera para abajo. */
+export const isLegDay = (lit: Set<Muscle>) => [...lit].filter((m) => zoneOf(m) === 'piernas').length > lit.size / 2;
+
 /** Qué parte se ve de un cuerpo cortado: el lado con más músculos encendidos y si es de la cadera para abajo. */
 export function halfOf({ front, back }: Figure, lit: Set<Muscle>): { back: boolean; legs: boolean } {
   const shown = (side: FlatSide) =>
     new Set(side.flatMap((p) => (p.muscle && lit.has(p.muscle) ? [p.muscle] : []))).size;
-  const legs = [...lit].filter((m) => zoneOf(m) === 'piernas').length;
-  return { back: shown(back) > shown(front), legs: legs > lit.size / 2 };
+  return { back: shown(back) > shown(front), legs: isLegDay(lit) };
 }

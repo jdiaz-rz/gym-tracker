@@ -28,11 +28,9 @@ private fun bitmapOf(context: Context, width: Float, height: Float, draw: Canvas
 
 /** El cuerpo encendido, con los trazos y los tonos de la app (`src/domain/body-2d.ts`). */
 internal class Body(private val figure: JSONObject, body: JSONObject) {
-  private val back = body.getBoolean("back")
   private val lit = body.getJSONArray("lit").strings()
   private val dim = body.getJSONArray("dim").strings()
   private val top = body.getDouble("top").toFloat()
-  val isTall = body.getString("view") == "alto"
 
   private val view = figure.getJSONObject("view")
   private val axis = view.getDouble("axis").toFloat()
@@ -40,31 +38,27 @@ internal class Body(private val figure: JSONObject, body: JSONObject) {
   private val across = view.getDouble("width").toFloat()
   private val down = view.getDouble("height").toFloat()
 
-  /** Una parte: ocupa todo el ancho y se corta abajo donde se acabe el alto. */
-  fun half(context: Context, dark: Boolean, width: Float, height: Float): Bitmap =
-    bitmapOf(context, width, height) { side(back, dark, width / across, 0f, top) }
+  /** De frente y de espaldas, de la cintura para arriba o de la cadera para abajo. `width`: el de cada lado. */
+  fun half(context: Context, dark: Boolean, width: Float, gap: Float): Bitmap =
+    both(context, dark, width, HALF * width / across, gap, top)
 
-  /** Hasta los pies: quien lo muestra lo corta donde se acabe la tarjeta. */
-  fun tall(context: Context, dark: Boolean, width: Float): Bitmap {
-    val scale = width / across
-    return bitmapOf(context, width, (view.getDouble("y").toFloat() + down - top) * scale) {
-      side(back, dark, scale, 0f, top)
+  /** De frente y de espaldas, hasta los pies. */
+  fun whole(context: Context, dark: Boolean, width: Float): Bitmap =
+    both(context, dark, width, down * width / across, GAP, view.getDouble("y").toFloat())
+
+  private fun both(context: Context, dark: Boolean, width: Float, height: Float, gap: Float, y: Float): Bitmap =
+    bitmapOf(context, width * 2 + gap, height) {
+      for ((i, back) in listOf(false, true).withIndex()) {
+        save()
+        translate(i * (width + gap), 0f)
+        clipRect(0f, 0f, width, height)
+        side(back, dark, width / across, y)
+        restore()
+      }
     }
-  }
 
-  /** De frente y de espaldas. */
-  fun whole(context: Context, dark: Boolean, height: Float): Bitmap {
-    val scale = height / down
-    val width = across * scale
-    return bitmapOf(context, width * 2 + GAP, height) {
-      side(false, dark, scale, 0f, view.getDouble("y").toFloat())
-      side(true, dark, scale, width + GAP, view.getDouble("y").toFloat())
-    }
-  }
-
-  private fun Canvas.side(back: Boolean, dark: Boolean, scale: Float, x: Float, y: Float) {
+  private fun Canvas.side(back: Boolean, dark: Boolean, scale: Float, y: Float) {
     save()
-    translate(x, 0f)
     scale(scale, scale)
     translate(-left, -y)
     val theme = if (dark) "dark" else "light"
@@ -106,6 +100,8 @@ internal class Body(private val figure: JSONObject, body: JSONObject) {
 
   private companion object {
     const val GAP = 4f
+    /** El alto que se ve de medio cuerpo, en unidades del dibujo. */
+    const val HALF = 180f
     /** El pelo va un poco más claro, como en `body-flat.tsx`. */
     const val HAIR = 0x2BFFFFFF
     const val HAIR_LIGHT = 0x24FFFFFF
@@ -114,8 +110,9 @@ internal class Body(private val figure: JSONObject, body: JSONObject) {
 
 /** El dibujo de una salida: tramos con sus puntos en un cuadro de 0 a 1000 (`outlineOf`). */
 internal class Route(private val spans: List<JSONArray>) {
-  fun draw(context: Context, width: Float, height: Float, stroke: Float): Bitmap =
+  fun draw(context: Context, width: Float, height: Float): Bitmap =
     bitmapOf(context, width, height) {
+      val stroke = if (width > 90f) 4f else 3f
       val points = spans.map { span -> List(span.length() / 2) { span.getInt(it * 2) to span.getInt(it * 2 + 1) } }
       val across = maxOf(points.flatten().maxOf { it.first }, 1)
       val down = maxOf(points.flatten().maxOf { it.second }, 1)

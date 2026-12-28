@@ -93,16 +93,23 @@ export function distanceText(meters: number, t: Dict): string {
   return `${String(Math.round(meters / 10) / 100).replace('.', t.common.decimal)} km`;
 }
 
-/** Lo rápido que fue: "5:32 min/km" o "24,3 km/h". Null si el deporte no lo mide o falta la distancia. */
-export function speedText(
-  o: Pick<Outing, 'durationSec' | 'distanceM'>,
-  sport: Pick<OutingSport, 'speed'>,
-  t: Dict,
-): string | null {
+type Timed = Pick<Outing, 'durationSec' | 'distanceM'>;
+
+/** Lo rápido que fue, en número y unidad. Null si el deporte no lo mide o falta la distancia. */
+export function speedParts(o: Timed, sport: Pick<OutingSport, 'speed'>, t: Dict) {
   if (!sport.speed || !o.distanceM || o.durationSec <= 0) return null;
-  if (sport.speed === 'ritmo') return `${durationText(Math.round((o.durationSec * 1000) / o.distanceM))} min/km`;
+  if (sport.speed === 'ritmo') {
+    const value = durationText(Math.round((o.durationSec * 1000) / o.distanceM));
+    return { value, unit: 'min/km', ...t.widget.outing.pace };
+  }
   const kmh = Math.round((o.distanceM / o.durationSec) * 36) / 10;
-  return `${String(kmh).replace('.', t.common.decimal)} km/h`;
+  return { value: String(kmh).replace('.', t.common.decimal), unit: 'km/h', long: 'km/h', short: 'km/h' };
+}
+
+/** "5:32 min/km" o "24,3 km/h" */
+export function speedText(o: Timed, sport: Pick<OutingSport, 'speed'>, t: Dict): string | null {
+  const speed = speedParts(o, sport, t);
+  return speed && `${speed.value} ${speed.unit}`;
 }
 
 export type OutingTotals = { count: number; durationSec: number; distanceM: number };

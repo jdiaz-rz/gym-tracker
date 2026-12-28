@@ -13,8 +13,8 @@ import { FIGURES } from '@/domain/figures-2d';
 import { localDate } from '@/domain/logging';
 import { drawingOf } from '@/domain/machine-3d';
 import { addDays, weekStartOf } from '@/domain/week';
-import { WIDGET_DAYS, todayFaces } from '@/domain/widget';
-import type { Drawn, WidgetCard } from '@/domain/widget-card';
+import { WIDGET_DAYS, todayCards } from '@/domain/widget';
+import type { Drawn, WidgetCard, WidgetPanel } from '@/domain/widget-card';
 import { outingCard } from '@/domain/widget-outing';
 import { weekFace } from '@/domain/widget-week';
 import { texts } from '@/i18n';
@@ -34,7 +34,14 @@ function pictureName(drawn?: Drawn): string {
 }
 
 const named = <T extends { picture?: Drawn }>(x: T) => ({ ...x, picture: pictureName(x.picture) });
-const ready = (card: WidgetCard) => ({ ...card, then: card.then && named(card.then) });
+const panel = (p: WidgetPanel) => ({ ...p, then: p.then && named(p.then) });
+const ready = (card: WidgetCard) => ({
+  ...card,
+  wide: panel(card.wide),
+  medium: panel(card.medium),
+  square: panel(card.square),
+  bar: named(card.bar),
+});
 
 /** Lo que muestra cada widget en los próximos días. */
 export async function widgetDays(db: SQLiteDatabase) {
@@ -49,15 +56,15 @@ export async function widgetDays(db: SQLiteDatabase) {
     planned: [...found.planned, ...gym.filter((d) => d.kind !== 'descanso').map((d) => d.date)],
   };
   const byDate = sportsByDate(await loadActivities(db, { from: weekStartOf(today), to: today }));
-  const faces = todayFaces(gym, outings, figure, t);
+  const cards = todayCards(gym, outings, figure, t);
   return Array.from({ length: WIDGET_DAYS }, (_, i) => {
     const date = addDays(today, i);
     const sameWeek = weekStartOf(date) === weekStartOf(today);
     return {
       date,
-      today: faces[i] ?? null,
+      today: cards[i] ?? null,
       week: weekFace(date, byDate, gymWeek && { ...gymWeek, complete: gymWeek.complete && sameWeek }, outings, t),
-      outing: outingCard(outings, date, !!gym[i] && gym[i].kind !== 'entreno', t),
+      outing: outingCard(outings, date, t),
     };
   });
 }
@@ -71,10 +78,7 @@ async function sync(db: SQLiteDatabase): Promise<void> {
       figure: { front: figure.front, back: figure.back, view: FLAT_VIEW, lit: LIT, off: OFF, dim: SOFT },
       days: days.map(({ today, ...d }) => ({
         ...d,
-        today: today && {
-          now: today.now && { ...today.now, next: named(today.now.next) },
-          card: today.card && ready(today.card),
-        },
+        today: today && ready(today),
         outing: ready(d.outing),
       })),
     }),

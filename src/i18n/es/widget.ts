@@ -1,16 +1,30 @@
 // Los widgets de la pantalla de inicio de Android y la página para escogerlos.
 import type { OutingKind } from '@/domain/outing-plan';
 
+/** Cómo hacer la que toca: según el tipo o, si es la normal de otro deporte, según cuál. */
+type Note = OutingKind | 'caminata' | 'ciclismo';
+
 export const widget = {
   today: 'Hoy',
   rest: 'Descanso',
+  /** Mientras corre el descanso entre series. */
+  resting: 'Descansa',
   restDay: 'Día de descanso',
-  skipped: (name: string) => `Saltaste ${name}`,
-  skippedDay: 'Día saltado',
-  /** «Primero, 4 × 4–6». */
-  first: (plan: string) => `Primero, ${plan}`,
+  notToday: 'Hoy no toca',
+  skipped: 'Lo saltaste hoy',
+  /** «Saltado / por hoy», donde no cabe lo demás. */
+  skippedShort: 'Saltado',
+  forToday: 'por hoy',
+  undo: 'Deshacer',
+  moveWeek: 'Mover la semana',
+  /** «Empieza aquí, 4 × 4–6». */
+  first: (plan: string) => `Empieza aquí, ${plan}`,
   count: (done: number, total: number) => `${done} de ${total} series`,
   finished: 'Listo por hoy',
+  finishedShort: '¡Listo!',
+  minutes: (n: number) => `${n} min`,
+  /** Sigue a «26 series». */
+  inMinutes: (n: number) => `en ${n} min`,
   records: (n: number) => (n === 1 ? '1 récord' : `${n} récords`),
   /** Gimnasio y salida el mismo día, las dos hechas. */
   allDone: 'Todo listo',
@@ -22,40 +36,67 @@ export const widget = {
   then: (when: string, name: string) => `${when}: ${name}`,
   nothingNext: 'Nada en los próximos días',
   outing: {
-    gymRest: 'Descansas del gimnasio, hoy toca',
-    gymDone: 'Gimnasio listo, ahora toca',
+    /** Cuando el gimnasio ya está o hoy no toca. */
+    gymDone: 'Gimnasio listo',
+    gymRest: 'Hoy descansas del gimnasio',
+    gymRestShort: 'Hoy sin gimnasio',
+    missing: 'Te falta la salida',
+    missingShort: 'Te falta',
     record: 'Grabar',
     notes: {
       suave: 'A un ritmo en el que puedas conversar',
       larga: 'La más larga de tu semana, sin prisa',
       rapida: 'Más rápido de lo normal',
-    } as Record<OutingKind, string>,
-    easyNotes: { caminata: 'A paso cómodo', ciclismo: 'Sin apurarte, para sumar distancia' },
+      caminata: 'A paso cómodo',
+      ciclismo: 'Sin apurarte, para sumar distancia',
+    } as Record<Note, string>,
+    /** Donde no cabe la otra. */
+    shortNotes: {
+      suave: 'A ritmo tranquilo',
+      larga: 'Larga, sin prisa',
+      rapida: 'Más rápido',
+      caminata: 'A paso cómodo',
+      ciclismo: 'Sin apurarte',
+    } as Record<Note, string>,
+    turn: (n: number, total: number) => `Salida ${n} de ${total} de la semana`,
     ofWeek: (done: number, total: number) => `${done} de ${total === 1 ? '1 salida' : `${total} salidas`} esta semana`,
     count: (done: number, total: number) => `${done} de ${total === 1 ? '1 salida' : `${total} salidas`}`,
-    full: (n: number) => `Semana completa, ${n} de ${n}`,
-    allDone: (n: number) =>
-      n === 1 ? 'Completaste la salida de la semana' : `Completaste las ${n} salidas de la semana`,
+    ofWeekShort: (done: number, total: number) => `${done} de ${total} esta semana`,
+    done: 'Saliste hoy',
+    thisWeek: 'Esta semana',
+    /** «12,4 km en 3 salidas». */
+    inOutings: (amount: string, n: number) => `${amount} en ${n === 1 ? '1 salida' : `${n} salidas`}`,
     /** En la barra, encima de «3 de 3». */
     week: 'Semana',
-    next: (day: string, what: string) => `Próxima: ${day}, ${what}`,
-    resting: 'Hoy descansas',
     upcoming: 'Próxima',
-    noPlan: 'Sin plan',
+    /** Después de «Próxima:»: «sábado, 6 km». */
+    next: (day: string, amount: string) => `${day}, ${amount}`,
+    nextOuting: 'Próxima salida',
+    notToday: 'Hoy no te toca salir',
+    goOut: '¿Sales hoy?',
+    makePlan: 'Armar un plan',
     recordOuting: 'Grabar salida',
-    last: (amount: string, when: string) => `La última: ${amount}, ${when}`,
+    last: (amount: string) => `La última: ${amount}`,
+    lastOn: (last: string, when: string) => `${last}, ${when}`,
     inTime: (time: string) => `en ${time}`,
     timeAt: (time: string, speed: string) => `${time}, a ${speed}`,
+    /** Debajo del ritmo, y donde no cabe. */
+    pace: { long: 'min por km', short: 'por km' },
     live: {
-      /** Al lado del tiempo, debajo de los kilómetros: «km de 4». */
-      of: (unit: string, goal: string) => `${unit} de ${goal}`,
-      left: (amount: string) => `Faltan ${amount}`,
-      reached: 'Completada',
+      /** Debajo de cada número. */
+      time: 'tiempo',
+      left: 'te faltan',
+      /** Ya llegó: «¡Listo! / lo de hoy». */
+      reached: '¡Listo!',
+      reachedOf: 'lo de hoy',
+      /** Después del tiempo, donde no cabe más. */
+      recording: (time: string) => `${time}, grabando`,
     },
   },
   week: {
     title: 'Esta semana',
     complete: 'Semana completa',
+    completeShort: 'Completa',
     days: (n: number): string => (n === 1 ? 'día' : 'días'),
   },
   page: {

@@ -1,30 +1,31 @@
 package expo.modules.todaywidget
 
-/** Lo que cabe en un tamaño, en dp. Los diseños están en `res/layout`. */
-internal enum class Fit(val width: Float, val height: Float, val nameLines: Int = 1) {
-  /** Un renglón. Angosto no cabe el botón, y todo el widget hace lo mismo. */
+/** Lo que cabe en un tamaño, en dp: Android escoge el más grande que entra. No puede haber más de 16. */
+internal enum class Fit(val width: Float, val height: Float) {
+  /** Una fila. Con dos celdas de ancho todo el widget hace lo mismo, y muy angosta no cabe el botón. */
   BAR(110f, 40f),
-  TALL_BAR(110f, 76f, nameLines = 2),
+  TALL_BAR(110f, 76f),
+  ROOMY_BAR(140f, 76f),
   WIDE_BAR(230f, 40f),
-  WIDE_TALL_BAR(230f, 76f, nameLines = 2),
+  WIDE_TALL_BAR(230f, 76f),
   /** Aquí además cabe lo que viene después. */
   LONG_BAR(300f, 40f),
-  LONG_TALL_BAR(300f, 76f, nameLines = 2),
-  /** Dos celdas de ancho: qué toca y por dónde va. */
-  SMALL_SQUARE(110f, 100f),
-  SQUARE(110f, 156f),
-  /** El nombre y lo que sigue, sin lo demás. */
-  SHORT(230f, 100f),
-  FULL(230f, 156f),
-  FULL_WITH_BODY(300f, 156f),
-  TALL(230f, 180f, nameLines = 2),
-  TALL_WITH_BODY(300f, 180f, nameLines = 2);
+  LONG_TALL_BAR(300f, 76f),
+  /** Dos filas, con dos, tres o cuatro celdas de ancho. */
+  LOW_SQUARE(110f, 160f),
+  SQUARE(140f, 160f),
+  TALL_SQUARE(140f, 180f),
+  MEDIUM(230f, 160f),
+  TALL_MEDIUM(230f, 180f),
+  WIDE(300f, 160f),
+  TALL_WIDE(300f, 180f),
+  WIDEST(320f, 180f);
 
-  val isNarrowBar get() = this == BAR || this == TALL_BAR
-  val isLongBar get() = this == LONG_BAR || this == LONG_TALL_BAR
-  val isBar get() = height < 100f
-  val isSquare get() = this == SMALL_SQUARE || this == SQUARE
-  val hasBody get() = this == SQUARE || this == FULL_WITH_BODY || this == TALL_WITH_BODY
-  val isTall get() = height >= 180f
+  /** Con menos alto que dos filas se lee mejor en un renglón que apretado. */
+  val isBar get() = height < 160f
+  val isLow get() = this == BAR || this == WIDE_BAR || this == LONG_BAR
+  val isNarrow get() = width < 230f
   val isWide get() = width >= 300f
+  val isSquare get() = isNarrow && !isBar
+  val isTall get() = height >= 180f
 }

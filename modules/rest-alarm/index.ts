@@ -17,7 +17,7 @@ export type RestNow = {
   /** La cuenta que se queda a la vista. */
   live: { channel: string; label: string; title: string; body: string } | null;
   /** Lo que dice el widget mientras tanto. */
-  widget: { label: string; next: string; name: string; set: string; skip: string };
+  widget: { label: string; next: string; name: string; line: string; skip: string };
 };
 /** Los números de la salida que se graba, para su aviso fijo. En `line`, `%s` es el tiempo, que avanza solo. */
 export type LiveOuting = {
@@ -37,10 +37,14 @@ export type LiveOuting = {
     icon: string;
     amount: string;
     unit: string;
-    goal: string;
     clock: string;
+    /** El tiempo donde no cabe más, o que está en pausa. */
+    small: string;
+    timeUnit: string;
     pace: string;
-    left: string;
+    paceUnit: string;
+    paceShort: string;
+    left: string[];
   };
 };
 

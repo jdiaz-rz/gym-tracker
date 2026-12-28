@@ -47,15 +47,28 @@ it('el aviso fijo dice cuánto lleva; el tiempo lo pone Android, menos en pausa'
     running: true,
     body: '',
     part: undefined,
-    widget: { icon: 'running', amount: '3,42', unit: 'km', goal: 'km', clock: '%s', pace: '5:24 min/km', left: '' },
+    widget: {
+      icon: 'running',
+      amount: '3,42',
+      unit: 'km',
+      clock: '%s',
+      small: '%s, grabando',
+      timeUnit: 'tiempo',
+      pace: '5:24',
+      paceUnit: 'min por km',
+      paceShort: 'por km',
+      left: ['', ''],
+    },
   });
   expect(outingNotice(run, { ...now, mps: null }, es).line).toBe('Llevas %s');
   const paused = outingNotice(run, { ...now, paused: true, target: { distanceM: 4000, durationSec: null } }, es);
   expect(paused).toMatchObject({ label: 'En pausa', line: 'Llevas 18:46', running: false, body: 'Hoy toca: 4 km' });
   expect(paused.part).toBeCloseTo(0.855);
-  expect(paused.widget).toMatchObject({ goal: 'km de 4', clock: '18:46', pace: '', left: 'Faltan 580 m' });
+  expect(paused.widget).toMatchObject({ clock: '18:46', small: 'En pausa', left: ['580 m', 'te faltan'] });
+  // En pausa, el ritmo de toda la salida.
+  expect(paused.widget.pace).toBe('5:29');
   const left = (target: PlanAmount) => outingNotice(run, { ...now, target }, es).widget.left;
-  expect(left({ distanceM: 10000, durationSec: null })).toBe('Faltan 6,58 km');
-  expect(left({ distanceM: 3000, durationSec: null })).toBe('Completada');
-  expect(left({ distanceM: null, durationSec: 1800 })).toBe('Faltan 12 min');
+  expect(left({ distanceM: 10000, durationSec: null })).toEqual(['6,58 km', 'te faltan']);
+  expect(left({ distanceM: 3000, durationSec: null })).toEqual(['¡Listo!', 'lo de hoy']);
+  expect(left({ distanceM: null, durationSec: 1800 })).toEqual(['12 min', 'te faltan']);
 });

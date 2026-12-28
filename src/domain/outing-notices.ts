@@ -1,15 +1,17 @@
 // Lo que dicen los avisos de una salida: cada kilómetro, al llegar a lo de hoy y el recordatorio. Funciones puras.
 import type { Dict } from '@/i18n/es';
 
-import { type PlanAmount, amountText, shortAmount } from './outing-plan';
+import { type PlanAmount, amountText } from './outing-plan';
 import { targetProgress } from './outing-reminder';
-import { distanceText, durationText, speedText } from './outings';
+import { distanceText, durationText, speedParts, speedText } from './outings';
 import type { OutingSport } from './sports';
 
 export type NoticeText = { title: string; body: string };
 
 /** Menos de esto entre dos parciales es «al mismo ritmo»: el GPS no da para más. */
 const SAME_SEC = 3;
+/** Con menos recorrido, el ritmo de toda la salida no dice nada. */
+const SHORT_M = 50;
 
 /**
  * Al completar un parcial. En un kilómetro el tiempo y el ritmo son el mismo número, así que se compara con el anterior.
@@ -40,16 +42,39 @@ export function splitNotice(sport: Pick<OutingSport, 'speed' | 'splitM'>, splits
 /** Lo que lleva una salida mientras se graba. `mps`: lo rápido que va ahora, o null si está quieto. */
 type Going = { meters: number; movingMs: number; mps: number | null; paused: boolean; target: PlanAmount | null };
 
-/** Lo que falta para lo de hoy: "Faltan 580 m". */
-function leftText(target: PlanAmount, { meters, movingMs }: Going, t: Dict): string {
+/** Lo que falta para lo de hoy, en número y palabra: "580 m" y "te faltan". */
+function leftOf(target: PlanAmount, { meters, movingMs }: Going, t: Dict): [string, string] {
   const k = t.widget.outing.live;
-  if (target.distanceM === null) {
-    const minutes = Math.ceil((target.durationSec * 1000 - movingMs) / 60_000);
-    return minutes > 0 ? k.left(`${minutes} min`) : k.reached;
-  }
-  const left = target.distanceM - meters;
-  if (left <= 0) return k.reached;
-  return k.left(left < 1000 ? `${Math.ceil(left / 10) * 10} m` : distanceText(left, t));
+  const left =
+    target.distanceM === null
+      ? Math.ceil((target.durationSec * 1000 - movingMs) / 60_000)
+      : Math.max(target.distanceM - meters, 0);
+  if (left <= 0) return [k.reached, k.reachedOf];
+  if (target.distanceM === null) return [`${left} min`, k.left];
+  return [left < 1000 ? `${Math.ceil(left / 10) * 10} m` : distanceText(left, t), k.left];
+}
+
+/** Lo que dice el widget de Tu salida mientras se graba, en pedazos para cada tamaño. */
+function liveWidget(sport: Pick<OutingSport, 'id' | 'speed'>, now: Going, time: string, t: Dict) {
+  const k = t.widget.outing.live;
+  const { meters, movingMs, paused, mps, target } = now;
+  // Quieto o en pausa no hay ritmo de ahora: se dice el de toda la salida.
+  const run =
+    mps && !paused ? { distanceM: 1000, durationSec: 1000 / mps } : { distanceM: meters, durationSec: movingMs / 1000 };
+  const pace = run.distanceM < SHORT_M ? null : speedParts(run, sport, t);
+  return {
+    icon: sport.id,
+    amount: (meters / 1000).toFixed(2).replace('.', t.common.decimal),
+    unit: 'km',
+    clock: time,
+    small: paused ? t.record.going.paused : k.recording(time),
+    /** Cada número con lo que es: el tiempo, el ritmo y lo que falta. */
+    timeUnit: k.time,
+    pace: pace?.value ?? '',
+    paceUnit: pace?.long ?? '',
+    paceShort: pace?.short ?? '',
+    left: target ? leftOf(target, now, t) : ['', ''],
+  };
 }
 
 /** El aviso fijo de la salida (`LiveOuting` de `modules/rest-alarm`). En pausa el tiempo va escrito: no avanza. */
@@ -69,15 +94,7 @@ export function outingNotice(sport: Pick<OutingSport, 'id' | 'speed'>, now: Goin
     body: target ? `${t.plan.due}: ${amountText(target, t)}` : '',
     /** Cuánto lleva de lo que toca hoy, de 0 a 1. */
     part: target ? targetProgress(target, meters, movingMs, t).part : undefined,
-    widget: {
-      icon: sport.id,
-      amount: km,
-      unit: 'km',
-      goal: target?.distanceM ? t.widget.outing.live.of('km', shortAmount(target, t)) : 'km',
-      clock: time,
-      pace: speed || '',
-      left: target ? leftText(target, now, t) : '',
-    },
+    widget: liveWidget(sport, now, time, t),
   };
 }
 

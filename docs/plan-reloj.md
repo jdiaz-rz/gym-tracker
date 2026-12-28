@@ -18,7 +18,7 @@ No incluye: sueño, pasos del día, pulso en vivo, enviar datos a Samsung ni con
 
 1. Conectar y leer. Falta ver en el S24 qué entrega Samsung de verdad: con qué tipo llega el gimnasio, cada cuánto el pulso y si trae mapa.
 2. Gimnasio: el resumen y el historial.
-3. Salidas: unir, agregar, y pasos y cadencia.
+3. Salidas: unir, agregar, y pasos y cadencia. Hecha el 2026-12-28, sin el mapa: antes hay que ver en una caminata si Samsung entrega el recorrido.
 
 ## Lo que se vio en el S24 (27 de diciembre de 2026)
 

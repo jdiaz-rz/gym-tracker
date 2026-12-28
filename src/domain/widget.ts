@@ -2,20 +2,23 @@
 import type { Dict } from '@/i18n/es';
 
 import type { Muscle } from './anatomy';
-import { type Figure, halfOf } from './figures-2d';
+import { type Figure, isLegDay } from './figures-2d';
 import { capitalize } from './logging';
 import { durationText } from './outings';
 import {
-  EMPTY_CARD,
   type Drawn,
   type SportOutings,
   type Then,
   type WidgetBody,
   type WidgetCard,
+  cardOf,
   doneAmount,
   doneOn,
   dueCard,
   dueOn,
+  figureOf,
+  inTwo,
+  lastBelow,
   outingDoneCard,
   whenText,
 } from './widget-card';
@@ -51,180 +54,228 @@ export type WidgetDay = { date: string } & (
 /** Lo último que se entrenó antes de un descanso, y los músculos del resto de esa semana. */
 export type Trained = { date: string; name: string | null; sets: number; muscles: Muscle[]; others: Muscle[] };
 
-/** Lo que falta por entrenar hoy, con la serie que sigue. */
-export type WidgetNow = {
-  label: string;
-  title: string;
-  count: string;
-  parts: [done: number, sets: number][];
-  next: { name: string; text: string; url: string; open: string; picture?: Drawn };
-  body: WidgetBody | null;
-};
-
-/** Una cara del widget de Hoy (ver `Face` en `modules/today-widget`): lo que falta o, si no falta nada, una tarjeta. */
-export type WidgetFace = { date: string } & ({ now: WidgetNow; card: null } | { now: null; card: WidgetCard });
-
 /** Cuántos días deja listos: el widget sigue cambiando solo aunque no se abra la app. */
 export const WIDGET_DAYS = 7;
 /** Los que se miran: el último también dice qué sigue. */
 export const WIDGET_LOOK = WIDGET_DAYS + 7;
 
-/** De dónde se ve el cuerpo: desde la cabeza o, en un día de piernas, desde la cadera (o la cintura, si va alto). */
-const TOP = 4;
-const LEGS_TOP = { entero: 176, alto: 130 };
+/** Desde dónde se ve medio cuerpo: desde la cabeza o, en un día de piernas, desde la cadera. */
+const TOP = 8;
+const LEGS_TOP = 176;
 
-function bodyOf(lit: Muscle[], figure: Figure, view: WidgetBody['view'], dim: Muscle[] = []): WidgetBody | null {
+function bodyOf(lit: Muscle[], figure: Figure, dim: Muscle[] = []): WidgetBody | null {
   if (!lit.length) return null;
-  const { back, legs } = halfOf(figure, new Set(lit));
-  return {
-    lit,
-    dim: dim.filter((m) => !lit.includes(m)),
-    back,
-    top: legs ? LEGS_TOP[view] - figure.legsUp : TOP,
-    view,
-  };
+  const legs = isLegDay(new Set(lit));
+  return { lit, dim: dim.filter((m) => !lit.includes(m)), top: legs ? LEGS_TOP - figure.legsUp : TOP };
 }
 
 /** El próximo entreno, visto desde ese día. */
 function thenOf(day: WidgetDay, after: WidgetDay[], t: Dict): Then | null {
   const later = after.find((d) => d.kind === 'entreno');
   if (later?.kind !== 'entreno') return null;
-  const when = whenText(later.date, day.date, t);
-  return { when, name: later.name, line: t.widget.then(when, later.name), picture: later.next?.picture };
+  return { when: whenText(later.date, day.date, t), name: later.name, picture: later.next?.picture };
 }
 
-function nowOf(day: WidgetDay & { kind: 'entreno' }, next: WidgetNext, figure: Figure, t: Dict): WidgetNow {
+/** Lo que viene, donde no va la figura. */
+const plain = (then: Then | null) => then && { when: then.when, name: then.name };
+
+/** Lo que falta por entrenar hoy, con la serie que sigue. */
+function nowCard(day: WidgetDay & { kind: 'entreno' }, next: WidgetNext, figure: Figure, t: Dict): WidgetCard {
   const k = t.widget;
   const [done, total] = [0, 1].map((i) => day.parts.reduce((n, p) => n + p[i], 0));
-  return {
+  const { parts } = day;
+  const { name, picture } = next;
+  const play = { label: k.open(name), url: `gym://sesion/${encodeURIComponent(next.id)}` };
+  const set = capitalize(t.session.rest.nextSet(next.set, next.of));
+  const text = done ? set : k.first(next.plan);
+  const then = { when: '', name, text, play };
+  const base = {
     label: k.today,
     title: day.name,
-    count: done ? k.count(done, total) : `${t.common.exercises(day.parts.length)}, ${t.common.sets(total)}`,
-    // Sin empezar no hay avance que mostrar.
-    parts: done ? day.parts : [],
-    body: bodyOf(day.muscles, figure, 'entero'),
-    next: {
-      name: next.name,
-      text: done ? capitalize(t.session.rest.nextSet(next.set, next.of)) : k.first(next.plan),
-      url: `gym://sesion/${encodeURIComponent(next.id)}`,
-      open: k.open(next.name),
-      picture: next.picture,
-    },
+    text: done ? k.count(done, total) : `${t.common.exercises(parts.length)}, ${t.common.sets(total)}`,
+    parts,
   };
+  return cardOf(
+    {
+      wide: { ...base, corner: { what: 'busto', size: 56 }, then: { ...then, picture } },
+      medium: { ...base, then },
+      square: {
+        label: k.today,
+        title: inTwo(day.name),
+        size: 20,
+        gap: 24,
+        corner: { what: 'busto', size: 34 },
+        parts,
+        then: { ...then, text: '' },
+      },
+      bar: { picture, title: name, text, parts, play },
+      small: { title: name, text: done ? set : next.plan, play },
+    },
+    { body: bodyOf(day.muscles, figure) },
+  );
 }
 
-/** Ya se entrenó: cómo le fue y qué viene; con una salida ese día, las dos cosas. */
-function trainedCard(
+/** Ya se entrenó y nada más tocaba: cómo le fue y qué viene. */
+function trainedCard(day: WidgetDay & { kind: 'entreno' }, next: Then | null, figure: Figure, t: Dict): WidgetCard {
+  const k = t.widget;
+  const sets = setsDone(day, t);
+  const { minutes = 0, records = 0 } = day.end ?? {};
+  const time = minutes ? k.inMinutes(minutes) : '';
+  const then = plain(next);
+  const base = { marks: ['check' as const], label: k.finished };
+  const line: [string, string] = [then ? '' : k.nothingNext, ''];
+  return cardOf(
+    {
+      wide: {
+        ...base,
+        title: day.name,
+        size: 23,
+        gap: 5,
+        // Los récords solo salen si hubo alguno.
+        figures: [sets, minutes ? k.minutes(minutes) : '', records ? k.records(records) : '']
+          .filter(Boolean)
+          .map(figureOf),
+        corner: { what: 'cuerpo', size: 56 },
+        then,
+        line,
+      },
+      medium: {
+        ...base,
+        title: inTwo(day.name),
+        size: 22,
+        gap: 8,
+        text: [sets, time].filter(Boolean).join('\n'),
+        corner: { what: 'cuerpo', size: 44 },
+        then,
+        line,
+      },
+      square: {
+        marks: ['check'],
+        title: inTwo(day.name),
+        size: 20,
+        gap: 17,
+        text: sets,
+        corner: { what: 'busto', size: 34 },
+        then,
+        divider: !!then,
+      },
+      bar: { icon: 'check', title: day.name, text: [sets, time].filter(Boolean).join(' '), side: then },
+      small: { icon: 'check', title: k.finishedShort, text: sets },
+    },
+    { body: bodyOf(day.muscles, figure) },
+  );
+}
+
+const setsDone = (day: WidgetDay & { kind: 'entreno' }, t: Dict) =>
+  t.common.sets(day.parts.reduce((n, [done]) => n + done, 0));
+
+/** El gimnasio y una salida el mismo día, los dos hechos. */
+function bothCard(
   day: WidgetDay & { kind: 'entreno' },
-  outings: SportOutings[],
-  then: Then | null,
-  figure: Figure,
+  out: SportOutings,
+  done: { distanceM: number; durationSec: number },
+  next: Then | null,
   t: Dict,
 ): WidgetCard {
   const k = t.widget;
-  const sets = t.common.sets(day.parts.reduce((n, [done]) => n + done, 0));
-  const { minutes = 0, records = 0 } = day.end ?? {};
-  const time = minutes ? t.month.time(Math.floor(minutes / 60), minutes % 60) : '';
-  const text = [sets, time].filter(Boolean).join(', ');
-  const out = outings.flatMap((s) => {
-    const done = doneOn(s, day.date);
-    return done ? [{ icon: s.sport.id, done, name: doneAmount(done, t) }] : [];
-  })[0];
-  if (out) {
-    const title = k.allDone;
-    return {
-      ...EMPTY_CARD,
-      sport: out.icon,
-      big: { label: '', title, text: '' },
-      square: { label: '', title, text: '' },
-      bar: { title, text: k.gymAnd(out.name), small: k.doneOf(2, 2), side: then },
-      rows: [
-        { icon: 'gym', name: day.name, text },
-        {
-          icon: out.icon,
-          name: out.name,
-          text: out.done.distanceM ? k.outing.inTime(durationText(out.done.durationSec)) : '',
-        },
-      ],
+  const sport = out.sport.id;
+  const amount = doneAmount(done, t);
+  const then = plain(next);
+  const rows = [
+    { icon: 'gym' as const, name: day.name, text: setsDone(day, t) },
+    { icon: sport, name: amount, text: done.distanceM ? k.outing.inTime(durationText(done.durationSec)) : '' },
+  ];
+  const line: [string, string] = then ? [`${then.when}: `, then.name] : [k.nothingNext, ''];
+  const title = k.allDone;
+  return cardOf({
+    wide: { title, size: 26, corner: { what: 'check', size: 34 }, rows, divider: true, line },
+    medium: { title, corner: { what: 'check', size: 30 }, rows, line },
+    square: {
+      marks: ['gym', sport],
+      title,
+      size: 22,
+      gap: 13,
+      text: k.doneOf(2, 2),
+      corner: { what: 'check', size: 26 },
       then,
-    };
-  }
-  return {
-    ...EMPTY_CARD,
-    // Los récords solo salen si hubo alguno.
-    big: { label: k.finished, title: day.name, text: records ? `${text}, ` : text },
-    strong: records ? k.records(records) : '',
-    square: { label: t.common.done, title: day.name, text: '' },
-    bar: { title: day.name, text, small: sets, side: then },
-    then,
-    line: then ? '' : k.nothingNext,
-    body: bodyOf(day.muscles, figure, 'entero'),
-  };
+      divider: !!then,
+    },
+    bar: { icon: 'check', title, text: k.gymAnd(amount), side: then },
+    small: { icon: 'check', title, text: k.doneOf(2, 2) },
+  });
 }
 
-function restCard(date: string, trained: Trained | null, then: Then | null, figure: Figure, t: Dict): WidgetCard {
+function restCard(date: string, trained: Trained | null, next: Then | null, figure: Figure, t: Dict): WidgetCard {
   const k = t.widget;
-  const next = then?.line ?? k.nothingNext;
-  const sets = trained && t.common.sets(trained.sets);
-  const text = trained
-    ? k.then(whenText(trained.date, date, t), trained.name ? `${trained.name}, ${sets}` : sets!)
-    : '';
-  return {
-    ...EMPTY_CARD,
-    icon: 'moon',
-    big: { label: k.today, title: k.rest, text },
-    square: { label: k.today, title: k.restDay, text: '' },
-    bar: { title: k.restDay, text: next, small: '', side: null },
-    then,
-    line: then ? '' : k.nothingNext,
-    body: trained && bodyOf(trained.muscles, figure, 'entero', trained.others),
-  };
+  const before = trained && whenText(trained.date, date, t);
+  const text = trained ? k.then(before!, trained.name ?? t.common.sets(trained.sets)) : '';
+  const body = trained && bodyOf(trained.muscles, figure, trained.others);
+  const then = plain(next);
+  const line: [string, string] = [then ? '' : k.nothingNext, ''];
+  const base = { label: k.today, title: k.rest, size: 30, text, then: next, line };
+  return cardOf(
+    {
+      wide: {
+        ...base,
+        gap: 4,
+        ...(body
+          ? { marks: ['moon' as const], corner: { what: 'cuerpo' as const, size: 56 } }
+          : { corner: { what: 'moon' as const, size: 46 } }),
+      },
+      medium: { ...base, corner: { what: 'moon', size: 46 } },
+      square: { marks: ['moon'], title: lastBelow(k.restDay), size: 20, gap: 11, then, divider: !!then },
+      bar: { icon: 'moon', title: k.rest, text: k.notToday, side: then },
+      small: { icon: 'moon', title: k.restDay },
+    },
+    { body },
+  );
 }
 
-function skippedCard(name: string, muscles: Muscle[], then: Then | null, figure: Figure, t: Dict): WidgetCard {
+/** Se saltó: qué viene y, si fue sin querer, cómo deshacerlo (`src/app/hoy.tsx`). */
+function skippedCard(name: string, muscles: Muscle[], next: Then | null, figure: Figure, t: Dict): WidgetCard {
   const k = t.widget;
-  const title = k.skipped(name);
-  const next = then?.line ?? k.nothingNext;
-  return {
-    ...EMPTY_CARD,
-    icon: 'moon',
-    big: { label: k.today, title, text: '' },
-    square: { label: k.today, title, text: '' },
-    bar: { title, short: k.skippedDay, text: next, small: '', side: null },
-    then,
-    line: next,
-    body: bodyOf(muscles, figure, 'alto'),
+  const then = plain(next);
+  const undo = { kind: 'borde' as const, label: k.undo, url: 'gym://hoy?hacer=deshacer' };
+  const move = { kind: 'borde' as const, label: k.moveWeek, url: 'gym://hoy?hacer=mover' };
+  const base = {
+    marks: ['skip' as const],
+    label: k.skipped,
+    title: name,
+    size: 23,
+    gap: 5,
+    text: then ? k.then(then.when, then.name) : k.nothingNext,
   };
+  return cardOf(
+    {
+      wide: { ...base, corner: { what: 'busto', size: 56 }, buttons: [undo, move] },
+      medium: { ...base, buttons: [undo] },
+      square: { marks: ['skip'], label: k.skippedShort, title: inTwo(name), size: 20, gap: 14, then, divider: !!then },
+      bar: { icon: 'skip', title: name, text: k.skipped, side: then },
+      small: { icon: 'skip', title: k.skippedShort, text: k.forToday },
+    },
+    { body: bodyOf(muscles, figure), faded: true },
+  );
 }
 
-function faceOf(
-  day: WidgetDay,
-  after: WidgetDay[],
-  outings: SportOutings[],
-  figure: Figure,
-  t: Dict,
-): Omit<WidgetFace, 'date'> {
-  const k = t.widget;
-  if (day.kind === 'entreno' && day.next) return { now: nowOf(day, day.next, figure, t), card: null };
+function cardOn(day: WidgetDay, after: WidgetDay[], outings: SportOutings[], figure: Figure, t: Dict): WidgetCard {
+  if (day.kind === 'entreno' && day.next) return nowCard(day, day.next, figure, t);
   const then = thenOf(day, after, t);
   // Del gimnasio ya no falta nada: si toca salir, eso es lo de hoy.
   for (const s of outings) {
     const due = dueOn(s, day.date);
-    if (!due) continue;
-    const label = day.kind === 'entreno' ? k.outing.gymDone : day.kind === 'descanso' ? k.outing.gymRest : undefined;
-    return { now: null, card: dueCard(s, due, t, { label, then, progress: null }) };
+    const gym = day.kind === 'entreno' ? 'hecho' : day.kind === 'descanso' ? 'descanso' : undefined;
+    if (due) return dueCard(s, due, t, { gym, then: plain(then) });
   }
-  if (day.kind === 'entreno') return { now: null, card: trainedCard(day, outings, then, figure, t) };
   for (const s of outings) {
     const done = doneOn(s, day.date);
-    if (done) return { now: null, card: outingDoneCard(s, done, t, { then, progress: null }) };
+    if (!done) continue;
+    return day.kind === 'entreno' ? bothCard(day, s, done, then, t) : outingDoneCard(s, done, t, { then: plain(then) });
   }
-  if (day.kind === 'saltado') return { now: null, card: skippedCard(day.name, day.muscles, then, figure, t) };
-  return { now: null, card: restCard(day.date, day.trained, then, figure, t) };
+  if (day.kind === 'entreno') return trainedCard(day, then, figure, t);
+  if (day.kind === 'saltado') return skippedCard(day.name, day.muscles, then, figure, t);
+  return restCard(day.date, day.trained, then, figure, t);
 }
 
-/** Las caras de los próximos días; vacío sin rutina, y entonces pide abrir la app. */
-export const todayFaces = (days: WidgetDay[], outings: SportOutings[], figure: Figure, t: Dict): WidgetFace[] =>
-  days
-    .slice(0, WIDGET_DAYS)
-    .map((d, i) => ({ date: d.date, ...faceOf(d, days.slice(i + 1, i + 8), outings, figure, t) }) as WidgetFace);
+/** Lo que muestra cada uno de los próximos días; vacío sin rutina, y entonces pide abrir la app. */
+export const todayCards = (days: WidgetDay[], outings: SportOutings[], figure: Figure, t: Dict): WidgetCard[] =>
+  days.slice(0, WIDGET_DAYS).map((d, i) => cardOn(d, days.slice(i + 1, i + 8), outings, figure, t));
