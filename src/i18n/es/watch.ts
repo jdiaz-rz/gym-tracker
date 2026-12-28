@@ -61,7 +61,9 @@ export const watch = {
   unused: {
     title: 'Llegó, pero no se usa',
     only: 'Llegó algo, pero nada que se use',
-    name: (type: number): string => TYPES[type] ?? 'Otro ejercicio',
+    name: (type: number): string => TYPES[type] ?? 'Entrenamiento',
+    sin_nombre:
+      'El reloj no dice qué ejercicio fue. Si anotas series en ese rato, o hasta tres horas después, cuenta como gimnasio.',
     corto: 'Dura menos de un minuto.',
     otro: 'No es un deporte de la app, y a esa hora no anotaste series.',
   },

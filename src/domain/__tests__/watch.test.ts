@@ -83,8 +83,14 @@ describe('los entrenos que sirven', () => {
   });
 
   it('lo que llega y no se usa se puede decir', () => {
-    const list = [workout(0, 60), workout(100, 160, { type: 57 }), workout(200, 200.5)];
+    const list = [
+      workout(0, 60),
+      workout(100, 160, { type: 57 }),
+      workout(200, 200.5),
+      workout(300, 302, { type: 58 }),
+    ];
     expect(unusedWorkouts(list, []).map((w) => [w.id, w.why])).toEqual([
+      ['300-302', 'sin_nombre'],
       ['200-200.5', 'corto'],
       ['100-160', 'otro'],
     ]);

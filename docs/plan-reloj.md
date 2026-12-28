@@ -20,6 +20,12 @@ No incluye: sueño, pasos del día, pulso en vivo, enviar datos a Samsung ni con
 2. Gimnasio: el resumen y el historial.
 3. Salidas: unir, agregar, y pasos y cadencia.
 
+## Lo que se vio en el S24 (27 de diciembre de 2026)
+
+- Samsung Health solo comparte si en Health Connect tiene permiso de **escribir**, y no llegaron los entrenos de antes de darlo.
+- «Aparatos de musculatura» llega como «Entrenamiento», sin decir que es de fuerza: se reconoce por las series anotadas.
+- Falta ver: un entreno de verdad con pulso y calorías, y una caminata (pasos y recorrido).
+
 ## Lo que se sabe
 
 - Según Samsung, comparte entreno, pulso, calorías, distancia y velocidad; no menciona el recorrido. El pulso puede tardar más que lo demás.

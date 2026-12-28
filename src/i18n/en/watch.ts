@@ -58,7 +58,9 @@ export const watch: Dict['watch'] = {
   unused: {
     title: 'Arrived, but not used',
     only: 'Something arrived, but nothing to use',
-    name: (type) => TYPES[type] ?? 'Another exercise',
+    name: (type) => TYPES[type] ?? 'Workout',
+    sin_nombre:
+      'The watch does not say what exercise it was. If you log sets during it, or up to three hours later, it counts as gym.',
     corto: 'It lasts less than a minute.',
     otro: 'It is not a sport in the app, and you logged no sets at that time.',
   },

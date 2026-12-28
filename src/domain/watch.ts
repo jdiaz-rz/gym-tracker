@@ -46,7 +46,7 @@ const KINDS: Partial<Record<number, WatchKind>> = {
   21: 'caminata', // senderismo
   4: 'ciclismo',
 };
-/** «Desconocido» y «otro entrenamiento». */
+/** «Desconocido» y «entrenamiento». Samsung manda así los «aparatos de musculatura» del reloj. */
 const UNNAMED = [0, 58];
 /** Las series se pueden anotar un rato después de parar el reloj. */
 const LATE_MS = 3 * 60 * 60 * 1000;
@@ -102,7 +102,8 @@ const kindOf = (w: RawWorkout, setTimes: number[]): WatchKind | null => {
 export type UnusedWorkout = Pick<RawWorkout, 'id' | 'type' | 'startedAt' | 'endedAt'> & {
   /** Si es un deporte de la app; solo falla por corto. */
   kind: WatchKind | null;
-  why: 'corto' | 'otro';
+  /** `sin_nombre`: el reloj no dijo qué ejercicio era. */
+  why: 'corto' | 'otro' | 'sin_nombre';
 };
 
 /** Los que llegaron y no se usan, el más nuevo primero: para decirlo en vez de callarlo. */
@@ -110,7 +111,7 @@ export const unusedWorkouts = (raw: RawWorkout[], setTimes: number[]): UnusedWor
   raw
     .flatMap(({ id, type, startedAt, endedAt }, i): UnusedWorkout[] => {
       const kind = kindOf(raw[i], setTimes);
-      const why = endedAt - startedAt < MIN_MS ? 'corto' : kind ? null : 'otro';
+      const why = endedAt - startedAt < MIN_MS ? 'corto' : kind ? null : UNNAMED.includes(type) ? 'sin_nombre' : 'otro';
       return why ? [{ id, type, kind, startedAt, endedAt, why }] : [];
     })
     .sort((a, b) => b.startedAt - a.startedAt);
