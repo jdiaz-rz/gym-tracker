@@ -212,6 +212,13 @@ _Evitar_: isométrico (en la interfaz)
 Vista por mes (y por año) de cómo fue cada día: completo (todas las series que tocaban, o un día fuera de la rutina), en parte (algunas), saltado (tocaba entrenar y no hubo series) o descanso (no tocaba). Antes del primer entrenamiento y los días que aún no llegan no se marcan.
 _Evitar_: racha, historial (el historial es por variante)
 
+**Racha**:
+Semanas seguidas en que se llegó a la meta de días de gimnasio. La **meta de días** sale de la rutina (un día menos) hasta que la persona ponga otra, y cambiarla no toca las semanas de antes. Una semana de descarga sin llegar a la meta y una **semana en pausa** no suman ni la rompen; la que va en curso tampoco, hasta que termine.
+
+**Logro**:
+Una cantidad redonda a la que se llega una vez: entrenos, semanas seguidas, récords o kilos movidos, y kilómetros en los otros deportes. Lleva la fecha en que se consiguió, también si fue antes de que existieran. Si se borra lo que lo hizo, se va.
+_Evitar_: medalla, puntos, nivel
+
 **Doble progresión**:
 Forma de progresar: con el mismo peso se suben repeticiones hasta el tope del rango en todas las series; entonces se sube el peso en el aumento mínimo y se vuelve a empezar desde abajo del rango. Por tiempo y sin peso, en vez de subir el peso se proponen 10 segundos más en el rango.
 

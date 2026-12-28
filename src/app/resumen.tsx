@@ -5,7 +5,9 @@ import { useCallback, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { gymAchievementsOn } from '@/db/streak';
 import { type DaySummary, loadSummary } from '@/db/summary';
+import type { Earned } from '@/domain/achievements';
 import type { Muscle } from '@/domain/anatomy';
 import { capitalize, longDate } from '@/domain/logging';
 import { formatClock, nameToday } from '@/domain/rest';
@@ -14,6 +16,7 @@ import { type DayLift, type RankNews, closestToRecord, recordOf, volumeKg } from
 import { formatSeconds } from '@/domain/timed';
 import { useT } from '@/i18n';
 import { contentWidth, space, useTheme } from '@/theme';
+import { FreshAchievements } from '@/ui/achievement-parts';
 import { BodyOfDay } from '@/ui/body-mini';
 import { GymCalories } from '@/ui/calories';
 import { useDayProgress } from '@/ui/day-plan';
@@ -49,10 +52,12 @@ export default function SummaryScreen() {
   const day = state?.week.todayDay ?? null;
   const progress = useDayProgress(day);
   const [data, setData] = useState<DaySummary | null>(null);
+  const [earned, setEarned] = useState<Earned[]>([]);
   useFocusEffect(
     useCallback(() => {
       let alive = true;
       loadSummary(db, today).then((d) => alive && setData(d));
+      gymAchievementsOn(db, today).then((list) => alive && setEarned(list));
       return () => {
         alive = false;
       };
@@ -171,6 +176,7 @@ export default function SummaryScreen() {
       <View style={[contentWidth, { paddingHorizontal: space.xl }]}>
         <View style={{ marginTop: space.md, gap: space.sm }}>
           {big ? <RankUpPanel news={big} by={how(big)} /> : null}
+          <FreshAchievements earned={earned} title={t.achievements.fresh} />
           {sets ? <GymWatch fresh date={today} /> : null}
           {sets && !records.length ? (
             <Card style={{ paddingVertical: 18, paddingHorizontal: space.lg, flexDirection: 'row', gap: 14 }}>

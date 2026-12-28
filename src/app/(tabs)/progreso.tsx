@@ -18,6 +18,7 @@ import { Pages } from '@/ui/pages';
 import { Wide } from '@/ui/pieces';
 import { Button, SectionLabel, Txt, ScreenTitle } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
+import { StreakSection } from '@/ui/streak-parts';
 import { useBody } from '@/ui/use-body';
 import { usePlateaus } from '@/ui/use-plateaus';
 import { useToday } from '@/ui/use-today';
@@ -131,6 +132,7 @@ export default function ProgressScreen() {
             content: (
               <View style={{ marginTop: 14 }}>
                 <MonthCalendar key={mes ?? 'hoy'} initial={initial} />
+                <StreakSection today={today} />
                 <BodyWeightChart />
               </View>
             ),

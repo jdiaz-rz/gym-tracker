@@ -8,15 +8,18 @@ import { useT } from '@/i18n';
 import type { Dict } from '@/i18n/es';
 import { getOutingPlan } from '@/db/outing-plan';
 import { allOutings, getWeekGoal } from '@/db/outings';
+import { outingAchievements } from '@/domain/achievements';
 import { dayMonth, shortDate } from '@/domain/logging';
 import { planDistance } from '@/domain/outing-plan';
 import { type Mark, type WeekTotals, bestMarks, weeklyTotals } from '@/domain/outing-progress';
 import { type Outing, distanceText, durationText, speedText } from '@/domain/outings';
 import type { OutingSport } from '@/domain/sports';
 import { contentWidth, space, useTheme } from '@/theme';
+import { EarnedRow, NextRow } from '@/ui/achievement-parts';
 import { useOutingSport } from '@/ui/current-sport';
 import { Card, SectionLabel, Txt, ScreenTitle } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
+import { RowsCard } from '@/ui/setting-rows';
 import { useToday } from '@/ui/use-today';
 import { WeekBars } from '@/ui/week-bars';
 import { Icon, type IconName } from '@/ui/icon';
@@ -53,6 +56,9 @@ function Progress({ sport }: { sport: ReturnType<typeof useOutingSport> }) {
     }, [db, sport.id]),
   );
 
+  const { earned: oldest, next } = outingAchievements(sport.id, outings ?? []);
+  const earned = [...oldest].reverse();
+
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: c.background }}
@@ -75,6 +81,17 @@ function Progress({ sport }: { sport: ReturnType<typeof useOutingSport> }) {
           <Weeks weeks={weeklyTotals(outings, today)} sport={sport} goal={sport.distance ? goal : null} />
           <SectionLabel>{k.marks}</SectionLabel>
           <Marks marks={bestMarks(outings, sport)} sport={sport} />
+          {next || earned.length ? (
+            <>
+              <SectionLabel>{t.achievements.title}</SectionLabel>
+              <RowsCard>
+                {next ? <NextRow next={next} /> : null}
+                {earned.map((e) => (
+                  <EarnedRow key={e.step} earned={e} today={today} />
+                ))}
+              </RowsCard>
+            </>
+          ) : null}
         </>
       )}
     </ScrollView>

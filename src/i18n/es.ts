@@ -29,6 +29,7 @@ import { routines } from './es/routines';
 import { session } from './es/session';
 import { plan } from './es/plan';
 import { short } from './es/short';
+import { achievements, streak } from './es/streak';
 import { sports } from './es/sports';
 import { summary } from './es/summary';
 import { today } from './es/today';
@@ -73,6 +74,8 @@ export const es = {
   notes,
   notices,
   short,
+  streak,
+  achievements,
   welcome,
   dayEdit: {
     swapNoWeekday: (name: string) => `${name} queda sin día de la semana.`,

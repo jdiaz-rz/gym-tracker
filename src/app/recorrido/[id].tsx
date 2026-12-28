@@ -5,6 +5,8 @@ import { useCallback, useRef, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
 import { getOuting, getTrack } from '@/db/outings';
+import { outingAchievementsOf } from '@/db/streak';
+import type { Earned } from '@/domain/achievements';
 import { outingCalories, roundCalories } from '@/domain/calories';
 import { capitalize, longDate } from '@/domain/logging';
 import { type PathPoint, fitPath, splitsOf } from '@/domain/outing-path';
@@ -12,6 +14,7 @@ import { type Outing, distanceText, durationText, speedText } from '@/domain/out
 import { outingSport } from '@/domain/sports';
 import { useT } from '@/i18n';
 import { contentWidth, space, useTheme } from '@/theme';
+import { FreshAchievements } from '@/ui/achievement-parts';
 import { Amount, hugeSize } from '@/ui/amount';
 import { NeedsWeight, useCalorieWeights } from '@/ui/calories';
 import { Icon, type IconName } from '@/ui/icon';
@@ -22,7 +25,7 @@ import { RouteDrawing } from '@/ui/route-drawing';
 import { SplitRows } from '@/ui/split-rows';
 import { OutingWatchCard } from '@/ui/watch-outing';
 
-type Loaded = { outing: Outing; path: PathPoint[][]; climbFromGps: boolean };
+type Loaded = { outing: Outing; path: PathPoint[][]; climbFromGps: boolean; earned: Earned[] };
 
 export default function RouteScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -37,21 +40,24 @@ export default function RouteScreen() {
   useFocusEffect(
     useCallback(() => {
       let alive = true;
-      Promise.all([getOuting(db, id), getTrack(db, id)]).then(([outing, track]) => {
-        if (!alive) return;
-        if (!outing) {
-          // Se borró desde «Corregir»: aquí ya no hay nada que ver.
-          if (seen.current && router.canGoBack()) router.back();
-          else setData(null);
-          return;
-        }
-        seen.current = true;
-        setData({
-          outing,
-          path: track ? fitPath(track.path, outing) : [],
-          climbFromGps: !!track && track.climbM !== null && track.climbM === outing.climbM,
-        });
-      });
+      Promise.all([getOuting(db, id), getTrack(db, id), outingAchievementsOf(db, id)]).then(
+        ([outing, track, earned]) => {
+          if (!alive) return;
+          if (!outing) {
+            // Se borró desde «Corregir»: aquí ya no hay nada que ver.
+            if (seen.current && router.canGoBack()) router.back();
+            else setData(null);
+            return;
+          }
+          seen.current = true;
+          setData({
+            outing,
+            path: track ? fitPath(track.path, outing) : [],
+            earned,
+            climbFromGps: !!track && track.climbM !== null && track.climbM === outing.climbM,
+          });
+        },
+      );
       return () => {
         alive = false;
       };
@@ -135,6 +141,7 @@ export default function RouteScreen() {
       </View>
       {weights?.length === 0 ? <NeedsWeight style={{ marginTop: space.md }} /> : null}
       <OutingWatchCard id={id} style={{ marginTop: space.lg }} />
+      <FreshAchievements earned={data.earned} title={t.achievements.withThis} style={{ marginTop: space.lg }} />
 
       {path.length ? (
         <>
