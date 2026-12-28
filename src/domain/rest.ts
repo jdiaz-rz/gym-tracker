@@ -92,8 +92,11 @@ export function nextSet(
   currentId: string,
 ): NextSet | null {
   const next = nextExercise(exercises, done, currentId);
-  if (!next) return null;
-  return { id: next.id, exerciseName: nameToday(next, done), set: (done[next.id]?.done ?? 0) + 1, of: next.sets };
+  return next && nextSetOf(next, done);
+}
+
+export function nextSetOf(ex: ScheduledExercise, done: Record<string, { done: number; exerciseId: string }>): NextSet {
+  return { id: ex.id, exerciseName: nameToday(ex, done), set: (done[ex.id]?.done ?? 0) + 1, of: ex.sets };
 }
 
 /** El ejercicio elegido hoy en ese puesto o, si no se ha empezado, el primero que ofrece. */
@@ -109,7 +112,13 @@ export function currentExercise(
 ): ScheduledExercise | null {
   const count = (e: ScheduledExercise) => done[e.id]?.done ?? 0;
   const pending = exercises.filter((e) => count(e) < e.sets);
-  const at = pending.find((e) => count(e) > 0 || pairTurn(exercises, done, e.id)?.between) ?? pending[0];
+  // Lo que se dejó para después no está a medias hasta que se le haga otra serie.
+  const started = (e: ScheduledExercise) => count(e) > (e.later ?? 0);
+  const half = (e: ScheduledExercise) =>
+    started(e) ||
+    (pairTurn(exercises, done, e.id)?.between &&
+      exercises.some((o) => o.supersetGroup === e.supersetGroup && started(o)));
+  const at = pending.find(half) ?? pending[0];
   if (!at) return null;
   const turn = pairTurn(exercises, done, at.id)?.turn;
   return exercises.find((e) => e.id === turn) ?? at;

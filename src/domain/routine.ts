@@ -69,6 +69,8 @@ export type ScheduledExercise = {
   note: string;
   /** La última serie es descendente: al terminarla se ofrece bajar el peso y seguir. */
   dropLast?: boolean;
+  /** Se dejó para después cuando llevaba estas series: mientras no haga otra, no cuenta como empezado. */
+  later?: number;
   /** Agregado solo hoy: no existe en la rutina y sus series no llevan ejercicio programado. */
   adhoc?: boolean;
 };

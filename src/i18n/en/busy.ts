@@ -13,4 +13,9 @@ export const busy: typeof es = {
   help: 'of help',
   first: 'First time: start light',
   search: 'Find another',
+  later: 'Do it later',
+  laterNote: (name) => `Go on with ${name} and come back`,
+  moved: (name) => `${name} moved to later, just for today.`,
+  /** Con series ya anotadas solo se puede dejar para después. */
+  laterOnly: 'Just for today.',
 };

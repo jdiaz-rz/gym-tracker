@@ -1,5 +1,6 @@
 /// <reference types="node" />
 import type { Routine } from '@/domain/routine';
+import { laterFor, putLater } from '@/domain/later';
 import {
   type TodayItem,
   addItem,
@@ -62,6 +63,24 @@ describe('cambios de hoy', () => {
     // La rutina sigue igual y mañana no hay cambios.
     expect((await getActiveRoutine(db))!.days[2].exercises.map((e) => e.id)).toEqual(ids);
     expect((await loadWeek(db, routine, '2026-12-23')).todayDay!.exercises.map((e) => e.id)).toEqual(ids);
+  });
+
+  it('lo que se deja para después se conserva al cambiar el descanso y al pasar otra cosa a la rutina', async () => {
+    const { db, routine, week, day, ids, ctx } = await setup();
+    const done = { [ids[0]]: { done: 1 } };
+    const later = laterFor(day.exercises, done, ids[0])!;
+    await saveItems(db, WED, day.id, putLater(week.todayItems, day.exercises, done, later));
+    await setTodayRest(db, WED, ids[0], 180);
+
+    const after = await loadWeek(db, routine, WED);
+    const moved = after.todayDay!.exercises[1];
+    expect(moved).toMatchObject({ id: ids[0], later: 1, restSec: 180 });
+    await commitToRoutine(db, ctx(routine, after.todayItems), after.todayItems, {
+      kind: 'item',
+      itemId: `r:${ids[0]}`,
+    });
+    expect((await loadWeek(db, routine, WED)).todayDay!.exercises[1].later).toBe(1);
+    expect((await getActiveRoutine(db))!.days[2].exercises.map((e) => e.id)).toEqual(ids);
   });
 
   it('esfuerzo y descanso cambian solo hoy y pueden pasar a la rutina', async () => {

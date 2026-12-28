@@ -1,4 +1,5 @@
-// «Está ocupada» en la hoja de un ejercicio: tres reemplazos para hoy, con el peso con que empezar cada uno.
+// «Está ocupada» en la hoja de un ejercicio: tres reemplazos para hoy, con el peso con que empezar cada uno, o dejarlo
+// para después.
 import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
@@ -15,7 +16,7 @@ import { contentWidth, space, useTheme } from '@/theme';
 import { ExercisePicker } from '@/ui/exercise-picker';
 import { ExercisePicture } from '@/ui/exercise-picture';
 import { HoldMenu } from '@/ui/hold-menu';
-import { Icon } from '@/ui/icon';
+import { Icon, type IconName } from '@/ui/icon';
 import { SmallButton, Txt } from '@/ui/primitives';
 
 type Props = {
@@ -27,8 +28,13 @@ type Props = {
   body: BodyState;
   /** En descarga no se dice el peso: ahí se usa menos. */
   weights: boolean;
+  /** Ya tiene series: no se puede cambiar por otro, solo dejar para después. */
+  started: boolean;
+  /** Con qué se sigue si se deja para después; null si es lo único que falta. */
+  next: string | null;
   onPick: (r: Replacement) => void;
   onSearch: () => void;
+  onLater: () => void;
 };
 
 export function BusyButton(props: Props) {
@@ -48,6 +54,7 @@ export function BusyButton(props: Props) {
           {...props}
           onPick={closing(props.onPick)}
           onSearch={closing(props.onSearch)}
+          onLater={closing(props.onLater)}
           onClose={() => setOpen(false)}
         />
       ) : null}
@@ -61,6 +68,9 @@ function BusyMenu({
   onClose,
   onPick,
   onSearch,
+  onLater,
+  started,
+  next,
   weights,
   variantId,
   ex,
@@ -68,50 +78,91 @@ function BusyMenu({
   body,
 }: Props & { onClose: () => void }) {
   const db = useSQLiteContext();
-  const c = useTheme();
   const t = useT();
   const [found, setFound] = useState<Replacement[] | null>(null);
   // Solo se busca al abrir: mientras está abierto nada de esto cambia.
-  const [asked] = useState({
-    variantId,
-    options: idsOf([ex]),
-    skip: idsOf(others.filter((e) => e !== ex)),
-    wanted: { min: ex.repsMin, max: ex.repsMax },
-    body,
-  });
+  const [asked] = useState(
+    started
+      ? null
+      : {
+          variantId,
+          options: idsOf([ex]),
+          skip: idsOf(others.filter((e) => e !== ex)),
+          wanted: { min: ex.repsMin, max: ex.repsMax },
+          body,
+        },
+  );
   useEffect(() => {
+    if (!asked) return;
     let alive = true;
     loadReplacements(db, { ...asked, today: localDate(new Date()) }).then((r) => alive && setFound(r));
     return () => {
       alive = false;
     };
   }, [db, asked]);
-  const line = { borderTopWidth: 1, borderTopColor: c.tone('#333333') };
   return (
-    <HoldMenu icon="rotate" title={t.busy.title} note={t.busy.note} actions={[]} onClose={onClose}>
-      {found?.length ? (
+    <HoldMenu
+      icon="rotate"
+      title={t.busy.title}
+      note={started ? t.busy.laterOnly : t.busy.note}
+      actions={[]}
+      onClose={onClose}>
+      {started ? null : found?.length ? (
         found.map((r, i) => <Row key={r.id} of={r} weights={weights} first={i === 0} onPress={() => onPick(r)} />)
       ) : (
         <Txt muted style={{ paddingVertical: space.lg, paddingHorizontal: space.xs }}>
           {found ? t.busy.none : t.busy.loading}
         </Txt>
       )}
-      <Pressable
-        accessibilityRole="button"
-        onPress={onSearch}
-        style={({ pressed }) => [
-          { minHeight: 62, paddingHorizontal: space.xs, flexDirection: 'row', alignItems: 'center', gap: 14 },
-          line,
-          { opacity: pressed ? 0.6 : 1 },
-        ]}>
-        <View style={{ width: 52, alignItems: 'center' }}>
-          <Icon name="search" size={26} />
-        </View>
-        <Txt variant="subheading" style={{ flex: 1 }}>
-          {t.busy.search}
-        </Txt>
-      </Pressable>
+      {next ? (
+        <Action icon="history" title={t.busy.later} note={t.busy.laterNote(next)} first={started} onPress={onLater} />
+      ) : null}
+      {started ? null : <Action icon="search" title={t.busy.search} onPress={onSearch} />}
     </HoldMenu>
+  );
+}
+
+function Action({
+  icon,
+  title,
+  note,
+  first,
+  onPress,
+}: {
+  icon: IconName;
+  title: string;
+  note?: string;
+  first?: boolean;
+  onPress: () => void;
+}) {
+  const c = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={({ pressed }) => ({
+        minHeight: 62,
+        paddingVertical: space.sm,
+        paddingHorizontal: space.xs,
+        borderTopWidth: first ? 0 : 1,
+        borderTopColor: c.tone('#333333'),
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 14,
+        opacity: pressed ? 0.6 : 1,
+      })}>
+      <View style={{ width: 52, alignItems: 'center' }}>
+        <Icon name={icon} size={26} />
+      </View>
+      <View style={{ flex: 1 }}>
+        <Txt variant="subheading">{title}</Txt>
+        {note ? (
+          <Txt variant="small" muted>
+            {note}
+          </Txt>
+        ) : null}
+      </View>
+    </Pressable>
   );
 }
 

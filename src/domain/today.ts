@@ -36,6 +36,8 @@ export type TodayItem = {
   dropLast: boolean | null;
   /** Biserie de hoy: null = como en la rutina, 0 = hoy va suelto, otro número = va con la partida que tenga el mismo. */
   pair: number | null;
+  /** Se dejó para después cuando llevaba estas series (ver `ScheduledExercise`). No es un cambio de la rutina. */
+  later: number | null;
 };
 
 /** Lo que una partida cambia solo hoy, vacío = como la rutina. */
@@ -50,6 +52,7 @@ export const NO_CHANGES = {
   restSec: null,
   dropLast: null,
   pair: null,
+  later: null,
 } as const;
 
 /** ¿La partida cambia algo de la rutina hoy (o es agregada solo hoy)? */
@@ -170,6 +173,7 @@ export function buildList(items: TodayItem[], routine: Routine, dayId: string): 
         effort: item.effort ?? ex.effort,
         restSec: item.restSec ?? ex.restSec,
         dropLast: (item.dropLast ?? ex.dropLast) || undefined,
+        later: item.later ?? undefined,
         supersetGroup: groupOf(item, routine, dayId),
       });
     } else if (item.exerciseId && item.exerciseName) {
@@ -185,6 +189,7 @@ export function buildList(items: TodayItem[], routine: Routine, dayId: string): 
         normalRestSec: routine.normalRestSec,
         restSec: item.restSec,
         dropLast: item.dropLast || undefined,
+        later: item.later ?? undefined,
         supersetGroup: groupOf(item, routine, dayId),
         note: '',
         adhoc: true,

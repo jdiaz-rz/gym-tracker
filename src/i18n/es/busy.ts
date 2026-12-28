@@ -12,4 +12,9 @@ export const busy = {
   help: 'de ayuda',
   first: 'Primera vez: empieza suave',
   search: 'Buscar otro',
+  later: 'Hacerlo después',
+  laterNote: (name: string) => `Sigue con ${name} y vuelve luego`,
+  moved: (name: string) => `${name} quedó para después, solo hoy.`,
+  /** Con series ya anotadas solo se puede dejar para después. */
+  laterOnly: 'Solo por hoy.',
 };

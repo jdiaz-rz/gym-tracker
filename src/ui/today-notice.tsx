@@ -10,6 +10,7 @@ import { useT } from '@/i18n';
 import { getSetting } from '@/db/settings';
 import { type CommitContext, type CommitWhat, commitToRoutine, loadItems, saveItems } from '@/db/today';
 import { type Routine, isSavedDay } from '@/domain/routine';
+import { type Later, putLater } from '@/domain/later';
 import { type TodayItem, itemOf, removeItem, updateItem } from '@/domain/today';
 import type { Week } from '@/db/week';
 import { ZoneContext, contentWidth, radius, space, useTheme } from '@/theme';
@@ -101,6 +102,13 @@ export function useTodayNotice(
     return (week.todayDay && (await loadItems(db, week.today, week.todayDay.id))) ?? week.todayItems;
   };
 
+  /** Lo deja para después: solo hoy, así que no ofrece la rutina. El aviso lo da la hoja a la que se pasa. */
+  const putOff = async (later: Later, done: Parameters<typeof putLater>[2]) => {
+    const day = state?.week.todayDay;
+    if (!state || !day) return;
+    await saveItems(db, state.week.today, day.id, putLater(await freshItems(), day.exercises, done, later));
+  };
+
   /** Un cambio ya guardado (como el descanso): relee la lista y ofrece pasarlo a la rutina. */
   const offer = (exId: string, text: string) => {
     if (!state) return;
@@ -118,7 +126,7 @@ export function useTodayNotice(
   };
 
   const shown = notice?.what && !offerRoutine ? { text: notice.text } : notice;
-  return { notice: shown, setNotice, save, changeExercise, removeExercise, offer, toRoutine };
+  return { notice: shown, setNotice, save, changeExercise, removeExercise, putOff, offer, toRoutine };
 }
 
 /** La línea que se acaba cuando el aviso se va. */

@@ -156,6 +156,9 @@ Pendiente, hecho (tiene series), hecho en parte (se sumaron ejercicios suyos a o
 **Cambio de hoy**:
 Modificar el entrenamiento de hoy: cambiar el orden, cambiar un ejercicio por otro, agregar o quitar uno, o cambiar series, repeticiones, esfuerzo o descanso. Vale solo hoy, salvo que se elija guardarlo también en la rutina.
 
+**Hacerlo después**:
+Pasar hoy un ejercicio un puesto atrás porque está ocupado: el siguiente que falta va antes que él. Sus series se conservan y no se ofrece para la rutina. Una biserie se mueve completa.
+
 ## Ejecución
 
 **Sesión**:

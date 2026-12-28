@@ -22,7 +22,3 @@ Para otro gesto así: que se sepa que existe, con un botón que haga lo mismo o 
 - El simulador de iPhone solo corre en un Mac. Desde este PC, solo alquilando uno: Expo lo ofrece en sus planes de pago (vista previa).
 - En iPhone los datos del reloj salen de Apple Salud, no de Health Connect. Los Galaxy Watch4 y posteriores no funcionan con iPhone.
 - Hay que rehacer en Swift los cuatro módulos propios: widgets, avisos del descanso y de la salida, copia en Descargas y reloj.
-
-## «Está ocupada»: falta «Hacerlo después» (2026-12-28, idea de Julián)
-
-Los reemplazos ya están. Falta pasar el ejercicio un solo puesto atrás, detrás del siguiente que esté sin terminar: así sigue entre los de su músculo mientras queden. Si sigue ocupada, otro puesto cada vez, hasta el final del día. Una biserie se mueve completa. Sirve también con series anotadas.

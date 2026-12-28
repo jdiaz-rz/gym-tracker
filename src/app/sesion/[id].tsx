@@ -13,10 +13,11 @@ import { isAssisted, isMachine } from '@/domain/catalog';
 import { adviseLoad } from '@/domain/advice';
 import { loadText, localDate, proposedLoadKg, summarizeSets } from '@/domain/logging';
 import { drawingOf } from '@/domain/machine-3d';
+import { laterFor } from '@/domain/later';
 import { deloadExercise } from '@/domain/deload';
 import type { Suggestion } from '@/domain/progression';
 import { type HistSet, bestSet, bodyFor, isNewRecord, strengthOf } from '@/domain/records';
-import { type NextSet, PAIR_REST_SEC, nameToday, nextExercise, nextSet, pairTurn } from '@/domain/rest';
+import { type NextSet, PAIR_REST_SEC, nameToday, nextExercise, nextSet, nextSetOf, pairTurn } from '@/domain/rest';
 import { withPlan } from '@/domain/rest-notice';
 import { endsDropping, formatReps, formatRest, isTimed, rangeToday } from '@/domain/routine';
 import { type Picked, findScheduled, swapPatch } from '@/domain/today';
@@ -48,7 +49,15 @@ import { useWeek } from '@/ui/use-week';
 
 // Hoja para anotar las series de un ejercicio programado de hoy. `id` es el del ejercicio programado. Lo demás llega al
 // pasar solo desde el otro de la biserie, con su récord o su rango nuevo («pecho.oro») si acaba de sacar uno.
-type SheetParams = { id: string; logro?: string; subio?: string };
+type SheetParams = {
+  id: string;
+  logro?: string;
+  subio?: string;
+  /** El que se acaba de dejar para después. */
+  luego?: string;
+  /** Los que se han dejado uno tras otro, separados por comas: también están ocupados. */
+  ocupados?: string;
+};
 
 /** Un ejercicio distinto empieza de cero, también si llega a la misma pantalla (al tocar el aviso del celular). */
 export default function LogScreen() {
@@ -56,7 +65,7 @@ export default function LogScreen() {
   return <LogSheet key={params.id} {...params} />;
 }
 
-function LogSheet({ id, logro, subio }: SheetParams) {
+function LogSheet({ id, logro, subio, luego, ocupados }: SheetParams) {
   const arrived = parseRankUp(subio);
   const inView = useRestInView();
   const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -69,7 +78,7 @@ function LogSheet({ id, logro, subio }: SheetParams) {
   // El ejercicio se busca en la lista de hoy, con sus cambios (series, reemplazos, sumados, agregados).
   const { state: weekState, reload: reloadWeek } = useWeek();
   // Cambios solo de hoy desde esta hoja (series, repeticiones, esfuerzo, descanso), con la opción de la rutina.
-  const edits = useTodayNotice(weekState, reloadWeek);
+  const edits = useTodayNotice(weekState, reloadWeek, luego ? { text: t.busy.moved(luego) } : null);
   const todayDay = weekState?.week.todayDay ?? null;
   const { body, reload: reloadBody } = useBody();
   const { plateaus, reload: reloadPlateaus } = usePlateaus(weekState, body, { beforeToday: true });
@@ -249,8 +258,24 @@ function LogSheet({ id, logro, subio }: SheetParams) {
   const following = nextExercise(day.exercises, progress, ex.id);
   const setToday = (sets: number) => changeToday({ sets }, t.today.change.setsToday(exercise.name, sets));
 
+  // Con una serie hecha aquí ya pasó un rato: los de antes pueden estar libres.
+  const busy = today.length || !ocupados ? [] : ocupados.split(',');
+  const later = laterFor(day.exercises, progress, ex.id, busy);
+  const putOff = async () => {
+    if (!later) return;
+    await edits.putOff(later, progress);
+    // Si está descansando, después ya no toca este.
+    const next = nextSetOf(later.next, progress);
+    if (resting) rest.redirect(withPlan(next, day.exercises, null, t));
+    else rest.stop();
+    goTo(next.id, { luego: exercise.name, ocupados: [...busy, ex.id].join() });
+  };
+
   const swapFor = (e: Picked, variantId?: string) => {
     setPick({ variantId });
+    // El aviso del descanso dice lo que se va a hacer.
+    const next = rest.timer?.next;
+    if (resting && next?.id === ex.id) rest.redirect({ ...next, exerciseName: e.name, load: null });
     return changeToday(swapPatch(e, ex), t.today.edit.replaced(e.name, exercise.name));
   };
 
@@ -286,7 +311,7 @@ function LogSheet({ id, logro, subio }: SheetParams) {
         <ScreenTitle>{exercise.name}</ScreenTitle>
         <TodayPlanLine ex={ex} name={exercise.name} routineEx={routineEx} done={today.length} onChange={changeToday} />
         {ex.note ? <Txt muted>{ex.note}</Txt> : null}
-        {today.length ? null : (
+        {today.length && !later ? null : (
           <BusyButton
             key={`ocupada-${variant.id}`}
             variantId={variant.id}
@@ -294,6 +319,9 @@ function LogSheet({ id, logro, subio }: SheetParams) {
             others={[...day.exercises, ...(instead ? [inRoutine] : [])]}
             body={body}
             weights={!deload}
+            started={today.length > 0}
+            next={later && nameToday(later.next, progress)}
+            onLater={putOff}
             onPick={(r) => {
               setStart(!deload && r.load?.kind === 'aprox' ? { variantId: r.id, kg: r.load.kg } : null);
               if (ex.options.some((o) => o.exerciseId === r.exerciseId))

@@ -58,6 +58,8 @@ type RestTimerContext = {
   start: (ex: ScheduledExercise, from: string, next: NextSet, briefSec?: number) => void;
   /** Suma o resta segundos al descanso en curso; el cambio vale solo hoy para ese ejercicio. */
   adjust: (deltaSec: number) => void;
+  /** El descanso sigue igual, pero después toca otra cosa. */
+  redirect: (next: NextSet) => void;
   stop: () => void;
   /** Descanso de un ejercicio programado, con lo elegido en esta sesión de la app. */
   restOf: (ex: ScheduledExercise) => number;
@@ -191,6 +193,9 @@ export function RestTimerProvider({ children }: { children: ReactNode }) {
       const next = adjustTimer(timer, deltaSec);
       if (!next.brief) setRest(next.scheduledExerciseId, next.durationSec);
       begin(next);
+    },
+    redirect: (next) => {
+      if (timer) begin({ ...timer, next });
     },
     stop: () => {
       setTimer(null);
