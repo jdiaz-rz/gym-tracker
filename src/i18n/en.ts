@@ -18,6 +18,7 @@ import { gymImage } from './en/gym-image';
 import { month } from './en/month';
 import { drops } from './en/drops';
 import { allSports } from './en/all-sports';
+import { notes } from './en/notes';
 import { plateau } from './en/plateau';
 import { widget } from './en/widget';
 import { plates } from './en/plates';
@@ -69,6 +70,7 @@ export const en: Dict = {
   catalog,
   ease,
   busy,
+  notes,
   dayEdit: {
     swapNoWeekday: (name) => `${name} is left without a weekday.`,
     swapTo: (name, to) => `${name} moves ${to}.`,

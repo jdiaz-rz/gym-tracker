@@ -25,6 +25,7 @@ import { BusyButton, PickInstead } from '@/ui/busy';
 import { DiscomfortCard } from '@/ui/discomfort-card';
 import { useLeaveGuard } from '@/ui/leave-guard';
 import { EaseHint } from '@/ui/machine-ease';
+import { NoteField, PastNotes } from '@/ui/note';
 import { ScreenTitle, Txt } from '@/ui/primitives';
 import { RankUpCard, type RankUp, RecordCard, parseRankUp, type RecordNote, parseRecord } from '@/ui/record-card';
 import { type Lift, recordNoteOf } from '@/ui/record-note';
@@ -86,7 +87,7 @@ function LogSheet({ id, logro, subio, luego, ocupados }: SheetParams) {
 
   const found = findScheduled(todayDay, id);
 
-  const { state, setState, progress, setPick, version, reload, prefill } = useSheetState(todayDay, id, date);
+  const { state, setState, notes, progress, setPick, version, reload, prefill } = useSheetState(todayDay, id, date);
   const [repeats, setRepeats] = useState(false);
   const [acceptedFor, setAcceptedFor] = useState<string | null>(null);
   // «Está ocupada»: el peso calculado del reemplazo que se escogió, y buscar otro en la lista completa.
@@ -329,6 +330,8 @@ function LogSheet({ id, logro, subio, luego, ocupados }: SheetParams) {
           />
         )}
 
+        <PastNotes notes={notes.past} onKeep={notes.keep} />
+
         {shownRecord ? <RecordCard note={shownRecord} /> : null}
         {ranked ? <RankUpCard {...ranked} /> : arrived ? <RankUpCard {...arrived} /> : null}
 
@@ -389,6 +392,16 @@ function LogSheet({ id, logro, subio, luego, ocupados }: SheetParams) {
 
         <LoadHint exerciseId={exercise.id} variant={variant} />
         <BodyTotal exerciseId={exercise.id} variant={variant} today={today} />
+
+        <NoteField
+          key={`nota-${variant.id}`}
+          text={notes.today}
+          label={t.notes.today}
+          example={t.notes.example}
+          hint={t.notes.next}
+          onChange={notes.write}
+          style={{ marginTop: space.lg }}
+        />
 
         <PreviousTime sets={previous} unit={variant.unit} timed={variant.timed} />
         {advice ? (

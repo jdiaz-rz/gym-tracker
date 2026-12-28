@@ -172,6 +172,12 @@ _Evitar_: set
 **Serie sin guardar**:
 Lo que se escribió en una serie sin tocar ✓. Se conserva hasta el final del día y Hoy lo avisa, pero no cuenta para el progreso, los récords ni el historial hasta que se guarde.
 
+**Nota del ejercicio**:
+Texto corto que se escribe un día en una variante. Sale la siguiente vez que se hace esa variante y luego solo queda en el historial, salvo que se toque «Mantener», que la muestra una vez más. Es un recordatorio: no cambia lo que sugiere la app, a diferencia de una molestia.
+
+**Nota del día**:
+Texto corto sobre el entreno de una fecha. Se escribe en el resumen y queda en el historial; no vuelve a salir.
+
 **Carga**:
 El peso anotado en una serie, en la unidad de la variante. Con barra es el total incluida la barra; con par de mancuernas, el de una mancuerna; en ejercicios con peso corporal, el lastre añadido (0 si no hay); en máquina asistida, la ayuda. En la interfaz: «Peso»; «Lastre» en ejercicios con peso corporal y «Ayuda» en máquina asistida, para que nadie anote lo que pesa.
 _Evitar_: peso (cuando puede confundirse con el peso corporal)

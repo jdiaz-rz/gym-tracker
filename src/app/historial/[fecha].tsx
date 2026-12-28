@@ -6,11 +6,13 @@ import { Pressable, ScrollView, View } from 'react-native';
 
 import { useT } from '@/i18n';
 import { type DayHistory, loadDayHistory } from '@/db/calendar';
+import { saveExerciseNote } from '@/db/notes';
 import { dropsText } from '@/domain/drops';
 import { capitalize, summarizeSets } from '@/domain/logging';
 import { contentWidth, space, useTheme } from '@/theme';
 import { TitleWithBody, useMuscleOf } from '@/ui/body-mini';
 import { GymCalories } from '@/ui/calories';
+import { DayNote, NoteField } from '@/ui/note';
 import { Wide } from '@/ui/pieces';
 import { Button, Card, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
@@ -49,6 +51,11 @@ export default function DayHistoryScreen() {
     }, [db, fecha]),
   );
 
+  const writeNote = (variantId: string, note: string) => {
+    setDay((d) => d && { ...d, exercises: d.exercises.map((e) => (e.variantId === variantId ? { ...e, note } : e)) });
+    saveExerciseNote(db, variantId, fecha, note);
+  };
+
   // Uno con solo calentamiento se ve, pero no cuenta como hecho.
   const n = day?.exercises.filter((e) => e.sets.length > 0).length ?? 0;
   return (
@@ -69,6 +76,7 @@ export default function DayHistoryScreen() {
       />
       <GymCalories ruled date={fecha} style={{ marginBottom: space.md }} />
       <GymWatch date={fecha} style={{ marginBottom: space.md }} />
+      <DayNote written date={fecha} style={{ marginBottom: space.sm }} />
       {day?.exercises.length === 0 ? <Txt muted>{k.noSets}</Txt> : null}
       {day?.exercises.map((e, i) => {
         const text = (s: { weightKg: number; reps: number }) => {
@@ -77,17 +85,16 @@ export default function DayHistoryScreen() {
           return whole.replace(' kg ×', ' ×');
         };
         return (
-          <Pressable
-            key={i}
-            accessibilityRole="button"
-            onPress={() =>
-              router.push({
-                pathname: '/ejercicio/[id]',
-                params: { id: e.exerciseId, variante: e.variantId, pagina: 'progreso' },
-              })
-            }
-            style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}>
-            <Card style={{ paddingVertical: 14, paddingHorizontal: space.lg, gap: 10 }}>
+          <Card key={i} style={{ paddingVertical: 14, paddingHorizontal: space.lg, gap: 10 }}>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() =>
+                router.push({
+                  pathname: '/ejercicio/[id]',
+                  params: { id: e.exerciseId, variante: e.variantId, pagina: 'progreso' },
+                })
+              }
+              style={({ pressed }) => ({ gap: 10, opacity: pressed ? 0.7 : 1 })}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
                 <ExercisePicture of={pictures?.get(e.exerciseId)} size={52} />
                 <View style={{ flex: 1 }}>
@@ -118,8 +125,16 @@ export default function DayHistoryScreen() {
                   </Txt>
                 ) : null,
               )}
-            </Card>
-          </Pressable>
+            </Pressable>
+            <NoteField
+              written
+              inset
+              text={e.note}
+              label={t.notes.ofDate}
+              example={t.notes.example}
+              onChange={(note) => writeNote(e.variantId, note)}
+            />
+          </Card>
         );
       })}
       {day?.exercises.some((e) => e.warmups.length > 0) ? (

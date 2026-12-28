@@ -18,6 +18,7 @@ import { gymImage } from './es/gym-image';
 import { month } from './es/month';
 import { drops } from './es/drops';
 import { allSports } from './es/all-sports';
+import { notes } from './es/notes';
 import { plateau } from './es/plateau';
 import { widget } from './es/widget';
 import { plates } from './es/plates';
@@ -67,6 +68,7 @@ export const es = {
   catalog,
   ease,
   busy,
+  notes,
   welcome,
   dayEdit: {
     swapNoWeekday: (name: string) => `${name} queda sin día de la semana.`,

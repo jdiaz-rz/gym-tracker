@@ -10,6 +10,7 @@ import { ARNOLD_SPLIT, type SeedRoutine } from './routine-seed';
 import { addDrawing } from './machine-3d';
 import { createSetDrafts } from './set-draft';
 import { addMachineEase } from './machine-ease';
+import { createNotes } from './notes';
 import { createOutingPlan } from './outing-plan';
 import { createPlateauAnswer } from './plateau';
 import { createOutingTracks, createOutings } from './outings';
@@ -388,6 +389,7 @@ const MIGRATIONS: Migration[] = [
   createWatchWorkouts, // 37
   createWatchOutings, // 38
   addTodayLater, // 39
+  createNotes, // 40
 ];
 
 async function insertRoutineSeed(db: SQLiteDatabase, r: SeedRoutine) {

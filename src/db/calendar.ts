@@ -12,6 +12,7 @@ import { type Mark, addDays, basePlan, weekStartOf, withStored } from '@/domain/
 
 import { attachDrops } from './drops';
 import { exerciseName, routineText, variantName } from './factory-names';
+import { exerciseNotesOn } from './notes';
 import { listBodyWeights } from './profile';
 import { getVariantSets } from './progress';
 import { getActiveRoutine, getRoutine } from './routine';
@@ -135,6 +136,8 @@ export type HistoryExercise = {
   sets: { id: string; weightKg: number; reps: number; rir: number | null; drops?: Drop[] }[];
   /** Alguna serie superó el récord de esa variante. */
   record: boolean;
+  /** Lo que se anotó ese día en el ejercicio. */
+  note: string;
 };
 
 export type DayHistory = { dayName: string | null; exercises: HistoryExercise[]; totalSets: number };
@@ -182,6 +185,7 @@ export async function loadDayHistory(db: SQLiteDatabase, date: string): Promise<
       warmups: [],
       sets: [],
       record: false,
+      note: '',
     };
     groups.set(key, g);
     return g;
@@ -194,13 +198,19 @@ export async function loadDayHistory(db: SQLiteDatabase, date: string): Promise<
       rir: r.rir,
       ...(r.drops && { drops: r.drops }),
     });
-  for (const w of await listWarmups(db, date)) {
+  // Uno con calentamiento o con nota se ve aunque no tenga series.
+  const groupFor = async (variantId: string) => {
     const names = await db.getFirstAsync<Names>(
       `SELECT v.exercise_id, e.name AS exercise_name, v.id AS variant_id, v.name AS variant_name, v.equipment, v.unit, e.timed
        FROM variant v JOIN exercise e ON e.id = v.exercise_id WHERE v.id = ?`,
-      w.variantId,
+      variantId,
     );
-    if (names) groupOf(names).warmups.push(w);
+    return names && groupOf(names);
+  };
+  for (const w of await listWarmups(db, date)) (await groupFor(w.variantId))?.warmups.push(w);
+  for (const [variantId, note] of await exerciseNotesOn(db, date)) {
+    const g = await groupFor(variantId);
+    if (g) g.note = note;
   }
   const exercises: HistoryExercise[] = [];
   for (const { rule, ...g } of groups.values()) {

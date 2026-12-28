@@ -18,6 +18,7 @@ import { BodyOfDay } from '@/ui/body-mini';
 import { GymCalories } from '@/ui/calories';
 import { useDayProgress } from '@/ui/day-plan';
 import { Icon } from '@/ui/icon';
+import { DayNote } from '@/ui/note';
 import { Wide } from '@/ui/pieces';
 import { Button, Card, IconButton, SectionLabel, Txt } from '@/ui/primitives';
 import {
@@ -187,6 +188,7 @@ export default function SummaryScreen() {
             </Card>
           ) : null}
         </View>
+        {sets ? <DayNote date={today} style={{ marginTop: space.sm }} /> : null}
         {records.length ? (
           <>
             <SectionLabel>{s.records(records.length)}</SectionLabel>
