@@ -32,7 +32,7 @@ internal class WeekViews(context: Context) : WidgetViews(context) {
     views.text(R.id.today_widget_label, if (all) "" else week.title)
     views.show(R.id.today_widget_number, !all)
     views.setTextViewText(R.id.today_widget_title, week.number)
-    // Junto al número no caben más de tres.
+    // Junto al número no caben más de tres, y tres van más pequeños.
     views.sports(R.id.today_widget_sports, if (all) emptyList() else week.sports.take(3))
     views.text(R.id.today_widget_text, if (all) "" else week.unit)
     views.text(R.id.today_widget_complete, week.completeTitle)
@@ -67,7 +67,7 @@ internal class WeekViews(context: Context) : WidgetViews(context) {
   }
 
   private fun RemoteViews.sports(id: Int, sports: List<String>) = fill(id, sports) {
-    layout(R.layout.today_widget_card_icon).apply { icon(R.id.today_widget_row_icon, it) }
+    layout(if (sports.size > 2) R.layout.today_widget_card_icon_small else R.layout.today_widget_card_icon).apply { icon(R.id.today_widget_row_icon, it) }
   }
 
   private fun box(id: Int, day: Day, letter: Boolean) = layout(id).apply {

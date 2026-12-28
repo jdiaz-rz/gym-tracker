@@ -44,7 +44,9 @@ internal class TodayViews(context: Context) : WidgetViews(context) {
     if (fit.isSquare) return views
     val beside = if (now.body != null && fit.hasBody) px(98f) else 0
     views.setViewPadding(R.id.today_widget_head, 0, 0, beside, 0)
-    views.next(now.next, fit, picture = true)
+    // Con tres celdas, la figura solo va si deja leer el nombre: quedan la figura (56), el botón (60) y los bordes.
+    val hasRoom = fit.isWide || fitsLine(now.next.name, 16f, fit.width - 32f - 56f - 60f)
+    views.next(now.next, fit, picture = hasRoom)
     return views
   }
 

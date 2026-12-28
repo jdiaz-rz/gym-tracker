@@ -6,6 +6,7 @@ export const widget = {
   rest: 'Descanso',
   restDay: 'Día de descanso',
   skipped: (name: string) => `Saltaste ${name}`,
+  skippedDay: 'Día saltado',
   /** «Primero, 4 × 4–6». */
   first: (plan: string) => `Primero, ${plan}`,
   count: (done: number, total: number) => `${done} de ${total} series`,

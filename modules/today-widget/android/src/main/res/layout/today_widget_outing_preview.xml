@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- La muestra de Tu salida al escoger el widget en Android: `today_widget_due` sin llenar deja a la vista todas sus piezas. -->
+<FrameLayout
+  xmlns:android="http://schemas.android.com/apk/res/android"
+  android:id="@android:id/background"
+  android:layout_width="match_parent"
+  android:layout_height="match_parent"
+  android:background="@drawable/today_widget_rest_background">
+
+  <ImageView
+    android:layout_width="240dp"
+    android:layout_height="220dp"
+    android:layout_gravity="top|end"
+    android:importantForAccessibility="no"
+    android:src="@drawable/today_widget_deco_running" />
+
+  <ImageView
+    android:layout_width="36dp"
+    android:layout_height="36dp"
+    android:layout_gravity="top|end"
+    android:layout_marginTop="14dp"
+    android:layout_marginEnd="16dp"
+    android:importantForAccessibility="no"
+    android:src="@drawable/today_widget_running_on_red" />
+
+  <LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingStart="16dp"
+    android:paddingTop="14dp"
+    android:paddingEnd="60dp">
+
+    <TextView
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:includeFontPadding="false"
+      android:text="@string/today_widget_sample_due"
+      android:textColor="@color/today_widget_brand_soft"
+      android:textSize="14sp" />
+
+    <TextView
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="2dp"
+      android:ellipsize="end"
+      android:fontFamily="sans-serif-medium"
+      android:includeFontPadding="false"
+      android:maxLines="1"
+      android:text="@string/today_widget_sample_outing"
+      android:textColor="@color/today_widget_on_brand"
+      android:textSize="26sp"
+      android:textStyle="bold" />
+
+    <TextView
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="3dp"
+      android:ellipsize="end"
+      android:includeFontPadding="false"
+      android:maxLines="1"
+      android:text="@string/today_widget_sample_note"
+      android:textColor="@color/today_widget_brand_soft"
+      android:textSize="14sp" />
+  </LinearLayout>
+
+  <ImageView
+    android:layout_width="48dp"
+    android:layout_height="48dp"
+    android:layout_gravity="bottom|end"
+    android:layout_marginEnd="16dp"
+    android:layout_marginBottom="14dp"
+    android:background="@drawable/today_widget_go_red"
+    android:importantForAccessibility="no"
+    android:padding="14dp"
+    android:src="@drawable/today_widget_play_red" />
+</FrameLayout>

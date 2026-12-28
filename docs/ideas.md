@@ -16,3 +16,9 @@ Para otro gesto así: que se sepa que existe, con un botón que haga lo mismo o 
 ## Widgets: falta verlos en un celular (2026-12-27)
 
 - Los estados nuevos de Hoy, «Tu semana» y «Tu salida» están hechos y sin ver en pantalla: en cada tamaño, claro y oscuro, y grabando (pausa, terminar, y que se cierre la app a la mitad).
+
+## Fortka en iPhone (lo preguntó el 27 de diciembre de 2026)
+
+- El simulador de iPhone solo corre en un Mac. Desde este PC, solo alquilando uno: Expo lo ofrece en sus planes de pago (vista previa).
+- En iPhone los datos del reloj salen de Apple Salud, no de Health Connect. Los Galaxy Watch4 y posteriores no funcionan con iPhone.
+- Hay que rehacer en Swift los cuatro módulos propios: widgets, avisos del descanso y de la salida, copia en Descargas y reloj.

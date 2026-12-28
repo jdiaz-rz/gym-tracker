@@ -38,8 +38,8 @@ export type WidgetCard = {
   /** Sigue a `big.text`, en negrita. */
   strong: string;
   square: Words;
-  /** `small`: lo que cabe en dos celdas de ancho. */
-  bar: { title: string; text: string; small: string; side: { when: string; name: string } | null };
+  /** `short` y `small`: el título y el texto que caben en dos celdas de ancho. */
+  bar: { title: string; short?: string; text: string; small: string; side: { when: string; name: string } | null };
   then: Then | null;
   /** Las salidas de la semana, una por pedazo de la barra. */
   progress: { text: string; short: string; parts: boolean[] } | null;

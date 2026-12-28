@@ -5,6 +5,7 @@ export const widget: Dict['widget'] = {
   rest: 'Rest',
   restDay: 'Rest day',
   skipped: (name) => `You skipped ${name}`,
+  skippedDay: 'Skipped day',
   first: (plan) => `First, ${plan}`,
   count: (done, total) => `${done} of ${total} sets`,
   finished: 'Done for today',

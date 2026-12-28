@@ -105,7 +105,11 @@ it('un día de piernas muestra el cuerpo desde la cadera, y si se saltó, a todo
   expect(first(legs).now!.body!.top).toBeGreaterThan(150);
   const skip = (name: string, muscles: ('pecho' | 'cuadriceps')[]) =>
     first({ date: MONDAY, kind: 'saltado', name, muscles }, legs).card;
-  expect(skip('Pecho', ['pecho'])).toMatchObject({ big: { title: 'Saltaste Pecho' }, body: { top: 4, view: 'alto' } });
+  expect(skip('Pecho', ['pecho'])).toMatchObject({
+    big: { title: 'Saltaste Pecho' },
+    bar: { title: 'Saltaste Pecho', short: 'Día saltado', small: '' },
+    body: { top: 4, view: 'alto' },
+  });
   expect(skip('Pierna', ['cuadriceps'])).toMatchObject({ line: 'El jueves: Piernas', body: { top: 130 } });
 });
 

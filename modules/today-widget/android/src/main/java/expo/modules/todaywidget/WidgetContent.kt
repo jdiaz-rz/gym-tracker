@@ -62,6 +62,8 @@ internal class Card(json: JSONObject, figure: JSONObject) {
   val square = Words(json.getJSONObject("square"))
   private val bar = json.getJSONObject("bar")
   val barTitle: String = bar.getString("title")
+  /** Para dos celdas de ancho, si el título no cabe. */
+  val barShort: String = bar.optString("short")
   val barText: String = bar.getString("text")
   val barSmall: String = bar.getString("small")
   val barSide = bar.optJSONObject("side")?.let(::Then)
