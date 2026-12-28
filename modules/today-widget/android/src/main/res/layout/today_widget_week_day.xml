@@ -3,17 +3,34 @@
   xmlns:android="http://schemas.android.com/apk/res/android"
   android:layout_width="0dp"
   android:layout_height="wrap_content"
-  android:layout_marginEnd="6dp"
+  android:layout_marginEnd="5dp"
   android:layout_weight="1"
   android:gravity="center_horizontal"
   android:orientation="vertical">
 
-  <ImageView
+  <LinearLayout
     android:id="@+id/today_widget_day_box"
     android:layout_width="match_parent"
-    android:layout_height="26dp"
-    android:importantForAccessibility="no"
-    android:padding="6dp" />
+    android:layout_height="64dp"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:padding="5dp">
+
+    <ImageView
+      android:id="@+id/today_widget_day_icon"
+      android:layout_width="match_parent"
+      android:layout_height="0dp"
+      android:layout_weight="1"
+      android:importantForAccessibility="no" />
+
+    <ImageView
+      android:id="@+id/today_widget_day_icon_two"
+      android:layout_width="match_parent"
+      android:layout_height="0dp"
+      android:layout_weight="1"
+      android:layout_marginTop="2dp"
+      android:importantForAccessibility="no" />
+  </LinearLayout>
 
   <TextView
     android:id="@+id/today_widget_day_letter"

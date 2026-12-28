@@ -1,5 +1,7 @@
 package expo.modules.todaywidget
 
+import android.app.Notification
+import android.app.NotificationManager
 import android.content.Context
 import org.json.JSONArray
 import org.json.JSONException
@@ -9,24 +11,97 @@ import java.util.Date
 import java.util.Locale
 
 /** Por dónde se sigue. `picture`: el nombre de su figura dentro de la app; vacío si no tiene. */
-internal class Next(val name: String, val text: String, val url: String, val open: String, val picture: String)
+internal class Next(json: JSONObject) {
+  val name: String = json.getString("name")
+  val text: String = json.getString("text")
+  val url: String = json.getString("url")
+  val open: String = json.getString("open")
+  val picture: String = json.optString("picture")
+}
 
-/** Un número o un día de la semana: lo grande y lo de abajo. En un día, `value` es su estado. */
-internal class Small(val value: String, val label: String)
-
-/** Lo que muestra el widget un día, ya escrito por la app en su idioma (`WidgetFace` en `src/domain/widget.ts`). */
-internal class Face(
-  val label: String,
-  val title: String,
-  val count: String = "",
-  val text: String = "",
+/** Lo que falta por entrenar hoy (`WidgetNow` en `src/domain/widget.ts`). */
+internal class Now(json: JSONObject, figure: JSONObject) {
+  val label: String = json.getString("label")
+  val title: String = json.getString("title")
+  val count: String = json.getString("count")
   /** Series hechas y las que van, por ejercicio. */
-  val parts: List<Pair<Int, Int>> = emptyList(),
-  val next: Next? = null,
-  val body: Body? = null,
-  val stats: List<Small> = emptyList(),
-  val week: List<Small> = emptyList()
-)
+  val parts = json.getJSONArray("parts").let { all ->
+    List(all.length()) { i -> all.getJSONArray(i).let { it.getInt(0) to it.getInt(1) } }
+  }
+  val next = Next(json.getJSONObject("next"))
+  val body = json.optJSONObject("body")?.let { Body(figure, it) }
+}
+
+internal class Words(json: JSONObject) {
+  val label: String = json.getString("label")
+  val title: String = json.getString("title")
+  val text: String = json.getString("text")
+}
+
+/** Lo que viene después; `line`, en un solo renglón. */
+internal class Then(json: JSONObject) {
+  val on: String = json.getString("when")
+  val name: String = json.getString("name")
+  val line: String = json.optString("line")
+  val picture: String = json.optString("picture")
+}
+
+internal class Row(json: JSONObject) {
+  val icon: String = json.getString("icon")
+  val name: String = json.getString("name")
+  val text: String = json.getString("text")
+}
+
+/** Una tarjeta, ya en palabras para cada tamaño (`WidgetCard` en `src/domain/widget-card.ts`). */
+internal class Card(json: JSONObject, figure: JSONObject) {
+  val red = json.getBoolean("red")
+  val icon: String = json.getString("icon")
+  val sport: String = json.text("sport")
+  val big = Words(json.getJSONObject("big"))
+  val strong: String = json.getString("strong")
+  val square = Words(json.getJSONObject("square"))
+  private val bar = json.getJSONObject("bar")
+  val barTitle: String = bar.getString("title")
+  val barText: String = bar.getString("text")
+  val barSmall: String = bar.getString("small")
+  val barSide = bar.optJSONObject("side")?.let(::Then)
+  val then = json.optJSONObject("then")?.let(::Then)
+  private val progress = json.optJSONObject("progress")
+  val progressText: String = progress?.getString("text") ?: ""
+  val progressShort: String = progress?.getString("short") ?: ""
+  val parts = progress?.getJSONArray("parts")?.let { all ->
+    List(all.length()) { (if (all.getBoolean(it)) 1 else 0) to 1 }
+  } ?: emptyList()
+  val line: String = json.getString("line")
+  val rows = json.getJSONArray("rows").objects().map(::Row)
+  val body = json.optJSONObject("body")?.let { Body(figure, it) }
+  val route = json.optJSONArray("route")?.let { r -> Route(List(r.length(), r::getJSONArray)) }
+  val playLabel: String = json.optJSONObject("play")?.getString("label") ?: ""
+  val playUrl: String = json.optJSONObject("play")?.getString("url") ?: ""
+  val url: String = json.getString("url")
+}
+
+internal class Day(json: JSONObject) {
+  val letter: String = json.getString("letter")
+  val icons = json.getJSONArray("icons").strings()
+  val active = json.getBoolean("active")
+  val today = json.getBoolean("today")
+}
+
+/** `WidgetWeek` en `src/domain/widget-week.ts`. */
+internal class Week(json: JSONObject) {
+  val title: String = json.getString("title")
+  val count: String = json.getString("count")
+  val number: String = json.getString("number")
+  val unit: String = json.getString("unit")
+  val shortUnit: String = json.getString("shortUnit")
+  val sports = json.getJSONArray("sports").strings()
+  val days = json.getJSONArray("days").objects().map(::Day)
+  private val complete = json.optJSONObject("complete")
+  val isComplete = complete != null
+  val completeTitle: String = complete?.getString("title") ?: ""
+  val completeText: String = complete?.getString("text") ?: ""
+}
 
 /** El descanso que corre: lo deja escrito `modules/rest-alarm` (`RestNow`). */
 internal class Rest(val endsAt: Long, val url: String, said: JSONObject) {
@@ -37,7 +112,27 @@ internal class Rest(val endsAt: Long, val url: String, said: JSONObject) {
   val skip: String = said.getString("skip")
 }
 
-/** Lo último que dejó la app: una cara por día, para que siga al día aunque no se abra. */
+/** La salida que se está grabando: la deja escrita `modules/rest-alarm` (`LiveOuting`). */
+internal class Live(json: JSONObject) {
+  val url: String = json.getString("url")
+  val running = json.getBoolean("running")
+  /** Lo que llevaba en movimiento a la hora `at`. */
+  val movingMs = json.getLong("movingMs") + if (running) System.currentTimeMillis() - json.getLong("at") else 0
+  val part = json.optDouble("part", -1.0)
+  val whole: String = json.getString("amount")
+  val line: String = json.getString("line")
+  private val said = json.getJSONObject("widget")
+  val label: String = json.getString("label")
+  val icon: String = said.getString("icon")
+  val amount: String = said.getString("amount")
+  val unit: String = said.getString("unit")
+  val goal: String = said.getString("goal")
+  val clock: String = said.getString("clock")
+  val pace: String = said.getString("pace")
+  val left: String = said.getString("left")
+}
+
+/** Lo último que dejó la app: lo de cada día por separado, para que siga al día aunque no se abra. */
 internal object WidgetContent {
   private const val FILE = "today-widget"
   private const val KEY = "content"
@@ -46,49 +141,57 @@ internal object WidgetContent {
     context.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putString(KEY, content).apply()
   }
 
-  /** La de hoy; null si la app lleva muchos días sin abrirse, nunca se abrió o lo guardado es de una versión anterior. */
-  fun today(context: Context): Face? = try {
-    context.getSharedPreferences(FILE, Context.MODE_PRIVATE).getString(KEY, null)?.let { find(JSONObject(it)) }
-  } catch (e: JSONException) {
-    null
+  fun now(context: Context): Now? = today(context, "today") { day, figure ->
+    day.optJSONObject("now")?.let { Now(it, figure) }
   }
 
-  private fun find(content: JSONObject): Face? {
+  fun card(context: Context): Card? = today(context, "today") { day, figure ->
+    day.optJSONObject("card")?.let { Card(it, figure) }
+  }
+
+  fun outing(context: Context): Card? = today(context, "outing", ::Card)
+
+  fun week(context: Context): Week? = today(context, "week") { week, _ -> Week(week) }
+
+  /**
+   * Lo de hoy para un widget; null si la app lleva muchos días sin abrirse, nunca se abrió o lo guardado es de una
+   * versión anterior.
+   */
+  private fun <T> today(context: Context, widget: String, read: (JSONObject, JSONObject) -> T?): T? = saved {
+    val text = context.getSharedPreferences(FILE, Context.MODE_PRIVATE).getString(KEY, null) ?: return null
+    val content = JSONObject(text)
     // La fecha del celular, como la guarda la app.
-    val today = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
-    val day = content.getJSONArray("days").objects().find { it.getString("date") == today } ?: return null
-    return Face(
-      label = day.getString("label"),
-      title = day.getString("title"),
-      count = day.getString("count"),
-      text = day.getString("text"),
-      parts = day.getJSONArray("parts").let { all ->
-        List(all.length()) { i -> all.getJSONArray(i).let { it.getInt(0) to it.getInt(1) } }
-      },
-      next = day.optJSONObject("next")?.let {
-        Next(
-          it.getString("name"),
-          it.getString("text"),
-          it.getString("url"),
-          it.getString("open"),
-          it.optString("picture")
-        )
-      },
-      body = day.optJSONObject("body")?.let { Body(content.getJSONObject("figure"), it) },
-      stats = day.getJSONArray("stats").objects().map { Small(it.getString("value"), it.getString("label")) },
-      week = day.getJSONArray("week").objects().map { Small(it.getString("state"), it.getString("letter")) }
-    )
+    val date = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
+    val day = content.getJSONArray("days").objects().find { it.getString("date") == date }
+    day?.optJSONObject(widget)?.let { read(it, content.getJSONObject("figure")) }
   }
 
-  fun rest(context: Context): Rest? = try {
+  fun rest(context: Context): Rest? = saved {
     context.getSharedPreferences("rest-now", Context.MODE_PRIVATE).getString("rest", null)?.let {
       val rest = JSONObject(it)
       Rest(rest.getLong("endsAt"), rest.getString("url"), rest.getJSONObject("widget"))
         .takeIf { now -> now.endsAt > System.currentTimeMillis() }
     }
+  }
+
+  fun live(context: Context): Live? = saved {
+    // Mientras graba, el GPS tiene su aviso fijo. Sin él, lo escrito quedó de una grabación que Android cortó.
+    val recording = context.getSystemService(NotificationManager::class.java).activeNotifications
+      .any { it.notification.flags and Notification.FLAG_FOREGROUND_SERVICE != 0 }
+    if (!recording) return null
+    context.getSharedPreferences("outing-now", Context.MODE_PRIVATE).getString("outing", null)
+      ?.let { Live(JSONObject(it)) }
+  }
+
+  private inline fun <T> saved(read: () -> T?): T? = try {
+    read()
   } catch (e: JSONException) {
     null
   }
 }
 
 internal fun JSONArray.objects(): List<JSONObject> = List(length(), ::getJSONObject)
+internal fun JSONArray.strings(): List<String> = List(length(), ::getString)
+
+/** Vacío si falta: `optString` de un null escrito devuelve «null». */
+private fun JSONObject.text(key: String): String = if (isNull(key)) "" else getString(key)

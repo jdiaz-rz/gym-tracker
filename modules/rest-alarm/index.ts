@@ -32,6 +32,16 @@ export type LiveOuting = {
   /** Cuánto lleva de lo que toca hoy, de 0 a 1. */
   part?: number;
   url: string;
+  /** Lo mismo en pedazos, para el widget. En pausa, `clock` va escrito en vez de `%s`. */
+  widget: {
+    icon: string;
+    amount: string;
+    unit: string;
+    goal: string;
+    clock: string;
+    pace: string;
+    left: string;
+  };
 };
 
 type RestAlarmModule = {
@@ -41,8 +51,10 @@ type RestAlarmModule = {
   schedule(warn: RestAlert | null, end: RestAlert): boolean;
   /** Empieza a contar un descanso (JSON de `RestNow`) y reemplaza el anterior. */
   start(rest: string): void;
-  /** Pone los números de la salida (JSON de `LiveOuting`) en el aviso fijo del GPS. */
+  /** Pone los números de la salida (JSON de `LiveOuting`) en el aviso fijo del GPS y en el widget. */
   outing(live: string): void;
+  /** Ya no se graba: el widget vuelve a lo de siempre. */
+  outingEnded(): void;
   /** El descanso se cambió desde el widget. Con `endsAt` en 0, se saltó. */
   addListener(
     event: 'onRestChange',

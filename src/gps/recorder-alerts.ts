@@ -57,6 +57,13 @@ export function showOuting({ rec, live, target }: RecorderState) {
   } catch {}
 }
 
+/** Se terminó o se descartó: el widget deja de decir que se graba. */
+export function hideOuting() {
+  try {
+    RestAlarm?.outingEnded();
+  } catch {}
+}
+
 /** Llegó a lo que tocaba hoy. Sigue grabando. */
 export const announceTarget = (target: PlanAmount, sec: number) =>
   announce(targetNotice(target, sec, texts()), TARGET_PATTERN);

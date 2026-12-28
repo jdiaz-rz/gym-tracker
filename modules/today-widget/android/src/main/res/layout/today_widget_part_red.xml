@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Un pedazo de la barra, sobre rojo. -->
+<ProgressBar
+  xmlns:android="http://schemas.android.com/apk/res/android"
+  android:id="@+id/today_widget_part"
+  style="?android:attr/progressBarStyleHorizontal"
+  android:layout_width="0dp"
+  android:layout_height="6dp"
+  android:layout_marginEnd="4dp"
+  android:layout_weight="1"
+  android:progressDrawable="@drawable/today_widget_bar_red" />

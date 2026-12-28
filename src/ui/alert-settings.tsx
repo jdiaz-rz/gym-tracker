@@ -47,7 +47,6 @@ export function AlertSettings() {
   const [permission, setPermission] = useState<Permission>('si');
   const [outings, setOutings] = useState<Outings | null>(null);
   const [noVoice, setNoVoice] = useState(false);
-  const [byHand, setByHand] = useState(false);
   const [ask, toggleAsk] = useFlag('today_changes_ask');
   const [month, toggleMonth] = useFlag(MONTH_OFFER_KEY);
 
@@ -177,14 +176,8 @@ export function AlertSettings() {
         <>
           <SectionLabel>{k.groups.home}</SectionLabel>
           <RowsCard>
-            <SettingRow
-              icon="today"
-              title={k.widget}
-              detail={k.widgetHint}
-              onPress={() => setByHand(!TodayWidget!.pin())}
-            />
+            <SettingRow icon="today" title={k.widget} detail={k.widgetHint} onPress={() => router.push('/widget')} />
           </RowsCard>
-          {byHand ? <Warning>{k.widgetByHand}</Warning> : null}
         </>
       ) : null}
     </View>

@@ -6,10 +6,12 @@ import { currentExercise, nameToday } from '@/domain/rest';
 import { routineForWeek } from '@/domain/rotation';
 import { type RoutineDay, formatSetsReps, proposedOption } from '@/domain/routine';
 import { recordOf } from '@/domain/summary';
-import { addDays, weekDates, weekStartOf } from '@/domain/week';
-import { WIDGET_LOOK, type WidgetDay } from '@/domain/widget';
+import { addDays, statusOf, weekStartOf } from '@/domain/week';
+import { type Trained, WIDGET_LOOK, type WidgetDay } from '@/domain/widget';
+import type { GymWeek } from '@/domain/widget-week';
 
 import { listExercises } from './catalog';
+import { routineText } from './factory-names';
 import { listPictures } from './pictures';
 import { getRotation } from './rotation';
 import { getActiveRoutine, getRoutine } from './routine';
@@ -18,13 +20,34 @@ import { getDayProgress } from './session';
 import { loadSummary } from './summary';
 import { loadWeek, withSavedDays } from './week';
 
-/** Los días con series desde una fecha. */
-async function trainedDates(db: SQLiteDatabase, from: string): Promise<Set<string>> {
-  const rows = await db.getAllAsync<{ date: string }>(
-    `SELECT DISTINCT se.date FROM session se JOIN exercise_set st ON st.session_id = se.id WHERE se.date >= ?`,
+type Session = { date: string; name: string | null; sets: number; muscles: Muscle[] };
+
+/** Lo que se entrenó desde una fecha, del más nuevo al más viejo. */
+async function sessionsSince(db: SQLiteDatabase, from: string): Promise<Session[]> {
+  const rows = await db.getAllAsync<{ date: string; name: string | null; muscle: Muscle; sets: number }>(
+    `SELECT se.date, d.name, e.primary_muscle AS muscle, COUNT(*) AS sets
+     FROM session se JOIN exercise_set st ON st.session_id = se.id JOIN exercise e ON e.id = st.exercise_id
+       LEFT JOIN routine_day d ON d.id = se.routine_day_id
+     WHERE se.date >= ? GROUP BY se.id, e.primary_muscle ORDER BY se.date DESC`,
     from,
   );
-  return new Set(rows.map((r) => r.date));
+  const days = new Map<string, Session>();
+  for (const { date, name, muscle, sets } of rows) {
+    const day = days.get(date) ?? { date, name: null, sets: 0, muscles: [] };
+    day.name ??= name && routineText(name);
+    day.sets += sets;
+    if (!day.muscles.includes(muscle)) day.muscles.push(muscle);
+    days.set(date, day);
+  }
+  return [...days.values()];
+}
+
+/** Lo último antes de un descanso, si fue hace menos de una semana, y lo demás de esa semana. */
+function trainedBefore(sessions: Session[], date: string): Trained | null {
+  const [last] = sessions.filter((s) => s.date <= date && s.date > addDays(date, -7));
+  if (!last) return null;
+  const others = sessions.filter((s) => s.date !== last.date && s.date >= weekStartOf(date) && s.date <= date);
+  return { ...last, others: [...new Set(others.flatMap((s) => s.muscles))] };
 }
 
 async function howItWent(db: SQLiteDatabase, date: string) {
@@ -49,7 +72,7 @@ export async function loadWidgetDays(db: SQLiteDatabase, today: string): Promise
     ...new Set(day.exercises.flatMap((e) => muscles.get(proposedOption(e).exerciseId) ?? [])),
   ];
   const pictures = await listPictures(db);
-  const trained = await trainedDates(db, weekStartOf(today));
+  const sessions = await sessionsSince(db, addDays(today, -7));
   const days: WidgetDay[] = [];
   let routine = await routineIn(weekStartOf(today));
   for (let i = 0; i < WIDGET_LOOK; i++) {
@@ -77,7 +100,21 @@ export async function loadWidgetDays(db: SQLiteDatabase, today: string): Promise
       });
     } else if (skippedToday)
       days.push({ date, kind: 'saltado', name: skippedToday.name, muscles: musclesOf(skippedToday) });
-    else days.push({ date, kind: 'descanso', trained: weekDates(weekStartOf(date)).map((d) => trained.has(d)) });
+    else days.push({ date, kind: 'descanso', trained: trainedBefore(sessions, date) });
   }
   return days;
+}
+
+/** Los días de gimnasio de esta semana; null sin rutina. `today`: lo que dice el widget de hoy. */
+export async function loadGymWeek(db: SQLiteDatabase, date: string, today?: WidgetDay): Promise<GymWeek | null> {
+  const active = await getActiveRoutine(db);
+  if (!active) return null;
+  const { plan, done } = await loadWeek(db, await withSavedDays(db, active, weekStartOf(date)), date);
+  const pending = today?.kind === 'entreno' && today.next !== null;
+  return {
+    planned: plan.flatMap((p) => p.date ?? []),
+    fixed: active.mode !== 'ciclo',
+    // Con la primera serie el día ya cuenta como hecho: hoy además tiene que haber terminado.
+    complete: !pending && plan.every((p) => ['hecho', 'en_parte'].includes(statusOf(p, done, date))),
+  };
 }

@@ -154,8 +154,6 @@ export const es = {
       },
       widget: 'Poner un widget',
       widgetHint: 'Lo que toca hoy, sin abrir la app',
-      widgetByHand:
-        'Tu celular no deja ponerlo desde aquí. Mantén presionada la pantalla de inicio, toca «Widgets» y busca Fortka.',
       warn: '10 segundos antes',
       warnHint: 'Para que te alistes.',
       end: 'Cuando se acaba',

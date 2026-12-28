@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+  android:width="24dp"
+  android:height="24dp"
+  android:viewportWidth="24"
+  android:viewportHeight="24">
+  <path
+    android:pathData="M1.25 17.75a4 4 0 1 0 8 0a4 4 0 1 0 -8 0z"
+    android:strokeColor="@color/today_widget_on_brand"
+    android:strokeWidth="1.9" />
+  <path
+    android:pathData="M14.75 17.75a4 4 0 1 0 8 0a4 4 0 1 0 -8 0z"
+    android:strokeColor="@color/today_widget_on_brand"
+    android:strokeWidth="1.9" />
+  <path
+    android:pathData="M4.35 17.75a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0z"
+    android:fillColor="@color/today_widget_on_brand" />
+  <path
+    android:pathData="M17.85 17.75a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0z"
+    android:fillColor="@color/today_widget_on_brand" />
+  <path
+    android:pathData="M5.250 17.750L8.800 12.300 15.900 12.300 11.300 17.750H5.250M8.300 11L11.300 17.750M15.400 10.600L18.750 17.750M14.300 10.500h3.200"
+    android:strokeColor="@color/today_widget_on_brand"
+    android:strokeWidth="1.2" />
+  <path
+    android:pathData="M16.700 1.500l2.100 1.100v2.100l-1.900 1.400-2.100-1.300V2.600z"
+    android:fillColor="@color/today_widget_on_brand" />
+  <path
+    android:pathData="M14 3.400l1-1.800L17 .700l2.500 1.400.300 1.300z"
+    android:fillColor="@color/today_widget_on_brand" />
+  <path
+    android:pathData="M8.600 9.900L13.300 6.500"
+    android:strokeColor="@color/today_widget_on_brand"
+    android:strokeWidth="3" />
+  <path
+    android:pathData="M13 6.700L14.600 10 16.900 10.300"
+    android:strokeColor="@color/today_widget_on_brand"
+    android:strokeWidth="1.8" />
+  <path
+    android:pathData="M8.500 10.200L13 12.700 11.700 17.300"
+    android:strokeColor="@color/today_widget_on_brand"
+    android:strokeWidth="2.1" />
+  <path
+    android:pathData="M10.700 17.700h2.900"
+    android:strokeColor="@color/today_widget_on_brand"
+    android:strokeWidth="1.6" />
+</vector>

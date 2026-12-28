@@ -1,18 +1,26 @@
-// Mantiene al día el widget de Hoy: al salir de la app, que es cuando se vuelve a ver, y al abrirla.
+// Mantiene al día los widgets: al salir de la app, que es cuando se vuelven a ver, y al abrirla.
 import { type SQLiteDatabase, useSQLiteContext } from 'expo-sqlite';
 import { useEffect } from 'react';
 import { AppState, Image } from 'react-native';
 
-import { loadWidgetDays } from '@/db/widget';
+import { loadActivities } from '@/db/all-sports';
+import { getSport } from '@/db/outings';
+import { loadGymWeek, loadWidgetDays } from '@/db/widget';
+import { loadSportOutings } from '@/db/widget-outings';
+import { sportsByDate } from '@/domain/all-sports';
 import { FLAT_VIEW } from '@/domain/body-2d';
 import { FIGURES } from '@/domain/figures-2d';
 import { localDate } from '@/domain/logging';
 import { drawingOf } from '@/domain/machine-3d';
-import { type WidgetFace, widgetContent } from '@/domain/widget';
+import { addDays, weekStartOf } from '@/domain/week';
+import { WIDGET_DAYS, todayFaces } from '@/domain/widget';
+import type { Drawn, WidgetCard } from '@/domain/widget-card';
+import { outingCard } from '@/domain/widget-outing';
+import { weekFace } from '@/domain/widget-week';
 import { texts } from '@/i18n';
 
 import { TodayWidget } from '../../modules/today-widget';
-import { LIT, OFF } from './body-tones';
+import { LIT, OFF, SOFT } from './body-tones';
 import { figureSexNow } from './current-figure';
 import { EXERCISE_PICTURES } from './exercise-pictures';
 
@@ -20,20 +28,55 @@ import { EXERCISE_PICTURES } from './exercise-pictures';
 const OPEN_WAIT_MS = 3000;
 
 /** Con qué nombre quedó la figura dentro de la app instalada; vacío si no tiene. */
-function pictureName(next: WidgetFace['next']): string {
-  const source = next?.picture && EXERCISE_PICTURES[drawingOf(next.picture)]?.[figureSexNow()];
+function pictureName(drawn?: Drawn): string {
+  const source = drawn && EXERCISE_PICTURES[drawingOf(drawn)]?.[figureSexNow()];
   return source ? (Image.resolveAssetSource(source)?.uri ?? '') : '';
 }
 
-async function sync(db: SQLiteDatabase): Promise<void> {
-  const days = await loadWidgetDays(db, localDate(new Date()));
+const named = <T extends { picture?: Drawn }>(x: T) => ({ ...x, picture: pictureName(x.picture) });
+const ready = (card: WidgetCard) => ({ ...card, then: card.then && named(card.then) });
+
+/** Lo que muestra cada widget en los próximos días. */
+export async function widgetDays(db: SQLiteDatabase) {
+  const [t, today] = [texts(), localDate(new Date())];
   const figure = FIGURES[figureSexNow()];
-  const content = widgetContent(days, figure, texts());
+  const outings = await loadSportOutings(db, today, await getSport(db));
+  const gym = await loadWidgetDays(db, today);
+  const found = await loadGymWeek(db, today, gym[0]);
+  // De hoy en adelante se sabe qué toca, también en la semana que viene.
+  const gymWeek = found && {
+    ...found,
+    planned: [...found.planned, ...gym.filter((d) => d.kind !== 'descanso').map((d) => d.date)],
+  };
+  const byDate = sportsByDate(await loadActivities(db, { from: weekStartOf(today), to: today }));
+  const faces = todayFaces(gym, outings, figure, t);
+  return Array.from({ length: WIDGET_DAYS }, (_, i) => {
+    const date = addDays(today, i);
+    const sameWeek = weekStartOf(date) === weekStartOf(today);
+    return {
+      date,
+      today: faces[i] ?? null,
+      week: weekFace(date, byDate, gymWeek && { ...gymWeek, complete: gymWeek.complete && sameWeek }, outings, t),
+      outing: outingCard(outings, date, !!gym[i] && gym[i].kind !== 'entreno', t),
+    };
+  });
+}
+
+async function sync(db: SQLiteDatabase): Promise<void> {
+  const figure = FIGURES[figureSexNow()];
+  const days = await widgetDays(db);
   TodayWidget?.update(
     JSON.stringify({
       // El widget dibuja el cuerpo por su cuenta, para que siga al tema del celular.
-      figure: { front: figure.front, back: figure.back, view: FLAT_VIEW, lit: LIT, dark: OFF.dark, light: OFF.light },
-      days: content.days.map((d) => ({ ...d, next: d.next && { ...d.next, picture: pictureName(d.next) } })),
+      figure: { front: figure.front, back: figure.back, view: FLAT_VIEW, lit: LIT, off: OFF, dim: SOFT },
+      days: days.map(({ today, ...d }) => ({
+        ...d,
+        today: today && {
+          now: today.now && { ...today.now, next: named(today.now.next) },
+          card: today.card && ready(today.card),
+        },
+        outing: ready(d.outing),
+      })),
     }),
   );
 }

@@ -63,17 +63,6 @@
       android:textColor="@color/today_widget_muted"
       android:textSize="14sp" />
 
-    <TextView
-      android:id="@+id/today_widget_text"
-      android:layout_width="match_parent"
-      android:layout_height="wrap_content"
-      android:ellipsize="end"
-      android:includeFontPadding="false"
-      android:layout_marginTop="3dp"
-      android:maxLines="2"
-      android:textColor="@color/today_widget_soft"
-      android:textSize="14sp" />
-
     <LinearLayout
       android:id="@+id/today_widget_parts"
       android:layout_width="match_parent"

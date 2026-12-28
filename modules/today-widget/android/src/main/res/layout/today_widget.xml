@@ -17,19 +17,6 @@
     android:importantForAccessibility="no"
     android:visibility="gone" />
 
-  <ImageView
-    android:id="@+id/today_widget_check"
-    android:layout_width="34dp"
-    android:layout_height="34dp"
-    android:layout_gravity="top|end"
-    android:layout_marginTop="18dp"
-    android:layout_marginEnd="16dp"
-    android:background="@drawable/today_widget_circle"
-    android:importantForAccessibility="no"
-    android:padding="7dp"
-    android:src="@drawable/today_widget_check"
-    android:visibility="gone" />
-
   <LinearLayout
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -89,36 +76,11 @@
       android:layout_marginTop="9dp"
       android:orientation="horizontal" />
 
-    <LinearLayout
-      android:id="@+id/today_widget_stats"
-      android:layout_width="match_parent"
-      android:layout_height="wrap_content"
-      android:layout_marginTop="10dp"
-      android:orientation="horizontal" />
-
-    <LinearLayout
-      android:id="@+id/today_widget_week"
-      android:layout_width="match_parent"
-      android:layout_height="wrap_content"
-      android:layout_marginTop="12dp"
-      android:orientation="horizontal" />
-
     <FrameLayout
       android:layout_width="match_parent"
       android:layout_height="0dp"
       android:layout_weight="1" />
 
     <include layout="@layout/today_widget_row" />
-
-    <TextView
-      android:id="@+id/today_widget_text"
-      android:layout_width="match_parent"
-      android:layout_height="wrap_content"
-      android:ellipsize="end"
-      android:includeFontPadding="false"
-      android:maxLines="1"
-      android:textColor="@color/today_widget_soft"
-      android:textSize="15sp"
-      android:visibility="gone" />
   </LinearLayout>
 </FrameLayout>

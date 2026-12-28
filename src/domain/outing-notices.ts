@@ -1,9 +1,9 @@
 // Lo que dicen los avisos de una salida: cada kilómetro, al llegar a lo de hoy y el recordatorio. Funciones puras.
 import type { Dict } from '@/i18n/es';
 
-import { type PlanAmount, amountText } from './outing-plan';
+import { type PlanAmount, amountText, shortAmount } from './outing-plan';
 import { targetProgress } from './outing-reminder';
-import { durationText, speedText } from './outings';
+import { distanceText, durationText, speedText } from './outings';
 import type { OutingSport } from './sports';
 
 export type NoticeText = { title: string; body: string };
@@ -40,22 +40,44 @@ export function splitNotice(sport: Pick<OutingSport, 'speed' | 'splitM'>, splits
 /** Lo que lleva una salida mientras se graba. `mps`: lo rápido que va ahora, o null si está quieto. */
 type Going = { meters: number; movingMs: number; mps: number | null; paused: boolean; target: PlanAmount | null };
 
+/** Lo que falta para lo de hoy: "Faltan 580 m". */
+function leftText(target: PlanAmount, { meters, movingMs }: Going, t: Dict): string {
+  const k = t.widget.outing.live;
+  if (target.distanceM === null) {
+    const minutes = Math.ceil((target.durationSec * 1000 - movingMs) / 60_000);
+    return minutes > 0 ? k.left(`${minutes} min`) : k.reached;
+  }
+  const left = target.distanceM - meters;
+  if (left <= 0) return k.reached;
+  return k.left(left < 1000 ? `${Math.ceil(left / 10) * 10} m` : distanceText(left, t));
+}
+
 /** El aviso fijo de la salida (`LiveOuting` de `modules/rest-alarm`). En pausa el tiempo va escrito: no avanza. */
-export function outingNotice(sport: Pick<OutingSport, 'speed'>, now: Going, t: Dict) {
+export function outingNotice(sport: Pick<OutingSport, 'id' | 'speed'>, now: Going, t: Dict) {
   const k = t.record.going;
   const { meters, movingMs, paused, target } = now;
   const speed = !paused && now.mps && speedText({ distanceM: 1000, durationSec: 1000 / now.mps }, sport, t);
   const time = paused ? durationText(Math.floor(movingMs / 1000)) : '%s';
+  const km = (meters / 1000).toFixed(2).replace('.', t.common.decimal);
   return {
     channel: k.channel,
     label: paused ? k.paused : k.recording,
-    amount: `${(meters / 1000).toFixed(2).replace('.', t.common.decimal)} km`,
+    amount: `${km} km`,
     line: speed ? k.line(speed, time) : k.time(time),
     movingMs,
     running: !paused,
     body: target ? `${t.plan.due}: ${amountText(target, t)}` : '',
     /** Cuánto lleva de lo que toca hoy, de 0 a 1. */
     part: target ? targetProgress(target, meters, movingMs, t).part : undefined,
+    widget: {
+      icon: sport.id,
+      amount: km,
+      unit: 'km',
+      goal: target?.distanceM ? t.widget.outing.live.of('km', shortAmount(target, t)) : 'km',
+      clock: time,
+      pace: speed || '',
+      left: target ? leftText(target, now, t) : '',
+    },
   };
 }
 

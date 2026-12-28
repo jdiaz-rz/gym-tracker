@@ -1,7 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <dimen name="today_widget_radius">22dp</dimen>
-  <!-- Lo que el nombre le deja libre al dibujo de la derecha. -->
-  <dimen name="today_widget_beside_body">98dp</dimen>
-  <dimen name="today_widget_beside_check">44dp</dimen>
 </resources>

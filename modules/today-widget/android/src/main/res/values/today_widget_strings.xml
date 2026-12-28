@@ -11,4 +11,13 @@
   <string name="today_widget_plus">Sumar 15 segundos</string>
   <string name="today_widget_sample_next">Press inclinado</string>
   <string name="today_widget_sample_set">Serie 3 de 4</string>
+  <string name="today_widget_week_name">Tu semana</string>
+  <string name="today_widget_week_description">Qué hiciste cada día de esta semana, en todos tus deportes.</string>
+  <string name="today_widget_outing_name">Tu salida</string>
+  <string name="today_widget_outing_description">La salida que toca de tu plan, con el botón de grabar. Mientras grabas muestra los kilómetros.</string>
+  <string name="today_widget_sample_week">Esta semana</string>
+  <string name="today_widget_sample_days">4 días activos</string>
+  <string name="today_widget_sample_due">Hoy toca</string>
+  <string name="today_widget_sample_outing">Suave, 4 km</string>
+  <string name="today_widget_sample_note">A un ritmo en el que puedas conversar</string>
 </resources>

@@ -11,9 +11,11 @@ class TodayWidgetModule : Module() {
     Function("update") { content: String ->
       val context = appContext.reactContext?.applicationContext ?: throw Exceptions.ReactContextLost()
       WidgetContent.save(context, content)
-      TodayWidget.refresh(context)
+      DayWidget.refreshAll(context)
     }
 
-    Function("pin") { TodayWidget.pin(appContext.reactContext ?: throw Exceptions.ReactContextLost()) }
+    Function("pin") { which: String ->
+      DayWidget.pin(appContext.reactContext ?: throw Exceptions.ReactContextLost(), which)
+    }
   }
 }

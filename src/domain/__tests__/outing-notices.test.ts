@@ -1,5 +1,6 @@
 import { es } from '@/i18n/es';
 
+import type { PlanAmount } from '../outing-plan';
 import { outingNotice, splitNotice, targetNotice } from '../outing-notices';
 import { outingSport } from '../sports';
 
@@ -45,9 +46,16 @@ it('el aviso fijo dice cuánto lleva; el tiempo lo pone Android, menos en pausa'
     movingMs: 1_126_000,
     running: true,
     body: '',
+    part: undefined,
+    widget: { icon: 'running', amount: '3,42', unit: 'km', goal: 'km', clock: '%s', pace: '5:24 min/km', left: '' },
   });
   expect(outingNotice(run, { ...now, mps: null }, es).line).toBe('Llevas %s');
   const paused = outingNotice(run, { ...now, paused: true, target: { distanceM: 4000, durationSec: null } }, es);
   expect(paused).toMatchObject({ label: 'En pausa', line: 'Llevas 18:46', running: false, body: 'Hoy toca: 4 km' });
   expect(paused.part).toBeCloseTo(0.855);
+  expect(paused.widget).toMatchObject({ goal: 'km de 4', clock: '18:46', pace: '', left: 'Faltan 580 m' });
+  const left = (target: PlanAmount) => outingNotice(run, { ...now, target }, es).widget.left;
+  expect(left({ distanceM: 10000, durationSec: null })).toBe('Faltan 6,58 km');
+  expect(left({ distanceM: 3000, durationSec: null })).toBe('Completada');
+  expect(left({ distanceM: null, durationSec: 1800 })).toBe('Faltan 12 min');
 });

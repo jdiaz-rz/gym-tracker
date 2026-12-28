@@ -13,7 +13,15 @@ import { type OutingSportId, outingSport } from '@/domain/sports';
 import { texts } from '@/i18n';
 import { prepareRestAlerts } from '@/ui/rest-alerts';
 
-import { announcePause, announceSplit, announceTarget, sayTarget, saySplit, showOuting } from './recorder-alerts';
+import {
+  announcePause,
+  announceSplit,
+  announceTarget,
+  hideOuting,
+  sayTarget,
+  saySplit,
+  showOuting,
+} from './recorder-alerts';
 import {
   type SavedRecording,
   clearRecording,
@@ -224,6 +232,7 @@ export const endRecording = () =>
     await stopUpdates();
     await clearRecording();
     set(null);
+    hideOuting();
   });
 
 function subscribe(listener: () => void) {

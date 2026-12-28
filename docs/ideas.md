@@ -17,7 +17,6 @@ Para otro gesto así: que se sepa que existe, con un botón que haga lo mismo o 
 
 Visto en el celular simulado, no en una salida real: si la primera ubicación queda a cientos de kilómetros y dice ser precisa, los puntos buenos se descartan como «saltos» y la distancia se queda en 0. Podría pasar al grabar recién bajado de un avión. Arreglo posible: si varios puntos seguidos coinciden entre sí, dar por malo el primero.
 
-## Widgets del tablero que faltan (2026-12-27)
+## Widgets: falta verlos en un celular (2026-12-27)
 
-- «Tu semana» (todos los deportes) y «Tu salida» (lo que toca y grabar): después de que Julián pruebe el de Hoy.
-- Con más de uno, «Poner un widget» en Ajustes > Avisos abre la página del tablero para escoger cuál.
+- Los estados nuevos de Hoy, «Tu semana» y «Tu salida» están hechos y sin ver en pantalla: en cada tamaño, claro y oscuro, y grabando (pausa, terminar, y que se cierre la app a la mitad).

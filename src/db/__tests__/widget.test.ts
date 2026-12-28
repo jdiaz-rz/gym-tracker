@@ -4,7 +4,10 @@ import { writeScheduled } from '../routine-edit';
 import { addSet } from '../session';
 import { openTestDatabase } from '../testing/node-sqlite';
 import { loadWeekState, saveWeek } from '../week';
-import { loadWidgetDays } from '../widget';
+import { loadGymWeek, loadWidgetDays } from '../widget';
+import { loadSportOutings } from '../widget-outings';
+import { addOuting, addRecordedOuting } from '../outings';
+import { savePlanned } from '../outing-plan';
 import { basePlan, setMark, weekStartOf } from '@/domain/week';
 import { WIDGET_LOOK } from '@/domain/widget';
 
@@ -58,7 +61,7 @@ it('cuenta las series de hoy y dice con qué se sigue', async () => {
   expect(others.every((d) => d.kind !== 'entreno' || d.parts.every(([done]) => done === 0))).toBe(true);
 });
 
-it('en un descanso dice qué días de la semana se entrenó, y al terminar, cómo le fue', async () => {
+it('en un descanso dice lo último que se entrenó, y al terminar, cómo le fue', async () => {
   const { db, routine } = await setup();
   const day = routine.days.find((d) => d.weekday === 1)!;
   for (const e of day.exercises) {
@@ -79,7 +82,13 @@ it('en un descanso dice qué días de la semana se entrenó, y al terminar, cóm
   const days = await loadWidgetDays(db, MONDAY);
   expect(days[0]).toMatchObject({ kind: 'entreno', next: null, end: { minutes: 0 } });
   const rest = days.find((d) => d.kind === 'descanso')!;
-  expect(rest).toMatchObject({ trained: [true, false, false, false, false, false, false] });
+  const sets = day.exercises.reduce((n, e) => n + e.sets, 0);
+  expect(rest).toMatchObject({ trained: { date: MONDAY, name: day.name, sets, others: [] } });
+
+  const planned = basePlan(routine, MONDAY).map((p) => p.date);
+  const week = await loadGymWeek(db, MONDAY, days[0]);
+  expect(week).toMatchObject({ fixed: true, complete: false });
+  expect(new Set(week!.planned)).toEqual(new Set(planned));
 });
 
 it('un día saltado lo dice; sin rutina no hay nada', async () => {
@@ -105,4 +114,24 @@ it('desde la semana en que cambia la rutina, muestra la que viene', async () => 
   const nameOf = (date: string) => days.find((d) => d.date === date);
   expect(nameOf(MONDAY)).toMatchObject({ name: routine.days.find((d) => d.weekday === 1)!.name });
   expect(nameOf('2026-12-21')).toMatchObject({ kind: 'entreno', name: 'Todo el cuerpo' });
+});
+
+it('junta lo planeado de esta semana y las que siguen con lo que ya se salió', async () => {
+  const { db } = await setup();
+  await savePlanned(db, 'caminata', 1, { kind: 'suave', distanceM: 3000, durationSec: null }, MONDAY);
+  await addOuting(db, 'running', { date: '2026-12-10', durationSec: 1500, distanceM: 5000, climbM: null });
+  const spot = (i: number) => ({ sec: i * 60, m: i * 200, lat: i / 500, lon: i / 500 });
+  const path = [Array.from({ length: 16 }, (_, i) => spot(i))];
+  await addRecordedOuting(db, 'caminata', MONDAY, { durationSec: 1800, distanceM: 3000, climbM: null, path });
+
+  const [first, running] = await loadSportOutings(db, MONDAY, 'caminata');
+  expect(first.sport.id).toBe('caminata');
+  expect(first.planned.map((w) => [w.date, w.status])).toEqual([
+    [MONDAY, 'hecha'],
+    ['2026-12-21', 'pendiente'],
+    ['2026-12-28', 'pendiente'],
+  ]);
+  expect(first.done).toHaveLength(1);
+  expect(first.route![0].slice(0, 2)).toEqual([0, 1000]);
+  expect(running).toMatchObject({ planned: [], done: [], route: null, last: { distanceM: 5000 } });
 });

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+  android:width="24dp"
+  android:height="24dp"
+  android:viewportWidth="24"
+  android:viewportHeight="24">
+  <path
+    android:pathData="M.750 4h22.500"
+    android:strokeColor="@color/today_widget_on_brand"
+    android:strokeWidth="1.7" />
+  <path
+    android:pathData="M2.9 0.5h1.4a0.5 0.5 0 0 1 0.5 0.5v6a0.5 0.5 0 0 1 -0.5 0.5h-1.4a0.5 0.5 0 0 1 -0.5 -0.5v-6a0.5 0.5 0 0 1 0.5 -0.5z"
+    android:fillColor="@color/today_widget_on_brand" />
+  <path
+    android:pathData="M5.3 1.6h0.6a0.5 0.5 0 0 1 0.5 0.5v3.8a0.5 0.5 0 0 1 -0.5 0.5h-0.6a0.5 0.5 0 0 1 -0.5 -0.5v-3.8a0.5 0.5 0 0 1 0.5 -0.5z"
+    android:fillColor="#CCFFFFFF" />
+  <path
+    android:pathData="M19.7 0.5h1.4a0.5 0.5 0 0 1 0.5 0.5v6a0.5 0.5 0 0 1 -0.5 0.5h-1.4a0.5 0.5 0 0 1 -0.5 -0.5v-6a0.5 0.5 0 0 1 0.5 -0.5z"
+    android:fillColor="@color/today_widget_on_brand" />
+  <path
+    android:pathData="M18.1 1.6h0.6a0.5 0.5 0 0 1 0.5 0.5v3.8a0.5 0.5 0 0 1 -0.5 0.5h-0.6a0.5 0.5 0 0 1 -0.5 -0.5v-3.8a0.5 0.5 0 0 1 0.5 -0.5z"
+    android:fillColor="#CCFFFFFF" />
+  <path
+    android:pathData="M12 5.700l1.800 1v2L12 10.100 10.200 8.700v-2z"
+    android:fillColor="@color/today_widget_on_brand" />
+  <path
+    android:pathData="M7.700 4L8.300 9.300 10 11.400M16.300 4L15.700 9.300 14 11.400"
+    android:strokeColor="@color/today_widget_on_brand"
+    android:strokeWidth="2.1" />
+  <path
+    android:pathData="M8.300 10.300l1.900.300L12 12l1.800-1.400 1.900-.300-1.400 5.200H9.700z"
+    android:fillColor="@color/today_widget_on_brand" />
+  <path
+    android:pathData="M10.800 15L8.500 18.200v4.300M13.200 15L15.500 18.200v4.300"
+    android:strokeColor="@color/today_widget_on_brand"
+    android:strokeWidth="2.3" />
+</vector>

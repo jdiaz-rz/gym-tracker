@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- El recorrido del fondo en lo que toca grabar. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+  android:width="240dp"
+  android:height="220dp"
+  android:viewportWidth="240"
+  android:viewportHeight="220">
+  <group
+    android:pivotX="148"
+    android:pivotY="74"
+    android:rotation="38">
+    <group
+      android:scaleX="0.9077"
+      android:scaleY="0.9077"
+      android:translateX="-6.3"
+      android:translateY="-57.6">
+      <path
+        android:pathData="M176 244C205 205 232 160 252 118C262 96 268 78 256 66C238 50 214 40 196 30C184 23 174 28 168 38C142 84 112 140 84 190C74 208 72 222 88 232C110 244 130 254 148 262C160 267 170 256 176 244"
+        android:strokeColor="#96201F"
+        android:strokeLineJoin="round"
+        android:strokeWidth="7" />
+    </group>
+  </group>
+</vector>

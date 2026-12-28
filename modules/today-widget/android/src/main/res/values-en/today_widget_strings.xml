@@ -11,4 +11,13 @@
   <string name="today_widget_plus">Add 15 seconds</string>
   <string name="today_widget_sample_next">Incline press</string>
   <string name="today_widget_sample_set">Set 3 of 4</string>
+  <string name="today_widget_week_name">Your week</string>
+  <string name="today_widget_week_description">What you did each day this week, in all your sports.</string>
+  <string name="today_widget_outing_name">Your outing</string>
+  <string name="today_widget_outing_description">The outing due from your plan, with the record button. While you record it shows the kilometers.</string>
+  <string name="today_widget_sample_week">This week</string>
+  <string name="today_widget_sample_days">4 active days</string>
+  <string name="today_widget_sample_due">Due today</string>
+  <string name="today_widget_sample_outing">Easy, 4 km</string>
+  <string name="today_widget_sample_note">At a pace where you can hold a conversation</string>
 </resources>

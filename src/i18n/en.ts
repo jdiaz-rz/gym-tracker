@@ -154,8 +154,6 @@ export const en: Dict = {
       },
       widget: 'Add a widget',
       widgetHint: "What's due today, without opening the app",
-      widgetByHand:
-        "Your phone doesn't let you add it from here. Touch and hold the home screen, tap “Widgets” and look for Fortka.",
       warn: '10 seconds before',
       warnHint: 'So you can get ready.',
       end: 'When it ends',

@@ -46,6 +46,8 @@ class RestAlarmModule : Module() {
       LiveNotice.outing(context, JSONObject(live))
     }
 
+    Function("outingEnded") { OutingNow.clear(context) }
+
     Function("announce") { channelName: String, alert: RestAlert ->
       RestAlarm.announce(context, channelName, alert)
     }

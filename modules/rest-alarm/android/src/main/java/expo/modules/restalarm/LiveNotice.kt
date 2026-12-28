@@ -66,6 +66,7 @@ internal object LiveNotice {
       .setCategory(NotificationCompat.CATEGORY_WORKOUT)
       .build()
     RestAlarm.post(context, fixed.id, notice)
+    OutingNow.show(context, live)
   }
 
   /**
