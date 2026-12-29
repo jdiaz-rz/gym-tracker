@@ -10,7 +10,8 @@ import { useT } from '@/i18n';
 import { space, useTheme } from '@/theme';
 import { BigNumberField } from '@/ui/fields';
 import { Icon } from '@/ui/icon';
-import { Button, Card, Txt, UnitSegments } from '@/ui/primitives';
+import { Button, Card, Txt } from '@/ui/primitives';
+import { UnitSegments } from '@/ui/segments';
 import { CompareCard, GoalCard } from '@/ui/profile-cards';
 import { WelcomePage } from '@/ui/welcome-page';
 

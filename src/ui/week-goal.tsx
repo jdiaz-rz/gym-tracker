@@ -8,7 +8,8 @@ import { useT } from '@/i18n';
 import { space, useTheme } from '@/theme';
 import { BigStepField } from '@/ui/fields';
 import { TextButton } from '@/ui/pieces';
-import { Button, Chip, SmallButton, Txt } from '@/ui/primitives';
+import { Button, SmallButton, Txt } from '@/ui/primitives';
+import { Chip } from '@/ui/segments';
 import { Window } from '@/ui/window';
 
 export function WeekGoal({

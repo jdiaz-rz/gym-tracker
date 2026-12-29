@@ -10,7 +10,8 @@ import { BirthDateFields } from '@/ui/birth-date';
 import { CompareChoice } from '@/ui/compare-choice';
 import { setFigure } from '@/ui/current-figure';
 import { Icon, type IconName } from '@/ui/icon';
-import { Button, Card, Segments, Txt } from '@/ui/primitives';
+import { Button, Card, Txt } from '@/ui/primitives';
+import { Segments } from '@/ui/segments';
 import { Choice } from '@/ui/setting-rows';
 
 const GOAL_ICONS: Record<(typeof GOALS)[number], IconName> = { fuerza: 'plates', musculo: 'muscle', forma: 'fit' };

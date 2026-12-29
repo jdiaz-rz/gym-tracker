@@ -23,6 +23,7 @@ import { COMPARE, OFF } from '@/ui/body-tones';
 import { useFigure } from '@/ui/current-figure';
 import { ImageScene } from '@/ui/image-scene';
 import { ImageBrand, drawnType } from '@/ui/image-brand';
+import { ImageLevel } from '@/ui/image-level';
 import { previewWidth } from '@/ui/image-actions';
 import type { Tones } from '@/ui/rank-colors';
 
@@ -72,6 +73,7 @@ export function GymImage({
   tone,
   figure,
   body,
+  level,
 }: {
   ref: Ref<Svg>;
   shape: ImageShape;
@@ -84,6 +86,8 @@ export function GymImage({
   figure: Tone | null;
   /** Se ve el cuerpo. */
   body: boolean;
+  /** Null: sin el nivel. */
+  level: number | null;
 }) {
   const { width, height } = IMAGE_SIZES[shape];
   const at = gymImageLayout(shape, text);
@@ -105,6 +109,7 @@ export function GymImage({
         />
       ) : null}
       <ImageBrand shape={shape} color={textColor} />
+      {level === null ? null : <ImageLevel shape={shape} color={textColor} level={level} />}
       <Text x={at.side} y={at.kickerY} fontSize={at.kickerSize} {...soft}>
         {text.kicker}
       </Text>

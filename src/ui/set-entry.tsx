@@ -11,7 +11,8 @@ import { useT } from '@/i18n';
 import { space } from '@/theme';
 import { BigNumber } from '@/ui/big-number';
 import { Icon, type IconName } from '@/ui/icon';
-import { Button, IconButton, Segments, Txt } from '@/ui/primitives';
+import { Button, IconButton, Txt } from '@/ui/primitives';
+import { Segments } from '@/ui/segments';
 import { TimedEntry } from '@/ui/timed-entry';
 
 export type SetValues = { weightKg: number; reps: number; rir: number | null };

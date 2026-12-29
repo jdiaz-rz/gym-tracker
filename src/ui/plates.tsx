@@ -25,7 +25,8 @@ import { radius, space, touch, useTheme } from '@/theme';
 import { ShortField } from '@/ui/fields';
 import { Icon } from '@/ui/icon';
 import { TextButton } from '@/ui/pieces';
-import { Button, Card, Txt, UnitSegments, withTypeface } from '@/ui/primitives';
+import { Button, Card, Txt, withTypeface } from '@/ui/primitives';
+import { UnitSegments } from '@/ui/segments';
 import { Window } from '@/ui/window';
 
 export const PLATES_KEY = 'plates';

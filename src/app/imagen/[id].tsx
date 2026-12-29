@@ -6,6 +6,7 @@ import { ScrollView, View } from 'react-native';
 import type Svg from 'react-native-svg';
 
 import { getImageLook, getOuting, getTrack, saveImageLook } from '@/db/outings';
+import { levelOf, pointsOf } from '@/domain/level';
 import { HIDDEN_END_M, frameOf, hideEnds, placeIn } from '@/domain/map-frame';
 import { IMAGE_SIZES, type ImageLook, onLightMap } from '@/domain/outing-image';
 import { type PathPoint, fitPath, paintPath } from '@/domain/outing-path';
@@ -15,13 +16,17 @@ import { useT } from '@/i18n';
 import { MAP } from '@/map/provider';
 import { useMapImage } from '@/map/use-map-image';
 import { contentWidth, space, useTheme } from '@/theme';
+import { useFigureSex } from '@/ui/current-figure';
 import { ImageActions, ImageFrame, previewWidth, useImageSend } from '@/ui/image-actions';
 import { ImageLookEditor } from '@/ui/image-look';
+import { titleOf } from '@/ui/level-names';
+import { useGains } from '@/ui/level-parts';
 import { MapTrouble } from '@/ui/map-parts';
 import { OutingImage, routePad } from '@/ui/outing-image';
 import { Warning } from '@/ui/pieces';
 import { Card, ScreenTitle, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
+import { useToday } from '@/ui/use-today';
 
 type Loaded = { outing: Outing; path: PathPoint[][] };
 
@@ -36,6 +41,9 @@ export default function ImageScreen() {
   // Siempre empieza ocultando: mostrar dónde vive la persona se decide cada vez.
   const [hidden, setHidden] = useState(true);
   const [attempt, setAttempt] = useState(0);
+  const gains = useGains(useToday(), true);
+  const level = gains && look?.level ? levelOf(pointsOf(gains)).level : null;
+  const sex = useFigureSex();
   const drawing = useRef<Svg>(null);
   const sender = useImageSend(drawing, look?.shape ?? 'historia', `fortka-${data?.outing.sport}-${data?.outing.date}`);
 
@@ -104,7 +112,13 @@ export default function ImageScreen() {
         <ImageFrame
           shape={look.shape}
           clear={look.back === 'transparente'}
-          label={[distance, ...stats.map((s) => `${s.label}: ${s.value}`)].filter(Boolean).join(', ')}>
+          label={[
+            level === null ? null : (titleOf(level, t, sex) ?? t.level.name(level)),
+            distance,
+            ...stats.map((s) => `${s.label}: ${s.value}`),
+          ]
+            .filter(Boolean)
+            .join(', ')}>
           <OutingImage
             ref={drawing}
             shape={look.shape}
@@ -117,6 +131,7 @@ export default function ImageScreen() {
             textColor={look.textColor}
             distance={distance}
             stats={stats}
+            level={level}
           />
         </ImageFrame>
         <MapTrouble state={map.state} onRetry={() => setAttempt((n) => n + 1)} />

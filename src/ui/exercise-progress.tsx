@@ -31,7 +31,8 @@ import { type ChartPoint, LineChart } from '@/ui/line-chart';
 import { BodyShare, HelpChart, StartPoint, StatBox } from '@/ui/progress-cases';
 import { NextTime } from '@/ui/next-time';
 import { usePlates } from '@/ui/plates';
-import { Button, Card, CARD_BLEED, SectionLabel, Segments, Txt } from '@/ui/primitives';
+import { Button, Card, CARD_BLEED, SectionLabel, Txt } from '@/ui/primitives';
+import { Segments } from '@/ui/segments';
 import { useBodyScope } from '@/ui/use-body-scope';
 import { useToday } from '@/ui/use-today';
 

@@ -110,6 +110,7 @@ Sale del tablero «App de entrenamiento: interfaz premium» de Julián. Todo va 
 - La meta de la semana se pone con − y + o con 10, 15, 20 o 30 km de un toque, y su línea lleva una bandera en la gráfica.
 - El detalle de una salida pone la distancia en grande, sin tarjeta, y el recorrido y su mapa en un panel.
 - La imagen para compartir lleva la distancia grande abajo y el resto más pequeño; en bici se le puede poner la subida.
+- La imagen para compartir puede llevar arriba, a la izquierda, la insignia y el título del nivel; viene apagado y se prende en Datos.
 - El Historial tiene cuadros grandes o pequeños y «Ver año», con su propio calendario por meses y por años.
 
 ## En qué se aparta del diseño, y por qué

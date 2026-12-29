@@ -85,6 +85,9 @@ describe('el fondo', () => {
     expect(readGymLook('{"back":"claro","textColor":"#0A0A0A"}')).toEqual(withBack(look, { tone: 'blanco' }));
     expect(readGymLook('{"back":"rayos","tone":"gris"}')).toMatchObject({ back: 'rayos', tone: 'gris' });
     expect(readGymLook('{"back":"turquesa","tone":"rosado"}')).toEqual(look);
+    // El nivel solo sale si se pidió.
+    expect(look.level).toBe(false);
+    expect(readGymLook('{"level":true}').level).toBe(true);
   });
 });
 

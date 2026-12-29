@@ -14,7 +14,8 @@ import { Confirm } from '@/ui/confirm';
 import { musclesOf, useMuscleOf } from '@/ui/body-mini';
 import { EditDayRow } from '@/ui/edit-day-row';
 import { FocusBox, FocusPanel } from '@/ui/focus';
-import { Button, Card, Chip, SmallButton, Txt } from '@/ui/primitives';
+import { Button, Card, SmallButton, Txt } from '@/ui/primitives';
+import { Chip } from '@/ui/segments';
 import { Tile } from '@/ui/rows';
 
 /** Lo que está abierto bajo un día de la semana: sus opciones, duplicar, quitar o la pregunta de desde cuándo. */

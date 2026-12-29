@@ -10,7 +10,8 @@ import { space, useTheme } from '@/theme';
 import { Confirm } from '@/ui/confirm';
 import { BigNumberField } from '@/ui/fields';
 import { Icon } from '@/ui/icon';
-import { Button, Card, SmallButton, Txt, UnitSegments, IconButton } from '@/ui/primitives';
+import { Button, Card, SmallButton, Txt, IconButton } from '@/ui/primitives';
+import { UnitSegments } from '@/ui/segments';
 
 const SHOWN = 5;
 

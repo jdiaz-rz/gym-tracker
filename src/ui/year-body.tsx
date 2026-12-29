@@ -15,7 +15,8 @@ import { BodyFlat } from '@/ui/body-flat';
 import { BodyTurn } from '@/ui/body-turn';
 import { closedBy3D } from '@/ui/guard-3d';
 import { Icon } from '@/ui/icon';
-import { Card, Segments, SmallButton, Txt } from '@/ui/primitives';
+import { Card, SmallButton, Txt } from '@/ui/primitives';
+import { Segments } from '@/ui/segments';
 import { RANK_TONES, type Tones, useRankColors } from '@/ui/rank-colors';
 import { RankEmblem } from '@/ui/rank-emblem';
 

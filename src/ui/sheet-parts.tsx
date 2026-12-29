@@ -11,7 +11,8 @@ import type { WeightUnit } from '@/domain/units';
 import { useT } from '@/i18n';
 import { radius, space, useTheme } from '@/theme';
 import { Icon } from '@/ui/icon';
-import { Button, CARD_BLEED, Chip, Segments, Txt } from '@/ui/primitives';
+import { Button, CARD_BLEED, Txt } from '@/ui/primitives';
+import { Chip, Segments } from '@/ui/segments';
 import { useRestTimer } from '@/ui/rest-timer';
 
 /** «Biserie, cambiar a …», con las series que lleva el otro. */

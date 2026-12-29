@@ -1,19 +1,17 @@
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { type ComponentRef, useRef, useState } from 'react';
-import { Platform, ScrollView, Vibration, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
 import { useT } from '@/i18n';
-import { addSet, getDayProgress } from '@/db/session';
+import { getDayProgress } from '@/db/session';
 import { plateauFor } from '@/db/plateau';
-import { settleDraft } from '@/db/set-draft';
-import { withRankUp } from '@/db/ranks';
 import { isAssisted } from '@/domain/catalog';
 import { adviseLoad } from '@/domain/advice';
 import { loadText, localDate, proposedLoadKg } from '@/domain/logging';
 import { deloadExercise } from '@/domain/deload';
 import type { Suggestion } from '@/domain/progression';
-import { bestSet, bodyFor, isNewRecord } from '@/domain/records';
+import { bodyFor } from '@/domain/records';
 import { type NextSet, PAIR_REST_SEC, nameToday, nextExercise, nextSet, pairTurn } from '@/domain/rest';
 import { withPlan } from '@/domain/rest-notice';
 import { endsDropping, formatReps, formatRest, isTimed, rangeToday } from '@/domain/routine';
@@ -26,8 +24,6 @@ import { useLeaveGuard } from '@/ui/leave-guard';
 import { EaseHint } from '@/ui/machine-ease';
 import { LastNote, NoteField } from '@/ui/note';
 import { ScreenTitle, Txt } from '@/ui/primitives';
-import { RankUpCard, type RankUp, RecordCard, parseRankUp, type RecordNote, parseRecord } from '@/ui/record-card';
-import { type Lift, recordNoteOf } from '@/ui/record-note';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { RestControl } from '@/ui/rest-control';
 import { RestRunning } from '@/ui/rest-running';
@@ -46,14 +42,11 @@ import { useBodyScope } from '@/ui/use-body-scope';
 import { usePlateaus } from '@/ui/use-plateaus';
 import { useSheetState } from '@/ui/use-sheet-state';
 import { useWeek } from '@/ui/use-week';
+import { type Won, useWins } from '@/ui/use-wins';
 
 // Hoja para anotar las series de un ejercicio programado de hoy. `id` es el del ejercicio programado. Lo demás llega al
 // pasar solo desde el otro de la biserie, con su récord o su rango nuevo («pecho.oro») si acaba de sacar uno.
-type SheetParams = {
-  id: string;
-  logro?: string;
-  subio?: string;
-} & PutOffParams;
+type SheetParams = { id: string } & Won & PutOffParams;
 
 /** Un ejercicio distinto empieza de cero, también si llega a la misma pantalla (al tocar el aviso del celular). */
 export default function LogScreen() {
@@ -62,7 +55,7 @@ export default function LogScreen() {
 }
 
 function LogSheet({ id, logro, subio, luego, ocupados }: SheetParams) {
-  const arrived = parseRankUp(subio);
+  const wins = useWins({ logro, subio });
   const inView = useRestInView();
   const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
   const panelTop = useRef(0);
@@ -90,9 +83,6 @@ function LogSheet({ id, logro, subio, luego, ocupados }: SheetParams) {
   const [start, setStart] = useState<{ variantId: string; kg: number } | null>(null);
   const [searching, setSearching] = useState(false);
   useLeaveGuard(false, searching ? () => setSearching(false) : null);
-  // Nuevo récord de la última serie guardada y la mejor serie que tenía antes, para el aviso.
-  const [ranked, setRanked] = useState<RankUp | null>(null);
-  const [record, setRecord] = useState<{ variantId: string; now: Lift; before: Lift } | null>(null);
 
   if (!found || !state || !body || !plateaus) {
     return (
@@ -139,13 +129,7 @@ function LogSheet({ id, logro, subio, luego, ocupados }: SheetParams) {
   const restEx = pair?.last ?? ex;
   // Si lo mejor es no hacerlo hoy, no se sugiere un peso.
   const advice = advised && !advised.avoid ? advised.advice : null;
-  const recordNote = (now: Lift, before: Lift): RecordNote =>
-    recordNoteOf(now, before, { rule, date, bodyKg, scope, variant }, t);
-
-  // Al pasar al otro de la biserie se dice de cuál fue.
-  const ofExercise = (n: RecordNote) => ({ ...n, what: `${exercise.name}, ${n.what.toLowerCase()}` });
-  const mine = record?.variantId === variant.id ? record : null;
-  const shownRecord = mine ? recordNote(mine.now, mine.before) : record ? null : parseRecord(logro);
+  const lifting = { exercise, variant, today, earlier, rule, date, bodyKg, scope };
 
   /** Lleva a lo de arriba: el descanso que corre y la serie que toca. */
   const toPanel = () => scroller.current?.scrollTo({ y: Math.max(0, panelTop.current - space.lg), animated: true });
@@ -176,26 +160,9 @@ function LogSheet({ id, logro, subio, luego, ocupados }: SheetParams) {
   };
 
   const save = async (v: SetValues, key: string, more: boolean) => {
-    // Se compara con lo mejor de antes de hoy y con las series de hoy ya anotadas en esta variante.
-    const before = [...earlier, ...today.filter((s) => s.variantId === variant.id)];
-    const best = isNewRecord(v, before, earlier.length > 0, rule, date) ? bestSet(before, rule, date) : null;
-    let setId = '';
-    const rank = await withRankUp(db, variant.id, exercise.primaryMuscle, async () => {
-      setId = await addSet(db, { ...place, exerciseId: exercise.id, variantId: variant.id, ...v });
-    });
-    setRanked(rank ? { muscle: exercise.primaryMuscle, rank } : null);
-    await settleDraft(db, date, { key, slotId: ex.id, exerciseId: exercise.id }, today.length);
-    setRecord(best ? { variantId: variant.id, now: v, before: best } : null);
-    if ((best || rank) && Platform.OS !== 'web') Vibration.vibrate([0, 80, 60, 80]);
+    const { setId, won } = await wins.save(v, key, ex.id, place, lifting);
     if (more) reload();
-    else
-      await afterSet(
-        {
-          logro: best ? JSON.stringify(ofExercise(recordNote(v, best))) : undefined,
-          subio: rank ? `${exercise.primaryMuscle}.${rank}` : undefined,
-        },
-        v.weightKg,
-      );
+    else await afterSet(won, v.weightKg);
     return setId;
   };
 
@@ -332,8 +299,7 @@ function LogSheet({ id, logro, subio, luego, ocupados }: SheetParams) {
 
         <LastNote note={notes.past} onHide={notes.hide} />
 
-        {shownRecord ? <RecordCard note={shownRecord} /> : null}
-        {ranked ? <RankUpCard {...ranked} /> : arrived ? <RankUpCard {...arrived} /> : null}
+        {wins.cards(lifting)}
 
         <View onLayout={(e) => (panelTop.current = e.nativeEvent.layout.y)} />
         {resting ? inView.panel(<RestRunning here={ex.id} load={nextLoad} />, [90, 180]) : null}

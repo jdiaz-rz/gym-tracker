@@ -29,8 +29,8 @@ import { FixCard } from '@/ui/fix-card';
 import { BarLine, usePlates } from '@/ui/plates';
 import { Card, SmallButton } from '@/ui/primitives';
 import { SetEntry, type SetItem, type SetValues } from '@/ui/set-entry';
-import { SetLine } from '@/ui/set-line';
 import { SetMenu } from '@/ui/set-menu';
+import { SetsList } from '@/ui/sets-list';
 import { useDrops } from '@/ui/use-drops';
 import { WarmupSteps, type WarmupStep } from '@/ui/warmup-steps';
 
@@ -339,49 +339,22 @@ export function SetsPanel(props: Props) {
       {drops.button}
     </>
   );
+  /** Hacer hoy otra cantidad de series. */
+  const plan = (sets: number) => {
+    setPicked(null);
+    onPlanned(sets);
+  };
   const list = (
-    <>
-      <View style={active?.saved && !drops.entry ? { opacity: 0.6 } : { marginTop: space.md }}>
-        {items
-          .filter((i) => i !== active || drops.entry)
-          .map((i) => (
-            <View key={i.key}>
-              <SetLine
-                item={i}
-                plan={props.plan}
-                onPress={() => pick(i.key)}
-                onHold={i.saved ? () => setMenu(i) : undefined}
-              />
-              {drops.linesOf(savedOf(i))}
-            </View>
-          ))}
-      </View>
-      <View style={{ flexDirection: 'row', gap: space.sm, marginTop: space.sm }}>
-        <View style={{ flex: 1 }}>
-          <SmallButton
-            icon="remove"
-            title={k.lessSets}
-            disabled={planned <= Math.max(1, today.length)}
-            onPress={() => {
-              setPicked(null);
-              onPlanned(planned - 1);
-            }}
-          />
-        </View>
-        <View style={{ flex: 1 }}>
-          <SmallButton
-            icon="add"
-            title={k.moreSets}
-            onPress={() => {
-              setPicked(null);
-              onPlanned(total + 1);
-            }}
-          />
-        </View>
-      </View>
-      <View style={{ marginTop: space.sm }}>
-        <SmallButton icon="add" title={k.addWarmup} onPress={askWarmup} />
-      </View>
+    <SetsList
+      items={items.filter((i) => i !== active || drops.entry)}
+      plan={props.plan}
+      dim={!!active?.saved && !drops.entry}
+      dropsOf={(i) => drops.linesOf(savedOf(i))}
+      onPick={pick}
+      onHold={setMenu}
+      onLess={planned <= Math.max(1, today.length) ? null : () => plan(planned - 1)}
+      onMore={() => plan(total + 1)}
+      onWarmup={askWarmup}>
       {setup && pendingSet ? <BarLine setup={setup} variant={variant} onChange={saveSetup} /> : null}
       {menu ? (
         <SetMenu
@@ -396,7 +369,7 @@ export function SetsPanel(props: Props) {
           onClose={() => setMenu(null)}
         />
       ) : null}
-    </>
+    </SetsList>
   );
   if (drops.entry || !active?.saved)
     return (

@@ -8,7 +8,8 @@ import type { Discomfort, ExerciseFlag, Indication } from '@/domain/discomfort';
 import { loadText, longDate } from '@/domain/logging';
 import { addDays } from '@/domain/week';
 import { radius, space, useTheme } from '@/theme';
-import { Chip, Txt, IconButton } from '@/ui/primitives';
+import { Txt, IconButton } from '@/ui/primitives';
+import { Chip } from '@/ui/segments';
 
 const LEVELS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 const PER_ROW = 5;

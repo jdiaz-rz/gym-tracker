@@ -6,6 +6,7 @@ import { IMAGE_SIZES, type ImageShape, imageText } from '@/domain/outing-image';
 import { MAP } from '@/map/provider';
 import { ImageScene } from '@/ui/image-scene';
 import { ImageBrand, drawnType } from '@/ui/image-brand';
+import { ImageLevel } from '@/ui/image-level';
 
 /** Hasta dónde se aclara u oscurece el mapa detrás de la marca. */
 const BRAND_SHADE = 84;
@@ -22,6 +23,7 @@ export function OutingImage({
   textColor,
   distance,
   stats,
+  level,
 }: {
   ref: Ref<Svg>;
   shape: ImageShape;
@@ -37,6 +39,8 @@ export function OutingImage({
   /** «5,47 km», en grande; null si se quitó. */
   distance: string | null;
   stats: { label: string; value: string }[];
+  /** Null: sin el nivel. */
+  level: number | null;
 }) {
   const { width, height } = IMAGE_SIZES[shape];
   const at = imageText(
@@ -89,6 +93,7 @@ export function OutingImage({
         />
       ))}
       <ImageBrand shape={shape} color={textColor} />
+      {level === null ? null : <ImageLevel shape={shape} color={textColor} level={level} />}
       {amount ? (
         <Text x={at.side - 2} y={at.bigY} fontSize={at.big} fill={textColor} {...drawnType(650, 116)}>
           {amount}

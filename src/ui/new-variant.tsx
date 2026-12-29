@@ -10,7 +10,8 @@ import { space } from '@/theme';
 import { LeaveDialog, useLeaveGuard } from '@/ui/leave-guard';
 import { Field } from '@/ui/fields';
 import { FloatPanel } from '@/ui/pieces';
-import { Button, Chip, Txt } from '@/ui/primitives';
+import { Button, Txt } from '@/ui/primitives';
+import { Chip } from '@/ui/segments';
 import { useBodyUnit } from '@/ui/use-body-unit';
 import { UnitRow } from '@/ui/variant-data';
 

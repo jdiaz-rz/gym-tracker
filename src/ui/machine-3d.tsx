@@ -24,7 +24,8 @@ import { type Machine3D, PART_SETTING, type PartId, gripOf, machine3D } from '@/
 import { space, useTheme } from '@/theme';
 import { MachineCard } from '@/ui/machine-card';
 import type { Target } from '@/ui/machine-scene';
-import { Button, CARD_BLEED, Chip, IconButton, Txt, SmallButton } from '@/ui/primitives';
+import { Button, CARD_BLEED, IconButton, Txt, SmallButton } from '@/ui/primitives';
+import { Chip } from '@/ui/segments';
 import { useShowing } from '@/ui/pages';
 import { closedBy3D } from '@/ui/guard-3d';
 import { SafeScene } from '@/ui/safe-scene';

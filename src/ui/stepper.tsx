@@ -14,7 +14,8 @@ import { formatClock } from '@/domain/rest';
 import { TIME_STEP } from '@/domain/timed';
 import { useT } from '@/i18n';
 import { space } from '@/theme';
-import { IconButton, Segments, Txt } from '@/ui/primitives';
+import { IconButton, Txt } from '@/ui/primitives';
+import { Segments } from '@/ui/segments';
 
 /** `row`: solo, tan ancho como lo que lo contiene. `half`: dos por fila. `tall`: tres por fila, con los botones debajo. `big`: el número grande bajo su nombre. */
 type Layout = 'row' | 'half' | 'tall' | 'big';

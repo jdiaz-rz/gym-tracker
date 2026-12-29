@@ -11,10 +11,12 @@ import { type GymImageData, pickItems } from '@/domain/gym-image-pick';
 import { levelOf, pointsOf } from '@/domain/level';
 import { useT } from '@/i18n';
 import { contentWidth, space, useTheme } from '@/theme';
+import { useFigureSex } from '@/ui/current-figure';
 import { GymImage } from '@/ui/gym-image';
 import { GymImageExercises } from '@/ui/gym-image-exercises';
 import { GymLookEditor } from '@/ui/gym-image-look';
 import { ImageFrame, ImageHeaderActions, ImageMessage, useImageSend } from '@/ui/image-actions';
+import { titleOf } from '@/ui/level-names';
 import { useGains } from '@/ui/level-parts';
 import { Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
@@ -28,6 +30,7 @@ export default function GymImageScreen() {
   const db = useSQLiteContext();
   const c = useTheme();
   const t = useT();
+  const sex = useFigureSex();
   const today = useToday();
   const { height } = useWindowDimensions();
   const [data, setData] = useState<GymImageData | null>();
@@ -64,11 +67,13 @@ export default function GymImageScreen() {
       </View>
     );
   }
+  const level = gains ? levelOf(pointsOf(gains)).level : 1;
   const picked = pickItems(data, out);
   const text = gymImageText(data, picked, look, t);
   const said = [
     text.kicker,
     text.title ?? `${text.big?.amount} ${text.big?.unit}`,
+    look.level ? (titleOf(level, t, sex) ?? t.level.name(level)) : null,
     text.note,
     ...text.lines.map((l) => `${l.name} ${l.value}`),
     ...text.stats.map((s) => `${s.label}: ${s.value}`),
@@ -103,6 +108,7 @@ export default function GymImageScreen() {
             tone={look.tone}
             figure={look.figure}
             body={look.body}
+            level={look.level && gains ? level : null}
           />
         </ImageFrame>
         <ImageMessage message={sender.message} />
@@ -111,7 +117,7 @@ export default function GymImageScreen() {
         look={look}
         stats={statsOf(data, picked, look)}
         kind={data.kind}
-        level={gains ? levelOf(pointsOf(gains)).level : 1}
+        level={level}
         exercises={
           data.items.length > 1 ? (
             <GymImageExercises

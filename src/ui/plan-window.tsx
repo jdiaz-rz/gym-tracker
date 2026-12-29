@@ -11,7 +11,8 @@ import { BigStepField } from '@/ui/fields';
 import { Icon } from '@/ui/icon';
 import { TextButton } from '@/ui/pieces';
 import { KIND_ICON } from '@/ui/plan-kind';
-import { Button, Chip, Segments, Txt } from '@/ui/primitives';
+import { Button, Txt } from '@/ui/primitives';
+import { Chip, Segments } from '@/ui/segments';
 import { Window } from '@/ui/window';
 
 type By = 'km' | 'min';

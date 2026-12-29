@@ -11,7 +11,8 @@ import { formatClock, REST_STEP_SEC } from '@/domain/rest';
 import { LANG_NAMES, type LangChoice, parseLangChoice, resolveLang, setLang, useT } from '@/i18n';
 import { space } from '@/theme';
 import { useCalendarPrefs } from '@/ui/calendar-prefs';
-import { Card, IconButton, Segments, Txt } from '@/ui/primitives';
+import { Card, IconButton, Txt } from '@/ui/primitives';
+import { Segments } from '@/ui/segments';
 import { useRestTimer } from '@/ui/rest-timer';
 import { RowsCard, SettingRow } from '@/ui/setting-rows';
 

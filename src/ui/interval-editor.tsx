@@ -6,7 +6,7 @@ import type { PlanAmount } from '@/domain/outing-plan';
 import type { OutingSport } from '@/domain/sports';
 import { useT } from '@/i18n';
 import { space } from '@/theme';
-import { Segments } from '@/ui/primitives';
+import { Segments } from '@/ui/segments';
 import { RowsCard } from '@/ui/setting-rows';
 import { Stepper } from '@/ui/stepper';
 

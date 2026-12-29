@@ -9,7 +9,8 @@ import { space, useTheme } from '@/theme';
 import { ColorChoice } from '@/ui/color-choice';
 import { useMapNote } from '@/ui/map-parts';
 import { Icon, type IconName } from '@/ui/icon';
-import { Card, Chip, Segments, Txt } from '@/ui/primitives';
+import { Card, Txt } from '@/ui/primitives';
+import { Chip, Segments } from '@/ui/segments';
 import { SettingRow } from '@/ui/setting-rows';
 
 const BACKS: ImageBack[] = MAP ? ['mapa', 'negro', 'transparente'] : ['negro', 'transparente'];
@@ -34,7 +35,7 @@ export function ImageLookEditor({
   hiddenMeters: number;
   onHidden: (on: boolean) => void;
 }) {
-  const { image: k, record } = useT();
+  const { image: k, record, level } = useT();
   const route = record.route;
   const note = useMapNote();
   const [part, setPart] = useState<'lineColor' | 'textColor'>('lineColor');
@@ -98,6 +99,13 @@ export function ImageLookEditor({
           ))}
         </View>
         <Line tight />
+        <SettingRow
+          icon="level"
+          title={level.onImage}
+          detail={level.onImageHint}
+          on={look.level}
+          onPress={() => onChange({ ...look, level: !look.level })}
+        />
         <SettingRow
           icon="lock"
           title={k.hide.title}

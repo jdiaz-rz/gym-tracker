@@ -8,7 +8,8 @@ import { addDays, weekStartOf, weekdayOfDate } from '@/domain/week';
 import { useT } from '@/i18n';
 import { ZoneContext, radius, space, useTheme } from '@/theme';
 import { TextButton } from '@/ui/pieces';
-import { Button, Segments, Txt } from '@/ui/primitives';
+import { Button, Txt } from '@/ui/primitives';
+import { Segments } from '@/ui/segments';
 
 /** Día del mes en que empieza la próxima semana. */
 export const nextMondayDay = (today: string) => Number(addDays(weekStartOf(today), 7).slice(8));

@@ -21,7 +21,8 @@ import { ExercisePicker } from '@/ui/exercise-picker';
 import { LeaveDialog, useLeaveGuard } from '@/ui/leave-guard';
 import { Field } from '@/ui/fields';
 import { Wide } from '@/ui/pieces';
-import { Button, Chip, SectionLabel, Segments, Txt, SmallButton, ScreenTitle } from '@/ui/primitives';
+import { Button, SectionLabel, Txt, SmallButton, ScreenTitle } from '@/ui/primitives';
+import { Chip, Segments } from '@/ui/segments';
 
 const finish = () =>
   router.canGoBack()

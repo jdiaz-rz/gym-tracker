@@ -6,7 +6,8 @@ import type { GymImageData, GymItem } from '@/domain/gym-image-pick';
 import { useT } from '@/i18n';
 import { space } from '@/theme';
 import { PANEL, PanelTitle } from '@/ui/image-look';
-import { Card, Chip, SmallButton, Txt } from '@/ui/primitives';
+import { Card, SmallButton, Txt } from '@/ui/primitives';
+import { Chip } from '@/ui/segments';
 
 /** Con más que estos, la lista empieza cerrada para no tapar lo demás. */
 const OPEN_UP_TO = 8;

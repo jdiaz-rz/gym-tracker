@@ -13,7 +13,8 @@ import { useT } from '@/i18n';
 import { space } from '@/theme';
 import { View3D } from '@/ui/machine-3d';
 import { MachineCard } from '@/ui/machine-card';
-import { Button, Card, Segments } from '@/ui/primitives';
+import { Button, Card } from '@/ui/primitives';
+import { Segments } from '@/ui/segments';
 import { LinkRow } from '@/ui/rows';
 
 type Page = 'dibujo' | 'foto';

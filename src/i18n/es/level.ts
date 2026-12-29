@@ -3,6 +3,8 @@ const points = (n: number): string => (n === 1 ? '1 punto' : `${n.toLocaleString
 
 export const level = {
   title: 'Nivel',
+  onImage: 'Tu nivel',
+  onImageHint: 'Tu insignia, arriba a la izquierda',
   name: (n: number) => `Nivel ${n}`,
   /** Uno por cada insignia. */
   titles: ['Constante', 'Firme', 'Imparable', 'Veterano', 'Leyenda'],

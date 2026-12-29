@@ -20,7 +20,8 @@ import { LeaveDialog, useLeaveGuard } from '@/ui/leave-guard';
 import { BigStepField, Field } from '@/ui/fields';
 import { Icon } from '@/ui/icon';
 import { Warning, Wide } from '@/ui/pieces';
-import { Button, Card, Chip, ScreenTitle, SectionLabel, Segments, SmallButton, Txt } from '@/ui/primitives';
+import { Button, Card, ScreenTitle, SectionLabel, SmallButton, Txt } from '@/ui/primitives';
+import { Chip, Segments } from '@/ui/segments';
 
 /** Lo que mueven − y +. */
 const STEP = 2.5;

@@ -12,7 +12,8 @@ import { CenteredInput } from '@/ui/centered-input';
 import { DeleteVariant } from '@/ui/delete-variant';
 import { ShortField } from '@/ui/fields';
 import { Icon } from '@/ui/icon';
-import { Card, IconButton, Segments, Txt, UnitSegments, withTypeface } from '@/ui/primitives';
+import { Card, IconButton, Txt, withTypeface } from '@/ui/primitives';
+import { Segments, UnitSegments } from '@/ui/segments';
 
 export type VariantEdits = {
   onUnit: (u: WeightUnit) => void;

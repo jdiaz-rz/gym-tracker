@@ -10,6 +10,7 @@ jest.mock('expo-local-authentication', () => ({
   getEnrolledLevelAsync: async () => mockLevel,
   authenticateAsync: async () => ({ success: mockSuccess }),
 }));
+jest.mock('expo-router', () => ({}));
 jest.mock('../../../modules/private-screen', () => ({
   PrivateScreen: { hide: async (on: boolean) => void mockHidden.push(on) },
 }));
@@ -46,7 +47,15 @@ it('empieza cerrado, se abre con la huella o el PIN y se cierra al salir de la a
   await lock.unlock();
   stop();
   expect(lock.get().open).toBe(false);
-  // Mientras la pantalla está abierta, no sale en capturas ni en la lista de apps.
+});
+
+it('no sale en capturas mientras se ve, y al abrir otra pantalla encima se cierra y las demás sí salen', async () => {
+  const { lock } = await start();
+  const covered = lock.shown();
+  expect(mockHidden).toEqual([true]);
+  await lock.unlock();
+  covered();
+  expect(lock.get().open).toBe(false);
   expect(mockHidden).toEqual([true, false]);
 });
 

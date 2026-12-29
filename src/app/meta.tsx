@@ -17,7 +17,8 @@ import { LeaveDialog, useLeaveGuard } from '@/ui/leave-guard';
 import { BigStepField } from '@/ui/fields';
 import { GoalTime, readTimeGoal } from '@/ui/goal-time';
 import { Warning, Wide } from '@/ui/pieces';
-import { Button, Card, Chip, IconButton, ScreenTitle, Segments, SmallButton, Txt } from '@/ui/primitives';
+import { Button, Card, IconButton, ScreenTitle, SmallButton, Txt } from '@/ui/primitives';
+import { Chip, Segments } from '@/ui/segments';
 import { Confirm } from '@/ui/confirm';
 
 const QUICK = [

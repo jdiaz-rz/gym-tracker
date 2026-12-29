@@ -9,6 +9,8 @@ export type ImageLook = {
   shape: ImageShape;
   textColor: string;
   lineColor: string;
+  /** Se ve el nivel de la persona. */
+  level: boolean;
   stats: Record<ImageStat, boolean>;
 };
 
@@ -73,6 +75,7 @@ export const FIRST_LOOK: ImageLook = {
   shape: 'historia',
   textColor: '#FFFFFF',
   lineColor: '#E03131',
+  level: false,
   stats: { km: true, speed: true, time: true, climb: true },
 };
 
@@ -107,6 +110,7 @@ export function readLook(text: string | null): ImageLook {
     shape: saved.shape === 'cuadrada' ? 'cuadrada' : 'historia',
     textColor: isColor(saved.textColor) ? saved.textColor : FIRST_LOOK.textColor,
     lineColor: isColor(saved.lineColor) ? saved.lineColor : FIRST_LOOK.lineColor,
+    level: saved.level === true,
     stats: { km: stat('km'), speed: stat('speed'), time: stat('time'), climb: stat('climb') },
   };
 }

@@ -5,6 +5,8 @@ const points = (n: number): string => (n === 1 ? '1 point' : `${n.toLocaleString
 
 export const level: typeof es = {
   title: 'Level',
+  onImage: 'Your level',
+  onImageHint: 'Your badge, at the top left',
   name: (n) => `Level ${n}`,
   titles: ['Steady', 'Solid', 'Unstoppable', 'Veteran', 'Legend'],
   titlesHer: ['Steady', 'Solid', 'Unstoppable', 'Veteran', 'Legend'],

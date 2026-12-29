@@ -10,7 +10,8 @@ import { type CalendarMark, markLabel, monthGrid, monthRange, shiftMonth, shownM
 import { monthKey } from '@/domain/month';
 import { space, useTheme } from '@/theme';
 import { useCalendarPrefs } from '@/ui/calendar-prefs';
-import { Card, IconButton, Segments, Txt } from '@/ui/primitives';
+import { Card, IconButton, Txt } from '@/ui/primitives';
+import { Segments } from '@/ui/segments';
 import { LinkRow, SwitchRow } from '@/ui/rows';
 import { useToday } from '@/ui/use-today';
 

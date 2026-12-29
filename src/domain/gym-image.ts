@@ -37,6 +37,8 @@ export type GymLook = {
   tint: BodyTint | null;
   /** El tono de lo que no se trabajó; null: el que mejor se ve en ese fondo. */
   figure: Tone | null;
+  /** Se ve el nivel de la persona. */
+  level: boolean;
   stats: Record<GymStat, boolean>;
 };
 
@@ -49,6 +51,7 @@ const FIRST: GymLook = {
   textColor: '#FFFFFF',
   tint: null,
   figure: null,
+  level: false,
   stats: {
     sets: true,
     time: true,
@@ -99,6 +102,7 @@ export function readGymLook(text: string | null): GymLook {
     textColor: isColor(saved.textColor) ? saved.textColor : textOn(ground),
     tint: isTint(saved.tint) ? saved.tint : null,
     figure: TONES.find((x) => x === saved.figure) ?? null,
+    level: saved.level === true,
     stats: Object.fromEntries((Object.keys(FIRST.stats) as GymStat[]).map((id) => [id, stat(id)])) as Record<
       GymStat,
       boolean

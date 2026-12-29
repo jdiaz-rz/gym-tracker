@@ -13,7 +13,8 @@ import { space, useTheme } from '@/theme';
 import { LevelLine } from '@/ui/discomfort-ui';
 import { Icon } from '@/ui/icon';
 import { LevelBar, TextButton } from '@/ui/pieces';
-import { Card, Chip, Txt, SmallButton } from '@/ui/primitives';
+import { Card, Txt, SmallButton } from '@/ui/primitives';
+import { Chip } from '@/ui/segments';
 
 const MAX_SWAPS = 8;
 

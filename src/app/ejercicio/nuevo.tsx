@@ -14,7 +14,8 @@ import { LeaveDialog, useLeaveGuard } from '@/ui/leave-guard';
 import { BodyPanel } from '@/ui/body-panel';
 import { Field } from '@/ui/fields';
 import { Wide } from '@/ui/pieces';
-import { Button, Chip, ScreenTitle, SectionLabel, Segments, Txt } from '@/ui/primitives';
+import { Button, ScreenTitle, SectionLabel, Txt } from '@/ui/primitives';
+import { Chip, Segments } from '@/ui/segments';
 import { useBodyUnit } from '@/ui/use-body-unit';
 import { UnitRow } from '@/ui/variant-data';
 

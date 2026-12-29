@@ -13,7 +13,8 @@ import type { IconName } from '@/ui/icon';
 import { PANEL, PanelTitle } from '@/ui/image-look';
 import { SceneSample } from '@/ui/image-scene';
 import { FigureTiles, Tile, Tiles, TintTiles } from '@/ui/image-tiles';
-import { Card, Segments, Txt } from '@/ui/primitives';
+import { Card, Txt } from '@/ui/primitives';
+import { Segments } from '@/ui/segments';
 import { RowsCard, SettingRow } from '@/ui/setting-rows';
 import { Squares } from '@/ui/squares';
 
@@ -171,6 +172,13 @@ function DataPart({
             onPress={() => set([id], !look.stats[id])}
           />
         ))}
+        <SettingRow
+          icon="level"
+          title={t.level.onImage}
+          detail={t.level.onImageHint}
+          on={look.level}
+          onPress={() => onChange({ ...look, level: !look.level })}
+        />
         {totals.length ? (
           <SettingRow
             icon="progress"

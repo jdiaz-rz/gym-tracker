@@ -23,7 +23,8 @@ import { radius, space, useTheme } from '@/theme';
 import { BigStepField } from '@/ui/fields';
 import { TextButton } from '@/ui/pieces';
 import { PlanBars } from '@/ui/plan-bars';
-import { Button, Segments, Txt } from '@/ui/primitives';
+import { Button, Txt } from '@/ui/primitives';
+import { Segments } from '@/ui/segments';
 import { Window } from '@/ui/window';
 
 const COUNTS = ['1', '2', '3', '4', '5', '6'] as const;

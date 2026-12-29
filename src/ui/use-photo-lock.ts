@@ -1,5 +1,6 @@
 // El candado de las fotos del cuerpo: se abre con la huella, la cara o el PIN del celular, y se cierra al salir.
 import * as LocalAuthentication from 'expo-local-authentication';
+import { useFocusEffect } from 'expo-router';
 import { useState, useSyncExternalStore } from 'react';
 import { AppState } from 'react-native';
 
@@ -42,7 +43,6 @@ export function createPhotoLock() {
         .catch(() => false)
         // Sin huella ni PIN no hay con qué cerrar: se ven, y la pantalla lo advierte.
         .then((lockable) => set({ lockable }));
-      PrivateScreen?.hide(true).catch(() => undefined);
       let leftAt = 0;
       const listener = AppState.addEventListener('change', (now) => {
         if (now === 'background') {
@@ -54,6 +54,13 @@ export function createPhotoLock() {
         onChange = () => undefined;
         state = { ...state, open: false };
         listener.remove();
+      };
+    },
+    /** Mientras Fotos es la pantalla de encima no sale en capturas. Si otra la tapa, se cierra y eso termina. */
+    shown: () => {
+      PrivateScreen?.hide(true).catch(() => undefined);
+      return () => {
+        set({ open: false });
         PrivateScreen?.hide(false).catch(() => undefined);
       };
     },
@@ -74,6 +81,7 @@ export type PhotoLock = ReturnType<typeof createPhotoLock>;
 
 export function usePhotoLock() {
   const [lock] = useState(createPhotoLock);
+  useFocusEffect(lock.shown);
   const { lockable, open } = useSyncExternalStore(lock.subscribe, lock.get, lock.get);
   return { lockable, open: lockable === false || (lockable === true && open), lock };
 }

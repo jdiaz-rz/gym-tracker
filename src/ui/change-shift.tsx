@@ -13,7 +13,8 @@ import type { Dict } from '@/i18n/es';
 import { space, useTheme } from '@/theme';
 import { ChangePage, finishChange, nameOfDay } from '@/ui/change-page';
 import { Warning, Wide } from '@/ui/pieces';
-import { Button, Card, Segments, Txt } from '@/ui/primitives';
+import { Button, Card, Txt } from '@/ui/primitives';
+import { Segments } from '@/ui/segments';
 import { WeekStrip } from '@/ui/week-strip';
 
 /** «Hoy», «Mañana» o «Viernes». */
