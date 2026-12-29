@@ -135,7 +135,12 @@ export function YearCalendar({
                       accessibilityLabel={k.seeMonth(name)}
                       onPress={() => onMonth(at)}
                       style={({ pressed }) => ({ flex: 1, maxWidth: 130, gap: 9, opacity: pressed ? 0.6 : 1 })}>
-                      <Txt style={{ fontWeight: '600', color: today.startsWith(at) ? c.text : c.textSoft }}>{name}</Txt>
+                      <Txt
+                        numberOfLines={1}
+                        maxFontSizeMultiplier={1.1}
+                        style={{ fontWeight: '600', color: today.startsWith(at) ? c.text : c.textSoft }}>
+                        {name}
+                      </Txt>
                       <MiniMonth year={year} month={month} marks={marks} today={today} />
                     </Pressable>
                   );

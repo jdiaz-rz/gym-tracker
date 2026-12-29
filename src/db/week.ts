@@ -13,8 +13,10 @@ import {
   itemOf,
   updateItem,
 } from '@/domain/today';
+import { isWhole } from '@/domain/calendar';
 import { type Mark, type PlannedDay, addDays, basePlan, dayOn, weekStartOf, withStored } from '@/domain/week';
 
+import { loadDoneDays } from './calendar';
 import { type CycleState, loadCycle } from './cycle';
 import { type Deload, applyDeload, currentDeload } from './deload';
 import { getActiveRoutine, getRoutine } from './routine';
@@ -27,6 +29,10 @@ export type Week = {
   plan: PlannedDay[];
   /** Días de rutina con al menos una serie esta semana. */
   done: Set<string>;
+  /** De esos, los que quedaron con series por hacer. */
+  partial: Set<string>;
+  /** Nada anotado antes de esta semana. */
+  first: boolean;
   /** Día que toca hoy, con los cambios de hoy (orden, sumados, agregados…). null = hoy es libre. */
   todayDay: RoutineDay | null;
   /** Día que se saltó hoy (para poder deshacerlo). */
@@ -96,17 +102,13 @@ export async function loadWeek(db: SQLiteDatabase, routine: Routine, today: stri
   if (cycle?.now.kind === 'dia' && !dayOn(plan, today)) {
     plan = [...plan, { dayId: cycle.now.dayId, date: today, mark: 'normal' }];
   }
-  const doneRows = await db.getAllAsync<{ routine_day_id: string }>(
-    `SELECT DISTINCT se.routine_day_id FROM session se
-     WHERE se.date BETWEEN ? AND ? AND se.routine_day_id IS NOT NULL
-       AND EXISTS (SELECT 1 FROM exercise_set st WHERE st.session_id = se.id)`,
-    weekStart,
-    addDays(weekStart, 6),
-  );
+  const trained = (await loadDoneDays(db, weekStart, addDays(weekStart, 6))).filter((d) => d.day !== null);
+  const whole = new Set(trained.filter(isWhole).map((d) => d.day));
   const setsToday = await db.getFirstAsync<{ n: number }>(
     `SELECT COUNT(*) AS n FROM exercise_set st JOIN session se ON se.id = st.session_id WHERE se.date = ?`,
     today,
   );
+  const before = await db.getFirstAsync(`SELECT 1 FROM session WHERE date < ? LIMIT 1`, weekStart);
   const byId = (id: string | undefined) => routine.days.find((d) => d.id === id) ?? null;
   const base = byId(dayOn(plan, today)?.dayId);
   let todayItems: TodayItem[] = [];
@@ -125,7 +127,9 @@ export async function loadWeek(db: SQLiteDatabase, routine: Routine, today: stri
     today,
     weekStart,
     plan,
-    done: new Set(doneRows.map((r) => r.routine_day_id)),
+    done: new Set(trained.map((d) => d.day!)),
+    partial: new Set(trained.filter((d) => !whole.has(d.day)).map((d) => d.day!)),
+    first: before === null,
     todayDay: base && { ...base, exercises: list },
     skippedToday: base ? null : byId(skipped?.dayId),
     extras,

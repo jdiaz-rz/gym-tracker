@@ -1,7 +1,8 @@
 // Un número grande para escribir, con − y + debajo: la carga y las repeticiones de una serie.
-import { type KeyboardTypeOptions, Pressable, TextInput, View } from 'react-native';
+import { type KeyboardTypeOptions, Pressable, View } from 'react-native';
 
 import { radius, space, useTheme } from '@/theme';
+import { Input } from '@/ui/input';
 import { Icon } from '@/ui/icon';
 import { Txt, withTypeface } from '@/ui/primitives';
 
@@ -52,7 +53,7 @@ export function BigNumber({
       <Txt variant="small" muted>
         {label}
       </Txt>
-      <TextInput
+      <Input
         value={value}
         onChangeText={onChange}
         onSubmitEditing={onSubmit}

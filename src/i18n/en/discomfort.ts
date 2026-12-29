@@ -186,8 +186,8 @@ export const discomfort: Dict['discomfort'] = {
     include: 'Include my discomforts and instructions',
     includeHint:
       'They’re health data and would stay in the AI where you paste the text. They’re only included if you tick the box.',
-    noMuscle: (muscle) => `don't train ${muscle.toLowerCase()}`,
-    noExercise: (name) => `don't do ${name}`,
+    noMuscle: (muscle) => `don’t train ${muscle.toLowerCase()}`,
+    noExercise: (name) => `don’t do ${name}`,
     cap: (name, weight) => `${name} ${weight} maximum`,
     pro: (list) => `a professional told me: ${list}`,
   },

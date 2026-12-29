@@ -119,6 +119,7 @@ export function KindRow({ row, today }: { row: Row; today: string }) {
                 variant="small"
                 numberOfLines={1}
                 adjustsFontSizeToFit
+                maxFontSizeMultiplier={1.05}
                 style={{ marginTop: 4, fontWeight: '600', color: s.date || here ? c.text : c.textFaint }}>
                 {k.step(s.step)}
               </Txt>

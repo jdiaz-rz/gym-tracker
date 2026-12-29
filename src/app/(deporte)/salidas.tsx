@@ -88,7 +88,7 @@ function History({ sport, mes }: { sport: ReturnType<typeof useOutingSport>; mes
             marks={marks}
             today={today}
             size={prefs.dots ? MONTH_DOT : undefined}
-            onDay={{ label: k.see, open: setDay }}
+            onDay={{ label: (date) => k.see(longDate(date, t)), open: setDay }}
           />
         </View>
         <OutingLegend />

@@ -75,7 +75,12 @@ export function ThemeSettings() {
                 {s === 'oscuro' ? null : <Page of="claro" />}
               </View>
             </View>
-            <Txt style={{ fontSize: 15, lineHeight: 20, fontWeight: '600' }}>{k.names[s]}</Txt>
+            <Txt
+              numberOfLines={1}
+              maxFontSizeMultiplier={1.1}
+              style={{ fontSize: 15, lineHeight: 20, fontWeight: '600' }}>
+              {k.names[s]}
+            </Txt>
           </Pressable>
         ))}
       </View>

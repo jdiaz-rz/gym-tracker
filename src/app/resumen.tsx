@@ -24,7 +24,7 @@ import { Icon } from '@/ui/icon';
 import { LevelUpCard } from '@/ui/level-parts';
 import { DayNote } from '@/ui/note';
 import { Wide } from '@/ui/pieces';
-import { Button, Card, IconButton, SectionLabel, Txt } from '@/ui/primitives';
+import { Button, Card, DayTitle, IconButton, SectionLabel, Txt } from '@/ui/primitives';
 import {
   FIGURE_GAP,
   AllLifts,
@@ -121,9 +121,7 @@ export default function SummaryScreen() {
               <Txt style={{ flex: 1, color: c.textSoft }}>{capitalize(longDate(today, t))}</Txt>
               <IconButton icon="close" label={s.close} onPress={close} />
             </View>
-            <Txt accessibilityRole="header" variant="hero" style={{ marginTop: 20, maxWidth: 230 }}>
-              {(day?.name ?? s.workout).replace(/\s*\/\s*/g, '/\n')}
-            </Txt>
+            <DayTitle style={{ marginTop: 20, maxWidth: 230 }}>{day?.name ?? s.workout}</DayTitle>
             {sets ? (
               <Txt style={{ marginTop: 6, color: c.textSoft }}>{left.length ? s.partly : s.done}</Txt>
             ) : (

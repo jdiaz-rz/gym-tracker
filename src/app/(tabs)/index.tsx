@@ -4,6 +4,7 @@ import { View } from 'react-native';
 
 import { useT } from '@/i18n';
 import { type Week, dayAsPlanned, saveWeek } from '@/db/week';
+import { firstDay, firstWeek, nextMonday, waitsForMonday } from '@/domain/first-week';
 import { capitalize, longDate } from '@/domain/logging';
 import type { Routine } from '@/domain/routine';
 import { type Mark, relativeDay, setMark } from '@/domain/week';
@@ -69,12 +70,16 @@ export default function TodayScreen() {
   const restToday = cycle?.now.kind === 'descanso' ? cycle.now : null;
   const next = week ? nextOf(week) : undefined;
   // Lo que se dice arriba cuando no hay entrenamiento.
-  const idle = !week || day ? null : restToday ? s.restDay : week.skippedToday ? s.skippedTitle : s.restDay;
+  const waits = !!week && !day && waitsForMonday(week);
+  const idle =
+    !week || day ? null : waits ? s.waitTitle : restToday ? s.restDay : week.skippedToday ? s.skippedTitle : s.restDay;
   const idleText = restToday
     ? `${s.restText}\n${t.routines.cycle.restCount(restToday.n, restToday.of)}`
-    : !restToday && week?.skippedToday
-      ? s.skippedText(week.skippedToday.name)
-      : s.restText;
+    : waits
+      ? s.waitText
+      : week?.skippedToday
+        ? s.skippedText(week.skippedToday.name)
+        : s.restText;
 
   return (
     <DragScroll
@@ -88,7 +93,7 @@ export default function TodayScreen() {
         progress={progress}
         extras={week?.extras.length ?? 0}
         skipped={
-          idle && week?.skippedToday && !restToday
+          idle && week?.skippedToday && !restToday && !waits
             ? { day: week.skippedToday, onUndo: () => mark(week.skippedToday!.id, 'normal') }
             : undefined
         }
@@ -176,6 +181,16 @@ export default function TodayScreen() {
               </>
             ) : cycle?.now.kind === 'descanso' ? (
               <CycleRest week={week} routine={state.routine} onChanged={reload} />
+            ) : waits ? (
+              <RestDay
+                when={capitalize(relativeDay(nextMonday(today), today, t))}
+                next={firstDay(state.routine)}
+                train={{
+                  title: s.startToday,
+                  icon: 'play',
+                  onPress: () => saveWeek(db, week.weekStart, firstWeek(state.routine, 'hoy', today)).then(changed),
+                }}
+              />
             ) : (
               <RestDay
                 when={next ? capitalize(relativeDay(next.date!, week.today, t)) : ''}

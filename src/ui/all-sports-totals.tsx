@@ -144,7 +144,7 @@ export function TotalTiles({
         const [value, unit] = valueOf(row, now, t);
         return (
           <Card inset key={row} style={{ flexGrow: 1, flexBasis: '45%', padding: space.lg, paddingBottom: 14 }}>
-            <Txt variant="number" numberOfLines={1} style={{ fontSize: 28, lineHeight: 32 }}>
+            <Txt variant="number" numberOfLines={1} adjustsFontSizeToFit style={{ fontSize: 28, lineHeight: 32 }}>
               {value}
               {unit ? (
                 <Txt variant="small" style={{ letterSpacing: 0, fontWeight: '600' }}>

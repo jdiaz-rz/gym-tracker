@@ -10,9 +10,10 @@ import {
   type TextStyle,
   View,
   type ViewProps,
+  useWindowDimensions,
 } from 'react-native';
 
-import { ZoneContext, font, radius, space, touch, typeface, useTheme } from '@/theme';
+import { ZoneContext, contentWidth, font, radius, space, touch, typeface, useTheme } from '@/theme';
 import { Icon, type IconName } from '@/ui/icon';
 
 type TxtVariant = keyof typeof font;
@@ -24,6 +25,9 @@ export function withTypeface(style: StyleProp<TextStyle>, weight = 400, width = 
   return { fontVariant: ['tabular-nums'], ...flat, ...typeface(asked > 0 ? asked : weight, width) };
 }
 
+/** Cuánto crece una letra con la letra grande del celular: las que ya son grandes, menos, para que quepan. */
+export const growthOf = (fontSize: number): number => (fontSize >= 28 ? 1.1 : fontSize >= 19 ? 1.2 : 1.4);
+
 export function Txt({
   variant = 'body',
   muted,
@@ -32,11 +36,33 @@ export function Txt({
 }: TextProps & { variant?: TxtVariant; muted?: boolean }) {
   const c = useTheme();
   const { weight, width, ...size } = { width: 100, ...font[variant] };
-  return <Text style={withTypeface([size, { color: muted ? c.textMuted : c.text }, style], weight, width)} {...rest} />;
+  const shown = withTypeface([size, { color: muted ? c.textMuted : c.text }, style], weight, width);
+  return <Text maxFontSizeMultiplier={growthOf(shown.fontSize ?? size.fontSize)} style={shown} {...rest} />;
 }
 
 /** Ancho de una letra del título, según su tamaño (la «m» es más ancha y la «i» más angosta). */
 const TITLE_LETTER = 0.69;
+
+/** El tamaño con el que la palabra más larga cabe en `room`, contando la letra grande del celular; null si ya cabe. */
+function useFitted(text: string, room: number, size: number, grown = growthOf(size)): TextStyle | null {
+  const { fontScale } = useWindowDimensions();
+  const longest = Math.max(...text.split(/\s+/).map((w) => w.length));
+  const fits = Math.floor(room / (longest * TITLE_LETTER * Math.min(fontScale, grown)));
+  return fits < size ? { fontSize: fits, lineHeight: Math.round(fits * 1.13) } : null;
+}
+
+/** El título de un día junto a su cuerpo. Un nombre doble («Brazo/Hombro») va en dos líneas y se achica si no cabe. */
+export function DayTitle({ children, style }: { children: string; style?: StyleProp<TextStyle> }) {
+  const { width } = useWindowDimensions();
+  const text = children.replace(/\s*\/\s*/g, '/\n');
+  // Lo que ocupan el cuerpo y el borde: en el celular más angosto quedan 160.
+  const small = useFitted(text, Math.min(width, contentWidth.maxWidth) - 200, font.hero.fontSize);
+  return (
+    <Txt accessibilityRole="header" variant="hero" style={[style, small]}>
+      {text}
+    </Txt>
+  );
+}
 
 /** Título de una pantalla. Los largos (el nombre de un ejercicio) van un poco más pequeños. */
 export function ScreenTitle({
@@ -50,9 +76,7 @@ export function ScreenTitle({
   room?: number;
 }) {
   const variant = children.length > 12 ? 'titleLong' : 'title';
-  const longest = Math.max(...children.split(/\s+/).map((w) => w.length));
-  const fits = Math.floor(room / (longest * TITLE_LETTER));
-  const small = fits < font[variant].fontSize ? { fontSize: fits, lineHeight: Math.round(fits * 1.13) } : null;
+  const small = useFitted(children, room, font[variant].fontSize);
   return (
     <Txt accessibilityRole="header" variant={variant} style={[small, style]}>
       {children}

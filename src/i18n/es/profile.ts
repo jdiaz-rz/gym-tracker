@@ -5,6 +5,7 @@ export const profile = {
   weight: 'Peso corporal',
   weightToday: (unit: string) => `Tu peso de hoy (${unit})`,
   save: 'Anotar mi peso de hoy',
+  writeWeight: 'Toca el número y escribe tu peso.',
   fixToday: 'Corregir el peso de hoy',
   invalid: 'Escribe tu peso en números, por ejemplo 72,5. Revisa también si es kg o lb.',
   saved: (weight: string) => `Anotado: ${weight}.`,

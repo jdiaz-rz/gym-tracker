@@ -41,6 +41,8 @@ export function WeekBars({
     <Txt
       variant="small"
       numberOfLines={1}
+      adjustsFontSizeToFit
+      maxFontSizeMultiplier={1.1}
       style={{ position: 'absolute', left: 0, right: 0, top, fontSize: 13, color: c.textMuted }}>
       {format(value)}
     </Txt>

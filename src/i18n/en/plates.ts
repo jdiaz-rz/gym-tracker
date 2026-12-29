@@ -4,7 +4,7 @@ export const plates: Dict['plates'] = {
   perSide: (what) => `${what} per side`,
   onlyBar: 'Just the bar',
   lessThanBar: (bar) => `Less than the bar (${bar})`,
-  notExact: (near) => `Your plates can't make this exactly: ${near}`,
+  notExact: (near) => `Your plates can’t make this exactly: ${near}`,
   or: ' or ',
   bar: (weight) => `${weight} bar`,
   change: 'Change',
@@ -15,7 +15,7 @@ export const plates: Dict['plates'] = {
   hint: 'The weight you log should include the bar. If you only log the plates, enter 0.',
   saveKind: (kind) => `Save for all: ${kind}`,
   saveOne: 'Only for this exercise',
-  hide: "Don't show plates here",
+  hide: 'Don’t show plates here',
   less: (weight) => `Lower ${weight}`,
   more: (weight) => `Raise ${weight}`,
   settings: {
@@ -24,7 +24,7 @@ export const plates: Dict['plates'] = {
     barsHint: 'If you leave one empty, the app asks when you do an exercise with it.',
     plate: (weight) => `${weight} plate`,
     plates: 'Plates your gym has',
-    platesHint: "Turn off the ones it doesn't have: only the selected ones are used.",
+    platesHint: 'Turn off the ones it doesn’t have: only the selected ones are used.',
     detail: (bar, count) => `${bar ? `${bar} bar, ` : ''}${count} ${count === 1 ? 'plate' : 'plates'}`,
   },
 };

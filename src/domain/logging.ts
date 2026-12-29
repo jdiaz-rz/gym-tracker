@@ -2,6 +2,7 @@
 import type { Drop } from './drops';
 import type { Dict } from '@/i18n/es';
 
+import { now } from './clock';
 import { formatClock } from './rest';
 import { type WeightUnit, fromKg } from './units';
 
@@ -102,13 +103,24 @@ export function proposedReps(
   return (own.at(-1) ?? previous[n] ?? previous.at(-1) ?? today.at(-1))?.reps ?? null;
 }
 
-/** "lun 14 dic" ("Mon, Dec 14") a partir de AAAA-MM-DD. */
+const HALF_YEAR_MS = 182 * 86400000;
+
+/** El año, solo si es otro y la fecha queda a más de medio año: antes de eso se entiende sin él. */
+function yearIfFar(day: Date): 'numeric' | undefined {
+  const today = now();
+  const far = Math.abs(today.getTime() - day.getTime()) > HALF_YEAR_MS;
+  return far && day.getFullYear() !== today.getFullYear() ? 'numeric' : undefined;
+}
+
+/** "lun 14 dic" ("Mon, Dec 14") a partir de AAAA-MM-DD, con el año si hace falta. */
 export function shortDate(date: string, t: Dict): string {
   const [y, m, d] = date.split('-').map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString(t.common.locale, {
+  const day = new Date(y, m - 1, d);
+  return day.toLocaleDateString(t.common.locale, {
     weekday: 'short',
     day: 'numeric',
     month: 'short',
+    year: yearIfFar(day),
   });
 }
 
@@ -122,16 +134,23 @@ export function fullDayMonth(date: string, today: string, t: Dict): string {
   });
 }
 
-/** "21 de dic" ("Dec 21") a partir de AAAA-MM-DD. */
+/** "21 de dic" ("Dec 21") a partir de AAAA-MM-DD, con el año si hace falta. */
 export function dayMonth(date: string, t: Dict): string {
   const [y, m, d] = date.split('-').map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString(t.common.locale, { day: 'numeric', month: 'short' });
+  const day = new Date(y, m - 1, d);
+  return day.toLocaleDateString(t.common.locale, { day: 'numeric', month: 'short', year: yearIfFar(day) });
 }
 
-/** "domingo, 20 de diciembre" ("Sunday, December 20") a partir de AAAA-MM-DD. */
+/** "domingo, 20 de diciembre" ("Sunday, December 20") a partir de AAAA-MM-DD, con el año si hace falta. */
 export function longDate(date: string, t: Dict): string {
   const [y, m, d] = date.split('-').map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString(t.common.locale, { weekday: 'long', day: 'numeric', month: 'long' });
+  const day = new Date(y, m - 1, d);
+  return day.toLocaleDateString(t.common.locale, {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: yearIfFar(day),
+  });
 }
 
 /** Con mayúscula inicial: «miércoles» → «Miércoles». */

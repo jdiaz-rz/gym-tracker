@@ -144,7 +144,12 @@ function Count({
       <Txt variant="heading" style={{ fontSize: 30, lineHeight: 34, color }}>
         {n}
       </Txt>
-      <Txt variant="small" numberOfLines={1} adjustsFontSizeToFit style={{ fontWeight: '500', color }}>
+      <Txt
+        variant="small"
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        maxFontSizeMultiplier={1.05}
+        style={{ fontWeight: '500', color }}>
         {label(n)}
       </Txt>
     </Pressable>

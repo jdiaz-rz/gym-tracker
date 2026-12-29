@@ -55,7 +55,20 @@ export function rankSteps(liftId: string, person: Person, date: string, ease = 1
   if (!lift || body === null) return null;
   const rows: readonly (readonly number[])[] = RANK_TABLES[lift.base][person.sex];
   const age = person.birthDate === null ? null : ageOn(person.birthDate, date);
-  const factor = age === null ? 1 : along(AGES, BY_AGE[person.sex][ageCurve(lift.base)], age);
+  const key = `${lift.base} ${person.sex} ${body} ${age}`;
+  let steps = known.get(key);
+  if (!steps) {
+    steps = baseSteps(rows, body, age === null ? 1 : along(AGES, BY_AGE[person.sex][ageCurve(lift.base)], age));
+    if (known.size > 500) known.clear();
+    known.set(key, steps);
+  }
+  return steps.map((kg) => kg * lift.ratio * ease);
+}
+
+/** Lo que ya salió de las tablas: con años de series se pide miles de veces lo mismo. */
+const known = new Map<string, number[]>();
+
+function baseSteps(rows: readonly (readonly number[])[], body: number, factor: number): number[] {
   return RANKS.slice(1).map((_, i) => {
     // Pesar más nunca pide menos: en las clases con poca gente el dato a veces baja.
     let top = 0;
@@ -65,7 +78,7 @@ export function rankSteps(liftId: string, person: Person, date: string, ease = 1
       kg,
       body,
     );
-    return at * factor * lift.ratio * ease;
+    return at * factor;
   });
 }
 
@@ -162,7 +175,9 @@ function recentBest(ranked: Ranked[]): Ranked {
 /** Los rangos a los que fue llegando, sin las bajadas. Si en un día pasó varios, queda el último. */
 function climbs(ranked: Ranked[]): Ranked[] {
   const out: Ranked[] = [];
-  for (const r of [...ranked].sort((x, y) => x.best.date.localeCompare(y.best.date) || x.score - y.score)) {
+  for (const r of [...ranked].sort((x, y) =>
+    x.best.date === y.best.date ? x.score - y.score : x.best.date < y.best.date ? -1 : 1,
+  )) {
     const last = out.at(-1);
     if (last && Math.floor(r.score) <= Math.floor(last.score)) continue;
     if (last?.best.date === r.best.date) out.pop();

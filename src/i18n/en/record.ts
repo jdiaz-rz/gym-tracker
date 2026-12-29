@@ -42,7 +42,7 @@ export const record: Dict['record'] = {
     time: (time) => `Time: ${time}`,
     pace: (time) => `This kilometer: ${time}`,
     speed: (kmh) => `Speed: ${kmh} kilometers per hour`,
-    target: (amount) => `You completed today's goal: ${amount}.`,
+    target: (amount) => `You completed today’s goal: ${amount}.`,
   },
   going: {
     channel: 'Your outing in progress',
@@ -83,7 +83,7 @@ export const record: Dict['record'] = {
   finish: 'Finish',
   hold: 'Press and hold "Finish" to save the outing.',
   discard: 'Discard this outing',
-  discardAsk: "What you have recorded is deleted and can't be recovered.",
+  discardAsk: 'What you have recorded is deleted and can’t be recovered.',
   discardYes: 'Yes, discard',
   short: {
     title: 'No outing to save',
@@ -92,7 +92,7 @@ export const record: Dict['record'] = {
   },
   notice: { title: 'Recording your outing', body: 'Measuring your route. Tap to go back to the app.' },
   problems: {
-    permiso: "Without the location permission it can't record. Give it to the app in the phone settings.",
+    permiso: 'Without the location permission it can’t record. Give it to the app in the phone settings.',
     aproximada: 'The permission is set to "Approximate". Change it to "Precise" in the phone settings.',
     apagado: 'The phone location is off. Turn it on and tap "Start" again.',
     error: (why) => `Could not start: ${why}`,

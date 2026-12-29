@@ -33,5 +33,9 @@ export function firstWeek(routine: Routine, start: Start, today: string): Planne
   });
 }
 
+/** Eligió empezar el lunes: esta semana todavía no hay nada que hacer ni nada que se haya saltado. */
+export const waitsForMonday = (week: { first: boolean; plan: PlannedDay[] }): boolean =>
+  week.first && week.plan.length > 0 && week.plan.every((p) => p.mark === 'saltado');
+
 /** El lunes en que empieza quien decide esperar. */
 export const nextMonday = (today: string) => addDays(weekStartOf(today), 7);

@@ -189,10 +189,16 @@ function SetBoxes({ sets }: { sets: Box[] }) {
               <Txt
                 numberOfLines={1}
                 adjustsFontSizeToFit
+                maxFontSizeMultiplier={1.1}
                 style={{ fontWeight: '600', color: s.quiet ? c.textMuted : c.text }}>
                 {s.text}
               </Txt>
-              <Txt muted numberOfLines={1} adjustsFontSizeToFit style={{ fontSize: 13, lineHeight: 18 }}>
+              <Txt
+                muted
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                maxFontSizeMultiplier={1.1}
+                style={{ fontSize: 13, lineHeight: 18 }}>
                 {s.note}
               </Txt>
             </View>

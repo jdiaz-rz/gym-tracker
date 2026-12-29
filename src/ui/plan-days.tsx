@@ -101,7 +101,8 @@ export function FreeDays({
                 <Txt style={{ fontWeight: '600' }}>{t.common.weekdays[day]}</Txt>
                 {gym(day) ? (
                   <Txt variant="small" muted style={{ fontSize: 13 }}>
-                    {gym(day)}
+                    {/* Un nombre doble («Pecho/Espalda») se parte en la barra, no a mitad de palabra. */}
+                    {gym(day)!.replace(/\//g, '/\u200B')}
                   </Txt>
                 ) : null}
               </View>

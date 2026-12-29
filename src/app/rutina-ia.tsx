@@ -3,7 +3,7 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useEffect, useState } from 'react';
-import { Platform, Pressable, ScrollView, Share, TextInput, View } from 'react-native';
+import { Platform, Pressable, ScrollView, Share, View } from 'react-native';
 
 import { useT } from '@/i18n';
 import { listExercises } from '@/db/catalog';
@@ -12,6 +12,7 @@ import { type Chosen, createFromText, matchExercises } from '@/db/routine-text';
 import type { Profile } from '@/domain/profile';
 import { type TextRoutine, parseRoutineText } from '@/domain/routine-text';
 import { contentWidth, radius, space, touch, useTheme } from '@/theme';
+import { Input } from '@/ui/input';
 import { AiReview } from '@/ui/ai-review';
 import { bodyForAi } from '@/ui/discomfort-ui';
 import { ExercisePicker } from '@/ui/exercise-picker';
@@ -204,7 +205,7 @@ export default function AiRoutineScreen() {
               <NumberBox on n={2} size={34} />
               <Txt style={{ flex: 1 }}>{k.step2}</Txt>
             </View>
-            <TextInput
+            <Input
               multiline
               value={text}
               onChangeText={setText}

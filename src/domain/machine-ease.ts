@@ -3,8 +3,7 @@
 import type { Muscle } from './anatomy';
 import { RANK_LIFTS } from './rank-lifts';
 import { type Person, type RankSet, kgAt, movesBody, placeOf, rankSteps, strength } from './ranks';
-import { daysBetween } from './records';
-import { weekStartOf } from './week';
+import { addDays, weekStartOf } from './week';
 
 export type EaseVariant = {
   id: string;
@@ -101,29 +100,35 @@ type Measure = { factor: number; weeks: number; against: string };
  * que un día flojo no la mueva.
  */
 function measure(v: EaseVariant, others: EaseVariant[], sets: Sets, person: Person): Measure | null {
-  const found: { ratio: number; against: string }[] = [];
+  /** De la semana más nueva a la más vieja. */
+  const last: { ratio: number; against: string }[] = [];
   const candidates = others.flatMap((o) => sets.get(o.id) ?? []);
   const raw = !(v.lift in RANK_LIFTS);
-  for (const own of weekBests(sets.get(v.id) ?? [], person)) {
+  for (const own of weekBests(sets.get(v.id) ?? [], person).reverse()) {
+    if (last.length === LAST_WEEKS) break;
+    const [from, to] = [addDays(own.date, -NEAR_DAYS), addDays(own.date, NEAR_DAYS)];
     let top: { kg: number; against: string } | null = null;
     for (const s of candidates) {
-      if (Math.abs(daysBetween(s.date, own.date)) > NEAR_DAYS) continue;
+      if (s.date < from || s.date > to) continue;
       const kg = raw ? strength(s, person) : expected(s, v.lift, person);
       if (kg !== null && kg > (top?.kg ?? 0)) top = { kg, against: s.variantId };
     }
-    if (top) found.push({ ratio: strength(own, person) / top.kg, against: top.against });
+    if (top) last.push({ ratio: strength(own, person) / top.kg, against: top.against });
   }
-  const last = found.slice(-LAST_WEEKS);
   if (last.length === 0) return null;
   const factor = Math.min(LIMITS[1], Math.max(LIMITS[0], median(last.map((f) => f.ratio))));
-  return { factor, weeks: last.length, against: last[last.length - 1].against };
+  return { factor, weeks: last.length, against: last[0].against };
 }
 
 const TYPICAL: Ease = { factor: 1, trusted: false, how: 'tipica', weeks: 0, against: null };
 
 function group(sets: RankSet[]): Sets {
   const out: Sets = new Map();
-  for (const s of sets) out.set(s.variantId, [...(out.get(s.variantId) ?? []), s]);
+  for (const s of sets) {
+    const of = out.get(s.variantId);
+    if (of) of.push(s);
+    else out.set(s.variantId, [s]);
+  }
   return out;
 }
 

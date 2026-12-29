@@ -7,6 +7,7 @@ import { Pressable, View } from 'react-native';
 import { useT } from '@/i18n';
 import { type CalendarData, loadCalendar } from '@/db/calendar';
 import { type CalendarMark, markLabel, monthGrid, monthRange, shiftMonth, shownMarks } from '@/domain/calendar';
+import { longDate } from '@/domain/logging';
 import { monthKey } from '@/domain/month';
 import { space, useTheme } from '@/theme';
 import { useCalendarPrefs } from '@/ui/calendar-prefs';
@@ -127,7 +128,7 @@ export function DayCell({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={onDay ? onDay.label(date) : t.progress.calendar.see(date)}
+      accessibilityLabel={onDay ? onDay.label(date) : t.progress.calendar.see(longDate(date, t))}
       hitSlop={small ? 8 : 2}
       onPress={() =>
         onDay ? onDay.open(date) : router.push({ pathname: '/historial/[fecha]', params: { fecha: date } })

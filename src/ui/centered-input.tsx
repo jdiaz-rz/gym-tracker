@@ -4,9 +4,11 @@
 import { type ComponentRef, useRef } from 'react';
 import { Keyboard, Platform, Pressable, TextInput, type TextInputProps, View } from 'react-native';
 
+import { Input } from '@/ui/input';
+
 export function CenteredInput(props: TextInputProps) {
   const ref = useRef<ComponentRef<typeof TextInput>>(null);
-  if (Platform.OS !== 'android') return <TextInput {...props} />;
+  if (Platform.OS !== 'android') return <Input {...props} />;
 
   const press = () => {
     const field = ref.current;
@@ -25,7 +27,7 @@ export function CenteredInput(props: TextInputProps) {
     // El lector de pantalla usa el campo de adentro, que tiene el nombre.
     <Pressable accessible={false} onPress={press}>
       <View pointerEvents="none">
-        <TextInput ref={ref} {...props} />
+        <Input ref={ref} {...props} />
       </View>
     </Pressable>
   );

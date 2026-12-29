@@ -46,7 +46,7 @@ export function DayLine({
   const hold = useHold();
   const held = useHeld();
   const soft = today ? c.onAccentMuted : c.textMuted;
-  const faded = rest || status === 'saltado' || status === 'en_parte';
+  const faded = rest || status === 'saltado';
   return (
     <Pressable
       accessibilityRole={onPress ? 'button' : undefined}

@@ -40,7 +40,7 @@ export function GoalCard({ profile, act }: Props) {
               {(ink) => (
                 <>
                   <Icon name={GOAL_ICONS[g]} size={30} color={ink.text} />
-                  <Txt variant="small" style={{ fontWeight: '600', color: ink.text }}>
+                  <Txt variant="small" maxFontSizeMultiplier={1.15} style={{ fontWeight: '600', color: ink.text }}>
                     {k.goals[g]}
                   </Txt>
                 </>

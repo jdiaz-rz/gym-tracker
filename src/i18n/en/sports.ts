@@ -16,7 +16,7 @@ export const sports: Dict['sports'] = {
     byHand: 'Log by hand',
     week: 'This week',
     last: 'Latest outings',
-    none: "You don't have any outings yet. Record the first one or log it by hand.",
+    none: 'You don’t have any outings yet. Record the first one or log it by hand.',
   },
   form: {
     newTitle: 'Log outing',
@@ -44,7 +44,7 @@ export const sports: Dict['sports'] = {
     saveEdit: 'Save changes',
     remove: 'Delete this outing',
     removeAsk: 'Delete this outing?',
-    removeNote: "It can't be recovered.",
+    removeNote: 'It can’t be recovered.',
     removeYes: 'Yes, delete',
   },
   held: {
@@ -58,7 +58,7 @@ export const sports: Dict['sports'] = {
     losesClimb: 'The climb will be deleted.',
   },
   progress: {
-    none: "Once you have outings, you'll see your distance per week and your best marks here.",
+    none: 'Once you have outings, you’ll see your distance per week and your best marks here.',
     weeklyDistance: 'Distance per week',
     weeklyTime: 'Time per week',
     weekOf: (date) => `Week of ${date}`,

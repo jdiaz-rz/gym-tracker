@@ -11,10 +11,10 @@ export const common: Dict['common'] = {
   save: 'Save',
   leave: {
     title: 'You have unsaved changes',
-    text: "If you leave now, they'll be lost.",
+    text: 'If you leave now, they’ll be lost.',
     discard: 'Leave without saving',
     stay: 'Keep editing',
-    incomplete: "Something is still missing before you can save. If you leave now, it'll be lost.",
+    incomplete: 'Something is still missing before you can save. If you leave now, it’ll be lost.',
   },
   delete: 'Delete',
   loses: 'Deleted:',
@@ -23,7 +23,7 @@ export const common: Dict['common'] = {
   backTo: (screen: string) => `Back to ${screen}`,
   done: 'Done',
   ago: (n) => (n <= 0 ? 'today' : n === 1 ? 'yesterday' : `${days(n)} ago`),
-  couldNot: (reason) => `Couldn't do it: ${reason}`,
+  couldNot: (reason) => `Couldn’t do it: ${reason}`,
   days,
   today: 'today',
   yesterday: 'yesterday',
@@ -108,17 +108,17 @@ export const labels: Dict['labels'] = {
 };
 
 export const errors: Dict['errors'] = {
-  dayMissing: "The day doesn't exist.",
-  routineInUse: "The routine in use can't be deleted.",
+  dayMissing: 'The day doesn’t exist.',
+  routineInUse: 'The routine in use can’t be deleted.',
   weekdayTaken: 'That weekday already has a routine day.',
   needName: 'Give the day a name.',
   needExercise: 'Add at least one exercise.',
-  notBackup: "The file isn't a backup from the app.",
-  unreadable: "The file isn't a backup from the app (it couldn't be read).",
+  notBackup: 'The file isn’t a backup from the app.',
+  unreadable: 'The file isn’t a backup from the app (it couldn’t be read).',
   newerBackup: 'The backup is from a newer version of the app. Update the app and try again.',
-  unknownData: "The backup is damaged: it has data the app doesn't recognize.",
-  badRows: "The backup is damaged: it has rows that can't be read.",
-  noCatalog: "The backup is incomplete: it doesn't include the exercise catalog.",
+  unknownData: 'The backup is damaged: it has data the app doesn’t recognize.',
+  badRows: 'The backup is damaged: it has rows that can’t be read.',
+  noCatalog: 'The backup is incomplete: it doesn’t include the exercise catalog.',
 };
 
 export const names: Dict['names'] = {

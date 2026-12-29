@@ -15,5 +15,5 @@ export const added: Dict['added'] = {
   needsWeight: 'Log your body weight to see your estimated strength: with the added weight alone, the math is wrong.',
   addWeight: 'Log my weight',
   record: 'More added weight or more reps',
-  goal: " It's the added weight, without counting your body.",
+  goal: ' It’s the added weight, without counting your body.',
 };

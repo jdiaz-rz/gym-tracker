@@ -17,7 +17,7 @@ export const summary: Dict['summary'] = {
   of: (n) => ` of ${n}`,
   total: 'in total',
   reps: 'reps',
-  records: (n) => (n === 1 ? "Today's record" : `${n} records today`),
+  records: (n) => (n === 1 ? 'Today’s record' : `${n} records today`),
   before: (sets) => `Before ${sets}`,
   moreReps: (n) => (n === 1 ? '+1 rep' : `+${n} reps`),
   lessHelp: (w) => `${w} less help`,
@@ -25,7 +25,7 @@ export const summary: Dict['summary'] = {
   closest: (name, reps) =>
     `The closest was ${name}: ${reps === 1 ? '1 more rep' : `${reps} more reps`} would have beaten your best.`,
   closestTime: (name, time) => `The closest was ${name}: ${time} more would have beaten your best.`,
-  keepGoing: "Keep adding sessions: records don't come every day.",
+  keepGoing: 'Keep adding sessions: records don’t come every day.',
   up: 'You reached ',
   first: 'Your first rank: ',
   still: 'You are still ',
@@ -37,5 +37,5 @@ export const summary: Dict['summary'] = {
   all: 'Everything you did',
   ready: 'Done',
   keepTraining: 'Keep training',
-  nothing: "You haven't saved any sets today.",
+  nothing: 'You haven’t saved any sets today.',
 };

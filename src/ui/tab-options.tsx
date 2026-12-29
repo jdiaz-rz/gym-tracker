@@ -16,7 +16,7 @@ export function tabBarOptions(c: Palette, bottom: number): Options {
     tabBarStyle: {
       height: 66 + bottom,
       paddingTop: 6,
-      paddingBottom: bottom + 4,
+      paddingBottom: bottom + 2,
       backgroundColor: c.background,
       borderTopColor: c.line,
     },
@@ -32,7 +32,7 @@ export function tabOptions(title: string, icon: IconName, c: Palette): Options {
     tabBarLabel: ({ focused }) => (
       <Txt
         numberOfLines={1}
-        maxFontSizeMultiplier={1.2}
+        maxFontSizeMultiplier={1.1}
         style={{
           marginTop: 3,
           fontSize: 12,

@@ -63,10 +63,15 @@ export function WeightLog({
           onChangeText={onText}
           onSubmitEditing={onSave}
           keyboardType="decimal-pad"
-          placeholder={weights[0] ? loadText(weights[0].kg, unit, t) : '0'}
+          placeholder="0"
         />
       </View>
       <Button title={weights[0]?.date === today ? k.fixToday : k.save} disabled={!text.trim()} onPress={onSave} />
+      {!text.trim() && !notice ? (
+        <Txt variant="small" muted>
+          {k.writeWeight}
+        </Txt>
+      ) : null}
       {notice ? (
         <Txt variant="small" accessibilityLiveRegion="polite" style={{ color: notice.bad ? c.warning : c.textMuted }}>
           {notice.text}
@@ -87,9 +92,7 @@ export function WeightLog({
                     {w(e.kg)}
                   </Txt>
                   <Txt variant="small" muted style={{ flex: 1 }}>
-                    {/* El año solo si no es el de ahora: en un historial largo la fecha corta se repite. */}
                     {date}
-                    {e.date.slice(0, 4) === today.slice(0, 4) ? '' : ` ${e.date.slice(0, 4)}`}
                   </Txt>
                   {removing === e.date ? null : (
                     <View style={{ marginRight: -space.md }}>

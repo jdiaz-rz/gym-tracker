@@ -1,6 +1,6 @@
 // Una meta de tiempo: cuánto se quiere aguantar y, si el ejercicio lleva peso, con cuánto.
 import type { ReactNode } from 'react';
-import { Pressable, TextInput, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 
 import type { Variant } from '@/domain/catalog';
@@ -11,6 +11,7 @@ import { TIME_STEP, formatSeconds, holdText, parseHold, stepHold } from '@/domai
 import { fromKg, toKg } from '@/domain/units';
 import { useT } from '@/i18n';
 import { space, useTheme } from '@/theme';
+import { Input } from '@/ui/input';
 import { BigStepField } from '@/ui/fields';
 import { Warning } from '@/ui/pieces';
 import { Txt, withTypeface } from '@/ui/primitives';
@@ -80,7 +81,7 @@ export function GoalTime({
         <Txt variant="small" muted>
           {k.wantHold}
         </Txt>
-        <TextInput
+        <Input
           value={time}
           onChangeText={onTime}
           onBlur={() => onTime(holdText(time))}

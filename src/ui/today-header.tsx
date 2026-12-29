@@ -10,7 +10,7 @@ import { ZoneContext, contentWidth, radius, space, useTheme } from '@/theme';
 import { BodyOfDay, musclesOf, useMuscleOf } from '@/ui/body-mini';
 import { commonRest } from '@/ui/day-plan';
 import { Icon } from '@/ui/icon';
-import { Button, Txt } from '@/ui/primitives';
+import { Button, DayTitle, Txt } from '@/ui/primitives';
 
 const NONE = new Set<Muscle>();
 
@@ -80,13 +80,16 @@ export function TodayHeader({
           </View>
         ) : null}
         <Txt style={{ color: c.textSoft }}>{dateLabel}</Txt>
-        <Txt
-          accessibilityRole="header"
-          variant="hero"
-          style={[{ marginTop: space.md }, text ? { maxWidth: 210, fontSize: 36, lineHeight: 38 } : null]}>
-          {/* Un nombre doble («Brazo/Hombro») va en dos líneas, para dejarle sitio al cuerpo. */}
-          {title.replace(/\s*\/\s*/g, '/\n')}
-        </Txt>
+        {text ? (
+          <Txt
+            accessibilityRole="header"
+            variant="hero"
+            style={{ marginTop: space.md, maxWidth: 210, fontSize: 36, lineHeight: 38 }}>
+            {title}
+          </Txt>
+        ) : (
+          <DayTitle style={{ marginTop: space.md }}>{title}</DayTitle>
+        )}
         {lines.length ? (
           <Txt
             style={{

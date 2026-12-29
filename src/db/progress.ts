@@ -68,10 +68,16 @@ type Row = {
   reps: number;
 };
 
+function push<T>(to: Map<string, T[]>, key: string, value: T): void {
+  const list = to.get(key);
+  if (list) list.push(value);
+  else to.set(key, [value]);
+}
+
 function valueByDay(rows: Row[], assisted: boolean, loaded: boolean): ExerciseRecord['days'] {
   const normal = rows.filter((r) => r.deload === 0);
   const byDate = new Map<string, Row[]>();
-  for (const r of normal.length ? normal : rows) byDate.set(r.date, [...(byDate.get(r.date) ?? []), r]);
+  for (const r of normal.length ? normal : rows) push(byDate, r.date, r);
   return [...byDate.keys()].sort().map((date) => {
     const sets = byDate.get(date)!.map((r) => ({ weightKg: r.weight_kg, reps: r.reps }));
     return { date, value: loaded ? workingSets(sets, assisted)!.weightKg : Math.max(...sets.map((s) => s.reps)) };
@@ -89,7 +95,7 @@ export async function listRecords(db: SQLiteDatabase): Promise<ExerciseRecord[]>
      JOIN exercise e ON e.id = st.exercise_id`,
   );
   const byVariant = new Map<string, Row[]>();
-  for (const r of rows) byVariant.set(r.variant_id, [...(byVariant.get(r.variant_id) ?? []), r]);
+  for (const r of rows) push(byVariant, r.variant_id, r);
 
   const byExercise = new Map<string, { rows: Row[]; sessions: number; lastDate: string }[]>();
   for (const vr of byVariant.values()) {

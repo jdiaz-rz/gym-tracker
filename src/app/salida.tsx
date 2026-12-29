@@ -232,7 +232,7 @@ export default function OutingScreen() {
       />
 
       <Wide style={{ marginTop: space.xl, gap: space.sm }}>
-        {changed && problem ? (
+        {problem ? (
           <Txt variant="small" muted style={{ marginHorizontal: space.md }}>
             {problem}
           </Txt>

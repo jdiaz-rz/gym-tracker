@@ -1,7 +1,8 @@
 // Campos para escribir: el normal, el corto que va en un renglón y el de buscar.
-import { StyleSheet, TextInput, type TextInputProps, View } from 'react-native';
+import { StyleSheet, type TextInputProps, View } from 'react-native';
 
 import { radius, space, useTheme } from '@/theme';
+import { Input } from '@/ui/input';
 import { CenteredInput } from '@/ui/centered-input';
 import { Icon } from '@/ui/icon';
 import { CARD_BLEED, IconButton, Txt, withTypeface } from '@/ui/primitives';
@@ -28,8 +29,11 @@ export function Field({
           {label}
         </Txt>
       ) : null}
-      <TextInput
+      <Input
         placeholderTextColor={c.textFaint}
+        // Un nombre largo pasa a otra línea en vez de cortarse.
+        multiline={strong}
+        submitBehavior={strong ? 'blurAndSubmit' : undefined}
         style={[
           styles.field,
           strong ? withTypeface({ fontSize: 17 }, 600) : withTypeface({ fontSize: wide || dark ? 17 : 16 }),
@@ -41,11 +45,12 @@ export function Field({
                 ? c.panel
                 : c.field,
             minHeight: wide && rest.multiline ? 104 : strong || wide || dark ? 56 : 52,
-            paddingVertical: rest.multiline ? 14 : 0,
+            paddingVertical: strong || rest.multiline ? 14 : 0,
             textAlignVertical: rest.multiline ? 'top' : 'center',
           },
         ]}
         {...rest}
+        onChangeText={(text) => rest.onChangeText?.(strong ? text.replace(/\n+/g, ' ') : text)}
       />
     </View>
   );
@@ -117,7 +122,7 @@ export function BigStepField({
         alignItems: 'center',
         gap: space.md,
       }}>
-      <TextInput
+      <Input
         value={value}
         onChangeText={onChangeText}
         placeholderTextColor={c.textFaint}
@@ -150,7 +155,7 @@ export function SearchField(props: TextInputProps) {
         gap: space.md,
       }}>
       <Icon name="search" size={22} color={c.textMuted} mono />
-      <TextInput
+      <Input
         placeholderTextColor={c.textMuted}
         accessibilityLabel={props.placeholder}
         returnKeyType="search"

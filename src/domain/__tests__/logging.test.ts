@@ -1,10 +1,13 @@
 import {
+  dayMonth,
   loadText,
   localDate,
+  longDate,
   parseCount,
   parseLoad,
   proposedLoadKg,
   proposedReps,
+  shortDate,
   stepText,
   summarizeSets,
 } from '../logging';
@@ -117,4 +120,13 @@ it('las repeticiones que siguen son las de hoy, no las de la vez anterior con ot
   expect(proposedReps(previous, [did(15, 'maquina')], 1, 'barra')).toBe(11);
   expect(proposedReps([], [did(15, 'maquina')], 1, 'barra')).toBe(15);
   expect(proposedReps([], [], 0, 'barra')).toBeNull();
+});
+
+it('una fecha lleva el año solo si es de otro y está lejos', () => {
+  // En las pruebas siempre es 21 de diciembre de 2026.
+  expect(shortDate('2026-01-05', es)).toBe('lun, 5 de ene');
+  expect(shortDate('2027-01-04', es)).toBe('lun, 4 de ene');
+  expect(shortDate('2025-01-06', es)).toBe('lun, 6 ene 2025');
+  expect(dayMonth('2025-12-21', es)).toBe('21 de dic de 2025');
+  expect(longDate('2025-12-21', es)).toBe('domingo, 21 de diciembre de 2025');
 });

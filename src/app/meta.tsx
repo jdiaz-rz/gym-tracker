@@ -166,6 +166,15 @@ export default function GoalScreen() {
   const ofTime = timed && (byTime || !withLoad);
   const held = ofTime ? readTimeGoal(time, target, unit) : null;
   const valid = variant !== null && (ofTime ? held !== null : validTarget) && (deadline === null || deadline > today);
+  // Qué falta para poder guardarla. Lo de no tener todavía una serie de ayuda ya se avisa arriba.
+  const missing =
+    valid || (assisted && best === null)
+      ? null
+      : (ofTime ? held === null : !validTarget)
+        ? ofTime
+          ? k.missingTime
+          : (assisted ? a : k).missing
+        : k.missingDate;
   // Con − y + se parte de dentro de un año si estaba sin fecha.
   const base = deadline ?? addMonths(today, 12);
 
@@ -232,7 +241,7 @@ export default function GoalScreen() {
                   setTarget(stepText(target, best === null ? null : fromKg(best, unit), sign * increment, 0, t))
                 }
                 keyboardType="decimal-pad"
-                placeholder={best === null ? '0' : loadText(best, unit, t)}
+                placeholder={assisted ? '–' : '0'}
                 accessibilityLabel={assisted ? a.target(unit) : k.targetIn(unit)}
               />
               {assisted && best !== null && best > 0 ? (
@@ -307,6 +316,11 @@ export default function GoalScreen() {
 
       <Wide style={{ marginTop: space.lg, gap: space.sm }}>
         <Button icon={id ? 'check' : 'goal'} title={id ? k.saveChanges : k.create} disabled={!valid} onPress={save} />
+        {missing ? (
+          <Txt variant="small" muted style={{ textAlign: 'center' }}>
+            {missing}
+          </Txt>
+        ) : null}
         {id ? (
           confirmDelete ? (
             <Confirm

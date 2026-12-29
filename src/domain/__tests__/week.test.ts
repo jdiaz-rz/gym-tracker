@@ -11,6 +11,7 @@ import {
   planChanges,
   relativeDay,
   setMark,
+  shownStatus,
   statusOf,
   swapCandidates,
   swapDates,
@@ -148,6 +149,13 @@ describe('semana', () => {
     const partial = setMark(plan, 'd2', 'en_parte');
     expect(borrowCandidates(partial, new Set(['d1']), '2026-12-17').map((p) => p.dayId)).toEqual(['d3']);
   });
+});
+
+it('con series por hacer el día se muestra en parte, pero cuenta como hecho', () => {
+  const done = new Set(['d1', 'd2']);
+  const week = { done, partial: new Set(['d2']), today: '2026-12-16' };
+  expect(base.slice(0, 4).map((p) => shownStatus(p, week))).toEqual(['hecho', 'en_parte', 'pendiente', 'pendiente']);
+  expect(statusOf(base[1], done, week.today)).toBe('hecho');
 });
 
 describe('nombre del día', () => {

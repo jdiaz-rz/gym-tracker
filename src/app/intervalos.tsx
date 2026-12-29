@@ -1,8 +1,8 @@
 // Armar los intervalos de la próxima salida, y guardarlos con nombre para repetirlos. `deporte`: para cuál.
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Pressable, ScrollView, type ScrollViewInstance, View } from 'react-native';
 
 import {
   clearNextIntervals,
@@ -53,6 +53,9 @@ export default function IntervalsScreen() {
   /** Poniendo nombre: a unos nuevos o a los elegidos. */
   const [naming, setNaming] = useState<'nuevo' | 'nombre' | null>(null);
   const [asking, setAsking] = useState(false);
+  const row = useRef<ScrollViewInstance>(null);
+  /** Con varios guardados, el elegido puede quedar por fuera. */
+  const show = (x: number) => row.current?.scrollTo({ x: Math.max(0, x - space.xl), animated: false });
 
   useEffect(() => {
     let alive = true;
@@ -88,6 +91,7 @@ export default function IntervalsScreen() {
       <ScreenTitle>{k.title}</ScreenTitle>
       {list.length ? (
         <ScrollView
+          ref={row}
           horizontal
           showsHorizontalScrollIndicator={false}
           style={{ marginTop: space.lg, marginHorizontal: -space.xl, flexGrow: 0 }}
@@ -97,13 +101,14 @@ export default function IntervalsScreen() {
               key={x.id}
               title={nameOf(x, t)}
               selected={x.id === id && !changed}
+              onPlace={show}
               onPress={() => {
                 setState({ ...state, id: x.id, plan: x.plan });
                 setAsking(false);
               }}
             />
           ))}
-          {saved && !changed ? null : <Preset title={k.own} selected />}
+          {saved && !changed ? null : <Preset title={k.own} selected onPlace={show} />}
         </ScrollView>
       ) : null}
 
@@ -199,13 +204,25 @@ function Mark({ color, text }: { color: string; text: string }) {
   );
 }
 
-function Preset({ title, selected, onPress }: { title: string; selected: boolean; onPress?: () => void }) {
+function Preset({
+  title,
+  selected,
+  onPlace,
+  onPress,
+}: {
+  title: string;
+  selected: boolean;
+  /** Dónde quedó el elegido al abrir. */
+  onPlace: (x: number) => void;
+  onPress?: () => void;
+}) {
   const c = useTheme();
   return (
     <Pressable
       accessibilityRole="radio"
       accessibilityState={{ checked: selected }}
       disabled={!onPress}
+      onLayout={selected ? (e) => onPlace(e.nativeEvent.layout.x) : undefined}
       onPress={onPress}
       style={({ pressed }) => ({
         minHeight: 46,

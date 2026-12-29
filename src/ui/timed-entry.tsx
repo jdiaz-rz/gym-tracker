@@ -1,13 +1,14 @@
 // Los números de una serie que se mide por tiempo: un botón redondo para empezar a contar y, al parar (o al escribirlo a
 // mano), el tiempo en grande para ajustarlo y guardar.
 import { type ReactNode, useState } from 'react';
-import { Pressable, TextInput, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import type { RepRange } from '@/domain/routine';
 import { formatClock } from '@/domain/rest';
 import { READY_SEC, bareHold, formatSeconds, formatTimeRange, parseHold, stepHold } from '@/domain/timed';
 import { useT } from '@/i18n';
 import { space, useTheme } from '@/theme';
+import { Input } from '@/ui/input';
 import { HoldTimer } from '@/ui/hold-timer';
 import { Icon } from '@/ui/icon';
 import { TextButton } from '@/ui/pieces';
@@ -81,7 +82,7 @@ export function TimedEntry({
         <>
           <View style={{ paddingTop: space.xs, paddingBottom: space.lg, alignItems: 'center' }}>
             <View style={{ flexDirection: 'row', alignItems: 'baseline' }}>
-              <TextInput
+              <Input
                 value={shown}
                 onChangeText={onTime}
                 onSubmitEditing={onSubmit}

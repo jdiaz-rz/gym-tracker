@@ -3,9 +3,9 @@ import type { Dict } from '../es';
 
 export const routines: Dict['routines'] = {
   list: {
-    fromMonday: (day, name) => `From Monday the ${day} you'll use “${name}”.`,
+    fromMonday: (day, name) => `From Monday the ${day} you’ll use “${name}”.`,
     untilThen: 'This week you keep the current one.',
-    dontChange: "Don't change",
+    dontChange: 'Don’t change',
     keepCurrent: 'You keep your current routine.',
     active: 'Active',
     fromNextMonday: (day) => `From Monday the ${day}`,
@@ -142,7 +142,7 @@ export const routines: Dict['routines'] = {
     next: (name, day) => `Next: ${name}, from Monday ${day}`,
     repeat: 'Repeat this routine next week',
     repeating: (name) => `Next week you repeat ${name}.`,
-    undoRepeat: "Don't repeat",
+    undoRepeat: 'Don’t repeat',
     stopsRotation: 'Picking a routine yourself turns off the rotation.',
   },
   ai: {
@@ -151,7 +151,7 @@ export const routines: Dict['routines'] = {
       'Copy the instructions and paste them into the AI you use (ChatGPT, Claude, Gemini…). You can give it your routine in writing or as a photo, or ask it to build one for you.',
     share: 'Copy instructions',
     copied: 'Instructions copied. Paste them into the AI.',
-    shareFailed: "Couldn't copy. Press and hold the text below to copy it.",
+    shareFailed: 'Couldn’t copy. Press and hold the text below to copy it.',
     showPrompt: 'Show the instructions',
     hidePrompt: 'Hide the instructions',
     step2: 'Paste the AI’s answer here.',
@@ -192,14 +192,14 @@ DAY: weekday | day name
 Exercise | sets | reps | effort | rest | note
 
 Rules:
-- One DAY line for each training day (Monday to Sunday). Days that don't appear are rest days.
-- Under each DAY, one line per exercise, in the order they're done.
+- One DAY line for each training day (Monday to Sunday). Days that don’t appear are rest days.
+- Under each DAY, one line per exercise, in the order they’re done.
 - Reps as a range, for example 8-12.${timed.length ? ` These are measured by time, so write seconds there, for example 30-60 s: ${timed.join('; ')}.` : ''}
 - Effort: "to failure" or "1-2 in reserve" (reps left undone when finishing the set).
 - Rest as a single time, not a range, for example 2 min or 90 s.
 - The note is optional (for example: weighted).
-- If two exercises are a superset (back to back with no rest), start the second one's line with +.
-- Only use names from this list, written exactly the same. If an exercise isn't there, write its most common name (separated by semicolons): ${names.join('; ')}.
+- If two exercises are a superset (back to back with no rest), start the second one’s line with +.
+- Only use names from this list, written exactly the same. If an exercise isn’t there, write its most common name (separated by semicolons): ${names.join('; ')}.
 
 Example:
 ROUTINE: Upper/Lower
@@ -211,10 +211,10 @@ Machine chest fly | 3 | 12-15 | to failure | 90 s
 DAY: Tuesday | Lower
 Squat | 4 | 6-8 | 1-2 in reserve | 3 min
 
-If I give you my routine (written or in a photo), convert it to this format without changing the exercises or the numbers. If I don't give you one, build it for me.${goal ? ` My goal: ${goal.toLowerCase()}.` : ''}${level ? ` My level: ${level.toLowerCase()}.` : ''}${body ? ` Take my discomforts and instructions into account (avoid what loads them): ${body}.` : ''} Before building it ask me how many days a week I can train${goal ? '' : ', my goal'}${level ? '' : ', my level'} and what machines or equipment I have.`,
+If I give you my routine (written or in a photo), convert it to this format without changing the exercises or the numbers. If I don’t give you one, build it for me.${goal ? ` My goal: ${goal.toLowerCase()}.` : ''}${level ? ` My level: ${level.toLowerCase()}.` : ''}${body ? ` Take my discomforts and instructions into account (avoid what loads them): ${body}.` : ''} Before building it ask me how many days a week I can train${goal ? '' : ', my goal'}${level ? '' : ', my level'} and what machines or equipment I have.`,
   },
   edit: {
-    missing: "This routine doesn't exist.",
+    missing: 'This routine doesn’t exist.',
     startsHow: (day) => `How does ${day} start?`,
     empty: 'Empty',
     copySaved: (name) => `Copy of ${name} (saved day)`,
@@ -222,11 +222,11 @@ If I give you my routine (written or in a photo), convert it to this format with
     copyTo: (name) => `Which day do you copy ${name} to?`,
     noFreeDays: 'No free days left in the week.',
     confirmRemove: (name) => `Remove ${name} from the routine?`,
-    removeNote: "It's removed right away. Your history is kept.",
+    removeNote: 'It’s removed right away. Your history is kept.',
     yesRemove: 'Yes, remove',
     whenGoes: (day) => `From when does ${day} apply?`,
     name: 'Routine name',
-    activeNote: "It's your active routine: changes show up in Week and Today.",
+    activeNote: 'It’s your active routine: changes show up in Week and Today.',
     tapNote: 'Tap a day to edit its exercises. Days with nothing are rest days.',
     emptyDay: 'Empty: tap to add exercises',
     addDay: 'Add day',

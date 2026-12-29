@@ -13,6 +13,9 @@ export type CalendarMark = 'completo' | 'en_parte' | 'saltado' | 'descanso' | 'v
 /** Lo que se hizo un día: series anotadas y series que tocaban (null = día fuera de la rutina). */
 export type DoneDay = { sets: number; planned: number | null };
 
+/** Se hicieron todas las series que tocaban. */
+export const isWhole = (d: DoneDay): boolean => d.planned === null || d.sets >= d.planned;
+
 /**
  * Color de una fecha. `first` es el primer día con series (antes de él no se marca nada) y `scheduled`
  * dice si ese día tocaba entrenar según la semana.
@@ -24,7 +27,7 @@ export function markOf(
   done: DoneDay | undefined,
   scheduled: boolean,
 ): CalendarMark {
-  if (done && done.sets > 0) return done.planned === null || done.sets >= done.planned ? 'completo' : 'en_parte';
+  if (done && done.sets > 0) return isWhole(done) ? 'completo' : 'en_parte';
   if (first === null || date < first || date >= today) return 'vacio';
   return scheduled ? 'saltado' : 'descanso';
 }

@@ -183,7 +183,9 @@ export function MuscleBars({ muscles, note }: { muscles: MuscleSets[]; note: str
     <Card style={{ padding: space.lg, gap: space.md }}>
       {muscles.map((m) => (
         <View key={m.muscle} style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-          <Txt style={{ width: 104, fontWeight: '600' }}>{t.labels.muscles[m.muscle]}</Txt>
+          <Txt maxFontSizeMultiplier={1.15} style={{ width: 108, fontWeight: '600' }}>
+            {t.labels.muscles[m.muscle]}
+          </Txt>
           <View style={{ flex: 1, height: 12, borderRadius: 4, backgroundColor: c.panel }}>
             <View
               style={{

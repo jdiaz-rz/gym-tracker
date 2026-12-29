@@ -14,7 +14,7 @@ export const plateau: Dict['plateau'] = {
   planHelp: (w) => `Use ${w} of help and take it off again`,
   planReps: (to) => `Try ${to} reps`,
   planText: 'You get your full reps back and build momentum again.',
-  planRepsText: (from) => `You've been doing ${from} for a long time. A change often helps you improve again.`,
+  planRepsText: (from) => `You’ve been doing ${from} for a long time. A change often helps you improve again.`,
   steps: ['Next time', 'Then', 'Later'],
   whenDone: (reps) => `once you hit ${reps}`,
   beyond: 'more than today',

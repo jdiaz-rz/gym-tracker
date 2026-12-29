@@ -51,7 +51,7 @@ export function SplitRows({
                 }}
               />
             </View>
-            <View style={{ width: 98, alignItems: 'flex-end' }}>
+            <View style={{ minWidth: 98, alignItems: 'flex-end' }}>
               <Amount text={value} size={15} unitSize={13} />
             </View>
           </View>

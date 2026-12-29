@@ -1,4 +1,4 @@
-import { firstDay, firstWeek, nextMonday } from '../first-week';
+import { firstDay, firstWeek, nextMonday, waitsForMonday } from '../first-week';
 import type { Routine, ScheduledExercise, Weekday } from '../routine';
 
 const day = (id: string, weekday: Weekday | null, n = 1) => ({
@@ -19,6 +19,12 @@ const plan = (r: Routine, start: 'hoy' | 'lunes', today: string) =>
   firstWeek(r, start, today).map((p) => `${p.dayId} ${p.date ?? '-'} ${p.mark}`);
 
 describe('primera semana', () => {
+  test('solo espera al lunes quien lo eligió y no ha anotado nada antes', () => {
+    const of = (start: 'hoy' | 'lunes', first = true) =>
+      waitsForMonday({ first, plan: firstWeek(FOUR, start, '2026-12-22') });
+    expect([of('lunes'), of('hoy'), of('lunes', false)]).toEqual([true, false, false]);
+  });
+
   test('un lunes de entreno queda como dice la rutina', () => {
     expect(plan(FOUR, 'hoy', '2026-12-21')).toEqual([
       'a 2026-12-21 normal',

@@ -60,7 +60,7 @@ export function CycleWeek({ routine, week, children }: { routine: Routine; week:
                 key={w.date}
                 label={`${t.common.weekdays[weekdayOfDate(w.date)]} ${Number(w.date.slice(8))}`}
                 name={day.name}
-                status="hecho"
+                status={week.partial.has(w.dayId) ? 'en_parte' : 'hecho'}
                 lit={musclesOf(day, muscleOf)}
                 line={i < cycle.week.length - 1}
                 onPress={() => router.push({ pathname: '/historial/[fecha]', params: { fecha: w.date } })}

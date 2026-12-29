@@ -72,7 +72,10 @@
   },
   "private": true,
   "jest": {
-    "preset": "jest-expo"
+    "preset": "jest-expo",
+    "setupFiles": [
+      "./scripts/jest-setup.js"
+    ]
   },
   "expo": {
     "autolinking": {

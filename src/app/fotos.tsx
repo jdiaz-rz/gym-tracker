@@ -255,9 +255,7 @@ function Photos({
           <View style={{ marginTop: space.md }}>
             {(all ? days : days.slice(0, SHOWN)).map((day) => (
               <View key={day.date} style={{ marginBottom: space.lg, gap: space.sm }}>
-                <Txt variant="subheading">
-                  {shortDate(day.date, t)} {day.date.slice(0, 4)}
-                </Txt>
+                <Txt variant="subheading">{shortDate(day.date, t)}</Txt>
                 <View style={{ flexDirection: 'row', gap: space.sm }}>
                   {POSES.map((p) => {
                     const photo = day.photos.find((x) => x.pose === p);
@@ -294,7 +292,7 @@ function BigPhoto({ photo, onClose, onRemove }: { photo: Photo; onClose: () => v
   const t = useT();
   const k = t.bodyLog;
   const [asking, setAsking] = useState(false);
-  const date = `${shortDate(photo.date, t)} ${photo.date.slice(0, 4)}`;
+  const date = shortDate(photo.date, t);
   return (
     <View style={{ marginTop: space.md, gap: space.md }}>
       <Txt variant="subheading">

@@ -31,6 +31,13 @@ describe('semana guardada', () => {
     expect(week.hasSetsToday).toBe(false);
   });
 
+  it('sabe si es la primera semana con algo anotado', async () => {
+    const { db, routine } = await setup();
+    expect((await loadWeek(db, routine, WED)).first).toBe(true);
+    await db.runAsync(`INSERT INTO session (id, date, created_at) VALUES ('antes', '2026-12-09', '')`);
+    expect((await loadWeek(db, routine, WED)).first).toBe(false);
+  });
+
   it('guarda un día corrido y lo lee de vuelta', async () => {
     const { db, routine, day } = await setup();
     const week = await loadWeek(db, routine, WED);
@@ -76,6 +83,8 @@ describe('semana guardada', () => {
     });
     const logged = await loadWeek(db, routine, WED);
     expect([...logged.done]).toEqual([day(3).id]);
+    // Una sola serie no es el día completo: la semana dice «Hecho en parte», como el calendario.
+    expect([...logged.partial]).toEqual([day(3).id]);
     expect(logged.hasSetsToday).toBe(true);
 
     // Sin series ya no cuenta como hecho.

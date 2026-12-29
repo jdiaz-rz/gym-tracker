@@ -31,13 +31,12 @@ export async function firstTrainingDate(db: SQLiteDatabase): Promise<string | nu
   return row?.date ?? null;
 }
 
-/**
- * Color de cada fecha entre `from` y `to`. Las series hechas son exactas; qué tocaba cada día se saca de
- * la rutina que se usó esa semana (week_routine) con sus cambios guardados. Semanas de antes de anotarlo, o
- * con una rutina ya borrada, usan la activa (pueden no ser exactas).
- */
-export async function loadCalendar(db: SQLiteDatabase, from: string, to: string, today: string): Promise<CalendarData> {
-  const first = await firstTrainingDate(db);
+/** Los días con series entre dos fechas, con cuántas se hicieron y cuántas tocaban. */
+export async function loadDoneDays(
+  db: SQLiteDatabase,
+  from: string,
+  to: string,
+): Promise<(DoneDay & { date: string; day: string | null })[]> {
   const sessions = await db.getAllAsync<{ date: string; day: string | null; deload: number; n: number }>(
     `SELECT se.date, se.routine_day_id AS day, se.deload, COUNT(st.id) AS n
      FROM session se JOIN exercise_set st ON st.session_id = se.id
@@ -69,8 +68,7 @@ export async function loadCalendar(db: SQLiteDatabase, from: string, to: string,
     from,
     to,
   );
-  const done = new Map<string, DoneDay>();
-  for (const s of sessions) {
+  return sessions.map((s) => {
     let planned: number | null = null;
     const count = (t: Totals | undefined) => (s.deload ? t?.light : t?.total) ?? 0;
     if (s.day) {
@@ -80,8 +78,19 @@ export async function loadCalendar(db: SQLiteDatabase, from: string, to: string,
         : count(dayTotals.find((d) => d.day === s.day)) + count(extras.find((x) => x.date === s.date));
       if (!planned) planned = null;
     }
-    done.set(s.date, { sets: s.n, planned });
-  }
+    return { date: s.date, day: s.day, sets: s.n, planned };
+  });
+}
+
+/**
+ * Color de cada fecha entre `from` y `to`. Las series hechas son exactas; qué tocaba cada día se saca de
+ * la rutina que se usó esa semana (week_routine) con sus cambios guardados. Semanas de antes de anotarlo, o
+ * con una rutina ya borrada, usan la activa (pueden no ser exactas).
+ */
+export async function loadCalendar(db: SQLiteDatabase, from: string, to: string, today: string): Promise<CalendarData> {
+  const first = await firstTrainingDate(db);
+  const sessions = await loadDoneDays(db, from, to);
+  const done = new Map<string, DoneDay>(sessions.map((s) => [s.date, s]));
 
   // Qué fechas tocaba entrenar, semana por semana.
   const active = await getActiveRoutine(db);

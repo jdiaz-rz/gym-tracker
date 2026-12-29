@@ -65,6 +65,7 @@ export function Segments<T extends string>({
             })}>
             <Txt
               variant="small"
+              maxFontSizeMultiplier={1.15}
               style={{ color: on ? c.background : c.textSoft, fontWeight: '600', textAlign: 'center' }}>
               {o.label}
             </Txt>

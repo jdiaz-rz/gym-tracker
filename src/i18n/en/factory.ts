@@ -85,7 +85,7 @@ export const factory: FactoryNames = {
     // Abs
     'curl-abdomen': ['Crunch', 'ab crunch', 'sit-up'],
     'elevacion-piernas': ['Hanging leg raise'],
-    'elevacion-piernas-paralelas': ["Captain's chair leg raise", 'captains chair', 'knee raise'],
+    'elevacion-piernas-paralelas': ['Captain’s chair leg raise', 'captains chair', 'knee raise'],
     'lenador-polea': ['Cable woodchopper', 'wood chop'],
     // Timed
     plancha: ['Plank', 'front plank'],
@@ -93,7 +93,7 @@ export const factory: FactoryNames = {
     'hollow-hold': ['Hollow hold', 'hollow body hold'],
     'colgarse-barra': ['Dead hang', 'bar hang'],
     'sentadilla-pared': ['Wall sit'],
-    'paseo-granjero': ["Farmer's walk", 'farmer carry'],
+    'paseo-granjero': ['Farmer’s walk', 'farmer carry'],
   },
   variants: {
     Barra: 'Barbell',

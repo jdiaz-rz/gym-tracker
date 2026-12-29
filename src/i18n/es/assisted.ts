@@ -41,6 +41,7 @@ export const assisted = {
     now: 'Vas en',
     goal: 'Meta',
     left: (w: string) => `Te faltan ${w} de ayuda por quitar`,
+    missing: 'Falta escribir con cuánta ayuda quieres hacerlo.',
     needsSet: 'Anota primero una serie con esta máquina, para saber desde qué ayuda empiezas.',
   },
 };

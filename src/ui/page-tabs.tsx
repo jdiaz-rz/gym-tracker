@@ -31,7 +31,7 @@ export function PageTabs<T extends string>({
         marginHorizontal: -space.xl,
         paddingHorizontal: space.xl,
         flexDirection: 'row',
-        gap: tight ? 18 : 28,
+        gap: tight ? 16 : 28,
         borderBottomWidth: 1,
         borderBottomColor: c.border,
       }}>
@@ -47,7 +47,12 @@ export function PageTabs<T extends string>({
               setSpots((all) => ({ ...all, [o.value]: { x: layout.x, width: layout.width } }))
             }
             style={{ flexShrink: 1, minHeight: 48, paddingHorizontal: 2, justifyContent: 'center' }}>
-            <Txt variant="heading" muted={!on} numberOfLines={1} style={{ fontSize: tight ? 17 : 18, lineHeight: 24 }}>
+            <Txt
+              variant="heading"
+              muted={!on}
+              numberOfLines={1}
+              maxFontSizeMultiplier={tight ? 1.08 : 1.2}
+              style={{ fontSize: tight ? 17 : 18, lineHeight: 24 }}>
               {o.label}
             </Txt>
           </Pressable>

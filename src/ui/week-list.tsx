@@ -7,7 +7,8 @@ import type { AccessibilityActionEvent } from 'react-native';
 
 import { type Week, dayAsPlanned, saveWeek, todayChanged } from '@/db/week';
 import { type Routine, isSavedDay } from '@/domain/routine';
-import { type PlannedDay, canSwapTo, statusOf, swapDates, weekDates, weekdayOfDate } from '@/domain/week';
+import { waitsForMonday } from '@/domain/first-week';
+import { type PlannedDay, canSwapTo, shownStatus, swapDates, weekDates, weekdayOfDate } from '@/domain/week';
 import { useT } from '@/i18n';
 import { space } from '@/theme';
 import { musclesOf, useMuscleOf } from '@/ui/body-mini';
@@ -61,8 +62,15 @@ export function WeekList({
     onChanged();
   };
 
+  // A quien empieza a mitad de semana no se le saltó nada: lo que no cupo le toca la otra.
+  const late = week.first;
+  const waits = waitsForMonday(week);
   const labelOf = ({ date }: Row) =>
-    date === null ? s.didNotFit : `${t.common.weekdays[weekdayOfDate(date)]}${date === today ? s.isToday : ''}`;
+    date === null
+      ? late
+        ? s.startsNext
+        : s.didNotFit
+      : `${t.common.weekdays[weekdayOfDate(date)]}${date === today ? s.isToday : ''}`;
 
   const line = (row: Row, i: number, slot: number) => {
     const { date, planned } = row;
@@ -104,7 +112,8 @@ export function WeekList({
           {...base}
           name={day.name}
           detail={[daySummary(shown, t), ...notes].join(', ')}
-          status={statusOf(planned, done, today)}
+          rest={waits}
+          status={waits || (late && date === null) ? undefined : shownStatus(planned, week)}
           lit={musclesOf(shown, muscleOf)}
           moves={{
             accessibilityActions: dates.map((d) => ({ name: d, label: s.moveTo(t.common.weekdays[weekdayOfDate(d)]) })),
@@ -122,7 +131,11 @@ export function WeekList({
         {routine.name}
       </Txt>
       {children}
-      {onto.some((to) => to.length > 0) ? (
+      {waits ? (
+        <Txt variant="small" muted style={{ marginTop: space.md }}>
+          {s.waits}
+        </Txt>
+      ) : onto.some((to) => to.length > 0) ? (
         <Txt variant="small" muted style={{ marginTop: space.md }}>
           {s.hold}
         </Txt>

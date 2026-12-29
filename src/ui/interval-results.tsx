@@ -53,7 +53,7 @@ export function IntervalResults({ done, sport }: { done: DoneIntervals; sport: P
                   }}
                 />
               </View>
-              <View style={{ width: 98, alignItems: 'flex-end' }}>
+              <View style={{ minWidth: 98, alignItems: 'flex-end' }}>
                 <Amount text={pace} size={15} unitSize={13} />
               </View>
             </View>

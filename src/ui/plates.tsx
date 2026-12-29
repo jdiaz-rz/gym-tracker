@@ -2,7 +2,7 @@
 import { useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { Pressable, TextInput, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import Svg, { Rect } from 'react-native-svg';
 
 import { getSetting, setSetting } from '@/db/settings';
@@ -22,6 +22,7 @@ import {
 import type { WeightUnit } from '@/domain/units';
 import { useT } from '@/i18n';
 import { radius, space, touch, useTheme } from '@/theme';
+import { Input } from '@/ui/input';
 import { ShortField } from '@/ui/fields';
 import { Icon } from '@/ui/icon';
 import { TextButton } from '@/ui/pieces';
@@ -130,7 +131,7 @@ function BarDialog({
         {k.weight(variant.unit)}
       </Txt>
       <View style={{ flexDirection: 'row', gap: 6 }}>
-        <TextInput
+        <Input
           accessibilityLabel={k.weight(variant.unit)}
           value={text}
           onChangeText={setText}
@@ -351,7 +352,7 @@ function BarField({
           accessibilityLabel={`${label}, ${unit}`}
         />
       </View>
-      <Txt muted style={{ width: 20 }}>
+      <Txt muted style={{ minWidth: 20 }}>
         {unit}
       </Txt>
     </View>

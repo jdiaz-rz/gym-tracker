@@ -10,14 +10,14 @@ export const level = {
   titles: ['Constante', 'Firme', 'Imparable', 'Veterano', 'Leyenda'],
   /** Los que cambian si en el perfil la persona se compara con mujeres. */
   titlesHer: ['Constante', 'Firme', 'Imparable', 'Veterana', 'Leyenda'],
-  left: (n: number, next: number) => `Te ${n === 1 ? 'falta' : 'faltan'} ${points(n)} para el nivel ${next}`,
+  left: (n: number, next: number) => `Te ${n === 1 ? 'falta' : 'faltan'} ${points(n)} para el nivel\u00a0${next}`,
   points: (n: number) => `Te ${n === 1 ? 'falta' : 'faltan'} ${points(n)}`,
-  to: (next: number) => `para el nivel ${next}`,
+  to: (next: number) => `para el nivel\u00a0${next}`,
   edge: (title: string, n: number) => `El borde se enciende con cada nivel. En el ${n} cambia y eres ${title}.`,
   nextWin: 'Lo próximo que ganas',
   forImages: 'Para tus imágenes',
   forBadge: 'Tu insignia cambia',
-  up: (n: number) => `Subiste al nivel ${n}`,
+  up: (n: number) => `Subiste al nivel\u00a0${n}`,
   won: {
     body: (color: string) => `Ganaste los músculos en ${color.toLowerCase()} para tus imágenes`,
     back: (name: string, tone: string) =>
@@ -61,7 +61,7 @@ export const level = {
   },
   start: 'Al empezar',
   range: (from: number, to: number) => `Niveles ${from} a ${to}`,
-  since: (n: number) => `Desde el nivel ${n}`,
+  since: (n: number) => `Desde el nivel\u00a0${n}`,
   yours: 'Ya es tuyo',
   levelsLeft: (n: number): string => (n === 1 ? 'Te falta 1 nivel' : `Te faltan ${n} niveles`),
   use: 'Usar',

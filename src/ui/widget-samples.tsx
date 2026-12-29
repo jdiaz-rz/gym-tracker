@@ -57,13 +57,17 @@ export function TodaySample() {
       <View style={{ position: 'absolute', right: 16, top: 16, height: 54, overflow: 'hidden' }}>
         <BodyPair lit={LIT} width={44} gap={8} />
       </View>
-      <Txt variant="small" muted style={{ lineHeight: 17 }}>
+      <Txt maxFontSizeMultiplier={1} variant="small" muted style={{ lineHeight: 17 }}>
         {k.today}
       </Txt>
-      <Txt variant="heading" numberOfLines={1} style={{ fontSize: 20, lineHeight: 26, marginRight: 100 }}>
+      <Txt
+        maxFontSizeMultiplier={1}
+        variant="heading"
+        numberOfLines={1}
+        style={{ fontSize: 20, lineHeight: 26, marginRight: 100 }}>
         {k.page.sample.day}
       </Txt>
-      <Txt variant="small" muted style={{ lineHeight: 18, marginTop: 2 }}>
+      <Txt maxFontSizeMultiplier={1} variant="small" muted style={{ lineHeight: 18, marginTop: 2 }}>
         {k.count(6, 26)}
       </Txt>
       <View style={{ flexDirection: 'row', gap: 3, marginTop: 'auto' }}>
@@ -84,10 +88,14 @@ export function TodaySample() {
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 15 }}>
         <ExercisePicture of={PICTURE} size={48} />
         <View style={{ flex: 1 }}>
-          <Txt variant="subheading" numberOfLines={1} style={{ fontSize: 16, lineHeight: 20 }}>
+          <Txt
+            maxFontSizeMultiplier={1}
+            variant="subheading"
+            numberOfLines={1}
+            style={{ fontSize: 16, lineHeight: 20 }}>
             {k.page.sample.next}
           </Txt>
-          <Txt variant="small" muted style={{ lineHeight: 17 }}>
+          <Txt maxFontSizeMultiplier={1} variant="small" muted style={{ lineHeight: 17 }}>
             {capitalize(t.session.rest.nextSet(3, 3))}
           </Txt>
         </View>
@@ -103,10 +111,10 @@ export function WeekSample() {
   const days = WEEK.filter((d) => d.length).length;
   return (
     <Frame>
-      <Txt variant="heading" style={{ fontSize: 21, lineHeight: 25 }}>
+      <Txt maxFontSizeMultiplier={1} variant="heading" style={{ fontSize: 21, lineHeight: 25 }}>
         {t.widget.week.title}
       </Txt>
-      <Txt variant="small" muted style={{ lineHeight: 18 }}>
+      <Txt maxFontSizeMultiplier={1} variant="small" muted style={{ lineHeight: 18 }}>
         {`${days} ${t.allSports.daysLabel(days)}`}
       </Txt>
       <View style={{ flexDirection: 'row', gap: 6, marginTop: 'auto' }}>
@@ -132,6 +140,7 @@ export function WeekSample() {
               ) : null}
             </View>
             <Txt
+              maxFontSizeMultiplier={1}
               variant={i === TODAY ? 'subheading' : 'small'}
               style={{ fontSize: 13, lineHeight: 15, color: i === TODAY ? c.text : c.textMuted }}>
               {t.common.weekdayInitials[i]}
@@ -156,12 +165,12 @@ export function OutingSample() {
         <Path d={ROUTE} fill="none" stroke="#96201F" strokeWidth={7} strokeLinejoin="round" />
       </Svg>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-        <Txt variant="small" style={{ color: c.onAccentMuted }}>
+        <Txt maxFontSizeMultiplier={1} variant="small" style={{ color: c.onAccentMuted }}>
           {t.plan.due}
         </Txt>
         <Icon name="running" size={34} color={c.onAccent} mono="macizo" />
       </View>
-      <Txt variant="heading" style={{ fontSize: 24, lineHeight: 28, color: c.onAccent }}>
+      <Txt maxFontSizeMultiplier={1} variant="heading" style={{ fontSize: 24, lineHeight: 28, color: c.onAccent }}>
         {t.widget.page.sample.outing}
       </Txt>
       <View
@@ -176,7 +185,7 @@ export function OutingSample() {
           gap: 9,
         }}>
         <Icon name="go" size={15} color={c.accent} />
-        <Txt variant="subheading" style={{ fontSize: 16, color: c.accent }}>
+        <Txt maxFontSizeMultiplier={1} variant="subheading" style={{ fontSize: 16, color: c.accent }}>
           {t.widget.outing.record}
         </Txt>
       </View>

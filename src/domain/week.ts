@@ -35,8 +35,14 @@ export function weekdayOfDate(date: string): Weekday {
 
 /** Lunes de la semana de esa fecha. */
 export function weekStartOf(date: string): string {
-  return addDays(date, 1 - weekdayOfDate(date));
+  const known = mondays.get(date);
+  if (known) return known;
+  const monday = addDays(date, 1 - weekdayOfDate(date));
+  mondays.set(date, monday);
+  return monday;
 }
+/** Con años de series se pregunta miles de veces por las mismas fechas. */
+const mondays = new Map<string, string>();
 
 /** Las 7 fechas de la semana, de lunes a domingo. */
 export function weekDates(weekStart: string): string[] {
@@ -98,6 +104,15 @@ export function statusOf(p: PlannedDay, done: ReadonlySet<string>, today: string
   if (p.mark === 'saltado') return 'saltado';
   if (p.date !== null && p.date < today) return 'sin_hacer';
   return 'pendiente';
+}
+
+/** Lo que se muestra del día: con series pero sin completarlas todas, «Hecho en parte». Para decidir se usa `statusOf`. */
+export function shownStatus(
+  p: PlannedDay,
+  { done, partial, today }: { done: ReadonlySet<string>; partial: ReadonlySet<string>; today: string },
+): DayStatus {
+  const status = statusOf(p, done, today);
+  return status === 'hecho' && partial.has(p.dayId) ? 'en_parte' : status;
 }
 
 /** Día que toca en esa fecha (sin contar saltados ni hechos en parte), o null si es libre. */

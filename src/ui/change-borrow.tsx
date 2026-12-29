@@ -7,7 +7,7 @@ import { type Week, borrowExercises } from '@/db/week';
 import { deloadDay } from '@/domain/deload';
 import { capitalize } from '@/domain/logging';
 import { type Routine, formatSetsReps } from '@/domain/routine';
-import { relativeDay, statusOf } from '@/domain/week';
+import { relativeDay, shownStatus, statusOf } from '@/domain/week';
 import { useT } from '@/i18n';
 import type { Dict } from '@/i18n/es';
 import { space, useTheme } from '@/theme';
@@ -17,7 +17,7 @@ import { Button, Card, CheckMark, Txt } from '@/ui/primitives';
 
 /** "Mañana, pendiente", "El martes, sin hacer", "Saltado". */
 export function describeDay(p: Week['plan'][number], week: Week, t: Dict): string {
-  const status = t.labels.dayStatus[statusOf(p, week.done, week.today)];
+  const status = t.labels.dayStatus[shownStatus(p, week)];
   if (!p.date) return status;
   return `${capitalize(relativeDay(p.date, week.today, t))}, ${status.toLowerCase()}`;
 }

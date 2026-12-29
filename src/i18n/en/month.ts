@@ -30,7 +30,7 @@ export const month: Dict['month'] = {
   risen: 'What went up the most',
   records: (n) => (n === 0 ? 'No records this month.' : n === 1 ? '1 record this month.' : `${n} records this month.`),
   risenNote: (name) =>
-    `Your best set of the month against ${name}'s or, if you didn't do it then, against the first time this month.`,
+    `Your best set of the month against ${name}’s or, if you didn’t do it then, against the first time this month.`,
   noRisen: 'No exercise beat its earlier best set.',
   muscles: 'Sets per muscle',
   howCounted: 'Two support sets count as one, and warm-ups do not count.',

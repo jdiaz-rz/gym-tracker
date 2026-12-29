@@ -23,7 +23,7 @@ export function RestDay({
   /** «Día 1 de 6», en una rutina que va en orden. */
   place?: string;
   /** Entrenar hoy de todos modos; no hay si ya se anotó algo. */
-  train?: { title: string; onPress: () => void };
+  train?: { title: string; icon?: 'play'; onPress: () => void };
 }) {
   const t = useT();
   const s = t.today.screen;
@@ -65,7 +65,12 @@ export function RestDay({
       </Card>
       {train ? (
         <Wide style={{ marginTop: space.sm }}>
-          <Button kind="secondary" icon={place ? 'play' : 'savedDay'} title={train.title} onPress={train.onPress} />
+          <Button
+            kind="secondary"
+            icon={train.icon ?? (place ? 'play' : 'savedDay')}
+            title={train.title}
+            onPress={train.onPress}
+          />
         </Wide>
       ) : null}
     </>

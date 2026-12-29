@@ -142,7 +142,7 @@ export const machine3d: Dict['machine3d'] = {
   pause: 'Pause',
   reset: 'Back to the first view',
   tabs: { drawing: '3D drawing', photo: 'Your photo', settings: 'Photo and settings' },
-  partsTitle: 'Tap a part to find it:',
+  partsTitle: 'Tap a part to find it',
   parts: {
     discoLibre: { name: 'Plate', what: 'Hold it by the sides, with both hands at the same height.' },
     barraFija: {
