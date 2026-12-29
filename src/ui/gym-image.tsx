@@ -10,6 +10,7 @@ import {
   type GymImageText,
   bodyColorOn,
   bodyPart,
+  focusOf,
   gymImageLayout,
   heightOf,
   tonesOf,
@@ -19,20 +20,21 @@ import { IMAGE_SIZES, type ImageShape } from '@/domain/outing-image';
 import { FlatDrawing } from '@/ui/body-flat';
 import { COMPARE, OFF } from '@/ui/body-tones';
 import { useFigure } from '@/ui/current-figure';
+import { ImageScene } from '@/ui/image-scene';
 import { ImageBrand, drawnType } from '@/ui/image-brand';
 import { previewWidth } from '@/ui/image-actions';
 import type { Tones } from '@/ui/rank-colors';
 
-/** El fondo y los músculos apagados. Sin fondo van en un gris más claro, que se distingue sobre una foto. */
-export const BACKS: Record<GymBack, { fill: string | null; plain: Tones }> = {
-  negro: { fill: '#0A0A0A', plain: OFF.dark },
-  rojo: { fill: '#761414', plain: { base: '#5A0E0E', light: '#661212', shade: '#470A0A' } },
-  claro: { fill: '#F0F0F0', plain: OFF.light },
-  transparente: { fill: null, plain: COMPARE.light },
-  grafito: { fill: '#2B2F34', plain: { base: '#454B52', light: '#565D65', shade: '#363B41' } },
-  azul: { fill: '#10294A', plain: { base: '#21436F', light: '#2C5384', shade: '#193558' } },
-  morado: { fill: '#2C1645', plain: { base: '#472967', light: '#57367A', shade: '#381F54' } },
-  verde: { fill: '#17341F', plain: { base: '#2B5236', light: '#386444', shade: '#20422A' } },
+/** Los músculos apagados. Sin fondo van en un gris más claro, que se distingue sobre una foto. */
+const PLAIN: Record<GymBack, Tones> = {
+  negro: { base: '#34363A', light: '#42454A', shade: '#26282B' },
+  rojo: { base: '#5A0E0E', light: '#681212', shade: '#450A0A' },
+  claro: OFF.light,
+  transparente: COMPARE.light,
+  grafito: { base: '#59616A', light: '#6B747E', shade: '#464D55' },
+  azul: { base: '#0F2D52', light: '#183D6B', shade: '#0A203D' },
+  morado: { base: '#3B1C5C', light: '#4A266F', shade: '#2D1448' },
+  verde: { base: '#17422A', light: '#205336', shade: '#10331F' },
 };
 /** Con menos alto que esto se ve solo la mitad del cuerpo que se trabajó: entero quedaría diminuto. */
 const SHORT = 190;
@@ -74,9 +76,11 @@ export function GymImage({
   const strong = { fill: textColor, ...drawnType(600, 110) };
   return (
     <Svg ref={ref} width={shown} height={(shown * height) / width} viewBox={`0 0 ${width} ${height}`}>
-      {BACKS[back].fill ? <Rect width={width} height={height} fill={BACKS[back].fill} /> : null}
+      {back === 'transparente' ? null : (
+        <ImageScene back={back} width={width} height={height} focus={focusOf(at.body)} />
+      )}
       {body ? (
-        <Bodies box={at.body} muscles={muscles} color={bodyColorOn(back)} tint={tint} plain={BACKS[back].plain} />
+        <Bodies box={at.body} muscles={muscles} color={bodyColorOn(back)} tint={tint} plain={PLAIN[back]} />
       ) : null}
       <ImageBrand shape={shape} color={textColor} />
       <Text x={at.side} y={at.kickerY} fontSize={at.kickerSize} {...soft}>

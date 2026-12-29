@@ -4,6 +4,7 @@ import type { Dict } from '@/i18n/es';
 import { type Muscle, zoneOf } from './anatomy';
 import type { FlatSide } from './body-2d';
 import { type GymImageData, type GymItem, type Picked, sharedUnit } from './gym-image-pick';
+import type { Focus } from './image-scenes';
 import { type BodyTint, isTint } from './level-rewards';
 import { capitalize, longDate, setText, loadText } from './logging';
 import { IMAGE_SIZES, type ImageShape, imageText, isColor } from './outing-image';
@@ -303,3 +304,10 @@ export function heightOf(sides: FlatSide[], muscles: Muscle[]): { from: number; 
     .flatMap((p) => [...p.d.matchAll(/-?[\d.]+[ ,]+(-?[\d.]+)/g)].map((m) => Number(m[1])));
   return ys.length ? { from: Math.min(...ys), to: Math.max(...ys) } : { from: 0, to: 1 };
 }
+
+/** De dónde sale el dibujo del fondo: el centro del cuerpo, o de su sitio si no se ve. */
+export const focusOf = (box: Box): Focus => ({
+  x: box.x + box.width / 2,
+  y: box.y + Math.max(box.height, 140) / 2,
+  r: Math.min(box.width, Math.max(box.height, 140)) / 2,
+});

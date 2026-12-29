@@ -27,7 +27,7 @@ export const level = {
   rewardsTitle: 'Lo que se gana',
   rewards: {
     body: (color: string) => `Degradado ${color.toLowerCase()} para la imagen`,
-    back: (name: string) => `Fondo ${name.toLowerCase()} para la imagen`,
+    back: (name: string) => `Fondo de ${name.toLowerCase()} para la imagen`,
     badge: 'Insignia nueva',
   },
   show: 'Mostrar mi nivel',

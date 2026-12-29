@@ -7,7 +7,7 @@ import { REWARDS, type Reward } from '@/domain/level-rewards';
 import { weekStartOf } from '@/domain/week';
 import { useT } from '@/i18n';
 import { contentWidth, space, useTheme } from '@/theme';
-import { BACKS } from '@/ui/gym-image';
+import { SceneSample } from '@/ui/image-scene';
 import { LevelBadge } from '@/ui/level-badge';
 import { rewardName, useGains } from '@/ui/level-parts';
 import { Card, CheckMark, ScreenTitle, SectionLabel, Txt } from '@/ui/primitives';
@@ -107,9 +107,9 @@ function RewardRow({ reward: r, won }: { reward: Reward; won: boolean }) {
       ) : r.kind === 'cuerpo' ? (
         <TintDot tint={r.tint} size={SAMPLE} />
       ) : (
-        <View
-          style={{ width: SAMPLE, height: SAMPLE, borderRadius: 10, backgroundColor: BACKS[r.back].fill ?? undefined }}
-        />
+        <View style={{ width: SAMPLE, height: SAMPLE, borderRadius: 10, overflow: 'hidden' }}>
+          {r.back === 'transparente' ? null : <SceneSample back={r.back} />}
+        </View>
       )}
       <View style={{ flex: 1 }}>
         <Txt style={{ fontWeight: '600' }}>{rewardName(r, t)}</Txt>

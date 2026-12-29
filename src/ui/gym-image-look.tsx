@@ -8,8 +8,8 @@ import { backLevel } from '@/domain/level-rewards';
 import { useT } from '@/i18n';
 import { space, useTheme } from '@/theme';
 import { ColorChoice } from '@/ui/color-choice';
-import { BACKS } from '@/ui/gym-image';
 import { Icon } from '@/ui/icon';
+import { SceneSample } from '@/ui/image-scene';
 import { Line, PANEL, PanelTitle } from '@/ui/image-look';
 import { Card, Chip, Segments, Txt } from '@/ui/primitives';
 import { Squares } from '@/ui/squares';
@@ -47,12 +47,11 @@ function Backs({ value, level, onChange }: { value: GymBack; level: number; onCh
                   flex: 1,
                   borderRadius: 11,
                   overflow: 'hidden',
-                  backgroundColor: BACKS[back].fill ?? 'transparent',
                   opacity: locked ? 0.45 : 1,
                   borderWidth: 1,
                   borderColor: c.border,
                 }}>
-                {back === 'transparente' ? <Squares width={90} height={50} /> : null}
+                {back === 'transparente' ? <Squares width={90} height={50} /> : <SceneSample back={back} />}
               </View>
               {locked ? (
                 <View style={{ position: 'absolute', top: 17, left: 0, right: 0, alignItems: 'center' }}>

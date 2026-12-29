@@ -4,6 +4,7 @@ import Svg, { Defs, Image, LinearGradient, Polyline, Rect, Stop, TSpan, Text } f
 
 import { IMAGE_SIZES, type ImageShape, imageText } from '@/domain/outing-image';
 import { MAP } from '@/map/provider';
+import { ImageScene } from '@/ui/image-scene';
 import { ImageBrand, drawnType } from '@/ui/image-brand';
 
 /** Hasta dónde se aclara u oscurece el mapa detrás de la marca. */
@@ -59,7 +60,14 @@ export function OutingImage({
           <Stop offset="1" stopColor={shade} stopOpacity="0" />
         </LinearGradient>
       </Defs>
-      {background ? <Rect width={width} height={height} fill={background} /> : null}
+      {background && !mapUri ? (
+        <ImageScene
+          back={lightMap ? 'claro' : 'negro'}
+          width={width}
+          height={height}
+          focus={{ x: width / 2, y: height * 0.36, r: width * 0.42 }}
+        />
+      ) : null}
       {mapUri ? (
         <>
           <Image href={{ uri: mapUri }} width={width} height={height} preserveAspectRatio="none" />
