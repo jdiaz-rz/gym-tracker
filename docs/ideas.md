@@ -17,8 +17,14 @@ Para otro gesto así: que se sepa que existe, con un botón que haga lo mismo o 
 
 - Los del segundo diseño (2026-12-28) se vieron en el celular simulado: todos los estados, descansando, grabando y en pausa. Falta: con la app cerrada a la mitad de una salida, y en la cuadrícula de Samsung.
 
-## Fortka en iPhone (lo preguntó el 27 de diciembre de 2026)
+## Nuevo deporte (dejado para después el 29 de diciembre de 2026)
 
-- El simulador de iPhone solo corre en un Mac. Desde este PC, solo alquilando uno: Expo lo ofrece en sus planes de pago (vista previa).
+- Poder crear un deporte propio. Julián prefiere primero pulir lo que ya está y llevar la app a iPhone.
+
+## Fortka en iPhone (lo preguntó el 27 de diciembre de 2026; el 29 pidió ir por ahí después de pulir)
+
+- El simulador de iPhone solo corre en un Mac. Los Mac de GitHub Actions son gratis para repositorios públicos, y este lo es: ahí se podría compilar y ver en un iPhone simulado, sin cuenta de Apple. Falta probarlo. Lo que salga de ahí lo ve cualquiera: solo datos inventados.
+- Para un iPhone de verdad hace falta la cuenta de Apple (99 dólares al año). Expo compila en la nube desde Windows (15 veces al mes gratis) y TestFlight la reparte; cada versión dura 90 días.
+- Falta en `app.json` el identificador de iPhone y el permiso para seguir con el GPS con la pantalla apagada.
 - En iPhone los datos del reloj salen de Apple Salud, no de Health Connect. Los Galaxy Watch4 y posteriores no funcionan con iPhone.
 - Hay que rehacer en Swift los cuatro módulos propios: widgets, avisos del descanso y de la salida, copia en Descargas y reloj.
