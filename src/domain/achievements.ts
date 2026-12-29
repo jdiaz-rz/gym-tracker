@@ -26,20 +26,39 @@ export type Achievements = {
   earned: Earned[];
   /** El que sigue de cada uno en que ya hay algo. */
   next: Next[];
+  /** Cada uno en que ya hay algo, con lo que se lleva y todos sus pasos. */
+  rows: Row[];
 };
+export type Row = { kind: AchievementKind; now: number; steps: { step: number; date: string | null }[] };
 
 /** Cuánto se llevaba en cada fecha, en orden. */
 type Point = { date: string; total: number; id?: string };
 
-function walk(kind: AchievementKind, points: Point[]): { earned: Earned[]; next: Next | null } {
+function walk(kind: AchievementKind, points: Point[]): { earned: Earned[]; next: Next | null; row: Row | null } {
   const now = Math.max(0, ...points.map((p) => p.total));
   const earned = stepsFor(kind).flatMap((step) => {
     const hit = points.find((p) => p.total >= step);
     return hit ? [{ kind, step, date: hit.date, ...(hit.id && { id: hit.id }) }] : [];
   });
   const step = stepsFor(kind).find((s) => s > now);
-  return { earned, next: step && now > 0 ? { kind, step, now } : null };
+  const steps = stepsFor(kind).map((s) => ({ step: s, date: earned.find((e) => e.step === s)?.date ?? null }));
+  return {
+    earned,
+    next: step && now > 0 ? { kind, step, now } : null,
+    row: now > 0 ? { kind, now, steps } : null,
+  };
 }
+
+/** Los que caben en un renglón: hasta dos ganados, el que sigue y los de después. */
+export function stepsShown<T extends { date: string | null }>(steps: T[], room = 5): T[] {
+  const next = steps.findIndex((s) => !s.date);
+  const from = next < 0 ? steps.length - room : Math.min(next - 2, steps.length - room);
+  return steps.slice(Math.max(0, from), Math.max(0, from) + room);
+}
+
+/** Al que le falta menos, según lo que pide. */
+export const nearestOf = (next: Next[]): Next | null =>
+  next.reduce<Next | null>((best, n) => (!best || n.now / n.step > best.now / best.step ? n : best), null);
 
 function adding(amounts: { date: string; n: number; id?: string }[]): Point[] {
   let total = 0;
@@ -86,5 +105,6 @@ export function achievements(
   return {
     earned: byDate(all.flatMap((a) => a.earned)).reverse(),
     next: all.flatMap((a) => a.next ?? []),
+    rows: all.flatMap((a) => a.row ?? []),
   };
 }

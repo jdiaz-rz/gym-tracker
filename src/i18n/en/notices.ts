@@ -6,6 +6,6 @@ export const notices: typeof es = {
   open: (fresh) => (fresh === 0 ? 'Notices' : `Notices, ${fresh} new`),
   fresh: (n) => `${n} new`,
   data: 'Your data',
-  none: 'No notices',
+  none: 'You’re all caught up',
   noneText: 'Anything left to do in any sport shows up here.',
 };

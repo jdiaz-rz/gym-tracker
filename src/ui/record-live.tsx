@@ -18,7 +18,7 @@ import { Confirm } from '@/ui/confirm';
 import { LiveDot } from '@/ui/gps-card';
 import { HoldButton } from '@/ui/hold-button';
 import { Icon } from '@/ui/icon';
-import { IntervalLive } from '@/ui/interval-live';
+import { IntervalCard } from '@/ui/interval-live';
 import { TextButton, Warning, Wide } from '@/ui/pieces';
 import { syncReminders } from '@/ui/plan-reminders';
 import { Button, Card, CheckMark, SectionLabel, SmallButton, Txt } from '@/ui/primitives';
@@ -108,15 +108,14 @@ export function RecordLive({ recording }: { recording: RecorderState }) {
 
       {gpsSleeps ? <SaverWarning style={{ marginTop: space.lg }} /> : null}
       {intervals ? (
-        <View style={{ marginTop: space.lg, marginHorizontal: -space.md }}>
-          <IntervalLive plan={intervals} ends={ends} now={{ ms, m: live.meters }} paused={paused} />
+        <View style={{ marginTop: space.lg }}>
+          <IntervalCard plan={intervals} ends={ends} now={{ ms, m: live.meters }} />
         </View>
       ) : null}
       <View accessible accessibilityLabel={`${k.distance}: ${amount} km`} style={{ marginTop: 20 }}>
         <Amount
           text={`${amount} km`}
-          // Con intervalos, lo grande es lo que falta del tramo.
-          size={intervals ? 48 : hugeSize(amount, 100)}
+          size={hugeSize(amount, 100)}
           unitSize={28}
           strong
           color={paused ? c.tone('#8F8F8F') : c.text}
@@ -137,7 +136,7 @@ export function RecordLive({ recording }: { recording: RecorderState }) {
         <Txt variant="small" muted>
           {k.time}
         </Txt>
-        <Amount text={durationText(sec)} size={intervals ? 34 : 56} unitSize={intervals ? 20 : 28} />
+        <Amount text={durationText(sec)} size={56} unitSize={28} />
       </View>
       {speeds.length ? (
         <View

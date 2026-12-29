@@ -3,7 +3,7 @@ import { marksData, piecesData, routeLayers, tailData } from '../route-layers';
 
 const a = { lat: 4.65, lon: -74.05 };
 const b = { lat: 4.66, lon: -74.06 };
-const colors = { line: '#FFF', fast: '#F00', ink: '#FFF', ground: '#000' };
+const colors = { line: '#FFF', fast: '#F00', gap: 'orange', ink: '#FFF', ground: '#000' };
 
 describe('capas del recorrido', () => {
   it('los lugares van con la longitud primero, y un tramo de un solo punto no se dibuja', () => {

@@ -5,6 +5,6 @@ export const notices = {
     fresh === 0 ? 'Avisos' : fresh === 1 ? 'Avisos, 1 nuevo' : `Avisos, ${fresh} nuevos`,
   fresh: (n: number): string => (n === 1 ? '1 nuevo' : `${n} nuevos`),
   data: 'Tus datos',
-  none: 'No hay avisos',
+  none: 'Estás al día',
   noneText: 'Aquí sale lo que quede pendiente en cualquier deporte.',
 };

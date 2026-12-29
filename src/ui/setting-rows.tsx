@@ -31,6 +31,8 @@ export function SettingRow({
   on,
   ready,
   tight,
+  faint,
+  below,
   onPress,
 }: {
   icon?: IconName;
@@ -43,6 +45,10 @@ export function SettingRow({
   ready?: boolean;
   /** Más bajo, para dejarle espacio a otra cosa. */
   tight?: boolean;
+  /** Apagado: ahora no se puede usar. */
+  faint?: boolean;
+  /** Un dibujo debajo, dentro del mismo renglón. */
+  below?: ReactNode;
   onPress?: () => void;
 }) {
   const isSwitch = on !== undefined;
@@ -68,21 +74,33 @@ export function SettingRow({
   };
   if (!onPress)
     return (
-      <View style={look as object}>
+      <View style={[look as object, faint ? { opacity: 0.6 } : null]}>
         {body}
         {ready ? <CheckMark on size={30} /> : null}
       </View>
     );
+  const row = (
+    <>
+      {body}
+      {value ? <Txt style={{ fontWeight: '600' }}>{value}</Txt> : null}
+      {isSwitch ? <Switch on={on} /> : <Icon name="forward" size={20} />}
+    </>
+  );
   return (
     <Pressable
       accessibilityRole={isSwitch ? 'switch' : 'button'}
       accessibilityLabel={isSwitch ? title : undefined}
       accessibilityState={isSwitch ? { checked: on } : undefined}
       onPress={onPress}
-      style={({ pressed }) => [look as object, { opacity: pressed ? 0.6 : 1 }]}>
-      {body}
-      {value ? <Txt style={{ fontWeight: '600' }}>{value}</Txt> : null}
-      {isSwitch ? <Switch on={on} /> : <Icon name="forward" size={20} />}
+      style={({ pressed }) => [below ? null : (look as object), { opacity: pressed ? 0.6 : 1 }]}>
+      {below ? (
+        <>
+          <View style={look as object}>{row}</View>
+          <View style={{ paddingBottom: space.lg }}>{below}</View>
+        </>
+      ) : (
+        row
+      )}
     </Pressable>
   );
 }

@@ -11,11 +11,10 @@ import { withRankUp } from '@/db/ranks';
 import { isAssisted } from '@/domain/catalog';
 import { adviseLoad } from '@/domain/advice';
 import { loadText, localDate, proposedLoadKg } from '@/domain/logging';
-import { laterFor } from '@/domain/later';
 import { deloadExercise } from '@/domain/deload';
 import type { Suggestion } from '@/domain/progression';
 import { bestSet, bodyFor, isNewRecord } from '@/domain/records';
-import { type NextSet, PAIR_REST_SEC, nameToday, nextExercise, nextSet, nextSetOf, pairTurn } from '@/domain/rest';
+import { type NextSet, PAIR_REST_SEC, nameToday, nextExercise, nextSet, pairTurn } from '@/domain/rest';
 import { withPlan } from '@/domain/rest-notice';
 import { endsDropping, formatReps, formatRest, isTimed, rangeToday } from '@/domain/routine';
 import { type Picked, findScheduled, swapPatch } from '@/domain/today';
@@ -25,7 +24,7 @@ import { BusyButton, PickInstead } from '@/ui/busy';
 import { DiscomfortCard } from '@/ui/discomfort-card';
 import { useLeaveGuard } from '@/ui/leave-guard';
 import { EaseHint } from '@/ui/machine-ease';
-import { NoteField, PastNotes } from '@/ui/note';
+import { LastNote, NoteField } from '@/ui/note';
 import { ScreenTitle, Txt } from '@/ui/primitives';
 import { RankUpCard, type RankUp, RecordCard, parseRankUp, type RecordNote, parseRecord } from '@/ui/record-card';
 import { type Lift, recordNoteOf } from '@/ui/record-note';
@@ -36,6 +35,7 @@ import { useRestTimer } from '@/ui/rest-timer';
 import type { SetValues } from '@/ui/set-entry';
 import { SetsPanel } from '@/ui/sets-panel';
 import { SheetAdvice } from '@/ui/sheet-advice';
+import { PutOffCard, type PutOffParams, putOffFrom } from '@/ui/sheet-later';
 import { LoadHint, SheetFoot } from '@/ui/sheet-foot';
 import { Choices, Finished, PairSwitch, PreviousTime, useRestInView } from '@/ui/sheet-parts';
 import { adviceText } from '@/ui/suggestion-card';
@@ -53,11 +53,7 @@ type SheetParams = {
   id: string;
   logro?: string;
   subio?: string;
-  /** El que se acaba de dejar para después. */
-  luego?: string;
-  /** Los que se han dejado uno tras otro, separados por comas: también están ocupados. */
-  ocupados?: string;
-};
+} & PutOffParams;
 
 /** Un ejercicio distinto empieza de cero, también si llega a la misma pantalla (al tocar el aviso del celular). */
 export default function LogScreen() {
@@ -78,7 +74,7 @@ function LogSheet({ id, logro, subio, luego, ocupados }: SheetParams) {
   // El ejercicio se busca en la lista de hoy, con sus cambios (series, reemplazos, sumados, agregados).
   const { state: weekState, reload: reloadWeek } = useWeek();
   // Cambios solo de hoy desde esta hoja (series, repeticiones, esfuerzo, descanso), con la opción de la rutina.
-  const edits = useTodayNotice(weekState, reloadWeek, luego ? { text: t.busy.moved(luego) } : null);
+  const edits = useTodayNotice(weekState, reloadWeek);
   const todayDay = weekState?.week.todayDay ?? null;
   const { body, reload: reloadBody } = useBody();
   const { plateaus, reload: reloadPlateaus } = usePlateaus(weekState, body, { beforeToday: true });
@@ -211,18 +207,17 @@ function LogSheet({ id, logro, subio, luego, ocupados }: SheetParams) {
   const following = nextExercise(day.exercises, progress, ex.id);
   const setToday = (sets: number) => changeToday({ sets }, t.today.change.setsToday(exercise.name, sets));
 
-  // Con una serie hecha aquí ya pasó un rato: los de antes pueden estar libres.
-  const busy = today.length || !ocupados ? [] : ocupados.split(',');
-  const later = laterFor(day.exercises, progress, ex.id, busy);
-  const putOff = async () => {
-    if (!later) return;
-    await edits.putOff(later, progress);
-    // Si está descansando, después ya no toca este.
-    const next = nextSetOf(later.next, progress);
-    if (resting) rest.redirect(withPlan(next, day.exercises, null, t));
-    else rest.stop();
-    goTo(next.id, { luego: exercise.name, ocupados: [...busy, ex.id].join() });
-  };
+  const later = putOffFrom({
+    day,
+    progress,
+    ex,
+    sets: today.length,
+    arrived: { luego, ocupados },
+    edits,
+    goTo,
+    rest,
+    t,
+  });
 
   const swapFor = (e: Picked, variantId?: string) => {
     setPick({ variantId });
@@ -259,32 +254,37 @@ function LogSheet({ id, logro, subio, luego, ocupados }: SheetParams) {
           },
         ]}
         keyboardShouldPersistTaps="handled">
-        <Stack.Screen options={{ title: exercise.name }} />
+        <Stack.Screen
+          options={{
+            title: exercise.name,
+            headerRight: () =>
+              today.length && !later.next ? null : (
+                <BusyButton
+                  key={`ocupada-${variant.id}`}
+                  variantId={variant.id}
+                  ex={ex}
+                  others={[...day.exercises, ...(instead ? [inRoutine] : [])]}
+                  body={body}
+                  weights={!deload}
+                  started={today.length > 0}
+                  next={later.next && nameToday(later.next, progress)}
+                  onLater={later.putOff}
+                  onPick={(r) => {
+                    setStart(!deload && r.load?.kind === 'aprox' ? { variantId: r.id, kg: r.load.kg } : null);
+                    if (ex.options.some((o) => o.exerciseId === r.exerciseId))
+                      setPick({ exerciseId: r.exerciseId, variantId: r.id });
+                    else swapFor({ id: r.exerciseId, name: r.exerciseName, timed: r.timed }, r.id);
+                  }}
+                  onSearch={() => setSearching(true)}
+                />
+              ),
+          }}
+        />
 
         <ScreenTitle>{exercise.name}</ScreenTitle>
         <TodayPlanLine ex={ex} name={exercise.name} routineEx={routineEx} done={today.length} onChange={changeToday} />
         {ex.note ? <Txt muted>{ex.note}</Txt> : null}
-        {today.length && !later ? null : (
-          <BusyButton
-            key={`ocupada-${variant.id}`}
-            variantId={variant.id}
-            ex={ex}
-            others={[...day.exercises, ...(instead ? [inRoutine] : [])]}
-            body={body}
-            weights={!deload}
-            started={today.length > 0}
-            next={later && nameToday(later.next, progress)}
-            onLater={putOff}
-            onPick={(r) => {
-              setStart(!deload && r.load?.kind === 'aprox' ? { variantId: r.id, kg: r.load.kg } : null);
-              if (ex.options.some((o) => o.exerciseId === r.exerciseId))
-                setPick({ exerciseId: r.exerciseId, variantId: r.id });
-              else swapFor({ id: r.exerciseId, name: r.exerciseName, timed: r.timed }, r.id);
-            }}
-            onSearch={() => setSearching(true)}
-          />
-        )}
-
+        {today.length ? null : <PutOffCard later={later} />}
         <DiscomfortCard
           key={exercise.id}
           exercise={exercise}
@@ -330,7 +330,7 @@ function LogSheet({ id, logro, subio, luego, ocupados }: SheetParams) {
           />
         )}
 
-        <PastNotes notes={notes.past} onKeep={notes.keep} />
+        <LastNote note={notes.past} onHide={notes.hide} />
 
         {shownRecord ? <RecordCard note={shownRecord} /> : null}
         {ranked ? <RankUpCard {...ranked} /> : arrived ? <RankUpCard {...arrived} /> : null}

@@ -3,9 +3,9 @@ import { useEffect, useState } from 'react';
 import { Linking, type StyleProp, View, type ViewStyle } from 'react-native';
 
 import { useT } from '@/i18n';
-import { space } from '@/theme';
-import { Warning } from '@/ui/pieces';
-import { SmallButton } from '@/ui/primitives';
+import { space, useTheme } from '@/theme';
+import { Icon } from '@/ui/icon';
+import { Button, Card, Txt } from '@/ui/primitives';
 
 import { RestAlarm } from '../../modules/rest-alarm';
 
@@ -27,11 +27,20 @@ export function useGpsSleeps(): boolean {
 }
 
 export function SaverWarning({ style }: { style?: StyleProp<ViewStyle> }) {
+  const c = useTheme();
   const k = useT().record.saver;
   return (
-    <View style={[{ gap: space.md }, style]}>
-      <Warning>{k.text}</Warning>
-      <SmallButton title={k.open} onPress={openSaver} />
-    </View>
+    <Card style={[{ padding: space.lg, gap: space.md, borderWidth: 1.5, borderColor: c.warning }, style]}>
+      <View accessible style={{ flexDirection: 'row', gap: 14 }}>
+        <Icon name="urgent" size={28} color={c.warning} mono />
+        <View style={{ flex: 1, gap: 3 }}>
+          <Txt variant="subheading">{k.title}</Txt>
+          <Txt variant="small" style={{ color: c.textSoft }}>
+            {k.text}
+          </Txt>
+        </View>
+      </View>
+      <Button tight kind="secondary" title={k.open} onPress={openSaver} />
+    </Card>
   );
 }

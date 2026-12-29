@@ -16,7 +16,7 @@ import { type Outing, distanceText, durationText, speedText } from '@/domain/out
 import type { OutingSport } from '@/domain/sports';
 import { contentWidth, space, useTheme } from '@/theme';
 import { LonelyLevelCard } from '@/ui/level-parts';
-import { EarnedRow, NextRow } from '@/ui/achievement-parts';
+import { KindRow } from '@/ui/achievement-parts';
 import { useOutingSport } from '@/ui/current-sport';
 import { Card, SectionLabel, Txt, ScreenTitle } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
@@ -57,8 +57,7 @@ function Progress({ sport }: { sport: ReturnType<typeof useOutingSport> }) {
     }, [db, sport.id]),
   );
 
-  const { earned: oldest, next } = outingAchievements(sport.id, outings ?? []);
-  const earned = [...oldest].reverse();
+  const { row } = outingAchievements(sport.id, outings ?? []);
 
   return (
     <ScrollView
@@ -83,14 +82,11 @@ function Progress({ sport }: { sport: ReturnType<typeof useOutingSport> }) {
           <Weeks weeks={weeklyTotals(outings, today)} sport={sport} goal={sport.distance ? goal : null} />
           <SectionLabel>{k.marks}</SectionLabel>
           <Marks marks={bestMarks(outings, sport)} sport={sport} />
-          {next || earned.length ? (
+          {row ? (
             <>
               <SectionLabel>{t.achievements.title}</SectionLabel>
               <RowsCard>
-                {next ? <NextRow next={next} /> : null}
-                {earned.map((e) => (
-                  <EarnedRow key={e.step} earned={e} today={today} />
-                ))}
+                <KindRow row={row} today={today} />
               </RowsCard>
             </>
           ) : null}

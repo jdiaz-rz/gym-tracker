@@ -16,7 +16,7 @@ import {
   saveOutingVoice,
   saveSplitAlerts,
 } from '@/db/outings';
-import { type Intervals, intervalsText } from '@/domain/intervals';
+import { type Intervals, aboutMinutes, intervalsText } from '@/domain/intervals';
 import { localDate } from '@/domain/logging';
 import { type PlanValues, whatText } from '@/domain/outing-plan';
 import type { OutingSport, OutingSportId } from '@/domain/sports';
@@ -25,6 +25,7 @@ import { say } from '@/gps/recorder-alerts';
 import { useT } from '@/i18n';
 import { radius, space, useTheme } from '@/theme';
 import { Icon } from '@/ui/icon';
+import { LegBars } from '@/ui/leg-bars';
 import { Warning } from '@/ui/pieces';
 import { KIND_ICON } from '@/ui/plan-kind';
 import { CARD_BLEED, ScreenTitle, Txt } from '@/ui/primitives';
@@ -145,6 +146,7 @@ export function RecordStart({ sport }: { sport: OutingSport & { id: OutingSportI
           <Icon name={sport.icon} size={72} />
         </View>
       </View>
+      {gpsSleeps ? <SaverWarning style={{ marginBottom: 20 }} /> : null}
       {due ? (
         <View
           accessible
@@ -177,26 +179,17 @@ export function RecordStart({ sport }: { sport: OutingSport & { id: OutingSportI
         <SettingRow icon="signal" title={k.signal.title} detail={signal} ready={ready} />
         {sport.intervals ? (
           <SettingRow
-            icon="fast"
+            icon="intervals"
             title={t.intervals.title}
-            detail={intervals ? intervalsText(intervals, t) : t.intervals.off}
+            detail={
+              intervals
+                ? t.intervals.withTime(intervalsText(intervals, t), aboutMinutes(intervals, sport))
+                : t.intervals.off
+            }
+            below={intervals ? <LegBars plan={intervals} height={44} /> : undefined}
             onPress={() => router.push({ pathname: '/intervalos', params: { deporte: sport.id } })}
           />
         ) : null}
-        {intervals ? (
-          <SettingRow icon="pause" title={k.autoPause.title} detail={t.intervals.autoPauseOff} />
-        ) : (
-          <SettingRow
-            icon="pause"
-            title={k.autoPause.title}
-            detail={k.autoPause.detail}
-            on={autoPause}
-            onPress={() => {
-              setAutoPause(!autoPause);
-              saveAutoPause(db, sport.id, !autoPause);
-            }}
-          />
-        )}
         <SettingRow
           icon="vibration"
           title={k.alerts.title(sport.splitM / 1000)}
@@ -214,8 +207,21 @@ export function RecordStart({ sport }: { sport: OutingSport & { id: OutingSportI
           on={voice}
           onPress={switchVoice}
         />
+        {intervals ? (
+          <SettingRow icon="autoPause" faint title={k.autoPause.title} detail={t.intervals.autoPauseOff} />
+        ) : (
+          <SettingRow
+            icon="autoPause"
+            title={k.autoPause.title}
+            detail={k.autoPause.detail}
+            on={autoPause}
+            onPress={() => {
+              setAutoPause(!autoPause);
+              saveAutoPause(db, sport.id, !autoPause);
+            }}
+          />
+        )}
       </RowsCard>
-      {gpsSleeps ? <SaverWarning style={{ marginTop: space.lg }} /> : null}
       {problem ? <Warning style={{ marginTop: space.lg }}>{problem}</Warning> : null}
       <View style={{ flex: 1, minHeight: 232, alignItems: 'center', justifyContent: 'center' }}>
         <View

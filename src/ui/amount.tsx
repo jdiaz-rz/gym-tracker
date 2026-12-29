@@ -8,6 +8,7 @@ export function Amount({
   unitSize,
   strong,
   color,
+  unitColor,
 }: {
   /** El valor y, después de un espacio, la unidad. */
   text: string;
@@ -16,6 +17,7 @@ export function Amount({
   /** La unidad también gruesa. */
   strong?: boolean;
   color?: string;
+  unitColor?: string;
 }) {
   const c = useTheme();
   const at = text.indexOf(' ');
@@ -34,7 +36,7 @@ export function Amount({
             lineHeight,
             letterSpacing: 0,
             fontWeight: strong ? '600' : '400',
-            color: c.textMuted,
+            color: unitColor ?? c.textMuted,
           }}>
           {`\u2009${text.slice(at)}`}
         </Txt>

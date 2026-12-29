@@ -143,6 +143,21 @@ export function fastLegs(plan: Intervals, ends: Mark[]): FastLeg[] {
     });
 }
 
+/** Cuál fue el más rápido y cuánto hubo entre él y el más lento. Null si no hay con quién compararlo. */
+export function legsSpread(legs: FastLeg[]): { rep: number; secPerKm: number; kmh: number } | null {
+  const moved = legs.filter((l) => l.meters > 0);
+  if (moved.length < 2) return null;
+  const speed = (l: FastLeg) => l.meters / l.sec;
+  const [first] = moved;
+  const best = moved.reduce((a, b) => (speed(b) > speed(a) ? b : a), first);
+  const worst = moved.reduce((a, b) => (speed(b) < speed(a) ? b : a), first);
+  return {
+    rep: best.rep,
+    secPerKm: Math.round(1000 / speed(worst)) - Math.round(1000 / speed(best)),
+    kmh: (speed(best) - speed(worst)) * 3.6,
+  };
+}
+
 /** Cada cuánto sube y baja un tramo: fino en los cortos. */
 const STEPS = {
   time: { min: 15, max: 7200, step: (n: number) => (n < 180 ? 15 : n < 600 ? 30 : 60) },

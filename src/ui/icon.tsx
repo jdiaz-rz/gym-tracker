@@ -36,6 +36,54 @@ const EXTRA = {
     ['path', { fill: 'currentColor', fillOpacity: 0.18, stroke: 'none', d: 'M12 3a9 9 0 0 1 0 18z' }],
     ['rect', { x: 8.25, y: 8.25, width: 7.5, height: 7.5, rx: 1, fill: '#b32424', stroke: 'none' }],
   ],
+  /** La pausa que se pone sola, y los intervalos. */
+  autoPause: [
+    ['circle', { cx: 12, cy: 12, r: 9 }],
+    ['path', { fill: 'currentColor', fillOpacity: 0.18, stroke: 'none', d: 'M12 3a9 9 0 0 1 0 18z' }],
+    ['path', { stroke: '#b32424', strokeWidth: 2.6, d: 'M9.250 8.250v7.500M14.750 8.250v7.500' }],
+  ],
+  intervals: [
+    ['path', { d: 'M2.500 9h4M3.500 15h3' }],
+    [
+      'path',
+      {
+        fill: '#b32424',
+        stroke: '#b32424',
+        strokeWidth: 1,
+        d: 'M14.500 3L8.500 13H12.500L10.500 21 18 10.500H13.500z',
+      },
+    ],
+  ],
+  eye: [
+    ['path', { d: 'M2.500 12L7 7.250 12 5.500l5 1.750L21.500 12 17 16.750 12 18.500l-5-1.750z' }],
+    [
+      'path',
+      {
+        fill: 'currentColor',
+        fillOpacity: 0.18,
+        stroke: 'none',
+        d: 'M12 5.500l5 1.750L21.500 12 17 16.750 12 18.500z',
+      },
+    ],
+    ['circle', { cx: 12, cy: 12, r: 3.2, fill: '#b32424', stroke: 'none' }],
+  ],
+  /** La cinta de medir. */
+  tape: [
+    [
+      'path',
+      {
+        fill: 'currentColor',
+        fillOpacity: 0.18,
+        stroke: 'none',
+        d: 'M3 9.500v6.500a4.500 4.500 0 0 0 4.500 4.500H21V16H9.500z',
+      },
+    ],
+    ['circle', { cx: 9.5, cy: 9.5, r: 6.5 }],
+    ['path', { d: 'M3 9.500v6.500a4.500 4.500 0 0 0 4.500 4.500H21V16H9.500' }],
+    ['path', { stroke: '#b32424', strokeWidth: 1.8, d: 'M11.500 16.250v2M14.750 16.250v2M18 16.250v2' }],
+    ['circle', { cx: 9.5, cy: 9.5, r: 2.3, fill: '#b32424', stroke: 'none' }],
+  ],
+  compare: [['path', { d: 'M9 6l-6 6 6 6M15 6l6 6-6 6' }]],
   signal: [
     ['path', { strokeWidth: 3, d: 'M4.500 20v-2.500M9.500 20v-6M14.500 20v-9.500' }],
     ['path', { stroke: '#b32424', strokeWidth: 3, d: 'M19.500 20V6' }],
@@ -77,6 +125,13 @@ const EXTRA = {
   pulse: [
     ['path', { d: 'M12 20L3.500 11.500V7L7 4l5 3 5-3 3.500 3v4.500z' }],
     ['path', { stroke: '#b32424', strokeWidth: 1.7, d: 'M3.800 11.800h4.700l1.500-3 2.500 5.500 1.500-2.500h6' }],
+  ],
+  /** Una hoja con algo escrito. */
+  note: [
+    ['path', { d: 'M4.750 3h10l4.500 4.500V21H4.750z' }],
+    ['path', { fill: '#b32424', stroke: 'none', d: 'M14.750 3v4.500h4.500z' }],
+    ['path', { d: 'M14.750 3v4.500h4.500M8.500 12.250h7M8.500 10v4.500M15.500 10v4.500' }],
+    ['path', { strokeWidth: 1.2, strokeOpacity: 0.62, d: 'M8 17.750h8' }],
   ],
   /** Algo que llegó y no se sabe qué es. */
   unknown: [

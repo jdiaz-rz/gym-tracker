@@ -85,12 +85,14 @@ export default function RootLayout() {
                 <Stack.Screen name="resumen" options={{ headerShown: false }} />
                 <Stack.Screen name="mes/[mes]" options={{ headerShown: false }} />
                 <Stack.Screen name="anio/[anio]" options={{ headerShown: false }} />
+                <Stack.Screen name="menos" options={{ title: t.short.open }} />
                 <Stack.Screen name="avisos" options={{ title: t.notices.title }} />
                 <Stack.Screen name="intervalos" options={{ title: t.intervals.title }} />
                 <Stack.Screen name="medidas" options={{ title: t.bodyLog.measures }} />
                 <Stack.Screen name="fotos" options={{ title: t.bodyLog.photos }} />
                 <Stack.Screen name="nivel" options={{ title: t.level.title }} />
-                <Stack.Screen name="logros" options={{ title: t.achievements.title }} />
+                <Stack.Screen name="logros" options={{ title: t.achievements.page }} />
+                <Stack.Screen name="titulo" options={{ headerShown: false, animation: 'fade' }} />
                 <Stack.Screen name="ajustes" options={{ title: t.titles.settings }} />
                 <Stack.Screen name="ajuste/[seccion]" options={{ title: '' }} />
                 <Stack.Screen name="cambiar-dia" options={{ title: t.titles.changeDay }} />

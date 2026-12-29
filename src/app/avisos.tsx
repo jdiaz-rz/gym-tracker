@@ -19,6 +19,7 @@ import { AdviceCard, LooseOuting } from '@/ui/plan-advice';
 import { PlateauMany } from '@/ui/plateau';
 import { ScreenTitle, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
+import { Shield } from '@/ui/shield';
 import { useBody } from '@/ui/use-body';
 import { useOutingWeek } from '@/ui/use-outing-week';
 import { usePlateaus } from '@/ui/use-plateaus';
@@ -69,9 +70,11 @@ export default function NoticesScreen() {
             {title}
           </Txt>
           {shown.fresh[group] ? (
-            <Txt variant="small" style={{ fontWeight: '600', color: c.accentBright }}>
-              {k.fresh(shown.fresh[group])}
-            </Txt>
+            <View style={{ paddingVertical: 3, paddingHorizontal: 10, borderRadius: 10, backgroundColor: c.accent }}>
+              <Txt variant="small" style={{ fontSize: 13, fontWeight: '600', color: c.onAccent }}>
+                {k.fresh(shown.fresh[group])}
+              </Txt>
+            </View>
           ) : null}
         </View>
         <View
@@ -93,10 +96,12 @@ export default function NoticesScreen() {
       <ScreenTitle style={{ marginBottom: space.xl }}>{k.title}</ScreenTitle>
       {!shown ? <Txt muted>{t.today.screen.loading}</Txt> : null}
       {shown && !shown.left && !Object.values(filled).some(Boolean) ? (
-        <View style={{ marginTop: space.xxl, alignItems: 'center', gap: space.md }}>
-          <Icon name="bell" size={48} />
-          <Txt variant="subheading">{k.none}</Txt>
-          <Txt muted style={{ textAlign: 'center', maxWidth: 280 }}>
+        <View style={{ marginTop: 72, alignItems: 'center' }}>
+          <Shield height={110}>{(unit) => <Icon name="check" size={48 * unit} color={c.onAccent} mono />}</Shield>
+          <Txt variant="heading" style={{ marginTop: space.xl, fontSize: 24, lineHeight: 29 }}>
+            {k.none}
+          </Txt>
+          <Txt muted style={{ marginTop: space.sm, textAlign: 'center', maxWidth: 280 }}>
             {k.noneText}
           </Txt>
         </View>

@@ -19,6 +19,7 @@ import {
   type SavedIntervals,
   aboutMinutes,
   intervalsText,
+  legAmount,
   meters,
   minutes,
   nameOf,
@@ -27,13 +28,14 @@ import {
 import { localDate } from '@/domain/logging';
 import { OUTING_SPORTS, outingSport } from '@/domain/sports';
 import { useT } from '@/i18n';
-import { contentWidth, space, useTheme } from '@/theme';
+import { contentWidth, radius, space, useTheme } from '@/theme';
+import { Amount } from '@/ui/amount';
 import { Confirm } from '@/ui/confirm';
 import { IntervalEditor } from '@/ui/interval-editor';
 import { TextButton, Wide } from '@/ui/pieces';
-import { Button, CheckMark, ScreenTitle, SectionLabel, Txt } from '@/ui/primitives';
+import { LegBars } from '@/ui/leg-bars';
+import { Button, Card, ScreenTitle, Txt } from '@/ui/primitives';
 import { RenameDialog } from '@/ui/rename-dialog';
-import { RowsCard } from '@/ui/setting-rows';
 
 /** Si se borraron todos los guardados. */
 const PLAIN: Intervals = { warm: minutes(10), fast: meters(400), easy: minutes(1.5), reps: 6, cool: minutes(5) };
@@ -85,32 +87,45 @@ export default function IntervalsScreen() {
       contentContainerStyle={[contentWidth, { padding: space.xl, paddingTop: space.xs, paddingBottom: space.xxl }]}>
       <ScreenTitle>{k.title}</ScreenTitle>
       {list.length ? (
-        <>
-          <SectionLabel>{k.saved}</SectionLabel>
-          <RowsCard>
-            {list.map((x) => (
-              <SavedRow
-                key={x.id}
-                title={nameOf(x, t)}
-                detail={intervalsText(x.plan, t)}
-                selected={x.id === id}
-                onPress={() => {
-                  setState({ ...state, id: x.id, plan: x.plan });
-                  setAsking(false);
-                }}
-              />
-            ))}
-          </RowsCard>
-        </>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={{ marginTop: space.lg, marginHorizontal: -space.xl, flexGrow: 0 }}
+          contentContainerStyle={{ paddingHorizontal: space.md, gap: space.sm }}>
+          {list.map((x) => (
+            <Preset
+              key={x.id}
+              title={nameOf(x, t)}
+              selected={x.id === id && !changed}
+              onPress={() => {
+                setState({ ...state, id: x.id, plan: x.plan });
+                setAsking(false);
+              }}
+            />
+          ))}
+          {saved && !changed ? null : <Preset title={k.own} selected />}
+        </ScrollView>
       ) : null}
 
-      <SectionLabel>{k.build}</SectionLabel>
+      <Card style={{ marginTop: space.sm, padding: space.lg, gap: 14 }}>
+        <View accessible style={{ flexDirection: 'row', alignItems: 'baseline', gap: space.md }}>
+          <View style={{ flex: 1 }}>
+            <Amount text={`${aboutMinutes(plan, sport)} min`} size={44} unitSize={22} strong />
+          </View>
+          <Txt variant="small" style={{ color: c.textSoft }}>
+            {k.short(plan.reps, legAmount(plan.fast, t))}
+          </Txt>
+        </View>
+        <LegBars plan={plan} height={92} label={intervalsText(plan, t)} />
+        <View style={{ flexDirection: 'row', gap: space.lg }}>
+          <Mark color={c.accentBright} text={k.legs.rapido} />
+          <Mark color={c.tone('#8F8F8F')} text={k.legs.suave} />
+        </View>
+      </Card>
+      <View style={{ height: space.sm }} />
       <IntervalEditor plan={plan} sport={sport} onChange={(next) => setState({ ...state, plan: next })} />
-      <Txt variant="small" muted style={{ marginTop: space.sm }}>
-        {k.about(aboutMinutes(plan, sport))}
-      </Txt>
 
-      <Wide style={{ marginTop: space.xl, gap: space.sm }}>
+      <Wide style={{ marginTop: space.lg, gap: space.sm }}>
         <Button
           title={k.use}
           onPress={async () => {
@@ -151,6 +166,10 @@ export default function IntervalsScreen() {
         )}
       </Wide>
 
+      <Txt variant="small" muted style={{ marginTop: space.md }}>
+        {k.alerts}
+      </Txt>
+
       {naming ? (
         <RenameDialog
           title={k.name}
@@ -169,37 +188,34 @@ export default function IntervalsScreen() {
   );
 }
 
-function SavedRow({
-  title,
-  detail,
-  selected,
-  onPress,
-}: {
-  title: string;
-  detail: string;
-  selected: boolean;
-  onPress: () => void;
-}) {
+function Mark({ color, text }: { color: string; text: string }) {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}>
+      <View style={{ width: 11, height: 11, borderRadius: 3, backgroundColor: color }} />
+      <Txt variant="small" muted>
+        {text}
+      </Txt>
+    </View>
+  );
+}
+
+function Preset({ title, selected, onPress }: { title: string; selected: boolean; onPress?: () => void }) {
+  const c = useTheme();
   return (
     <Pressable
       accessibilityRole="radio"
       accessibilityState={{ checked: selected }}
+      disabled={!onPress}
       onPress={onPress}
       style={({ pressed }) => ({
-        minHeight: 66,
-        paddingVertical: space.sm,
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: space.md,
-        opacity: pressed ? 0.6 : 1,
+        minHeight: 46,
+        paddingHorizontal: space.lg,
+        borderRadius: radius.md,
+        backgroundColor: selected ? c.text : c.surfaceRaised,
+        justifyContent: 'center',
+        opacity: pressed ? 0.75 : 1,
       })}>
-      <View style={{ flex: 1, gap: 1 }}>
-        <Txt variant="subheading">{title}</Txt>
-        <Txt variant="small" muted>
-          {detail}
-        </Txt>
-      </View>
-      <CheckMark on={selected} />
+      <Txt style={{ fontWeight: '600', color: selected ? c.background : c.text }}>{title}</Txt>
     </Pressable>
   );
 }

@@ -12,6 +12,7 @@ import {
   legName,
   legNow,
   legsOf,
+  legsSpread,
   meters,
   minutes,
   nameOf,
@@ -108,4 +109,11 @@ describe('intervalos', () => {
     for (const e of Object.values(EXAMPLES).flat()) expect(nameOf(e, es)).not.toBe(es.intervals.title);
     expect(nameOf({ id: 'vueltas', name: 'Pista' }, es)).toBe('Pista');
   });
+});
+
+it('dice cuál tramo fue el más rápido y cuánto hubo hasta el más lento', () => {
+  const leg = (rep: number, sec: number) => ({ rep, sec, meters: 1000 });
+  expect(legsSpread([leg(1, 300)])).toBeNull();
+  expect(legsSpread([leg(1, 287), leg(2, 280), leg(3, 269)])).toMatchObject({ rep: 3, secPerKm: 18 });
+  expect(legsSpread([leg(1, 280), leg(2, 280)])).toMatchObject({ rep: 1, secPerKm: 0, kmh: 0 });
 });

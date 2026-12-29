@@ -102,11 +102,18 @@ export function useTodayNotice(
     return (week.todayDay && (await loadItems(db, week.today, week.todayDay.id))) ?? week.todayItems;
   };
 
-  /** Lo deja para después: solo hoy, así que no ofrece la rutina. El aviso lo da la hoja a la que se pasa. */
+  /** Lo deja para después: solo hoy, así que no ofrece la rutina. Devuelve la lista como estaba, para deshacerlo. */
   const putOff = async (later: Later, done: Parameters<typeof putLater>[2]) => {
     const day = state?.week.todayDay;
     if (!state || !day) return;
-    await saveItems(db, state.week.today, day.id, putLater(await freshItems(), day.exercises, done, later));
+    const items = await freshItems();
+    await saveItems(db, state.week.today, day.id, putLater(items, day.exercises, done, later));
+    return items;
+  };
+
+  const restore = async (items: TodayItem[]) => {
+    const day = state?.week.todayDay;
+    if (state && day) await saveItems(db, state.week.today, day.id, items);
   };
 
   /** Un cambio ya guardado (como el descanso): relee la lista y ofrece pasarlo a la rutina. */
@@ -126,7 +133,7 @@ export function useTodayNotice(
   };
 
   const shown = notice?.what && !offerRoutine ? { text: notice.text } : notice;
-  return { notice: shown, setNotice, save, changeExercise, removeExercise, putOff, offer, toRoutine };
+  return { notice: shown, setNotice, save, changeExercise, removeExercise, putOff, restore, offer, toRoutine };
 }
 
 /** La línea que se acaba cuando el aviso se va. */

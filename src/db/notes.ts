@@ -1,4 +1,4 @@
-// Notas del entreno: la de un ejercicio en una fecha, que sale la próxima vez que se hace, y la del día.
+// Notas del entreno: la de un ejercicio en una fecha, que sale las próximas veces que se hace, y la del día.
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 /** Migración 40. */
@@ -18,25 +18,24 @@ export async function createNotes(db: SQLiteDatabase): Promise<void> {
   `);
 }
 
-/** `kept`: hoy se pidió que salga otra vez la próxima. */
-export type PastNote = { date: string; text: string; kept: boolean };
-export type SheetNotes = { today: string; past: PastNote[] };
+/** `hidden`: se quitó y ya no sale, pero sigue en el historial de su día. */
+export type PastNote = { date: string; text: string; hidden: boolean };
+export type SheetNotes = { today: string; past: PastNote | null };
 
-/** La nota de hoy y las que toca volver a ver: las de la última vez que se hizo esa variante y las mantenidas. */
+/** En `kept`: ya no sale. */
+const HIDDEN = 'no';
+
+/** La nota de hoy y la última de otro día, que sale cada vez que se hace esa variante hasta quitarla o escribir otra. */
 export async function loadSheetNotes(db: SQLiteDatabase, variantId: string, date: string): Promise<SheetNotes> {
   const rows = await db.getAllAsync<{ date: string; text: string; kept: string | null }>(
-    `SELECT n.date, n.text, n.kept FROM exercise_note n
-     WHERE n.variant_id = ? AND n.date <= ? AND NOT EXISTS (
-       SELECT 1 FROM exercise_set st JOIN session se ON se.id = st.session_id
-       WHERE st.variant_id = n.variant_id AND se.date > COALESCE(n.kept, n.date) AND se.date < ?)
-     ORDER BY n.date DESC`,
+    `SELECT date, text, kept FROM exercise_note WHERE variant_id = ? AND date <= ? ORDER BY date DESC LIMIT 2`,
     variantId,
     date,
-    date,
   );
+  const past = rows.find((r) => r.date < date);
   return {
     today: rows.find((r) => r.date === date)?.text ?? '',
-    past: rows.filter((r) => r.date < date).map((r) => ({ date: r.date, text: r.text, kept: r.kept === date })),
+    past: past ? { date: past.date, text: past.text, hidden: past.kept === HIDDEN } : null,
   };
 }
 
@@ -56,16 +55,11 @@ export async function saveExerciseNote(db: SQLiteDatabase, variantId: string, da
   );
 }
 
-/** Que la nota de `date` salga otra vez después de `today`, o que ya no. Hoy se sigue viendo en los dos casos. */
-export async function keepNote(db: SQLiteDatabase, variantId: string, date: string, today: string, keep: boolean) {
+/** Quita la nota de `date` de la hoja, o la devuelve. */
+export async function hideNote(db: SQLiteDatabase, variantId: string, date: string, hidden: boolean) {
   await db.runAsync(
-    `UPDATE exercise_note SET kept = CASE WHEN ? THEN ? ELSE
-       (SELECT MAX(se.date) FROM exercise_set st JOIN session se ON se.id = st.session_id
-        WHERE st.variant_id = exercise_note.variant_id AND se.date > exercise_note.date AND se.date < ?) END
-     WHERE variant_id = ? AND date = ?`,
-    keep ? 1 : 0,
-    today,
-    today,
+    `UPDATE exercise_note SET kept = ? WHERE variant_id = ? AND date = ?`,
+    hidden ? HIDDEN : null,
     variantId,
     date,
   );

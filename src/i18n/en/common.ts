@@ -7,6 +7,7 @@ export const common: Dict['common'] = {
   locale: 'en-US',
   decimal: '.',
   cancel: 'Cancel',
+  close: 'Close',
   save: 'Save',
   leave: {
     title: 'You have unsaved changes',

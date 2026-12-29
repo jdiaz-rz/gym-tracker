@@ -1,18 +1,18 @@
 // Notas del entreno: el campo para escribir una, la de otra vez en la hoja de un ejercicio y la del día.
 import { useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useCallback, useState } from 'react';
-import { Pressable, type StyleProp, View, type ViewStyle } from 'react-native';
+import { type ReactNode, useCallback, useState } from 'react';
+import { type StyleProp, View, type ViewStyle } from 'react-native';
 
 import { type PastNote, getDayNote, saveDayNote } from '@/db/notes';
 import { longDate } from '@/domain/logging';
 import { useT } from '@/i18n';
 import { radius, space, useTheme } from '@/theme';
+import { DoneCard } from '@/ui/done-card';
 import { Field } from '@/ui/fields';
 import { Icon } from '@/ui/icon';
-import { Button, Card, Txt } from '@/ui/primitives';
+import { Button, Card, IconButton, Txt } from '@/ui/primitives';
 import { LinkRow } from '@/ui/rows';
-import { UndoLine } from '@/ui/undo-line';
 
 const MAX = 200;
 
@@ -39,15 +39,18 @@ export function NoteField({
   onChange: (text: string) => void;
   style?: StyleProp<ViewStyle>;
 }) {
-  const c = useTheme();
   const t = useT();
   const k = t.notes;
   const [open, setOpen] = useState(false);
   if (open) {
     return (
-      <View style={[{ gap: space.sm }, style]}>
+      <Card
+        inset={inset}
+        style={[{ padding: inset ? 0 : space.lg, gap: space.sm }, inset && { backgroundColor: 'transparent' }, style]}>
+        <Txt accessibilityRole="header" variant="subheading">
+          {label}
+        </Txt>
         <Field
-          label={label}
           value={text}
           onChangeText={onChange}
           placeholder={example}
@@ -61,7 +64,7 @@ export function NoteField({
             {hint}
           </Txt>
         ) : null}
-        <View style={{ flexDirection: 'row', gap: space.sm }}>
+        <View style={{ marginTop: space.xs, flexDirection: 'row', gap: space.sm }}>
           {text.trim() ? (
             <View style={{ flex: 1 }}>
               <Button
@@ -75,11 +78,11 @@ export function NoteField({
               />
             </View>
           ) : null}
-          <View style={{ flex: 1 }}>
-            <Button tight kind="filled" title={k.save} onPress={() => setOpen(false)} />
+          <View style={{ flex: 1.4 }}>
+            <Button tight title={k.save} onPress={() => setOpen(false)} />
           </View>
         </View>
-      </View>
+      </Card>
     );
   }
   if (!text.trim()) {
@@ -91,61 +94,88 @@ export function NoteField({
     );
   }
   return (
-    <Card inset={inset} style={[inset && { backgroundColor: c.panel, borderRadius: radius.md }, style]}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityHint={k.edit}
-        onPress={() => setOpen(true)}
-        style={({ pressed }) => ({
-          paddingVertical: 14,
-          paddingHorizontal: inset ? 14 : space.lg,
-          flexDirection: 'row',
-          gap: space.md,
-          opacity: pressed ? 0.7 : 1,
-        })}>
-        <View style={{ flex: 1 }}>
-          <Txt variant="small" muted>
-            {label}
-          </Txt>
-          <Txt>{text.trim()}</Txt>
-        </View>
-        <Icon name="edit" size={22} />
-      </Pressable>
-    </Card>
+    <NoteCard
+      label={label}
+      text={text.trim()}
+      inset={inset}
+      style={style}
+      action={<IconButton icon="edit" size={22} label={k.edit} onPress={() => setOpen(true)} />}
+    />
   );
 }
 
-/** Lo anotado otra vez en este ejercicio, antes de las series. */
-export function PastNotes({ notes, onKeep }: { notes: PastNote[]; onKeep: (date: string, keep: boolean) => void }) {
+/** La última nota de otro día en este ejercicio, antes de las series. Quitada, queda «Deshacer» hasta salir. */
+export function LastNote({ note, onHide }: { note: PastNote | null; onHide: (hidden: boolean) => void }) {
   const t = useT();
   const k = t.notes;
-  return notes.map((n) => (
-    <Card key={n.date} style={{ marginTop: space.md, paddingVertical: 14, paddingHorizontal: space.lg, gap: 2 }}>
-      <Txt variant="small" muted>
-        {k.from(longDate(n.date, t))}
-      </Txt>
-      <Txt>{n.text}</Txt>
-      {n.kept ? (
-        <UndoLine text={k.kept} onUndo={() => onKeep(n.date, false)} style={{ marginBottom: -space.sm }} />
-      ) : (
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => onKeep(n.date, true)}
-          style={({ pressed }) => ({
-            alignSelf: 'flex-start',
-            minHeight: 48,
-            marginBottom: -space.sm,
-            paddingRight: space.lg,
-            justifyContent: 'center',
-            opacity: pressed ? 0.6 : 1,
-          })}>
-          <Txt variant="small" style={{ fontWeight: '600', textDecorationLine: 'underline' }}>
-            {k.keep}
-          </Txt>
-        </Pressable>
-      )}
+  // Una que ya venía quitada no se menciona.
+  const [removed, setRemoved] = useState(false);
+  if (!note || (note.hidden && !removed)) return null;
+  if (note.hidden) {
+    return (
+      <DoneCard title={k.removed} note={k.removedNote} onUndo={() => onHide(false)} style={{ marginTop: space.md }} />
+    );
+  }
+  return (
+    <NoteCard
+      label={k.from(longDate(note.date, t))}
+      text={note.text}
+      style={{ marginTop: space.md }}
+      action={
+        <IconButton
+          icon="trash"
+          size={22}
+          label={k.takeOut}
+          onPress={() => {
+            setRemoved(true);
+            onHide(true);
+          }}
+        />
+      }
+    />
+  );
+}
+
+/** Una nota ya escrita, con su hoja y lo que se puede hacer con ella. */
+function NoteCard({
+  label,
+  text,
+  action,
+  inset,
+  style,
+}: {
+  label: string;
+  text: string;
+  action: ReactNode;
+  inset?: boolean;
+  style?: StyleProp<ViewStyle>;
+}) {
+  const c = useTheme();
+  return (
+    <Card
+      inset={inset}
+      style={[
+        {
+          paddingVertical: 14,
+          paddingLeft: inset ? 14 : space.lg,
+          paddingRight: space.sm,
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: space.md,
+        },
+        inset && { backgroundColor: c.panel, borderRadius: radius.md },
+        style,
+      ]}>
+      {inset ? null : <Icon name="note" size={26} />}
+      <View style={{ flex: 1, gap: 2 }}>
+        <Txt variant="small" muted>
+          {label}
+        </Txt>
+        <Txt variant={inset ? 'body' : 'subheading'}>{text}</Txt>
+      </View>
+      {action}
     </Card>
-  ));
+  );
 }
 
 export function DayNote({ date, written, style }: { date: string; written?: boolean; style?: StyleProp<ViewStyle> }) {

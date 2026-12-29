@@ -9,64 +9,97 @@ import { monthKey } from '@/domain/month';
 import { bestMonth } from '@/domain/year';
 import { useT } from '@/i18n';
 import { space, useTheme } from '@/theme';
+import { Icon } from '@/ui/icon';
 import { Notice, Pair } from '@/ui/notices';
 import { Button, Card, Txt } from '@/ui/primitives';
 
 export const openYear = (year: number) => router.push({ pathname: '/anio/[anio]', params: { anio: String(year) } });
 
-const BARS = 96;
+const BARS = 128;
 
-/** Los días entrenados de cada mes. Tocar uno abre su resumen. */
+/** Los días entrenados de cada mes. Tocar uno lo marca, y el renglón de abajo lleva a su resumen. */
 export function MonthBars({ year, months }: { year: number; months: number[] }) {
   const c = useTheme();
   const t = useT();
   const top = Math.max(1, ...months);
   const best = bestMonth(months);
+  // Sin un mejor mes claro, empieza por el último con entrenos.
+  const [chosen, setChosen] = useState(best === null ? months.findLastIndex((d) => d > 0) : best - 1);
   return (
-    <Card style={{ padding: space.lg, gap: space.md }}>
-      <View style={{ flexDirection: 'row', gap: 4 }}>
+    <Card style={{ paddingHorizontal: space.lg, paddingTop: space.lg }}>
+      <View style={{ flexDirection: 'row', gap: 5 }}>
         {months.map((days, i) => {
           const name = t.common.months[i];
+          const on = i === chosen;
+          // Un número no cabe dentro de una barra muy baja: va encima.
+          const height = days ? Math.max(6, (days / top) * BARS) : 3;
+          const inside = height >= 30;
+          const figure = days ? (
+            <Txt
+              variant="small"
+              maxFontSizeMultiplier={1.1}
+              style={{ fontSize: 13, fontWeight: '600', textAlign: 'center', color: inside ? '#FFFFFF' : c.text }}>
+              {days}
+            </Txt>
+          ) : null;
           return (
             <Pressable
               key={name}
               accessibilityRole="button"
-              accessibilityLabel={t.year.seeMonth(name, days)}
+              accessibilityLabel={t.year.monthDays(name, days)}
+              accessibilityState={{ selected: on, disabled: days === 0 }}
               disabled={days === 0}
-              onPress={() => router.push({ pathname: '/mes/[mes]', params: { mes: monthKey(year, i + 1) } })}
-              style={({ pressed }) => ({ flex: 1, alignItems: 'center', gap: 6, opacity: pressed ? 0.6 : 1 })}>
-              <View style={{ height: BARS + 22, width: '100%', justifyContent: 'flex-end', alignItems: 'center' }}>
-                {days ? (
-                  <Txt variant="small" maxFontSizeMultiplier={1.1} style={{ fontSize: 13, fontWeight: '600' }}>
-                    {days}
-                  </Txt>
-                ) : null}
+              onPress={() => setChosen(i)}
+              style={({ pressed }) => ({ flex: 1, gap: space.sm, opacity: pressed ? 0.6 : 1 })}>
+              <View style={{ height: BARS, justifyContent: 'flex-end' }}>
+                {inside ? null : figure}
                 <View
                   style={{
-                    width: '100%',
-                    height: days ? Math.max(4, (days / top) * BARS) : 2,
-                    borderTopLeftRadius: 4,
-                    borderTopRightRadius: 4,
-                    backgroundColor: !days
-                      ? c.border
-                      : best === null || i === best - 1
-                        ? c.accentBright
-                        : c.tone('#5C5C5C'),
-                  }}
-                />
+                    height,
+                    paddingTop: inside ? 6 : 0,
+                    borderRadius: 6,
+                    backgroundColor: !days ? c.border : on ? c.accentBright : c.light ? '#6E6E6E' : '#4A4A4A',
+                  }}>
+                  {inside ? figure : null}
+                </View>
               </View>
-              <Txt variant="small" muted maxFontSizeMultiplier={1.1} style={{ fontSize: 13 }}>
+              <Txt
+                variant="small"
+                maxFontSizeMultiplier={1.1}
+                style={{
+                  fontSize: 13,
+                  textAlign: 'center',
+                  fontWeight: on ? '700' : '400',
+                  color: on ? c.text : c.textMuted,
+                }}>
                 {name[0].toUpperCase()}
               </Txt>
             </Pressable>
           );
         })}
       </View>
-      {best ? (
-        <Txt variant="small" muted>
-          {t.year.best(t.common.months[best - 1], months[best - 1])}
-        </Txt>
-      ) : null}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityHint={t.year.seeMonth}
+        onPress={() => router.push({ pathname: '/mes/[mes]', params: { mes: monthKey(year, chosen + 1) } })}
+        style={({ pressed }) => ({
+          minHeight: 64,
+          marginTop: space.md,
+          paddingVertical: 10,
+          borderTopWidth: 1,
+          borderTopColor: c.border,
+          flexDirection: 'row',
+          alignItems: 'center',
+          opacity: pressed ? 0.6 : 1,
+        })}>
+        <View style={{ flex: 1 }}>
+          <Txt variant="subheading">{t.year.monthDays(t.common.months[chosen], months[chosen])}</Txt>
+          <Txt variant="small" muted>
+            {chosen + 1 === best ? t.year.best : t.year.seeMonth}
+          </Txt>
+        </View>
+        <Icon name="forward" size={20} color={c.tone('#8F8F8F')} />
+      </Pressable>
     </Card>
   );
 }

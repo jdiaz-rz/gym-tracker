@@ -3,7 +3,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useState } from 'react';
-import { ScrollView } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
 import { getOuting } from '@/db/outings';
 import { type RouteHome, addFileRoute, attachRoute, findRouteHome } from '@/db/route-file';
@@ -11,15 +11,18 @@ import { type FileRoute, fitsOuting } from '@/domain/gpx';
 import { capitalize, longDate } from '@/domain/logging';
 import { type Outing, distanceText, durationText } from '@/domain/outings';
 import { OUTING_SPORTS, type OutingSportId, outingSport } from '@/domain/sports';
+import { weekdayOfDate } from '@/domain/week';
 import { useT } from '@/i18n';
 import { contentWidth, space, useTheme } from '@/theme';
+import { Amount } from '@/ui/amount';
 import { Warning, Wide } from '@/ui/pieces';
 import { syncReminders } from '@/ui/plan-reminders';
 import { Button, Card, SectionLabel, ScreenTitle, Segments, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { RouteDrawing } from '@/ui/route-drawing';
 import { type FileProblem, type FileRead, pickRoute, takeSharedRoute } from '@/ui/route-file';
-import { HomeRow, RouteSteps } from '@/ui/route-file-parts';
+import { HomeRow, NoRoute, RouteSteps } from '@/ui/route-file-parts';
+import { RowsCard } from '@/ui/setting-rows';
 import { clockRange } from '@/ui/summary-parts';
 
 const NEW = 'nueva';
@@ -80,20 +83,23 @@ export default function RouteFileScreen() {
     open(id);
   };
 
-  const screen = (children: React.ReactNode) => (
+  const screen = (title: string, children: React.ReactNode, lead?: string) => (
     <ScrollView
       style={{ flex: 1, backgroundColor: c.background }}
       contentContainerStyle={[
         contentWidth,
         { padding: space.xl, paddingTop: space.xs, paddingBottom: space.xxl + REST_BAR_SPACE },
       ]}>
-      <ScreenTitle style={{ marginBottom: space.lg }}>{k.title}</ScreenTitle>
+      <ScreenTitle>{title}</ScreenTitle>
+      {lead ? <Txt style={{ marginTop: space.xs, color: c.textSoft }}>{lead}</Txt> : null}
+      <View style={{ height: space.lg }} />
       {children}
     </ScrollView>
   );
 
   if (!ready) {
     return screen(
+      k.title,
       <>
         {problem ? (
           <Card style={{ padding: space.lg, marginBottom: space.sm }}>
@@ -101,10 +107,12 @@ export default function RouteFileScreen() {
           </Card>
         ) : null}
         <RouteSteps />
-        <Wide style={{ marginTop: space.lg }}>
-          <Button title={busy ? k.reading : problem ? k.other : k.pick} icon="route" disabled={busy} onPress={pick} />
+        <Wide style={{ marginTop: space.sm }}>
+          <Button title={busy ? k.reading : problem ? k.other : k.pick} icon="import" disabled={busy} onPress={pick} />
         </Wide>
+        <NoRoute />
       </>,
+      k.lead,
     );
   }
 
@@ -116,43 +124,54 @@ export default function RouteFileScreen() {
     distanceM === null ? durationText(sec) : t.sports.held.doneIn(distanceText(distanceM, t), durationText(sec));
   const dayAnd = (o: Pick<Outing, 'date' | 'distanceM' | 'durationSec'>) =>
     k.dayAnd(longDate(o.date, t), o.distanceM === null ? durationText(o.durationSec) : distanceText(o.distanceM, t));
+  const day = t.common.weekdays[weekdayOfDate(route.date)];
   return screen(
+    options.length && !already ? k.which : k.title,
     <>
-      <Txt variant="heading">{capitalize(longDate(route.date, t))}</Txt>
-      <Txt variant="subheading" style={{ marginTop: space.xs }}>
-        {measured(route.distanceM, route.durationSec)}
-      </Txt>
-      <Txt muted style={{ marginTop: 2, marginBottom: space.md }}>
-        {clockRange(new Date(route.startedAt).toISOString(), new Date(route.endedAt).toISOString(), t)}
-      </Txt>
-      <RouteDrawing path={route.path} />
+      <RouteDrawing
+        path={route.path}
+        height={220}
+        below={
+          <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: space.md }}>
+            <View style={{ flex: 1 }}>
+              <Amount text={distanceText(route.distanceM, t)} size={28} unitSize={15} strong />
+              <Txt variant="small" muted>
+                {durationText(route.durationSec)}
+              </Txt>
+            </View>
+            <View style={{ alignItems: 'flex-end' }}>
+              <Txt style={{ fontWeight: '600' }}>{capitalize(longDate(route.date, t))}</Txt>
+              <Txt variant="small" muted>
+                {clockRange(new Date(route.startedAt).toISOString(), new Date(route.endedAt).toISOString(), t)}
+              </Txt>
+            </View>
+          </View>
+        }
+      />
 
       {already ? (
         <Txt style={{ marginTop: space.lg }}>{k.already}</Txt>
       ) : (
         <>
           {options.length ? (
-            <>
-              <SectionLabel>{k.which}</SectionLabel>
-              <Card style={{ paddingHorizontal: space.lg }}>
-                {options.map((o, i) => (
-                  <HomeRow
-                    key={o.id}
-                    first={i === 0}
-                    title={t.sports.names[o.sport as OutingSportId]}
-                    detail={measured(o.distanceM, o.durationSec)}
-                    selected={chosen === o.id}
-                    onPress={() => setChosen(o.id)}
-                  />
-                ))}
+            <RowsCard style={{ marginTop: space.sm }}>
+              {options.map((o) => (
                 <HomeRow
-                  title={k.fresh}
-                  detail={k.freshDetail}
-                  selected={chosen === NEW}
-                  onPress={() => setChosen(NEW)}
+                  key={o.id}
+                  title={k.onDay(t.sports.names[o.sport as OutingSportId], day)}
+                  detail={measured(o.distanceM, o.durationSec)}
+                  fits={fitsOuting(route, o)}
+                  selected={chosen === o.id}
+                  onPress={() => setChosen(o.id)}
                 />
-              </Card>
-            </>
+              ))}
+              <HomeRow
+                title={k.fresh}
+                detail={k.freshDetail}
+                selected={chosen === NEW}
+                onPress={() => setChosen(NEW)}
+              />
+            </RowsCard>
           ) : null}
           {target ? null : (
             <>
@@ -169,11 +188,6 @@ export default function RouteFileScreen() {
               <Warning>{k.mismatch(dayAnd(route), dayAnd(target))}</Warning>
             </Card>
           ) : null}
-          {target ? (
-            <Txt variant="small" muted style={{ marginTop: space.md, marginHorizontal: space.md }}>
-              {k.keeps}
-            </Txt>
-          ) : null}
         </>
       )}
       <Wide style={{ marginTop: space.lg, gap: space.sm }}>
@@ -184,6 +198,11 @@ export default function RouteFileScreen() {
         )}
         <Button title={k.other} kind="secondary" disabled={busy} onPress={pick} />
       </Wide>
+      {target && !already ? (
+        <Txt variant="small" muted style={{ marginTop: space.md }}>
+          {k.keeps}
+        </Txt>
+      ) : null}
     </>,
   );
 }

@@ -5,7 +5,7 @@ import type { Piece } from '@/domain/outing-path';
 import type { MapStyle } from './map-style';
 
 export type MapMark = 'begin' | 'end' | 'here';
-export type MapColors = { line: string; fast: string; ink: string; ground: string };
+export type MapColors = { line: string; fast: string; gap: string; ink: string; ground: string };
 /** A dónde mirar. Sin `zoom` se queda con el acercamiento que tenga. */
 export type MapTarget = Place & { zoom?: number };
 
@@ -81,7 +81,9 @@ export function routeLayers(c: MapColors) {
         source: 'fortka-pieces',
         type: 'line',
         filter: ['==', ['get', 'gap'], true],
-        paint: { 'line-color': c.line, 'line-width': 3, 'line-dasharray': [1.5, 2] },
+        // De largo cero y punta redonda: puntos.
+        layout: ROUND,
+        paint: { 'line-color': c.gap, 'line-width': 4, 'line-dasharray': [0, 2.2] },
       },
       {
         id: 'fortka-fast',

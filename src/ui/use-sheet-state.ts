@@ -4,7 +4,7 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 
 import { type DayProgress, type LogState, getDayProgress, loadLogState } from '@/db/session';
-import { type SheetNotes, keepNote, loadSheetNotes, saveExerciseNote } from '@/db/notes';
+import { type SheetNotes, hideNote, loadSheetNotes, saveExerciseNote } from '@/db/notes';
 import { getSetting } from '@/db/settings';
 import type { RoutineDay } from '@/domain/routine';
 import { findScheduled } from '@/domain/today';
@@ -14,7 +14,7 @@ export function useSheetState(todayDay: RoutineDay | null, id: string, date: str
   const [pick, setPick] = useState<{ exerciseId?: string; variantId?: string }>({});
   const [state, setState] = useState<LogState | null>(null);
   const [progress, setProgress] = useState<DayProgress>({});
-  const [notes, setNotes] = useState<SheetNotes>({ today: '', past: [] });
+  const [notes, setNotes] = useState<SheetNotes>({ today: '', past: null });
   const [version, setVersion] = useState(0);
   // Ajuste: poner ya el peso sugerido (por defecto) o solo mostrarlo con un botón "Usar".
   const [prefill, setPrefill] = useState(true);
@@ -49,13 +49,14 @@ export function useSheetState(todayDay: RoutineDay | null, id: string, date: str
     setNotes((n) => ({ ...n, today: text }));
     saveExerciseNote(db, variantId, date, text);
   };
-  const keep = async (of: string, on: boolean) => {
-    if (!variantId) return;
-    setNotes((n) => ({ ...n, past: n.past.map((x) => (x.date === of ? { ...x, kept: on } : x)) }));
-    await keepNote(db, variantId, of, date, on);
+  const hide = async (hidden: boolean) => {
+    const { past } = notes;
+    if (!variantId || !past) return;
+    setNotes((n) => ({ ...n, past: { ...past, hidden } }));
+    await hideNote(db, variantId, past.date, hidden);
   };
   return {
-    notes: { ...notes, write: writeNote, keep },
+    notes: { ...notes, write: writeNote, hide },
     state,
     setState,
     progress,

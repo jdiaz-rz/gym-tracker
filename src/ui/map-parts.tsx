@@ -1,7 +1,7 @@
 // El interruptor del mapa y lo que se dice mientras carga o si falla. Sin proveedor de mapa no muestran nada.
 import { Pressable, View } from 'react-native';
 
-import type { Piece } from '@/domain/outing-path';
+import { type Piece, lostMinutes } from '@/domain/outing-path';
 import { useLang, useT } from '@/i18n';
 import { MAP } from '@/map/provider';
 import type { useMapChoices } from '@/map/use-map-choices';
@@ -142,18 +142,26 @@ export function RouteLegend({ pieces, colors: m }: { pieces: Piece[]; colors: Pa
             style={{ width: 18, height: 6, borderRadius: 3, backgroundColor: m.tone('#E03131') }}
           />
         ) : null}
-        {pieces.some((p) => p.gap) ? (
-          <Legend
-            text={k.gap}
-            ink={ink}
-            style={{ width: 20, height: 0, borderTopWidth: 3, borderStyle: 'dashed', borderColor: m.text }}
-          />
-        ) : null}
       </View>
       {pieces.some((p) => p.gap) ? (
-        <Txt variant="small" muted>
-          {k.gapNote}
-        </Txt>
+        <View
+          accessible
+          style={{
+            padding: 14,
+            borderRadius: radius.md,
+            backgroundColor: c.panel,
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 14,
+          }}>
+          <Icon name="signal" size={26} color={c.warning} mono />
+          <View style={{ flex: 1, gap: 2 }}>
+            <Txt variant="subheading">{k.lost(lostMinutes(pieces))}</Txt>
+            <Txt variant="small" muted>
+              {k.gapNote}
+            </Txt>
+          </View>
+        </View>
       ) : null}
     </View>
   );

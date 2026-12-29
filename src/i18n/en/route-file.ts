@@ -1,19 +1,22 @@
 import type { routeFile as es } from '../es/route-file';
 
 export const routeFile: typeof es = {
-  title: 'Add map',
+  title: 'Add the map',
+  lead: 'With the route your watch or another app saved.',
   add: { title: 'Add the map', detail: 'With the route your watch or another app saved.' },
   fromFile: { title: 'Bring it from a file', detail: 'With the route your watch or another app saved.' },
-  how: 'How to bring it',
   steps: {
-    share: 'In Samsung Health, open that walk, run or ride and choose to share the route as GPX.',
-    direct: 'Choose Fortka to open it here, or save the file on the phone.',
-    save: 'Save the file.',
-    pick: 'If you saved it, choose it with the button below.',
+    share: ['Open the outing in Samsung Health', 'Tap the three dots and choose to share the route as GPX.'],
+    direct: ['Choose Fortka', 'It opens right here. Or save the file on the phone.'],
+    save: ['Save the file', 'On your phone.'],
+    pick: ['If you saved it, find it', 'With the button below.'],
   },
   others: 'GPX files from other apps work too.',
-  noRoute:
-    'If the watch started on its own, it usually doesn’t save the route. Next time, start the activity yourself on the watch.',
+  noRoute: {
+    title: 'I can’t find the route',
+    detail: 'If the watch started on its own',
+    text: 'When the watch starts on its own, it usually doesn’t save the route. Next time, start the activity yourself on the watch.',
+  },
   pick: 'Choose the file',
   other: 'Choose another file',
   reading: 'Reading the file…',
@@ -25,8 +28,10 @@ export const routeFile: typeof es = {
     leer: 'The file couldn’t be read. Save it on the phone and choose it from here.',
   },
   which: 'Which outing is it?',
-  fresh: 'Save it as new',
-  freshDetail: 'With the distance and time from the file.',
+  onDay: (sport, day) => `${day}’s ${sport.toLowerCase()}`,
+  fits: 'It fits',
+  fresh: 'It’s a new outing',
+  freshDetail: 'Saved with the distance and time from the file',
   sport: 'Which sport was it?',
   mismatch: (file, outing) => `Check that it’s the same one. The file is from ${file}. The outing is from ${outing}.`,
   dayAnd: (day, distance) => `${day} (${distance})`,

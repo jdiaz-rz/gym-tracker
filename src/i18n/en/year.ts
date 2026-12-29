@@ -1,8 +1,6 @@
 // Textos del resumen del año, en inglés.
 import type { year as es } from '../es/year';
 
-const low = (name: string) => name.toLowerCase();
-
 export const year: typeof es = {
   open: (year) => `See the ${year} recap`,
   of: 'Year recap',
@@ -14,11 +12,16 @@ export const year: typeof es = {
   sameCount: (year) => `Same as in ${year}`,
   records: (n) => (n === 1 ? 'record' : 'records'),
   streak: (n) => (n === 1 ? 'week in a row' : 'weeks in a row'),
+  levelFrom: (n) => `up from ${n}`,
+  levelSame: 'same as at the start',
+  millions: () => 'million',
+  ofKilos: 'kilos',
+  trainedDays: 'Days trained',
   body: 'Your body',
-  start: (year) => `Start of ${year}`,
+  start: 'In January',
   firstMonth: 'First month',
   now: 'Now',
-  end: (year) => `End of ${year}`,
+  end: 'In December',
   a11y: (when) => `3D body with the color of each muscle’s rank. ${when}`,
   a11yWork: '3D body with more color where there were more sets',
   noStart: 'The comparison shows up two months after the first workout.',
@@ -26,12 +29,12 @@ export const year: typeof es = {
   sameRanks: 'No muscle changed rank.',
   byWork: 'More red means more sets. With your profile filled in, you get each muscle’s rank and how it changed.',
   noRank: 'No rank',
-  fromTo: (from, to) => `From ${low(from)} to ${low(to)}`,
-  first: (to) => `First rank: ${low(to)}`,
+  first: 'First rank',
   moreMuscles: (n) => `See ${n} more`,
   months: 'Month by month',
-  seeMonth: (name, days) => `See ${name}: ${days} ${days === 1 ? 'day' : 'days'}`,
-  best: (name, days) => `${name} was your best month: ${days} ${days === 1 ? 'day' : 'days'}.`,
+  monthDays: (name, days) => `${name}: ${days} ${days === 1 ? 'day' : 'days'}`,
+  best: 'Your best month',
+  seeMonth: 'See the month recap',
   versus: (year) => `Compared with ${year}`,
   sameDate: (date) => `Both years up to ${date}.`,
   risenNote: (year) =>

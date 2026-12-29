@@ -1,5 +1,5 @@
-// «Está ocupada» en la hoja de un ejercicio: tres reemplazos para hoy, con el peso con que empezar cada uno, o dejarlo
-// para después.
+// «Está ocupada» arriba en la hoja de un ejercicio: dejarlo para después o tres reemplazos para hoy, con el peso con
+// que empezar cada uno.
 import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
@@ -12,12 +12,12 @@ import type { ScheduledExercise } from '@/domain/routine';
 import type { Picked } from '@/domain/today';
 import { useT } from '@/i18n';
 import type { Dict } from '@/i18n/es';
-import { contentWidth, space, useTheme } from '@/theme';
+import { contentWidth, radius, space, useTheme } from '@/theme';
+import { BottomSheet } from '@/ui/bottom-sheet';
 import { ExercisePicker } from '@/ui/exercise-picker';
 import { ExercisePicture } from '@/ui/exercise-picture';
-import { HoldMenu } from '@/ui/hold-menu';
-import { Icon, type IconName } from '@/ui/icon';
-import { SmallButton, Txt } from '@/ui/primitives';
+import { Icon } from '@/ui/icon';
+import { Txt } from '@/ui/primitives';
 
 type Props = {
   variantId: string;
@@ -38,6 +38,7 @@ type Props = {
 };
 
 export function BusyButton(props: Props) {
+  const c = useTheme();
   const t = useT();
   const [open, setOpen] = useState(false);
   const closing =
@@ -47,8 +48,23 @@ export function BusyButton(props: Props) {
       then(...a);
     };
   return (
-    <View style={{ marginTop: 14, alignItems: 'flex-start' }}>
-      <SmallButton icon="rotate" title={t.busy.open} onPress={() => setOpen(true)} />
+    <>
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => setOpen(true)}
+        style={({ pressed }) => ({
+          minHeight: 44,
+          paddingHorizontal: 14,
+          borderRadius: radius.md,
+          backgroundColor: c.light ? c.surface : c.panel,
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: space.sm,
+          opacity: pressed ? 0.6 : 1,
+        })}>
+        <Icon name="rotate" size={22} />
+        <Txt style={{ fontWeight: '600' }}>{t.busy.open}</Txt>
+      </Pressable>
       {open ? (
         <BusyMenu
           {...props}
@@ -58,7 +74,7 @@ export function BusyButton(props: Props) {
           onClose={() => setOpen(false)}
         />
       ) : null}
-    </View>
+    </>
   );
 }
 
@@ -101,70 +117,87 @@ function BusyMenu({
     };
   }, [db, asked]);
   return (
-    <HoldMenu
-      icon="rotate"
-      title={t.busy.title}
-      note={started ? t.busy.laterOnly : t.busy.note}
-      actions={[]}
-      onClose={onClose}>
-      {started ? null : found?.length ? (
-        found.map((r, i) => <Row key={r.id} of={r} weights={weights} first={i === 0} onPress={() => onPick(r)} />)
-      ) : (
-        <Txt muted style={{ paddingVertical: space.lg, paddingHorizontal: space.xs }}>
-          {found ? t.busy.none : t.busy.loading}
-        </Txt>
+    <BottomSheet title={t.busy.title} note={t.busy.note} onClose={onClose}>
+      {next ? <Later note={t.busy.laterNote(next)} onPress={onLater} /> : null}
+      {started ? null : (
+        <>
+          <Txt
+            accessibilityRole="header"
+            style={{ marginTop: next ? space.xl : 0, marginBottom: space.xs, fontWeight: '600' }}>
+            {next ? t.busy.orElse : t.busy.only}
+          </Txt>
+          {found?.length ? (
+            found.map((r, i) => <Row key={r.id} of={r} weights={weights} first={i === 0} onPress={() => onPick(r)} />)
+          ) : (
+            <Txt muted style={{ paddingVertical: space.lg }}>
+              {found ? t.busy.none : t.busy.loading}
+            </Txt>
+          )}
+          <Search onPress={onSearch} />
+        </>
       )}
-      {next ? (
-        <Action icon="history" title={t.busy.later} note={t.busy.laterNote(next)} first={started} onPress={onLater} />
-      ) : null}
-      {started ? null : <Action icon="search" title={t.busy.search} onPress={onSearch} />}
-    </HoldMenu>
+    </BottomSheet>
   );
 }
 
-function Action({
-  icon,
-  title,
-  note,
-  first,
-  onPress,
-}: {
-  icon: IconName;
-  title: string;
-  note?: string;
-  first?: boolean;
-  onPress: () => void;
-}) {
+/** Lo primero que se ofrece: no cambia nada de la rutina. */
+function Later({ note, onPress }: { note: string; onPress: () => void }) {
   const c = useTheme();
+  const t = useT();
   return (
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
       style={({ pressed }) => ({
-        minHeight: 62,
-        paddingVertical: space.sm,
-        paddingHorizontal: space.xs,
-        borderTopWidth: first ? 0 : 1,
+        minHeight: 72,
+        paddingVertical: space.md,
+        paddingHorizontal: space.lg,
+        borderRadius: radius.lg - 4,
+        backgroundColor: c.accent,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 14,
+        opacity: pressed ? 0.75 : 1,
+      })}>
+      <Icon name="skip" size={28} color={c.onAccent} mono />
+      <View style={{ flex: 1, gap: 2 }}>
+        <Txt variant="subheading" style={{ color: c.onAccent }}>
+          {t.busy.later}
+        </Txt>
+        <Txt variant="small" style={{ color: c.onAccentMuted }}>
+          {note}
+        </Txt>
+      </View>
+    </Pressable>
+  );
+}
+
+function Search({ onPress }: { onPress: () => void }) {
+  const c = useTheme();
+  const t = useT();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={({ pressed }) => ({
+        minHeight: 60,
+        marginBottom: -space.sm,
+        borderTopWidth: 1,
         borderTopColor: c.tone('#333333'),
         flexDirection: 'row',
         alignItems: 'center',
         gap: 14,
         opacity: pressed ? 0.6 : 1,
       })}>
-      <View style={{ width: 52, alignItems: 'center' }}>
-        <Icon name={icon} size={26} />
+      <View style={{ width: PICTURE, alignItems: 'center' }}>
+        <Icon name="search" size={26} />
       </View>
-      <View style={{ flex: 1 }}>
-        <Txt variant="subheading">{title}</Txt>
-        {note ? (
-          <Txt variant="small" muted>
-            {note}
-          </Txt>
-        ) : null}
-      </View>
+      <Txt variant="subheading">{t.busy.search}</Txt>
     </Pressable>
   );
 }
+
+const PICTURE = 58;
 
 function Row({
   of: r,
@@ -187,7 +220,6 @@ function Row({
       style={({ pressed }) => ({
         minHeight: 76,
         paddingVertical: space.sm + 2,
-        paddingHorizontal: space.xs,
         borderTopWidth: first ? 0 : 1,
         borderTopColor: c.tone('#333333'),
         flexDirection: 'row',
@@ -195,7 +227,7 @@ function Row({
         gap: 14,
         opacity: pressed ? 0.6 : 1,
       })}>
-      <ExercisePicture of={r.picture} size={52} />
+      <ExercisePicture of={r.picture} size={PICTURE} />
       <View style={{ flex: 1 }}>
         <Txt variant="subheading">{r.exerciseName}</Txt>
         <Txt variant="small" muted>
@@ -209,7 +241,9 @@ function Row({
       </View>
       {load ? (
         <View style={{ alignItems: 'flex-end' }}>
-          <Txt style={{ fontWeight: '700' }}>{startText(r, load, t)}</Txt>
+          <Txt variant="subheading" style={{ fontSize: 18 }}>
+            {startText(r, load, t)}
+          </Txt>
           <Txt variant="small" muted>
             {load.kind === 'aprox' ? t.busy.approx : r.assisted ? t.busy.help : t.busy.last}
           </Txt>

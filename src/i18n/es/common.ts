@@ -14,6 +14,7 @@ export const common = {
   /** Separador decimal al mostrar números ("62,5"). */
   decimal: ',',
   cancel: 'Cancelar',
+  close: 'Cerrar',
   save: 'Guardar',
   leave: {
     title: 'Tienes cambios sin guardar',

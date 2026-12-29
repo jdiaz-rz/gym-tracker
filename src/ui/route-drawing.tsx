@@ -1,5 +1,5 @@
 // Dibujo de un recorrido, con o sin mapa debajo: el camino con el norte arriba, lo más rápido en rojo, el inicio y el final.
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { Image, Linking, Pressable, View } from 'react-native';
 import Svg, { Circle, Polyline } from 'react-native-svg';
 
@@ -17,7 +17,19 @@ import { Card, Txt } from '@/ui/primitives';
 const HEIGHT = 290;
 const PAD = { top: 20, right: 20, bottom: 20, left: 20 };
 
-export function RouteDrawing({ path, onOpen }: { path: PathPoint[][]; /** Verlo en grande. */ onOpen?: () => void }) {
+export function RouteDrawing({
+  path,
+  height = HEIGHT,
+  below,
+  onOpen,
+}: {
+  path: PathPoint[][];
+  height?: number;
+  /** Lo que va debajo del dibujo en lugar de lo que es cada marca. */
+  below?: ReactNode;
+  /** Verlo en grande. */
+  onOpen?: () => void;
+}) {
   const c = useTheme();
   const k = useT().record;
   const [width, setWidth] = useState(0);
@@ -29,7 +41,7 @@ export function RouteDrawing({ path, onOpen }: { path: PathPoint[][]; /** Verlo 
   const frame = frameOf(
     pieces.flatMap((p) => p.points),
     width,
-    HEIGHT,
+    height,
     PAD,
   );
   const map = useMapImage(choices.on ? frame : null, attempt, m.light);
@@ -45,10 +57,10 @@ export function RouteDrawing({ path, onOpen }: { path: PathPoint[][]; /** Verlo 
         disabled={!onOpen}
         onPress={onOpen}
         onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
-        style={{ height: HEIGHT, borderRadius: 16, overflow: 'hidden', backgroundColor: m.tone('#101010') }}>
-        {map.uri ? <Image source={{ uri: map.uri }} style={{ position: 'absolute', width, height: HEIGHT }} /> : null}
+        style={{ height, borderRadius: 16, overflow: 'hidden', backgroundColor: m.tone('#101010') }}>
+        {map.uri ? <Image source={{ uri: map.uri }} style={{ position: 'absolute', width, height }} /> : null}
         {width > 0 ? (
-          <Svg width={width} height={HEIGHT} style={{ position: 'absolute' }}>
+          <Svg width={width} height={height} style={{ position: 'absolute' }}>
             {/* Sobre el mapa, lo demás resalta más: las calles también son grises. Lo rápido va encima, para que en una pista no lo tape otra vuelta. */}
             {[false, true].flatMap((fast) =>
               lines
@@ -58,10 +70,10 @@ export function RouteDrawing({ path, onOpen }: { path: PathPoint[][]; /** Verlo 
                     key={`${fast}${i}`}
                     points={text(l.points)}
                     fill="none"
-                    stroke={fast ? m.tone('#E03131') : m.tone(map.uri ? '#F2F2F2' : '#A3A3A3')}
-                    strokeWidth={fast ? 5.5 : l.gap ? 3 : 4}
-                    strokeDasharray={l.gap ? '4.5 6' : undefined}
-                    strokeLinecap={l.gap ? 'butt' : 'round'}
+                    stroke={fast ? m.tone('#E03131') : l.gap ? m.warning : m.tone(map.uri ? '#F2F2F2' : '#A3A3A3')}
+                    strokeWidth={fast ? 5.5 : 4}
+                    strokeDasharray={l.gap ? '0.1 8' : undefined}
+                    strokeLinecap="round"
                     strokeLinejoin="round"
                   />
                 )),
@@ -86,7 +98,7 @@ export function RouteDrawing({ path, onOpen }: { path: PathPoint[][]; /** Verlo 
           </View>
         ) : null}
       </Pressable>
-      <RouteLegend pieces={pieces} colors={m} />
+      {below ?? <RouteLegend pieces={pieces} colors={m} />}
       {map.uri && MAP ? (
         <Pressable accessibilityRole="link" onPress={() => Linking.openURL(MAP!.creditUrl)}>
           <Txt variant="small" style={{ color: c.textFaint, fontSize: 11, lineHeight: 15 }}>

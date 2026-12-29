@@ -1,18 +1,18 @@
-// La racha con su meta y sus pausas, y todos los logros: los que siguen y los conseguidos con su fecha.
+// La racha con su meta y sus pausas, y todos los logros: el que está más cerca y cada uno con lo que se lleva.
 import { useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { ScrollView } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
 import { loadAchievements } from '@/db/streak';
-import type { Achievements } from '@/domain/achievements';
+import { type Achievements, nearestOf } from '@/domain/achievements';
 import { useT } from '@/i18n';
 import { contentWidth, space, useTheme } from '@/theme';
-import { EarnedRow, NextRow } from '@/ui/achievement-parts';
-import { Card, ScreenTitle, SectionLabel, Txt } from '@/ui/primitives';
+import { KindRow, NearestCard } from '@/ui/achievement-parts';
+import { ScreenTitle, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { RowsCard } from '@/ui/setting-rows';
-import { StreakButtons, StreakFigures, useStreak } from '@/ui/streak-parts';
+import { StreakPanel, useStreak } from '@/ui/streak-parts';
 import { useToday } from '@/ui/use-today';
 
 export default function AchievementsScreen() {
@@ -33,6 +33,7 @@ export default function AchievementsScreen() {
       };
     }, [db, streak, today]),
   );
+  const nearest = all && nearestOf(all.next);
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: c.background }}
@@ -40,38 +41,35 @@ export default function AchievementsScreen() {
         contentWidth,
         { paddingHorizontal: space.xl, paddingTop: space.xs, paddingBottom: space.xxl + REST_BAR_SPACE },
       ]}>
-      <ScreenTitle>{k.title}</ScreenTitle>
+      <ScreenTitle>{k.page}</ScreenTitle>
       {!streak || !all ? (
         <Txt muted style={{ marginTop: space.xl }}>
           {t.today.screen.loading}
         </Txt>
       ) : (
-        <>
-          <Card style={{ marginTop: space.xl, padding: space.lg, gap: space.lg }}>
-            <StreakFigures streak={streak} />
-            <StreakButtons streak={streak} today={today} onChanged={reload} />
-          </Card>
-          {all.next.length ? (
-            <>
-              <SectionLabel>{k.next}</SectionLabel>
-              <RowsCard>
-                {all.next.map((n) => (
-                  <NextRow key={n.kind} next={n} />
-                ))}
-              </RowsCard>
-            </>
-          ) : null}
-          <SectionLabel>{k.earned}</SectionLabel>
-          {all.earned.length ? (
+        <View style={{ marginTop: space.lg, gap: space.sm }}>
+          <StreakPanel streak={streak} today={today} onChanged={reload} />
+          {nearest ? <NearestCard next={nearest} /> : null}
+          <View style={{ marginTop: space.xl, flexDirection: 'row', alignItems: 'baseline', gap: space.md }}>
+            <Txt accessibilityRole="header" variant="heading" style={{ flex: 1 }}>
+              {k.title}
+            </Txt>
+            {all.earned.length ? (
+              <Txt variant="small" muted>
+                {k.detail(all.earned.length)}
+              </Txt>
+            ) : null}
+          </View>
+          {all.rows.length ? (
             <RowsCard>
-              {all.earned.map((e) => (
-                <EarnedRow key={`${e.kind}${e.step}`} earned={e} today={today} />
+              {all.rows.map((r) => (
+                <KindRow key={r.kind} row={r} today={today} />
               ))}
             </RowsCard>
           ) : (
             <Txt muted>{k.none}</Txt>
           )}
-        </>
+        </View>
       )}
     </ScrollView>
   );

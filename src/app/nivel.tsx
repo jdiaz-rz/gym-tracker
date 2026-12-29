@@ -1,32 +1,45 @@
-// El nivel: cuánto falta para el siguiente, de dónde salen los puntos y lo que se gana al subir.
+// El nivel: cuánto falta para el siguiente, lo próximo que se gana, de dónde salen los puntos y todo lo que hay por ganar.
+import { router } from 'expo-router';
+import { useSQLiteContext } from 'expo-sqlite';
 import { ScrollView, View } from 'react-native';
 
+import { getGymLook, saveGymLook } from '@/db/gym-image';
 import { LEVEL_SHOWN } from '@/db/level';
-import { type GainKind, MAX_DAYS, POINTS, levelOf, pointsOf, weekPoints } from '@/domain/level';
-import { REWARDS, type Reward } from '@/domain/level-rewards';
+import { withBack } from '@/domain/gym-image';
+import { type Gain, type GainKind, MAX_DAYS, POINTS, levelOf, pointsOf, weekPoints } from '@/domain/level';
+import { FRAME_EVERY, REWARDS, type Reward, frameOf, nextReward } from '@/domain/level-rewards';
 import { weekStartOf } from '@/domain/week';
 import { useT } from '@/i18n';
+import type { Dict } from '@/i18n/es';
 import { contentWidth, space, useTheme } from '@/theme';
-import { SceneSample } from '@/ui/image-scene';
 import { useFigureSex } from '@/ui/current-figure';
+import { Icon, type IconName } from '@/ui/icon';
 import { LevelBadge } from '@/ui/level-badge';
-import { rewardName, titleOf, useGains } from '@/ui/level-parts';
-import { Card, CheckMark, ScreenTitle, SectionLabel, Txt } from '@/ui/primitives';
+import { rewardName, titleOf } from '@/ui/level-names';
+import { useGains } from '@/ui/level-parts';
+import { Card, ScreenTitle, SectionLabel, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
+import { RewardGroup, RewardSample } from '@/ui/reward-parts';
 import { RowsCard, SettingRow } from '@/ui/setting-rows';
 import { useFlag } from '@/ui/settings-sections';
 import { useStreak } from '@/ui/streak-parts';
-import { FigureDot, TintDot } from '@/ui/tint-choice';
 import { useToday } from '@/ui/use-today';
 import { Bar } from '@/ui/week-goal';
 
-const SAMPLE = 40;
 const KINDS = Object.keys(POINTS) as GainKind[];
+const ICONS: Record<GainKind, IconName> = { gym: 'gym', salida: 'route', semana: 'week', logro: 'cup' };
+
+/** Lo que se gana, por título: el primer grupo es antes de tener uno. */
+const GROUPS = Array.from({ length: frameOf(Infinity) + 1 }, (_, frame) => ({
+  at: Math.max(1, frame * FRAME_EVERY),
+  rewards: REWARDS.filter((r) => r.kind !== 'insignia' && frameOf(r.level) === frame),
+}));
 
 export default function LevelScreen() {
   const c = useTheme();
   const t = useT();
   const k = t.level;
+  const db = useSQLiteContext();
   const today = useToday();
   const sex = useFigureSex();
   const gains = useGains(today, true);
@@ -34,11 +47,25 @@ export default function LevelScreen() {
   const [shown, toggleShown] = useFlag(LEVEL_SHOWN);
   if (!gains) return <View style={{ flex: 1, backgroundColor: c.background }} />;
 
-  const total = pointsOf(gains);
-  const { level, into, cost } = levelOf(total);
+  const { level, into, cost } = levelOf(pointsOf(gains));
   const title = titleOf(level, t, sex);
-  const week = weekPoints(gains, weekStartOf(today));
-  const won = KINDS.filter((kind) => week[kind] > 0);
+  const ahead = GROUPS.find((g) => g.at > level && g.at >= FRAME_EVERY);
+  const next = nextReward(level);
+  const trained = gains.findLast((g) => g.kind === 'gym')?.date;
+  /** Lo deja puesto en la imagen y abre la del último entreno. */
+  const use = async (r: Reward, date: string) => {
+    const look = await getGymLook(db);
+    const change =
+      r.kind === 'fondo'
+        ? withBack(look, { back: r.texture, tone: r.tone })
+        : {
+            ...look,
+            body: true,
+            ...(r.kind === 'cuerpo' ? { tint: r.tint } : r.kind === 'figura' && { figure: r.tone }),
+          };
+    await saveGymLook(db, change);
+    router.push({ pathname: '/imagen-gym/[cual]', params: { cual: date } });
+  };
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: c.background }}
@@ -47,102 +74,130 @@ export default function LevelScreen() {
         { paddingHorizontal: space.xl, paddingTop: space.xs, paddingBottom: space.xxl + REST_BAR_SPACE },
       ]}>
       <ScreenTitle>{k.title}</ScreenTitle>
-      <Card style={{ marginTop: space.xl, padding: space.xl, gap: space.lg, alignItems: 'center' }}>
-        <LevelBadge level={level} size={156} />
-        {title ? <Txt variant="heading">{title}</Txt> : null}
-        <View style={{ alignSelf: 'stretch', gap: space.sm }}>
+      <Card style={{ marginTop: space.lg, padding: 18, paddingTop: space.xl }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xl }}>
+          <LevelBadge level={level} size={150} />
+          <View style={{ flex: 1, gap: space.xs }}>
+            {title ? <Txt muted>{k.name(level)}</Txt> : null}
+            <Txt variant="heading" adjustsFontSizeToFit numberOfLines={1} style={{ fontSize: 28, lineHeight: 34 }}>
+              {title ?? k.name(level)}
+            </Txt>
+            {ahead ? (
+              <Txt style={{ marginTop: space.xs, color: c.textSoft }}>
+                {k.youAre(titleOf(ahead.at, t, sex)!, ahead.at)}
+              </Txt>
+            ) : null}
+          </View>
+        </View>
+        <View style={{ marginTop: space.xl, gap: space.sm }}>
           <Bar part={into / cost} />
-          <Txt style={{ fontWeight: '600', textAlign: 'center' }}>{k.left(cost - into, level + 1)}</Txt>
-          <Txt variant="small" muted style={{ textAlign: 'center' }}>
-            {k.total(total)}
-          </Txt>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: space.md }}>
+            <Txt style={{ fontWeight: '600' }}>{k.points(cost - into)}</Txt>
+            <Txt variant="small" muted>
+              {k.to(level + 1)}
+            </Txt>
+          </View>
         </View>
       </Card>
+      {next ? (
+        <Card style={{ marginTop: space.sm, padding: space.lg, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+          <RewardSample reward={next} width={76} height={58} />
+          <View style={{ flex: 1, gap: 1 }}>
+            <Txt variant="small" muted>
+              {k.nextWin}
+            </Txt>
+            <Txt variant="subheading">{rewardName(next, t, sex)}</Txt>
+            <Txt variant="small" muted>
+              {next.kind === 'insignia' ? k.forBadge : k.forImages}
+            </Txt>
+          </View>
+        </Card>
+      ) : null}
 
-      <SectionLabel>{k.week}</SectionLabel>
-      {won.length ? (
-        <RowsCard>
-          {won.map((kind) => (
-            <PointsRow key={kind} title={k.gains[kind]} points={k.plus(week[kind])} />
-          ))}
-        </RowsCard>
-      ) : (
-        <Txt muted>{k.weekNone}</Txt>
-      )}
-
-      <SectionLabel>{k.how}</SectionLabel>
+      <SectionLabel
+        actions={
+          <Txt variant="small" muted>
+            {k.week}
+          </Txt>
+        }>
+        {k.how}
+      </SectionLabel>
       <RowsCard>
         {KINDS.map((kind) => (
-          <PointsRow
-            key={kind}
-            title={k.gains[kind]}
-            detail={kind === 'semana' && streak ? k.goalHint(streak.goal) : undefined}
-            points={k.plus(POINTS[kind])}
-          />
+          <PointsRow key={kind} kind={kind} {...weekOf(kind, gains, today, streak?.goal ?? 0, t)} />
         ))}
-        <Txt variant="small" muted style={{ paddingVertical: 14 }}>
-          {k.rules(MAX_DAYS)}
-        </Txt>
       </RowsCard>
+      <Txt variant="small" muted style={{ marginTop: space.md }}>
+        {k.rules(MAX_DAYS)}
+      </Txt>
 
       <SectionLabel>{k.rewardsTitle}</SectionLabel>
-      <RowsCard>
-        {REWARDS.map((r) => (
-          <RewardRow key={r.level} reward={r} won={r.level <= level} />
+      <View style={{ gap: space.sm }}>
+        {GROUPS.map(({ at, rewards }) => (
+          <RewardGroup
+            key={at}
+            at={at}
+            title={titleOf(at, t, sex) ?? k.start}
+            range={at < FRAME_EVERY ? k.range(at, FRAME_EVERY - 1) : k.since(at)}
+            rewards={rewards}
+            level={level}
+            onUse={trained ? (r) => use(r, trained) : undefined}
+          />
         ))}
-      </RowsCard>
+      </View>
 
       <RowsCard style={{ marginTop: space.xl }}>
-        <SettingRow title={k.show} detail={shown ? k.showOn : k.showOff} on={shown} onPress={toggleShown} />
+        <SettingRow
+          icon={shown ? 'eye' : 'hide'}
+          title={k.show}
+          detail={shown ? k.showOn : k.showOff}
+          on={shown}
+          onPress={toggleShown}
+        />
       </RowsCard>
     </ScrollView>
   );
 }
 
-/** Con su muestra a la izquierda: el color, el fondo o la forma de la insignia. */
-function RewardRow({ reward: r, won }: { reward: Reward; won: boolean }) {
-  const t = useT();
-  const sex = useFigureSex();
-  return (
-    <View
-      accessible
-      style={{ minHeight: 66, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-      {r.kind === 'insignia' ? (
-        <LevelBadge level={r.level} size={SAMPLE} />
-      ) : r.kind === 'cuerpo' ? (
-        <TintDot tint={r.tint} size={SAMPLE} />
-      ) : r.kind === 'figura' ? (
-        <FigureDot tone={r.tone} size={SAMPLE} />
-      ) : (
-        <View style={{ width: SAMPLE, height: SAMPLE, borderRadius: 10, overflow: 'hidden' }}>
-          <SceneSample texture={r.texture} tone={r.tone} />
-        </View>
-      )}
-      <View style={{ flex: 1 }}>
-        <Txt style={{ fontWeight: '600' }}>{rewardName(r, t, sex)}</Txt>
-        <Txt variant="small" muted>
-          {t.level.name(r.level)}
-        </Txt>
-      </View>
-      {won ? <CheckMark on size={26} /> : null}
-    </View>
-  );
+/** Lo que dio esta semana y de dónde salió, o lo que falta. */
+function weekOf(kind: GainKind, gains: Gain[], today: string, goal: number, t: Dict): { points: number; note: string } {
+  const k = t.level;
+  const monday = weekStartOf(today);
+  const points = weekPoints(gains, monday)[kind];
+  const n = points / POINTS[kind];
+  if (kind === 'semana') {
+    const active = new Set(
+      gains.filter((g) => g.date >= monday && (g.kind === 'gym' || g.kind === 'salida')).map((g) => g.date),
+    );
+    return { points, note: n ? k.met : goal ? k.missing(Math.max(1, goal - active.size)) : k.none };
+  }
+  return { points, note: !n ? k.none : kind === 'logro' ? k.achieved(n) : k.days(n) };
 }
 
-function PointsRow({ title, detail, points }: { title: string; detail?: string; points: string }) {
+function PointsRow({ kind, points, note }: { kind: GainKind; points: number; note: string }) {
+  const c = useTheme();
+  const k = useT().level;
   return (
     <View
       accessible
-      style={{ minHeight: 58, paddingVertical: 10, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-      <View style={{ flex: 1 }}>
-        <Txt>{title}</Txt>
-        {detail ? (
-          <Txt variant="small" muted>
-            {detail}
-          </Txt>
-        ) : null}
+      style={{ minHeight: 72, paddingVertical: space.md, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+      <Icon name={ICONS[kind]} size={28} />
+      <View style={{ flex: 1, gap: 2 }}>
+        <Txt variant="subheading">{k.gains[kind]}</Txt>
+        <Txt variant="small" muted>
+          {k.each(POINTS[kind], kind === 'semana')}
+        </Txt>
       </View>
-      <Txt variant="subheading">{points}</Txt>
+      <View style={{ alignItems: 'flex-end' }}>
+        <Txt
+          variant="number"
+          style={{ fontSize: 20, lineHeight: 26, letterSpacing: 0, color: points ? c.text : c.textFaint }}>
+          {points ? k.plus(points) : '0'}
+        </Txt>
+        <Txt variant="small" muted>
+          {note}
+        </Txt>
+      </View>
     </View>
   );
 }

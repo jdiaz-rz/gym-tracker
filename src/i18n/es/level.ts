@@ -1,9 +1,6 @@
 // Textos del nivel, en español.
 const points = (n: number): string => (n === 1 ? '1 punto' : `${n.toLocaleString('es-CO')} puntos`);
 
-/** Solo la primera letra: los títulos van con mayúscula. */
-const low = (s: string): string => s.charAt(0).toLowerCase() + s.slice(1);
-
 export const level = {
   title: 'Nivel',
   name: (n: number) => `Nivel ${n}`,
@@ -12,33 +9,61 @@ export const level = {
   /** Los que cambian si en el perfil la persona se compara con mujeres. */
   titlesHer: ['Constante', 'Firme', 'Imparable', 'Veterana', 'Leyenda'],
   left: (n: number, next: number) => `Te ${n === 1 ? 'falta' : 'faltan'} ${points(n)} para el nivel ${next}`,
-  nextReward: (n: number, what: string) => `En el nivel ${n}: ${low(what)}`,
+  points: (n: number) => `Te ${n === 1 ? 'falta' : 'faltan'} ${points(n)}`,
+  to: (next: number) => `para el nivel ${next}`,
+  youAre: (title: string, n: number) => `Eres ${title} en el nivel ${n}.`,
+  nextWin: 'Lo próximo que ganas',
+  forImages: 'Para tus imágenes',
+  forBadge: 'Tu insignia cambia',
   up: (n: number) => `Subiste al nivel ${n}`,
-  won: (what: string) => `Ganaste: ${low(what)}`,
-  total: (n: number) => `${points(n)} en total`,
+  won: {
+    body: (color: string) => `Ganaste los músculos en ${color.toLowerCase()} para tus imágenes`,
+    back: (name: string, tone: string) =>
+      `Ganaste el fondo de ${name.toLowerCase()} en ${tone.toLowerCase()} para tus imágenes`,
+    figure: (tone: string) => `Ganaste el cuerpo en ${tone.toLowerCase()} para tus imágenes`,
+    badge: (title: string) => `Ahora eres ${title}`,
+  },
+  now: 'Ahora eres',
+  training: (months: number, weeks: number): string => {
+    const m = months === 1 ? '1 mes' : `${months} meses`;
+    const w = weeks === 1 ? '1 semana' : `${weeks} semanas`;
+    return `Llevas ${months && weeks ? `${m} y ${w}` : months ? m : w} entrenando.`;
+  },
+  changed: 'Tu insignia cambió.',
+  go: 'Seguir',
   week: 'Esta semana',
-  weekNone: 'Todavía sin puntos esta semana.',
   plus: (n: number) => `+${n}`,
   how: 'Cómo se suma',
   gains: {
     gym: 'Día de gimnasio',
     salida: 'Día con una salida',
-    semana: 'Llegar a tu meta de la semana',
+    semana: 'Llegar a tu meta',
     logro: 'Conseguir un logro',
   },
-  goalHint: (days: number) => `${days === 1 ? '1 día activo' : `${days} días activos`}, en cualquier deporte`,
+  each: (n: number, weekly: boolean) => `${n} puntos ${weekly ? 'cada semana' : 'cada uno'}`,
+  days: (n: number): string => (n === 1 ? '1 día' : `${n} días`),
+  missing: (n: number): string => (n === 1 ? 'falta 1 día' : `faltan ${n} días`),
+  none: 'ninguno',
+  met: 'cumplida',
+  achieved: (n: number): string => (n === 1 ? '1 logro' : `${n} logros`),
   rules: (days: number) =>
-    `Cuentan hasta ${days} días por semana, y hacer más series no da más. Descansar no quita puntos.`,
+    `Cuentan hasta ${days} días por semana, de cualquier deporte. Hacer más series no da más, y descansar no quita puntos.`,
   tints: { azul: 'Azul', naranja: 'Naranja', violeta: 'Violeta', verde: 'Verde' },
   locked: (name: string, n: number) => `${name}, se gana en el nivel ${n}`,
   rewardsTitle: 'Lo que se gana',
   rewards: {
-    body: (color: string) => `Degradado ${color.toLowerCase()} para la imagen`,
+    body: (color: string) => `Músculos en ${color.toLowerCase()}`,
     back: (name: string, tone: string) => `Fondo de ${name.toLowerCase()} en ${tone.toLowerCase()}`,
-    figure: (tone: string) => `Cuerpo en ${tone.toLowerCase()} para la imagen`,
+    figure: (tone: string) => `Cuerpo en ${tone.toLowerCase()}`,
     badge: (title: string) => `Insignia y título «${title}»`,
   },
+  start: 'Al empezar',
+  range: (from: number, to: number) => `Niveles ${from} a ${to}`,
+  since: (n: number) => `Desde el nivel ${n}`,
+  yours: 'Ya es tuyo',
+  levelsLeft: (n: number): string => (n === 1 ? 'Te falta 1 nivel' : `Te faltan ${n} niveles`),
+  use: 'Usar',
   show: 'Mostrar mi nivel',
-  showOn: 'Sale en «Todo» y al terminar',
+  showOn: 'Sale en «Todo» y al terminar un entreno.',
   showOff: 'Oculto',
 };

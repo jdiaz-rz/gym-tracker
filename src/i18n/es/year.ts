@@ -1,7 +1,5 @@
 // Textos del resumen del año, en español.
 
-const low = (name: string) => name.toLowerCase();
-
 export const year = {
   open: (year: number) => `Ver el resumen de ${year}`,
   of: 'Resumen del año',
@@ -13,11 +11,16 @@ export const year = {
   sameCount: (year: number) => `Igual que en ${year}`,
   records: (n: number): string => (n === 1 ? 'récord' : 'récords'),
   streak: (n: number): string => (n === 1 ? 'semana seguida' : 'semanas seguidas'),
+  levelFrom: (n: number) => `desde el ${n}`,
+  levelSame: 'igual que al empezar',
+  millions: (kg: number): string => (kg < 1_050_000 ? 'millón' : 'millones'),
+  ofKilos: 'de kilos',
+  trainedDays: 'Días entrenados',
   body: 'Tu cuerpo',
-  start: (year: number) => `Al empezar ${year}`,
+  start: 'En enero',
   firstMonth: 'En el primer mes',
   now: 'Ahora',
-  end: (year: number) => `Al terminar ${year}`,
+  end: 'En diciembre',
   a11y: (when: string) => `Cuerpo en 3D con el color del rango de cada músculo. ${when}`,
   a11yWork: 'Cuerpo en 3D con más color donde hubo más series',
   noStart: 'La comparación sale cuando pasen dos meses desde el primer entreno.',
@@ -25,12 +28,12 @@ export const year = {
   sameRanks: 'Ningún músculo cambió de rango.',
   byWork: 'Más rojo es más series. Con tu perfil completo sale el rango de cada músculo y cómo cambió.',
   noRank: 'Sin rango',
-  fromTo: (from: string, to: string) => `De ${low(from)} a ${low(to)}`,
-  first: (to: string) => `Primer rango: ${low(to)}`,
+  first: 'Primer rango',
   moreMuscles: (n: number): string => (n === 1 ? 'Ver 1 más' : `Ver ${n} más`),
   months: 'Mes a mes',
-  seeMonth: (name: string, days: number) => `Ver ${low(name)}: ${days} ${days === 1 ? 'día' : 'días'}`,
-  best: (name: string, days: number) => `${name} fue tu mejor mes: ${days} ${days === 1 ? 'día' : 'días'}.`,
+  monthDays: (name: string, days: number) => `${name}: ${days} ${days === 1 ? 'día' : 'días'}`,
+  best: 'Fue tu mejor mes',
+  seeMonth: 'Ver el resumen del mes',
   versus: (year: number) => `Comparado con ${year}`,
   sameDate: (date: string) => `Los dos años hasta el ${date}.`,
   risenNote: (year: number) =>

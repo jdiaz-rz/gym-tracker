@@ -36,6 +36,7 @@ export const LIGHT_TONES = {
   '#FF8080': '#B02020',
   '#B59A9A': '#8C5C5C',
   '#5A1A1A': '#DC9A9A',
+  '#5A2A2A': '#DC9A9A',
   '#4A2424': '#DC9A9A',
   '#4A1212': '#DC9A9A',
   '#2B0D0D': '#E6CFCF',

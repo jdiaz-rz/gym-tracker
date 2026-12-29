@@ -20,7 +20,7 @@ import { Pages } from '@/ui/pages';
 import { Wide } from '@/ui/pieces';
 import { Button, SectionLabel, Txt, ScreenTitle } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
-import { StreakSection } from '@/ui/streak-parts';
+import { StreakCard } from '@/ui/streak-parts';
 import { useBody } from '@/ui/use-body';
 import { usePlateaus } from '@/ui/use-plateaus';
 import { useToday } from '@/ui/use-today';
@@ -64,6 +64,7 @@ export default function ProgressScreen() {
     </Txt>
   ) : (
     <>
+      <StreakCard today={today} style={{ marginTop: 18 }} />
       <SectionLabel>{k.goals}</SectionLabel>
       {data.goals.map((g, i) => (
         <GoalBar
@@ -135,7 +136,6 @@ export default function ProgressScreen() {
               <View style={{ marginTop: 14 }}>
                 <MonthCalendar key={mes ?? 'hoy'} initial={initial} />
                 <LonelyLevelCard today={today} style={{ marginTop: space.lg }} />
-                <StreakSection today={today} />
                 <BodyWeightChart />
                 <BodyLogCard />
               </View>

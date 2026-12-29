@@ -1,4 +1,4 @@
-import { achievements, outingAchievements } from '../achievements';
+import { achievements, nearestOf, outingAchievements, stepsShown } from '../achievements';
 import type { MonthLift } from '../month';
 import type { Outing } from '../outings';
 import { addDays } from '../week';
@@ -67,6 +67,37 @@ describe('logros', () => {
   });
 
   it('sin nada anotado no hay ninguno', () => {
-    expect(achievements([], [], {})).toEqual({ earned: [], next: [] });
+    expect(achievements([], [], {})).toEqual({ earned: [], next: [], rows: [] });
+  });
+
+  it('cada uno tiene su renglón con lo que se lleva y las fechas de los ganados', () => {
+    const { rows } = achievements([lift(12)], [], {});
+    const row = rows.find((r) => r.kind === 'entrenos')!;
+    expect(row.now).toBe(12);
+    expect(row.steps.slice(0, 2)).toEqual([
+      { step: 10, date: addDays(START, 9) },
+      { step: 25, date: null },
+    ]);
+    expect(rows.some((r) => r.kind === 'semanas')).toBe(false);
+  });
+
+  it('en el renglón caben cinco, con el que sigue a la vista', () => {
+    const steps = (won: number) =>
+      Array.from({ length: 9 }, (_, i) => ({ step: i, date: i < won ? '2026-01-01' : null }));
+    const shown = (won: number) => stepsShown(steps(won)).map((s) => s.step);
+    expect(shown(0)).toEqual([0, 1, 2, 3, 4]);
+    expect(shown(3)).toEqual([1, 2, 3, 4, 5]);
+    expect(shown(8)).toEqual([4, 5, 6, 7, 8]);
+    expect(shown(9)).toEqual([4, 5, 6, 7, 8]);
+  });
+
+  it('el más cercano es al que le falta menos en proporción', () => {
+    expect(
+      nearestOf([
+        { kind: 'entrenos', step: 50, now: 38 },
+        { kind: 'ciclismo', step: 100, now: 94 },
+      ])?.kind,
+    ).toBe('ciclismo');
+    expect(nearestOf([])).toBeNull();
   });
 });

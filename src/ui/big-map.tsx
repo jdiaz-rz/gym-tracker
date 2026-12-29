@@ -130,6 +130,7 @@ export function BigMap({
             colors={{
               line: m.tone(streets.state === 'ready' ? '#F2F2F2' : '#A3A3A3'),
               fast: m.tone('#E03131'),
+              gap: m.warning,
               ink: m.text,
               ground: m.surface,
             }}

@@ -1,19 +1,22 @@
 // Textos para traer un recorrido de un archivo GPX.
 export const routeFile = {
-  title: 'Agregar mapa',
+  title: 'Agregar el mapa',
+  lead: 'Con el recorrido que guardó tu reloj u otra app.',
   /** En una salida que no lo tiene. */
   add: { title: 'Agregar el mapa', detail: 'Con el recorrido que guardó tu reloj u otra app.' },
   fromFile: { title: 'Traerla de un archivo', detail: 'Con el recorrido que guardó tu reloj u otra app.' },
-  how: 'Cómo traerlo',
   steps: {
-    share: 'En Samsung Health abre esa caminata, carrera o salida en bici y elige compartir la ruta como GPX.',
-    direct: 'Escoge Fortka para abrirlo aquí, o guarda el archivo en el celular.',
-    save: 'Guarda el archivo.',
-    pick: 'Si lo guardaste, elígelo con el botón de abajo.',
-  },
+    share: ['Abre la salida en Samsung Health', 'Toca los tres puntos y elige compartir la ruta como GPX.'],
+    direct: ['Escoge Fortka', 'Se abre aquí mismo. O guarda el archivo en el celular.'],
+    save: ['Guarda el archivo', 'En tu celular.'],
+    pick: ['Si lo guardaste, búscalo', 'Con el botón de abajo.'],
+  } satisfies Record<string, [string, string]>,
   others: 'También sirve el GPX de otras apps.',
-  noRoute:
-    'Si el reloj empezó solo, lo normal es que no haya guardado la ruta. La próxima vez empieza la actividad tú en el reloj.',
+  noRoute: {
+    title: 'No encuentro la ruta',
+    detail: 'Si el reloj empezó solo',
+    text: 'Cuando el reloj empieza solo, lo normal es que no guarde el camino. La próxima vez empieza la actividad tú en el reloj.',
+  },
   pick: 'Elegir el archivo',
   other: 'Elegir otro archivo',
   reading: 'Leyendo el archivo…',
@@ -25,8 +28,10 @@ export const routeFile = {
     leer: 'El archivo no se pudo leer. Guárdalo en el celular y elígelo desde aquí.',
   },
   which: '¿De qué salida es?',
-  fresh: 'Guardarla como nueva',
-  freshDetail: 'Con la distancia y el tiempo del archivo.',
+  onDay: (sport: string, day: string) => `${sport} del ${day.toLowerCase()}`,
+  fits: 'Coincide',
+  fresh: 'Es una salida nueva',
+  freshDetail: 'Se guarda con la distancia y el tiempo del archivo',
   sport: '¿Qué deporte fue?',
   mismatch: (file: string, outing: string) =>
     `Revisa que sea la misma. El archivo es del ${file}. La salida es del ${outing}.`,

@@ -111,8 +111,12 @@ const GAP_SEC = 30;
 const GAP_M = 40;
 const isGap = (a: PathPoint, b: PathPoint) => b.sec - a.sec >= GAP_SEC && b.m - a.m >= GAP_M;
 
-/** `gap`: el GPS no dio puntos y va en línea recta de uno al otro. */
-export type Piece = { fast: boolean; gap?: boolean; points: { lat: number; lon: number }[] };
+/** `gap`: el GPS no dio puntos y va en línea recta de uno al otro; `sec`, por cuánto rato. */
+export type Piece = { fast: boolean; gap?: boolean; sec?: number; points: { lat: number; lon: number }[] };
+
+/** Los minutos que estuvo sin señal. */
+export const lostMinutes = (pieces: Piece[]): number =>
+  Math.round(pieces.reduce((n, p) => n + (p.gap ? (p.sec ?? 0) : 0), 0) / 60);
 
 /** El recorrido en tramos, con los más rápidos y los que quedaron sin GPS marcados. Los tramos seguidos iguales van juntos. */
 export function paintPath(path: PathPoint[][]): Piece[] {
@@ -149,7 +153,7 @@ export function paintPath(path: PathPoint[][]): Piece[] {
   const pieces: Piece[] = [];
   for (const p of parts) {
     if (p.gap) {
-      pieces.push({ fast: false, gap: true, points: p.points });
+      pieces.push({ fast: false, gap: true, sec: p.points[1].sec - p.points[0].sec, points: p.points });
       continue;
     }
     const fast = p.speed >= limit;

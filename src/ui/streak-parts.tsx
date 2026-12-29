@@ -1,21 +1,21 @@
-// La racha de semanas: el número con las últimas semanas, la ventana de la meta y la de las pausas.
+// La racha de semanas: la tarjeta de Progreso y el número grande con las barras de las últimas doce.
 import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
-import { View } from 'react-native';
+import { Pressable, type StyleProp, View, type ViewStyle } from 'react-native';
 
-import { type Streak, loadAchievements, loadStreak, pauseWeek, saveStreakGoal } from '@/db/streak';
-import { dayMonth } from '@/domain/logging';
+import { type Streak, loadAchievements, loadStreak } from '@/db/streak';
 import { type StreakWeek, bestStreak } from '@/domain/streak';
-import { addDays, weekStartOf } from '@/domain/week';
 import { useT } from '@/i18n';
-import { space, useTheme } from '@/theme';
-import { Button, Card, Chip, SectionLabel, SmallButton, Txt } from '@/ui/primitives';
-import { LinkRow, SwitchRow } from '@/ui/rows';
-import { Window } from '@/ui/window';
+import type { Palette } from '@/theme';
+import { radius, space, useTheme } from '@/theme';
+import { Icon } from '@/ui/icon';
+import { Button, Card, Txt } from '@/ui/primitives';
+import { GoalSheet, PauseSheet } from '@/ui/streak-sheets';
 
-/** Semanas que se dibujan. */
-const SHOWN = 8;
+/** Semanas que se dibujan en su pantalla y en la tarjeta de Progreso. */
+const SHOWN = 12;
+const MINI = 8;
 
 export function useStreak(today: string): { streak: Streak | null; reload: () => void } {
   const db = useSQLiteContext();
@@ -35,9 +35,10 @@ export function useStreak(today: string): { streak: Streak | null; reload: () =>
   return { streak, reload: () => setVersion((v) => v + 1) };
 }
 
-/** En Progreso, debajo del calendario. */
-export function StreakSection({ today }: { today: string }) {
+/** Arriba en «Avance»: lleva a la racha y los logros. */
+export function StreakCard({ today, style }: { today: string; style?: StyleProp<ViewStyle> }) {
   const db = useSQLiteContext();
+  const c = useTheme();
   const t = useT();
   const { streak } = useStreak(today);
   const [count, setCount] = useState<number | null>(null);
@@ -52,41 +53,87 @@ export function StreakSection({ today }: { today: string }) {
     }, [db, streak, today]),
   );
   if (!streak) return null;
+  const now = streak.weeks.at(-1)?.streak ?? 0;
   return (
-    <>
-      <SectionLabel>{t.streak.title}</SectionLabel>
-      <Card style={{ paddingTop: 18, paddingHorizontal: space.lg, paddingBottom: space.xs, gap: 14 }}>
-        <StreakFigures streak={streak} />
-        <LinkRow
-          panel="abre"
-          icon="cup"
-          title={t.achievements.title}
-          detail={count === null ? ' ' : t.achievements.detail(count)}
-          onPress={() => router.push('/logros')}
-        />
+    <Pressable
+      accessibilityRole="button"
+      onPress={() => router.push('/logros')}
+      style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}>
+      <Card
+        style={[
+          { minHeight: 76, paddingVertical: space.md, paddingHorizontal: space.lg },
+          { flexDirection: 'row', alignItems: 'center', gap: 14 },
+          style,
+        ]}>
+        <Txt variant="number" style={{ fontSize: 44, lineHeight: 50 }}>
+          {now}
+        </Txt>
+        <View style={{ flex: 1 }}>
+          <Txt variant="subheading">{t.streak.now(now)}</Txt>
+          <Txt variant="small" muted>
+            {count === null ? ' ' : t.achievements.count(count)}
+          </Txt>
+        </View>
+        <View style={{ flexDirection: 'row', gap: 3 }}>
+          {streak.weeks.slice(-MINI).map((w) => (
+            <WeekBar key={w.monday} week={w} width={8} height={28} round={2} />
+          ))}
+        </View>
+        <Icon name="forward" size={20} color={c.tone('#8F8F8F')} />
       </Card>
-    </>
+    </Pressable>
   );
 }
 
-export function StreakFigures({ streak }: { streak: Streak }) {
-  const c = useTheme();
+/** El número, sus últimas semanas, lo que falta para que esta cuente y los botones de la meta y la pausa. */
+export function StreakPanel({ streak, today, onChanged }: { streak: Streak; today: string; onChanged: () => void }) {
   const t = useT();
   const k = t.streak;
+  const [open, setOpen] = useState<'meta' | 'pausa' | null>(null);
   const { weeks } = streak;
   const now = weeks.at(-1);
-  if (!now) return <Txt muted>{k.none}</Txt>;
+  const sheet = { streak, today, onChanged, onClose: () => setOpen(null) };
+  return (
+    <Card style={{ padding: space.lg, gap: space.lg }}>
+      {now ? <Figures weeks={weeks} now={now} /> : <Txt muted>{k.none}</Txt>}
+      <View style={{ flexDirection: 'row', gap: space.sm }}>
+        <View style={{ flex: 1 }}>
+          <Button tight kind="secondary" title={k.goal} onPress={() => setOpen('meta')} />
+        </View>
+        <View style={{ flex: 1 }}>
+          <Button tight kind="secondary" title={k.pause} onPress={() => setOpen('pausa')} />
+        </View>
+      </View>
+      {open === 'meta' ? <GoalSheet {...sheet} /> : null}
+      {open === 'pausa' ? <PauseSheet {...sheet} /> : null}
+    </Card>
+  );
+}
+
+function Figures({ weeks, now }: { weeks: StreakWeek[]; now: StreakWeek }) {
+  const t = useT();
+  const k = t.streak;
   const best = bestStreak(weeks);
   const shown = weeks.slice(-SHOWN);
+  const gray = shown.filter(isNeutral).length;
   const line =
-    now.state === 'pausa' ? k.pausedNow : now.state === 'cumplida' ? k.met(now.days) : k.thisWeek(now.days, now.goal);
+    now.state === 'pausa'
+      ? k.pausedNow
+      : now.state === 'cumplida' || now.days >= now.goal
+        ? k.met
+        : k.missing(now.goal - now.days);
+  const more = [
+    now.state === 'pausa' ? null : k.soFar(now.days, now.goal),
+    best > now.streak ? k.best(best) : best > 1 ? k.bestNow : null,
+    gray ? k.neutral(gray) : null,
+  ];
   return (
-    <View style={{ gap: 14 }}>
+    <View>
       <View accessible style={{ flexDirection: 'row', alignItems: 'baseline', gap: space.sm }}>
-        <Txt variant="number" style={{ fontSize: 48, lineHeight: 54 }}>
+        <Txt variant="number" style={{ fontSize: 72, lineHeight: 78 }}>
           {now.streak}
         </Txt>
-        <Txt muted style={{ flex: 1 }}>
+        <Txt variant="subheading" muted style={{ flex: 1, fontWeight: '400' }}>
           {k.now(now.streak)}
         </Txt>
       </View>
@@ -94,139 +141,74 @@ export function StreakFigures({ streak }: { streak: Streak }) {
         accessible
         accessibilityRole="image"
         accessibilityLabel={k.strip(shown.filter((w) => w.state === 'cumplida').length, shown.length)}
-        style={{ flexDirection: 'row', gap: 6 }}>
-        {shown.map((w) => (
-          <Square key={w.monday} week={w} />
-        ))}
+        style={{ marginTop: space.lg, flexDirection: 'row', gap: 5 }}>
+        {shown.map((w, i) => {
+          const month = Number(w.monday.slice(5, 7));
+          const first = month !== Number(shown[i - 1]?.monday.slice(5, 7));
+          return (
+            <View key={w.monday} style={{ flex: 1, maxWidth: 44 }}>
+              <WeekBar week={w} height={58} round={7} />
+              <View style={{ height: 19, marginTop: 5 }}>
+                {first ? (
+                  <Txt
+                    variant="small"
+                    muted
+                    numberOfLines={1}
+                    style={{ position: 'absolute', width: 40, fontSize: 13 }}>
+                    {t.common.monthsShort[month - 1].toLowerCase()}
+                  </Txt>
+                ) : null}
+              </View>
+            </View>
+          );
+        })}
       </View>
-      <View style={{ gap: 2 }}>
-        <Txt style={{ fontWeight: '600' }}>{line}</Txt>
-        {best > 0 ? (
-          <Txt variant="small" muted>
-            {best === now.streak ? k.bestNow : k.best(best)}
-          </Txt>
-        ) : null}
-        {shown.some(isNeutral) ? (
-          <Txt variant="small" style={{ color: c.textMuted }}>
-            {k.neutral}
-          </Txt>
-        ) : null}
-      </View>
+      <Txt variant="subheading" style={{ marginTop: 14 }}>
+        {line}
+      </Txt>
+      <Txt variant="small" muted style={{ marginTop: 3 }}>
+        {more.filter(Boolean).join(' ')}
+      </Txt>
     </View>
   );
 }
 
 const isNeutral = (w: StreakWeek) => w.state === 'pausa' || w.state === 'descarga';
 
-function Square({ week }: { week: StreakWeek }) {
+/** Hasta dónde se llena y de qué color. */
+function fillOf(w: StreakWeek, c: Palette): { part: number; color: string } {
+  if (isNeutral(w)) return { part: 1, color: c.tone('#4A4A4A') };
+  if (w.state === 'cumplida') return { part: 1, color: c.accent };
+  return { part: w.days / w.goal, color: w.state === 'en_curso' ? c.accentBright : c.tone('#5A2A2A') };
+}
+
+/** Una semana: llena si llegó a la meta. La de ahora va con su borde. */
+function WeekBar({ week, width, height, round }: { week: StreakWeek; width?: number; height: number; round: number }) {
   const c = useTheme();
-  const met = week.state === 'cumplida';
+  const { part, color } = fillOf(week, c);
+  const now = week.state === 'en_curso' && !width;
   return (
     <View
       style={{
-        flex: 1,
-        maxWidth: 44,
-        height: 28,
-        borderRadius: 7,
-        backgroundColor: met ? c.accentBright : isNeutral(week) ? c.textFaint : 'transparent',
-        borderWidth: met || isNeutral(week) ? 0 : 2,
-        borderColor: week.state === 'en_curso' ? c.accentBright : c.border,
-      }}
-    />
-  );
-}
-
-/** «Cambiar meta» y «Pausar semana», con sus ventanas. */
-export function StreakButtons({ streak, today, onChanged }: { streak: Streak; today: string; onChanged: () => void }) {
-  const t = useT();
-  const [open, setOpen] = useState<'meta' | 'pausa' | null>(null);
-  const close = () => setOpen(null);
-  return (
-    <>
-      <View style={{ flexDirection: 'row', gap: space.sm }}>
-        <SmallButton grow title={t.streak.goal} onPress={() => setOpen('meta')} />
-        <SmallButton grow title={t.streak.pause} onPress={() => setOpen('pausa')} />
-      </View>
-      {open === 'meta' ? <GoalWindow streak={streak} today={today} onChanged={onChanged} onClose={close} /> : null}
-      {open === 'pausa' ? <PauseWindow streak={streak} today={today} onChanged={onChanged} onClose={close} /> : null}
-    </>
-  );
-}
-
-type WindowProps = { streak: Streak; today: string; onChanged: () => void; onClose: () => void };
-
-function GoalWindow({ streak, today, onChanged, onClose }: WindowProps) {
-  const t = useT();
-  const k = t.streak;
-  const db = useSQLiteContext();
-  const [days, setDays] = useState(streak.goal);
-  return (
-    <Window title={k.goalTitle} onClose={onClose}>
-      <View style={{ marginTop: 14, gap: 14 }}>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-          {[1, 2, 3, 4, 5, 6, 7].map((n) => (
-            <Chip key={n} label={k.goalOf(n)} selected={n === days} onPress={() => setDays(n)} />
-          ))}
-        </View>
-        <Txt variant="small" muted>
-          {k.suggested(streak.suggested)} {k.goalNote}
-        </Txt>
-        <Button
-          title={t.common.save}
-          onPress={() =>
-            saveStreakGoal(db, days, today).then(() => {
-              onChanged();
-              onClose();
-            })
-          }
+        width,
+        height,
+        borderRadius: Math.min(round, radius.sm),
+        backgroundColor: c.tone('#262626'),
+        justifyContent: 'flex-end',
+        overflow: 'hidden',
+      }}>
+      <View style={{ height: `${Math.min(1, part) * 100}%`, backgroundColor: color }} />
+      {now ? (
+        <View
+          style={{
+            position: 'absolute',
+            inset: 0,
+            borderRadius: Math.min(round, radius.sm),
+            borderWidth: 2,
+            borderColor: c.text,
+          }}
         />
-        <Button kind="secondary" title={t.common.cancel} onPress={onClose} />
-      </View>
-    </Window>
-  );
-}
-
-function PauseWindow({ streak, today, onChanged, onClose }: WindowProps) {
-  const t = useT();
-  const k = t.streak;
-  const db = useSQLiteContext();
-  const monday = weekStartOf(today);
-  // La que viene, esta y las últimas que se quedaron cortas.
-  const short = streak.weeks.filter((w) => w.monday < monday && (w.state === 'no' || w.state === 'pausa'));
-  const list = [
-    addDays(monday, 7),
-    monday,
-    ...short
-      .slice(-3)
-      .reverse()
-      .map((w) => w.monday),
-  ];
-  const which = { [addDays(monday, 7)]: k.which.luego, [monday]: k.which.esta, [addDays(monday, -7)]: k.which.antes };
-  return (
-    <Window title={k.pauseTitle} onClose={onClose}>
-      <View style={{ marginTop: space.sm, gap: 14 }}>
-        <Txt variant="small" muted>
-          {k.pauseNote}
-        </Txt>
-        <View>
-          {list.map((m) => {
-            const week = streak.weeks.find((w) => w.monday === m);
-            const span = k.week(dayMonth(m, t), dayMonth(addDays(m, 6), t));
-            const days = week ? k.daysOf(week.days, week.goal) : null;
-            return (
-              <View key={m} style={{ paddingVertical: space.xs }}>
-                <SwitchRow
-                  title={which[m] ?? span}
-                  detail={[which[m] ? span : null, days].filter(Boolean).join(', ') || undefined}
-                  value={streak.paused.has(m)}
-                  onChange={(on) => pauseWeek(db, m, on).then(onChanged)}
-                />
-              </View>
-            );
-          })}
-        </View>
-        <Button title={t.summary.ready} onPress={onClose} />
-      </View>
-    </Window>
+      ) : null}
+    </View>
   );
 }

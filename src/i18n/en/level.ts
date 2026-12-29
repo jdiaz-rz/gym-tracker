@@ -3,40 +3,66 @@ import type { level as es } from '../es/level';
 
 const points = (n: number): string => (n === 1 ? '1 point' : `${n.toLocaleString('en-US')} points`);
 
-const low = (s: string): string => s.charAt(0).toLowerCase() + s.slice(1);
-
 export const level: typeof es = {
   title: 'Level',
   name: (n) => `Level ${n}`,
   titles: ['Steady', 'Solid', 'Unstoppable', 'Veteran', 'Legend'],
   titlesHer: ['Steady', 'Solid', 'Unstoppable', 'Veteran', 'Legend'],
   left: (n, next) => `${points(n)} to level ${next}`,
-  nextReward: (n, what) => `At level ${n}: ${low(what)}`,
+  points: (n) => `${points(n)} left`,
+  to: (next) => `to level ${next}`,
+  youAre: (title, n) => `You become ${title} at level ${n}.`,
+  nextWin: 'Next up',
+  forImages: 'For your images',
+  forBadge: 'Your badge changes',
   up: (n) => `You reached level ${n}`,
-  won: (what) => `You earned: ${low(what)}`,
-  total: (n) => `${points(n)} in total`,
+  won: {
+    body: (color) => `You earned ${color.toLowerCase()} muscles for your images`,
+    back: (name, tone) => `You earned the ${name.toLowerCase()} background in ${tone.toLowerCase()} for your images`,
+    figure: (tone) => `You earned the ${tone.toLowerCase()} body for your images`,
+    badge: (title) => `You are now ${title}`,
+  },
+  now: 'You are now',
+  training: (months, weeks) => {
+    const m = months === 1 ? '1 month' : `${months} months`;
+    const w = weeks === 1 ? '1 week' : `${weeks} weeks`;
+    return `You’ve been training for ${months && weeks ? `${m} and ${w}` : months ? m : w}.`;
+  },
+  changed: 'Your badge changed.',
+  go: 'Continue',
   week: 'This week',
-  weekNone: 'No points yet this week.',
   plus: (n) => `+${n}`,
   how: 'How it adds up',
   gains: {
     gym: 'Gym day',
     salida: 'Day with an outing',
-    semana: 'Meeting your weekly goal',
+    semana: 'Meeting your goal',
     logro: 'Earning an achievement',
   },
-  goalHint: (days) => `${days === 1 ? '1 active day' : `${days} active days`}, in any sport`,
-  rules: (days) => `Up to ${days} days a week count, and more sets don’t give more. Resting never takes points away.`,
+  each: (n, weekly) => `${n} points each${weekly ? ' week' : ''}`,
+  days: (n) => (n === 1 ? '1 day' : `${n} days`),
+  missing: (n) => (n === 1 ? '1 day to go' : `${n} days to go`),
+  none: 'none',
+  met: 'met',
+  achieved: (n) => (n === 1 ? '1 achievement' : `${n} achievements`),
+  rules: (days) =>
+    `Up to ${days} days a week count, in any sport. More sets don’t give more, and resting never takes points away.`,
   tints: { azul: 'Blue', naranja: 'Orange', violeta: 'Violet', verde: 'Green' },
   locked: (name, n) => `${name}, earned at level ${n}`,
   rewardsTitle: 'What you earn',
   rewards: {
-    body: (color) => `${color} gradient for the image`,
+    body: (color) => `${color} muscles`,
     back: (name, tone) => `${name} background in ${tone.toLowerCase()}`,
-    figure: (tone) => `${tone} body for the image`,
+    figure: (tone) => `${tone} body`,
     badge: (title) => `Badge and title “${title}”`,
   },
+  start: 'To begin with',
+  range: (from, to) => `Levels ${from} to ${to}`,
+  since: (n) => `From level ${n}`,
+  yours: 'It’s yours',
+  levelsLeft: (n) => (n === 1 ? '1 level to go' : `${n} levels to go`),
+  use: 'Use',
   show: 'Show my level',
-  showOn: 'On “All” and when you finish',
+  showOn: 'On “All” and when you finish a workout.',
   showOff: 'Hidden',
 };

@@ -2,7 +2,9 @@
 export const busy = {
   open: 'Está ocupada',
   title: 'Mientras se desocupa',
-  note: 'Trabajan lo mismo. Solo por hoy.',
+  note: 'Lo que escojas vale solo por hoy.',
+  orElse: 'O haz uno que trabaja lo mismo',
+  only: 'Haz uno que trabaja lo mismo',
   none: 'No hay otro ejercicio de este músculo para proponerte.',
   loading: 'Buscando…',
   each: (variant: string) => `${variant}, en cada mano`,
@@ -12,9 +14,8 @@ export const busy = {
   help: 'de ayuda',
   first: 'Primera vez: empieza suave',
   search: 'Buscar otro',
-  later: 'Hacerlo después',
-  laterNote: (name: string) => `Sigue con ${name} y vuelve luego`,
-  moved: (name: string) => `${name} quedó para después, solo hoy.`,
-  /** Con series ya anotadas solo se puede dejar para después. */
-  laterOnly: 'Solo por hoy.',
+  later: 'Dejarlo para después',
+  laterNote: (name: string) => `Sigue con ${name} y vuelve luego.`,
+  moved: (name: string) => `${name} quedó para después`,
+  movedNote: 'Solo por hoy.',
 };

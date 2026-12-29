@@ -14,13 +14,14 @@ import { space, useTheme } from '@/theme';
 import { BodyFlat } from '@/ui/body-flat';
 import { BodyTurn } from '@/ui/body-turn';
 import { closedBy3D } from '@/ui/guard-3d';
+import { Icon } from '@/ui/icon';
 import { Card, Segments, SmallButton, Txt } from '@/ui/primitives';
 import { RANK_TONES, type Tones, useRankColors } from '@/ui/rank-colors';
 import { RankEmblem } from '@/ui/rank-emblem';
 
 const HEIGHT = 360;
 /** Los cambios que se ven sin desplegar. */
-const SHORT = 4;
+const SHORT = 3;
 
 /** Si el 3D llegó a cerrar la app queda apagado, y se muestra el plano. Null mientras se sabe. */
 function useOn3D(): boolean | null {
@@ -38,17 +39,7 @@ function useOn3D(): boolean | null {
   return on;
 }
 
-export function YearBody({
-  body,
-  work,
-  year,
-  current,
-}: {
-  body: Bodies | null;
-  work: Works;
-  year: number;
-  current: boolean;
-}) {
+export function YearBody({ body, work, current }: { body: Bodies | null; work: Works; current: boolean }) {
   const t = useT();
   const k = t.year;
   const c = useTheme();
@@ -75,8 +66,8 @@ export function YearBody({
   const byMuscle = <T,>(of: (m: Muscle) => T) =>
     Object.fromEntries(MUSCLES.map((m) => [m, of(m)])) as Record<Muscle, T>;
   const names = {
-    antes: before?.kind === 'mes' ? k.firstMonth : k.start(year),
-    ahora: current ? k.now : k.end(year),
+    antes: before?.kind === 'mes' ? k.firstMonth : k.start,
+    ahora: current ? k.now : k.end,
   };
   const label = ranked ? k.a11y(names[when]) : k.a11yWork;
   const select = (m: Muscle | null) => setTouched((was) => (was === m ? null : m));
@@ -145,6 +136,7 @@ export function YearBody({
 
 function Change({ change: { muscle, from, to }, first }: { change: RankChange; first: boolean }) {
   const c = useTheme();
+  const colors = useRankColors();
   const t = useT();
   const { names } = t.ranks;
   return (
@@ -157,21 +149,26 @@ function Change({ change: { muscle, from, to }, first }: { change: RankChange; f
         borderTopColor: c.border,
         flexDirection: 'row',
         alignItems: 'center',
-        gap: space.md,
+        gap: space.sm,
       }}>
       <View style={{ flex: 1 }}>
-        <Txt style={{ fontWeight: '600' }}>{t.labels.muscles[muscle]}</Txt>
-        <Txt variant="small" muted>
-          {from ? t.year.fromTo(names[from], names[to]) : t.year.first(names[to])}
-        </Txt>
+        <Txt variant="subheading">{t.labels.muscles[muscle]}</Txt>
       </View>
       {from ? (
         <>
-          <RankEmblem rank={from} size={26} />
-          <Txt muted>→</Txt>
+          <RankEmblem rank={from} size={24} />
+          <Txt variant="small" muted>
+            {names[from]}
+          </Txt>
+          <Icon name="forward" size={16} color={c.tone('#8F8F8F')} />
         </>
-      ) : null}
-      <RankEmblem rank={to} size={36} />
+      ) : (
+        <Txt variant="small" muted>
+          {t.year.first}
+        </Txt>
+      )}
+      <RankEmblem rank={to} size={32} />
+      <Txt style={{ minWidth: 62, fontWeight: '600', color: colors.text[to] }}>{names[to]}</Txt>
     </View>
   );
 }

@@ -11,46 +11,63 @@ import { useT } from '@/i18n';
 import { space, useTheme } from '@/theme';
 import { Confirm } from '@/ui/confirm';
 import { MenuRow, NumberBox } from '@/ui/pieces';
-import { Card, CheckMark, Txt } from '@/ui/primitives';
+import { Card, Txt } from '@/ui/primitives';
+import { FoldRow } from '@/ui/rows';
+import { RowsCard } from '@/ui/setting-rows';
 
 export function RouteSteps() {
+  const c = useTheme();
   const k = useT().routeFile;
   const steps = [k.steps.share, Platform.OS === 'ios' ? k.steps.save : k.steps.direct, k.steps.pick];
   return (
-    <>
-      <Card style={{ padding: space.lg, gap: space.lg }}>
-        <Txt variant="subheading">{k.how}</Txt>
-        {steps.map((text, i) => (
-          <View key={i} style={{ flexDirection: 'row', gap: space.md }}>
-            <NumberBox n={i + 1} on={false} />
-            <Txt style={{ flex: 1 }}>{text}</Txt>
+    <RowsCard>
+      {steps.map(([title, detail], i) => (
+        <View key={title} accessible style={{ paddingVertical: space.lg, flexDirection: 'row', gap: 14 }}>
+          <NumberBox n={i + 1} on size={32} />
+          <View style={{ flex: 1, gap: 3 }}>
+            <Txt variant="subheading">{title}</Txt>
+            <Txt variant="small" style={{ color: c.textSoft }}>
+              {detail}
+            </Txt>
           </View>
-        ))}
-      </Card>
-      <Txt variant="small" muted style={{ marginTop: space.md, marginHorizontal: space.md }}>
-        {k.noRoute}
-      </Txt>
-      <Txt variant="small" muted style={{ marginTop: space.sm, marginHorizontal: space.md }}>
-        {k.others}
-      </Txt>
-    </>
+        </View>
+      ))}
+    </RowsCard>
+  );
+}
+
+/** Si el reloj no guardó el camino. */
+export function NoRoute() {
+  const c = useTheme();
+  const k = useT().routeFile;
+  return (
+    <RowsCard style={{ marginTop: space.sm }}>
+      <FoldRow icon="unknown" title={k.noRoute.title} detail={k.noRoute.detail}>
+        <Txt style={{ color: c.textSoft }}>{k.noRoute.text}</Txt>
+        <Txt variant="small" muted>
+          {k.others}
+        </Txt>
+      </FoldRow>
+    </RowsCard>
   );
 }
 
 export function HomeRow({
   title,
   detail,
-  first,
+  fits,
   selected,
   onPress,
 }: {
   title: string;
   detail: string;
-  first?: boolean;
+  /** El archivo es de esa salida. */
+  fits?: boolean;
   selected: boolean;
   onPress: () => void;
 }) {
   const c = useTheme();
+  const k = useT().routeFile;
   return (
     <Pressable
       accessibilityRole="radio"
@@ -59,20 +76,36 @@ export function HomeRow({
       style={({ pressed }) => ({
         minHeight: 66,
         paddingVertical: space.sm,
-        borderTopWidth: first ? 0 : 1,
-        borderTopColor: c.border,
         flexDirection: 'row',
         alignItems: 'center',
         gap: space.md,
         opacity: pressed ? 0.6 : 1,
       })}>
+      <View
+        style={{
+          width: 26,
+          height: 26,
+          borderRadius: 13,
+          borderWidth: 2,
+          borderColor: selected ? c.text : c.tone('#5A5A5A'),
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}>
+        {selected ? <View style={{ width: 14, height: 14, borderRadius: 7, backgroundColor: c.accentBright }} /> : null}
+      </View>
       <View style={{ flex: 1, gap: 1 }}>
         <Txt variant="subheading">{title}</Txt>
         <Txt variant="small" muted>
           {detail}
         </Txt>
       </View>
-      <CheckMark on={selected} />
+      {fits ? (
+        <View style={{ paddingVertical: 4, paddingHorizontal: 10, borderRadius: 9, backgroundColor: c.accent }}>
+          <Txt variant="small" style={{ fontSize: 13, fontWeight: '600', color: c.onAccent }}>
+            {k.fits}
+          </Txt>
+        </View>
+      ) : null}
     </Pressable>
   );
 }

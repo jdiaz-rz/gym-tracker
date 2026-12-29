@@ -7,10 +7,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { type YearData, loadYear, markYearSeen } from '@/db/year';
 import { dayMonth } from '@/domain/logging';
+import { levelOf, pointsOf } from '@/domain/level';
 import { bestMonth, readYear, yearRange, yearSpan } from '@/domain/year';
 import { useT } from '@/i18n';
 import { contentWidth, space, useTheme } from '@/theme';
 import { usePictures } from '@/ui/exercise-picture';
+import { useGains } from '@/ui/level-parts';
 import { Comparison, MonthOutings, RiseRow, Total, shortMonthTime } from '@/ui/month-parts';
 import { Wide } from '@/ui/pieces';
 import { Button, Card, IconButton, SectionLabel, Txt } from '@/ui/primitives';
@@ -29,6 +31,7 @@ export default function YearRecapScreen() {
   const year = readYear(anio);
   const [data, setData] = useState<YearData | null>(null);
   const pictures = usePictures();
+  const gains = useGains(today);
   useFocusEffect(
     useCallback(() => {
       if (!year) return;
@@ -50,6 +53,11 @@ export default function YearRecapScreen() {
   const more = before?.days ? now.days - before.days : null;
   const versus =
     more === null ? '' : more > 0 ? k.moreDays(more, last) : more < 0 ? k.lessDays(-more, last) : k.sameCount(last);
+  const range = yearRange(year);
+  const levelBy = (on: (date: string) => boolean) => levelOf(pointsOf((gains ?? []).filter((g) => on(g.date)))).level;
+  const began = levelBy((date) => date < range.from);
+  const reached = levelBy((date) => date <= range.to);
+  const millions = (n: number) => (n / 1_000_000).toLocaleString(t.common.locale, { maximumFractionDigits: 1 });
   const number = (n: number) => n.toLocaleString(t.common.locale);
   const row = { paddingTop: space.lg, flexDirection: 'row', justifyContent: 'space-between', gap: space.sm } as const;
 
@@ -92,11 +100,18 @@ export default function YearRecapScreen() {
               <View style={[row, { marginTop: space.lg, borderTopWidth: 1, borderTopColor: c.border }]}>
                 <Total value={number(now.sets)} label={t.summary.setsLabel(now.sets)} />
                 {now.minutes ? <Total value={shortMonthTime(now.minutes, t)} label={t.month.timeLabel} /> : null}
-                {now.kg ? <Total value={number(now.kg)} extra=" kg" label={t.month.kgLabel} /> : null}
+                {now.kg >= 1_000_000 ? (
+                  <Total value={millions(now.kg)} extra={` ${k.millions(now.kg)}`} label={k.ofKilos} />
+                ) : now.kg ? (
+                  <Total value={number(now.kg)} extra=" kg" label={t.month.kgLabel} />
+                ) : null}
               </View>
-              <View style={[row, { justifyContent: 'flex-start', gap: space.xxl }]}>
+              <View style={row}>
                 <Total value={number(now.records)} label={k.records(now.records)} />
                 {streak ? <Total value={number(streak)} label={k.streak(streak)} /> : null}
+                {reached > 1 ? (
+                  <Total value={t.level.name(reached)} label={reached > began ? k.levelFrom(began) : k.levelSame} />
+                ) : null}
               </View>
             </>
           ) : (
@@ -109,11 +124,18 @@ export default function YearRecapScreen() {
         {now.days ? (
           <>
             <SectionLabel>{k.body}</SectionLabel>
-            <YearBody body={data.body} work={work} year={year} current={current} />
+            <YearBody body={data.body} work={work} current={current} />
 
             {bestMonth(months) ? (
               <>
-                <SectionLabel>{k.months}</SectionLabel>
+                <SectionLabel
+                  actions={
+                    <Txt variant="small" muted>
+                      {k.trainedDays}
+                    </Txt>
+                  }>
+                  {k.months}
+                </SectionLabel>
                 <MonthBars year={year} months={months} />
               </>
             ) : null}

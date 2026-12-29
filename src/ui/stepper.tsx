@@ -23,12 +23,15 @@ export function Stepper({
   label,
   value,
   layout = 'row',
+  faint,
   onMinus,
   onPlus,
 }: {
   label: string;
   value: string;
   layout?: Layout;
+  /** Con `big`: todavía no es un valor, como «Sin este tramo». */
+  faint?: boolean;
   onMinus: () => void;
   onPlus: () => void;
 }) {
@@ -49,9 +52,15 @@ export function Stepper({
           <Txt variant="small" muted>
             {label}
           </Txt>
-          <Txt variant="number" style={{ fontSize: 26, lineHeight: 30 }}>
-            {value}
-          </Txt>
+          {faint ? (
+            <Txt variant="subheading" muted style={{ lineHeight: 30, fontWeight: '400' }}>
+              {value}
+            </Txt>
+          ) : (
+            <Txt variant="number" style={{ fontSize: 24, lineHeight: 30 }}>
+              {value}
+            </Txt>
+          )}
         </View>
         {buttons}
       </View>
