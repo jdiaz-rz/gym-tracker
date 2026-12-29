@@ -265,7 +265,7 @@ _Evitar_: nivel (es lo que la persona dice de sí misma en el Perfil), liga
 ## Avisos
 
 **Aviso**:
-Algo que queda pendiente o que la app pregunta: un día sin hacer, ejercicios estancados, una molestia por revisar, una descarga en curso, el resumen del mes, una salida que midió el reloj, un cambio al plan de salidas o una copia por guardar. Se responde donde sale o en la pantalla de avisos, que junta los de todos los deportes.
+Algo que queda pendiente o que la app pregunta: un día sin hacer, ejercicios estancados, una molestia por revisar, una descarga en curso, el resumen del mes o del año, una salida que midió el reloj, un cambio al plan de salidas o una copia por guardar. Se responde donde sale o en la pantalla de avisos, que junta los de todos los deportes.
 _Evitar_: notificación (es lo que manda el celular con la app cerrada)
 
 **Aviso nuevo**:
@@ -318,6 +318,9 @@ Carga máxima que un profesional permite en un ejercicio. La app nunca propone m
 
 **Resumen del mes**:
 Cómo fue un mes de gimnasio (días, series, tiempo, kilos y récords), comparado con el anterior; si el mes va en curso, hasta el mismo día de los dos. «Lo que más subió» pone la mejor serie del mes contra la del anterior o, si ese mes no se hizo, contra la primera vez de este. Incluye las salidas de los otros deportes. No se compara con un mes en que apenas se empezó a anotar.
+
+**Resumen del año**:
+Lo mismo que el del mes, pero de un año, con el cuerpo pintado por rangos al empezar y al terminar. Si ese año fue el primero, el de empezar es el del primer mes; si no pasó tiempo suficiente o nada cambió, sale solo el de ahora. Se compara con el año anterior solo si se anotó completo.
 
 **Todo**:
 La pantalla que junta todos los deportes, solo para mirar: la semana día por día, el calendario y el mes. No es un deporte.

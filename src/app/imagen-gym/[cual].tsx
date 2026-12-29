@@ -1,4 +1,4 @@
-// La imagen de un entreno (AAAA-MM-DD) o de un mes (AAAA-MM) para compartir.
+// La imagen de un entreno (AAAA-MM-DD), de un mes (AAAA-MM) o de un año (AAAA) para compartir.
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useRef, useState } from 'react';
@@ -18,6 +18,9 @@ import { Card, ScreenTitle, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { useToday } from '@/ui/use-today';
 
+/** Cómo se llama el archivo. */
+const NAMES: Record<GymImageData['kind'], string> = { dia: 'entreno', mes: 'mes', anio: 'anio' };
+
 export default function GymImageScreen() {
   const { cual } = useLocalSearchParams<{ cual: string }>();
   const db = useSQLiteContext();
@@ -29,8 +32,7 @@ export default function GymImageScreen() {
   /** Los ejercicios que se quitaron. No se guarda: cada imagen empieza con todos. */
   const [out, setOut] = useState<ReadonlySet<string>>(new Set());
   const drawing = useRef<Svg>(null);
-  const month = data?.kind === 'mes';
-  const sender = useImageSend(drawing, look?.shape ?? 'historia', `fortka-${month ? 'mes' : 'entreno'}-${cual}`);
+  const sender = useImageSend(drawing, look?.shape ?? 'historia', `fortka-${NAMES[data?.kind ?? 'dia']}-${cual}`);
 
   useEffect(() => {
     let alive = true;
@@ -89,13 +91,13 @@ export default function GymImageScreen() {
       <GymLookEditor
         look={look}
         stats={statsOf(data, picked, look)}
-        month={month}
+        kind={data.kind}
         exercises={
           data.items.length > 1 ? (
             <GymImageExercises
               items={data.items}
               out={out}
-              month={month}
+              kind={data.kind}
               onChange={(next) => {
                 setOut(next);
                 sender.clearMessage();

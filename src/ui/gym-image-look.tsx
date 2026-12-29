@@ -3,6 +3,7 @@ import { type ReactNode, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { GYM_BACKS, type GymBack, type GymLook, type GymStat, withBack } from '@/domain/gym-image';
+import type { GymImageData } from '@/domain/gym-image-pick';
 import { useT } from '@/i18n';
 import { space, useTheme } from '@/theme';
 import { ColorChoice } from '@/ui/color-choice';
@@ -59,14 +60,14 @@ export function GymLookEditor({
   look,
   onChange,
   stats,
-  month,
+  kind,
   exercises,
 }: {
   look: GymLook;
   onChange: (look: GymLook) => void;
   /** Los datos que hay para mostrar. */
   stats: GymStat[];
-  month: boolean;
+  kind: GymImageData['kind'];
   /** Para elegir qué ejercicios cuentan, entre el tamaño y los datos. */
   exercises: ReactNode;
 }) {
@@ -113,7 +114,7 @@ export function GymLookEditor({
           {shown.map((id) => (
             <Chip
               key={id}
-              label={month && id === 'records' ? t.month.risen : t.gymImage.chips[id]}
+              label={kind !== 'dia' && id === 'records' ? t.month.risen : t.gymImage.chips[id]}
               selected={look.stats[id]}
               onPress={() => onChange({ ...look, stats: { ...look.stats, [id]: !look.stats[id] } })}
             />

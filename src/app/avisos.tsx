@@ -12,6 +12,7 @@ import { BackupReminder } from '@/ui/backup-reminder';
 import { GymNotices } from '@/ui/gym-notices';
 import { Icon, type IconName } from '@/ui/icon';
 import { MonthOffer } from '@/ui/month-parts';
+import { YearOffer } from '@/ui/year-parts';
 import { openNotices } from '@/ui/notice-count';
 import { NoticeStack } from '@/ui/notices';
 import { AdviceCard, LooseOuting } from '@/ui/plan-advice';
@@ -153,6 +154,7 @@ function GymSection({ today, onChanged }: Section) {
           />
         </GymNotices>
       ) : null}
+      <YearOffer today={today} />
       <MonthOffer today={today} />
     </NoticeStack>
   );

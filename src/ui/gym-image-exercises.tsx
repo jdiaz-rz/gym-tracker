@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import type { GymItem } from '@/domain/gym-image-pick';
+import type { GymImageData, GymItem } from '@/domain/gym-image-pick';
 import { useT } from '@/i18n';
 import { space } from '@/theme';
 import { PANEL, PanelTitle } from '@/ui/image-look';
@@ -15,12 +15,12 @@ export function GymImageExercises({
   items,
   out,
   onChange,
-  month,
+  kind,
 }: {
   items: GymItem[];
   out: ReadonlySet<string>;
   onChange: (out: ReadonlySet<string>) => void;
-  month: boolean;
+  kind: GymImageData['kind'];
 }) {
   const t = useT();
   const k = t.gymImage;
@@ -54,7 +54,7 @@ export function GymImageExercises({
         <SmallButton title={k.choose} onPress={() => setOpen(true)} />
       )}
       <Txt variant="small" muted>
-        {month ? k.pickHintMonth : k.pickHint}
+        {{ dia: k.pickHint, mes: k.pickHintMonth, anio: k.pickHintYear }[kind]}
       </Txt>
     </Card>
   );

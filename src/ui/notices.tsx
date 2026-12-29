@@ -16,6 +16,7 @@ const ORDER = [
   'copia_fallida',
   'copia_sola',
   'copia',
+  'anio',
   'mes',
 ] as const;
 export type NoticeId = (typeof ORDER)[number];

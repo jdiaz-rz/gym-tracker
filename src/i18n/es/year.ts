@@ -1,0 +1,43 @@
+// Textos del resumen del año, en español.
+
+const low = (name: string) => name.toLowerCase();
+
+export const year = {
+  open: (year: number) => `Ver el resumen de ${year}`,
+  of: 'Resumen del año',
+  soFar: 'Resumen del año, hasta hoy',
+  nothing: 'Ese año no tiene entrenos.',
+  nothingYet: 'Este año todavía no tiene entrenos.',
+  moreDays: (n: number, year: number) => `${n} más que en ${year}`,
+  lessDays: (n: number, year: number) => `${n} menos que en ${year}`,
+  sameCount: (year: number) => `Igual que en ${year}`,
+  records: (n: number): string => (n === 1 ? 'récord' : 'récords'),
+  streak: (n: number): string => (n === 1 ? 'semana seguida' : 'semanas seguidas'),
+  body: 'Tu cuerpo',
+  start: (year: number) => `Al empezar ${year}`,
+  firstMonth: 'En el primer mes',
+  now: 'Ahora',
+  end: (year: number) => `Al terminar ${year}`,
+  a11y: (when: string) => `Cuerpo en 3D con el color del rango de cada músculo. ${when}`,
+  a11yWork: 'Cuerpo en 3D con más color donde hubo más series',
+  noStart: 'La comparación sale cuando pasen dos meses desde el primer entreno.',
+  noRanks: 'Todavía no hay músculos con rango.',
+  sameRanks: 'Ningún músculo cambió de rango.',
+  byWork: 'Más rojo es más series. Con tu perfil completo sale el rango de cada músculo y cómo cambió.',
+  noRank: 'Sin rango',
+  fromTo: (from: string, to: string) => `De ${low(from)} a ${low(to)}`,
+  first: (to: string) => `Primer rango: ${low(to)}`,
+  moreMuscles: (n: number): string => (n === 1 ? 'Ver 1 más' : `Ver ${n} más`),
+  months: 'Mes a mes',
+  seeMonth: (name: string, days: number) => `Ver ${low(name)}: ${days} ${days === 1 ? 'día' : 'días'}`,
+  best: (name: string, days: number) => `${name} fue tu mejor mes: ${days} ${days === 1 ? 'día' : 'días'}.`,
+  versus: (year: number) => `Comparado con ${year}`,
+  sameDate: (date: string) => `Los dos años hasta el ${date}.`,
+  risenNote: (year: number) =>
+    `Tu mejor serie del año contra la de ${year} o, si ese año no lo hiciste, contra la primera vez de este.`,
+  noRisen: 'Ningún ejercicio pasó su mejor serie de antes.',
+  outings: 'Otros deportes',
+  offer: (year: number) => `Mira cómo te fue en ${year}`,
+  offerWhat: 'Tu cuerpo al empezar y al terminar, tus días y lo que más subió.',
+  image: (year: number) => `Año ${year}`,
+};

@@ -16,6 +16,7 @@ import { ranks } from './es/ranks';
 import { machine3d } from './es/machine3d';
 import { gymImage } from './es/gym-image';
 import { month } from './es/month';
+import { year } from './es/year';
 import { drops } from './es/drops';
 import { allSports } from './es/all-sports';
 import { notes } from './es/notes';
@@ -58,6 +59,7 @@ export const es = {
   machine3d,
   gymImage,
   month,
+  year,
   drops,
   widget,
   allSports,
@@ -182,8 +184,8 @@ export const es = {
       arriveHint: 'Cuando completas lo que tocaba en tu plan.',
       reminderHint: 'Los días que toca salida',
       reminderOff: 'No',
-      month: 'Resumen de cada mes',
-      monthHint: 'Un aviso en Hoy los primeros días del mes.',
+      month: 'Resumen del mes y del año',
+      monthHint: 'Un aviso en la campana los primeros días del mes y, en enero, el del año.',
       offTitle: 'Los avisos están apagados',
       offText:
         'Tu celular no deja que Fortka te avise. El descanso igual vibra, pero no verás nada en la pantalla bloqueada.',

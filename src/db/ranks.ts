@@ -49,6 +49,16 @@ export async function ranksAround(db: SQLiteDatabase, date: string) {
   return { before: of(known.filter((s) => s.date < date)), after: of(known) };
 }
 
+/** Los rangos como estaban al terminar cada fecha, todos con la medida de la última. Null si no hay con quién comparar. */
+export async function ranksAt(db: SQLiteDatabase, dates: string[]) {
+  const person = await loadPerson(db);
+  if (!person) return null;
+  const { variants, sets } = await loadLifts(db);
+  const until = (date: string) => sets.filter((s) => s.date <= date);
+  const eases = machineEases(variants, until(dates[dates.length - 1]), person);
+  return dates.map((date) => muscleRanks(rankedSets({ variants, sets: until(date) }), person, eases));
+}
+
 export async function loadRanks(db: SQLiteDatabase): Promise<Ranks> {
   const person = await loadPerson(db);
   if (!person) return { person: null, muscles: null };

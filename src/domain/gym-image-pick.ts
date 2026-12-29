@@ -43,6 +43,7 @@ export type GymImageData = {
       ranks: RankNews[];
     }
   | { kind: 'mes'; year: number; month: number; days: number }
+  | { kind: 'anio'; year: number; days: number }
 );
 
 export type Picked = {
@@ -62,7 +63,7 @@ export type Picked = {
 
 /** Los tres levantamientos del powerlifting. El peso muerto vale en sus dos formas. */
 const BIG_THREE = [['sentadilla.barra'], ['press-banca.barra'], ['peso-muerto.barra', 'peso-muerto-sumo.barra']];
-/** Cuántos músculos se encienden en la imagen de un mes. */
+/** Cuántos músculos se encienden en la imagen de un mes o de un año. */
 const MONTH_MUSCLES = 3;
 
 /** Lo que cuenta la imagen sin los ejercicios que se quitaron. */

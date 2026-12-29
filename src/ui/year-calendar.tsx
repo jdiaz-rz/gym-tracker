@@ -24,6 +24,7 @@ export function YearCalendar({
   legend,
   options,
   past,
+  summary,
   onMonth,
 }: {
   /** El año con que abre; si no es un número, este. */
@@ -38,6 +39,8 @@ export function YearCalendar({
   options?: ReactNode;
   /** Solo hay días hasta hoy: no se avanza a los años que no han llegado. */
   past?: boolean;
+  /** Lo que va debajo del año, si tiene días. */
+  summary?: (year: number) => ReactNode;
   /** Tocar un mes (AAAA-MM). */
   onMonth: (month: string) => void;
 }) {
@@ -114,6 +117,9 @@ export function YearCalendar({
               onMove={(delta) => show('meses', year + delta)}
             />
           </View>
+          {summary && Object.values(data?.marks ?? {}).some((m) => m === 'completo' || m === 'en_parte') ? (
+            <View style={{ marginBottom: space.lg }}>{summary(year)}</View>
+          ) : null}
           {legend(false)}
           <View style={{ marginTop: space.xl, gap: 26 }}>
             {[0, 3, 6, 9].map((first) => (

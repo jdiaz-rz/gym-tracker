@@ -8,9 +8,11 @@ import { firstTrainingDate, loadCalendar } from '@/db/calendar';
 import { shownMarks } from '@/domain/calendar';
 import { Legend } from '@/ui/calendar';
 import { useCalendarPrefs } from '@/ui/calendar-prefs';
+import { Button } from '@/ui/primitives';
 import { SwitchRow } from '@/ui/rows';
 import { useToday } from '@/ui/use-today';
 import { YearCalendar } from '@/ui/year-calendar';
+import { openYear } from '@/ui/year-parts';
 
 export default function YearScreen() {
   const t = useT();
@@ -37,6 +39,7 @@ export default function YearScreen() {
         shown={(marks) => shownMarks(marks, prefs.simple)}
         legend={(flat) => <Legend simple={prefs.simple} flat={flat} />}
         options={<SwitchRow title={k.simple} value={prefs.simple} onChange={prefs.chooseSimple} />}
+        summary={(year) => <Button kind="secondary" title={t.year.open(year)} onPress={() => openYear(year)} />}
         onMonth={(mes) => router.dismissTo({ pathname: '/progreso', params: { mes, pagina: 'calendario' } })}
       />
     </>

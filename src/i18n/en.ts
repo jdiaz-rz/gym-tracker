@@ -16,6 +16,7 @@ import { autoBackup } from './en/auto-backup';
 import { watch } from './en/watch';
 import { gymImage } from './en/gym-image';
 import { month } from './en/month';
+import { year } from './en/year';
 import { drops } from './en/drops';
 import { allSports } from './en/all-sports';
 import { notes } from './en/notes';
@@ -60,6 +61,7 @@ export const en: Dict = {
   machine3d,
   gymImage,
   month,
+  year,
   drops,
   widget,
   allSports,
@@ -182,8 +184,8 @@ export const en: Dict = {
       arriveHint: 'When you complete what was planned.',
       reminderHint: 'On outing days',
       reminderOff: 'No',
-      month: 'Monthly recap',
-      monthHint: 'A notice in Today during the first days of the month.',
+      month: 'Monthly and yearly recap',
+      monthHint: 'A notice in the bell during the first days of the month and, in January, one for the year.',
       offTitle: 'Alerts are off',
       offText:
         "Your phone doesn't let Fortka alert you. Rest still vibrates, but you won't see anything on the lock screen.",

@@ -31,6 +31,7 @@ export const gymImage = {
   picked: (n: number, all: number) => (n === all ? `Salen los ${all}` : `Salen ${n} de ${all}`),
   pickHint: 'La imagen solo cuenta los marcados. El tiempo es el de todo el entreno.',
   pickHintMonth: 'La imagen solo cuenta los marcados. Los días y las horas son los de todo el mes.',
+  pickHintYear: 'La imagen solo cuenta los marcados. Los días y las horas son los de todo el año.',
   choose: 'Elegir ejercicios',
   all: 'Marcar todos',
   none: 'Quitar todos',

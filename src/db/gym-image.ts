@@ -1,19 +1,21 @@
-// Lo que lleva la imagen de un entreno (AAAA-MM-DD) o de un mes (AAAA-MM), y cómo la quiere la persona.
+// Lo que lleva la imagen de un entreno (AAAA-MM-DD), un mes (AAAA-MM) o un año (AAAA), y cómo la quiere la persona.
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { type Muscle, isMuscle } from '@/domain/anatomy';
 import { readMonth } from '@/domain/calendar';
 import { type GymLook, readGymLook } from '@/domain/gym-image';
 import type { GymImageData, GymItem } from '@/domain/gym-image-pick';
-import { monthRises, monthSpan } from '@/domain/month';
+import { type MonthLift, type Span, inside, monthRises, monthSpan } from '@/domain/month';
 import { bestSet, topSet } from '@/domain/records';
-import { type DayLift, recordOf, volumeKg } from '@/domain/summary';
+import { type DayLift, type DayRecord, recordOf, volumeKg } from '@/domain/summary';
+import { readYear, yearRises, yearSpan } from '@/domain/year';
 
 import { loadDayHistory } from './calendar';
 import { variantName } from './factory-names';
 import { loadMonth } from './month';
 import { getSetting, setSetting } from './settings';
 import { loadSummary } from './summary';
+import { loadYear } from './year';
 
 type Done = Pick<DayLift, 'exerciseId' | 'exerciseName' | 'variantId' | 'unit' | 'rule' | 'sets'> & { kg: number };
 type Extra = { id: string; name: string; primary_muscle: Muscle; secondary_muscles: string };
@@ -49,26 +51,46 @@ async function itemsOf(db: SQLiteDatabase, lifts: Done[], date: string): Promise
   });
 }
 
-/** Null si ese día o ese mes no tiene series. */
+/** Lo hecho entre dos fechas, del ejercicio con más series al que menos. */
+const doneIn = (lifts: MonthLift[], span: Span): Done[] =>
+  lifts
+    .flatMap((l) => {
+      const sets = l.sets.filter((s) => inside(span, s.date));
+      const kg = sets.reduce((n, s) => n + volumeKg([{ ...l, sets: [s], bodyKg: l.bodyKg(s.date) }]), 0);
+      return sets.length ? [{ ...l, sets, kg }] : [];
+    })
+    .sort((a, b) => b.sets.length - a.sets.length);
+
+const recordsOf = (rises: DayRecord[]) => rises.map((r) => ({ id: r.lift.variantId, set: r.now }));
+
+/** Null si ese día, ese mes o ese año no tiene series. */
 export async function loadGymImage(db: SQLiteDatabase, key: string, today: string): Promise<GymImageData | null> {
   const at = readMonth(key);
   if (at) {
     const month = await loadMonth(db, at.year, at.month, today);
     const span = monthSpan(at.year, at.month, today);
     if (!month?.gym.now.days || !span) return null;
-    const done = month.lifts.flatMap((l) => {
-      const sets = l.sets.filter((s) => s.date >= span.from && s.date <= span.to);
-      const kg = sets.reduce((n, s) => n + volumeKg([{ ...l, sets: [s], bodyKg: l.bodyKg(s.date) }]), 0);
-      return sets.length ? [{ ...l, sets, kg }] : [];
-    });
-    done.sort((a, b) => b.sets.length - a.sets.length);
     return {
       kind: 'mes',
       ...at,
       days: month.gym.now.days,
       minutes: month.gym.now.minutes,
-      items: await itemsOf(db, done, span.to),
-      records: monthRises(month.lifts, at, today).map((r) => ({ id: r.lift.variantId, set: r.now })),
+      items: await itemsOf(db, doneIn(month.lifts, span), span.to),
+      records: recordsOf(monthRises(month.lifts, at, today)),
+    };
+  }
+  const year = readYear(key);
+  if (year) {
+    const data = await loadYear(db, year, today);
+    const span = yearSpan(year, today);
+    if (!data?.gym.now.days || !span) return null;
+    return {
+      kind: 'anio',
+      year,
+      days: data.gym.now.days,
+      minutes: data.gym.now.minutes,
+      items: await itemsOf(db, doneIn(data.lifts, span), span.to),
+      records: recordsOf(yearRises(data.lifts, year, today)),
     };
   }
   const day = await loadSummary(db, key);

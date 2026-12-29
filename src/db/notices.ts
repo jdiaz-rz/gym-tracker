@@ -15,6 +15,7 @@ import { loadPlateaus } from './plateau';
 import { getSetting, setSetting } from './settings';
 import { settleWatchOutings } from './watch-outings';
 import { loadWeekState } from './week';
+import { getYearOffer } from './year';
 
 const SEEN = 'notices_seen';
 
@@ -42,6 +43,8 @@ async function gymNotices(db: SQLiteDatabase, today: string): Promise<string[][]
   }
   const due = body.discomforts.find((d) => needsCheck(d, today));
   if (due) all.push([`molestia:${due.id}:${due.checked}`]);
+  const year = await getYearOffer(db, today);
+  if (year) all.push([`anio:${year}`]);
   if (month) all.push([`mes:${month}`]);
   return all;
 }

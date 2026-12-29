@@ -40,7 +40,7 @@ const RISEN = 5;
 /** Si se empezó a anotar así de tarde en el mes anterior, ese mes no está completo y no sirve para comparar. */
 const LATE_START_DAYS = 6;
 
-const inside = ({ from, to }: Span, date: string) => date >= from && date <= to;
+export const inside = ({ from, to }: Span, date: string) => date >= from && date <= to;
 
 /** Los días que se cuentan de un mes (AAAA-MM): completo o, si va en curso, hasta hoy. Null si no ha llegado. */
 export function monthSpan(year: number, month: number, today: string): (Span & { current: boolean }) | null {
@@ -63,7 +63,7 @@ export function spanBefore(year: number, month: number, today: string): Span {
 export const trainedDates = (lifts: MonthLift[], span: Span): Set<string> =>
   new Set(lifts.flatMap((l) => l.sets.flatMap((s) => (inside(span, s.date) ? [s.date] : []))).sort());
 
-function totalsIn(lifts: MonthLift[], times: SetTime[], span: Span): MonthTotals {
+export function totalsIn(lifts: MonthLift[], times: SetTime[], span: Span): MonthTotals {
   const days = new Set<string>();
   let [sets, kg, records] = [0, 0, 0];
   for (const lift of lifts) {
@@ -85,7 +85,8 @@ function totalsIn(lifts: MonthLift[], times: SetTime[], span: Span): MonthTotals
 }
 
 /**
- * La mejor serie del mes contra la mejor del mes anterior completo. Si ese mes no se hizo, contra la primera vez de este.
+ * La mejor serie del mes (o del año) contra la mejor del anterior completo. Si ahí no se hizo, contra la primera vez de
+ * este.
  */
 function riseOf(lift: MonthLift, span: Span, last: Span): DayRecord | null {
   const mine = lift.sets.filter((s) => inside(span, s.date));
@@ -116,7 +117,12 @@ function part({ lift, now, before }: DayRecord, date: string): number {
   return load || (now.reps - before.reps) / Math.max(before.reps, 1) / 30;
 }
 
-/** Todo lo que subió en el mes, de lo que más a lo que menos. */
+/** Todo lo que subió en `span` contra `last`, de lo que más a lo que menos. */
+export function risesIn(lifts: MonthLift[], span: Span, last: Span): DayRecord[] {
+  const rises = lifts.flatMap((l) => riseOf(l, span, last) ?? []);
+  return rises.sort((a, b) => part(b, span.to) - part(a, span.to));
+}
+
 export function monthRises(
   lifts: MonthLift[],
   { year, month }: { year: number; month: number },
@@ -125,9 +131,7 @@ export function monthRises(
   const span = monthSpan(year, month, today);
   if (!span) return [];
   const last = shiftMonth(year, month, -1);
-  const lastMonth = monthRange(last.year, last.month);
-  const rises = lifts.flatMap((l) => riseOf(l, span, lastMonth) ?? []);
-  return rises.sort((a, b) => part(b, span.to) - part(a, span.to));
+  return risesIn(lifts, span, monthRange(last.year, last.month));
 }
 
 export function monthSummary(

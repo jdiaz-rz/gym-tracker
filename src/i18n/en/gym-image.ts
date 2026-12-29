@@ -33,6 +33,7 @@ export const gymImage: Dict['gymImage'] = {
   picked: (n, all) => (n === all ? `All ${all} are shown` : `${n} of ${all} are shown`),
   pickHint: 'The image only counts the selected ones. Time is for the whole workout.',
   pickHintMonth: 'The image only counts the selected ones. Days and hours are for the whole month.',
+  pickHintYear: 'The image only counts the selected ones. Days and hours are for the whole year.',
   choose: 'Choose exercises',
   all: 'Select all',
   none: 'Remove all',

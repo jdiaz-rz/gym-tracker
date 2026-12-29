@@ -111,7 +111,7 @@ export function statsOf(data: GymImageData, picked: Picked, look: GymLook): GymS
 
 export type ImageLine = { name: string; value: string; strong?: boolean };
 export type GymImageText = {
-  /** La fecha, o el mes con su año. */
+  /** La fecha, el mes con su año o el año. */
   kicker: string;
   title: string | null;
   /** «14» y «días entrenados», en grande. */
@@ -157,15 +157,19 @@ export function gymImageText(data: GymImageData, picked: Picked, look: GymLook, 
     linesTitle = k.bestSets;
   } else if (on.has('records')) {
     lines = picked.records.slice(0, MAX_RECORDS).map(lineOf);
-    linesTitle = data.kind === 'mes' ? t.month.risen : k.records(picked.records.length);
+    linesTitle = data.kind === 'dia' ? k.records(picked.records.length) : t.month.risen;
   }
   if (on.has('total')) lines.push({ name: k.total, value: weight(picked.total ?? 0), strong: true });
   const time = data.minutes < 600 ? data.minutes : Math.round(data.minutes / 60) * 60;
   return {
     kicker:
-      data.kind === 'dia' ? capitalize(longDate(data.date, t)) : `${t.common.months[data.month - 1]} ${data.year}`,
+      data.kind === 'dia'
+        ? capitalize(longDate(data.date, t))
+        : data.kind === 'mes'
+          ? `${t.common.months[data.month - 1]} ${data.year}`
+          : t.year.image(data.year),
     title: data.kind === 'dia' ? (data.name ?? t.summary.workout).replace(/\s*\/\s*/g, '/') : null,
-    big: data.kind === 'mes' ? { amount: String(data.days), unit: t.month.days(data.days) } : null,
+    big: data.kind === 'dia' ? null : { amount: String(data.days), unit: t.month.days(data.days) },
     note:
       picked.rank && on.has('rank')
         ? (picked.rank.kind === 'primero' ? k.firstRank : k.rankUp)(
