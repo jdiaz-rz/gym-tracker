@@ -59,6 +59,15 @@
           "microphonePermission": false
         }
       ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "La app usa la cámara para tomar la foto de la máquina y, si las activas, las de tu cuerpo.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false,
+          "barcodeScannerEnabled": false
+        }
+      ],
       "expo-localization",
       [
         "expo-location",
@@ -73,6 +82,7 @@
       ["expo-notifications", { "icon": "./assets/images/notification-icon.png", "color": "#761414" }],
       "./plugins/keep-expo-gl",
       "./plugins/private-photos",
+      "./plugins/light-camera",
       ["expo-local-authentication", { "faceIDPermission": "La app usa tu cara para mostrar tus fotos del cuerpo." }],
       "@maplibre/maplibre-react-native",
       ["expo-font", { "android": { "fonts": ["./assets/fonts/Archivo.ttf"] } }]

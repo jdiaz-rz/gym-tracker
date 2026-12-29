@@ -623,6 +623,12 @@ export const ICON_SHAPES = {
     ['path', { fill: '#6e1212', stroke: 'none', d: 'M14 .750L18.750 3.200V8L14 14z' }],
     ['path', { fill: 'currentColor', stroke: 'none', d: 'M14 3.600l2.200 1.200v2.400L14 8.500l-2.200-1.300V4.800z' }],
   ],
+  flip: [
+    ['path', { d: 'M4 12a8 8 0 0 1 14-5.300M20 12a8 8 0 0 1-14 5.300' }],
+    ['path', { d: 'M18.750 2.750V7h-4.250M5.250 21.250V17H9.500', strokeWidth: 1.8 }],
+    ['circle', { cx: 12, cy: 12, r: 2.25, fill: 'currentColor', fillOpacity: 0.18, stroke: 'none' }],
+    ['circle', { cx: 12, cy: 12, r: 2.25 }],
+  ],
   gallery: [
     ['rect', { x: 3, y: 4.25, width: 18, height: 15.5, rx: 2 }],
     [

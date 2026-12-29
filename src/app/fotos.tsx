@@ -2,7 +2,7 @@
 // Ninguna va en una ventana flotante: esas no quedan cubiertas al mirar las apps abiertas.
 import { Stack } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useCallback, useEffect, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useState } from 'react';
 import { BackHandler, Platform, Pressable, ScrollView, View } from 'react-native';
 
 import { getBodyLog } from '@/db/body-log';
@@ -11,12 +11,13 @@ import { type BodyPhoto as Photo, POSES, type Pose, isAdult, photoDate, photoDay
 import { localDate, shortDate } from '@/domain/logging';
 import { useT } from '@/i18n';
 import { contentWidth, space, useTheme } from '@/theme';
+import { BodyCamera } from '@/ui/body-camera';
 import { BodyLogOff } from '@/ui/body-log-card';
 import { BodyPhoto } from '@/ui/body-photo';
 import { Confirm } from '@/ui/confirm';
 import { Icon } from '@/ui/icon';
 import { PhotoCompare } from '@/ui/photo-compare';
-import { type PhotoSource, pickBodyPhoto } from '@/ui/photo-files';
+import { pickBodyPhoto } from '@/ui/photo-files';
 import { PhotosLocked } from '@/ui/photo-locked';
 import { Warning } from '@/ui/pieces';
 import { Button, CARD_BLEED, Card, ScreenTitle, Segments, Txt } from '@/ui/primitives';
@@ -33,7 +34,6 @@ export default function BodyPhotosScreen() {
   const db = useSQLiteContext();
   const k = useT().bodyLog;
   const { lockable, open, lock } = usePhotoLock();
-  const [adding, setAdding] = useState(false);
   const [log, setLog] = useState<{ on: boolean; birthDate: string | null } | null>(null);
   useEffect(() => {
     let alive = true;
@@ -43,6 +43,25 @@ export default function BodyPhotosScreen() {
     };
   }, [db]);
   if (!log || lockable === null) return <View style={{ flex: 1, backgroundColor: c.background }} />;
+  if (log.on && open)
+    return (
+      <Photos
+        birthDate={log.birthDate}
+        whilePicking={lock.whilePicking}
+        warning={lockable ? null : Platform.OS === 'web' ? k.noLockWeb : k.noLock}
+      />
+    );
+  return (
+    <Page>
+      <Stack.Screen options={{ headerShown: true, headerRight: undefined }} />
+      {log.on ? <PhotosLocked onUnlock={lock.unlock} /> : <BodyLogOff />}
+    </Page>
+  );
+}
+
+function Page({ children }: { children: ReactNode }) {
+  const c = useTheme();
+  const k = useT().bodyLog;
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: c.background }}
@@ -50,50 +69,8 @@ export default function BodyPhotosScreen() {
         contentWidth,
         { padding: space.xl, paddingTop: space.xs, paddingBottom: space.xxl + REST_BAR_SPACE },
       ]}>
-      <Stack.Screen
-        options={{
-          headerRight:
-            log.on && open
-              ? () => (
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel={k.add}
-                    accessibilityState={{ expanded: adding }}
-                    onPress={() => setAdding(!adding)}
-                    style={({ pressed }) => ({
-                      width: 48,
-                      height: 48,
-                      marginRight: -10,
-                      borderRadius: 15,
-                      backgroundColor: c.accent,
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      opacity: pressed ? 0.75 : 1,
-                    })}>
-                    <Icon name={adding ? 'close' : 'photo'} size={26} color={c.onAccent} mono />
-                  </Pressable>
-                )
-              : undefined,
-        }}
-      />
       <ScreenTitle>{k.photos}</ScreenTitle>
-      {!log.on ? (
-        <BodyLogOff />
-      ) : !open ? (
-        <PhotosLocked onUnlock={lock.unlock} />
-      ) : (
-        <>
-          {lockable ? null : (
-            <Warning style={{ marginTop: space.md }}>{Platform.OS === 'web' ? k.noLockWeb : k.noLock}</Warning>
-          )}
-          <Photos
-            birthDate={log.birthDate}
-            whilePicking={lock.whilePicking}
-            adding={adding}
-            onAdded={() => setAdding(false)}
-          />
-        </>
-      )}
+      {children}
     </ScrollView>
   );
 }
@@ -101,14 +78,12 @@ export default function BodyPhotosScreen() {
 function Photos({
   birthDate,
   whilePicking,
-  adding,
-  onAdded,
+  warning,
 }: {
   birthDate: string | null;
   whilePicking: PhotoLock['whilePicking'];
-  /** Se pidió agregar una, con el botón de arriba. */
-  adding: boolean;
-  onAdded: () => void;
+  /** Por qué en este celular no se pueden bloquear. */
+  warning: string | null;
 }) {
   const t = useT();
   const k = t.bodyLog;
@@ -121,6 +96,7 @@ function Photos({
   const [managing, setManaging] = useState(false);
   const [all, setAll] = useState(false);
   const [viewing, setViewing] = useState<Photo | null>(null);
+  const [shooting, setShooting] = useState(false);
 
   const load = useCallback(async () => setPhotos(await listPhotos()), []);
   useEffect(() => {
@@ -141,18 +117,19 @@ function Photos({
   }, [viewing]);
   if (!photos) return null;
 
-  const add = async (source: PhotoSource) => {
+  const save = async (date: string, jpeg: string, note?: string) => {
+    if (!isAdult(birthDate, date)) return setNotice({ text: k.tooOld, bad: true });
+    await addPhoto(date, pose, jpeg);
+    await load();
+    setNotice({ text: [k.added(k.poses[pose], shortDate(date, t)), note].filter(Boolean).join(' ') });
+  };
+  const choose = async () => {
+    setShooting(false);
     setBusy(true);
     setNotice(null);
     try {
-      const picked = await whilePicking(() => pickBodyPhoto(source));
-      if (!picked) return;
-      const date = source === 'camera' ? today : photoDate(picked.taken, today);
-      if (!isAdult(birthDate, date)) return setNotice({ text: k.tooOld, bad: true });
-      await addPhoto(date, pose, picked.jpeg);
-      await load();
-      onAdded();
-      setNotice({ text: k.added(k.poses[pose], shortDate(date, t)) });
+      const picked = await whilePicking(pickBodyPhoto);
+      if (picked) await save(photoDate(picked.taken, today), picked.jpeg, k.originalStays);
     } catch (e) {
       setNotice({ text: t.common.couldNot(e instanceof Error ? e.message : String(e)), bad: true });
     } finally {
@@ -160,100 +137,155 @@ function Photos({
     }
   };
 
-  if (viewing)
-    return (
-      <BigPhoto
-        photo={viewing}
-        onClose={() => setViewing(null)}
-        onRemove={async () => {
-          await deletePhoto(viewing.id);
-          await load();
-          setViewing(null);
-          setNotice(null);
-        }}
-      />
-    );
-
   const days = photoDays(photos);
   const same = photos.filter((p) => p.pose === pose);
-  const name = k.poses[pose];
-  return (
-    <View style={{ marginTop: space.lg, gap: space.sm }}>
-      <View style={{ marginHorizontal: -CARD_BLEED }}>
-        <Segments<Pose>
-          options={POSES.map((value) => ({ value, label: k.poses[value] }))}
-          value={pose}
-          onChange={(p) => {
-            setPose(p);
+  if (shooting)
+    return (
+      <>
+        <Stack.Screen options={{ headerShown: false }} />
+        <BodyCamera
+          pose={pose}
+          hint={same.some((p) => p.date === today) ? k.replaces : same.length ? k.shoot.stand : k.addHint}
+          whilePicking={whilePicking}
+          onTaken={async (jpeg) => {
+            await save(today, jpeg);
+            setShooting(false);
+          }}
+          onLibrary={choose}
+          onClose={() => setShooting(false)}
+        />
+      </>
+    );
+
+  const shoot = () => {
+    setNotice(null);
+    setShooting(true);
+  };
+  const header = (
+    <Stack.Screen
+      options={{
+        headerShown: true,
+        headerRight: () => (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={k.add}
+            disabled={busy}
+            onPress={() => {
+              setViewing(null);
+              shoot();
+            }}
+            style={({ pressed }) => ({
+              width: 48,
+              height: 48,
+              marginRight: -10,
+              borderRadius: 15,
+              backgroundColor: c.accent,
+              alignItems: 'center',
+              justifyContent: 'center',
+              opacity: pressed ? 0.75 : 1,
+            })}>
+            <Icon name="photo" size={26} color={c.onAccent} mono />
+          </Pressable>
+        ),
+      }}
+    />
+  );
+  if (viewing)
+    return (
+      <Page>
+        {header}
+        <BigPhoto
+          photo={viewing}
+          onClose={() => setViewing(null)}
+          onRemove={async () => {
+            await deletePhoto(viewing.id);
+            await load();
+            setViewing(null);
             setNotice(null);
           }}
         />
-      </View>
-      {notice?.bad ? <Warning>{notice.text}</Warning> : null}
-      {notice && !notice.bad ? (
-        <Txt variant="small" accessibilityLiveRegion="polite">
-          {notice.text}
-        </Txt>
-      ) : null}
-      {adding || same.length < 2 ? (
-        <Card style={{ padding: space.lg, paddingTop: adding ? space.lg : space.xxl, gap: space.md }}>
-          <View style={{ gap: 6, marginBottom: adding ? 0 : space.sm }}>
-            <Txt variant="subheading" style={{ textAlign: adding ? 'left' : 'center' }}>
-              {adding ? `${k.add}: ${name.toLowerCase()}` : k.only(name, same.length)}
-            </Txt>
-            <Txt
-              variant={adding ? 'small' : 'body'}
-              style={{ textAlign: adding ? 'left' : 'center', color: c.textSoft }}>
-              {adding ? (same.some((p) => p.date === today) ? k.replaces : k.addHint) : k.needTwo}
-            </Txt>
-          </View>
-          <Button icon="photo" title={k.camera} disabled={busy} onPress={() => add('camera')} />
-          <Button kind="secondary" icon="gallery" title={k.library} disabled={busy} onPress={() => add('library')} />
-          <Txt variant="small" muted>
-            {k.libraryHint}
-          </Txt>
-        </Card>
-      ) : null}
-      {same.length > 1 ? <PhotoCompare key={`${pose}${photos.length}`} photos={same} /> : null}
+      </Page>
+    );
 
-      {photos.length ? (
-        <RowsCard style={{ marginTop: space.lg }}>
-          <SettingRow icon="gallery" title={k.manage} onPress={() => setManaging(!managing)} />
-        </RowsCard>
-      ) : null}
-      {managing ? (
-        <View style={{ marginTop: space.md }}>
-          {(all ? days : days.slice(0, SHOWN)).map((day) => (
-            <View key={day.date} style={{ marginBottom: space.lg, gap: space.sm }}>
-              <Txt variant="subheading">
-                {shortDate(day.date, t)} {day.date.slice(0, 4)}
-              </Txt>
-              <View style={{ flexDirection: 'row', gap: space.sm }}>
-                {POSES.map((p) => {
-                  const photo = day.photos.find((x) => x.pose === p);
-                  return photo ? (
-                    <Pressable
-                      key={p}
-                      accessibilityRole="button"
-                      accessibilityLabel={k.photoOf(k.poses[p], shortDate(day.date, t))}
-                      onPress={() => setViewing(photo)}
-                      style={({ pressed }) => ({ flex: 1, gap: space.xs, opacity: pressed ? 0.7 : 1 })}>
-                      <BodyPhoto photo={photo} />
-                      <Txt variant="small" muted style={{ textAlign: 'center' }}>
-                        {k.poses[p]}
-                      </Txt>
-                    </Pressable>
-                  ) : (
-                    <View key={p} style={{ flex: 1 }} />
-                  );
-                })}
-              </View>
-            </View>
-          ))}
-          {!all && days.length > SHOWN ? <Button kind="secondary" title={k.all} onPress={() => setAll(true)} /> : null}
+  return (
+    <Page>
+      {header}
+      {warning ? <Warning style={{ marginTop: space.md }}>{warning}</Warning> : null}
+      <View style={{ marginTop: space.lg, gap: space.sm }}>
+        <View style={{ marginHorizontal: -CARD_BLEED }}>
+          <Segments<Pose>
+            options={POSES.map((value) => ({ value, label: k.poses[value] }))}
+            value={pose}
+            onChange={(p) => {
+              setPose(p);
+              setNotice(null);
+            }}
+          />
         </View>
-      ) : null}
-    </View>
+        {notice?.bad ? <Warning>{notice.text}</Warning> : null}
+        {notice && !notice.bad ? (
+          <Txt variant="small" accessibilityLiveRegion="polite">
+            {notice.text}
+          </Txt>
+        ) : null}
+        {same.length < 2 ? (
+          <Card style={{ padding: space.lg, paddingTop: space.xxl, gap: space.md }}>
+            <View style={{ gap: 6, marginBottom: space.sm }}>
+              <Txt variant="subheading" style={{ textAlign: 'center' }}>
+                {k.only(k.poses[pose], same.length)}
+              </Txt>
+              <Txt style={{ textAlign: 'center', color: c.textSoft }}>{k.needTwo}</Txt>
+            </View>
+            <Button icon="photo" title={k.camera} disabled={busy} onPress={shoot} />
+            <Button kind="secondary" icon="gallery" title={k.library} disabled={busy} onPress={choose} />
+            <Txt variant="small" muted>
+              {k.libraryHint}
+            </Txt>
+          </Card>
+        ) : null}
+        {same.length > 1 ? <PhotoCompare key={`${pose}${photos.length}`} photos={same} /> : null}
+
+        {photos.length ? (
+          <RowsCard style={{ marginTop: space.lg }}>
+            <SettingRow icon="gallery" title={k.manage} onPress={() => setManaging(!managing)} />
+          </RowsCard>
+        ) : null}
+        {managing ? (
+          <View style={{ marginTop: space.md }}>
+            {(all ? days : days.slice(0, SHOWN)).map((day) => (
+              <View key={day.date} style={{ marginBottom: space.lg, gap: space.sm }}>
+                <Txt variant="subheading">
+                  {shortDate(day.date, t)} {day.date.slice(0, 4)}
+                </Txt>
+                <View style={{ flexDirection: 'row', gap: space.sm }}>
+                  {POSES.map((p) => {
+                    const photo = day.photos.find((x) => x.pose === p);
+                    return photo ? (
+                      <Pressable
+                        key={p}
+                        accessibilityRole="button"
+                        accessibilityLabel={k.photoOf(k.poses[p], shortDate(day.date, t))}
+                        onPress={() => setViewing(photo)}
+                        style={({ pressed }) => ({ flex: 1, gap: space.xs, opacity: pressed ? 0.7 : 1 })}>
+                        <BodyPhoto photo={photo} />
+                        <Txt variant="small" muted style={{ textAlign: 'center' }}>
+                          {k.poses[p]}
+                        </Txt>
+                      </Pressable>
+                    ) : (
+                      <View key={p} style={{ flex: 1 }} />
+                    );
+                  })}
+                </View>
+              </View>
+            ))}
+            {!all && days.length > SHOWN ? (
+              <Button kind="secondary" title={k.all} onPress={() => setAll(true)} />
+            ) : null}
+          </View>
+        ) : null}
+      </View>
+    </Page>
   );
 }
 
