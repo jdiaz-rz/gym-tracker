@@ -8,10 +8,12 @@ import { countSports } from '@/db/all-sports';
 import { isLevelShown, loadGains } from '@/db/level';
 import { MIN_SPORTS } from '@/domain/all-sports';
 import { type Gain, levelOf, levelUpOn, pointsOf } from '@/domain/level';
-import { type Reward, nextReward, rewardsBetween } from '@/domain/level-rewards';
+import { type Reward, frameOf, nextReward, rewardsBetween } from '@/domain/level-rewards';
+import type { Sex } from '@/domain/profile';
 import { useT } from '@/i18n';
 import type { Dict } from '@/i18n/es';
 import { space, useTheme } from '@/theme';
+import { useFigureSex } from '@/ui/current-figure';
 import { Icon } from '@/ui/icon';
 import { LevelBadge } from '@/ui/level-badge';
 import { Card, Txt } from '@/ui/primitives';
@@ -36,32 +38,40 @@ export function useGains(today: string, evenHidden = false): Gain[] | null {
   return gains;
 }
 
-export function rewardName(r: Reward, t: Dict): string {
+/** El título de ese nivel; `null` antes del primero. */
+export const titleOf = (level: number, t: Dict, sex: Sex): string | null =>
+  (sex === 'mujer' ? t.level.titlesHer : t.level.titles)[frameOf(level) - 1] ?? null;
+
+export function rewardName(r: Reward, t: Dict, sex: Sex): string {
   const k = t.level.rewards;
   if (r.kind === 'cuerpo') return k.body(t.level.tints[r.tint]);
   if (r.kind === 'fondo') return k.back(t.gymImage.backs[r.texture], t.gymImage.tones[r.tone]);
   if (r.kind === 'figura') return k.figure(t.gymImage.tones[r.tone]);
-  return k.badge;
+  return k.badge(titleOf(r.level, t, sex) ?? '');
 }
 
 const open = () => router.push('/nivel');
 
 export function LevelCard({ today, style }: { today: string; style?: StyleProp<ViewStyle> }) {
+  const c = useTheme();
   const t = useT();
   const k = t.level;
+  const sex = useFigureSex();
   const gains = useGains(today);
   if (!gains) return null;
   const { level, into, cost } = levelOf(pointsOf(gains));
   const next = nextReward(level);
+  const title = titleOf(level, t, sex);
   return (
     <Pressable accessibilityRole="button" onPress={open} style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}>
       <Card style={[{ padding: space.lg, flexDirection: 'row', alignItems: 'center', gap: space.lg }, style]}>
         <LevelBadge level={level} size={92} />
         <View style={{ flex: 1, gap: 6 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <Txt variant="heading" style={{ flex: 1 }}>
-              {k.name(level)}
-            </Txt>
+            <View style={{ flex: 1 }}>
+              <Txt variant="heading">{k.name(level)}</Txt>
+              {title ? <Txt style={{ fontWeight: '600', color: c.textSoft }}>{title}</Txt> : null}
+            </View>
             <Icon name="forward" size={20} />
           </View>
           <Bar part={into / cost} />
@@ -70,7 +80,7 @@ export function LevelCard({ today, style }: { today: string; style?: StyleProp<V
           </Txt>
           {next ? (
             <Txt variant="small" muted>
-              {k.nextReward(next.level, rewardName(next, t))}
+              {k.nextReward(next.level, rewardName(next, t, sex))}
             </Txt>
           ) : null}
         </View>
@@ -100,6 +110,7 @@ export function LevelUpCard({ date, today, style }: { date: string; today: strin
   const c = useTheme();
   const t = useT();
   const k = t.level;
+  const sex = useFigureSex();
   const gains = useGains(today);
   const up = gains && levelUpOn(gains, date);
   if (!up) return null;
@@ -112,7 +123,7 @@ export function LevelUpCard({ date, today, style }: { date: string; today: strin
           <Txt variant="subheading">{k.up(up.to)}</Txt>
           {won.map((r) => (
             <Txt key={r.level} variant="small" style={{ color: c.textSoft }}>
-              {k.won(rewardName(r, t))}
+              {k.won(rewardName(r, t, sex))}
             </Txt>
           ))}
         </View>

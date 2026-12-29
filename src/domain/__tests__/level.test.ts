@@ -1,3 +1,6 @@
+import { en } from '@/i18n/en';
+import { es } from '@/i18n/es';
+
 import { TEXTURES, TONES } from '../image-scenes';
 import { type Gain, gainsOf, levelOf, levelUpOn, pointsOf, weekPoints } from '../level';
 import { BODY_TINTS, REWARDS, frameOf, nextReward, openTone, rewardsBetween, sceneLevel } from '../level-rewards';
@@ -63,6 +66,10 @@ describe('lo que se gana', () => {
     expect(levels).toEqual([...new Set(levels)].sort((a, b) => a - b));
     for (const r of REWARDS) if (r.kind === 'insignia') expect(frameOf(r.level)).toBe(frameOf(r.level - 1) + 1);
     expect(frameOf(200)).toBe(5);
+    expect(frameOf(9)).toBe(0);
+    // Un título por insignia, en los dos idiomas.
+    const badges = REWARDS.filter((r) => r.kind === 'insignia').length;
+    for (const { level } of [es, en]) expect([level.titles.length, level.titlesHer.length]).toEqual([badges, badges]);
     expect(rewardsBetween(2, 5).map((r) => r.level)).toEqual([3, 5]);
     expect(nextReward(6)?.level).toBe(7);
     expect(nextReward(50)).toBeNull();

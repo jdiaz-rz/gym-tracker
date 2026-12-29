@@ -3,13 +3,17 @@ import type { level as es } from '../es/level';
 
 const points = (n: number): string => (n === 1 ? '1 point' : `${n.toLocaleString('en-US')} points`);
 
+const low = (s: string): string => s.charAt(0).toLowerCase() + s.slice(1);
+
 export const level: typeof es = {
   title: 'Level',
   name: (n) => `Level ${n}`,
+  titles: ['Steady', 'Solid', 'Unstoppable', 'Veteran', 'Legend'],
+  titlesHer: ['Steady', 'Solid', 'Unstoppable', 'Veteran', 'Legend'],
   left: (n, next) => `${points(n)} to level ${next}`,
-  nextReward: (n, what) => `At level ${n}: ${what.toLowerCase()}`,
+  nextReward: (n, what) => `At level ${n}: ${low(what)}`,
   up: (n) => `You reached level ${n}`,
-  won: (what) => `You earned: ${what.toLowerCase()}`,
+  won: (what) => `You earned: ${low(what)}`,
   total: (n) => `${points(n)} in total`,
   week: 'This week',
   weekNone: 'No points yet this week.',
@@ -30,7 +34,7 @@ export const level: typeof es = {
     body: (color) => `${color} gradient for the image`,
     back: (name, tone) => `${name} background in ${tone.toLowerCase()}`,
     figure: (tone) => `${tone} body for the image`,
-    badge: 'New badge',
+    badge: (title) => `Badge and title “${title}”`,
   },
   show: 'Show my level',
   showOn: 'On “All” and when you finish',

@@ -224,7 +224,7 @@ Un número que sube por ser constante en cualquier deporte. Se llega con **punto
 _Evitar_: rango (es de fuerza), experiencia (es lo que la persona dice de sí misma)
 
 **Recompensa**:
-Lo que se gana en ciertos niveles: un degradado para los músculos de la imagen, una textura de fondo en un tono (negro, gris o blanco), uno de esos tonos para el resto del cuerpo o una insignia nueva. Los colores de la app no cambian: el rojo es el que la distingue.
+Lo que se gana en ciertos niveles: un degradado para los músculos de la imagen, una textura de fondo en un tono (negro, gris o blanco), uno de esos tonos para el resto del cuerpo o, cada diez niveles, una insignia nueva con su **título** (Constante, Firme, Imparable, Veterano, Leyenda). Los colores de la app no cambian: el rojo es el que la distingue.
 
 **Doble progresión**:
 Forma de progresar: con el mismo peso se suben repeticiones hasta el tope del rango en todas las series; entonces se sube el peso en el aumento mínimo y se vuelve a empezar desde abajo del rango. Por tiempo y sin peso, en vez de subir el peso se proponen 10 segundos más en el rango.

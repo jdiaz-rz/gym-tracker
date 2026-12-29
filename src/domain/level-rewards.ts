@@ -49,7 +49,7 @@ export const REWARDS: readonly Reward[] = [
   { level: LAST_FRAME, kind: 'insignia' },
 ];
 
-/** Cuántas veces ha cambiado la insignia. */
+/** Cuántas veces ha cambiado la insignia. Con cada cambio va también un título; en 0 todavía no hay. */
 export const frameOf = (level: number) => Math.floor(Math.min(level, LAST_FRAME) / FRAME_EVERY);
 
 export const rewardsBetween = (from: number, to: number) => REWARDS.filter((r) => r.level > from && r.level <= to);

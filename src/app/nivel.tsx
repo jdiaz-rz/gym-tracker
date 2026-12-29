@@ -8,8 +8,9 @@ import { weekStartOf } from '@/domain/week';
 import { useT } from '@/i18n';
 import { contentWidth, space, useTheme } from '@/theme';
 import { SceneSample } from '@/ui/image-scene';
+import { useFigureSex } from '@/ui/current-figure';
 import { LevelBadge } from '@/ui/level-badge';
-import { rewardName, useGains } from '@/ui/level-parts';
+import { rewardName, titleOf, useGains } from '@/ui/level-parts';
 import { Card, CheckMark, ScreenTitle, SectionLabel, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { RowsCard, SettingRow } from '@/ui/setting-rows';
@@ -27,6 +28,7 @@ export default function LevelScreen() {
   const t = useT();
   const k = t.level;
   const today = useToday();
+  const sex = useFigureSex();
   const gains = useGains(today, true);
   const { streak } = useStreak(today);
   const [shown, toggleShown] = useFlag(LEVEL_SHOWN);
@@ -34,6 +36,7 @@ export default function LevelScreen() {
 
   const total = pointsOf(gains);
   const { level, into, cost } = levelOf(total);
+  const title = titleOf(level, t, sex);
   const week = weekPoints(gains, weekStartOf(today));
   const won = KINDS.filter((kind) => week[kind] > 0);
   return (
@@ -46,6 +49,7 @@ export default function LevelScreen() {
       <ScreenTitle>{k.title}</ScreenTitle>
       <Card style={{ marginTop: space.xl, padding: space.xl, gap: space.lg, alignItems: 'center' }}>
         <LevelBadge level={level} size={156} />
+        {title ? <Txt variant="heading">{title}</Txt> : null}
         <View style={{ alignSelf: 'stretch', gap: space.sm }}>
           <Bar part={into / cost} />
           <Txt style={{ fontWeight: '600', textAlign: 'center' }}>{k.left(cost - into, level + 1)}</Txt>
@@ -98,6 +102,7 @@ export default function LevelScreen() {
 /** Con su muestra a la izquierda: el color, el fondo o la forma de la insignia. */
 function RewardRow({ reward: r, won }: { reward: Reward; won: boolean }) {
   const t = useT();
+  const sex = useFigureSex();
   return (
     <View
       accessible
@@ -114,7 +119,7 @@ function RewardRow({ reward: r, won }: { reward: Reward; won: boolean }) {
         </View>
       )}
       <View style={{ flex: 1 }}>
-        <Txt style={{ fontWeight: '600' }}>{rewardName(r, t)}</Txt>
+        <Txt style={{ fontWeight: '600' }}>{rewardName(r, t, sex)}</Txt>
         <Txt variant="small" muted>
           {t.level.name(r.level)}
         </Txt>
