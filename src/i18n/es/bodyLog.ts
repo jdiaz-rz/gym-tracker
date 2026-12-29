@@ -129,7 +129,7 @@ export const bodyLog = {
   shoot: {
     stand: 'Ponte dentro de la silueta, con la misma luz de la otra vez.',
     guide: 'Silueta para ubicarte',
-    delay: (sec: number) => (sec ? `${sec} segundos` : 'Ya'),
+    delay: (sec: number) => (sec ? `${sec} segundos` : 'Al instante'),
     stop: (left: number) => `Parar la cuenta, faltan ${left}`,
     flip: 'Cambiar de cámara',
     askTitle: 'Falta el permiso de la cámara',

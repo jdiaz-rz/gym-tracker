@@ -130,7 +130,7 @@ export const bodyLog: typeof es = {
   shoot: {
     stand: 'Stand inside the outline, with the same light as last time.',
     guide: 'Outline to line yourself up',
-    delay: (sec) => (sec ? `${sec} seconds` : 'Now'),
+    delay: (sec) => (sec ? `${sec} seconds` : 'Instant'),
     stop: (left) => `Stop the countdown, ${left} left`,
     flip: 'Switch camera',
     askTitle: 'Camera permission needed',
