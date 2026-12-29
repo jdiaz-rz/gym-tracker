@@ -224,7 +224,7 @@ Un número que sube por ser constante en cualquier deporte. Se llega con **punto
 _Evitar_: rango (es de fuerza), experiencia (es lo que la persona dice de sí misma)
 
 **Recompensa**:
-Lo que se gana en ciertos niveles: un degradado para los músculos de la imagen, un fondo para ella o una insignia nueva. Los colores de la app no cambian: el rojo es el que la distingue.
+Lo que se gana en ciertos niveles: un degradado para los músculos de la imagen, una textura de fondo en un tono (negro, gris o blanco) o una insignia nueva. Los colores de la app no cambian: el rojo es el que la distingue.
 
 **Doble progresión**:
 Forma de progresar: con el mismo peso se suben repeticiones hasta el tope del rango en todas las series; entonces se sube el peso en el aumento mínimo y se vuelve a empezar desde abajo del rango. Por tiempo y sin peso, en vez de subir el peso se proponen 10 segundos más en el rango.
@@ -348,7 +348,7 @@ Fecha con algo anotado en cualquier deporte. Dos cosas el mismo día son un solo
 Cuadro en la pantalla de inicio del celular con el día que toca, cuántas series van y qué ejercicio y serie siguen. Mientras se descansa muestra la cuenta, que ahí mismo se puede alargar, acortar o saltar. No muestra pesos ni sirve para anotar.
 
 **Imagen del entreno**:
-Imagen para compartir de un entreno o de un mes: el cuerpo con los músculos trabajados, los totales y, si se quiere, los récords, el rango nuevo o la mejor serie de cada ejercicio. Cuenta solo los ejercicios marcados, y muestra los kilos movidos o el peso máximo. El fondo lleva un degradado y un dibujo que acompaña al cuerpo, o no hay fondo. Los músculos van en rojo (en blanco sobre el fondo rojo) o con un degradado ganado; solo la letra lleva el color que se quiera. Siempre lleva el logo y el nombre de la app. Se crea en el celular y nunca lleva el peso corporal, las molestias ni el perfil.
+Imagen para compartir de un entreno o de un mes: el cuerpo con los músculos trabajados, los totales y, si se quiere, los récords, el rango nuevo o la mejor serie de cada ejercicio. Cuenta solo los ejercicios marcados, y muestra los kilos movidos o el peso máximo. El fondo es una textura en negro, gris o blanco, o no hay fondo. Los músculos van en rojo o con un degradado ganado; solo la letra lleva el color que se quiera. Siempre lleva el logo y el nombre de la app. Se crea en el celular y nunca lleva el peso corporal, las molestias ni el perfil.
 
 **Peso máximo**:
 El peso más alto que se levantó de verdad en un ejercicio ese día o ese mes, no uno calculado. La **suma de máximos** junta el de cada ejercicio; el **total de powerlifting**, solo sentadilla, press de banca y peso muerto con barra. Las máquinas asistidas no entran. Se ve solo en la imagen del entreno.

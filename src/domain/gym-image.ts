@@ -4,7 +4,7 @@ import type { Dict } from '@/i18n/es';
 import { type Muscle, zoneOf } from './anatomy';
 import type { FlatSide } from './body-2d';
 import { type GymImageData, type GymItem, type Picked, sharedUnit } from './gym-image-pick';
-import type { Focus } from './image-scenes';
+import { type Focus, TEXTURES, TONES, type Texture, type Tone } from './image-scenes';
 import { type BodyTint, isTint } from './level-rewards';
 import { capitalize, longDate, setText, loadText } from './logging';
 import { IMAGE_SIZES, type ImageShape, imageText, isColor } from './outing-image';
@@ -16,26 +16,18 @@ export type GymStat = 'sets' | 'time' | 'kg' | 'records' | 'list' | 'sum' | 'top
 const MOVED_STATS: GymStat[] = ['sets', 'time', 'kg', 'records', 'rank', 'list'];
 const MAX_STATS: GymStat[] = ['sets', 'time', 'tops', 'sum', 'total', 'rank'];
 export type GymWeight = 'movidos' | 'maximo';
-/** Los cuatro últimos se ganan al subir de nivel (`level-rewards.ts`). */
-export const GYM_BACKS = ['negro', 'rojo', 'claro', 'transparente', 'grafito', 'azul', 'morado', 'verde'] as const;
-export type GymBack = (typeof GYM_BACKS)[number];
+/** Una textura (`image-scenes.ts`) o nada, para ponerla sobre una foto. */
+export type GymBack = Texture | 'transparente';
 /** La letra que se lee bien en cada fondo, si no se escoge otra. */
-const TEXT_ON: Record<GymBack, string> = {
-  negro: '#FFFFFF',
-  rojo: '#FFFFFF',
-  claro: '#0A0A0A',
-  transparente: '#FFFFFF',
-  grafito: '#FFFFFF',
-  azul: '#FFFFFF',
-  morado: '#FFFFFF',
-  verde: '#FFFFFF',
-};
-/** Los músculos van en el rojo de la app o en un degradado ganado. Sobre el fondo rojo, en blanco: no se verían. */
-export const bodyColorOn = (back: GymBack): string =>
-  back === 'rojo' ? '#FFFFFF' : back === 'claro' ? '#A31E1E' : '#E03131';
+const textOn = ({ back, tone }: Pick<GymLook, 'back' | 'tone'>): string =>
+  back !== 'transparente' && tone === 'blanco' ? '#0A0A0A' : '#FFFFFF';
+/** Los músculos van en el rojo de la app o en un degradado ganado. */
+export const bodyColorOn = ({ back, tone }: Pick<GymLook, 'back' | 'tone'>): string =>
+  back !== 'transparente' && tone === 'blanco' ? '#A31E1E' : '#E03131';
 
 export type GymLook = {
   back: GymBack;
+  tone: Tone;
   /** Se ve el cuerpo. */
   body: boolean;
   shape: ImageShape;
@@ -47,11 +39,12 @@ export type GymLook = {
 };
 
 const FIRST: GymLook = {
-  back: 'negro',
+  back: 'angulos',
+  tone: 'negro',
   body: true,
   shape: 'historia',
   weight: 'movidos',
-  textColor: TEXT_ON.negro,
+  textColor: '#FFFFFF',
   tint: null,
   stats: {
     sets: true,
@@ -66,9 +59,19 @@ const FIRST: GymLook = {
   },
 };
 
-/** Cambia el fondo. La letra que era la de ese fondo pasa a la del nuevo; la que se escogió se queda. */
-export function withBack(look: GymLook, back: GymBack): GymLook {
-  return { ...look, back, textColor: look.textColor === TEXT_ON[look.back] ? TEXT_ON[back] : look.textColor };
+/** Cambia el fondo o su tono. La letra que era la de ese fondo pasa a la del nuevo; la que se escogió se queda. */
+export function withBack(look: GymLook, change: Partial<Pick<GymLook, 'back' | 'tone'>>): GymLook {
+  const next = { ...look, ...change };
+  return { ...next, textColor: look.textColor === textOn(look) ? textOn(next) : look.textColor };
+}
+
+/** El fondo guardado. Antes era un color liso: el claro pasa a la textura en blanco y los demás a la negra. */
+function readBack(back: unknown, tone: unknown): Pick<GymLook, 'back' | 'tone'> {
+  const known = back === 'transparente' ? back : TEXTURES.find((x) => x === back);
+  return {
+    back: known ?? FIRST.back,
+    tone: TONES.find((x) => x === tone) ?? (back === 'claro' ? 'blanco' : FIRST.tone),
+  };
 }
 
 /** Lo que la persona eligió la última vez. Lo que falte o no se entienda queda como viene de fábrica. */
@@ -84,13 +87,13 @@ export function readGymLook(text: string | null): GymLook {
     const on: unknown = saved.stats?.[id];
     return typeof on === 'boolean' ? on : FIRST.stats[id];
   };
-  const back = GYM_BACKS.find((b) => b === saved.back) ?? FIRST.back;
+  const ground = readBack(saved.back, saved.tone);
   return {
-    back,
+    ...ground,
     body: saved.body !== false,
     shape: saved.shape === 'cuadrada' ? 'cuadrada' : 'historia',
     weight: saved.weight === 'maximo' ? 'maximo' : 'movidos',
-    textColor: isColor(saved.textColor) ? saved.textColor : TEXT_ON[back],
+    textColor: isColor(saved.textColor) ? saved.textColor : textOn(ground),
     tint: isTint(saved.tint) ? saved.tint : null,
     stats: Object.fromEntries((Object.keys(FIRST.stats) as GymStat[]).map((id) => [id, stat(id)])) as Record<
       GymStat,

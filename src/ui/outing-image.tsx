@@ -62,7 +62,7 @@ export function OutingImage({
       </Defs>
       {background && !mapUri ? (
         <ImageScene
-          back={lightMap ? 'claro' : 'negro'}
+          scene={{ texture: 'angulos', tone: lightMap ? 'blanco' : 'negro' }}
           width={width}
           height={height}
           focus={{ x: width / 2, y: height * 0.36, r: width * 0.42 }}

@@ -2,9 +2,10 @@
 import type { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 
-import { GYM_BACKS, type GymBack, type GymLook, type GymStat, bodyColorOn, withBack } from '@/domain/gym-image';
+import { type GymLook, type GymStat, bodyColorOn, withBack } from '@/domain/gym-image';
 import type { GymImageData } from '@/domain/gym-image-pick';
-import { backLevel } from '@/domain/level-rewards';
+import { TEXTURES, TONES } from '@/domain/image-scenes';
+import { openTone, sceneLevel } from '@/domain/level-rewards';
 import { useT } from '@/i18n';
 import { space, useTheme } from '@/theme';
 import { ColorChoice } from '@/ui/color-choice';
@@ -15,57 +16,122 @@ import { Card, Chip, Segments, Txt } from '@/ui/primitives';
 import { Squares } from '@/ui/squares';
 import { TintChoice } from '@/ui/tint-choice';
 
-/** Los fondos, cada uno con su muestra. */
-function Backs({ value, level, onChange }: { value: GymBack; level: number; onChange: (back: GymBack) => void }) {
+/** Una muestra que se toca, con candado y su nivel si falta ganarla. */
+function Sample({
+  name,
+  from,
+  level,
+  on,
+  onPress,
+  children,
+}: {
+  name: string;
+  /** El nivel desde el que se puede usar. */
+  from: number;
+  level: number;
+  on: boolean;
+  onPress: () => void;
+  children: ReactNode;
+}) {
   const c = useTheme();
   const t = useT();
-  const { backs: names, backLocked } = t.gymImage;
+  const locked = from > level;
   return (
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: space.md }}>
-      {GYM_BACKS.map((back) => {
-        const from = backLevel(back) ?? 0;
-        const locked = from > level;
-        return (
-          <Pressable
-            key={back}
-            accessibilityRole="button"
-            accessibilityLabel={locked ? backLocked(names[back], from) : names[back]}
-            accessibilityState={{ selected: back === value, disabled: locked }}
-            disabled={locked}
-            onPress={() => onChange(back)}
-            style={{ width: '25%', paddingHorizontal: 2, gap: 6 }}>
-            <View
-              style={{
-                height: 56,
-                padding: 3,
-                borderWidth: 2,
-                borderRadius: 16,
-                borderColor: back === value ? c.text : 'transparent',
-              }}>
-              <View
-                style={{
-                  flex: 1,
-                  borderRadius: 11,
-                  overflow: 'hidden',
-                  opacity: locked ? 0.45 : 1,
-                  borderWidth: 1,
-                  borderColor: c.border,
-                }}>
-                {back === 'transparente' ? <Squares width={90} height={50} /> : <SceneSample back={back} />}
-              </View>
-              {locked ? (
-                <View style={{ position: 'absolute', top: 17, left: 0, right: 0, alignItems: 'center' }}>
-                  <Icon name="lock" size={20} mono color="#FFFFFF" />
-                </View>
-              ) : null}
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={locked ? t.gymImage.backLocked(name, from) : name}
+      accessibilityState={{ selected: on, disabled: locked }}
+      disabled={locked}
+      onPress={onPress}
+      style={{ width: `${100 / 3}%`, paddingHorizontal: 2, gap: 6 }}>
+      <View
+        style={{ height: 68, padding: 3, borderWidth: 2, borderRadius: 16, borderColor: on ? c.text : 'transparent' }}>
+        <View
+          style={{
+            flex: 1,
+            borderRadius: 11,
+            overflow: 'hidden',
+            opacity: locked ? 0.45 : 1,
+            borderWidth: 1,
+            borderColor: c.border,
+          }}>
+          {children}
+        </View>
+        {locked ? (
+          <View
+            style={{
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              right: 0,
+              bottom: 0,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}>
+            <View style={{ padding: 5, borderRadius: 16, backgroundColor: c.surface }}>
+              <Icon name="lock" size={18} mono color={c.text} />
             </View>
-            <Txt variant="small" numberOfLines={1} style={{ textAlign: 'center', fontWeight: '600', fontSize: 13 }}>
-              {locked ? t.level.name(from) : names[back]}
-            </Txt>
-          </Pressable>
-        );
-      })}
-    </View>
+          </View>
+        ) : null}
+      </View>
+      <Txt variant="small" numberOfLines={1} style={{ textAlign: 'center', fontWeight: '600', fontSize: 13 }}>
+        {locked ? t.level.name(from) : name}
+      </Txt>
+    </Pressable>
+  );
+}
+
+const ROW = { flexDirection: 'row', flexWrap: 'wrap', rowGap: space.md } as const;
+
+/** La textura del fondo y, debajo, su tono. */
+function Backs({ look, level, onChange }: { look: GymLook; level: number; onChange: (look: GymLook) => void }) {
+  const { backs, tones, toneTitle } = useT().gymImage;
+  const { back: texture } = look;
+  return (
+    <>
+      <View style={ROW}>
+        {TEXTURES.map((x) => {
+          const tone = openTone(x, look.tone, level);
+          return (
+            <Sample
+              key={x}
+              name={backs[x]}
+              from={tone ? 0 : sceneLevel(x, 'negro')}
+              level={level}
+              on={x === texture}
+              onPress={() => onChange(withBack(look, { back: x, tone: tone ?? look.tone }))}>
+              <SceneSample texture={x} tone={tone ?? 'negro'} />
+            </Sample>
+          );
+        })}
+        <Sample
+          name={backs.transparente}
+          from={0}
+          level={level}
+          on={texture === 'transparente'}
+          onPress={() => onChange(withBack(look, { back: 'transparente' }))}>
+          <Squares width={120} height={62} />
+        </Sample>
+      </View>
+      {texture === 'transparente' ? null : (
+        <>
+          <PanelTitle title={toneTitle} />
+          <View style={ROW}>
+            {TONES.map((tone) => (
+              <Sample
+                key={tone}
+                name={tones[tone]}
+                from={sceneLevel(texture, tone)}
+                level={level}
+                on={tone === look.tone}
+                onPress={() => onChange(withBack(look, { tone }))}>
+                <SceneSample texture={texture} tone={tone} />
+              </Sample>
+            ))}
+          </View>
+        </>
+      )}
+    </>
   );
 }
 
@@ -96,7 +162,7 @@ export function GymLookEditor({
     <View style={{ marginTop: space.xl, gap: space.sm }}>
       <Card style={PANEL}>
         <PanelTitle icon="gallery" title={k.back.title} />
-        <Backs level={level} value={look.back} onChange={(back) => onChange(withBack(look, back))} />
+        <Backs level={level} look={look} onChange={onChange} />
         <Line />
         <PanelTitle icon="shape" title={k.shape.title} />
         <Segments
@@ -145,8 +211,8 @@ export function GymLookEditor({
           <PanelTitle title={t.gymImage.body} />
           <TintChoice
             level={level}
-            base={bodyColorOn(look.back)}
-            baseName={k.color.names[look.back === 'rojo' ? 'white' : 'red']}
+            base={bodyColorOn(look)}
+            baseName={k.color.names.red}
             value={look.tint}
             onChange={(tint) => onChange({ ...look, tint })}
           />

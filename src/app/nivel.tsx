@@ -108,7 +108,7 @@ function RewardRow({ reward: r, won }: { reward: Reward; won: boolean }) {
         <TintDot tint={r.tint} size={SAMPLE} />
       ) : (
         <View style={{ width: SAMPLE, height: SAMPLE, borderRadius: 10, overflow: 'hidden' }}>
-          {r.back === 'transparente' ? null : <SceneSample back={r.back} />}
+          <SceneSample texture={r.texture} tone={r.tone} />
         </View>
       )}
       <View style={{ flex: 1 }}>

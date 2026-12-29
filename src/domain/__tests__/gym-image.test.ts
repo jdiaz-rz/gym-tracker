@@ -2,8 +2,8 @@ import { es } from '@/i18n/es';
 
 import type { Muscle } from '../anatomy';
 import { FLAT_BACK, FLAT_FRONT, FLAT_VIEW } from '../body-2d';
+import { TONES } from '../image-scenes';
 import {
-  GYM_BACKS,
   bodyColorOn,
   bodyPart,
   type GymLook,
@@ -60,19 +60,26 @@ const textOf = (data: GymImageData, l: GymLook, out: string[] = []) =>
 const three = [item('press-banca.barra', 100, 1), item('sentadilla.barra', 120, 3), item('peso-muerto.barra', 140, 2)];
 
 describe('el fondo', () => {
-  it('cambia los colores para que se lean, menos los que se escogieron', () => {
-    expect(withBack(look, 'claro')).toMatchObject({ back: 'claro', textColor: '#0A0A0A' });
-    expect(withBack(withBack(look, 'rojo'), 'negro')).toEqual(look);
-    expect(withBack({ ...look, textColor: '#00AA00' }, 'claro').textColor).toBe('#00AA00');
-    expect(withBack({ ...look, tint: 'azul' }, 'rojo').tint).toBe('azul');
+  it('cambia la letra para que se lea, menos la que se escogió', () => {
+    expect(withBack(look, { tone: 'blanco' })).toMatchObject({ tone: 'blanco', textColor: '#0A0A0A' });
+    expect(withBack(withBack(look, { tone: 'blanco' }), { back: 'transparente' }).textColor).toBe('#FFFFFF');
+    expect(withBack(withBack(look, { back: 'rayos', tone: 'blanco' }), { back: 'angulos', tone: 'negro' })).toEqual(
+      look,
+    );
+    expect(withBack({ ...look, textColor: '#00AA00' }, { tone: 'blanco' }).textColor).toBe('#00AA00');
+    expect(withBack({ ...look, tint: 'azul' }, { back: 'discos' }).tint).toBe('azul');
   });
   it('los músculos no llevan un color liso escogido, tampoco uno guardado de antes', () => {
     expect(readGymLook('{"bodyColor":"#00AA00"}')).toEqual(look);
-    expect(GYM_BACKS.filter((b) => bodyColorOn(b) !== '#E03131')).toEqual(['rojo', 'claro']);
+    expect(TONES.map((tone) => bodyColorOn({ back: 'discos', tone }))).toEqual(['#E03131', '#E03131', '#A31E1E']);
+    expect(bodyColorOn({ back: 'transparente', tone: 'blanco' })).toBe('#E03131');
   });
-  it('lo guardado antes de tener estos fondos sigue igual', () => {
+  it('lo guardado cuando eran colores lisos pasa a una textura', () => {
     expect(readGymLook('{"back":"transparente"}')).toMatchObject({ back: 'transparente', body: true });
-    expect(readGymLook('{"back":"turquesa"}').back).toBe('negro');
+    expect(readGymLook('{"back":"rojo"}')).toEqual(look);
+    expect(readGymLook('{"back":"claro","textColor":"#0A0A0A"}')).toEqual(withBack(look, { tone: 'blanco' }));
+    expect(readGymLook('{"back":"rayos","tone":"gris"}')).toMatchObject({ back: 'rayos', tone: 'gris' });
+    expect(readGymLook('{"back":"turquesa","tone":"rosado"}')).toEqual(look);
   });
 });
 

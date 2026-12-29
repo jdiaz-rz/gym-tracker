@@ -15,6 +15,7 @@ import {
   heightOf,
   tonesOf,
 } from '@/domain/gym-image';
+import type { Tone } from '@/domain/image-scenes';
 import { BODY_TINTS, type BodyTint } from '@/domain/level-rewards';
 import { IMAGE_SIZES, type ImageShape } from '@/domain/outing-image';
 import { FlatDrawing } from '@/ui/body-flat';
@@ -25,17 +26,13 @@ import { ImageBrand, drawnType } from '@/ui/image-brand';
 import { previewWidth } from '@/ui/image-actions';
 import type { Tones } from '@/ui/rank-colors';
 
-/** Los músculos apagados. Sin fondo van en un gris más claro, que se distingue sobre una foto. */
-const PLAIN: Record<GymBack, Tones> = {
-  negro: { base: '#34363A', light: '#42454A', shade: '#26282B' },
-  rojo: { base: '#5A0E0E', light: '#681212', shade: '#450A0A' },
-  claro: OFF.light,
-  transparente: COMPARE.light,
-  grafito: { base: '#59616A', light: '#6B747E', shade: '#464D55' },
-  azul: { base: '#0F2D52', light: '#183D6B', shade: '#0A203D' },
-  morado: { base: '#3B1C5C', light: '#4A266F', shade: '#2D1448' },
-  verde: { base: '#17422A', light: '#205336', shade: '#10331F' },
+/** Los músculos apagados, sobre cada tono. */
+const PLAIN: Record<Tone, Tones> = {
+  negro: { base: '#3A3C40', light: '#494C51', shade: '#2A2C2F' },
+  gris: { base: '#3B3D40', light: '#4A4C50', shade: '#2C2D30' },
+  blanco: OFF.light,
 };
+
 /** Con menos alto que esto se ve solo la mitad del cuerpo que se trabajó: entero quedaría diminuto. */
 const SHORT = 190;
 /** Hasta dónde llega cada mitad, en el cuadro del cuerpo. */
@@ -57,6 +54,7 @@ export function GymImage({
   textColor,
   tint,
   back,
+  tone,
   body,
 }: {
   ref: Ref<Svg>;
@@ -66,6 +64,7 @@ export function GymImage({
   textColor: string;
   tint: BodyTint | null;
   back: GymBack;
+  tone: Tone;
   /** Se ve el cuerpo. */
   body: boolean;
 }) {
@@ -77,10 +76,16 @@ export function GymImage({
   return (
     <Svg ref={ref} width={shown} height={(shown * height) / width} viewBox={`0 0 ${width} ${height}`}>
       {back === 'transparente' ? null : (
-        <ImageScene back={back} width={width} height={height} focus={focusOf(at.body)} />
+        <ImageScene scene={{ texture: back, tone }} width={width} height={height} focus={focusOf(at.body)} />
       )}
       {body ? (
-        <Bodies box={at.body} muscles={muscles} color={bodyColorOn(back)} tint={tint} plain={PLAIN[back]} />
+        <Bodies
+          box={at.body}
+          muscles={muscles}
+          color={bodyColorOn({ back, tone })}
+          tint={tint}
+          plain={back === 'transparente' ? COMPARE.light : PLAIN[tone]}
+        />
       ) : null}
       <ImageBrand shape={shape} color={textColor} />
       <Text x={at.side} y={at.kickerY} fontSize={at.kickerSize} {...soft}>

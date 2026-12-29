@@ -1,35 +1,31 @@
-// El fondo de la imagen: un degradado, una luz detrás del cuerpo y su dibujo, que se apaga donde van los datos.
+// La textura del fondo de la imagen: un degradado, una luz detrás del cuerpo y su dibujo, que se apaga donde van los datos.
 import { useId } from 'react';
 import { View } from 'react-native';
 import Svg, { Defs, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 
-import { type Focus, type SceneBack, sceneShapes } from '@/domain/image-scenes';
+import { type Focus, type Scene, type Tone, sceneShapes } from '@/domain/image-scenes';
 
 /** De arriba abajo, y la luz. */
-const TONES: Record<SceneBack, { top: string; bottom: string; glow: string; shine: number }> = {
-  negro: { top: '#1B1C1F', bottom: '#060606', glow: '#8E1B1B', shine: 0.42 },
-  rojo: { top: '#A01D1D', bottom: '#430909', glow: '#D23A3A', shine: 0.5 },
-  claro: { top: '#FFFFFF', bottom: '#DEDFE1', glow: '#FFFFFF', shine: 0.9 },
-  grafito: { top: '#3C4249', bottom: '#121416', glow: '#7B8692', shine: 0.35 },
-  azul: { top: '#3E86D2', bottom: '#06152B', glow: '#A9D6FF', shine: 0.5 },
-  morado: { top: '#54278A', bottom: '#150824', glow: '#C06BE0', shine: 0.45 },
-  verde: { top: '#23613C', bottom: '#07150C', glow: '#7FCB7A', shine: 0.3 },
+const LIGHTS: Record<Tone, { top: string; bottom: string; glow: string; shine: number }> = {
+  negro: { top: '#1E1F21', bottom: '#060606', glow: '#8A8D92', shine: 0.22 },
+  gris: { top: '#8B8D91', bottom: '#2B2C2E', glow: '#D5D7DA', shine: 0.3 },
+  blanco: { top: '#FAFAFA', bottom: '#DEDFE1', glow: '#FFFFFF', shine: 0.9 },
 };
 
 export function ImageScene({
-  back,
+  scene,
   width,
   height,
   focus,
 }: {
-  back: SceneBack;
+  scene: Scene;
   width: number;
   height: number;
   focus: Focus;
 }) {
   // Puede haber varios a la vez en la pantalla (las muestras): cada uno con sus propios degradados.
   const id = useId().replace(/[^\w]/g, '');
-  const { top, bottom, glow, shine } = TONES[back];
+  const { top, bottom, glow, shine } = LIGHTS[scene.tone];
   const calm = Math.min(0.9, (focus.y + focus.r * 1.25) / height);
   return (
     <>
@@ -57,7 +53,7 @@ export function ImageScene({
       </Defs>
       <Rect width={width} height={height} fill={`url(#${id}base)`} />
       <Rect width={width} height={height} fill={`url(#${id}glow)`} />
-      {sceneShapes(back, width, height, focus).map((s, i) => (
+      {sceneShapes(scene, width, height, focus).map((s, i) => (
         <Path
           key={i}
           d={s.d}
@@ -74,11 +70,11 @@ export function ImageScene({
 }
 
 /** La muestra de un fondo, para escogerlo. Llena su caja. */
-export function SceneSample({ back }: { back: SceneBack }) {
+export function SceneSample({ texture, tone }: Scene) {
   return (
     <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}>
       <Svg width="100%" height="100%" viewBox="0 0 180 120" preserveAspectRatio="xMidYMid slice">
-        <ImageScene back={back} width={180} height={120} focus={{ x: 90, y: 54, r: 52 }} />
+        <ImageScene scene={{ texture, tone }} width={180} height={120} focus={{ x: 90, y: 54, r: 52 }} />
       </Svg>
     </View>
   );

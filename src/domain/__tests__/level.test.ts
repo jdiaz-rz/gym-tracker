@@ -1,6 +1,6 @@
-import { GYM_BACKS } from '../gym-image';
+import { TEXTURES, TONES } from '../image-scenes';
 import { type Gain, gainsOf, levelOf, levelUpOn, pointsOf, weekPoints } from '../level';
-import { BODY_TINTS, REWARDS, backLevel, frameOf, nextReward, rewardsBetween } from '../level-rewards';
+import { BODY_TINTS, REWARDS, frameOf, nextReward, openTone, rewardsBetween, sceneLevel } from '../level-rewards';
 import { addDays } from '../week';
 
 const MONDAY = '2026-11-02';
@@ -64,7 +64,7 @@ describe('lo que se gana', () => {
     for (const r of REWARDS) if (r.kind === 'insignia') expect(frameOf(r.level)).toBe(frameOf(r.level - 1) + 1);
     expect(frameOf(200)).toBe(5);
     expect(rewardsBetween(2, 5).map((r) => r.level)).toEqual([3, 5]);
-    expect(nextReward(5)?.level).toBe(8);
+    expect(nextReward(6)?.level).toBe(8);
     expect(nextReward(50)).toBeNull();
   });
 
@@ -72,6 +72,17 @@ describe('lo que se gana', () => {
     expect(REWARDS.flatMap((r) => (r.kind === 'cuerpo' ? [r.tint] : [])).sort()).toEqual(
       Object.keys(BODY_TINTS).sort(),
     );
-    expect(GYM_BACKS.filter((b) => backLevel(b) === null)).toEqual(['negro', 'rojo', 'claro', 'transparente']);
+    expect(TEXTURES.filter((x) => TONES.some((tone) => sceneLevel(x, tone) === 0))).toEqual(['angulos']);
+    for (const x of TEXTURES.slice(1)) {
+      const levels = TONES.map((tone) => sceneLevel(x, tone));
+      expect(levels).toEqual([...new Set(levels)].sort((a, b) => a - b));
+    }
+  });
+
+  it('al cambiar de textura se queda el tono si ya se ganó en ella', () => {
+    expect(openTone('angulos', 'blanco', 1)).toBe('blanco');
+    expect(openTone('discos', 'blanco', 6)).toBe('negro');
+    expect(openTone('discos', 'gris', 6)).toBe('gris');
+    expect(openTone('rayos', 'negro', 6)).toBeNull();
   });
 });
