@@ -1,11 +1,12 @@
 // Lo que avisa una salida mientras se graba, también con la pantalla apagada: vibra y, si se eligió, lo dice.
 import { Platform, Vibration } from 'react-native';
 
+import { legAmount, legName, legNow, legsOf } from '@/domain/intervals';
 import { speedNow } from '@/domain/live-track';
 import { type NoticeText, outingNotice, splitNotice, targetNotice } from '@/domain/outing-notices';
 import type { PlanAmount } from '@/domain/outing-plan';
 import { isPaused, movingMs } from '@/domain/recording';
-import { splitSpeech, targetSpeech } from '@/domain/spoken';
+import { legSpeech, splitSpeech, targetSpeech } from '@/domain/spoken';
 import { outingSport } from '@/domain/sports';
 import { currentLang, texts } from '@/i18n';
 
@@ -15,6 +16,9 @@ import type { RecorderState } from './recorder';
 const SPLIT_PATTERN = [0, 350, 150, 350];
 /** Más larga, para distinguirla de la de cada kilómetro. */
 const TARGET_PATTERN = [0, 600, 200, 600, 200, 600];
+/** Rápido: cinco golpes seguidos. Suave: uno solo y largo. Se distinguen sin mirar. */
+const FAST_PATTERN = [0, 160, 90, 160, 90, 160, 90, 160, 90, 160];
+const EASY_PATTERN = [0, 1100];
 /** Cortas: una al pausar y dos al seguir. */
 const PAUSE_PATTERN = [0, 220];
 const RESUME_PATTERN = [0, 120, 120, 120];
@@ -47,10 +51,12 @@ export async function say(text: string): Promise<boolean> {
 }
 
 /** Pone los números de ahora en el aviso fijo, que se ve en la pantalla bloqueada. El tiempo avanza solo. */
-export function showOuting({ rec, live, target }: RecorderState) {
+export function showOuting({ rec, live, target, intervals, ends }: RecorderState) {
   if (!RestAlarm) return;
   const ms = movingMs(rec, Date.now());
-  const now = { meters: live.meters, movingMs: ms, mps: speedNow(live, ms), paused: isPaused(rec), target };
+  const at = intervals && legNow(legsOf(intervals), ends, { ms, m: live.meters });
+  const leg = at && { name: legName(at.leg, intervals.reps, texts()), left: at.left, part: at.part };
+  const now = { meters: live.meters, movingMs: ms, mps: speedNow(live, ms), paused: isPaused(rec), target, leg };
   const notice: LiveOuting = { ...outingNotice(outingSport(rec.sport)!, now, texts()), url: 'gym://grabar' };
   try {
     RestAlarm.outing(JSON.stringify(notice));
@@ -69,6 +75,21 @@ export const announceTarget = (target: PlanAmount, sec: number) =>
   announce(targetNotice(target, sec, texts()), TARGET_PATTERN);
 
 export const sayTarget = (target: PlanAmount) => say(targetSpeech(target, texts()));
+
+/** Empezó otro tramo de los intervalos, o se acabaron. */
+export function announceLeg({ intervals, ends, voice }: RecorderState) {
+  if (!intervals) return;
+  const t = texts();
+  const leg = legsOf(intervals)[ends.length];
+  if (!leg) {
+    announce({ title: t.intervals.done, body: t.intervals.doneWhat }, TARGET_PATTERN);
+    if (voice) say(t.intervals.voice.done);
+    return;
+  }
+  const title = legName(leg, intervals.reps, t);
+  announce({ title, body: legAmount(leg.amount, t) }, leg.kind === 'rapido' ? FAST_PATTERN : EASY_PATTERN);
+  if (voice) say(legSpeech(leg, intervals.reps, t));
+}
 
 export const announceSplit = ({ rec, live }: RecorderState) =>
   announce(splitNotice(outingSport(rec.sport)!, live.splits, texts()), SPLIT_PATTERN);

@@ -1,9 +1,11 @@
 // Antes de grabar una salida: cómo está la señal del GPS, el aviso de cada kilómetro y el botón de iniciar.
 import * as Location from 'expo-location';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useEffect, useState } from 'react';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
+import { clearNextIntervals, getNextIntervals } from '@/db/intervals';
 import { dueToday } from '@/db/outing-plan';
 import {
   getAutoPause,
@@ -14,6 +16,7 @@ import {
   saveOutingVoice,
   saveSplitAlerts,
 } from '@/db/outings';
+import { type Intervals, intervalsText } from '@/domain/intervals';
 import { localDate } from '@/domain/logging';
 import { type PlanValues, whatText } from '@/domain/outing-plan';
 import type { OutingSport, OutingSportId } from '@/domain/sports';
@@ -69,6 +72,7 @@ export function RecordStart({ sport }: { sport: OutingSport & { id: OutingSportI
   const [noVoice, setNoVoice] = useState(false);
   /** Lo que toca hoy según el plan. */
   const [due, setDue] = useState<PlanValues | null>(null);
+  const [intervals, setIntervals] = useState<Intervals | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -83,6 +87,18 @@ export function RecordStart({ sport }: { sport: OutingSport & { id: OutingSportI
     };
   }, [db, sport.id]);
 
+  // Al volver de armarlos.
+  useFocusEffect(
+    useCallback(() => {
+      let alive = true;
+      if (sport.intervals)
+        getNextIntervals(db, sport.id, localDate(new Date())).then((plan) => alive && setIntervals(plan));
+      return () => {
+        alive = false;
+      };
+    }, [db, sport]),
+  );
+
   /** Al prenderla habla una vez: así se sabe si se oye. */
   const switchVoice = async () => {
     setVoice(!voice);
@@ -95,8 +111,17 @@ export function RecordStart({ sport }: { sport: OutingSport & { id: OutingSportI
     setProblem(null);
     try {
       const targetAlert = await getTargetAlert(db);
-      const why = await startRecording(sport.id, { alerts, autoPause, voice, target: due, targetAlert });
+      const why = await startRecording(sport.id, {
+        alerts,
+        // Quedarse quieto en un tramo suave lo dejaría detenido.
+        autoPause: autoPause && !intervals,
+        voice,
+        target: due,
+        targetAlert,
+        intervals,
+      });
       if (why) setProblem(k.problems[why]);
+      else await clearNextIntervals(db, sport.id);
     } catch (e) {
       setProblem(k.problems.error(e instanceof Error ? e.message : String(e)));
     }
@@ -150,16 +175,28 @@ export function RecordStart({ sport }: { sport: OutingSport & { id: OutingSportI
       ) : null}
       <RowsCard style={due ? { borderTopLeftRadius: 0, borderTopRightRadius: 0 } : null}>
         <SettingRow icon="signal" title={k.signal.title} detail={signal} ready={ready} />
-        <SettingRow
-          icon="pause"
-          title={k.autoPause.title}
-          detail={k.autoPause.detail}
-          on={autoPause}
-          onPress={() => {
-            setAutoPause(!autoPause);
-            saveAutoPause(db, sport.id, !autoPause);
-          }}
-        />
+        {sport.intervals ? (
+          <SettingRow
+            icon="fast"
+            title={t.intervals.title}
+            detail={intervals ? intervalsText(intervals, t) : t.intervals.off}
+            onPress={() => router.push({ pathname: '/intervalos', params: { deporte: sport.id } })}
+          />
+        ) : null}
+        {intervals ? (
+          <SettingRow icon="pause" title={k.autoPause.title} detail={t.intervals.autoPauseOff} />
+        ) : (
+          <SettingRow
+            icon="pause"
+            title={k.autoPause.title}
+            detail={k.autoPause.detail}
+            on={autoPause}
+            onPress={() => {
+              setAutoPause(!autoPause);
+              saveAutoPause(db, sport.id, !autoPause);
+            }}
+          />
+        )}
         <SettingRow
           icon="vibration"
           title={k.alerts.title(sport.splitM / 1000)}

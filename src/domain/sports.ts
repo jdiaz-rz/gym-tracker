@@ -29,6 +29,8 @@ export type OutingSport = {
   guardLongest: boolean;
   /** Cada tres semanas seguidas se sugiere una más suave. Caminar no desgasta tanto como para necesitarla. */
   softWeeks: boolean;
+  /** Se puede salir con intervalos: tramos rápidos y suaves. */
+  intervals: boolean;
   /** Cada cuántos metros hay un parcial y su aviso. */
   splitM: number;
   /** Cuánto se gasta a cada velocidad, para las calorías; null si no se pueden sacar así. */
@@ -51,6 +53,7 @@ export const OUTING_SPORTS = [
     planStepM: 500,
     guardLongest: true,
     softWeeks: true,
+    intervals: true,
     splitM: 1000,
     effort: ON_FOOT,
   },
@@ -67,6 +70,7 @@ export const OUTING_SPORTS = [
     planStepM: 500,
     guardLongest: false,
     softWeeks: false,
+    intervals: false,
     splitM: 1000,
     effort: WALKING,
   },
@@ -83,6 +87,7 @@ export const OUTING_SPORTS = [
     planStepM: 1000,
     guardLongest: false,
     softWeeks: true,
+    intervals: true,
     // En bici un kilómetro se va en dos minutos: avisar en cada uno cansa.
     splitM: 5000,
     effort: BY_BIKE,

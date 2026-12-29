@@ -32,7 +32,7 @@ jest.mock('../../../modules/rest-alarm', () => ({
 }));
 
 // Después de los reemplazos de arriba.
-const { startRecording, measureRecording, endRecording, pauseRecording } =
+const { startRecording, measureRecording, endRecording, pauseRecording, skipLeg, checkLeg } =
   jest.requireActual<typeof import('../recorder')>('../recorder');
 const { loadRecording } = jest.requireActual<typeof import('../recording-store')>('../recording-store');
 
@@ -75,6 +75,7 @@ const on = {
   voice: true,
   target: { distanceM: 2000, durationSec: null },
   targetAlert: true,
+  intervals: null,
 } as const;
 
 it.each([1, 5, 45])('se pausa y sigue sola, y lo dice, con los puntos de a %d', async (size) => {
@@ -115,4 +116,57 @@ it('apagada no pausa ni habla, y la pausa a mano no se quita al moverse', async 
   expect(mockLive).toMatchObject({ running: false });
   await send(fixes(300).slice(100), 1);
   expect((await loadRecording())!.rec.pauses).toEqual([{ from: T0 + 100_000, to: null }]);
+});
+
+it.each([1, 5])(
+  'con intervalos avisa en cada cambio y guarda dónde terminó cada tramo, de a %d puntos',
+  async (size) => {
+    const plan = {
+      warm: { distanceM: null, durationSec: 60 },
+      fast: { distanceM: 400, durationSec: null },
+      easy: { distanceM: null, durationSec: 30 },
+      reps: 2,
+      cool: null,
+    } as const;
+    await startRecording('running', { ...on, alerts: false, autoPause: false, target: null, intervals: plan });
+    await send(fixes(100), size);
+    expect(mockLive).toMatchObject({ body: expect.stringMatching(/^Rápido 1 de 2, faltan 2[78]\d m$/) });
+    await send(fixes(400).slice(100), size);
+    expect(mockHeard).toEqual([
+      'aviso Rápido 1 de 2',
+      'Rápido 1 de 2: 400 metros.',
+      'aviso Suave',
+      'Suave: 30 segundos.',
+      'aviso Rápido 2 de 2',
+      'Rápido 2 de 2: 400 metros.',
+      expect.stringMatching(/^1 kilómetro\. Tiempo: 5 minutos/),
+      'aviso Suave',
+      'Suave: 30 segundos.',
+      'aviso Intervalos completos',
+      'Terminaste los intervalos.',
+    ]);
+    const ends = (await loadRecording())!.ends;
+    expect(ends).toHaveLength(5);
+    // 400 m a 3 m/s son 133 s.
+    expect(Math.abs(ends[1].ms - ends[0].ms - 133_333)).toBeLessThan(2500);
+    expect((await measureRecording())!.intervals!.ends).toEqual(ends);
+  },
+);
+
+it('un tramo se puede saltar, y por tiempo cambia aunque no lleguen puntos', async () => {
+  const minute = { distanceM: null, durationSec: 60 } as const;
+  const plan = { warm: minute, fast: minute, easy: minute, reps: 1, cool: null };
+  await startRecording('running', { ...on, voice: false, target: null, intervals: plan });
+  jest.setSystemTime(T0 + 10_000);
+  await checkLeg();
+  expect(mockHeard).toEqual([]);
+  await skipLeg();
+  expect(mockHeard).toEqual(['aviso Rápido 1 de 1']);
+  jest.setSystemTime(T0 + 71_000);
+  await checkLeg();
+  expect(mockHeard).toEqual(['aviso Rápido 1 de 1', 'aviso Suave']);
+  expect((await loadRecording())!.ends.map((e) => e.ms)).toEqual([10_000, 70_000]);
+  await pauseRecording();
+  await skipLeg();
+  expect((await loadRecording())!.ends).toHaveLength(2);
 });

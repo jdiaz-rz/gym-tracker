@@ -371,6 +371,14 @@ Minutos por kilómetro. Es la medida de Running y de Caminata; la de Ciclismo es
 Tiempo de cada kilómetro de una salida con recorrido; en Ciclismo, de cada 5 km. El último puede quedar incompleto.
 _Evitar_: vuelta (es de las biseries)
 
+**Intervalos**:
+Tramos rápidos y suaves que se repiten en una salida de Running o Ciclismo, con aviso en cada cambio. Se pueden guardar con nombre. Se eligen al salir, valen solo ese día y no hacen parte del plan de salidas.
+_Evitar_: series (son del gimnasio)
+
+**Tramo**:
+Una parte de los intervalos: calentar, rápido, suave o final suave. Se mide por tiempo o por distancia. Si se pausa la salida, el tramo también se detiene.
+_Evitar_: parcial (es cada kilómetro)
+
 **Imagen de la salida**:
 Dibujo del recorrido con distancia, ritmo o velocidad y tiempo, para guardar o compartir. Puede ir sobre el mapa.
 _Evitar_: foto (es la de la máquina)

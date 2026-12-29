@@ -8,6 +8,7 @@ import type { Outing, OutingValues } from '@/domain/outings';
 import type { Finished } from '@/domain/recording';
 import { type OutingSportId, type SportId, parseSport } from '@/domain/sports';
 
+import { type DoneIntervals, addOutingIntervals } from './intervals';
 import { getSetting, setSetting } from './settings';
 
 /** Migración 26. El deporte va como texto libre: agregar uno no obliga a cambiar la tabla. */
@@ -122,6 +123,8 @@ export async function addRecordedOuting(
   sport: OutingSportId,
   date: string,
   { durationSec, distanceM, climbM, path }: Finished,
+  /** Los intervalos que se hicieron en ella. */
+  intervals: DoneIntervals | null = null,
 ): Promise<string> {
   let id = '';
   await db.withTransactionAsync(async () => {
@@ -132,6 +135,7 @@ export async function addRecordedOuting(
       climbM,
       encodePath(path),
     );
+    if (intervals?.ends.length) await addOutingIntervals(db, id, intervals);
   });
   return id;
 }

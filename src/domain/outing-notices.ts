@@ -1,6 +1,7 @@
 // Lo que dicen los avisos de una salida: cada kilómetro, al llegar a lo de hoy y el recordatorio. Funciones puras.
 import type { Dict } from '@/i18n/es';
 
+import { legAmount } from './intervals';
 import { type PlanAmount, amountText } from './outing-plan';
 import { targetProgress } from './outing-reminder';
 import { distanceText, durationText, speedParts, speedText } from './outings';
@@ -40,7 +41,15 @@ export function splitNotice(sport: Pick<OutingSport, 'speed' | 'splitM'>, splits
 }
 
 /** Lo que lleva una salida mientras se graba. `mps`: lo rápido que va ahora, o null si está quieto. */
-type Going = { meters: number; movingMs: number; mps: number | null; paused: boolean; target: PlanAmount | null };
+type Going = {
+  meters: number;
+  movingMs: number;
+  mps: number | null;
+  paused: boolean;
+  target: PlanAmount | null;
+  /** El tramo de los intervalos en que va. */
+  leg?: { name: string; left: PlanAmount; part: number } | null;
+};
 
 /** Lo que falta para lo de hoy, en número y palabra: "580 m" y "te faltan". */
 function leftOf(target: PlanAmount, { meters, movingMs }: Going, t: Dict): [string, string] {
@@ -80,7 +89,7 @@ function liveWidget(sport: Pick<OutingSport, 'id' | 'speed'>, now: Going, time: 
 /** El aviso fijo de la salida (`LiveOuting` de `modules/rest-alarm`). En pausa el tiempo va escrito: no avanza. */
 export function outingNotice(sport: Pick<OutingSport, 'id' | 'speed'>, now: Going, t: Dict) {
   const k = t.record.going;
-  const { meters, movingMs, paused, target } = now;
+  const { meters, movingMs, paused, target, leg } = now;
   const speed = !paused && now.mps && speedText({ distanceM: 1000, durationSec: 1000 / now.mps }, sport, t);
   const time = paused ? durationText(Math.floor(movingMs / 1000)) : '%s';
   const km = (meters / 1000).toFixed(2).replace('.', t.common.decimal);
@@ -91,9 +100,9 @@ export function outingNotice(sport: Pick<OutingSport, 'id' | 'speed'>, now: Goin
     line: speed ? k.line(speed, time) : k.time(time),
     movingMs,
     running: !paused,
-    body: target ? `${t.plan.due}: ${amountText(target, t)}` : '',
-    /** Cuánto lleva de lo que toca hoy, de 0 a 1. */
-    part: target ? targetProgress(target, meters, movingMs, t).part : undefined,
+    body: leg ? k.leg(leg.name, legAmount(leg.left, t)) : target ? `${t.plan.due}: ${amountText(target, t)}` : '',
+    /** Cuánto lleva del tramo o de lo que toca hoy, de 0 a 1. */
+    part: leg ? leg.part : target ? targetProgress(target, meters, movingMs, t).part : undefined,
     widget: liveWidget(sport, now, time, t),
   };
 }

@@ -49,6 +49,7 @@ export const record = {
     paused: 'En pausa',
     line: (speed: string, time: string) => `${speed}, llevas ${time}`,
     time: (time: string) => `Llevas ${time}`,
+    leg: (name: string, left: string) => `${name}, faltan ${left}`,
   },
   alert: {
     channel: 'Kilómetros de tus salidas',

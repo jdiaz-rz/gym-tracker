@@ -11,6 +11,7 @@ import { image } from './en/image';
 import { record } from './en/record';
 import { body3d } from './en/body3d';
 import { ranks } from './en/ranks';
+import { intervals } from './en/intervals';
 import { machine3d } from './en/machine3d';
 import { autoBackup } from './en/auto-backup';
 import { watch } from './en/watch';
@@ -60,6 +61,7 @@ export const en: Dict = {
   ranks,
   machine3d,
   gymImage,
+  intervals,
   month,
   year,
   drops,

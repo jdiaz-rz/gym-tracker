@@ -1,0 +1,50 @@
+// Textos de los intervalos de una salida, en inglés.
+import type { intervals as es } from '../es/intervals';
+
+const low = (name: string) => name.toLowerCase();
+
+export const intervals: typeof es = {
+  title: 'Intervals',
+  off: 'Fast and easy stretches, with an alert at each change.',
+  autoPauseOff: 'Not used with intervals: resting still also counts as an easy stretch.',
+  legs: { calentar: 'Warm up', rapido: 'Fast', suave: 'Easy', final: 'Easy finish' },
+  fastOf: (n, all) => `Fast ${n} of ${all}`,
+  summary: (reps, fast, easy) => `${reps} × ${fast}, easy ${easy}`,
+  examples: {
+    vueltas: '400 m laps',
+    empezar: 'To get started',
+    series: '3-minute sets',
+    cortos: 'Short and fast',
+  },
+  saved: 'Saved',
+  build: 'The stretches',
+  none: 'Without this stretch',
+  no: 'No',
+  time: 'Time',
+  distance: 'Distance',
+  reps: 'Repeats',
+  about: (min) => `Takes about ${min} min.`,
+  use: 'Use in this outing',
+  remove: 'Go without intervals',
+  saveNew: 'Save with a name',
+  saveChanges: (name) => `Save changes to “${name}”`,
+  rename: 'Rename',
+  name: 'Name of the intervals',
+  delete: (name) => `Delete “${name}”`,
+  deleteAsk: (name) => `“${name}” gets deleted. Outings you did with it don’t change.`,
+  deleteYes: 'Yes, delete',
+  left: { m: 'meters to go', km: 'kilometers to go', time: 'to go' },
+  next: (name, amount) => `Next: ${low(name)}, ${amount}`,
+  last: 'This is the last stretch',
+  skip: 'Skip this stretch',
+  done: 'Intervals complete',
+  doneWhat: 'Recording continues until you finish it.',
+  progress: (done, all) => `Stretch ${done} of ${all}`,
+  voice: {
+    leg: (name, amount) => `${name}: ${amount}.`,
+    meters: (n) => (n === 1 ? '1 meter' : `${n} meters`),
+    done: 'You finished the intervals.',
+  },
+  result: 'Fast stretches',
+  row: (n, amount, time, speed) => `Fast ${n}: ${amount} in ${time}, ${speed}`,
+};

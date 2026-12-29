@@ -50,6 +50,7 @@ export const record: Dict['record'] = {
     paused: 'Paused',
     line: (speed, time) => `${speed}, ${time} so far`,
     time: (time) => `${time} so far`,
+    leg: (name, left) => `${name}, ${left} to go`,
   },
   alert: {
     channel: 'Kilometers of your outings',

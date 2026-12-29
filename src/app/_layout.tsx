@@ -85,6 +85,7 @@ export default function RootLayout() {
                 <Stack.Screen name="mes/[mes]" options={{ headerShown: false }} />
                 <Stack.Screen name="anio/[anio]" options={{ headerShown: false }} />
                 <Stack.Screen name="avisos" options={{ title: t.notices.title }} />
+                <Stack.Screen name="intervalos" options={{ title: t.intervals.title }} />
                 <Stack.Screen name="logros" options={{ title: t.achievements.title }} />
                 <Stack.Screen name="ajustes" options={{ title: t.titles.settings }} />
                 <Stack.Screen name="ajuste/[seccion]" options={{ title: '' }} />

@@ -35,6 +35,7 @@ export const BACKUP_TABLES = [
   'plateau_answer',
   'outing',
   'outing_track',
+  'outing_interval',
   'outing_plan',
   'outing_plan_change',
   'watch_workout',

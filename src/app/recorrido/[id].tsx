@@ -4,6 +4,7 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useRef, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
+import { type DoneIntervals, getOutingIntervals } from '@/db/intervals';
 import { getOuting, getTrack } from '@/db/outings';
 import { outingAchievementsOf } from '@/db/streak';
 import type { Earned } from '@/domain/achievements';
@@ -18,6 +19,7 @@ import { FreshAchievements } from '@/ui/achievement-parts';
 import { Amount, hugeSize } from '@/ui/amount';
 import { NeedsWeight, useCalorieWeights } from '@/ui/calories';
 import { Icon, type IconName } from '@/ui/icon';
+import { IntervalResults } from '@/ui/interval-results';
 import { Wide } from '@/ui/pieces';
 import { Button, ScreenTitle, SectionLabel, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
@@ -25,7 +27,13 @@ import { RouteDrawing } from '@/ui/route-drawing';
 import { SplitRows } from '@/ui/split-rows';
 import { OutingWatchCard } from '@/ui/watch-outing';
 
-type Loaded = { outing: Outing; path: PathPoint[][]; climbFromGps: boolean; earned: Earned[] };
+type Loaded = {
+  outing: Outing;
+  path: PathPoint[][];
+  climbFromGps: boolean;
+  earned: Earned[];
+  intervals: DoneIntervals | null;
+};
 
 export default function RouteScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -40,8 +48,8 @@ export default function RouteScreen() {
   useFocusEffect(
     useCallback(() => {
       let alive = true;
-      Promise.all([getOuting(db, id), getTrack(db, id), outingAchievementsOf(db, id)]).then(
-        ([outing, track, earned]) => {
+      Promise.all([getOuting(db, id), getTrack(db, id), outingAchievementsOf(db, id), getOutingIntervals(db, id)]).then(
+        ([outing, track, earned, intervals]) => {
           if (!alive) return;
           if (!outing) {
             // Se borró desde «Corregir»: aquí ya no hay nada que ver.
@@ -54,6 +62,7 @@ export default function RouteScreen() {
             outing,
             path: track ? fitPath(track.path, outing) : [],
             earned,
+            intervals,
             climbFromGps: !!track && track.climbM !== null && track.climbM === outing.climbM,
           });
         },
@@ -157,6 +166,7 @@ export default function RouteScreen() {
           </Wide>
         </>
       ) : null}
+      {data.intervals ? <IntervalResults done={data.intervals} sport={sport} /> : null}
       {/* Un solo pedazo diría lo mismo que el promedio. */}
       {splits.length > 1 ? (
         <>

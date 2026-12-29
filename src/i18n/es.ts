@@ -13,6 +13,7 @@ import { autoBackup } from './es/auto-backup';
 import { watch } from './es/watch';
 import { body3d } from './es/body3d';
 import { ranks } from './es/ranks';
+import { intervals } from './es/intervals';
 import { machine3d } from './es/machine3d';
 import { gymImage } from './es/gym-image';
 import { month } from './es/month';
@@ -58,6 +59,7 @@ export const es = {
   ranks,
   machine3d,
   gymImage,
+  intervals,
   month,
   year,
   drops,

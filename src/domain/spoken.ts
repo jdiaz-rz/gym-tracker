@@ -1,6 +1,7 @@
 // Lo que la app dice en voz alta en una salida, con las unidades completas para que se entienda. Funciones puras.
 import type { Dict } from '@/i18n/es';
 
+import { type Leg, legName } from './intervals';
 import type { PlanAmount } from './outing-plan';
 import type { OutingSport } from './sports';
 
@@ -27,6 +28,18 @@ export function splitSpeech(sport: Pick<OutingSport, 'speed' | 'splitM'>, splits
   else if (sport.speed === 'ritmo' && splits.length > 1)
     lines.push(k.pace(spokenTime((last * 1000) / sport.splitM, t)));
   return lines.map((l) => `${l}.`).join(' ');
+}
+
+/** Al empezar un tramo: "Rápido 3 de 6: 400 metros." */
+export function legSpeech(leg: Leg, reps: number, t: Dict): string {
+  const { distanceM, durationSec } = leg.amount;
+  const amount =
+    distanceM === null
+      ? spokenTime(durationSec, t)
+      : distanceM < 1000
+        ? t.intervals.voice.meters(distanceM)
+        : t.record.voice.distance(number(distanceM / 1000, 2, t));
+  return t.intervals.voice.leg(legName(leg, reps, t), amount);
 }
 
 export function targetSpeech(v: PlanAmount, t: Dict): string {

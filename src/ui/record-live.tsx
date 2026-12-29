@@ -18,6 +18,7 @@ import { Confirm } from '@/ui/confirm';
 import { LiveDot } from '@/ui/gps-card';
 import { HoldButton } from '@/ui/hold-button';
 import { Icon } from '@/ui/icon';
+import { IntervalLive } from '@/ui/interval-live';
 import { TextButton, Warning, Wide } from '@/ui/pieces';
 import { syncReminders } from '@/ui/plan-reminders';
 import { Button, Card, CheckMark, SectionLabel, SmallButton, Txt } from '@/ui/primitives';
@@ -32,7 +33,7 @@ export function RecordLive({ recording }: { recording: RecorderState }) {
   const t = useT();
   const k = t.record;
   const db = useSQLiteContext();
-  const { live, target } = recording;
+  const { live, target, intervals, ends } = recording;
   const { sport, paused, ms, sec, km: amount, speed, signal } = useLiveNumbers(recording);
   const [asking, setAsking] = useState<'descartar' | 'corta' | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
@@ -71,7 +72,7 @@ export function RecordLive({ recording }: { recording: RecorderState }) {
         setBusy(false);
         return;
       }
-      const id = await addRecordedOuting(db, done.sport, localDate(new Date(done.startedAt)), done);
+      const id = await addRecordedOuting(db, done.sport, localDate(new Date(done.startedAt)), done, done.intervals);
       // Primero se cambia de pantalla: al vaciar la grabación, esta volvería a la de iniciar.
       syncReminders(db);
       router.replace({ pathname: '/recorrido/[id]', params: { id } });
@@ -106,10 +107,16 @@ export function RecordLive({ recording }: { recording: RecorderState }) {
       </View>
 
       {gpsSleeps ? <SaverWarning style={{ marginTop: space.lg }} /> : null}
+      {intervals ? (
+        <View style={{ marginTop: space.lg, marginHorizontal: -space.md }}>
+          <IntervalLive plan={intervals} ends={ends} now={{ ms, m: live.meters }} paused={paused} />
+        </View>
+      ) : null}
       <View accessible accessibilityLabel={`${k.distance}: ${amount} km`} style={{ marginTop: 20 }}>
         <Amount
           text={`${amount} km`}
-          size={hugeSize(amount, 100)}
+          // Con intervalos, lo grande es lo que falta del tramo.
+          size={intervals ? 48 : hugeSize(amount, 100)}
           unitSize={28}
           strong
           color={paused ? c.tone('#8F8F8F') : c.text}
@@ -130,7 +137,7 @@ export function RecordLive({ recording }: { recording: RecorderState }) {
         <Txt variant="small" muted>
           {k.time}
         </Txt>
-        <Amount text={durationText(sec)} size={56} unitSize={28} />
+        <Amount text={durationText(sec)} size={intervals ? 34 : 56} unitSize={intervals ? 20 : 28} />
       </View>
       {speeds.length ? (
         <View
