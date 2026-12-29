@@ -36,20 +36,10 @@ function leftText({ kind, now, step }: Next, t: Dict): string {
   return kind in k ? k[kind as keyof typeof k](left) : k.km(left);
 }
 
-function KindShield({
-  kind,
-  height,
-  gray,
-  dim,
-}: {
-  kind: AchievementKind;
-  height: number;
-  gray?: boolean;
-  dim?: boolean;
-}) {
+function KindShield({ kind, height, gray }: { kind: AchievementKind; height: number; gray?: boolean }) {
   return (
-    <Shield height={height} gray={gray} dim={dim}>
-      {(unit) => <Icon name={iconOf(kind)} size={46 * unit} mono="macizo" color={gray ? '#8F8F8F' : '#FFFFFF'} />}
+    <Shield height={height} gray={gray}>
+      <Icon name={iconOf(kind)} size={Math.round(height / 2)} mono="macizo" color={gray ? '#9A9DA2' : '#FFFFFF'} />
     </Shield>
   );
 }
@@ -108,7 +98,9 @@ export function KindRow({ row, today }: { row: Row; today: string }) {
           return (
             <View key={s.step} style={{ flex: 1, alignItems: 'center' }}>
               {s.date ? (
-                <Shield height={SHIELD}>{(unit) => <Icon name="check" size={46 * unit} color="#FFFFFF" mono />}</Shield>
+                <Shield height={SHIELD}>
+                  <Icon name="check" size={20} color="#FFFFFF" mono />
+                </Shield>
               ) : (
                 <View style={{ opacity: here ? 1 : 0.45 }}>
                   <KindShield gray kind={kind} height={SHIELD} />
@@ -174,7 +166,7 @@ export function FreshAchievements({
           style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}>
           <Card style={{ padding: space.lg, flexDirection: 'row', alignItems: 'center', gap: space.xl }}>
             <View style={{ width: 76, alignItems: 'center' }}>
-              <KindShield kind={e.kind} height={66} />
+              <KindShield kind={e.kind} height={68} />
             </View>
             <View style={{ flex: 1, gap: 2 }}>
               <Txt variant="small" muted>

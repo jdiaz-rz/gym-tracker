@@ -97,7 +97,9 @@ export default function NoticesScreen() {
       {!shown ? <Txt muted>{t.today.screen.loading}</Txt> : null}
       {shown && !shown.left && !Object.values(filled).some(Boolean) ? (
         <View style={{ marginTop: 72, alignItems: 'center' }}>
-          <Shield height={110}>{(unit) => <Icon name="check" size={48 * unit} color={c.onAccent} mono />}</Shield>
+          <Shield height={110}>
+            <Icon name="check" size={55} color={c.onAccent} mono />
+          </Shield>
           <Txt variant="heading" style={{ marginTop: space.xl, fontSize: 24, lineHeight: 29 }}>
             {k.none}
           </Txt>

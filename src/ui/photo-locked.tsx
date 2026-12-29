@@ -14,7 +14,9 @@ export function PhotosLocked({ onUnlock }: { onUnlock: () => void }) {
     <>
       <Card
         style={{ minHeight: 440, marginTop: 18, padding: space.xl, alignItems: 'center', justifyContent: 'center' }}>
-        <Shield height={104}>{() => <Icon name="lock" size={48} color="#FFFFFF" mono />}</Shield>
+        <Shield height={104}>
+          <Icon name="lock" size={52} color="#FFFFFF" mono />
+        </Shield>
         <Txt variant="heading" style={{ marginTop: space.xl, fontSize: 24, lineHeight: 29, textAlign: 'center' }}>
           {k.locked}
         </Txt>

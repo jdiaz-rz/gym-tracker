@@ -11,7 +11,7 @@ export const level = {
   left: (n: number, next: number) => `Te ${n === 1 ? 'falta' : 'faltan'} ${points(n)} para el nivel ${next}`,
   points: (n: number) => `Te ${n === 1 ? 'falta' : 'faltan'} ${points(n)}`,
   to: (next: number) => `para el nivel ${next}`,
-  youAre: (title: string, n: number) => `Eres ${title} en el nivel ${n}.`,
+  edge: (title: string, n: number) => `El borde se enciende con cada nivel. En el ${n} cambia y eres ${title}.`,
   nextWin: 'Lo próximo que ganas',
   forImages: 'Para tus imágenes',
   forBadge: 'Tu insignia cambia',

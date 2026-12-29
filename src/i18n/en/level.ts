@@ -11,7 +11,7 @@ export const level: typeof es = {
   left: (n, next) => `${points(n)} to level ${next}`,
   points: (n) => `${points(n)} left`,
   to: (next) => `to level ${next}`,
-  youAre: (title, n) => `You become ${title} at level ${n}.`,
+  edge: (title, n) => `The edge lights up with each level. At ${n} it changes and you become ${title}.`,
   nextWin: 'Next up',
   forImages: 'For your images',
   forBadge: 'Your badge changes',

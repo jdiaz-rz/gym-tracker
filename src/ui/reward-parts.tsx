@@ -102,8 +102,8 @@ export function RewardGroup({
   return (
     <Card style={{ padding: space.lg }}>
       <View accessible style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-        <View style={{ width: 58, alignItems: 'center' }}>
-          <LevelBadge level={at} size={54} dim={!won} />
+        <View style={{ width: 64, alignItems: 'center' }}>
+          <LevelBadge level={at} size={60} dim={!won} />
         </View>
         <View style={{ flex: 1, gap: 2 }}>
           <Txt variant="subheading">{title}</Txt>

@@ -76,7 +76,7 @@ export default function LevelScreen() {
       <ScreenTitle>{k.title}</ScreenTitle>
       <Card style={{ marginTop: space.lg, padding: 18, paddingTop: space.xl }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xl }}>
-          <LevelBadge level={level} size={150} />
+          <LevelBadge level={level} size={164} maxWidth={146} />
           <View style={{ flex: 1, gap: space.xs }}>
             {title ? <Txt muted>{k.name(level)}</Txt> : null}
             <Txt variant="heading" adjustsFontSizeToFit numberOfLines={1} style={{ fontSize: 28, lineHeight: 34 }}>
@@ -84,7 +84,7 @@ export default function LevelScreen() {
             </Txt>
             {ahead ? (
               <Txt style={{ marginTop: space.xs, color: c.textSoft }}>
-                {k.youAre(titleOf(ahead.at, t, sex)!, ahead.at)}
+                {k.edge(titleOf(ahead.at, t, sex)!, ahead.at)}
               </Txt>
             ) : null}
           </View>

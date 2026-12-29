@@ -64,7 +64,7 @@ export default function NewTitleScreen() {
           {sharing ? (
             <View style={{ alignItems: 'center', gap: space.lg }}>
               <ImageFrame shape="historia" clear={false} label={`${k.up(level)}. ${k.now} ${title}`}>
-                <TitleImage ref={drawing} level={level} frame={frame} lead={k.now} title={title} note={training} />
+                <TitleImage ref={drawing} level={level} lead={k.now} title={title} note={training} />
               </ImageFrame>
               <View style={{ alignSelf: 'stretch' }}>
                 <ImageActions sender={sender} />
@@ -72,7 +72,7 @@ export default function NewTitleScreen() {
             </View>
           ) : (
             <View accessible style={{ alignItems: 'center' }}>
-              <LevelBadge level={level} size={280} />
+              <LevelBadge level={level} size={310} maxWidth={300} />
               <Txt
                 variant="subheading"
                 style={{ marginTop: space.xxl, fontWeight: '400', color: palettes.dark.textSoft }}>

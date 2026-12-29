@@ -5,9 +5,9 @@ import Svg, { G, Path, Rect, Text } from 'react-native-svg';
 import { IMAGE_SIZES } from '@/domain/outing-image';
 import { previewWidth } from '@/ui/image-actions';
 import { ImageBrand, drawnType } from '@/ui/image-brand';
-import { ShieldFaces, frameBox } from '@/ui/shield';
+import { BadgeDrawing, badgeBox } from '@/ui/level-badge';
 
-const SHIELD = 250;
+const BADGE = 260;
 
 /** Las dos caras oscuras que van detrás, en un cuadro de 390 × 844. */
 export const TITLE_BACK = [
@@ -18,22 +18,20 @@ export const TITLE_BACK = [
 export function TitleImage({
   ref,
   level,
-  frame,
   lead,
   title,
   note,
 }: {
   ref: Ref<Svg>;
   level: number;
-  frame: number;
   lead: string;
   title: string;
   note: string;
 }) {
   const { width, height } = IMAGE_SIZES.historia;
   const shown = previewWidth('historia');
-  const [x, y, w, h] = frameBox(frame);
-  const scale = SHIELD / h;
+  const [x, y, w, h] = badgeBox(level);
+  const scale = BADGE / h;
   const middle = width / 2;
   // Las palabras largas («Unstoppable») se achican para no salirse.
   const size = Math.min(52, (width - 48) / (title.length * 0.69));
@@ -47,10 +45,7 @@ export function TitleImage({
       </G>
       <ImageBrand shape="historia" color="#FFFFFF" />
       <G transform={`translate(${middle - (x + w / 2) * scale} ${92 - y * scale}) scale(${scale})`}>
-        <ShieldFaces frame={frame} />
-        <Text x={50} y={62.5} fontSize={32} fill="#FFFFFF" textAnchor="middle" {...drawnType(700, 118)}>
-          {String(level)}
-        </Text>
+        <BadgeDrawing level={level} />
       </G>
       <Text
         x={middle}
