@@ -10,6 +10,7 @@ import { common, errors, labels, names } from './en/common';
 import { discomfort } from './en/discomfort';
 import { image } from './en/image';
 import { record } from './en/record';
+import { routeFile } from './en/route-file';
 import { body3d } from './en/body3d';
 import { ranks } from './en/ranks';
 import { intervals } from './en/intervals';
@@ -59,6 +60,7 @@ export const en: Dict = {
   added,
   image,
   record,
+  routeFile,
   body3d,
   ranks,
   machine3d,

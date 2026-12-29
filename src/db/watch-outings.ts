@@ -61,7 +61,8 @@ export async function settleWatchOutings(db: SQLiteDatabase): Promise<WatchOutin
     const day = (at: number) => iso(at).slice(0, 10);
     const rows = await db.getAllAsync<Omit<LoggedOuting, 'recorded' | 'savedAt'> & { recorded: number; at: string }>(
       `SELECT * FROM (
-         SELECT id, sport, date, duration_sec AS durationSec, distance_m AS distanceM, created_at AS at,
+         SELECT id, sport, date, duration_sec AS durationSec, distance_m AS distanceM,
+           COALESCE((SELECT file_ended_at FROM outing_track WHERE outing_id = outing.id), created_at) AS at,
            EXISTS (SELECT 1 FROM outing_track WHERE outing_id = outing.id) AS recorded,
            EXISTS (SELECT 1 FROM watch_outing WHERE outing_id = outing.id) AS taken
          FROM outing WHERE date BETWEEN ? AND ?)

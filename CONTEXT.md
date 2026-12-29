@@ -374,7 +374,8 @@ _Evitar_: sesión, actividad, carrera
 Parte del recorrido en que el celular no dio la ubicación. Se dibuja punteado y se mide en línea recta.
 
 **Recorrido**:
-El camino de una salida que se grabó con el GPS, sin lo que se anduvo en pausa. Una salida anotada a mano no tiene.
+El camino de una salida, sin lo que se anduvo en pausa: el que grabó la app con el GPS o el que se trajo de un archivo de otra app. Una salida anotada a mano o que vino del reloj no tiene hasta que se le agrega.
+_Evitar_: ruta (es como lo llama Samsung Health)
 
 **Pausa automática**:
 La que pone la app al grabar una salida cuando la persona se queda quieta, contando desde que se detuvo; se quita sola al moverse. La pausa a mano solo se quita a mano.

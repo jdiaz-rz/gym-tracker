@@ -30,7 +30,7 @@ export const SAVES_TO_DOWNLOADS = Downloads !== null;
 /** Carpetas del almacenamiento interno donde se abren los selectores. */
 const STORAGE_URI = 'content://com.android.externalstorage.documents/document/primary%3A';
 const DOCUMENTS_URI = `${STORAGE_URI}Documents`;
-const DOWNLOADS_URI = `${STORAGE_URI}Download`;
+export const DOWNLOADS_URI = `${STORAGE_URI}Download`;
 const JSON_MIME = 'application/json';
 const APP_FOLDER = 'Fortka';
 const FOLDER_KEY = 'backup_folder';

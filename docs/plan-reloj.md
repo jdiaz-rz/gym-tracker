@@ -28,7 +28,7 @@ No incluye: sueño, pasos del día, pulso en vivo, enviar datos a Samsung ni con
 
 ## Lo que se sabe
 
-- Según Samsung, comparte entreno, pulso, calorías, distancia y velocidad; no menciona el recorrido (revisado el 2026-12-28 en su tabla de lo que comparte: tampoco está). Si alguna salida lo trajera, en Ajustes > Reloj diría «Con mapa». Otros caminos: el archivo GPX que Samsung Health deja exportar de una salida, o el kit propio de Samsung, que sin su aprobación solo sirve en modo de desarrollador. El pulso puede tardar más que lo demás.
+- Según Samsung, comparte entreno, pulso, calorías, distancia y velocidad; no menciona el recorrido (revisado el 2026-12-28 en su tabla de lo que comparte: tampoco está). Si alguna salida lo trajera, en Ajustes > Reloj diría «Con mapa». Otros caminos: el archivo GPX que Samsung Health deja exportar de una salida, o el kit propio de Samsung, que sin su aprobación solo sirve en modo de desarrollador. El pulso puede tardar más que lo demás. Desde el 2026-12-28 el recorrido se trae con el archivo GPX que Samsung Health deja compartir en las actividades empezadas a mano.
 - Android solo deja leer los 30 días antes de dar el permiso.
 - La lectura usa lo que trae Android 14 o más nuevo, sin librerías. En Android 9 a 13 haría falta la de Google.
 - Antes de publicar: Google pide justificar cada dato de salud y una política de privacidad.

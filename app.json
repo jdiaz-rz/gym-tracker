@@ -36,7 +36,21 @@
         }
       ],
       "expo-sqlite",
-      "expo-sharing",
+      [
+        "expo-sharing",
+        {
+          "android": {
+            "enabled": true,
+            "singleShareMimeTypes": [
+              "application/gpx+xml",
+              "application/gpx",
+              "application/xml",
+              "text/xml",
+              "application/octet-stream"
+            ]
+          }
+        }
+      ],
       [
         "expo-image-picker",
         {

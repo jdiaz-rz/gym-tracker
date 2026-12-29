@@ -17,7 +17,7 @@ import { Card, Txt } from '@/ui/primitives';
 const HEIGHT = 290;
 const PAD = { top: 20, right: 20, bottom: 20, left: 20 };
 
-export function RouteDrawing({ path, onOpen }: { path: PathPoint[][]; onOpen: () => void }) {
+export function RouteDrawing({ path, onOpen }: { path: PathPoint[][]; /** Verlo en grande. */ onOpen?: () => void }) {
   const c = useTheme();
   const k = useT().record;
   const [width, setWidth] = useState(0);
@@ -40,8 +40,9 @@ export function RouteDrawing({ path, onOpen }: { path: PathPoint[][]; onOpen: ()
   return (
     <Card style={{ padding: space.lg, gap: space.md }}>
       <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`${k.route.label}. ${k.map.open}`}
+        accessibilityRole={onOpen ? 'button' : 'image'}
+        accessibilityLabel={onOpen ? `${k.route.label}. ${k.map.open}` : k.route.label}
+        disabled={!onOpen}
         onPress={onOpen}
         onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
         style={{ height: HEIGHT, borderRadius: 16, overflow: 'hidden', backgroundColor: m.tone('#101010') }}>
@@ -71,17 +72,19 @@ export function RouteDrawing({ path, onOpen }: { path: PathPoint[][]; onOpen: ()
             ) : null}
           </Svg>
         ) : null}
-        <View
-          style={{
-            position: 'absolute',
-            right: space.sm,
-            bottom: space.sm,
-            padding: 9,
-            borderRadius: radius.sm,
-            backgroundColor: c.surfaceRaised,
-          }}>
-          <Icon name="expand" size={18} />
-        </View>
+        {onOpen ? (
+          <View
+            style={{
+              position: 'absolute',
+              right: space.sm,
+              bottom: space.sm,
+              padding: 9,
+              borderRadius: radius.sm,
+              backgroundColor: c.surfaceRaised,
+            }}>
+            <Icon name="expand" size={18} />
+          </View>
+        ) : null}
       </Pressable>
       <RouteLegend pieces={pieces} colors={m} />
       {map.uri && MAP ? (
@@ -92,7 +95,7 @@ export function RouteDrawing({ path, onOpen }: { path: PathPoint[][]; onOpen: ()
         </Pressable>
       ) : null}
       <MapTrouble state={map.state} onRetry={() => setAttempt((n) => n + 1)} />
-      {MAP ? (
+      {MAP && onOpen ? (
         <View style={{ marginBottom: -space.md, borderTopWidth: 1, borderTopColor: c.border }}>
           <MapSwitches choices={choices} />
         </View>

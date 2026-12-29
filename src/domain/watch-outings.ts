@@ -8,14 +8,14 @@ export type LoggedOuting = {
   date: string;
   durationSec: number;
   distanceM: number | null;
-  /** Se grabó con el GPS: se guardó al terminarla. */
+  /** Tiene recorrido: `savedAt` es la hora en que terminó. */
   recorded: boolean;
   savedAt: number;
 };
 
 /** Una anotada a mano es la misma si dura y mide casi lo mismo: hasta una quinta parte de diferencia. */
 const CLOSE = 0.2;
-const close = (a: number, b: number) => Math.abs(a - b) <= Math.max(a, b) * CLOSE;
+export const close = (a: number, b: number) => Math.abs(a - b) <= Math.max(a, b) * CLOSE;
 
 /**
  * La salida anotada que es esa misma, o null. Si se grabó con los dos, se reconoce por la hora, aunque el reloj la haya

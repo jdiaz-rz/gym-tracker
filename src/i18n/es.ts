@@ -10,6 +10,7 @@ import { common, errors, labels, names } from './es/common';
 import { discomfort } from './es/discomfort';
 import { image } from './es/image';
 import { record } from './es/record';
+import { routeFile } from './es/route-file';
 import { autoBackup } from './es/auto-backup';
 import { watch } from './es/watch';
 import { body3d } from './es/body3d';
@@ -57,6 +58,7 @@ export const es = {
   added,
   image,
   record,
+  routeFile,
   body3d,
   ranks,
   machine3d,

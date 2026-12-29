@@ -16,6 +16,7 @@ import { createPlateauAnswer } from './plateau';
 import { createBodyMeasures } from './body-log';
 import { createOutingIntervals } from './intervals';
 import { createOutingTracks, createOutings } from './outings';
+import { addTrackEnd } from './route-file';
 import { addTodayLater, addTodayPairs } from './today';
 import { createWarmupSets } from './warmup';
 import { createWatchWorkouts } from './watch';
@@ -394,6 +395,7 @@ const MIGRATIONS: Migration[] = [
   createNotes, // 40
   createOutingIntervals, // 41
   createBodyMeasures, // 42
+  addTrackEnd, // 43
 ];
 
 async function insertRoutineSeed(db: SQLiteDatabase, r: SeedRoutine) {
