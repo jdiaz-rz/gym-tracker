@@ -18,17 +18,21 @@ export type GymWeight = 'movidos' | 'maximo';
 /** Los cuatro últimos se ganan al subir de nivel (`level-rewards.ts`). */
 export const GYM_BACKS = ['negro', 'rojo', 'claro', 'transparente', 'grafito', 'azul', 'morado', 'verde'] as const;
 export type GymBack = (typeof GYM_BACKS)[number];
-/** Con qué letra y qué músculos se lee bien cada fondo. */
-const COLORS: Record<GymBack, Pick<GymLook, 'textColor' | 'bodyColor'>> = {
-  negro: { textColor: '#FFFFFF', bodyColor: '#E03131' },
-  rojo: { textColor: '#FFFFFF', bodyColor: '#FFFFFF' },
-  claro: { textColor: '#0A0A0A', bodyColor: '#A31E1E' },
-  transparente: { textColor: '#FFFFFF', bodyColor: '#E03131' },
-  grafito: { textColor: '#FFFFFF', bodyColor: '#E03131' },
-  azul: { textColor: '#FFFFFF', bodyColor: '#7FB2FF' },
-  morado: { textColor: '#FFFFFF', bodyColor: '#C79BFF' },
-  verde: { textColor: '#FFFFFF', bodyColor: '#A5D66B' },
+/** La letra que se lee bien en cada fondo, si no se escoge otra. */
+const TEXT_ON: Record<GymBack, string> = {
+  negro: '#FFFFFF',
+  rojo: '#FFFFFF',
+  claro: '#0A0A0A',
+  transparente: '#FFFFFF',
+  grafito: '#FFFFFF',
+  azul: '#FFFFFF',
+  morado: '#FFFFFF',
+  verde: '#FFFFFF',
 };
+/** Los músculos van en el rojo de la app o en un degradado ganado. Sobre el fondo rojo, en blanco: no se verían. */
+export const bodyColorOn = (back: GymBack): string =>
+  back === 'rojo' ? '#FFFFFF' : back === 'claro' ? '#A31E1E' : '#E03131';
+
 export type GymLook = {
   back: GymBack;
   /** Se ve el cuerpo. */
@@ -36,8 +40,7 @@ export type GymLook = {
   shape: ImageShape;
   weight: GymWeight;
   textColor: string;
-  bodyColor: string;
-  /** El degradado de los músculos, en vez de `bodyColor`. */
+  /** El degradado de los músculos; null: el color de siempre. */
   tint: BodyTint | null;
   stats: Record<GymStat, boolean>;
 };
@@ -47,7 +50,7 @@ const FIRST: GymLook = {
   body: true,
   shape: 'historia',
   weight: 'movidos',
-  ...COLORS.negro,
+  textColor: TEXT_ON.negro,
   tint: null,
   stats: {
     sets: true,
@@ -62,15 +65,9 @@ const FIRST: GymLook = {
   },
 };
 
-/** Cambia el fondo. Los colores que eran los de ese fondo pasan a los del nuevo; los que se escogieron se quedan. */
+/** Cambia el fondo. La letra que era la de ese fondo pasa a la del nuevo; la que se escogió se queda. */
 export function withBack(look: GymLook, back: GymBack): GymLook {
-  const [from, to] = [COLORS[look.back], COLORS[back]];
-  return {
-    ...look,
-    back,
-    textColor: look.textColor === from.textColor ? to.textColor : look.textColor,
-    bodyColor: look.bodyColor === from.bodyColor ? to.bodyColor : look.bodyColor,
-  };
+  return { ...look, back, textColor: look.textColor === TEXT_ON[look.back] ? TEXT_ON[back] : look.textColor };
 }
 
 /** Lo que la persona eligió la última vez. Lo que falte o no se entienda queda como viene de fábrica. */
@@ -92,8 +89,7 @@ export function readGymLook(text: string | null): GymLook {
     body: saved.body !== false,
     shape: saved.shape === 'cuadrada' ? 'cuadrada' : 'historia',
     weight: saved.weight === 'maximo' ? 'maximo' : 'movidos',
-    textColor: isColor(saved.textColor) ? saved.textColor : COLORS[back].textColor,
-    bodyColor: isColor(saved.bodyColor) ? saved.bodyColor : COLORS[back].bodyColor,
+    textColor: isColor(saved.textColor) ? saved.textColor : TEXT_ON[back],
     tint: isTint(saved.tint) ? saved.tint : null,
     stats: Object.fromEntries((Object.keys(FIRST.stats) as GymStat[]).map((id) => [id, stat(id)])) as Record<
       GymStat,

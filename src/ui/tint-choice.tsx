@@ -1,4 +1,4 @@
-// Los degradados para los músculos de la imagen, que se ganan al subir de nivel. Con candado los que faltan.
+// El color de los músculos de la imagen: el de siempre o un degradado de los que se ganan. Con candado los que faltan.
 import { useId } from 'react';
 import { Pressable, View } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Stop } from 'react-native-svg';
@@ -9,7 +9,10 @@ import { touch, useTheme } from '@/theme';
 import { Icon } from '@/ui/icon';
 import { Txt } from '@/ui/primitives';
 
-const OPTIONS = REWARDS.flatMap((r) => (r.kind === 'cuerpo' ? [r] : []));
+const OPTIONS: { tint: BodyTint | null; level: number }[] = [
+  { tint: null, level: 0 },
+  ...REWARDS.flatMap((r) => (r.kind === 'cuerpo' ? [r] : [])),
+];
 
 /** La muestra de un degradado. */
 export function TintDot({ tint, size }: { tint: BodyTint; size: number }) {
@@ -31,12 +34,17 @@ export function TintDot({ tint, size }: { tint: BodyTint; size: number }) {
 
 export function TintChoice({
   level,
+  base,
+  baseName,
   value,
   onChange,
 }: {
   level: number;
+  /** El color de siempre y cómo se llama. */
+  base: string;
+  baseName: string;
   value: BodyTint | null;
-  onChange: (tint: BodyTint) => void;
+  onChange: (tint: BodyTint | null) => void;
 }) {
   const c = useTheme();
   const k = useT().level;
@@ -45,11 +53,12 @@ export function TintChoice({
       {OPTIONS.map(({ tint, level: from }) => {
         const locked = from > level;
         const on = tint === value;
+        const name = tint ? k.tints[tint] : baseName;
         return (
           <Pressable
-            key={tint}
+            key={tint ?? 'base'}
             accessibilityRole="button"
-            accessibilityLabel={locked ? k.locked(k.tints[tint], from) : k.tints[tint]}
+            accessibilityLabel={locked ? k.locked(name, from) : name}
             accessibilityState={{ selected: on, disabled: locked }}
             disabled={locked}
             onPress={() => onChange(tint)}
@@ -65,7 +74,20 @@ export function TintChoice({
                 justifyContent: 'center',
               }}>
               <View style={{ opacity: locked ? 0.35 : 1 }}>
-                <TintDot tint={tint} size={touch - 12} />
+                {tint ? (
+                  <TintDot tint={tint} size={touch - 12} />
+                ) : (
+                  <View
+                    style={{
+                      width: touch - 12,
+                      height: touch - 12,
+                      borderRadius: touch / 2,
+                      backgroundColor: base,
+                      borderWidth: 1,
+                      borderColor: c.border,
+                    }}
+                  />
+                )}
               </View>
               {locked ? (
                 <View style={{ position: 'absolute' }}>
@@ -74,7 +96,7 @@ export function TintChoice({
               ) : null}
             </View>
             <Txt variant="small" muted={locked} style={{ fontSize: 13 }}>
-              {locked ? k.name(from) : k.tints[tint]}
+              {locked ? k.name(from) : name}
             </Txt>
           </Pressable>
         );

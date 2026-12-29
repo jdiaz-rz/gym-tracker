@@ -1,8 +1,8 @@
 // Lo que se puede cambiar de la imagen de un entreno o de un mes: fondo, tamaño, colores y datos.
-import { type ReactNode, useState } from 'react';
+import type { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 
-import { GYM_BACKS, type GymBack, type GymLook, type GymStat, withBack } from '@/domain/gym-image';
+import { GYM_BACKS, type GymBack, type GymLook, type GymStat, bodyColorOn, withBack } from '@/domain/gym-image';
 import type { GymImageData } from '@/domain/gym-image-pick';
 import { backLevel } from '@/domain/level-rewards';
 import { useT } from '@/i18n';
@@ -93,7 +93,6 @@ export function GymLookEditor({
   // Con la lista completa ya salen los de los récords: ese botón no cambiaría nada.
   const all = look.weight === 'movidos' && stats.includes('list') && look.stats.list;
   const shown = stats.filter((id) => id !== 'records' || !all);
-  const [part, setPart] = useState<'bodyColor' | 'textColor'>('bodyColor');
   return (
     <View style={{ marginTop: space.xl, gap: space.sm }}>
       <Card style={PANEL}>
@@ -142,31 +141,21 @@ export function GymLookEditor({
         </Txt>
       </Card>
 
+      {look.body ? (
+        <Card style={PANEL}>
+          <PanelTitle title={t.gymImage.body} />
+          <TintChoice
+            level={level}
+            base={bodyColorOn(look.back)}
+            baseName={k.color.names[look.back === 'rojo' ? 'white' : 'red']}
+            value={look.tint}
+            onChange={(tint) => onChange({ ...look, tint })}
+          />
+        </Card>
+      ) : null}
       <Card style={PANEL}>
-        <PanelTitle icon="drop" title={k.color.title} />
-        <Segments
-          options={[
-            { value: 'bodyColor', label: t.gymImage.body },
-            { value: 'textColor', label: k.color.text },
-          ]}
-          value={part}
-          onChange={setPart}
-        />
-        <ColorChoice
-          key={part}
-          value={look[part]}
-          off={part === 'bodyColor' && look.tint !== null}
-          onChange={(hex) =>
-            onChange(part === 'bodyColor' ? { ...look, bodyColor: hex, tint: null } : { ...look, textColor: hex })
-          }
-        />
-        {part === 'bodyColor' ? (
-          <>
-            <Line />
-            <PanelTitle title={t.gymImage.tints} />
-            <TintChoice level={level} value={look.tint} onChange={(tint) => onChange({ ...look, tint })} />
-          </>
-        ) : null}
+        <PanelTitle icon="drop" title={t.gymImage.textColor} />
+        <ColorChoice value={look.textColor} onChange={(textColor) => onChange({ ...look, textColor })} />
       </Card>
     </View>
   );

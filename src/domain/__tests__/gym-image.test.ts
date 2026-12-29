@@ -3,6 +3,8 @@ import { es } from '@/i18n/es';
 import type { Muscle } from '../anatomy';
 import { FLAT_BACK, FLAT_FRONT, FLAT_VIEW } from '../body-2d';
 import {
+  GYM_BACKS,
+  bodyColorOn,
   bodyPart,
   type GymLook,
   gymImageLayout,
@@ -59,10 +61,14 @@ const three = [item('press-banca.barra', 100, 1), item('sentadilla.barra', 120, 
 
 describe('el fondo', () => {
   it('cambia los colores para que se lean, menos los que se escogieron', () => {
-    expect(withBack(look, 'claro')).toMatchObject({ back: 'claro', textColor: '#0A0A0A', bodyColor: '#A31E1E' });
+    expect(withBack(look, 'claro')).toMatchObject({ back: 'claro', textColor: '#0A0A0A' });
     expect(withBack(withBack(look, 'rojo'), 'negro')).toEqual(look);
-    expect(withBack({ ...look, bodyColor: '#00AA00' }, 'rojo').bodyColor).toBe('#00AA00');
+    expect(withBack({ ...look, textColor: '#00AA00' }, 'claro').textColor).toBe('#00AA00');
     expect(withBack({ ...look, tint: 'azul' }, 'rojo').tint).toBe('azul');
+  });
+  it('los músculos no llevan un color liso escogido, tampoco uno guardado de antes', () => {
+    expect(readGymLook('{"bodyColor":"#00AA00"}')).toEqual(look);
+    expect(GYM_BACKS.filter((b) => bodyColorOn(b) !== '#E03131')).toEqual(['rojo', 'claro']);
   });
   it('lo guardado antes de tener estos fondos sigue igual', () => {
     expect(readGymLook('{"back":"transparente"}')).toMatchObject({ back: 'transparente', body: true });

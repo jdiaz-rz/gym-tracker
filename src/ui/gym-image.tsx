@@ -8,6 +8,7 @@ import {
   type Box,
   type GymBack,
   type GymImageText,
+  bodyColorOn,
   bodyPart,
   gymImageLayout,
   heightOf,
@@ -52,7 +53,6 @@ export function GymImage({
   text,
   muscles,
   textColor,
-  bodyColor,
   tint,
   back,
   body,
@@ -62,7 +62,6 @@ export function GymImage({
   text: GymImageText;
   muscles: Muscle[];
   textColor: string;
-  bodyColor: string;
   tint: BodyTint | null;
   back: GymBack;
   /** Se ve el cuerpo. */
@@ -76,7 +75,9 @@ export function GymImage({
   return (
     <Svg ref={ref} width={shown} height={(shown * height) / width} viewBox={`0 0 ${width} ${height}`}>
       {BACKS[back].fill ? <Rect width={width} height={height} fill={BACKS[back].fill} /> : null}
-      {body ? <Bodies box={at.body} muscles={muscles} color={bodyColor} tint={tint} plain={BACKS[back].plain} /> : null}
+      {body ? (
+        <Bodies box={at.body} muscles={muscles} color={bodyColorOn(back)} tint={tint} plain={BACKS[back].plain} />
+      ) : null}
       <ImageBrand shape={shape} color={textColor} />
       <Text x={at.side} y={at.kickerY} fontSize={at.kickerSize} {...soft}>
         {text.kicker}

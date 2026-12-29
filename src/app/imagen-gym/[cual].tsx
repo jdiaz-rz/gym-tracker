@@ -84,7 +84,6 @@ export default function GymImageScreen() {
             text={text}
             muscles={picked.muscles}
             textColor={look.textColor}
-            bodyColor={look.bodyColor}
             tint={look.tint}
             back={look.back}
             body={look.body}
