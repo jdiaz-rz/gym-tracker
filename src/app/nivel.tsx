@@ -15,7 +15,7 @@ import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { RowsCard, SettingRow } from '@/ui/setting-rows';
 import { useFlag } from '@/ui/settings-sections';
 import { useStreak } from '@/ui/streak-parts';
-import { TintDot } from '@/ui/tint-choice';
+import { FigureDot, TintDot } from '@/ui/tint-choice';
 import { useToday } from '@/ui/use-today';
 import { Bar } from '@/ui/week-goal';
 
@@ -106,6 +106,8 @@ function RewardRow({ reward: r, won }: { reward: Reward; won: boolean }) {
         <LevelBadge level={r.level} size={SAMPLE} />
       ) : r.kind === 'cuerpo' ? (
         <TintDot tint={r.tint} size={SAMPLE} />
+      ) : r.kind === 'figura' ? (
+        <FigureDot tone={r.tone} size={SAMPLE} />
       ) : (
         <View style={{ width: SAMPLE, height: SAMPLE, borderRadius: 10, overflow: 'hidden' }}>
           <SceneSample texture={r.texture} tone={r.tone} />

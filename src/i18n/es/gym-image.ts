@@ -22,6 +22,8 @@ export const gymImage = {
     relieve: 'Relieve',
     transparente: 'Sin fondo',
   },
+  figure: 'Resto del cuerpo',
+  figureAuto: 'Automático',
   toneTitle: 'Tono',
   tones: { negro: 'Negro', gris: 'Gris', blanco: 'Blanco' },
   textColor: 'Color de la letra',

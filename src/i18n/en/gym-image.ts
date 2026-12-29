@@ -24,6 +24,8 @@ export const gymImage: Dict['gymImage'] = {
     relieve: 'Contours',
     transparente: 'None',
   },
+  figure: 'Rest of the body',
+  figureAuto: 'Automatic',
   toneTitle: 'Tone',
   tones: { negro: 'Black', gris: 'Gray', blanco: 'White' },
   textColor: 'Text color',

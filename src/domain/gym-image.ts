@@ -35,6 +35,8 @@ export type GymLook = {
   textColor: string;
   /** El degradado de los músculos; null: el color de siempre. */
   tint: BodyTint | null;
+  /** El tono de lo que no se trabajó; null: el que mejor se ve en ese fondo. */
+  figure: Tone | null;
   stats: Record<GymStat, boolean>;
 };
 
@@ -46,6 +48,7 @@ const FIRST: GymLook = {
   weight: 'movidos',
   textColor: '#FFFFFF',
   tint: null,
+  figure: null,
   stats: {
     sets: true,
     time: true,
@@ -95,6 +98,7 @@ export function readGymLook(text: string | null): GymLook {
     weight: saved.weight === 'maximo' ? 'maximo' : 'movidos',
     textColor: isColor(saved.textColor) ? saved.textColor : textOn(ground),
     tint: isTint(saved.tint) ? saved.tint : null,
+    figure: TONES.find((x) => x === saved.figure) ?? null,
     stats: Object.fromEntries((Object.keys(FIRST.stats) as GymStat[]).map((id) => [id, stat(id)])) as Record<
       GymStat,
       boolean

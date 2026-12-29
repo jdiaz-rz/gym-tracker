@@ -18,6 +18,7 @@ const LAST_FRAME = 50;
 export type Reward =
   | { level: number; kind: 'cuerpo'; tint: BodyTint }
   | ({ level: number; kind: 'fondo' } & Scene)
+  | { level: number; kind: 'figura'; tone: Tone }
   | { level: number; kind: 'insignia' };
 
 /** Cada textura se gana primero en negro, después en gris y al final en blanco. */
@@ -25,13 +26,16 @@ export const REWARDS: readonly Reward[] = [
   { level: 3, kind: 'fondo', texture: 'discos', tone: 'negro' },
   { level: 5, kind: 'cuerpo', tint: 'azul' },
   { level: 6, kind: 'fondo', texture: 'discos', tone: 'gris' },
+  { level: 7, kind: 'figura', tone: 'gris' },
   { level: 8, kind: 'fondo', texture: 'montanas', tone: 'negro' },
   { level: 10, kind: 'insignia' },
   { level: 11, kind: 'fondo', texture: 'discos', tone: 'blanco' },
+  { level: 12, kind: 'figura', tone: 'blanco' },
   { level: 13, kind: 'cuerpo', tint: 'naranja' },
   { level: 14, kind: 'fondo', texture: 'montanas', tone: 'gris' },
   { level: 16, kind: 'fondo', texture: 'rayos', tone: 'negro' },
   { level: 18, kind: 'fondo', texture: 'montanas', tone: 'blanco' },
+  { level: 19, kind: 'figura', tone: 'negro' },
   { level: 20, kind: 'insignia' },
   { level: 21, kind: 'fondo', texture: 'rayos', tone: 'gris' },
   { level: 23, kind: 'cuerpo', tint: 'violeta' },

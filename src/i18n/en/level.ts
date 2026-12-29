@@ -29,6 +29,7 @@ export const level: typeof es = {
   rewards: {
     body: (color) => `${color} gradient for the image`,
     back: (name, tone) => `${name} background in ${tone.toLowerCase()}`,
+    figure: (tone) => `${tone} body for the image`,
     badge: 'New badge',
   },
   show: 'Show my level',

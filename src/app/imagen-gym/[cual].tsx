@@ -87,6 +87,7 @@ export default function GymImageScreen() {
             tint={look.tint}
             back={look.back}
             tone={look.tone}
+            figure={look.figure}
             body={look.body}
           />
         </ImageFrame>

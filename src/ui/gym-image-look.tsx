@@ -14,7 +14,7 @@ import { SceneSample } from '@/ui/image-scene';
 import { Line, PANEL, PanelTitle } from '@/ui/image-look';
 import { Card, Chip, Segments, Txt } from '@/ui/primitives';
 import { Squares } from '@/ui/squares';
-import { TintChoice } from '@/ui/tint-choice';
+import { FigureChoice, TintChoice } from '@/ui/tint-choice';
 
 /** Una muestra que se toca, con candado y su nivel si falta ganarla. */
 function Sample({
@@ -215,6 +215,14 @@ export function GymLookEditor({
             baseName={k.color.names.red}
             value={look.tint}
             onChange={(tint) => onChange({ ...look, tint })}
+          />
+          <Line />
+          <PanelTitle title={t.gymImage.figure} />
+          <FigureChoice
+            level={level}
+            auto={look.back === 'transparente' || look.tone === 'blanco' ? 'blanco' : 'negro'}
+            value={look.figure}
+            onChange={(figure) => onChange({ ...look, figure })}
           />
         </Card>
       ) : null}

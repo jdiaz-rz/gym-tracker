@@ -64,7 +64,7 @@ describe('lo que se gana', () => {
     for (const r of REWARDS) if (r.kind === 'insignia') expect(frameOf(r.level)).toBe(frameOf(r.level - 1) + 1);
     expect(frameOf(200)).toBe(5);
     expect(rewardsBetween(2, 5).map((r) => r.level)).toEqual([3, 5]);
-    expect(nextReward(6)?.level).toBe(8);
+    expect(nextReward(6)?.level).toBe(7);
     expect(nextReward(50)).toBeNull();
   });
 
@@ -73,6 +73,7 @@ describe('lo que se gana', () => {
       Object.keys(BODY_TINTS).sort(),
     );
     expect(TEXTURES.filter((x) => TONES.some((tone) => sceneLevel(x, tone) === 0))).toEqual(['angulos']);
+    expect(REWARDS.flatMap((r) => (r.kind === 'figura' ? [r.tone] : [])).sort()).toEqual([...TONES].sort());
     for (const x of TEXTURES.slice(1)) {
       const levels = TONES.map((tone) => sceneLevel(x, tone));
       expect(levels).toEqual([...new Set(levels)].sort((a, b) => a - b));

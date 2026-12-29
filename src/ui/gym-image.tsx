@@ -26,13 +26,28 @@ import { ImageBrand, drawnType } from '@/ui/image-brand';
 import { previewWidth } from '@/ui/image-actions';
 import type { Tones } from '@/ui/rank-colors';
 
-/** Los músculos apagados, sobre cada tono. */
+/** El cuerpo en cada tono que se gana. */
+export const FIGURE_TONES: Record<Tone, Tones> = {
+  negro: { base: '#141517', light: '#232528', shade: '#08090A' },
+  gris: { base: '#7C7F84', light: '#95989D', shade: '#63666B' },
+  blanco: { base: '#E3E4E6', light: '#F8F8F9', shade: '#C2C4C8' },
+};
+/** Sin escoger ninguno: los músculos apagados según el tono del fondo. */
 const PLAIN: Record<Tone, Tones> = {
   negro: { base: '#3A3C40', light: '#494C51', shade: '#2A2C2F' },
   gris: { base: '#3B3D40', light: '#4A4C50', shade: '#2C2D30' },
   blanco: OFF.light,
 };
 
+/** Gris sobre gris y blanco sobre blanco van más oscuros: si no, el cuerpo se pierde en el fondo. */
+const SAME: Partial<Record<Tone, Tones>> = {
+  gris: { base: '#64676C', light: '#787B81', shade: '#4C4F54' },
+  blanco: PLAIN.blanco,
+};
+const plainOn = (back: GymBack, tone: Tone, figure: Tone | null): Tones => {
+  if (figure) return (back !== 'transparente' && figure === tone && SAME[tone]) || FIGURE_TONES[figure];
+  return back === 'transparente' ? COMPARE.light : PLAIN[tone];
+};
 /** Con menos alto que esto se ve solo la mitad del cuerpo que se trabajó: entero quedaría diminuto. */
 const SHORT = 190;
 /** Hasta dónde llega cada mitad, en el cuadro del cuerpo. */
@@ -55,6 +70,7 @@ export function GymImage({
   tint,
   back,
   tone,
+  figure,
   body,
 }: {
   ref: Ref<Svg>;
@@ -65,6 +81,7 @@ export function GymImage({
   tint: BodyTint | null;
   back: GymBack;
   tone: Tone;
+  figure: Tone | null;
   /** Se ve el cuerpo. */
   body: boolean;
 }) {
@@ -84,7 +101,7 @@ export function GymImage({
           muscles={muscles}
           color={bodyColorOn({ back, tone })}
           tint={tint}
-          plain={back === 'transparente' ? COMPARE.light : PLAIN[tone]}
+          plain={plainOn(back, tone, figure)}
         />
       ) : null}
       <ImageBrand shape={shape} color={textColor} />

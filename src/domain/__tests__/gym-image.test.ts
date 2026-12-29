@@ -74,6 +74,11 @@ describe('el fondo', () => {
     expect(TONES.map((tone) => bodyColorOn({ back: 'discos', tone }))).toEqual(['#E03131', '#E03131', '#A31E1E']);
     expect(bodyColorOn({ back: 'transparente', tone: 'blanco' })).toBe('#E03131');
   });
+  it('el tono del cuerpo se queda al cambiar de fondo', () => {
+    expect(look.figure).toBeNull();
+    expect(withBack(readGymLook('{"figure":"blanco"}'), { tone: 'gris' }).figure).toBe('blanco');
+    expect(readGymLook('{"figure":"rosado"}').figure).toBeNull();
+  });
   it('lo guardado cuando eran colores lisos pasa a una textura', () => {
     expect(readGymLook('{"back":"transparente"}')).toMatchObject({ back: 'transparente', body: true });
     expect(readGymLook('{"back":"rojo"}')).toEqual(look);

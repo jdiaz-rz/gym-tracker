@@ -40,6 +40,7 @@ export function rewardName(r: Reward, t: Dict): string {
   const k = t.level.rewards;
   if (r.kind === 'cuerpo') return k.body(t.level.tints[r.tint]);
   if (r.kind === 'fondo') return k.back(t.gymImage.backs[r.texture], t.gymImage.tones[r.tone]);
+  if (r.kind === 'figura') return k.figure(t.gymImage.tones[r.tone]);
   return k.badge;
 }
 
