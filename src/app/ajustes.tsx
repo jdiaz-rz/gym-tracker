@@ -112,6 +112,26 @@ export default function SettingsScreen() {
           detail={rest.autostart ? k.detail.restAuto(time) : k.detail.restManual(time)}
           onPress={open('descanso')}
         />
+        {Watch ? (
+          <SettingRow
+            icon="watch"
+            title={t.watch.row}
+            detail={s?.watch ? t.watch.rowOn : t.watch.rowOff}
+            onPress={open('reloj')}
+          />
+        ) : null}
+        <SettingRow
+          icon="level"
+          title={t.level.title}
+          detail={level ? t.level.showOn : t.level.showOff}
+          onPress={() => router.push('/nivel')}
+        />
+        <SettingRow
+          icon="tape"
+          title={t.bodyLog.title}
+          detail={s?.bodyLog ? t.bodyLog.rowOn : t.bodyLog.rowOff}
+          onPress={open('cuerpo')}
+        />
         <SettingRow icon="bell" title={k.sections.avisos} detail={k.alerts.detail} onPress={open('avisos')} />
         <SettingRow
           icon="plates"
@@ -150,36 +170,6 @@ export default function SettingsScreen() {
           onPress={toggleCalories}
         />
       </RowsCard>
-
-      <SectionLabel>{k.groups.body}</SectionLabel>
-      <RowsCard>
-        <SettingRow
-          icon="star"
-          title={t.level.title}
-          detail={level ? t.level.showOn : t.level.showOff}
-          onPress={() => router.push('/nivel')}
-        />
-        <SettingRow
-          icon="photo"
-          title={t.bodyLog.title}
-          detail={s?.bodyLog ? t.bodyLog.rowOn : t.bodyLog.rowOff}
-          onPress={open('cuerpo')}
-        />
-      </RowsCard>
-
-      {Watch ? (
-        <>
-          <SectionLabel>{k.sections.reloj}</SectionLabel>
-          <RowsCard>
-            <SettingRow
-              icon="watch"
-              title={t.watch.row}
-              detail={s?.watch ? t.watch.rowOn : t.watch.rowOff}
-              onPress={open('reloj')}
-            />
-          </RowsCard>
-        </>
-      ) : null}
 
       <SectionLabel>{k.groups.machines3d}</SectionLabel>
       <Machine3DSettings />

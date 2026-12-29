@@ -24,6 +24,10 @@ export function parseCm(text: string): number | null {
   return cm !== null && cm >= MIN_CM && cm <= MAX_CM ? Math.round(cm * 10) / 10 : null;
 }
 
+/** Medio centímetro más o menos, sin salirse de lo que puede ser. */
+export const stepCm = (cm: number, by: number): number =>
+  Math.min(MAX_CM, Math.max(MIN_CM, Math.round((cm + by / 2) * 10) / 10));
+
 export const cmNumber = (cm: number, t: Dict): string =>
   String(Math.round(cm * 10) / 10).replace('.', t.common.decimal);
 
@@ -44,6 +48,16 @@ export function photoDate(taken: unknown, today: string): string {
   if (!m) return today;
   const date = `${m[1]}-${m[2]}-${m[3]}`;
   return date >= '1990-01-01' && date <= today && !Number.isNaN(Date.parse(date)) ? date : today;
+}
+
+/** "10 de nov", y con el año si no es el de hoy. */
+export function shortDay(date: string, today: string, t: Dict): string {
+  const [y, m, d] = date.split('-').map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString(t.common.locale, {
+    day: 'numeric',
+    month: 'short',
+    year: date.slice(0, 4) === today.slice(0, 4) ? undefined : 'numeric',
+  });
 }
 
 /** Las fotos por fecha, de la más nueva a la más vieja. */

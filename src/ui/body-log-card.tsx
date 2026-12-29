@@ -38,7 +38,7 @@ export function BodyLogCard() {
       <SectionLabel>{k.title}</SectionLabel>
       <RowsCard>
         <SettingRow
-          icon="bodyWeight"
+          icon="tape"
           title={k.measures}
           detail={last.length ? k.lastOnes(last.join('; ')) : k.noMeasures}
           onPress={() => router.push('/medidas')}

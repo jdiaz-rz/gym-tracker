@@ -4,7 +4,7 @@ import { Pressable, View } from 'react-native';
 
 import { IMAGE_COLORS, mixColor, splitColor } from '@/domain/outing-image';
 import { useT } from '@/i18n';
-import { space, touch, useTheme } from '@/theme';
+import { space, useTheme } from '@/theme';
 import { Button } from '@/ui/primitives';
 import { SlideBar } from '@/ui/slide-bar';
 
@@ -23,7 +23,7 @@ export function ColorChoice({ value, onChange }: { value: string; onChange: (hex
   };
   return (
     <View style={{ gap: space.sm }}>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+      <View style={{ marginHorizontal: -space.xs, flexDirection: 'row', flexWrap: 'wrap', rowGap: space.xs }}>
         {IMAGE_COLORS.map((o) => (
           <Pressable
             key={o.id}
@@ -34,22 +34,19 @@ export function ColorChoice({ value, onChange }: { value: string; onChange: (hex
               setBars(splitColor(o.hex));
               onChange(o.hex);
             }}
-            style={{ width: '20%', height: touch, alignItems: 'center', justifyContent: 'center' }}>
+            style={{ width: '20%', height: 62, padding: 2 }}>
             <View
               style={{
-                width: 44,
-                height: 44,
-                borderRadius: 22,
+                flex: 1,
+                padding: 3,
+                borderRadius: 18,
                 borderWidth: 2,
                 borderColor: o.hex === value ? c.text : 'transparent',
-                alignItems: 'center',
-                justifyContent: 'center',
               }}>
               <View
                 style={{
-                  width: 34,
-                  height: 34,
-                  borderRadius: 17,
+                  flex: 1,
+                  borderRadius: 13,
                   backgroundColor: o.hex,
                   // El que se confunde con la tarjeta lleva borde.
                   borderWidth: o.id === (c.light ? 'white' : 'black') ? 1 : 0,

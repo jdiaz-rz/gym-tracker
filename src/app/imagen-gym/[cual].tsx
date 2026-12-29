@@ -2,7 +2,7 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useRef, useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { ScrollView, View, useWindowDimensions } from 'react-native';
 import type Svg from 'react-native-svg';
 
 import { getGymLook, loadGymImage, saveGymLook } from '@/db/gym-image';
@@ -14,9 +14,9 @@ import { contentWidth, space, useTheme } from '@/theme';
 import { GymImage } from '@/ui/gym-image';
 import { GymImageExercises } from '@/ui/gym-image-exercises';
 import { GymLookEditor } from '@/ui/gym-image-look';
-import { ImageActions, ImageFrame, useImageSend } from '@/ui/image-actions';
+import { ImageFrame, ImageHeaderActions, ImageMessage, useImageSend } from '@/ui/image-actions';
 import { useGains } from '@/ui/level-parts';
-import { Card, ScreenTitle, Txt } from '@/ui/primitives';
+import { Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { useToday } from '@/ui/use-today';
 
@@ -29,6 +29,7 @@ export default function GymImageScreen() {
   const c = useTheme();
   const t = useT();
   const today = useToday();
+  const { height } = useWindowDimensions();
   const [data, setData] = useState<GymImageData | null>();
   const [look, setLook] = useState<GymLook | null>(null);
   /** Los ejercicios que se quitaron. No se guarda: cada imagen empieza con todos. */
@@ -49,7 +50,12 @@ export default function GymImageScreen() {
     };
   }, [db, cual, today]);
 
-  const header = <Stack.Screen options={{ title: '' }} />;
+  const ready = Boolean(data && look);
+  const header = (
+    <Stack.Screen
+      options={{ title: '', headerRight: ready ? () => <ImageHeaderActions sender={sender} /> : undefined }}
+    />
+  );
   if (!data || !look) {
     return (
       <View style={{ flex: 1, backgroundColor: c.background, padding: space.xl }}>
@@ -70,13 +76,21 @@ export default function GymImageScreen() {
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: c.background }}
+      // La imagen se queda arriba mientras se cambia; en una pantalla baja taparía todo.
+      stickyHeaderIndices={height >= 720 ? [0] : undefined}
       contentContainerStyle={[
         contentWidth,
         { padding: space.xl, paddingTop: space.xs, paddingBottom: space.xxl + REST_BAR_SPACE },
       ]}>
-      {header}
-      <ScreenTitle style={{ marginBottom: 18 }}>{t.image.title}</ScreenTitle>
-      <Card style={{ padding: space.lg, gap: space.md, alignItems: 'center' }}>
+      <View
+        style={{
+          marginHorizontal: -space.xl,
+          paddingVertical: space.sm,
+          alignItems: 'center',
+          gap: space.sm,
+          backgroundColor: c.background,
+        }}>
+        {header}
         <ImageFrame shape={look.shape} clear={look.back === 'transparente'} label={said.filter(Boolean).join(', ')}>
           <GymImage
             ref={drawing}
@@ -91,8 +105,8 @@ export default function GymImageScreen() {
             body={look.body}
           />
         </ImageFrame>
-      </Card>
-      <ImageActions sender={sender} />
+        <ImageMessage message={sender.message} />
+      </View>
       <GymLookEditor
         look={look}
         stats={statsOf(data, picked, look)}

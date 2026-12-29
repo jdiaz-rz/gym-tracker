@@ -60,7 +60,7 @@ export function ScreenHeader({ navigation, route, options }: NativeStackHeaderPr
   );
 }
 
-type Origin = { name: string; state?: { index?: number; routes: { name: string }[] } };
+type Origin = { name: string; params?: object; state?: { index?: number; routes: { name: string }[] } };
 
 /** El nombre de la pantalla anterior, o null si no tiene uno corto (el nombre de un ejercicio, por ejemplo). */
 function originName(from: Origin, t: ReturnType<typeof useT>): string | null {
@@ -86,6 +86,18 @@ function originName(from: Origin, t: ReturnType<typeof useT>): string | null {
       return t.notices.title;
     case 'ajustes':
       return t.titles.settings;
+    case 'ajuste/[seccion]':
+      return from.params && 'seccion' in from.params && from.params.seccion === 'cuerpo' ? t.bodyLog.title : null;
+    case 'medidas':
+      return t.bodyLog.measures;
+    case 'nivel':
+      return t.level.title;
+    case 'logros':
+      return t.achievements.page;
+    case 'intervalos':
+      return t.intervals.title;
+    case 'todo':
+      return t.allSports.name;
     case 'calendario/[anio]':
       return t.titles.calendar;
     case 'editar-rutina/[id]':

@@ -64,6 +64,6 @@ export const level = {
   levelsLeft: (n: number): string => (n === 1 ? 'Te falta 1 nivel' : `Te faltan ${n} niveles`),
   use: 'Usar',
   show: 'Mostrar mi nivel',
-  showOn: 'Sale en «Todo» y al terminar un entreno.',
+  showOn: 'Sale en «Todo» y al terminar',
   showOff: 'Oculto',
 };

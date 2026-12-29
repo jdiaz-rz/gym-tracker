@@ -24,9 +24,17 @@ export const gymImage = {
   },
   figure: 'Resto del cuerpo',
   figureAuto: 'Automático',
+  parts: { fondo: 'Fondo', cuerpo: 'Cuerpo', datos: 'Datos', letra: 'Letra' },
+  drawing: 'Dibujo',
   toneTitle: 'Tono',
   tones: { negro: 'Negro', gris: 'Gris', blanco: 'Blanco' },
   textColor: 'Color de la letra',
+  textHint: 'Si pones un fondo claro, la letra pasa a negro sola.',
+  bodyHint: 'Los músculos que trabajaste',
+  withWeights: 'Con tus pesos',
+  totals: (time: boolean, kg: boolean): string =>
+    time && kg ? 'Series, tiempo y kilos' : time ? 'Series y tiempo' : kg ? 'Series y kilos' : 'Series',
+  totalsHint: { dia: 'El total del entreno', mes: 'El total del mes', anio: 'El total del año' },
   backLocked: (name: string, level: number) => `${name}, se gana en el nivel ${level}`,
   chips: {
     body: 'Cuerpo',
@@ -53,5 +61,5 @@ export const gymImage = {
     movidos: 'Peso por repeticiones, sumando todas las series.',
     maximo: 'El peso más alto de cada ejercicio. Las máquinas asistidas no entran.',
   },
-  note: 'Los récords y los ejercicios muestran tus pesos. Tu peso corporal y tus molestias nunca salen.',
+  note: 'Tu peso corporal y tus molestias nunca salen.',
 };

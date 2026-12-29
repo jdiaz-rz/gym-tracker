@@ -1,56 +1,95 @@
-// Dos fotos del cuerpo en la misma posición, lado a lado; cada una se cambia con sus flechas.
+// Comparar dos fotos del cuerpo en la misma posición: la división que se arrastra y, debajo, las fechas para escoger.
 import { useState } from 'react';
-import { View } from 'react-native';
+import { FlatList, Pressable, View } from 'react-native';
 
-import { type BodyPhoto as Photo, POSES, type Pose } from '@/domain/body-log';
-import { shortDate } from '@/domain/logging';
+import { type BodyPhoto as Photo, shortDay } from '@/domain/body-log';
+import { daysBetween } from '@/domain/records';
 import { useT } from '@/i18n';
-import { space } from '@/theme';
+import { space, useTheme } from '@/theme';
 import { BodyPhoto } from '@/ui/body-photo';
-import { Card, IconButton, Segments, Txt } from '@/ui/primitives';
+import { PhotoSlider } from '@/ui/photo-slider';
+import { Card, CARD_BLEED, SectionLabel, SmallButton, Txt } from '@/ui/primitives';
+import { useToday } from '@/ui/use-today';
 
-export function PhotoCompare({ photos }: { /** De la más antigua a la más nueva. */ photos: Photo[] }) {
+export function PhotoCompare({
+  photos,
+}: {
+  /** De la misma posición, de la más antigua a la más nueva; dos o más. */ photos: Photo[];
+}) {
+  const c = useTheme();
   const t = useT();
   const k = t.bodyLog;
-  const [pose, setPose] = useState<Pose>(POSES.find((p) => photos.filter((x) => x.pose === p).length > 1) ?? 'frente');
-  /** Null: la primera y la última. */
-  const [picked, setPicked] = useState<[number, number] | null>(null);
-  const list = photos.filter((p) => p.pose === pose);
-  const last = list.length - 1;
-  const [a, b] = picked && picked[1] <= last ? picked : [0, last];
-  const side = (title: string, at: number, min: number, max: number, go: (i: number) => void) => (
-    <View style={{ flex: 1, gap: space.xs }}>
-      <BodyPhoto photo={list[at]} />
-      <Txt variant="small" muted style={{ textAlign: 'center' }}>
-        {title}
-      </Txt>
-      <Txt variant="small" style={{ textAlign: 'center', fontWeight: '600' }}>
-        {shortDate(list[at].date, t)} {list[at].date.slice(0, 4)}
-      </Txt>
-      <View style={{ flexDirection: 'row', justifyContent: 'center', gap: space.sm }}>
-        <IconButton icon="back" label={`${title}: ${k.earlier}`} disabled={at <= min} onPress={() => go(at - 1)} />
-        <IconButton icon="forward" label={`${title}: ${k.later}`} disabled={at >= max} onPress={() => go(at + 1)} />
-      </View>
-    </View>
-  );
+  const today = useToday();
+  const [ids, setIds] = useState<{ first?: string; second?: string }>({});
+  /** Se está escogiendo la primera y no la segunda. */
+  const [choosing, setChoosing] = useState(false);
+  const first = photos.find((p) => p.id === ids.first) ?? photos[0];
+  const others = photos.filter((p) => p.id !== first.id);
+  const second = others.find((p) => p.id === ids.second) ?? others[others.length - 1];
+  const day = (p: Photo) => shortDay(p.date, today, t);
   return (
-    <Card style={{ padding: space.lg, gap: space.md }}>
-      <Segments<Pose>
-        options={POSES.map((value) => ({ value, label: k.poses[value] }))}
-        value={pose}
-        onChange={(p) => {
-          setPose(p);
-          setPicked(null);
-        }}
-      />
-      {list.length < 2 ? (
-        <Txt muted>{k.needTwo}</Txt>
-      ) : (
-        <View style={{ flexDirection: 'row', gap: space.sm }}>
-          {side(k.before, a, 0, b - 1, (i) => setPicked([i, b]))}
-          {side(k.after, b, a + 1, last, (i) => setPicked([a, i]))}
-        </View>
-      )}
-    </Card>
+    <>
+      <Card style={{ padding: space.md }}>
+        <PhotoSlider first={first} second={second} dates={[day(first), day(second)]} />
+        <Txt variant="small" style={{ marginTop: space.md, marginHorizontal: space.xs, color: c.textSoft }}>
+          {k.slide(k.apart(Math.abs(daysBetween(first.date, second.date))))}
+        </Txt>
+      </Card>
+      {photos.length > 2 ? (
+        <>
+          <SectionLabel
+            actions={
+              choosing ? (
+                <SmallButton title={t.common.cancel} onPress={() => setChoosing(false)} />
+              ) : (
+                <SmallButton title={k.changeFirst} onPress={() => setChoosing(true)} />
+              )
+            }>
+            {choosing ? k.startFrom : k.compareWith(day(first))}
+          </SectionLabel>
+          <FlatList
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            // Cada foto se lee completa: solo las que se alcanzan a ver.
+            initialNumToRender={4}
+            windowSize={3}
+            data={choosing ? photos : [...others].reverse()}
+            keyExtractor={(p) => p.id}
+            style={{ marginHorizontal: -CARD_BLEED }}
+            contentContainerStyle={{ gap: space.sm }}
+            renderItem={({ item: p }) => {
+              const on = p.id === (choosing ? first : second).id;
+              return (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={k.photoOf(k.poses[p.pose], day(p))}
+                  accessibilityState={{ selected: on }}
+                  onPress={() => {
+                    setIds(choosing ? { first: p.id } : { ...ids, second: p.id });
+                    setChoosing(false);
+                  }}
+                  style={({ pressed }) => ({ width: 114, gap: 7, opacity: pressed ? 0.7 : 1 })}>
+                  <View
+                    style={{
+                      height: 134,
+                      padding: 2,
+                      borderRadius: 18,
+                      borderWidth: 2,
+                      borderColor: on ? c.text : 'transparent',
+                    }}>
+                    <View style={{ flex: 1, borderRadius: 14, overflow: 'hidden' }}>
+                      <BodyPhoto photo={p} fill />
+                    </View>
+                  </View>
+                  <Txt variant="small" muted={!on} style={{ textAlign: 'center', fontWeight: '600' }}>
+                    {day(p)}
+                  </Txt>
+                </Pressable>
+              );
+            }}
+          />
+        </>
+      ) : null}
+    </>
   );
 }

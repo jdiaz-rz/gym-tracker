@@ -67,6 +67,44 @@ const EXTRA = {
     ],
     ['circle', { cx: 12, cy: 12, r: 3.2, fill: '#b32424', stroke: 'none' }],
   ],
+  /** El símbolo de la app. */
+  level: [
+    [
+      'path',
+      {
+        fill: 'currentColor',
+        stroke: 'none',
+        transform: 'translate(-0.5 -0.5) scale(0.25)',
+        d: 'M50 2.800L7.400 37.300L20.200 73.900L28.400 44.600L50 25.800L71.600 44.600L79.800 73.900L92.600 37.300Z',
+      },
+    ],
+    [
+      'path',
+      {
+        fill: '#b32424',
+        stroke: 'none',
+        transform: 'translate(-0.5 -0.5) scale(0.25)',
+        d: 'M50 31.800L32.700 46.800L33.700 86.800L41.100 60L50 52.900L58.900 60L66.300 86.800L67.300 46.800Z',
+      },
+    ],
+    [
+      'path',
+      {
+        fill: 'currentColor',
+        stroke: 'none',
+        transform: 'translate(-0.5 -0.5) scale(0.25)',
+        d: 'M50 58.900L43.500 68.100L50 97.600L56.500 68.100Z',
+      },
+    ],
+  ],
+  /** Se arrastra a los lados. */
+  slide: [['path', { strokeWidth: 2, d: 'M9 6l-6 6 6 6M15 6l6 6-6 6' }]],
+  /** El celular con algo guardado adentro. */
+  phone: [
+    ['rect', { x: 3.5, y: 3, width: 10, height: 18, rx: 1.5 }],
+    ['path', { fill: 'currentColor', fillOpacity: 0.18, stroke: 'none', d: 'M3.500 3h10v18h-10z' }],
+    ['rect', { x: 10.5, y: 10, width: 10, height: 10, rx: 1.5, fill: '#b32424', stroke: 'none' }],
+  ],
   /** La cinta de medir. */
   tape: [
     [

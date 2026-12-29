@@ -63,6 +63,6 @@ export const level: typeof es = {
   levelsLeft: (n) => (n === 1 ? '1 level to go' : `${n} levels to go`),
   use: 'Use',
   show: 'Show my level',
-  showOn: 'On “All” and when you finish a workout.',
+  showOn: 'On “All” and when you finish',
   showOff: 'Hidden',
 };

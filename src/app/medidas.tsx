@@ -6,19 +6,25 @@ import { ScrollView, View } from 'react-native';
 
 import { type BodyLog, deleteMeasure, getBodyLog, listMeasures, logMeasures } from '@/db/body-log';
 import { MEASURES, type MeasureKind, type Measures, cmNumber, parseCm } from '@/domain/body-log';
+import { fullDayMonth } from '@/domain/logging';
+import { daysBetween } from '@/domain/records';
 import { useT } from '@/i18n';
 import { contentWidth, space, useTheme } from '@/theme';
 import { BodyLogOff } from '@/ui/body-log-card';
-import { ShortField } from '@/ui/fields';
+import { DoneCard } from '@/ui/done-card';
 import { LeaveDialog, useLeaveGuard } from '@/ui/leave-guard';
-import { MeasureCard } from '@/ui/measure-card';
-import { TextButton, Warning, Wide } from '@/ui/pieces';
-import { Button, Card, ScreenTitle, SectionLabel, Txt } from '@/ui/primitives';
+import { MeasureForm, type MeasureTexts } from '@/ui/measure-form';
+import { MeasureRow } from '@/ui/measure-row';
+import { Wide } from '@/ui/pieces';
+import { Button, Card, ScreenTitle, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
+import { RowsCard, SettingRow } from '@/ui/setting-rows';
 import { useToday } from '@/ui/use-today';
 
-type Texts = Partial<Record<MeasureKind, string>>;
 const openSettings = () => router.push({ pathname: '/ajuste/[seccion]', params: { seccion: 'cuerpo' } });
+type Loaded = { log: BodyLog; all: Measures };
+/** Lo que había hoy antes de guardar, para deshacer; null: no había. */
+type Before = { kind: MeasureKind; cm: number | null }[];
 
 export default function MeasuresScreen() {
   const db = useSQLiteContext();
@@ -26,9 +32,14 @@ export default function MeasuresScreen() {
   const t = useT();
   const k = t.bodyLog;
   const today = useToday();
-  const [data, setData] = useState<{ log: BodyLog; all: Measures } | null>(null);
-  const [text, setText] = useState<Texts>({});
-  const [notice, setNotice] = useState<{ text: string; bad?: boolean } | null>(null);
+  const [data, setData] = useState<Loaded | null>(null);
+  /** Lo escrito mientras se anotan las de hoy; null: cerrado. */
+  const [text, setText] = useState<MeasureTexts | null>(null);
+  const [touched, setTouched] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+  const [done, setDone] = useState<Before | null>(null);
+  /** La que está abierta; sin tocar nada, la primera. */
+  const [open, setOpen] = useState<MeasureKind | 'ninguna' | null>(null);
 
   const load = useCallback(
     () => Promise.all([getBodyLog(db, today), listMeasures(db)]).then(([log, all]) => ({ log, all })),
@@ -44,26 +55,49 @@ export default function MeasuresScreen() {
     }, [load]),
   );
   const kinds = data?.log.kinds ?? [];
-  const filled = kinds.filter((m) => text[m]?.trim());
-  const wrong = filled.filter((m) => parseCm(text[m]!) === null);
-  const problem = wrong.length ? k.invalid(t.allSports.joined(wrong.map((m) => k.kinds[m].toLowerCase()))) : null;
-  const guard = useLeaveGuard(filled.length > 0);
+  const filled = kinds.filter((m) => text?.[m]?.trim());
+  const wrong = filled.filter((m) => parseCm(text![m]!) === null);
+  const invalid = wrong.length ? k.invalid(t.allSports.joined(wrong.map((m) => k.kinds[m].toLowerCase()))) : null;
+  const guard = useLeaveGuard(touched && filled.length > 0);
 
   if (!data) return <View style={{ flex: 1, backgroundColor: c.background }} />;
   const { log, all } = data;
+  const close = () => {
+    setText(null);
+    setTouched(false);
+    setProblem(null);
+  };
+  const start = () => {
+    setText(Object.fromEntries(kinds.flatMap((m) => (all[m].length ? [[m, cmNumber(all[m].at(-1)!.cm, t)]] : []))));
+    setDone(null);
+  };
   const save = async () => {
-    if (problem) return setNotice({ text: problem, bad: true });
+    if (invalid) return setProblem(invalid);
+    const before = filled.map((kind) => ({ kind, cm: all[kind].find((m) => m.date === today)?.cm ?? null }));
     await logMeasures(
       db,
       today,
-      filled.map((kind) => ({ kind, cm: parseCm(text[kind]!)! })),
+      filled.map((kind) => ({ kind, cm: parseCm(text![kind]!)! })),
     );
-    setText({});
-    setNotice({ text: k.saved });
+    close();
+    setDone(before);
+    setData(await load());
+  };
+  const undo = async (before: Before) => {
+    for (const { kind, cm } of before) {
+      if (cm === null) await deleteMeasure(db, kind, today);
+      else await logMeasures(db, today, [{ kind, cm }]);
+    }
+    setDone(null);
     setData(await load());
   };
   // Las que dejó de medir también se ven: su historial no se pierde.
   const withData = [...kinds, ...MEASURES.filter((m) => !kinds.includes(m))].filter((m) => all[m].length);
+  const last = kinds
+    .flatMap((m) => all[m].slice(-1).map((x) => x.date))
+    .sort()
+    .at(-1);
+  const shown = open ?? withData[0];
 
   return (
     <ScrollView
@@ -76,7 +110,7 @@ export default function MeasuresScreen() {
       <ScreenTitle>{k.measures}</ScreenTitle>
       <LeaveDialog
         visible={guard.asking}
-        problem={problem}
+        problem={invalid}
         onSave={async () => {
           await save();
           guard.leave(() => {});
@@ -87,70 +121,62 @@ export default function MeasuresScreen() {
       {!log.on ? (
         <BodyLogOff />
       ) : (
-        <>
-          {kinds.length ? (
-            <>
-              <SectionLabel>{k.log}</SectionLabel>
-              <Card style={{ padding: space.lg, gap: space.md }}>
-                <Txt variant="small" muted>
-                  {k.logHint}
-                </Txt>
-                {kinds.map((m) => (
-                  <View key={m} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
-                    <Txt variant="subheading" style={{ flex: 1 }}>
-                      {k.kinds[m]}
-                    </Txt>
-                    <ShortField
-                      accessibilityLabel={k.field(k.kinds[m])}
-                      value={text[m] ?? ''}
-                      onChangeText={(v) => {
-                        setText({ ...text, [m]: v });
-                        setNotice(null);
-                      }}
-                      keyboardType="decimal-pad"
-                      placeholder={all[m].length ? cmNumber(all[m].at(-1)!.cm, t) : '0'}
-                      style={{ width: 104 }}
-                    />
-                    <Txt muted>cm</Txt>
-                  </View>
-                ))}
-                <Button title={k.save} disabled={!filled.length} onPress={save} />
-                {notice?.bad ? <Warning>{notice.text}</Warning> : null}
-                {notice && !notice.bad ? (
-                  <Txt variant="small" muted accessibilityLiveRegion="polite">
-                    {notice.text}
-                  </Txt>
-                ) : null}
-              </Card>
-              <TextButton title={k.changeKinds} onPress={openSettings} />
-            </>
-          ) : (
-            <View style={{ marginTop: space.lg, gap: space.md }}>
+        <View style={{ marginTop: 18, gap: space.sm }}>
+          {!kinds.length ? (
+            <View style={{ gap: space.md }}>
               <Txt muted>{k.noKinds}</Txt>
               <Wide>
                 <Button title={k.chooseKinds} onPress={openSettings} />
               </Wide>
             </View>
+          ) : text ? (
+            <MeasureForm
+              kinds={kinds}
+              all={all}
+              text={text}
+              onChange={(next) => {
+                setText(next);
+                setTouched(true);
+                setProblem(null);
+              }}
+              problem={problem}
+              onSave={save}
+              onCancel={close}
+            />
+          ) : done ? (
+            <DoneCard title={k.saved} note={fullDayMonth(today, today, t)} onUndo={() => undo(done)} />
+          ) : (
+            <Card style={{ padding: space.lg, gap: 14 }}>
+              <Txt variant="subheading">{last ? k.lastTime(t.common.ago(daysBetween(last, today))) : k.firstTime}</Txt>
+              <Button icon="edit" title={k.logToday} onPress={start} />
+            </Card>
           )}
-          <View style={{ marginTop: space.md, gap: space.sm }}>
-            {withData.map((m) => (
-              <MeasureCard
-                key={m}
-                name={k.kinds[m]}
-                list={all[m]}
-                onFix={async (date, cm) => {
-                  await logMeasures(db, date, [{ kind: m, cm }]);
-                  setData(await load());
-                }}
-                onRemove={async (date) => {
-                  await deleteMeasure(db, m, date);
-                  setData(await load());
-                }}
-              />
-            ))}
-            {kinds.length && !withData.length ? <Txt muted>{k.noMeasures}</Txt> : null}
-          </View>
-        </>
+          {withData.length ? (
+            <Card style={{ paddingHorizontal: space.lg }}>
+              {withData.map((m, i) => (
+                <View key={m} style={{ borderTopWidth: i ? 1 : 0, borderTopColor: c.border }}>
+                  <MeasureRow
+                    name={k.kinds[m]}
+                    list={all[m]}
+                    open={m === shown}
+                    onToggle={() => setOpen(m === shown ? 'ninguna' : m)}
+                    onFix={async (date, cm) => {
+                      await logMeasures(db, date, [{ kind: m, cm }]);
+                      setData(await load());
+                    }}
+                    onRemove={async (date) => {
+                      await deleteMeasure(db, m, date);
+                      setData(await load());
+                    }}
+                  />
+                </View>
+              ))}
+            </Card>
+          ) : null}
+          <RowsCard>
+            <SettingRow icon="photo" title={k.seePhotos} detail={k.photosHint} onPress={() => router.push('/fotos')} />
+          </RowsCard>
+        </View>
       )}
     </ScrollView>
   );

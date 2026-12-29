@@ -1,6 +1,6 @@
 // Lo común de las imágenes para compartir: el marco de la vista previa, y guardarla o compartirla.
 import { type ReactNode, type RefObject, useState } from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import type Svg from 'react-native-svg';
 
 import { IMAGE_SCALE, IMAGE_SIZES, type ImageShape } from '@/domain/outing-image';
@@ -8,7 +8,8 @@ import { useT } from '@/i18n';
 import { space, useTheme } from '@/theme';
 import { CAN_SAVE_IMAGE, CAN_SHARE_IMAGE, saveImage, shareImage } from '@/ui/image-files';
 import { Warning, Wide } from '@/ui/pieces';
-import { Button, Txt } from '@/ui/primitives';
+import { Icon } from '@/ui/icon';
+import { Button, IconButton, Txt } from '@/ui/primitives';
 import { Squares } from '@/ui/squares';
 import { svgToPng } from '@/ui/svg-png';
 
@@ -76,6 +77,52 @@ export function useImageSend(drawing: RefObject<Svg | null>, shape: ImageShape, 
   return { send, busy, message, clearMessage: () => setMessage(null) };
 }
 
+/** Los mismos dos botones, arriba a la derecha: así siguen a la vista mientras se cambia la imagen. */
+export function ImageHeaderActions({ sender: { send, busy } }: { sender: ReturnType<typeof useImageSend> }) {
+  const c = useTheme();
+  const k = useT().image;
+  const how = CAN_SHARE_IMAGE ? 'share' : 'save';
+  if (!CAN_SHARE_IMAGE && !CAN_SAVE_IMAGE) return null;
+  return (
+    <View style={{ marginRight: -10, flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
+      {CAN_SHARE_IMAGE && CAN_SAVE_IMAGE ? (
+        <IconButton icon="import" label={k.save} disabled={busy} onPress={() => send('save')} />
+      ) : null}
+      <Pressable
+        accessibilityRole="button"
+        disabled={busy}
+        onPress={() => send(how)}
+        style={({ pressed }) => ({
+          minHeight: 46,
+          paddingHorizontal: 18,
+          borderRadius: 15,
+          backgroundColor: c.accent,
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 9,
+          opacity: busy ? 0.6 : pressed ? 0.75 : 1,
+        })}>
+        <Icon name={how === 'share' ? 'share' : 'import'} size={22} color={c.onAccent} mono />
+        <Txt style={{ fontSize: 16, fontWeight: '600', color: c.onAccent }}>
+          {how === 'share' ? k.share : k.download}
+        </Txt>
+      </Pressable>
+    </View>
+  );
+}
+
+/** Cómo salió guardarla o compartirla. */
+export function ImageMessage({ message }: { message: ReturnType<typeof useImageSend>['message'] }) {
+  if (!message) return null;
+  return message.ok ? (
+    <Txt accessibilityLiveRegion="polite" style={{ textAlign: 'center' }}>
+      {message.text}
+    </Txt>
+  ) : (
+    <Warning>{message.text}</Warning>
+  );
+}
+
 export function ImageActions({
   sender: { send, busy, message },
   waiting,
@@ -105,13 +152,7 @@ export function ImageActions({
           </View>
         ) : null}
       </View>
-      {message?.ok ? (
-        <Txt accessibilityLiveRegion="polite" style={{ textAlign: 'center' }}>
-          {message.text}
-        </Txt>
-      ) : message ? (
-        <Warning>{message.text}</Warning>
-      ) : null}
+      <ImageMessage message={message} />
     </Wide>
   );
 }

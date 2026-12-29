@@ -9,7 +9,17 @@ import { shortDate } from '@/domain/logging';
 import { useT } from '@/i18n';
 import { radius, useTheme } from '@/theme';
 
-export function BodyPhoto({ photo, whole }: { photo: Photo; /** Se ve completa, sin recortar. */ whole?: boolean }) {
+export function BodyPhoto({
+  photo,
+  whole,
+  fill,
+}: {
+  photo: Photo;
+  /** Se ve completa, sin recortar. */
+  whole?: boolean;
+  /** Ocupa todo lo que la contiene. */
+  fill?: boolean;
+}) {
   const c = useTheme();
   const k = useT();
   const [image, setImage] = useState<{ id: string; jpeg: string } | null>(null);
@@ -21,7 +31,11 @@ export function BodyPhoto({ photo, whole }: { photo: Photo; /** Se ve completa, 
     };
   }, [photo.id]);
   return (
-    <View style={{ aspectRatio: 3 / 4, borderRadius: radius.md, overflow: 'hidden', backgroundColor: c.surfaceRaised }}>
+    <View
+      style={[
+        { overflow: 'hidden', backgroundColor: c.surfaceRaised },
+        fill ? { flex: 1 } : { aspectRatio: 3 / 4, borderRadius: radius.md },
+      ]}>
       {image?.id === photo.id ? (
         <Image
           source={{ uri: `data:image/jpeg;base64,${image.jpeg}` }}

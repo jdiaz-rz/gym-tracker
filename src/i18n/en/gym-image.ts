@@ -26,9 +26,17 @@ export const gymImage: Dict['gymImage'] = {
   },
   figure: 'Rest of the body',
   figureAuto: 'Automatic',
+  parts: { fondo: 'Backdrop', cuerpo: 'Body', datos: 'Data', letra: 'Text' },
+  drawing: 'Drawing',
   toneTitle: 'Tone',
   tones: { negro: 'Black', gris: 'Gray', blanco: 'White' },
   textColor: 'Text color',
+  textHint: 'If you choose a light background, the text turns black by itself.',
+  bodyHint: 'The muscles you worked',
+  withWeights: 'With your weights',
+  totals: (time, kg) =>
+    time && kg ? 'Sets, time and weight' : time ? 'Sets and time' : kg ? 'Sets and weight' : 'Sets',
+  totalsHint: { dia: 'The workout’s total', mes: 'The month’s total', anio: 'The year’s total' },
   backLocked: (name, level) => `${name}, earned at level ${level}`,
   chips: {
     body: 'Body',
@@ -55,5 +63,5 @@ export const gymImage: Dict['gymImage'] = {
     movidos: 'Weight times reps, adding up every set.',
     maximo: 'The heaviest weight of each exercise. Assisted machines are left out.',
   },
-  note: 'Records and exercises show your weights. Your body weight and discomforts never appear.',
+  note: 'Your body weight and discomforts never appear.',
 };

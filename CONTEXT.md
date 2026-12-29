@@ -182,7 +182,7 @@ _Evitar_: set
 Lo que se escribió en una serie sin tocar ✓. Se conserva hasta el final del día y Hoy lo avisa, pero no cuenta para el progreso, los récords ni el historial hasta que se guarde.
 
 **Nota del ejercicio**:
-Texto corto que se escribe un día en una variante. Sale la siguiente vez que se hace esa variante y luego solo queda en el historial, salvo que se toque «Mantener», que la muestra una vez más. Es un recordatorio: no cambia lo que sugiere la app, a diferencia de una molestia.
+Texto corto que se escribe un día en una variante. Sale cada vez que se hace esa variante hasta que se quita o se escribe una más nueva; al quitarla sigue en el historial. Es un recordatorio: no cambia lo que sugiere la app, a diferencia de una molestia.
 
 **Nota del día**:
 Texto corto sobre el entreno de una fecha. Se escribe en el resumen y queda en el historial; no vuelve a salir.

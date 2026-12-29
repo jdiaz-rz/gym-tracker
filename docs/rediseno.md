@@ -166,3 +166,7 @@ Sale del tablero «App de entrenamiento: interfaz premium» de Julián. Todo va 
 - **Avisos:** la vista previa no lleva foto. La cuenta en la pantalla bloqueada no lleva la barra de avance (Android no la mueve solo) ni la foto. El widget de Hoy no dice el peso, a propósito, usa la letra del celular y los pedazos de su barra son todos del mismo ancho. Los tres widgets siguen el tablero del 2026-12-28; con la letra del celular los nombres largos bajan de tamaño o van en dos renglones. «Terminar el día», los descansos y la salida tampoco dicen pesos.
 - **Reloj:** lo que el reloj midió y no está anotado se ofrece de a uno, lo más nuevo del deporte que se mira; «Con mapa» solo avisa que hay recorrido, el mapa todavía no se ve. La lista de últimas salidas conserva el estilo de la app.
 - **Menú de deportes:** «Todo» dice cuántos días activos llevas en la semana, no «Tus deportes juntos».
+- **Fotos del cuerpo:** se toman con la cámara del celular. La cámara propia del tablero, con la silueta de guía y el temporizador, está pendiente.
+- **Está ocupada:** al dejar un ejercicio para después se pasa derecho al siguiente, con «Deshacer», y no a la lista.
+- **Resumen del año:** conserva el cuerpo en 3D.
+- **Imagen del entreno, elegir ejercicios:** los ejercicios se marcan ahí mismo, en «Datos», y no en otra pantalla.
