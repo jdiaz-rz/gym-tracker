@@ -1,15 +1,15 @@
 // Lo que se gana al subir de nivel: solo cómo se ven las cosas. Ninguna función de la app depende del nivel.
 import type { GymBack } from './gym-image';
 
-/** Los colores con que se pueden pintar los músculos, además del rojo de siempre. */
+/** Degradados para los músculos de la imagen, de arriba abajo. En la app siguen en rojo, que es su color. */
 export const BODY_TINTS = {
-  azul: '#2F6BD0',
-  naranja: '#D9661F',
-  violeta: '#7E45C9',
-  verde: '#5F8A2C',
+  azul: ['#8FD3FF', '#1E5BD6'],
+  naranja: ['#FFD25A', '#E8481C'],
+  violeta: ['#FF9AD5', '#6B3FD6'],
+  verde: ['#C9F26B', '#12906A'],
 } as const;
 export type BodyTint = keyof typeof BODY_TINTS;
-export const isTint = (v: string | null | undefined): v is BodyTint => !!v && Object.hasOwn(BODY_TINTS, v);
+export const isTint = (v: unknown): v is BodyTint => typeof v === 'string' && Object.hasOwn(BODY_TINTS, v);
 
 /** Cada cuántos niveles cambia la forma de la insignia, y hasta cuál. */
 export const FRAME_EVERY = 10;

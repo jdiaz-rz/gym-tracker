@@ -24,6 +24,7 @@ export const gymImage = {
     morado: 'Morado',
     verde: 'Verde',
   },
+  tints: 'Degradados',
   backLocked: (name: string, level: number) => `${name}, se gana en el nivel ${level}`,
   chips: {
     body: 'Cuerpo',

@@ -1,17 +1,33 @@
-// Elegir el color de los músculos: el rojo de siempre y los que se ganan, con su nivel si todavía no.
+// Los degradados para los músculos de la imagen, que se ganan al subir de nivel. Con candado los que faltan.
+import { useId } from 'react';
 import { Pressable, View } from 'react-native';
+import Svg, { Circle, Defs, LinearGradient, Stop } from 'react-native-svg';
 
 import { BODY_TINTS, type BodyTint, REWARDS } from '@/domain/level-rewards';
 import { useT } from '@/i18n';
 import { touch, useTheme } from '@/theme';
-import { LIT } from '@/ui/body-tones';
 import { Icon } from '@/ui/icon';
 import { Txt } from '@/ui/primitives';
 
-const OPTIONS: { id: BodyTint | 'rojo'; hex: string; level: number }[] = [
-  { id: 'rojo', hex: LIT.base, level: 0 },
-  ...REWARDS.flatMap((r) => (r.kind === 'cuerpo' ? [{ id: r.tint, hex: BODY_TINTS[r.tint], level: r.level }] : [])),
-];
+const OPTIONS = REWARDS.flatMap((r) => (r.kind === 'cuerpo' ? [r] : []));
+
+/** La muestra de un degradado. */
+export function TintDot({ tint, size }: { tint: BodyTint; size: number }) {
+  // En la web los degradados de todos los dibujos comparten nombres.
+  const id = `t${useId().replace(/\W/g, '')}`;
+  const [from, to] = BODY_TINTS[tint];
+  return (
+    <Svg width={size} height={size} viewBox="0 0 10 10">
+      <Defs>
+        <LinearGradient id={id} x1={0} y1={0} x2={0} y2={10} gradientUnits="userSpaceOnUse">
+          <Stop offset={0} stopColor={from} />
+          <Stop offset={1} stopColor={to} />
+        </LinearGradient>
+      </Defs>
+      <Circle cx={5} cy={5} r={5} fill={`url(#${id})`} />
+    </Svg>
+  );
+}
 
 export function TintChoice({
   level,
@@ -20,24 +36,23 @@ export function TintChoice({
 }: {
   level: number;
   value: BodyTint | null;
-  onChange: (tint: BodyTint | null) => void;
+  onChange: (tint: BodyTint) => void;
 }) {
   const c = useTheme();
   const k = useT().level;
   return (
     <View style={{ flexDirection: 'row' }}>
-      {OPTIONS.map((o) => {
-        const locked = o.level > level;
-        const on = o.id === (value ?? 'rojo');
-        const name = k.tints[o.id];
+      {OPTIONS.map(({ tint, level: from }) => {
+        const locked = from > level;
+        const on = tint === value;
         return (
           <Pressable
-            key={o.id}
+            key={tint}
             accessibilityRole="button"
-            accessibilityLabel={locked ? k.locked(name, o.level) : name}
+            accessibilityLabel={locked ? k.locked(k.tints[tint], from) : k.tints[tint]}
             accessibilityState={{ selected: on, disabled: locked }}
             disabled={locked}
-            onPress={() => onChange(o.id === 'rojo' ? null : o.id)}
+            onPress={() => onChange(tint)}
             style={{ flex: 1, alignItems: 'center', gap: 4 }}>
             <View
               style={{
@@ -49,15 +64,9 @@ export function TintChoice({
                 alignItems: 'center',
                 justifyContent: 'center',
               }}>
-              <View
-                style={{
-                  width: touch - 12,
-                  height: touch - 12,
-                  borderRadius: touch / 2,
-                  backgroundColor: o.hex,
-                  opacity: locked ? 0.35 : 1,
-                }}
-              />
+              <View style={{ opacity: locked ? 0.35 : 1 }}>
+                <TintDot tint={tint} size={touch - 12} />
+              </View>
               {locked ? (
                 <View style={{ position: 'absolute' }}>
                   <Icon name="lock" size={18} mono color={c.text} />
@@ -65,7 +74,7 @@ export function TintChoice({
               ) : null}
             </View>
             <Txt variant="small" muted={locked} style={{ fontSize: 13 }}>
-              {locked ? k.name(o.level) : name}
+              {locked ? k.name(from) : k.tints[tint]}
             </Txt>
           </Pressable>
         );

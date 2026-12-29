@@ -1,7 +1,7 @@
 /// <reference types="node" />
 import { levelOf, pointsOf } from '@/domain/level';
 
-import { getTint, isLevelShown, loadGains, saveTint } from '../level';
+import { isLevelShown, loadGains } from '../level';
 import { migrate } from '../migrations';
 import { addOuting } from '../outings';
 import { saveStreakGoal } from '../streak';
@@ -33,9 +33,4 @@ it('se muestra mientras no se oculte, y un color que no existe es el rojo', asyn
   const db = openTestDatabase();
   await migrate(db);
   expect(await isLevelShown(db)).toBe(true);
-  expect(await getTint(db)).toBeNull();
-  await saveTint(db, 'azul');
-  expect(await getTint(db)).toBe('azul');
-  await db.runAsync(`UPDATE setting SET value = 'fucsia' WHERE key = 'body_tint'`);
-  expect(await getTint(db)).toBeNull();
 });

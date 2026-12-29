@@ -8,8 +8,7 @@ import { FLAT_VIEW } from '@/domain/body-2d';
 import type { Spot } from '@/domain/body-spots';
 import { space, useTheme } from '@/theme';
 import { FlatFigure } from '@/ui/body-flat';
-import { useTint } from '@/ui/body-tint';
-import { OFF } from '@/ui/body-tones';
+import { LIT, OFF } from '@/ui/body-tones';
 import { useFigure } from '@/ui/current-figure';
 import { Card, Txt } from '@/ui/primitives';
 import type { Tones } from '@/ui/rank-colors';
@@ -33,8 +32,7 @@ export function BodyPanel({
 }) {
   const figure = useFigure();
   const off = OFF[useTheme().light ? 'light' : 'dark'];
-  const { lit } = useTint().tones;
-  const colors = Object.fromEntries(MUSCLES.map((m) => [m, m === muscle ? lit : off])) as Record<Muscle, Tones>;
+  const colors = Object.fromEntries(MUSCLES.map((m) => [m, m === muscle ? LIT : off])) as Record<Muscle, Tones>;
   return (
     <Card style={{ paddingTop: 18, paddingHorizontal: space.lg, paddingBottom: space.lg }}>
       <GestureHandlerRootView

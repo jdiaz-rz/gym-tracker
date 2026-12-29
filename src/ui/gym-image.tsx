@@ -1,16 +1,24 @@
 // La imagen de un entreno o de un mes: el cuerpo con sus músculos encendidos y los datos debajo. Lo que se ve es lo que sale.
 import type { Ref } from 'react';
-import Svg, { ClipPath, Defs, G, Path, Rect, TSpan, Text } from 'react-native-svg';
+import Svg, { ClipPath, Defs, G, LinearGradient, Rect, Stop, TSpan, Text } from 'react-native-svg';
 
 import { MUSCLES, type Muscle } from '@/domain/anatomy';
 import { FLAT_VIEW } from '@/domain/body-2d';
-import { type Box, type GymBack, type GymImageText, bodyPart, gymImageLayout, tonesOf } from '@/domain/gym-image';
+import {
+  type Box,
+  type GymBack,
+  type GymImageText,
+  bodyPart,
+  gymImageLayout,
+  heightOf,
+  tonesOf,
+} from '@/domain/gym-image';
+import { BODY_TINTS, type BodyTint } from '@/domain/level-rewards';
 import { IMAGE_SIZES, type ImageShape } from '@/domain/outing-image';
 import { FlatDrawing } from '@/ui/body-flat';
 import { COMPARE, OFF } from '@/ui/body-tones';
 import { useFigure } from '@/ui/current-figure';
-import { ICON_SHAPES } from '@/ui/icon-shapes';
-import { drawnType } from '@/ui/outing-image';
+import { ImageBrand, drawnType } from '@/ui/image-brand';
 import { previewWidth } from '@/ui/image-actions';
 import type { Tones } from '@/ui/rank-colors';
 
@@ -25,10 +33,6 @@ export const BACKS: Record<GymBack, { fill: string | null; plain: Tones }> = {
   morado: { fill: '#2C1645', plain: { base: '#472967', light: '#57367A', shade: '#381F54' } },
   verde: { fill: '#17341F', plain: { base: '#2B5236', light: '#386444', shade: '#20422A' } },
 };
-/** La marca de la app, arriba a la derecha, de un solo color. */
-const MARK: Record<ImageShape, number> = { historia: 26, cuadrada: 20 };
-const MARK_PATH = ICON_SHAPES.allSports.map(([, shape]) => ('d' in shape ? shape.d : '')).join('');
-
 /** Con menos alto que esto se ve solo la mitad del cuerpo que se trabajó: entero quedaría diminuto. */
 const SHORT = 190;
 /** Hasta dónde llega cada mitad, en el cuadro del cuerpo. */
@@ -39,6 +43,8 @@ const PARTS = {
 } as const;
 /** Lo que se separan los dos lados, en el cuadro del cuerpo. */
 const APART = 26;
+/** Los tres tonos de un músculo, cada uno con su degradado. */
+const TINTED: Tones = { base: 'url(#tint-base)', light: 'url(#tint-light)', shade: 'url(#tint-shade)' };
 
 export function GymImage({
   ref,
@@ -47,6 +53,7 @@ export function GymImage({
   muscles,
   textColor,
   bodyColor,
+  tint,
   back,
   body,
 }: {
@@ -56,6 +63,7 @@ export function GymImage({
   muscles: Muscle[];
   textColor: string;
   bodyColor: string;
+  tint: BodyTint | null;
   back: GymBack;
   /** Se ve el cuerpo. */
   body: boolean;
@@ -68,10 +76,8 @@ export function GymImage({
   return (
     <Svg ref={ref} width={shown} height={(shown * height) / width} viewBox={`0 0 ${width} ${height}`}>
       {BACKS[back].fill ? <Rect width={width} height={height} fill={BACKS[back].fill} /> : null}
-      {body ? <Bodies box={at.body} muscles={muscles} color={bodyColor} plain={BACKS[back].plain} /> : null}
-      <G transform={`translate(${at.right - MARK[shape]} ${at.side * 0.75}) scale(${MARK[shape] / 24})`}>
-        <Path d={MARK_PATH} fill={textColor} />
-      </G>
+      {body ? <Bodies box={at.body} muscles={muscles} color={bodyColor} tint={tint} plain={BACKS[back].plain} /> : null}
+      <ImageBrand shape={shape} color={textColor} />
       <Text x={at.side} y={at.kickerY} fontSize={at.kickerSize} {...soft}>
         {text.kicker}
       </Text>
@@ -131,14 +137,28 @@ export function GymImage({
 }
 
 /** El cuerpo de frente y de espalda, lo más grande que quepa y centrado. */
-function Bodies({ box, muscles, color, plain }: { box: Box; muscles: Muscle[]; color: string; plain: Tones }) {
+function Bodies({
+  box,
+  muscles,
+  color,
+  tint,
+  plain,
+}: {
+  box: Box;
+  muscles: Muscle[];
+  color: string;
+  tint: BodyTint | null;
+  plain: Tones;
+}) {
   const { front, back } = useFigure();
   const part = PARTS[box.height < SHORT ? bodyPart(muscles) : 'todo'];
   const whole = FLAT_VIEW.width * 2 + APART;
   const scale = Math.min(box.height / part.height, box.width / whole);
   const left = box.x + (box.width - whole * scale) / 2;
   const top = box.y + (box.height - part.height * scale) / 2;
-  const tones = tonesOf(color);
+  const tones = tint ? TINTED : tonesOf(color);
+  const [from, to] = BODY_TINTS[tint ?? 'azul'].map(tonesOf);
+  const lit = heightOf([front, back], muscles);
   const colors = Object.fromEntries(MUSCLES.map((m) => [m, muscles.includes(m) ? tones : plain])) as Record<
     Muscle,
     Tones
@@ -150,6 +170,19 @@ function Bodies({ box, muscles, color, plain }: { box: Box; muscles: Muscle[]; c
         <ClipPath id="bodyPart">
           <Rect x={box.x} y={top} width={box.width} height={part.height * scale} />
         </ClipPath>
+        {(['base', 'light', 'shade'] as const).map((tone) => (
+          <LinearGradient
+            key={tone}
+            id={`tint-${tone}`}
+            x1={0}
+            y1={lit.from}
+            x2={0}
+            y2={lit.to}
+            gradientUnits="userSpaceOnUse">
+            <Stop offset={0} stopColor={from[tone]} />
+            <Stop offset={1} stopColor={to[tone]} />
+          </LinearGradient>
+        ))}
       </Defs>
       <G clipPath="url(#bodyPart)">
         {[front, back].map((side, i) => (

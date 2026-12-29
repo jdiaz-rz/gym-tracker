@@ -10,9 +10,18 @@ import { SlideBar } from '@/ui/slide-bar';
 
 const RAINBOW = [0, 1, 2, 3, 4, 5, 6].map((n) => mixColor(n / 6, 0.55));
 
-export function ColorChoice({ value, onChange }: { value: string; onChange: (hex: string) => void }) {
+export function ColorChoice({
+  value,
+  off,
+  onChange,
+}: {
+  value: string;
+  /** Manda otra cosa: ninguno sale elegido. */ off?: boolean;
+  onChange: (hex: string) => void;
+}) {
   const c = useTheme();
   const k = useT().image.color;
+  const shown = off ? null : value;
   const known = IMAGE_COLORS.some((o) => o.hex === value);
   const [open, setOpen] = useState(!known);
   const [bars, setBars] = useState(() => splitColor(value));
@@ -29,7 +38,7 @@ export function ColorChoice({ value, onChange }: { value: string; onChange: (hex
             key={o.id}
             accessibilityRole="button"
             accessibilityLabel={k.names[o.id]}
-            accessibilityState={{ selected: o.hex === value }}
+            accessibilityState={{ selected: o.hex === shown }}
             onPress={() => {
               setBars(splitColor(o.hex));
               onChange(o.hex);
@@ -41,7 +50,7 @@ export function ColorChoice({ value, onChange }: { value: string; onChange: (hex
                 height: 44,
                 borderRadius: 22,
                 borderWidth: 2,
-                borderColor: o.hex === value ? c.text : 'transparent',
+                borderColor: o.hex === shown ? c.text : 'transparent',
                 alignItems: 'center',
                 justifyContent: 'center',
               }}>

@@ -26,6 +26,7 @@ export const gymImage: Dict['gymImage'] = {
     morado: 'Purple',
     verde: 'Green',
   },
+  tints: 'Gradients',
   backLocked: (name, level) => `${name}, earned at level ${level}`,
   chips: {
     body: 'Body',

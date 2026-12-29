@@ -1,20 +1,13 @@
 // La imagen de una salida para compartir: el fondo, la línea del recorrido y los datos. Lo que se ve es lo que sale.
 import type { Ref } from 'react';
-import { Platform, type TextStyle } from 'react-native';
 import Svg, { Defs, Image, LinearGradient, Polyline, Rect, Stop, TSpan, Text } from 'react-native-svg';
 
 import { IMAGE_SIZES, type ImageShape, imageText } from '@/domain/outing-image';
 import { MAP } from '@/map/provider';
-import { FONT_FAMILY } from '@/theme';
+import { ImageBrand, drawnType } from '@/ui/image-brand';
 
-/** La letra de la app dentro de un dibujo. En Android el grosor va aparte y esa pieza le pega lo demás detrás. */
-export function drawnType(weight: number, width: number) {
-  if (Platform.OS === 'web')
-    return {
-      style: { fontFamily: FONT_FAMILY, fontVariationSettings: `'wght' ${weight}, 'wdth' ${width}` } as TextStyle,
-    };
-  return { fontFamily: FONT_FAMILY, fontWeight: weight, fontVariationSettings: `, 'wdth' ${width}` };
-}
+/** Hasta dónde se aclara u oscurece el mapa detrás de la marca. */
+const BRAND_SHADE = 84;
 
 export function OutingImage({
   ref,
@@ -61,12 +54,17 @@ export function OutingImage({
           <Stop offset="0.65" stopColor={shade} stopOpacity="0.96" />
           <Stop offset="1" stopColor={shade} stopOpacity="0.96" />
         </LinearGradient>
+        <LinearGradient id="brandShade" x1="0" y1="0" x2="0" y2="1">
+          <Stop offset="0" stopColor={shade} stopOpacity="0.9" />
+          <Stop offset="1" stopColor={shade} stopOpacity="0" />
+        </LinearGradient>
       </Defs>
       {background ? <Rect width={width} height={height} fill={background} /> : null}
       {mapUri ? (
         <>
           <Image href={{ uri: mapUri }} width={width} height={height} preserveAspectRatio="none" />
           <Rect y={height * 0.42} width={width} height={height * 0.58} fill="url(#shade)" />
+          <Rect width={width} height={BRAND_SHADE} fill="url(#brandShade)" />
         </>
       ) : null}
       {lines.map(({ gap, points }, i) => (
@@ -82,6 +80,7 @@ export function OutingImage({
           strokeLinejoin="round"
         />
       ))}
+      <ImageBrand shape={shape} color={textColor} />
       {amount ? (
         <Text x={at.side - 2} y={at.bigY} fontSize={at.big} fill={textColor} {...drawnType(650, 116)}>
           {amount}
@@ -133,5 +132,5 @@ export function routePad(shape: ImageShape, distance: string | null, values: str
   const { height } = IMAGE_SIZES[shape];
   const tall = shape === 'historia';
   const bottom = height - imageText(shape, distance, values).top + (tall ? 40 : 18);
-  return { top: tall ? 64 : 24, right: 44, bottom, left: 44 };
+  return { top: tall ? 64 : 46, right: 44, bottom, left: 44 };
 }

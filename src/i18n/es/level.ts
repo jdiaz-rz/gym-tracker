@@ -22,13 +22,11 @@ export const level = {
   goalHint: (days: number) => `${days === 1 ? '1 día activo' : `${days} días activos`}, en cualquier deporte`,
   rules: (days: number) =>
     `Cuentan hasta ${days} días por semana, y hacer más series no da más. Descansar no quita puntos.`,
-  tint: 'Color de los músculos',
-  tintNote: 'Se ve en el cuerpo de toda la app. Los rangos conservan sus colores.',
-  tints: { rojo: 'Rojo', azul: 'Azul', naranja: 'Naranja', violeta: 'Violeta', verde: 'Verde' },
+  tints: { azul: 'Azul', naranja: 'Naranja', violeta: 'Violeta', verde: 'Verde' },
   locked: (name: string, n: number) => `${name}, se gana en el nivel ${n}`,
   rewardsTitle: 'Lo que se gana',
   rewards: {
-    body: (color: string) => `Músculos en ${color.toLowerCase()}`,
+    body: (color: string) => `Degradado ${color.toLowerCase()} para la imagen`,
     back: (name: string) => `Fondo ${name.toLowerCase()} para la imagen`,
     badge: 'Insignia nueva',
   },

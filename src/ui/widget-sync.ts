@@ -20,8 +20,7 @@ import { weekFace } from '@/domain/widget-week';
 import { texts } from '@/i18n';
 
 import { TodayWidget } from '../../modules/today-widget';
-import { tintNow } from './body-tint';
-import { OFF } from './body-tones';
+import { LIT, OFF, SOFT } from './body-tones';
 import { figureSexNow } from './current-figure';
 import { EXERCISE_PICTURES } from './exercise-pictures';
 
@@ -72,12 +71,11 @@ export async function widgetDays(db: SQLiteDatabase) {
 
 async function sync(db: SQLiteDatabase): Promise<void> {
   const figure = FIGURES[figureSexNow()];
-  const { tones } = tintNow();
   const days = await widgetDays(db);
   TodayWidget?.update(
     JSON.stringify({
       // El widget dibuja el cuerpo por su cuenta, para que siga al tema del celular.
-      figure: { front: figure.front, back: figure.back, view: FLAT_VIEW, lit: tones.lit, off: OFF, dim: tones.soft },
+      figure: { front: figure.front, back: figure.back, view: FLAT_VIEW, lit: LIT, off: OFF, dim: SOFT },
       days: days.map(({ today, ...d }) => ({
         ...d,
         today: today && ready(today),

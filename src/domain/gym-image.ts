@@ -2,7 +2,9 @@
 import type { Dict } from '@/i18n/es';
 
 import { type Muscle, zoneOf } from './anatomy';
+import type { FlatSide } from './body-2d';
 import { type GymImageData, type GymItem, type Picked, sharedUnit } from './gym-image-pick';
+import { type BodyTint, isTint } from './level-rewards';
 import { capitalize, longDate, setText, loadText } from './logging';
 import { IMAGE_SIZES, type ImageShape, imageText, isColor } from './outing-image';
 import { formatClock } from './rest';
@@ -35,6 +37,8 @@ export type GymLook = {
   weight: GymWeight;
   textColor: string;
   bodyColor: string;
+  /** El degradado de los músculos, en vez de `bodyColor`. */
+  tint: BodyTint | null;
   stats: Record<GymStat, boolean>;
 };
 
@@ -44,6 +48,7 @@ const FIRST: GymLook = {
   shape: 'historia',
   weight: 'movidos',
   ...COLORS.negro,
+  tint: null,
   stats: {
     sets: true,
     time: true,
@@ -89,6 +94,7 @@ export function readGymLook(text: string | null): GymLook {
     weight: saved.weight === 'maximo' ? 'maximo' : 'movidos',
     textColor: isColor(saved.textColor) ? saved.textColor : COLORS[back].textColor,
     bodyColor: isColor(saved.bodyColor) ? saved.bodyColor : COLORS[back].bodyColor,
+    tint: isTint(saved.tint) ? saved.tint : null,
     stats: Object.fromEntries((Object.keys(FIRST.stats) as GymStat[]).map((id) => [id, stat(id)])) as Record<
       GymStat,
       boolean
@@ -198,7 +204,7 @@ const TEXT: Record<
   { top: number; kicker: number; title: number; big: number; unit: number; note: number; line: number; gap: number }
 > = {
   historia: { top: 56, kicker: 16, title: 44, big: 72, unit: 22, note: 17, line: 17, gap: 24 },
-  cuadrada: { top: 20, kicker: 12, title: 30, big: 46, unit: 16, note: 12.5, line: 12.5, gap: 13 },
+  cuadrada: { top: 36, kicker: 12, title: 30, big: 46, unit: 16, note: 12.5, line: 12.5, gap: 13 },
 };
 /** Lo que ocupa una letra, en partes de su tamaño: la ancha de los títulos, la de los nombres y la de los números. */
 const [WIDE, NAME, VALUE] = [0.66, 0.51, 0.56];
@@ -291,4 +297,13 @@ export function tonesOf(hex: string): { base: string; light: string; shade: stri
       )
       .join('')}`.toUpperCase();
   return { base: hex, light: mix(255, 0.18), shade: mix(0, 0.32) };
+}
+
+/** Desde qué altura hasta cuál llegan unos músculos en el dibujo del cuerpo: ahí empieza y termina el degradado. */
+export function heightOf(sides: FlatSide[], muscles: Muscle[]): { from: number; to: number } {
+  const ys = sides
+    .flat()
+    .filter((p) => p.muscle !== null && muscles.includes(p.muscle))
+    .flatMap((p) => [...p.d.matchAll(/-?[\d.]+[ ,]+(-?[\d.]+)/g)].map((m) => Number(m[1])));
+  return ys.length ? { from: Math.min(...ys), to: Math.max(...ys) } : { from: 0, to: 1 };
 }

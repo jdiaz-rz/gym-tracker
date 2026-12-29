@@ -13,6 +13,7 @@ import { Icon } from '@/ui/icon';
 import { Line, PANEL, PanelTitle } from '@/ui/image-look';
 import { Card, Chip, Segments, Txt } from '@/ui/primitives';
 import { Squares } from '@/ui/squares';
+import { TintChoice } from '@/ui/tint-choice';
 
 /** Los fondos, cada uno con su muestra. */
 function Backs({ value, level, onChange }: { value: GymBack; level: number; onChange: (back: GymBack) => void }) {
@@ -78,7 +79,7 @@ export function GymLookEditor({
   exercises,
 }: {
   look: GymLook;
-  /** Para los fondos que se ganan. */
+  /** Para los fondos y los degradados que se ganan. */
   level: number;
   onChange: (look: GymLook) => void;
   /** Los datos que hay para mostrar. */
@@ -151,7 +152,21 @@ export function GymLookEditor({
           value={part}
           onChange={setPart}
         />
-        <ColorChoice key={part} value={look[part]} onChange={(hex) => onChange({ ...look, [part]: hex })} />
+        <ColorChoice
+          key={part}
+          value={look[part]}
+          off={part === 'bodyColor' && look.tint !== null}
+          onChange={(hex) =>
+            onChange(part === 'bodyColor' ? { ...look, bodyColor: hex, tint: null } : { ...look, textColor: hex })
+          }
+        />
+        {part === 'bodyColor' ? (
+          <>
+            <Line />
+            <PanelTitle title={t.gymImage.tints} />
+            <TintChoice level={level} value={look.tint} onChange={(tint) => onChange({ ...look, tint })} />
+          </>
+        ) : null}
       </Card>
     </View>
   );

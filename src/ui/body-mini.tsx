@@ -12,8 +12,7 @@ import { halfOf } from '@/domain/figures-2d';
 import { type RoutineDay, proposedOption } from '@/domain/routine';
 import { space, useTheme } from '@/theme';
 import { FlatDrawing, Hair, MIRROR, Spots } from '@/ui/body-flat';
-import { useTint } from '@/ui/body-tint';
-import { OFF, SPOT, type SpotTone } from '@/ui/body-tones';
+import { LIT, OFF, SOFT, SPOT, type SpotTone } from '@/ui/body-tones';
 import { useFigure } from '@/ui/current-figure';
 import { ScreenTitle, Txt } from '@/ui/primitives';
 import type { Tones } from '@/ui/rank-colors';
@@ -42,10 +41,9 @@ type LitProps = { side: FlatSide; lit: Set<Muscle>; soft?: Set<Muscle>; width: n
 
 function BodyLit({ side, lit, soft, width }: LitProps) {
   const scheme = useTheme().light ? 'light' : 'dark';
-  const { tones } = useTint();
   const { x, y, width: w, height: h } = FLAT_VIEW;
   const colors = Object.fromEntries(
-    MUSCLES.map((m) => [m, lit.has(m) ? tones.lit : soft?.has(m) ? tones.soft[scheme] : OFF[scheme]]),
+    MUSCLES.map((m) => [m, lit.has(m) ? LIT : soft?.has(m) ? SOFT[scheme] : OFF[scheme]]),
   ) as Record<Muscle, Tones>;
   return (
     <Svg width={width} height={(width * h) / w} viewBox={`${x} ${y} ${w} ${h}`}>

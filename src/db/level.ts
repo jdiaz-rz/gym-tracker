@@ -1,14 +1,12 @@
-// El nivel, leído de lo anotado en todos los deportes. Lo único que se guarda es si se muestra y el color del cuerpo.
+// El nivel, leído de lo anotado en todos los deportes. Lo único que se guarda es si se muestra.
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { type Gain, gainsOf } from '@/domain/level';
-import { type BodyTint, isTint } from '@/domain/level-rewards';
 
-import { getSetting, setSetting } from './settings';
+import { getSetting } from './settings';
 import { loadAchievements, loadStreak } from './streak';
 
 export const LEVEL_SHOWN = 'level_shown';
-const TINT = 'body_tint';
 
 export async function loadGains(db: SQLiteDatabase, today: string): Promise<Gain[]> {
   const { weeks, goals } = await loadStreak(db, today);
@@ -21,10 +19,3 @@ export async function loadGains(db: SQLiteDatabase, today: string): Promise<Gain
 }
 
 export const isLevelShown = async (db: SQLiteDatabase) => (await getSetting(db, LEVEL_SHOWN)) !== '0';
-
-/** null: el rojo de siempre. */
-export async function getTint(db: SQLiteDatabase): Promise<BodyTint | null> {
-  const saved = await getSetting(db, TINT);
-  return isTint(saved) ? saved : null;
-}
-export const saveTint = (db: SQLiteDatabase, tint: BodyTint | null) => setSetting(db, TINT, tint ?? '');

@@ -1,10 +1,13 @@
 import { es } from '@/i18n/es';
 
+import type { Muscle } from '../anatomy';
+import { FLAT_BACK, FLAT_FRONT, FLAT_VIEW } from '../body-2d';
 import {
   bodyPart,
   type GymLook,
   gymImageLayout,
   gymImageText,
+  heightOf,
   readGymLook,
   statsOf,
   tonesOf,
@@ -59,6 +62,7 @@ describe('el fondo', () => {
     expect(withBack(look, 'claro')).toMatchObject({ back: 'claro', textColor: '#0A0A0A', bodyColor: '#A31E1E' });
     expect(withBack(withBack(look, 'rojo'), 'negro')).toEqual(look);
     expect(withBack({ ...look, bodyColor: '#00AA00' }, 'rojo').bodyColor).toBe('#00AA00');
+    expect(withBack({ ...look, tint: 'azul' }, 'rojo').tint).toBe('azul');
   });
   it('lo guardado antes de tener estos fondos sigue igual', () => {
     expect(readGymLook('{"back":"transparente"}')).toMatchObject({ back: 'transparente', body: true });
@@ -220,6 +224,19 @@ it('lo guardado y dañado vuelve a lo de fábrica', () => {
   expect(readGymLook('{mal')).toEqual(look);
   expect(readGymLook('{"textColor":"rojo","weight":"otro","stats":{"list":true,"sets":3}}')).toEqual(list);
   expect(readGymLook('{"weight":"maximo"}')).toEqual(max);
+});
+
+it('el degradado va del músculo trabajado más alto al más bajo', () => {
+  const both = [FLAT_FRONT, FLAT_BACK];
+  const [chest, legs, all] = [['pecho'], ['cuadriceps'], ['pecho', 'cuadriceps']].map((m) =>
+    heightOf(both, m as Muscle[]),
+  );
+  expect(chest.from).toBeGreaterThan(FLAT_VIEW.y);
+  expect(chest.to).toBeLessThan(legs.to);
+  expect(all).toEqual({ from: chest.from, to: legs.to });
+  expect(heightOf(both, [])).toEqual({ from: 0, to: 1 });
+  expect(readGymLook('{"tint":"azul"}').tint).toBe('azul');
+  expect(readGymLook('{"tint":"fucsia"}').tint).toBeNull();
 });
 
 it('la mitad del cuerpo y los tonos', () => {
