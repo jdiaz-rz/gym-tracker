@@ -125,7 +125,6 @@ export const es = {
       hint: 'Automático usa el tema de tu celular.',
     },
     groups: {
-      body: 'Tu cuerpo',
       training: 'Entrenamiento',
       calendar: 'Calendario',
       machines3d: 'Ejercicios en 3D',
@@ -166,7 +165,8 @@ export const es = {
       off: 'Los cambios valen solo para hoy. En Editar hoy los puedes pasar a tu rutina.',
     },
     alerts: {
-      detail: 'Descanso, salidas y recordatorios',
+      row: 'Avisos y widget',
+      detail: 'Descanso, salidas y pantalla de inicio',
       now: 'ahora',
       looks: 'Así se ve un aviso.',
       /** El ejemplo de arriba. */

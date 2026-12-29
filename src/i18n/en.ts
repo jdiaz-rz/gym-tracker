@@ -126,7 +126,6 @@ export const en: Dict = {
       hint: 'Automatic uses your phone’s theme.',
     },
     groups: {
-      body: 'Your body',
       training: 'Training',
       calendar: 'Calendar',
       machines3d: 'Exercises in 3D',
@@ -167,7 +166,8 @@ export const en: Dict = {
       off: 'They count for today only. In Edit today you can move them all.',
     },
     alerts: {
-      detail: 'Rest, outings and reminders',
+      row: 'Alerts and widget',
+      detail: 'Rest, outings and home screen',
       now: 'now',
       looks: 'This is how an alert looks.',
       sample: { exerciseName: 'Chest press', set: 3, of: 3, load: '60 kg', reps: '8 to 10 reps' },

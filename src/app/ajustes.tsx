@@ -132,7 +132,7 @@ export default function SettingsScreen() {
           detail={s?.bodyLog ? t.bodyLog.rowOn : t.bodyLog.rowOff}
           onPress={open('cuerpo')}
         />
-        <SettingRow icon="bell" title={k.sections.avisos} detail={k.alerts.detail} onPress={open('avisos')} />
+        <SettingRow icon="bell" title={k.alerts.row} detail={k.alerts.detail} onPress={open('avisos')} />
         <SettingRow
           icon="plates"
           title={k.sections.discos}
