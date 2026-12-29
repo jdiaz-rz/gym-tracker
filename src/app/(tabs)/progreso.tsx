@@ -13,6 +13,7 @@ import { BodyWeightChart } from '@/ui/body-weight-chart';
 import { MonthCalendar } from '@/ui/calendar';
 import { goalEnds } from '@/domain/records';
 import { GoalBar, drawingOf } from '@/ui/goal-bar';
+import { LonelyLevelCard } from '@/ui/level-parts';
 import { usePlates } from '@/ui/plates';
 import { PageTabs } from '@/ui/page-tabs';
 import { Pages } from '@/ui/pages';
@@ -133,6 +134,7 @@ export default function ProgressScreen() {
             content: (
               <View style={{ marginTop: 14 }}>
                 <MonthCalendar key={mes ?? 'hoy'} initial={initial} />
+                <LonelyLevelCard today={today} style={{ marginTop: space.lg }} />
                 <StreakSection today={today} />
                 <BodyWeightChart />
                 <BodyLogCard />

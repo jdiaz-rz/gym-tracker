@@ -1,7 +1,7 @@
-// Perfil: peso corporal, objetivo, nivel y con quién se compara la fuerza.
+// Perfil: peso corporal, objetivo, experiencia y con quién se compara la fuerza.
 export const profile = {
   title: 'Perfil',
-  empty: 'Peso, objetivo, nivel y comparación',
+  empty: 'Peso, objetivo, experiencia y comparación',
   weight: 'Peso corporal',
   weightToday: (unit: string) => `Tu peso de hoy (${unit})`,
   save: 'Anotar mi peso de hoy',
@@ -16,7 +16,7 @@ export const profile = {
   yesRemove: 'Sí, borrar',
   goal: 'Objetivo',
   goals: { fuerza: 'Fuerza', musculo: 'Ganar músculo', forma: 'Estar en forma' },
-  level: 'Nivel',
+  level: 'Experiencia',
   levels: { principiante: 'Principiante', intermedio: 'Intermedio', avanzado: 'Avanzado' },
   usedInAi: 'Son opcionales. Se agregan a las instrucciones de «Crear con una IA». Toca el elegido para quitarlo.',
   compare: 'Con quién comparar tu fuerza',
@@ -37,7 +37,7 @@ export const profile = {
     'Se guarda solo en este celular, en las copias que hagas y, si la tienes activada, en la copia de Google de tu Android.',
   deleteAll: 'Borrar mi perfil',
   confirmDelete: '¿Borrar tu perfil?',
-  loses: 'tu objetivo, tu nivel, con quién te comparas, tu fecha de nacimiento y todo tu peso corporal.',
+  loses: 'tu objetivo, tu experiencia, con quién te comparas, tu fecha de nacimiento y todo tu peso corporal.',
   keeps: 'tus entrenamientos.',
   deleteNote:
     'No se puede deshacer. Las copias que ya guardaste en un archivo no cambian: bórralas aparte si lo necesitas.',

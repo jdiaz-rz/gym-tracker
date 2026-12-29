@@ -26,6 +26,7 @@ export type Streak = {
   /** La que sale de la rutina. */
   suggested: number;
   paused: Set<string>;
+  goals: GoalChange[];
 };
 
 async function readGoal(db: SQLiteDatabase, suggested: number, monday: string): Promise<GoalChange[]> {
@@ -62,7 +63,7 @@ export async function loadStreak(db: SQLiteDatabase, today: string): Promise<Str
   );
   const trained = rows.map((r) => r.date);
   const weeks = streakWeeks({ trained, goals, deloads: await deloadWeeks(db), paused, today });
-  return { weeks, goal: goalOf(goals, monday), suggested, paused };
+  return { weeks, goal: goalOf(goals, monday), suggested, paused, goals };
 }
 
 /** Desde esta semana. Si es la que sale de la rutina, vuelve a seguirla. */

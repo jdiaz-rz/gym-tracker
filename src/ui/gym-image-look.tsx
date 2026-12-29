@@ -4,54 +4,67 @@ import { Pressable, View } from 'react-native';
 
 import { GYM_BACKS, type GymBack, type GymLook, type GymStat, withBack } from '@/domain/gym-image';
 import type { GymImageData } from '@/domain/gym-image-pick';
+import { backLevel } from '@/domain/level-rewards';
 import { useT } from '@/i18n';
 import { space, useTheme } from '@/theme';
 import { ColorChoice } from '@/ui/color-choice';
+import { BACKS } from '@/ui/gym-image';
+import { Icon } from '@/ui/icon';
 import { Line, PANEL, PanelTitle } from '@/ui/image-look';
 import { Card, Chip, Segments, Txt } from '@/ui/primitives';
 import { Squares } from '@/ui/squares';
 
-const FILL = { negro: '#0A0A0A', rojo: '#761414', claro: '#F0F0F0', transparente: 'transparent' } as const;
-
 /** Los fondos, cada uno con su muestra. */
-function Backs({ value, onChange }: { value: GymBack; onChange: (back: GymBack) => void }) {
+function Backs({ value, level, onChange }: { value: GymBack; level: number; onChange: (back: GymBack) => void }) {
   const c = useTheme();
-  const names = useT().gymImage.backs;
+  const t = useT();
+  const { backs: names, backLocked } = t.gymImage;
   return (
-    <View style={{ flexDirection: 'row', gap: space.xs }}>
-      {GYM_BACKS.map((back) => (
-        <Pressable
-          key={back}
-          accessibilityRole="button"
-          accessibilityLabel={names[back]}
-          accessibilityState={{ selected: back === value }}
-          onPress={() => onChange(back)}
-          style={{ flex: 1, gap: 6 }}>
-          <View
-            style={{
-              height: 56,
-              padding: 3,
-              borderWidth: 2,
-              borderRadius: 16,
-              borderColor: back === value ? c.text : 'transparent',
-            }}>
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: space.md }}>
+      {GYM_BACKS.map((back) => {
+        const from = backLevel(back) ?? 0;
+        const locked = from > level;
+        return (
+          <Pressable
+            key={back}
+            accessibilityRole="button"
+            accessibilityLabel={locked ? backLocked(names[back], from) : names[back]}
+            accessibilityState={{ selected: back === value, disabled: locked }}
+            disabled={locked}
+            onPress={() => onChange(back)}
+            style={{ width: '25%', paddingHorizontal: 2, gap: 6 }}>
             <View
               style={{
-                flex: 1,
-                borderRadius: 11,
-                overflow: 'hidden',
-                backgroundColor: FILL[back],
-                borderWidth: 1,
-                borderColor: c.border,
+                height: 56,
+                padding: 3,
+                borderWidth: 2,
+                borderRadius: 16,
+                borderColor: back === value ? c.text : 'transparent',
               }}>
-              {back === 'transparente' ? <Squares width={90} height={50} /> : null}
+              <View
+                style={{
+                  flex: 1,
+                  borderRadius: 11,
+                  overflow: 'hidden',
+                  backgroundColor: BACKS[back].fill ?? 'transparent',
+                  opacity: locked ? 0.45 : 1,
+                  borderWidth: 1,
+                  borderColor: c.border,
+                }}>
+                {back === 'transparente' ? <Squares width={90} height={50} /> : null}
+              </View>
+              {locked ? (
+                <View style={{ position: 'absolute', top: 17, left: 0, right: 0, alignItems: 'center' }}>
+                  <Icon name="lock" size={20} mono color="#FFFFFF" />
+                </View>
+              ) : null}
             </View>
-          </View>
-          <Txt variant="small" numberOfLines={1} style={{ textAlign: 'center', fontWeight: '600', fontSize: 13 }}>
-            {names[back]}
-          </Txt>
-        </Pressable>
-      ))}
+            <Txt variant="small" numberOfLines={1} style={{ textAlign: 'center', fontWeight: '600', fontSize: 13 }}>
+              {locked ? t.level.name(from) : names[back]}
+            </Txt>
+          </Pressable>
+        );
+      })}
     </View>
   );
 }
@@ -61,9 +74,12 @@ export function GymLookEditor({
   onChange,
   stats,
   kind,
+  level,
   exercises,
 }: {
   look: GymLook;
+  /** Para los fondos que se ganan. */
+  level: number;
   onChange: (look: GymLook) => void;
   /** Los datos que hay para mostrar. */
   stats: GymStat[];
@@ -81,7 +97,7 @@ export function GymLookEditor({
     <View style={{ marginTop: space.xl, gap: space.sm }}>
       <Card style={PANEL}>
         <PanelTitle icon="gallery" title={k.back.title} />
-        <Backs value={look.back} onChange={(back) => onChange(withBack(look, back))} />
+        <Backs level={level} value={look.back} onChange={(back) => onChange(withBack(look, back))} />
         <Line />
         <PanelTitle icon="shape" title={k.shape.title} />
         <Segments

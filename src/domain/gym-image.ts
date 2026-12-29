@@ -13,7 +13,8 @@ export type GymStat = 'sets' | 'time' | 'kg' | 'records' | 'list' | 'sum' | 'top
 const MOVED_STATS: GymStat[] = ['sets', 'time', 'kg', 'records', 'rank', 'list'];
 const MAX_STATS: GymStat[] = ['sets', 'time', 'tops', 'sum', 'total', 'rank'];
 export type GymWeight = 'movidos' | 'maximo';
-export const GYM_BACKS = ['negro', 'rojo', 'claro', 'transparente'] as const;
+/** Los cuatro últimos se ganan al subir de nivel (`level-rewards.ts`). */
+export const GYM_BACKS = ['negro', 'rojo', 'claro', 'transparente', 'grafito', 'azul', 'morado', 'verde'] as const;
 export type GymBack = (typeof GYM_BACKS)[number];
 /** Con qué letra y qué músculos se lee bien cada fondo. */
 const COLORS: Record<GymBack, Pick<GymLook, 'textColor' | 'bodyColor'>> = {
@@ -21,6 +22,10 @@ const COLORS: Record<GymBack, Pick<GymLook, 'textColor' | 'bodyColor'>> = {
   rojo: { textColor: '#FFFFFF', bodyColor: '#FFFFFF' },
   claro: { textColor: '#0A0A0A', bodyColor: '#A31E1E' },
   transparente: { textColor: '#FFFFFF', bodyColor: '#E03131' },
+  grafito: { textColor: '#FFFFFF', bodyColor: '#E03131' },
+  azul: { textColor: '#FFFFFF', bodyColor: '#7FB2FF' },
+  morado: { textColor: '#FFFFFF', bodyColor: '#C79BFF' },
+  verde: { textColor: '#FFFFFF', bodyColor: '#A5D66B' },
 };
 export type GymLook = {
   back: GymBack;

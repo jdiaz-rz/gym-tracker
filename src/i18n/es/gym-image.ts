@@ -14,7 +14,17 @@ export const gymImage = {
   rankUp: (rank: string, muscle: string) => `Nuevo rango: ${rank} en ${low(muscle)}`,
   firstRank: (rank: string, muscle: string) => `Primer rango: ${rank} en ${low(muscle)}`,
   body: 'Músculos',
-  backs: { negro: 'Negro', rojo: 'Rojo', claro: 'Claro', transparente: 'Sin fondo' },
+  backs: {
+    negro: 'Negro',
+    rojo: 'Rojo',
+    claro: 'Claro',
+    transparente: 'Sin fondo',
+    grafito: 'Grafito',
+    azul: 'Azul',
+    morado: 'Morado',
+    verde: 'Verde',
+  },
+  backLocked: (name: string, level: number) => `${name}, se gana en el nivel ${level}`,
   chips: {
     body: 'Cuerpo',
     sets: 'Series',

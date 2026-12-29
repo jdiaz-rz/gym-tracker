@@ -3,7 +3,7 @@ import type { Dict } from '../es';
 
 export const profile: Dict['profile'] = {
   title: 'Profile',
-  empty: 'Weight, goal, level and comparison',
+  empty: 'Weight, goal, experience and comparison',
   weight: 'Body weight',
   weightToday: (unit) => `Your weight today (${unit})`,
   save: "Log today's weight",
@@ -18,7 +18,7 @@ export const profile: Dict['profile'] = {
   yesRemove: 'Yes, delete',
   goal: 'Goal',
   goals: { fuerza: 'Strength', musculo: 'Build muscle', forma: 'Stay fit' },
-  level: 'Level',
+  level: 'Experience',
   levels: { principiante: 'Beginner', intermedio: 'Intermediate', avanzado: 'Advanced' },
   usedInAi: 'They’re optional. They’re added to the “Create with an AI” instructions. Tap the chosen one to clear it.',
   compare: 'Who to compare your strength with',
@@ -39,7 +39,7 @@ export const profile: Dict['profile'] = {
     'It’s stored only on this phone, in the backups you make and, if you have it turned on, in your Android’s Google backup.',
   deleteAll: 'Delete my profile',
   confirmDelete: 'Delete your profile?',
-  loses: 'your goal, your level, who you compare with, your date of birth and all your body weight.',
+  loses: 'your goal, your experience, who you compare with, your date of birth and all your body weight.',
   keeps: 'your workouts.',
   deleteNote:
     'This can’t be undone. Backups you already saved to a file don’t change: delete them separately if you need to.',

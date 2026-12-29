@@ -9,6 +9,7 @@ import { type DeloadSettings, getDeloadSettings } from '@/db/deload';
 import { type Body, loadBody } from '@/db/discomfort';
 import { getProfile } from '@/db/profile';
 import { CALORIES_KEY } from '@/db/calories';
+import { LEVEL_SHOWN } from '@/db/level';
 import { getSetting } from '@/db/settings';
 import { isWatchOn } from '@/db/watch';
 import { localDate } from '@/domain/logging';
@@ -52,6 +53,7 @@ export default function SettingsScreen() {
   const today = localDate(new Date());
   const [s, setS] = useState<Status | null>(null);
   const [prefill, togglePrefill] = useFlag('suggest_prefill');
+  const [level] = useFlag(LEVEL_SHOWN);
   const [calories, toggleCalories] = useFlag(CALORIES_KEY);
 
   useFocusEffect(
@@ -151,6 +153,12 @@ export default function SettingsScreen() {
 
       <SectionLabel>{k.groups.body}</SectionLabel>
       <RowsCard>
+        <SettingRow
+          icon="star"
+          title={t.level.title}
+          detail={level ? t.level.showOn : t.level.showOff}
+          onPress={() => router.push('/nivel')}
+        />
         <SettingRow
           icon="photo"
           title={t.bodyLog.title}

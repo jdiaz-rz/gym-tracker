@@ -5,6 +5,7 @@ import { useCallback, useState } from 'react';
 import { Platform, View } from 'react-native';
 
 import { type AutoBackup, getAutoBackup, setAutoBackup } from '@/db/auto-backup';
+import { getTint } from '@/db/level';
 import { getProfile } from '@/db/profile';
 import { currentSummary, getBackupStatus, getSnapshotDate, importData, schemaVersion, undoImport } from '@/db/backup';
 import { countPhotos, importPhotos } from '@/db/body-photos';
@@ -25,6 +26,7 @@ import {
 } from '@/ui/backup-files';
 import { ImportPreview } from '@/ui/backup-import';
 import { CAN_AUTO_BACKUP, runAutoBackup, useAutoBackupVersion } from '@/ui/auto-backup';
+import { setTint } from '@/ui/body-tint';
 import { setFigure } from '@/ui/current-figure';
 import { Icon } from '@/ui/icon';
 import { TextButton } from '@/ui/pieces';
@@ -88,6 +90,7 @@ export function BackupSection() {
   const afterReplace = async (text: string) => {
     rest.refresh();
     setFigure((await getProfile(db)).sex);
+    setTint(await getTint(db));
     setMessage({ text });
     reload();
     if (Platform.OS === 'web') setTimeout(() => window.location.reload(), 1500);

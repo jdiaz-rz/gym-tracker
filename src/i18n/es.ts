@@ -32,6 +32,7 @@ import { routines } from './es/routines';
 import { session } from './es/session';
 import { plan } from './es/plan';
 import { short } from './es/short';
+import { level } from './es/level';
 import { achievements, streak } from './es/streak';
 import { sports } from './es/sports';
 import { summary } from './es/summary';
@@ -81,6 +82,7 @@ export const es = {
   notices,
   short,
   streak,
+  level,
   achievements,
   welcome,
   dayEdit: {

@@ -15,6 +15,7 @@ import { contentWidth, space, useTheme } from '@/theme';
 import { ChosenDay, FilterRow, type SportFilter, WeekStrip, dayLabel } from '@/ui/all-sports-parts';
 import { TimeCard, TotalTiles } from '@/ui/all-sports-totals';
 import { MonthHeader } from '@/ui/calendar';
+import { LevelCard } from '@/ui/level-parts';
 import { MonthDays } from '@/ui/month-days';
 import { monthTime } from '@/ui/month-parts';
 import { openSport } from '@/ui/open-sport';
@@ -91,7 +92,8 @@ export default function AllSportsScreen() {
         ]}>
         <ScreenTitle>{k.name}</ScreenTitle>
 
-        <Card style={{ marginTop: 18, padding: space.lg }}>
+        <LevelCard today={today} style={{ marginTop: 18 }} />
+        <Card style={{ marginTop: space.sm, padding: space.lg }}>
           <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: space.md }}>
             <Txt accessibilityRole="header" variant="heading" style={{ flex: 1 }}>
               {k.week}

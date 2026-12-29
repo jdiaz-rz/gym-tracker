@@ -32,6 +32,7 @@ import { routines } from './en/routines';
 import { session } from './en/session';
 import { plan } from './en/plan';
 import { short } from './en/short';
+import { level } from './en/level';
 import { achievements, streak } from './en/streak';
 import { sports } from './en/sports';
 import { summary } from './en/summary';
@@ -83,6 +84,7 @@ export const en: Dict = {
   notices,
   short,
   streak,
+  level,
   achievements,
   dayEdit: {
     swapNoWeekday: (name) => `${name} is left without a weekday.`,

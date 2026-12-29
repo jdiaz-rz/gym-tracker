@@ -2,6 +2,7 @@
 import type { WorkLevel } from '@/domain/muscle-work';
 import type { Rank } from '@/domain/ranks';
 import { useTheme } from '@/theme';
+import { useTint } from '@/ui/body-tint';
 
 /** Los tres tonos con que se pinta un músculo: el suyo, la cara con luz y la que queda en sombra. */
 export type Tones = { base: string; light: string; shade: string };
@@ -62,4 +63,10 @@ const LIGHT: Themed = {
   },
 };
 
-export const useRankColors = (): Themed => (useTheme().light ? LIGHT : DARK);
+/** Lo de la semana sigue al color que se eligió; los rangos no. */
+export function useRankColors(): Themed {
+  const { light } = useTheme();
+  const { work } = useTint().tones;
+  const base = light ? LIGHT : DARK;
+  return work ? { ...base, work: work[light ? 'light' : 'dark'] } : base;
+}

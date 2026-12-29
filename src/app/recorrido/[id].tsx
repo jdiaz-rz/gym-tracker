@@ -20,11 +20,13 @@ import { Amount, hugeSize } from '@/ui/amount';
 import { NeedsWeight, useCalorieWeights } from '@/ui/calories';
 import { Icon, type IconName } from '@/ui/icon';
 import { IntervalResults } from '@/ui/interval-results';
+import { LevelUpCard } from '@/ui/level-parts';
 import { Wide } from '@/ui/pieces';
 import { Button, ScreenTitle, SectionLabel, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { RouteDrawing } from '@/ui/route-drawing';
 import { SplitRows } from '@/ui/split-rows';
+import { useToday } from '@/ui/use-today';
 import { OutingWatchCard } from '@/ui/watch-outing';
 
 type Loaded = {
@@ -42,6 +44,7 @@ export default function RouteScreen() {
   const t = useT();
   const k = t.record.route;
   const [data, setData] = useState<Loaded | null>();
+  const today = useToday();
   const weights = useCalorieWeights();
   const seen = useRef(false);
 
@@ -150,6 +153,7 @@ export default function RouteScreen() {
       </View>
       {weights?.length === 0 ? <NeedsWeight style={{ marginTop: space.md }} /> : null}
       <OutingWatchCard id={id} style={{ marginTop: space.lg }} />
+      <LevelUpCard date={outing.date} today={today} style={{ marginTop: space.lg }} />
       <FreshAchievements earned={data.earned} title={t.achievements.withThis} style={{ marginTop: space.lg }} />
 
       {path.length ? (

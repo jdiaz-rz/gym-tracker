@@ -88,6 +88,7 @@ export default function RootLayout() {
                 <Stack.Screen name="intervalos" options={{ title: t.intervals.title }} />
                 <Stack.Screen name="medidas" options={{ title: t.bodyLog.measures }} />
                 <Stack.Screen name="fotos" options={{ title: t.bodyLog.photos }} />
+                <Stack.Screen name="nivel" options={{ title: t.level.title }} />
                 <Stack.Screen name="logros" options={{ title: t.achievements.title }} />
                 <Stack.Screen name="ajustes" options={{ title: t.titles.settings }} />
                 <Stack.Screen name="ajuste/[seccion]" options={{ title: '' }} />

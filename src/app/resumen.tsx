@@ -21,6 +21,7 @@ import { BodyOfDay } from '@/ui/body-mini';
 import { GymCalories } from '@/ui/calories';
 import { useDayProgress } from '@/ui/day-plan';
 import { Icon } from '@/ui/icon';
+import { LevelUpCard } from '@/ui/level-parts';
 import { DayNote } from '@/ui/note';
 import { Wide } from '@/ui/pieces';
 import { Button, Card, IconButton, SectionLabel, Txt } from '@/ui/primitives';
@@ -176,6 +177,7 @@ export default function SummaryScreen() {
       <View style={[contentWidth, { paddingHorizontal: space.xl }]}>
         <View style={{ marginTop: space.md, gap: space.sm }}>
           {big ? <RankUpPanel news={big} by={how(big)} /> : null}
+          <LevelUpCard date={today} today={today} />
           <FreshAchievements earned={earned} title={t.achievements.fresh} />
           {sets ? <GymWatch fresh date={today} /> : null}
           {sets && !records.length ? (

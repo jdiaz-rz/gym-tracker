@@ -217,7 +217,14 @@ Semanas seguidas en que se llegó a la meta de días de gimnasio. La **meta de d
 
 **Logro**:
 Una cantidad redonda a la que se llega una vez: entrenos, semanas seguidas, récords o kilos movidos, y kilómetros en los otros deportes. Lleva la fecha en que se consiguió, también si fue antes de que existieran. Si se borra lo que lo hizo, se va.
-_Evitar_: medalla, puntos, nivel
+_Evitar_: medalla
+
+**Nivel**:
+Un número que sube por ser constante en cualquier deporte. Se llega con **puntos**: por cada día de gimnasio, cada día con una salida, cada semana en que se llega a la meta de días y cada logro. Cuentan seis días por semana como mucho, y descansar no quita. Sale de lo anotado, también de antes de que existiera.
+_Evitar_: rango (es de fuerza), experiencia (es lo que la persona dice de sí misma)
+
+**Recompensa**:
+Lo que se gana en ciertos niveles: un color para los músculos, un fondo para la imagen o una insignia nueva. Solo cambia cómo se ve la app.
 
 **Doble progresión**:
 Forma de progresar: con el mismo peso se suben repeticiones hasta el tope del rango en todas las series; entonces se sube el peso en el aumento mínimo y se vuelve a empezar desde abajo del rango. Por tiempo y sin peso, en vez de subir el peso se proponen 10 segundos más en el rango.
@@ -260,7 +267,7 @@ _Evitar_: objetivo (es otra cosa: ver Perfil)
 
 **Rango**:
 Qué tan fuerte es un músculo frente a otra gente del mismo sexo, peso y edad: hierro, bronce, plata, oro, esmeralda, diamante y rubí. Sale de la mejor serie de las dos últimas semanas en que se entrenó ese músculo, sin contar las de descarga: si alguna vez lo hizo con peso libre cuentan solo esas series y las de máquinas ya medidas contra peso libre; si no, las de máquina o polea, que no pasan de oro salvo en los músculos que no tienen con qué hacerlo libre (abdomen, abductores y aductores). Por eso puede bajar; dejar de entrenar no lo cambia. El **rango más alto** es el mejor al que llegó ese músculo, con la fecha, aunque después haya bajado. Los músculos pequeños (antebrazo, pantorrilla y oblicuos) toman el de uno más grande. Es aproximado en máquinas y en ejercicios sin datos propios.
-_Evitar_: nivel (es lo que la persona dice de sí misma en el Perfil), liga
+_Evitar_: nivel (es de constancia, no de fuerza), liga
 
 ## Avisos
 
@@ -274,7 +281,7 @@ El que no se ha visto en la pantalla de avisos. Al abrirla deja de ser nuevo, pe
 ## Perfil
 
 **Perfil**:
-Lo que la persona cuenta de sí misma: peso corporal, objetivo, nivel, con quién comparar su fuerza y año de nacimiento. Todo es opcional y se puede corregir o borrar.
+Lo que la persona cuenta de sí misma: peso corporal, objetivo, experiencia, con quién comparar su fuerza y año de nacimiento. Todo es opcional y se puede corregir o borrar.
 
 **Peso corporal**:
 Lo que pesa la persona en una fecha (uno por día). Su unidad se elige en el perfil, aparte de la de las máquinas.
@@ -290,8 +297,9 @@ _Evitar_: foto (a secas; la otra es la de la máquina)
 **Objetivo**:
 Para qué entrena la persona en general: fuerza, ganar músculo o estar en forma. No es una meta, que es una carga concreta en un ejercicio.
 
-**Nivel**:
-Experiencia entrenando, según la propia persona: principiante, intermedio o avanzado.
+**Experiencia**:
+Cuánto lleva entrenando, según la propia persona: principiante, intermedio o avanzado.
+_Evitar_: nivel
 
 **Total movido**:
 Peso corporal más el lastre, en los ejercicios donde se mueve el cuerpo entero (dominadas y fondos sin máquina). Solo informa: no cuenta para récords ni sugerencias.

@@ -62,7 +62,7 @@ describe('el fondo', () => {
   });
   it('lo guardado antes de tener estos fondos sigue igual', () => {
     expect(readGymLook('{"back":"transparente"}')).toMatchObject({ back: 'transparente', body: true });
-    expect(readGymLook('{"back":"azul"}').back).toBe('negro');
+    expect(readGymLook('{"back":"turquesa"}').back).toBe('negro');
   });
 });
 

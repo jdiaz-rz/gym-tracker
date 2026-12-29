@@ -15,6 +15,7 @@ import { type Mark, type WeekTotals, bestMarks, weeklyTotals } from '@/domain/ou
 import { type Outing, distanceText, durationText, speedText } from '@/domain/outings';
 import type { OutingSport } from '@/domain/sports';
 import { contentWidth, space, useTheme } from '@/theme';
+import { LonelyLevelCard } from '@/ui/level-parts';
 import { EarnedRow, NextRow } from '@/ui/achievement-parts';
 import { useOutingSport } from '@/ui/current-sport';
 import { Card, SectionLabel, Txt, ScreenTitle } from '@/ui/primitives';
@@ -77,6 +78,7 @@ function Progress({ sport }: { sport: ReturnType<typeof useOutingSport> }) {
         </Txt>
       ) : (
         <>
+          <LonelyLevelCard today={today} style={{ marginTop: space.lg }} />
           <SectionLabel>{sport.distance ? k.weeklyDistance : k.weeklyTime}</SectionLabel>
           <Weeks weeks={weeklyTotals(outings, today)} sport={sport} goal={sport.distance ? goal : null} />
           <SectionLabel>{k.marks}</SectionLabel>

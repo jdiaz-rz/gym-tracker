@@ -15,11 +15,15 @@ import { previewWidth } from '@/ui/image-actions';
 import type { Tones } from '@/ui/rank-colors';
 
 /** El fondo y los músculos apagados. Sin fondo van en un gris más claro, que se distingue sobre una foto. */
-const BACKS: Record<GymBack, { fill: string | null; plain: Tones }> = {
+export const BACKS: Record<GymBack, { fill: string | null; plain: Tones }> = {
   negro: { fill: '#0A0A0A', plain: OFF.dark },
   rojo: { fill: '#761414', plain: { base: '#5A0E0E', light: '#661212', shade: '#470A0A' } },
   claro: { fill: '#F0F0F0', plain: OFF.light },
   transparente: { fill: null, plain: COMPARE.light },
+  grafito: { fill: '#2B2F34', plain: { base: '#454B52', light: '#565D65', shade: '#363B41' } },
+  azul: { fill: '#10294A', plain: { base: '#21436F', light: '#2C5384', shade: '#193558' } },
+  morado: { fill: '#2C1645', plain: { base: '#472967', light: '#57367A', shade: '#381F54' } },
+  verde: { fill: '#17341F', plain: { base: '#2B5236', light: '#386444', shade: '#20422A' } },
 };
 /** La marca de la app, arriba a la derecha, de un solo color. */
 const MARK: Record<ImageShape, number> = { historia: 26, cuadrada: 20 };

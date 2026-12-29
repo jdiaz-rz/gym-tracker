@@ -8,12 +8,14 @@ import type Svg from 'react-native-svg';
 import { getGymLook, loadGymImage, saveGymLook } from '@/db/gym-image';
 import { type GymLook, gymImageText, statsOf } from '@/domain/gym-image';
 import { type GymImageData, pickItems } from '@/domain/gym-image-pick';
+import { levelOf, pointsOf } from '@/domain/level';
 import { useT } from '@/i18n';
 import { contentWidth, space, useTheme } from '@/theme';
 import { GymImage } from '@/ui/gym-image';
 import { GymImageExercises } from '@/ui/gym-image-exercises';
 import { GymLookEditor } from '@/ui/gym-image-look';
 import { ImageActions, ImageFrame, useImageSend } from '@/ui/image-actions';
+import { useGains } from '@/ui/level-parts';
 import { Card, ScreenTitle, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { useToday } from '@/ui/use-today';
@@ -31,6 +33,7 @@ export default function GymImageScreen() {
   const [look, setLook] = useState<GymLook | null>(null);
   /** Los ejercicios que se quitaron. No se guarda: cada imagen empieza con todos. */
   const [out, setOut] = useState<ReadonlySet<string>>(new Set());
+  const gains = useGains(today, true);
   const drawing = useRef<Svg>(null);
   const sender = useImageSend(drawing, look?.shape ?? 'historia', `fortka-${NAMES[data?.kind ?? 'dia']}-${cual}`);
 
@@ -92,6 +95,7 @@ export default function GymImageScreen() {
         look={look}
         stats={statsOf(data, picked, look)}
         kind={data.kind}
+        level={gains ? levelOf(pointsOf(gains)).level : 1}
         exercises={
           data.items.length > 1 ? (
             <GymImageExercises
