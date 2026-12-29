@@ -264,7 +264,8 @@ export function PickInstead({ name, onPick }: { name: string; onPick: (e: Picked
     <ScrollView
       style={{ flex: 1, backgroundColor: c.background }}
       contentContainerStyle={[contentWidth, { padding: space.xl, paddingTop: space.xs, paddingBottom: space.xxl }]}
-      keyboardShouldPersistTaps="handled">
+      keyboardShouldPersistTaps="handled"
+      automaticallyAdjustKeyboardInsets>
       <ExercisePicker title={t.today.edit.replace(name)} onPick={onPick} />
     </ScrollView>
   );

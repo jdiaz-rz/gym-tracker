@@ -1,5 +1,6 @@
 // Molestias e indicaciones de un profesional. La app solo da precauciones generales, nunca un diagnóstico.
 import type { BodyPart, Side } from '@/domain/body-parts';
+import { IPHONE } from '../device';
 
 /** Nombre de cada parte y su género y número, para decir "rodilla derecha" o "hombro izquierdo". */
 const PARTS: Record<BodyPart, { name: string; f?: true; plural?: true }> = {
@@ -75,8 +76,7 @@ export const discomfort = {
     deleteAllNote:
       'No se puede deshacer. Las copias que ya guardaste en un archivo no cambian: bórralas aparte si lo necesitas.',
     yesDeleteAll: 'Sí, borrar todo',
-    privacy:
-      'Se guarda solo en este celular, en las copias que hagas y, si la tienes activada, en la copia de Google de tu Android.',
+    privacy: `Se guarda solo en este celular, en las copias que hagas y, si la tienes activada, en la ${IPHONE ? 'copia de iCloud de tu iPhone' : 'copia de Google de tu Android'}.`,
   },
   form: {
     newTitle: 'Nueva molestia',

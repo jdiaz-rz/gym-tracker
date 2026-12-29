@@ -36,6 +36,7 @@ export default function LogScreen() {
 
   return (
     <ScrollView
+      automaticallyAdjustKeyboardInsets
       style={{ flex: 1, backgroundColor: c.background }}
       contentContainerStyle={[
         contentWidth,

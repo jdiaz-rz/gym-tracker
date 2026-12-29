@@ -2,7 +2,7 @@
 import { getLinkingURL } from 'expo-linking';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useRef, useState } from 'react';
-import { Platform, Pressable, StyleSheet, Vibration, View, useWindowDimensions } from 'react-native';
+import { Platform, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import Animated, {
   Easing,
   type SharedValue,
@@ -39,6 +39,7 @@ import {
   valueAt,
 } from '@/ui/opening-timeline';
 import { Txt } from '@/ui/primitives';
+import { tick } from '@/ui/vibrate';
 
 type Now = { now: SharedValue<number> };
 const LOGO_SIZE = 140;
@@ -71,7 +72,7 @@ function Scene({ onDone }: { onDone: () => void }) {
     SplashScreen.hide();
     now.set(withTiming(END, { duration: END * MS_PER_UNIT, easing: Easing.linear }));
     timers.current.push(
-      setTimeout(() => Platform.OS !== 'web' && Vibration.vibrate(45), HIT * MS_PER_UNIT),
+      setTimeout(() => tick(45), HIT * MS_PER_UNIT),
       setTimeout(onDone, END * MS_PER_UNIT),
     );
   };

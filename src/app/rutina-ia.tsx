@@ -122,7 +122,8 @@ export default function AiRoutineScreen() {
         contentWidth,
         { padding: space.xl, paddingTop: space.xs, gap: space.md, paddingBottom: space.xxl },
       ]}
-      keyboardShouldPersistTaps="handled">
+      keyboardShouldPersistTaps="handled"
+      automaticallyAdjustKeyboardInsets>
       <LeaveDialog visible={guard.asking} onDiscard={() => guard.leave(() => router.back())} onStay={guard.stay} />
       {picking ? (
         <ExercisePicker

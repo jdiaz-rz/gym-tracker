@@ -220,7 +220,8 @@ function LogSheet({ id, logro, subio, luego, ocupados }: SheetParams) {
             paddingBottom: space.xxl + REST_BAR_SPACE + (edits.notice?.what ? NOTICE_SPACE : 0),
           },
         ]}
-        keyboardShouldPersistTaps="handled">
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets>
         <Stack.Screen
           options={{
             title: exercise.name,

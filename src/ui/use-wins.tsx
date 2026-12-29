@@ -1,7 +1,7 @@
 // Guardar una serie de la hoja y celebrar lo que se logró con ella: un récord o un rango nuevo.
 import { useSQLiteContext } from 'expo-sqlite';
 import { useState } from 'react';
-import { Platform, Vibration } from 'react-native';
+import { Platform } from 'react-native';
 
 import { withRankUp } from '@/db/ranks';
 import { type SetPlace, addSet } from '@/db/session';
@@ -13,6 +13,7 @@ import { useT } from '@/i18n';
 import { RankUpCard, type RankUp, RecordCard, type RecordNote, parseRankUp, parseRecord } from '@/ui/record-card';
 import { type Lift, recordNoteOf } from '@/ui/record-note';
 import type { SetValues } from '@/ui/set-entry';
+import { vibrate } from '@/ui/vibrate';
 
 /** Lo que se está haciendo y con qué se compara. */
 type Lifting = Omit<Parameters<typeof recordNoteOf>[2], 'variant'> & {
@@ -46,7 +47,7 @@ export function useWins(arrived: Won) {
     setRanked(rank ? { muscle: exercise.primaryMuscle, rank } : null);
     await settleDraft(db, date, { key, slotId, exerciseId: exercise.id }, today.length);
     setRecord(best ? { variantId: variant.id, now: v, before: best } : null);
-    if ((best || rank) && Platform.OS !== 'web') Vibration.vibrate([0, 80, 60, 80]);
+    if ((best || rank) && Platform.OS !== 'web') vibrate([0, 80, 60, 80]);
     const note = best ? noteOf(v, best, on) : null;
     const won: Won = {
       // Al pasar al otro de la biserie se dice de cuál fue.

@@ -103,6 +103,7 @@ export default function MeasuresScreen() {
     <ScrollView
       style={{ flex: 1, backgroundColor: c.background }}
       keyboardShouldPersistTaps="handled"
+      automaticallyAdjustKeyboardInsets
       contentContainerStyle={[
         contentWidth,
         { padding: space.xl, paddingTop: space.xs, paddingBottom: space.xxl + REST_BAR_SPACE },

@@ -67,7 +67,8 @@ export default function NewExerciseScreen() {
     <ScrollView
       style={{ flex: 1, backgroundColor: c.background }}
       contentContainerStyle={[contentWidth, { padding: space.xl, paddingTop: space.xs, paddingBottom: space.xxl }]}
-      keyboardShouldPersistTaps="handled">
+      keyboardShouldPersistTaps="handled"
+      automaticallyAdjustKeyboardInsets>
       <ScreenTitle style={{ marginBottom: space.lg }}>{t.titles.newExercise}</ScreenTitle>
       <Field wide label={t.catalog.sheet.name} placeholder={k.example} value={name} onChangeText={setName} />
 

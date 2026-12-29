@@ -59,6 +59,7 @@ export function WelcomePage({
       <ScrollView
         style={{ flex: 1 }}
         keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
         contentContainerStyle={[
           contentWidth,
           { paddingHorizontal: space.xl, paddingTop: 18, paddingBottom: space.xl },

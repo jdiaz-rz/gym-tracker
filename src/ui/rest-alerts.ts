@@ -8,7 +8,9 @@ import { Linking, Platform, Vibration } from 'react-native';
 import { type NextSet, type RestTimer, WARN_BEFORE_SEC, sheetOf } from '@/domain/rest';
 import { endText, liveText, warnText } from '@/domain/rest-notice';
 import { texts } from '@/i18n';
+import { IPHONE } from '@/i18n/device';
 import type { Dict } from '@/i18n/es';
+import { vibrate } from '@/ui/vibrate';
 
 import { RestAlarm, type RestNow } from '../../modules/rest-alarm';
 
@@ -90,7 +92,8 @@ export async function allowAlerts(): Promise<Permission> {
 
 async function schedule(channelId: string, title: string, body: string, inSec: number): Promise<string> {
   return Notifications.scheduleNotificationAsync({
-    content: { title, body },
+    // En iPhone, sin sonido tampoco vibra. En Android eso lo dice el canal.
+    content: IPHONE ? { title, body, sound: true } : { title, body },
     trigger: {
       type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
       seconds: Math.max(1, Math.round(inSec)),
@@ -182,23 +185,19 @@ export function buzz(pattern: number[]) {
   if (!NATIVE) return;
   try {
     if (RestAlarm) RestAlarm.buzz(pattern);
-    else Vibration.vibrate(pattern);
+    else vibrate(pattern);
   } catch {}
 }
 
 export function vibrateWarn() {
-  try {
-    Vibration.vibrate(WARN_PATTERN);
-  } catch {}
+  vibrate(WARN_PATTERN);
 }
 
 let endUntil = 0;
 
 export function vibrateEnd() {
-  try {
-    Vibration.vibrate(END_PATTERN);
-    endUntil = Date.now() + END_MS;
-  } catch {}
+  vibrate(END_PATTERN);
+  endUntil = Date.now() + END_MS;
 }
 
 /** Al cerrar el aviso o empezar otro descanso deja de vibrar; si vibra por otra cosa, no se toca. */

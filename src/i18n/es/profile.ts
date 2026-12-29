@@ -1,4 +1,6 @@
 // Perfil: peso corporal, objetivo, experiencia y con quién se compara la fuerza.
+import { IPHONE } from '../device';
+
 export const profile = {
   title: 'Perfil',
   empty: 'Peso, objetivo, experiencia y comparación',
@@ -34,8 +36,7 @@ export const profile = {
   dateSaved: 'Fecha guardada.',
   dateRemoved: 'Quitaste la fecha.',
   intro: 'Todo es opcional. Puedes corregirlo o borrarlo cuando quieras.',
-  privacy:
-    'Se guarda solo en este celular, en las copias que hagas y, si la tienes activada, en la copia de Google de tu Android.',
+  privacy: `Se guarda solo en este celular, en las copias que hagas y, si la tienes activada, en la ${IPHONE ? 'copia de iCloud de tu iPhone' : 'copia de Google de tu Android'}.`,
   deleteAll: 'Borrar mi perfil',
   confirmDelete: '¿Borrar tu perfil?',
   loses: 'tu objetivo, tu experiencia, con quién te comparas, tu fecha de nacimiento y todo tu peso corporal.',

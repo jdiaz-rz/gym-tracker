@@ -1,4 +1,6 @@
 // Textos de las salidas con GPS: grabar, el recorrido con sus kilómetros y la meta de la semana.
+import { IPHONE } from '../device';
+
 export const record = {
   start: 'Grabar con GPS',
   back: 'Volver a la salida en curso',
@@ -62,8 +64,7 @@ export const record = {
     total: (time: string) => `Llevas ${time}.`,
     first: 'La grabación sigue.',
   },
-  privacy:
-    'Tu ubicación se usa solo mientras grabas. El recorrido queda en este celular, en las copias que exportas y en la copia automática de Google. Puedes borrar cualquier salida.',
+  privacy: `Tu ubicación se usa solo mientras grabas. El recorrido queda en este celular, en las copias que exportas y en la copia automática de ${IPHONE ? 'iCloud' : 'Google'}. Puedes borrar cualquier salida.`,
   screenOff: 'Puedes apagar la pantalla: sigue midiendo.',
   saver: {
     title: 'El ahorro de batería está prendido',
@@ -92,7 +93,9 @@ export const record = {
   notice: { title: 'Grabando tu salida', body: 'Midiendo tu recorrido. Tócalo para volver a la app.' },
   problems: {
     permiso: 'Sin el permiso de ubicación no se puede grabar. Actívalo para la app en los ajustes del celular.',
-    aproximada: 'El permiso está en «Aproximada». Cámbialo a «Precisa» en los ajustes del celular.',
+    aproximada: IPHONE
+      ? 'La ubicación exacta está apagada para Fortka. Enciéndela en los ajustes del celular.'
+      : 'El permiso está en «Aproximada». Cámbialo a «Precisa» en los ajustes del celular.',
     apagado: 'La ubicación del celular está apagada. Enciéndela y vuelve a tocar «Iniciar».',
     error: (why: string) => `No se pudo empezar: ${why}`,
     save: (why: string) => `No se pudo guardar y tu salida sigue aquí. Intenta otra vez: ${why}`,

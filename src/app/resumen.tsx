@@ -98,6 +98,7 @@ export default function SummaryScreen() {
 
   return (
     <ScrollView
+      automaticallyAdjustKeyboardInsets
       style={{ flex: 1, backgroundColor: c.background }}
       contentContainerStyle={{ paddingBottom: insets.bottom + space.xxl }}>
       <View

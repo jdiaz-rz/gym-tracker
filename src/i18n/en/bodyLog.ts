@@ -1,5 +1,6 @@
 // Medidas y fotos del cuerpo, en inglés.
 import type { bodyLog as es } from '../es/bodyLog';
+import { IPHONE } from '../device';
 
 export const bodyLog: typeof es = {
   title: 'Measurements and photos',
@@ -27,9 +28,8 @@ export const bodyLog: typeof es = {
     ],
   },
   where: {
-    measures: 'Measurements go in your data backups and, if you have it turned on, in your Android’s Google backup.',
-    photos:
-      'Photos stay inside the app: they don’t show in the gallery or go in the Google backup. They don’t go in your data backups either, unless you check it when making one.',
+    measures: `Measurements go in your data backups and, if you have it turned on, in ${IPHONE ? 'your iPhone’s iCloud backup' : 'your Android’s Google backup'}.`,
+    photos: `Photos stay inside the app: they don’t show in the gallery or go in the ${IPHONE ? 'iCloud' : 'Google'} backup. They don’t go in your data backups either, unless you check it when making one.`,
     lost: 'If you lose or change phones without that backup, you lose the photos.',
     lock: 'To see them, the app asks for your fingerprint, face or phone PIN.',
   },

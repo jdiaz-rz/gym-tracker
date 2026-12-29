@@ -17,8 +17,9 @@ import { MONTH_OFFER_KEY } from '@/db/month';
 import { type Clock, clockText } from '@/domain/outing-reminder';
 import { endText } from '@/domain/rest-notice';
 import { OUTING_SPORTS, type OutingSportId } from '@/domain/sports';
-import { say } from '@/gps/recorder-alerts';
+import { CAN_SPEAK, say } from '@/gps/recorder-alerts';
 import { useT } from '@/i18n';
+import { IPHONE } from '@/i18n/device';
 import { space, useTheme } from '@/theme';
 import { Icon } from '@/ui/icon';
 import { Warning } from '@/ui/pieces';
@@ -108,13 +109,15 @@ export function AlertSettings() {
           on={rest.alerts.end}
           onPress={() => rest.setAlert('end', !rest.alerts.end)}
         />
-        <SettingRow
-          icon="lock"
-          title={k.live}
-          detail={k.liveHint}
-          on={rest.alerts.live}
-          onPress={() => rest.setAlert('live', !rest.alerts.live)}
-        />
+        {IPHONE ? null : (
+          <SettingRow
+            icon="lock"
+            title={k.live}
+            detail={k.liveHint}
+            on={rest.alerts.live}
+            onPress={() => rest.setAlert('live', !rest.alerts.live)}
+          />
+        )}
       </RowsCard>
 
       <SectionLabel>{k.groups.outings}</SectionLabel>
@@ -129,7 +132,9 @@ export function AlertSettings() {
             saveSplitAlerts(db, !outings.splits);
           }}
         />
-        <SettingRow icon="voice" title={k.voice} detail={k.voiceHint} on={outings.voice} onPress={switchVoice} />
+        {CAN_SPEAK ? (
+          <SettingRow icon="voice" title={k.voice} detail={k.voiceHint} on={outings.voice} onPress={switchVoice} />
+        ) : null}
         <SettingRow
           icon="goal"
           title={k.arrive}
@@ -244,9 +249,11 @@ function Sample() {
             {test === 'denied' ? k.denied : k.sent}
           </Txt>
         )}
-        <Txt variant="small" muted>
-          {NATIVE ? k.screenOn : k.web}
-        </Txt>
+        {IPHONE ? null : (
+          <Txt variant="small" muted>
+            {NATIVE ? k.screenOn : k.web}
+          </Txt>
+        )}
       </View>
     </View>
   );

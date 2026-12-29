@@ -99,6 +99,7 @@ export default function ProgressScreen() {
 
   return (
     <ScrollView
+      automaticallyAdjustKeyboardInsets
       style={{ flex: 1, backgroundColor: c.background }}
       contentContainerStyle={[
         contentWidth,

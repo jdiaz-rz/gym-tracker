@@ -1,5 +1,6 @@
 // Texts for GPS outings: recording, the route with its kilometers and the weekly goal.
 import type { Dict } from '../es';
+import { IPHONE } from '../device';
 
 export const record: Dict['record'] = {
   start: 'Record with GPS',
@@ -63,8 +64,7 @@ export const record: Dict['record'] = {
     total: (time) => `${time} so far.`,
     first: 'Still recording.',
   },
-  privacy:
-    'Your location is only used while you record. The route stays on this phone, in the backups you export and in the automatic Google backup. You can delete any outing.',
+  privacy: `Your location is only used while you record. The route stays on this phone, in the backups you export and in the automatic ${IPHONE ? 'iCloud' : 'Google'} backup. You can delete any outing.`,
   screenOff: 'You can turn the screen off: it keeps measuring.',
   saver: {
     title: 'Battery saver is on',
@@ -93,8 +93,10 @@ export const record: Dict['record'] = {
   notice: { title: 'Recording your outing', body: 'Measuring your route. Tap to go back to the app.' },
   problems: {
     permiso: 'Without the location permission it can’t record. Give it to the app in the phone settings.',
-    aproximada: 'The permission is set to "Approximate". Change it to "Precise" in the phone settings.',
-    apagado: 'The phone location is off. Turn it on and tap "Start" again.',
+    aproximada: IPHONE
+      ? 'Precise location is off for Fortka. Turn it on in the phone settings.'
+      : 'The permission is set to “Approximate”. Change it to “Precise” in the phone settings.',
+    apagado: 'The phone location is off. Turn it on and tap “Start” again.',
     error: (why) => `Could not start: ${why}`,
     save: (why) => `Could not save, and your outing is still here. Try again: ${why}`,
   },

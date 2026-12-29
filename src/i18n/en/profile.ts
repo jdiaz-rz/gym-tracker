@@ -1,5 +1,6 @@
 // Profile: body weight, goal and level.
 import type { Dict } from '../es';
+import { IPHONE } from '../device';
 
 export const profile: Dict['profile'] = {
   title: 'Profile',
@@ -36,8 +37,7 @@ export const profile: Dict['profile'] = {
   dateSaved: 'Date saved.',
   dateRemoved: 'You removed the date.',
   intro: 'Everything is optional. You can correct or delete it whenever you want.',
-  privacy:
-    'It’s stored only on this phone, in the backups you make and, if you have it turned on, in your Android’s Google backup.',
+  privacy: `It’s stored only on this phone, in the backups you make and, if you have it turned on, in ${IPHONE ? 'your iPhone’s iCloud backup' : 'your Android’s Google backup'}.`,
   deleteAll: 'Delete my profile',
   confirmDelete: 'Delete your profile?',
   loses: 'your goal, your experience, who you compare with, your date of birth and all your body weight.',

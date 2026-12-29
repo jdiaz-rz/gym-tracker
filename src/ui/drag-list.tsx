@@ -2,7 +2,7 @@
 // levanta y los demás se corren para abrirle espacio; con `onto`, en cambio, se intercambia con el que tiene debajo.
 // Va dentro de un `DragScroll`.
 import { type ReactNode, createContext, useContext, useLayoutEffect, useRef, useState } from 'react';
-import { Platform, Vibration, View } from 'react-native';
+import { View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, {
   type SharedValue,
@@ -19,6 +19,7 @@ import { EDGE, edgeSpeed, landingOf, moveTo, overOf, shiftOf, targetOf, topOf } 
 import { radius, useTheme } from '@/theme';
 import { useDragScroll } from '@/ui/drag-scroll';
 import { CARD_BLEED } from '@/ui/primitives';
+import { tick } from '@/ui/vibrate';
 
 /** Cuánto se sostiene para agarrar un renglón. */
 const HOLD_MS = 300;
@@ -158,7 +159,7 @@ export function DragList<T>({
   };
 
   const lift = (index: number) => {
-    if (Platform.OS !== 'web') Vibration.vibrate(20);
+    tick();
     setHeld(order[index]);
     onLift?.(shown[index]);
   };

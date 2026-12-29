@@ -7,8 +7,16 @@
     "icon": "./assets/images/icon.png",
     "scheme": "gym",
     "userInterfaceStyle": "automatic",
+    "locales": {
+      "es": "./locales/es.json",
+      "en": "./locales/en.json"
+    },
     "ios": {
-      "icon": "./assets/images/icon.png"
+      "icon": "./assets/images/icon.png",
+      "bundleIdentifier": "com.jdiazrz.gymtracker",
+      "supportsTablet": false,
+      "config": { "usesNonExemptEncryption": false },
+      "infoPlist": { "CFBundleAllowMixedLocalizations": true }
     },
     "android": {
       "package": "com.jdiazrz.gymtracker",
@@ -72,7 +80,11 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "La app usa tu ubicación para medir tus salidas.",
+          "locationWhenInUsePermission": "La app usa tu ubicación para medir tus salidas, solo mientras grabas.",
+          "locationAlwaysAndWhenInUsePermission": false,
+          "locationAlwaysPermission": false,
+          "locationFullAccuracyPermission": false,
+          "isIosBackgroundLocationEnabled": true,
           "motionUsagePermission": false,
           "isAndroidForegroundServiceEnabled": true,
           "androidForegroundServiceIcon": "./assets/images/notification-icon.png"

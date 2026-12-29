@@ -89,7 +89,8 @@ export default function EditTodayScreen() {
           contentWidth,
           { padding: space.xl, paddingTop: space.xs, paddingBottom: space.xxl + REST_BAR_SPACE },
         ]}
-        keyboardShouldPersistTaps="handled">
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets>
         <ExercisePicker
           title={picker.mode === 'add' ? k.add : pairing ? k.pairWith(pairing.name) : k.replace(picker.name)}
           pair={

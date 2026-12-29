@@ -131,7 +131,8 @@ export default function OutingScreen() {
         contentWidth,
         { padding: space.xl, paddingTop: space.xs, paddingBottom: space.xxl + REST_BAR_SPACE },
       ]}
-      keyboardShouldPersistTaps="handled">
+      keyboardShouldPersistTaps="handled"
+      automaticallyAdjustKeyboardInsets>
       {title}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.lg }}>
         <ScreenTitle room={230} style={{ flex: 1 }}>

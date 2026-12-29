@@ -21,7 +21,7 @@ import { localDate } from '@/domain/logging';
 import { type PlanValues, whatText } from '@/domain/outing-plan';
 import type { OutingSport, OutingSportId } from '@/domain/sports';
 import { startRecording } from '@/gps/recorder';
-import { say } from '@/gps/recorder-alerts';
+import { CAN_SPEAK, say } from '@/gps/recorder-alerts';
 import { useT } from '@/i18n';
 import { radius, space, useTheme } from '@/theme';
 import { Icon } from '@/ui/icon';
@@ -116,7 +116,7 @@ export function RecordStart({ sport }: { sport: OutingSport & { id: OutingSportI
         alerts,
         // Quedarse quieto en un tramo suave lo dejaría detenido.
         autoPause: autoPause && !intervals,
-        voice,
+        voice: voice && CAN_SPEAK,
         target: due,
         targetAlert,
         intervals,
@@ -200,13 +200,15 @@ export function RecordStart({ sport }: { sport: OutingSport & { id: OutingSportI
             saveSplitAlerts(db, !alerts);
           }}
         />
-        <SettingRow
-          icon="voice"
-          title={k.voice.title}
-          detail={noVoice ? k.voice.missing : k.voice.detail[sport.speed ?? 'ritmo']}
-          on={voice}
-          onPress={switchVoice}
-        />
+        {CAN_SPEAK ? (
+          <SettingRow
+            icon="voice"
+            title={k.voice.title}
+            detail={noVoice ? k.voice.missing : k.voice.detail[sport.speed ?? 'ritmo']}
+            on={voice}
+            onPress={switchVoice}
+          />
+        ) : null}
         {intervals ? (
           <SettingRow icon="autoPause" faint title={k.autoPause.title} detail={t.intervals.autoPauseOff} />
         ) : (

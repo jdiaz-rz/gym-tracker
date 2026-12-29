@@ -41,6 +41,7 @@ import { today } from './en/today';
 import { week } from './en/week';
 import { welcome } from './en/welcome';
 import type { Dict } from './es';
+import { IPHONE } from './device';
 
 export const en: Dict = {
   common,
@@ -166,8 +167,8 @@ export const en: Dict = {
       off: 'They count for today only. In Edit today you can move them all.',
     },
     alerts: {
-      row: 'Alerts and widget',
-      detail: 'Rest, outings and home screen',
+      row: IPHONE ? 'Alerts' : 'Alerts and widget',
+      detail: IPHONE ? 'Rest, outings and reminders' : 'Rest, outings and home screen',
       now: 'now',
       looks: 'This is how an alert looks.',
       sample: { exerciseName: 'Chest press', set: 3, of: 3, load: '60 kg', reps: '8 to 10 reps' },
@@ -183,11 +184,13 @@ export const en: Dict = {
       warn: '10 seconds before',
       warnHint: 'So you can get ready.',
       end: 'When it ends',
-      endHint: 'It vibrates even on silent.',
+      endHint: IPHONE ? 'It rings, or vibrates if the phone is on silent.' : 'It vibrates even on silent.',
       live: 'Countdown on the lock screen',
       liveHint: 'You see it without unlocking the phone.',
       split: 'Every kilometer',
-      splitHint: 'It vibrates and says how long it took. On the bike, every 5 km.',
+      splitHint: IPHONE
+        ? 'It says how long it took. On the bike, every 5 km.'
+        : 'It vibrates and says how long it took. On the bike, every 5 km.',
       voice: 'Say it out loud',
       voiceHint: 'The music gets quieter while it speaks.',
       arrive: 'Reaching today’s plan',
@@ -197,8 +200,9 @@ export const en: Dict = {
       month: 'Monthly and yearly recap',
       monthHint: 'A notice in the bell during the first days of the month and, in January, one for the year.',
       offTitle: 'Alerts are off',
-      offText:
-        'Your phone doesn’t let Fortka alert you. Rest still vibrates, but you won’t see anything on the lock screen.',
+      offText: IPHONE
+        ? 'Your phone doesn’t let Fortka alert you. It will only vibrate with the app open.'
+        : 'Your phone doesn’t let Fortka alert you. Rest still vibrates, but you won’t see anything on the lock screen.',
       allow: 'Allow alerts',
       web: 'In the browser there are no alerts with the app closed; on the phone there are.',
       test: 'Test an alert',
@@ -261,7 +265,7 @@ export const en: Dict = {
     chosenFolder: 'the chosen folder',
     noShare: 'This phone can’t share files.',
     shareTitle: 'Save the backup',
-    cantRead: 'the file couldn’t be read. Save it to your phone first (Downloads) and pick it from there.',
+    cantRead: `the file couldn’t be read. Save it to your phone first (${IPHONE ? 'Files' : 'Downloads'}) and pick it from there.`,
     noCamera: 'the app isn’t allowed to use the camera. Allow it in your phone settings.',
     photoFailed: 'the photo couldn’t be prepared.',
     notNow: 'Not now',

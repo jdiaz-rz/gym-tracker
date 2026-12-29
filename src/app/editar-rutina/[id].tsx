@@ -79,7 +79,8 @@ export default function EditRoutineScreen() {
         contentWidth,
         { padding: space.xl, paddingTop: space.xs, gap: space.lg, paddingBottom: space.xxl + REST_BAR_SPACE },
       ]}
-      keyboardShouldPersistTaps="handled">
+      keyboardShouldPersistTaps="handled"
+      automaticallyAdjustKeyboardInsets>
       <Stack.Screen options={{ title: routine.name }} />
       <ScreenTitle>{t.titles.editRoutine}</ScreenTitle>
       <View style={{ gap: 10 }}>

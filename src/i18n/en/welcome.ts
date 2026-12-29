@@ -1,4 +1,5 @@
 import type { Dict } from '../es';
+import { IPHONE } from '../device';
 
 export const welcome: Dict['welcome'] = {
   enter: (app) => `${app}, enter`,
@@ -35,8 +36,7 @@ export const welcome: Dict['welcome'] = {
     title: 'A bit\nabout you',
     text: 'Everything is optional. With this we can tell you your rank and give you better suggestions.',
     weight: (unit) => `We use it for your ranks and for pull-ups and dips (${unit})`,
-    privacy:
-      'It’s stored only on this phone and, if you have it turned on, in your Android’s Google backup. Change it or delete it in Settings, Profile.',
+    privacy: `It’s stored only on this phone and, if you have it turned on, in ${IPHONE ? 'your iPhone’s iCloud backup' : 'your Android’s Google backup'}. Change it or delete it in Settings, Profile.`,
     done: 'Done',
   },
   ready: {

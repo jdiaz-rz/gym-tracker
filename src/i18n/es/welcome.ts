@@ -1,4 +1,6 @@
 // Bienvenida: la animación al abrir y los pasos de la primera vez.
+import { IPHONE } from '../device';
+
 export const welcome = {
   enter: (app: string) => `${app}, entrar`,
   motto: 'Mejor que ayer',
@@ -35,8 +37,7 @@ export const welcome = {
     title: 'Un poco\nde ti',
     text: 'Todo es opcional. Sirve para darte un rango y mejores sugerencias.',
     weight: (unit: string) => `Sirve para tus rangos y para dominadas y fondos (${unit})`,
-    privacy:
-      'Se guarda solo en este celular y, si la tienes activada, en la copia de Google de tu Android. Lo cambias o lo borras en Ajustes, Perfil.',
+    privacy: `Se guarda solo en este celular y, si la tienes activada, en la ${IPHONE ? 'copia de iCloud de tu iPhone' : 'copia de Google de tu Android'}. Lo cambias o lo borras en Ajustes, Perfil.`,
     done: 'Listo',
   },
   ready: {

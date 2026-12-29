@@ -1,18 +1,29 @@
 // Las fotos del cuerpo, en su propia base: así la copia de Google de Android las puede dejar por fuera
-// (`plugins/private-photos.js`) y la copia de datos solo las lleva si la persona lo marca.
+// (`plugins/private-photos.js`), igual que la de iCloud en iPhone (`modules/no-backup`), y la copia de datos solo las lleva si la persona lo marca.
 import * as Crypto from 'expo-crypto';
-import { type SQLiteDatabase, openDatabaseAsync } from 'expo-sqlite';
+import { type SQLiteDatabase, defaultDatabaseDirectory, openDatabaseAsync } from 'expo-sqlite';
 
 import type { Row } from '@/domain/backup';
 import { type BodyPhoto, POSES, type Pose } from '@/domain/body-log';
+import { IPHONE } from '@/i18n/device';
+
+import { NoBackup } from '../../modules/no-backup';
 
 /** El plugin la nombra igual. */
 export const PHOTOS_DB = 'body-photos.db';
 
+/** En iPhone van en una carpeta aparte, marcada para que iCloud no la copie. Si no se puede marcar, no se abren. */
+async function iphoneFolder(): Promise<string> {
+  if (!NoBackup) throw new Error('sin carpeta privada');
+  const folder = `${defaultDatabaseDirectory}/private`;
+  await NoBackup.exclude(folder);
+  return folder;
+}
+
 let opened: Promise<SQLiteDatabase> | null = null;
 const open = () =>
   (opened ??= (async () => {
-    const db = await openDatabaseAsync(PHOTOS_DB);
+    const db = await openDatabaseAsync(PHOTOS_DB, undefined, IPHONE ? await iphoneFolder() : undefined);
     // Con `secure_delete`, lo borrado se tapa con ceros y no queda en el archivo.
     await db.execAsync(`
       PRAGMA secure_delete = ON;

@@ -1,4 +1,5 @@
 import type { routeFile as es } from '../es/route-file';
+import { IPHONE } from '../device';
 
 export const routeFile: typeof es = {
   title: 'Add the map',
@@ -6,9 +7,11 @@ export const routeFile: typeof es = {
   add: { title: 'Add the map', detail: 'With the route your watch or another app saved.' },
   fromFile: { title: 'Bring it from a file', detail: 'With the route your watch or another app saved.' },
   steps: {
-    share: ['Open the outing in Samsung Health', 'Tap the three dots and choose to share the route as GPX.'],
+    share: IPHONE
+      ? ['Open the outing in the app that recorded it', 'Look for the option to export or share the route as GPX.']
+      : ['Open the outing in Samsung Health', 'Tap the three dots and choose to share the route as GPX.'],
     direct: ['Choose Fortka', 'It opens right here. Or save the file on the phone.'],
-    save: ['Save the file', 'On your phone.'],
+    save: ['Save the file', 'Choose “Save to Files”.'],
     pick: ['If you saved it, find it', 'With the button below.'],
   },
   others: 'GPX files from other apps work too.',

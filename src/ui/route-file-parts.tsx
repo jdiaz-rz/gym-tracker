@@ -2,12 +2,13 @@
 import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useState } from 'react';
-import { Platform, Pressable, type StyleProp, View, type ViewStyle } from 'react-native';
+import { Pressable, type StyleProp, View, type ViewStyle } from 'react-native';
 
 import { getOuting } from '@/db/outings';
 import { hasFileRoute, removeFileRoute } from '@/db/route-file';
 import type { OutingSportId } from '@/domain/sports';
 import { useT } from '@/i18n';
+import { IPHONE } from '@/i18n/device';
 import { space, useTheme } from '@/theme';
 import { Confirm } from '@/ui/confirm';
 import { MenuRow, NumberBox } from '@/ui/pieces';
@@ -18,7 +19,7 @@ import { RowsCard } from '@/ui/setting-rows';
 export function RouteSteps() {
   const c = useTheme();
   const k = useT().routeFile;
-  const steps = [k.steps.share, Platform.OS === 'ios' ? k.steps.save : k.steps.direct, k.steps.pick];
+  const steps = [k.steps.share, IPHONE ? k.steps.save : k.steps.direct, k.steps.pick];
   return (
     <RowsCard>
       {steps.map(([title, detail], i) => (

@@ -2,6 +2,7 @@
 import type { BodyPart, Side } from '@/domain/body-parts';
 
 import type { Dict } from '../es';
+import { IPHONE } from '../device';
 
 const PARTS: Record<BodyPart, string> = {
   cuello: 'Neck',
@@ -71,8 +72,7 @@ export const discomfort: Dict['discomfort'] = {
     deleteAllNote:
       'This can’t be undone. Backups you already saved to a file don’t change: delete them separately if you need to.',
     yesDeleteAll: 'Yes, delete everything',
-    privacy:
-      'It’s stored only on this phone, in the backups you make and, if you have it turned on, in your Android’s Google backup.',
+    privacy: `It’s stored only on this phone, in the backups you make and, if you have it turned on, in ${IPHONE ? 'your iPhone’s iCloud backup' : 'your Android’s Google backup'}.`,
   },
   form: {
     newTitle: 'New discomfort',

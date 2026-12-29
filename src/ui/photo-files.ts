@@ -9,8 +9,8 @@ import { texts } from '@/i18n';
 const MAX_SIDE = 1600;
 const QUALITY = 0.7;
 
-/** Las carpetas donde dejan sus archivos el selector de fotos, la cámara de la app y el que las achica. */
-const TEMPORARY = /^file:.*\/cache\/(ImagePicker|ImageManipulator|Camera)\//i;
+/** Las carpetas (`cache` en Android, `Caches` en iPhone) donde dejan sus archivos el selector de fotos, la cámara de la app y el que las achica. */
+const TEMPORARY = /^file:.*\/caches?\/(ImagePicker|ImageManipulator|Camera)\//i;
 
 export type PhotoSource = 'camera' | 'library';
 

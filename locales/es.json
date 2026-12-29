@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "La app usa la cámara para tomar la foto de la máquina y, si las activas, las de tu cuerpo.",
+    "NSPhotoLibraryUsageDescription": "La app abre tus fotos para elegir la foto de la máquina y, si las activas, las de tu cuerpo.",
+    "NSLocationWhenInUseUsageDescription": "La app usa tu ubicación para medir tus salidas, solo mientras grabas.",
+    "NSFaceIDUsageDescription": "La app usa tu cara para mostrar tus fotos del cuerpo."
+  }
+}

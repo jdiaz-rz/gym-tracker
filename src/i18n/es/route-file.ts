@@ -1,4 +1,6 @@
 // Textos para traer un recorrido de un archivo GPX.
+import { IPHONE } from '../device';
+
 export const routeFile = {
   title: 'Agregar el mapa',
   lead: 'Con el recorrido que guardó tu reloj u otra app.',
@@ -6,9 +8,11 @@ export const routeFile = {
   add: { title: 'Agregar el mapa', detail: 'Con el recorrido que guardó tu reloj u otra app.' },
   fromFile: { title: 'Traerla de un archivo', detail: 'Con el recorrido que guardó tu reloj u otra app.' },
   steps: {
-    share: ['Abre la salida en Samsung Health', 'Toca los tres puntos y elige compartir la ruta como GPX.'],
+    share: IPHONE
+      ? ['Abre la salida en la app donde la grabaste', 'Busca la opción de exportar o compartir la ruta como GPX.']
+      : ['Abre la salida en Samsung Health', 'Toca los tres puntos y elige compartir la ruta como GPX.'],
     direct: ['Escoge Fortka', 'Se abre aquí mismo. O guarda el archivo en el celular.'],
-    save: ['Guarda el archivo', 'En tu celular.'],
+    save: ['Guarda el archivo', 'Escoge «Guardar en Archivos».'],
     pick: ['Si lo guardaste, búscalo', 'Con el botón de abajo.'],
   } satisfies Record<string, [string, string]>,
   others: 'También sirve el GPX de otras apps.',

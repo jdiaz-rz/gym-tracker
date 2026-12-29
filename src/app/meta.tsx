@@ -127,7 +127,8 @@ export default function GoalScreen() {
       <ScrollView
         style={{ flex: 1, backgroundColor: c.background }}
         contentContainerStyle={[contentWidth, { padding: space.xl, paddingTop: space.xs }]}
-        keyboardShouldPersistTaps="handled">
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets>
         <ExercisePicker
           title={k.which}
           onPick={async (e) => {
@@ -189,7 +190,8 @@ export default function GoalScreen() {
     <ScrollView
       style={{ flex: 1, backgroundColor: c.background }}
       contentContainerStyle={[contentWidth, { padding: space.xl, paddingTop: space.xs, paddingBottom: space.xxl }]}
-      keyboardShouldPersistTaps="handled">
+      keyboardShouldPersistTaps="handled"
+      automaticallyAdjustKeyboardInsets>
       <ScreenTitle>{t.titles.goal}</ScreenTitle>
       <View style={{ marginTop: space.xl, gap: space.sm }}>
         <Card style={{ paddingVertical: 18, paddingHorizontal: space.lg, gap: space.md }}>

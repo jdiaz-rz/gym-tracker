@@ -79,7 +79,8 @@ export default function DrawingScreen() {
     <ScrollView
       style={{ flex: 1, backgroundColor: c.background }}
       contentContainerStyle={[contentWidth, { padding: space.xl, paddingTop: space.xs, paddingBottom: space.xxl }]}
-      keyboardShouldPersistTaps="handled">
+      keyboardShouldPersistTaps="handled"
+      automaticallyAdjustKeyboardInsets>
       <ScreenTitle>{k.title}</ScreenTitle>
       <Txt muted style={{ marginTop: 10, marginBottom: space.md }}>
         {k.intro}

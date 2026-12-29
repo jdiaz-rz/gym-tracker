@@ -31,7 +31,8 @@ export function Window({
         style={{ flex: 1, backgroundColor: c.veil }}
         // Arriba, para que el teclado no la tape.
         contentContainerStyle={{ paddingHorizontal: space.md, paddingTop: 96, paddingBottom: space.xl }}
-        keyboardShouldPersistTaps="handled">
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets>
         <View style={contentWidth} accessibilityViewIsModal>
           <FloatPanel inset big title={title} {...head}>
             {children}

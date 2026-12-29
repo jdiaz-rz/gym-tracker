@@ -107,7 +107,8 @@ export default function DiscomfortScreen() {
       <ScrollView
         style={{ flex: 1, backgroundColor: c.background }}
         contentContainerStyle={[contentWidth, { padding: space.xl, paddingTop: space.xs }]}
-        keyboardShouldPersistTaps="handled">
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets>
         {title}
         <ExercisePicker
           title={k.whichExercise}
@@ -154,7 +155,8 @@ export default function DiscomfortScreen() {
     <ScrollView
       style={{ flex: 1, backgroundColor: c.background }}
       contentContainerStyle={[contentWidth, { padding: space.xl, paddingTop: space.xs, paddingBottom: space.xxl }]}
-      keyboardShouldPersistTaps="handled">
+      keyboardShouldPersistTaps="handled"
+      automaticallyAdjustKeyboardInsets>
       {title}
       <ScreenTitle>{id ? k.editTitle : k.newTitle}</ScreenTitle>
       <Txt muted style={{ marginTop: space.sm }}>

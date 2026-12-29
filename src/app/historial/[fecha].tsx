@@ -60,6 +60,7 @@ export default function DayHistoryScreen() {
   const n = day?.exercises.filter((e) => e.sets.length > 0).length ?? 0;
   return (
     <ScrollView
+      automaticallyAdjustKeyboardInsets
       style={{ flex: 1, backgroundColor: c.background }}
       contentContainerStyle={[
         contentWidth,

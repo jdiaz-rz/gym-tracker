@@ -270,7 +270,8 @@ export default function ExerciseScreen() {
         contentWidth,
         { padding: space.xl, paddingTop: space.xs, paddingBottom: space.xxl + REST_BAR_SPACE },
       ]}
-      keyboardShouldPersistTaps="handled">
+      keyboardShouldPersistTaps="handled"
+      automaticallyAdjustKeyboardInsets>
       <Stack.Screen options={{ title: exercise.name }} />
 
       <View style={{ flexDirection: 'row', gap: space.lg }}>

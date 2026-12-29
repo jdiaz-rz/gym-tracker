@@ -25,6 +25,7 @@ Para otro gesto así: que se sepa que existe, con un botón que haga lo mismo o 
 
 - El simulador de iPhone solo corre en un Mac. Los Mac de GitHub Actions son gratis para repositorios públicos, y este lo es: ahí se podría compilar y ver en un iPhone simulado, sin cuenta de Apple. Falta probarlo. Lo que salga de ahí lo ve cualquiera: solo datos inventados.
 - Para un iPhone de verdad hace falta la cuenta de Apple (99 dólares al año). Expo compila en la nube desde Windows (15 veces al mes gratis) y TestFlight la reparte; cada versión dura 90 días.
-- Falta en `app.json` el identificador de iPhone y el permiso para seguir con el GPS con la pantalla apagada.
+- Preparado el 29 de diciembre: identificador, permisos, GPS con la pantalla apagada, avisos, teclado y textos. El paquete de iPhone se arma en Windows (`npx expo export --platform ios`), pero nada se ha visto en un iPhone. Quedó por fuera la voz en las salidas: pide `expo-speech` y permiso de sonar con la pantalla apagada.
+- Después toca la revisión de ciberseguridad completa; mirar si existe una skill de Cloudflare que sirva.
 - En iPhone los datos del reloj salen de Apple Salud, no de Health Connect. Los Galaxy Watch4 y posteriores no funcionan con iPhone.
 - Hay que rehacer en Swift los cuatro módulos propios: widgets, avisos del descanso y de la salida, copia en Descargas y reloj.

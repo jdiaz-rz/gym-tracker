@@ -121,6 +121,7 @@ export default function MyRoutinesScreen() {
 
   return (
     <ScrollView
+      automaticallyAdjustKeyboardInsets
       ref={scroll}
       style={{ flex: 1, backgroundColor: c.background }}
       contentContainerStyle={[

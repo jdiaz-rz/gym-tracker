@@ -56,7 +56,8 @@ export default function IndicationScreen() {
       <ScrollView
         style={{ flex: 1, backgroundColor: c.background }}
         contentContainerStyle={[contentWidth, { padding: space.xl, paddingTop: space.xs }]}
-        keyboardShouldPersistTaps="handled">
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets>
         <ExercisePicker
           title={k.whichExercise}
           onPick={async (e) => {
@@ -97,7 +98,8 @@ export default function IndicationScreen() {
     <ScrollView
       style={{ flex: 1, backgroundColor: c.background }}
       contentContainerStyle={[contentWidth, { padding: space.xl, paddingTop: space.xs, paddingBottom: space.xxl }]}
-      keyboardShouldPersistTaps="handled">
+      keyboardShouldPersistTaps="handled"
+      automaticallyAdjustKeyboardInsets>
       <ScreenTitle>{t.titles.indication}</ScreenTitle>
       <Txt muted style={{ marginTop: 10 }}>
         {k.subtitle}

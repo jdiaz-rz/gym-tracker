@@ -14,6 +14,7 @@ jest.mock('expo-task-manager', () => ({
 }));
 jest.mock('expo-location', () => ({
   Accuracy: { BestForNavigation: 6 },
+  ActivityType: { Fitness: 3 },
   requestForegroundPermissionsAsync: async () => ({ granted: true }),
   hasServicesEnabledAsync: async () => true,
   startLocationUpdatesAsync: async () => undefined,

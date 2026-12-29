@@ -1,11 +1,12 @@
 // Menú corto que se abre abajo al sostener algo ya guardado: lo mismo que se puede hacer al tocarlo, pero de una vez.
 import type { ReactNode } from 'react';
-import { Platform, Pressable, Vibration, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { radius, space, useTheme } from '@/theme';
 import { BottomSheet } from '@/ui/bottom-sheet';
 import { Icon, type IconName } from '@/ui/icon';
 import { Txt } from '@/ui/primitives';
+import { tick } from '@/ui/vibrate';
 
 /** Lo que va en el `Pressable` que lo abre: vibra corto al llegar. */
 export function holding(open: (() => void) | undefined) {
@@ -13,7 +14,7 @@ export function holding(open: (() => void) | undefined) {
   return {
     delayLongPress: 400,
     onLongPress: () => {
-      if (Platform.OS !== 'web') Vibration.vibrate(20);
+      tick();
       open();
     },
   };

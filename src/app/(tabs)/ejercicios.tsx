@@ -81,6 +81,7 @@ export default function CatalogScreen() {
       </View>
 
       <SectionList
+        automaticallyAdjustKeyboardInsets
         sections={sections}
         keyExtractor={(e) => e.id}
         stickySectionHeadersEnabled={false}

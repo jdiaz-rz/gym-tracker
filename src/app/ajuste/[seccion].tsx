@@ -38,6 +38,7 @@ export default function SettingsSectionScreen() {
   const scroll = useRef<ScrollViewInstance>(null);
   return (
     <ScrollView
+      automaticallyAdjustKeyboardInsets
       ref={scroll}
       style={{ flex: 1, backgroundColor: c.background }}
       contentContainerStyle={[

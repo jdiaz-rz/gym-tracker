@@ -1,5 +1,5 @@
 // Lo que avisa una salida mientras se graba, también con la pantalla apagada: vibra y, si se eligió, lo dice.
-import { Platform, Vibration } from 'react-native';
+import { AppState, Platform } from 'react-native';
 
 import { legAmount, legName, legNow, legsOf } from '@/domain/intervals';
 import { speedNow } from '@/domain/live-track';
@@ -9,6 +9,9 @@ import { isPaused, movingMs } from '@/domain/recording';
 import { legSpeech, splitSpeech, targetSpeech } from '@/domain/spoken';
 import { outingSport } from '@/domain/sports';
 import { currentLang, texts } from '@/i18n';
+import { IPHONE } from '@/i18n/device';
+import { clearNotice, noticeNow } from '@/ui/iphone-notice';
+import { vibrate as vibrateOpen } from '@/ui/vibrate';
 
 import { type LiveOuting, RestAlarm } from '../../modules/rest-alarm';
 import type { RecorderState } from './recorder';
@@ -26,14 +29,18 @@ const RESUME_PATTERN = [0, 120, 120, 120];
 function vibrate(pattern: number[]) {
   try {
     if (RestAlarm) RestAlarm.buzz(pattern);
-    else Vibration.vibrate(pattern);
+    else vibrateOpen(pattern);
   } catch {}
 }
 
 function announce({ title, body }: NoticeText, pattern: number[]) {
   if (RestAlarm) RestAlarm.announce(texts().record.alert.channel, { at: 0, title, body, url: 'gym://grabar', pattern });
+  else if (IPHONE && AppState.currentState !== 'active') noticeNow(title, body);
   else vibrate(pattern);
 }
+
+/** En iPhone todavía no hay voz: pide una pieza más y permiso para sonar con la pantalla apagada. */
+export const CAN_SPEAK = !IPHONE;
 
 /** Lo dice en voz alta con la voz del celular o del navegador. Devuelve si pudo: puede no tener una en ese idioma. */
 export async function say(text: string): Promise<boolean> {
@@ -65,6 +72,7 @@ export function showOuting({ rec, live, target, intervals, ends }: RecorderState
 
 /** Se terminó o se descartó: el widget deja de decir que se graba. */
 export function hideOuting() {
+  if (IPHONE) clearNotice();
   try {
     RestAlarm?.outingEnded();
   } catch {}
@@ -100,7 +108,8 @@ export const saySplit = ({ rec, live }: RecorderState) =>
 /** La app la pausó o la siguió sola. */
 export function announcePause({ rec, voice }: RecorderState) {
   const paused = isPaused(rec);
-  vibrate(paused ? PAUSE_PATTERN : RESUME_PATTERN);
   const k = texts().record.voice;
+  if (IPHONE && AppState.currentState !== 'active') noticeNow(paused ? k.paused : k.resumed, '');
+  else vibrate(paused ? PAUSE_PATTERN : RESUME_PATTERN);
   if (voice) say(paused ? k.paused : k.resumed);
 }

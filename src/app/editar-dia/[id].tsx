@@ -151,7 +151,8 @@ export default function EditDayScreen() {
           contentWidth,
           { padding: space.xl, paddingTop: space.xs, paddingBottom: space.xxl + REST_BAR_SPACE },
         ]}
-        keyboardShouldPersistTaps="handled">
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets>
         <ExercisePicker
           title={
             mode === 'add'
@@ -221,7 +222,8 @@ export default function EditDayScreen() {
           contentWidth,
           { padding: space.xl, paddingTop: space.xs, gap: space.md, paddingBottom: space.xxl },
         ]}
-        keyboardShouldPersistTaps="handled">
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets>
         <ScreenTitle>{t.titles.editDay}</ScreenTitle>
         <Txt muted>{savedDay ? k.savedNote : k.routineNote}</Txt>
         <Field strong label={k.name} value={draft.name} onChangeText={(name) => setDraft({ ...draft, name })} />

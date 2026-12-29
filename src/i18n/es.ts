@@ -40,6 +40,7 @@ import { summary } from './es/summary';
 import { today } from './es/today';
 import { week } from './es/week';
 import { welcome } from './es/welcome';
+import { IPHONE } from './device';
 
 export const es = {
   common,
@@ -165,8 +166,8 @@ export const es = {
       off: 'Los cambios valen solo para hoy. En Editar hoy los puedes pasar a tu rutina.',
     },
     alerts: {
-      row: 'Avisos y widget',
-      detail: 'Descanso, salidas y pantalla de inicio',
+      row: IPHONE ? 'Avisos' : 'Avisos y widget',
+      detail: IPHONE ? 'Descanso, salidas y recordatorios' : 'Descanso, salidas y pantalla de inicio',
       now: 'ahora',
       looks: 'Así se ve un aviso.',
       /** El ejemplo de arriba. */
@@ -183,11 +184,13 @@ export const es = {
       warn: '10 segundos antes',
       warnHint: 'Para que te alistes.',
       end: 'Cuando se acaba',
-      endHint: 'Vibra aunque esté en silencio.',
+      endHint: IPHONE ? 'Suena, o vibra si el celular está en silencio.' : 'Vibra aunque esté en silencio.',
       live: 'La cuenta en la pantalla bloqueada',
       liveHint: 'Se ve sin desbloquear el celular.',
       split: 'Cada kilómetro',
-      splitHint: 'Vibra y dice cuánto tardaste. En bici, cada 5 km.',
+      splitHint: IPHONE
+        ? 'Te dice cuánto tardaste. En bici, cada 5 km.'
+        : 'Vibra y dice cuánto tardaste. En bici, cada 5 km.',
       voice: 'Decirlo en voz alta',
       voiceHint: 'La música baja mientras habla.',
       arrive: 'Al llegar a lo de hoy',
@@ -197,8 +200,9 @@ export const es = {
       month: 'Resumen del mes y del año',
       monthHint: 'Un aviso en la campana los primeros días del mes y, en enero, el del año.',
       offTitle: 'Los avisos están apagados',
-      offText:
-        'Tu celular no deja que Fortka te avise. El descanso igual vibra, pero no verás nada en la pantalla bloqueada.',
+      offText: IPHONE
+        ? 'Tu celular no deja que Fortka te avise. Solo vibrará con la app abierta.'
+        : 'Tu celular no deja que Fortka te avise. El descanso igual vibra, pero no verás nada en la pantalla bloqueada.',
       allow: 'Permitir avisos',
       web: 'En el navegador no hay avisos con la app cerrada; en el celular sí.',
       test: 'Probar un aviso',
@@ -261,7 +265,7 @@ export const es = {
     chosenFolder: 'la carpeta elegida',
     noShare: 'Este celular no permite compartir archivos.',
     shareTitle: 'Guardar la copia',
-    cantRead: 'no se pudo leer el archivo. Guárdalo primero en el celular (Descargas) y elígelo desde ahí.',
+    cantRead: `no se pudo leer el archivo. Guárdalo primero en el celular (${IPHONE ? 'Archivos' : 'Descargas'}) y elígelo desde ahí.`,
     noCamera: 'la app no tiene permiso para usar la cámara. Actívalo en los ajustes del celular.',
     photoFailed: 'no se pudo preparar la foto.',
     notNow: 'Ahora no',

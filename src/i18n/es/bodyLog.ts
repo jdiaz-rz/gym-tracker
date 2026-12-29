@@ -1,4 +1,6 @@
 // Medidas y fotos del cuerpo.
+import { IPHONE } from '../device';
+
 export const bodyLog = {
   title: 'Medidas y fotos',
   rowOff: 'Apagado',
@@ -25,10 +27,8 @@ export const bodyLog = {
     ],
   },
   where: {
-    measures:
-      'Las medidas van en las copias de tus datos y, si la tienes activada, en la copia de Google de tu Android.',
-    photos:
-      'Las fotos quedan dentro de la app: no se ven en la galería ni van en la copia de Google. Tampoco van en las copias de tus datos, salvo que lo marques al hacer una.',
+    measures: `Las medidas van en las copias de tus datos y, si la tienes activada, en la ${IPHONE ? 'copia de iCloud de tu iPhone' : 'copia de Google de tu Android'}.`,
+    photos: `Las fotos quedan dentro de la app: no se ven en la galería ni van en la copia de ${IPHONE ? 'iCloud' : 'Google'}. Tampoco van en las copias de tus datos, salvo que lo marques al hacer una.`,
     lost: 'Si pierdes o cambias de celular sin esa copia, pierdes las fotos.',
     lock: 'Para verlas, la app pide tu huella, tu cara o el PIN del celular.',
   },

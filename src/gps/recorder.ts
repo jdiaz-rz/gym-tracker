@@ -166,6 +166,9 @@ async function startUpdates(everySecond: boolean) {
     // Con la pantalla apagada los entrega de a varios: gasta menos y no se pierde ninguno. Con intervalos no se espera,
     // o el aviso del cambio llegaría tarde.
     deferredUpdatesInterval: everySecond ? 1000 : 5000,
+    // En iPhone sigue con la pantalla apagada y se ve la marca azul de que se está usando la ubicación.
+    activityType: Location.ActivityType.Fitness,
+    showsBackgroundLocationIndicator: true,
     foregroundService: { notificationTitle: title, notificationBody: body },
   });
   // El aviso del GPS tarda un momento en salir. Sin esto no se vería bloqueado mientras busca señal.
@@ -185,7 +188,7 @@ export async function startRecording(
 ): Promise<StartProblem | null> {
   const permission = await Location.requestForegroundPermissionsAsync();
   if (!permission.granted) return 'permiso';
-  if (permission.android?.accuracy === 'coarse') return 'aproximada';
+  if (permission.android?.accuracy === 'coarse' || permission.ios?.accuracy === 'reduced') return 'aproximada';
   if (!(await Location.hasServicesEnabledAsync())) return 'apagado';
   // El mismo permiso de los avisos del descanso: sin él, el aviso fijo no se ve.
   await prepareRestAlerts();
