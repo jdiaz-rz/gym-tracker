@@ -7,7 +7,8 @@ import { Platform, View } from 'react-native';
 import { type AutoBackup, getAutoBackup, setAutoBackup } from '@/db/auto-backup';
 import { getProfile } from '@/db/profile';
 import { currentSummary, getBackupStatus, getSnapshotDate, importData, schemaVersion, undoImport } from '@/db/backup';
-import { type Backup, type BackupSummary, backupSummary, parseBackup } from '@/domain/backup';
+import { countPhotos, importPhotos } from '@/db/body-photos';
+import { type Backup, type BackupSummary, PHOTO_TABLE, backupSummary, parseBackup } from '@/domain/backup';
 import { localDate, shortDate } from '@/domain/logging';
 import { clockText } from '@/domain/outing-reminder';
 import { daysBetween } from '@/domain/records';
@@ -29,6 +30,7 @@ import { Icon } from '@/ui/icon';
 import { TextButton } from '@/ui/pieces';
 import { Button, Card, Txt } from '@/ui/primitives';
 import { useRestTimer } from '@/ui/rest-timer';
+import { askUnlock } from '@/ui/use-photo-lock';
 import { SettingRow } from '@/ui/setting-rows';
 
 type Message = { text: string; warn?: boolean };
@@ -54,6 +56,9 @@ export function BackupSection() {
   const [busy, setBusy] = useState(false);
   const [confirmUndo, setConfirmUndo] = useState(false);
   const [choosing, setChoosing] = useState(false);
+  /** Cuántas fotos del cuerpo hay, y si van en esta copia: siempre empieza en que no. */
+  const [bodyPhotos, setBodyPhotos] = useState(0);
+  const [withPhotos, setWithPhotos] = useState(false);
   const [folder, setFolder] = useState<string | null>(null);
   const [auto, setAuto] = useState<AutoBackup | null>(null);
   const [version, setVersion] = useState(0);
@@ -101,7 +106,8 @@ export function BackupSection() {
 
   const onExport = (mode: ExportMode, newFolder = false) =>
     run(async () => {
-      const done = await exportBackup(db, mode, newFolder);
+      if (withPhotos && !(await askUnlock())) return;
+      const done = await exportBackup(db, mode, newFolder, withPhotos);
       if (done === null) return; // canceló al elegir la carpeta
       setChoosing(false);
       setMessage({
@@ -110,8 +116,15 @@ export function BackupSection() {
       reload();
     });
 
-  /** En Android, "Exportar copia" abre las dos formas; en lo demás exporta directo. */
-  const onExportPress = () => (CAN_SAVE_TO_DEVICE ? setChoosing(true) : onExport('share'));
+  /** En Android, "Exportar copia" abre las dos formas; en lo demás exporta directo, si no hay fotos que preguntar. */
+  const onExportPress = () =>
+    run(async () => {
+      const photos = await countPhotos();
+      setBodyPhotos(photos);
+      setWithPhotos(false);
+      if (CAN_SAVE_TO_DEVICE || photos) setChoosing(true);
+      else await onExport('share');
+    });
 
   const onPick = () =>
     run(async () => {
@@ -129,6 +142,7 @@ export function BackupSection() {
     run(async () => {
       if (!pending) return;
       await importData(db, pending, new Date().toISOString());
+      await importPhotos(pending.tables[PHOTO_TABLE] ?? []);
       setPending(null);
       await afterReplace(b.imported);
     });
@@ -186,28 +200,45 @@ export function BackupSection() {
           date={localDate(new Date(pending.exportedAt))}
           now={now}
           copy={backupSummary(pending)}
+          bodyPhotos={pending.tables[PHOTO_TABLE]?.length ?? 0}
           busy={busy}
           onReplace={onImport}
           onCancel={() => setPending(null)}
         />
       ) : choosing ? (
         <View style={{ padding: 14, borderRadius: 18, backgroundColor: c.panel }}>
-          <Txt variant="subheading">{b.where}</Txt>
+          <Txt variant="subheading">{CAN_SAVE_TO_DEVICE ? b.where : b.export}</Txt>
+          {bodyPhotos ? (
+            <SettingRow
+              icon="photo"
+              title={t.bodyLog.backup.title(bodyPhotos)}
+              detail={t.bodyLog.backup.hint}
+              on={withPhotos}
+              onPress={() => setWithPhotos(!withPhotos)}
+            />
+          ) : null}
           <ZoneContext value="panel">
             <View style={{ marginTop: space.md, gap: space.sm }}>
-              <Button icon="export" title={b.share} disabled={busy} onPress={() => onExport('share')} />
               <Button
-                kind="secondary"
-                title={
-                  SAVES_TO_DOWNLOADS
-                    ? b.onDeviceIn(b.folders.Download)
-                    : folder
-                      ? b.onDeviceIn(folderLabel(folder, t))
-                      : b.onDevice
-                }
+                icon="export"
+                title={web ? b.export : b.share}
                 disabled={busy}
-                onPress={() => onExport('device')}
+                onPress={() => onExport('share')}
               />
+              {CAN_SAVE_TO_DEVICE ? (
+                <Button
+                  kind="secondary"
+                  title={
+                    SAVES_TO_DOWNLOADS
+                      ? b.onDeviceIn(b.folders.Download)
+                      : folder
+                        ? b.onDeviceIn(folderLabel(folder, t))
+                        : b.onDevice
+                  }
+                  disabled={busy}
+                  onPress={() => onExport('device')}
+                />
+              ) : null}
               {folder ? (
                 <Button
                   kind="secondary"
@@ -218,9 +249,11 @@ export function BackupSection() {
               ) : null}
             </View>
           </ZoneContext>
-          <Txt variant="small" muted style={{ marginTop: space.md }}>
-            {folder || SAVES_TO_DOWNLOADS ? b.folderHint : b.firstTime}
-          </Txt>
+          {CAN_SAVE_TO_DEVICE ? (
+            <Txt variant="small" muted style={{ marginTop: space.md }}>
+              {folder || SAVES_TO_DOWNLOADS ? b.folderHint : b.firstTime}
+            </Txt>
+          ) : null}
           <View style={{ marginTop: space.xs, marginBottom: -space.sm }}>
             <TextButton title={t.common.cancel} onPress={() => setChoosing(false)} />
           </View>

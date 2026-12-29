@@ -12,6 +12,7 @@ export function ImportPreview({
   date,
   now,
   copy,
+  bodyPhotos,
   busy,
   onReplace,
   onCancel,
@@ -20,6 +21,8 @@ export function ImportPreview({
   date: string;
   now: BackupSummary;
   copy: BackupSummary;
+  /** Fotos del cuerpo que trae la copia. */
+  bodyPhotos: number;
   busy: boolean;
   onReplace: () => void;
   onCancel: () => void;
@@ -27,9 +30,9 @@ export function ImportPreview({
   const c = useTheme();
   const t = useT();
   const b = t.backup;
-  const kinds = (['sets', 'sessions', 'goals', 'photos', 'outings'] as const).filter(
-    // Las salidas solo importan a quien corre o monta bici.
-    (k) => k !== 'outings' || now.outings > 0 || copy.outings > 0,
+  const kinds = (['sets', 'sessions', 'goals', 'photos', 'outings', 'measures'] as const).filter(
+    // Las salidas y las medidas solo importan a quien las anota.
+    (k) => (k !== 'outings' && k !== 'measures') || now[k] > 0 || copy[k] > 0,
   );
   const column = (title: string, s: BackupSummary, isCopy: boolean) => (
     <View
@@ -65,6 +68,7 @@ export function ImportPreview({
         {column(b.yours, now, false)}
         {column(b.theCopy, copy, true)}
       </View>
+      {bodyPhotos ? <Txt style={{ marginBottom: 14 }}>{t.bodyLog.backup.brings(bodyPhotos)}</Txt> : null}
       <Warning>{b.replacesAll(Platform.OS === 'web')}</Warning>
       <ZoneContext value="panel">
         <View style={{ marginTop: 14, gap: space.sm }}>

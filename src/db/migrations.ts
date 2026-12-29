@@ -13,6 +13,7 @@ import { addMachineEase } from './machine-ease';
 import { createNotes } from './notes';
 import { createOutingPlan } from './outing-plan';
 import { createPlateauAnswer } from './plateau';
+import { createBodyMeasures } from './body-log';
 import { createOutingIntervals } from './intervals';
 import { createOutingTracks, createOutings } from './outings';
 import { addTodayLater, addTodayPairs } from './today';
@@ -392,6 +393,7 @@ const MIGRATIONS: Migration[] = [
   addTodayLater, // 39
   createNotes, // 40
   createOutingIntervals, // 41
+  createBodyMeasures, // 42
 ];
 
 async function insertRoutineSeed(db: SQLiteDatabase, r: SeedRoutine) {

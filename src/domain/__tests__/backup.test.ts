@@ -25,6 +25,7 @@ describe('archivo de copia', () => {
         goals: 1,
         photos: 0,
         outings: 0,
+        measures: 0,
         lastSession: '2026-12-14',
       });
     expect(backupFileName('2026-12-20')).toBe('fortka-copia-2026-12-20.json');

@@ -11,8 +11,9 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 import { Platform } from 'react-native';
 
 import { exportData, markExported } from '@/db/backup';
+import { exportPhotos } from '@/db/body-photos';
 import { getSetting, setSetting } from '@/db/settings';
-import { backupFileName } from '@/domain/backup';
+import { PHOTO_TABLE, backupFileName } from '@/domain/backup';
 import { localDate } from '@/domain/logging';
 import { texts } from '@/i18n';
 import type { Dict } from '@/i18n/es';
@@ -85,9 +86,12 @@ export async function exportBackup(
   db: SQLiteDatabase,
   mode: ExportMode = 'share',
   newFolder = false,
+  /** Con las fotos del cuerpo: solo si la persona lo marcó en esta copia. */
+  bodyPhotos = false,
 ): Promise<{ name: string; folder?: string } | null> {
   const now = new Date();
   const data = await exportData(db, now.toISOString());
+  if (bodyPhotos) data.tables[PHOTO_TABLE] = await exportPhotos();
   let name = backupFileName(localDate(now));
   const json = JSON.stringify(data);
   let folder: string | undefined;
@@ -129,6 +133,16 @@ export async function exportBackup(
   }
   await markExported(db, now.toISOString(), mode === 'share');
   return { name, folder };
+}
+
+/** Borra las copias que quedaron en los temporales de la app al compartirlas: podían llevar fotos del cuerpo. */
+export function forgetSharedCopies(): void {
+  if (Platform.OS === 'web') return;
+  try {
+    for (const f of Paths.cache.list()) if (f instanceof File && f.name.startsWith('fortka-copia-')) f.delete();
+  } catch {
+    // Android limpia los temporales por su cuenta.
+  }
 }
 
 /** Abre el selector para elegir un archivo de copia y devuelve su texto, o null si se canceló. */

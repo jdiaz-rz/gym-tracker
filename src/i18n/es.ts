@@ -1,6 +1,7 @@
 // Textos en español. Es el idioma de referencia: los demás deben tener las mismas claves (tipo Dict).
 import { added } from './es/added';
 import { assisted } from './es/assisted';
+import { bodyLog } from './es/bodyLog';
 import { calories } from './es/calories';
 import { catalog } from './es/catalog';
 import { busy } from './es/busy';
@@ -60,6 +61,7 @@ export const es = {
   machine3d,
   gymImage,
   intervals,
+  bodyLog,
   month,
   year,
   drops,
@@ -111,6 +113,7 @@ export const es = {
       descarga: 'Descarga',
       discos: 'Barras y discos',
       reloj: 'Tu reloj',
+      cuerpo: 'Medidas y fotos',
     },
     theme: {
       title: 'Apariencia',
@@ -118,6 +121,7 @@ export const es = {
       hint: 'Automático usa el tema de tu celular.',
     },
     groups: {
+      body: 'Tu cuerpo',
       training: 'Entrenamiento',
       calendar: 'Calendario',
       machines3d: 'Ejercicios en 3D',
@@ -232,8 +236,9 @@ export const es = {
       sets: (n: number): string => (n === 1 ? 'serie' : 'series'),
       sessions: (n: number): string => (n === 1 ? 'sesión' : 'sesiones'),
       goals: (n: number): string => (n === 1 ? 'meta' : 'metas'),
-      photos: (n: number): string => (n === 1 ? 'foto' : 'fotos'),
+      photos: (n: number): string => (n === 1 ? 'foto de máquina' : 'fotos de máquina'),
       outings: (n: number): string => (n === 1 ? 'salida' : 'salidas'),
+      measures: (n: number): string => (n === 1 ? 'medida' : 'medidas'),
     },
     replacesAll: (web: boolean) => `Reemplaza todo lo de este ${web ? 'navegador' : 'celular'}. Puedes deshacerlo.`,
     replace: 'Reemplazar mis datos',

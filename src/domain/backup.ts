@@ -25,6 +25,7 @@ export const BACKUP_TABLES = [
   'cycle_mark',
   'deload',
   'body_weight',
+  'body_measure',
   'discomfort',
   'discomfort_level',
   'discomfort_exercise',
@@ -43,6 +44,8 @@ export const BACKUP_TABLES = [
   'exercise_note',
   'day_note',
 ] as const;
+/** Las fotos del cuerpo van solo si la persona lo marca, y no están en la base de siempre (`db/body-photos.ts`). */
+export const PHOTO_TABLE = 'body_photo';
 export type BackupTable = (typeof BACKUP_TABLES)[number];
 
 export type Row = Record<string, string | number | null>;
@@ -54,7 +57,7 @@ export type Backup = {
   schemaVersion: number;
   /** Momento de la copia (ISO). */
   exportedAt: string;
-  tables: Partial<Record<BackupTable, Row[]>>;
+  tables: Partial<Record<BackupTable | typeof PHOTO_TABLE, Row[]>>;
 };
 
 export type ParseResult = { ok: true; backup: Backup } | { ok: false; error: string };
@@ -85,7 +88,7 @@ export function parseBackup(text: string, currentSchema: number, t: Dict): Parse
     };
   }
   for (const [name, rows] of Object.entries(b.tables)) {
-    if (!(BACKUP_TABLES as readonly string[]).includes(name) || !Array.isArray(rows)) {
+    if ((name !== PHOTO_TABLE && !(BACKUP_TABLES as readonly string[]).includes(name)) || !Array.isArray(rows)) {
       return { ok: false, error: t.errors.unknownData };
     }
     if (rows.some((r) => typeof r !== 'object' || r === null || Array.isArray(r))) {
@@ -104,6 +107,7 @@ export type BackupSummary = {
   goals: number;
   photos: number;
   outings: number;
+  measures: number;
   lastSession: string | null;
 };
 
@@ -116,6 +120,7 @@ export function backupSummary(b: Backup): BackupSummary {
     goals: b.tables.goal?.length ?? 0,
     photos: b.tables.variant_photo?.length ?? 0,
     outings: b.tables.outing?.length ?? 0,
+    measures: b.tables.body_measure?.length ?? 0,
     lastSession: sessions.at(-1) ?? null,
   };
 }

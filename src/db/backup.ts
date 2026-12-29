@@ -43,7 +43,7 @@ export async function currentSummary(db: SQLiteDatabase): Promise<BackupSummary>
   const row = await db.getFirstAsync<BackupSummary>(
     `SELECT (SELECT COUNT(*) FROM exercise_set) AS sets, (SELECT COUNT(*) FROM session) AS sessions,
             (SELECT COUNT(*) FROM goal) AS goals, (SELECT COUNT(*) FROM variant_photo) AS photos,
-            (SELECT COUNT(*) FROM outing) AS outings, (SELECT MAX(date) FROM session) AS lastSession`,
+            (SELECT COUNT(*) FROM outing) AS outings, (SELECT COUNT(*) FROM body_measure) AS measures, (SELECT MAX(date) FROM session) AS lastSession`,
   );
   return row!;
 }

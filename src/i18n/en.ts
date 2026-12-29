@@ -1,6 +1,7 @@
 // English texts. Same keys as es.ts (the Dict type checks it).
 import { added } from './en/added';
 import { assisted } from './en/assisted';
+import { bodyLog } from './en/bodyLog';
 import { calories } from './en/calories';
 import { catalog } from './en/catalog';
 import { busy } from './en/busy';
@@ -62,6 +63,7 @@ export const en: Dict = {
   machine3d,
   gymImage,
   intervals,
+  bodyLog,
   month,
   year,
   drops,
@@ -112,6 +114,7 @@ export const en: Dict = {
       descarga: 'Deload',
       discos: 'Bars and plates',
       reloj: 'Your watch',
+      cuerpo: 'Measurements and photos',
     },
     theme: {
       title: 'Appearance',
@@ -119,6 +122,7 @@ export const en: Dict = {
       hint: 'Automatic uses your phone’s theme.',
     },
     groups: {
+      body: 'Your body',
       training: 'Training',
       calendar: 'Calendar',
       machines3d: 'Exercises in 3D',
@@ -232,8 +236,9 @@ export const en: Dict = {
       sets: (n) => (n === 1 ? 'set' : 'sets'),
       sessions: (n) => (n === 1 ? 'session' : 'sessions'),
       goals: (n) => (n === 1 ? 'goal' : 'goals'),
-      photos: (n) => (n === 1 ? 'photo' : 'photos'),
+      photos: (n) => (n === 1 ? 'machine photo' : 'machine photos'),
       outings: (n) => (n === 1 ? 'outing' : 'outings'),
+      measures: (n) => (n === 1 ? 'measurement' : 'measurements'),
     },
     replacesAll: (web) => `Replaces everything on this ${web ? 'browser' : 'phone'}. You can undo it.`,
     replace: 'Replace my data',

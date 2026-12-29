@@ -280,6 +280,13 @@ Lo que la persona cuenta de sí misma: peso corporal, objetivo, nivel, con quié
 Lo que pesa la persona en una fecha (uno por día). Su unidad se elige en el perfil, aparte de la de las máquinas.
 _Evitar_: peso (a secas)
 
+**Medida**:
+Centímetros de una parte del cuerpo (cintura, pecho, brazo, cadera, muslo o pantorrilla) en una fecha. La persona escoge cuáles usar. No tiene metas y la app no opina sobre ella.
+
+**Foto del cuerpo**:
+De frente, de lado o de espalda, con su fecha: una por posición y día. Se ve solo al desbloquearla con la huella o el PIN. Es solo para mayores de edad.
+_Evitar_: foto (a secas; la otra es la de la máquina)
+
 **Objetivo**:
 Para qué entrena la persona en general: fuerza, ganar músculo o estar en forma. No es una meta, que es una carga concreta en un ejercicio.
 
@@ -339,7 +346,7 @@ Imagen para compartir de un entreno o de un mes: el cuerpo con los músculos tra
 El peso más alto que se levantó de verdad en un ejercicio ese día o ese mes, no uno calculado. La **suma de máximos** junta el de cada ejercicio; el **total de powerlifting**, solo sentadilla, press de banca y peso muerto con barra. Las máquinas asistidas no entran. Se ve solo en la imagen del entreno.
 
 **Copia de seguridad**:
-Archivo con todos los datos de la persona (series, rutina con sus cambios, ejercicios y variantes, metas y ajustes) para guardarlo fuera del dispositivo. Importarla reemplaza todo lo que hay; lo anterior se guarda para poder deshacer la última importación.
+Archivo con todos los datos de la persona (series, rutina con sus cambios, ejercicios y variantes, metas, medidas y ajustes; las fotos del cuerpo solo si se marca) para guardarlo fuera del dispositivo. Importarla reemplaza todo lo que hay; lo anterior se guarda para poder deshacer la última importación.
 _Evitar_: respaldo, backup (en la interfaz)
 
 **Copia automática**:

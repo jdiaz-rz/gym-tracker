@@ -4,6 +4,7 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 
+import { getBodyLog } from '@/db/body-log';
 import { type DeloadSettings, getDeloadSettings } from '@/db/deload';
 import { type Body, loadBody } from '@/db/discomfort';
 import { getProfile } from '@/db/profile';
@@ -31,7 +32,14 @@ import { ThemeSettings } from '@/ui/theme-settings';
 
 import { Watch } from '../../modules/watch';
 
-type Status = { deload: DeloadSettings; profile: Profile; body: Body; plates: PlateSetup; watch: boolean };
+type Status = {
+  deload: DeloadSettings;
+  profile: Profile;
+  body: Body;
+  plates: PlateSetup;
+  watch: boolean;
+  bodyLog: boolean;
+};
 
 const open = (seccion: string) => () => router.push({ pathname: '/ajuste/[seccion]', params: { seccion } });
 
@@ -55,9 +63,10 @@ export default function SettingsScreen() {
         loadBody(db, today),
         getSetting(db, PLATES_KEY),
         isWatchOn(db),
+        getBodyLog(db, today),
       ]).then(
-        ([deload, profile, body, plates, watch]) =>
-          alive && setS({ deload, profile, body, plates: parseSetup(plates), watch }),
+        ([deload, profile, body, plates, watch, bodyLog]) =>
+          alive && setS({ deload, profile, body, plates: parseSetup(plates), watch, bodyLog: bodyLog.on }),
       );
       return () => {
         alive = false;
@@ -137,6 +146,16 @@ export default function SettingsScreen() {
           detail={calories ? t.calories.settings.on : t.calories.settings.off}
           on={calories}
           onPress={toggleCalories}
+        />
+      </RowsCard>
+
+      <SectionLabel>{k.groups.body}</SectionLabel>
+      <RowsCard>
+        <SettingRow
+          icon="photo"
+          title={t.bodyLog.title}
+          detail={s?.bodyLog ? t.bodyLog.rowOn : t.bodyLog.rowOff}
+          onPress={open('cuerpo')}
         />
       </RowsCard>
 

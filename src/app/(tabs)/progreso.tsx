@@ -8,6 +8,7 @@ import { type ExerciseRecord, type GoalView, listGoals, listRecords } from '@/db
 import { readMonth } from '@/domain/calendar';
 import { contentWidth, space, useTheme } from '@/theme';
 import { BodySection } from '@/ui/body-3d';
+import { BodyLogCard } from '@/ui/body-log-card';
 import { BodyWeightChart } from '@/ui/body-weight-chart';
 import { MonthCalendar } from '@/ui/calendar';
 import { goalEnds } from '@/domain/records';
@@ -134,6 +135,7 @@ export default function ProgressScreen() {
                 <MonthCalendar key={mes ?? 'hoy'} initial={initial} />
                 <StreakSection today={today} />
                 <BodyWeightChart />
+                <BodyLogCard />
               </View>
             ),
           },
