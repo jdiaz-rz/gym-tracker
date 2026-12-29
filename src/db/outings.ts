@@ -3,6 +3,7 @@ import * as Crypto from 'expo-crypto';
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { FIRST_LOOK, type ImageLook, readLook } from '@/domain/outing-image';
+import { applyFills, decodeAnswer } from '@/domain/known-way';
 import { type PathPoint, decodePath, encodePath } from '@/domain/outing-path';
 import type { Outing, OutingValues } from '@/domain/outings';
 import type { Finished } from '@/domain/recording';
@@ -40,11 +41,17 @@ export async function createOutingTracks(db: SQLiteDatabase): Promise<void> {
 
 const COLUMNS = `id, sport, date, duration_sec AS durationSec, distance_m AS distanceM, climb_m AS climbM,
   EXISTS (SELECT 1 FROM outing_track WHERE outing_id = outing.id) AS hasPath,
+  (SELECT NULLIF(filled_m, 0) FROM outing_track WHERE outing_id = outing.id) AS filledM,
   (SELECT MAX(added) FROM watch_outing WHERE outing_id = outing.id) AS added`;
 
-type OutingRow = Omit<Outing, 'hasPath' | 'watch'> & { hasPath: number; added: number | null };
-const read = ({ added, ...row }: OutingRow): Outing => ({
+type OutingRow = Omit<Outing, 'hasPath' | 'watch' | 'filledM'> & {
+  hasPath: number;
+  added: number | null;
+  filledM: number | null;
+};
+const read = ({ added, filledM, ...row }: OutingRow): Outing => ({
   ...row,
+  ...(filledM === null ? null : { filledM }),
   hasPath: row.hasPath === 1,
   ...(added === null ? null : { watch: added ? 'agregada' : 'unida' }),
 });
@@ -140,16 +147,16 @@ export async function addRecordedOuting(
   return id;
 }
 
-/** El recorrido de una salida y la subida que midió el GPS; null si se anotó a mano. */
+/** El recorrido de una salida, con lo que se completó del camino de otra, y la subida que midió el GPS; null si se anotó a mano. */
 export async function getTrack(
   db: SQLiteDatabase,
   id: string,
 ): Promise<{ climbM: number | null; path: PathPoint[][] } | null> {
-  const row = await db.getFirstAsync<{ climb_m: number | null; path: string }>(
-    `SELECT climb_m, path FROM outing_track WHERE outing_id = ?`,
+  const row = await db.getFirstAsync<{ climb_m: number | null; path: string; fills: string | null }>(
+    `SELECT climb_m, path, fills FROM outing_track WHERE outing_id = ?`,
     id,
   );
-  return row && { climbM: row.climb_m, path: decodePath(row.path) };
+  return row && { climbM: row.climb_m, path: applyFills(decodePath(row.path), decodeAnswer(row.fills).fills) };
 }
 
 /** Corrige una salida; también la pasa a otro deporte, con su recorrido. */
@@ -159,6 +166,13 @@ export async function updateOuting(
   sport: OutingSportId,
   v: OutingValues,
 ): Promise<void> {
+  // Con la distancia escrita a mano, ya no hay nada sumado que quitarle.
+  await db.runAsync(
+    `UPDATE outing_track SET filled_m = 0
+     WHERE outing_id = ? AND (SELECT distance_m FROM outing WHERE id = outing_id) IS NOT ?`,
+    id,
+    v.distanceM,
+  );
   await db.runAsync(
     `UPDATE outing SET sport = ?, date = ?, duration_sec = ?, distance_m = ?, climb_m = ? WHERE id = ?`,
     sport,

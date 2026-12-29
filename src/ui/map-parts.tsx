@@ -1,6 +1,7 @@
 // El interruptor del mapa y lo que se dice mientras carga o si falla. Sin proveedor de mapa no muestran nada.
 import { Pressable, View } from 'react-native';
 
+import { dayOfMonth } from '@/domain/logging';
 import { type Piece, lostMinutes } from '@/domain/outing-path';
 import { useLang, useT } from '@/i18n';
 import { MAP } from '@/map/provider';
@@ -120,7 +121,9 @@ export function MapTrouble({ state, onRetry }: { state: MapImage['state']; onRet
 /** Qué es cada marca del recorrido. `colors`: los del mapa, que puede ir claro con la app oscura. */
 export function RouteLegend({ pieces, colors: m }: { pieces: Piece[]; colors: Palette }) {
   const c = useTheme();
-  const k = useT().record.route;
+  const t = useT();
+  const k = t.record.route;
+  const days = [...new Set(pieces.flatMap((p) => p.from ?? []))];
   // Si no va como la app, lleva el fondo del mapa: así cada marca se ve igual que en él.
   const apart = m.surface !== c.surface;
   const ink = m.textMuted;
@@ -157,9 +160,16 @@ export function RouteLegend({ pieces, colors: m }: { pieces: Piece[]; colors: Pa
           <Icon name="signal" size={26} color={c.warning} mono />
           <View style={{ flex: 1, gap: 2 }}>
             <Txt variant="subheading">{k.lost(lostMinutes(pieces))}</Txt>
-            <Txt variant="small" muted>
-              {k.gapNote}
-            </Txt>
+            {pieces.some((p) => p.gap && !p.from) ? (
+              <Txt variant="small" muted>
+                {k.gapNote}
+              </Txt>
+            ) : null}
+            {days.map((day) => (
+              <Txt key={day} variant="small" muted>
+                {k.fillNote(dayOfMonth(day, t))}
+              </Txt>
+            ))}
           </View>
         </View>
       ) : null}

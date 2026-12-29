@@ -11,6 +11,7 @@ import { countNotices, useNoticeCount } from '@/ui/notice-count';
 import { IconButton, Txt } from '@/ui/primitives';
 import { useToday } from '@/ui/use-today';
 import { useWatchVersion } from '@/ui/watch-sync';
+import { rereadOn } from '@/ui/reread';
 
 const SIZE = 18;
 
@@ -23,7 +24,7 @@ export function NoticeBell() {
   const version = `${useToday()} ${useWatchVersion()} ${useAutoBackupVersion()}`;
   useFocusEffect(
     useCallback(() => {
-      void version;
+      rereadOn(version);
       countNotices(db);
     }, [db, version]),
   );

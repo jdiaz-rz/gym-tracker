@@ -6,6 +6,7 @@ import { encodePath } from '@/domain/outing-path';
 import type { Outing } from '@/domain/outings';
 import { OUTING_SPORTS, type OutingSportId } from '@/domain/sports';
 
+import { removeKnownWay } from './known-ways';
 import { addOuting, listOutings } from './outings';
 import { type WatchOuting, addWatchOuting, settleWatchOutings } from './watch-outings';
 
@@ -39,7 +40,9 @@ export async function attachRoute(db: SQLiteDatabase, id: string, r: FileRoute):
 
 /** Quita el recorrido que vino de un archivo; el que grabó la app se queda. */
 export async function removeFileRoute(db: SQLiteDatabase, id: string): Promise<void> {
-  await db.runAsync(`DELETE FROM outing_track WHERE outing_id = ? AND file_ended_at IS NOT NULL`, id);
+  if (!(await hasFileRoute(db, id))) return;
+  await removeKnownWay(db, id);
+  await db.runAsync(`DELETE FROM outing_track WHERE outing_id = ?`, id);
 }
 
 export async function hasFileRoute(db: SQLiteDatabase, id: string): Promise<boolean> {

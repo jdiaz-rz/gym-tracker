@@ -30,7 +30,16 @@ function leftText({ distanceM, durationSec }: PlanAmount, t: Dict): string {
 export const legRunning = (recording: RecorderState, paused: boolean): boolean =>
   !!recording.intervals && !paused && recording.ends.length < legsOf(recording.intervals).length;
 
-export function LegScreen({ recording, plan }: { recording: RecorderState; plan: Intervals }) {
+export function LegScreen({
+  recording,
+  plan,
+  onDark,
+}: {
+  recording: RecorderState;
+  plan: Intervals;
+  /** Dejar la pantalla casi negra: se ofrece si apagarla apaga el GPS. */
+  onDark: () => void;
+}) {
   const t = useT();
   const k = t.intervals;
   const insets = useSafeAreaInsets();
@@ -106,6 +115,18 @@ export function LegScreen({ recording, plan }: { recording: RecorderState; plan:
               <Txt variant="small" style={{ flex: 1, color: '#FFFFFF' }}>
                 {warning}
               </Txt>
+              {gpsSleeps ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={t.record.saver.dark}
+                  accessibilityHint={t.record.saver.darkNote}
+                  onPress={onDark}
+                  style={({ pressed }) => ({ minHeight: 48, justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
+                  <Txt variant="small" style={{ fontWeight: '600', textDecorationLine: 'underline', color: '#FFFFFF' }}>
+                    {t.record.dark.short}
+                  </Txt>
+                </Pressable>
+              ) : null}
             </View>
           ) : null}
           <LegBars

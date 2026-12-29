@@ -5,6 +5,7 @@ import { useCallback, useRef, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
 import { type DoneIntervals, getOutingIntervals } from '@/db/intervals';
+import { type KnownWayOffer, findKnownWay } from '@/db/known-ways';
 import { getOuting, getTrack } from '@/db/outings';
 import { outingAchievementsOf } from '@/db/streak';
 import type { Earned } from '@/domain/achievements';
@@ -20,6 +21,7 @@ import { Amount, hugeSize } from '@/ui/amount';
 import { NeedsWeight, useCalorieWeights } from '@/ui/calories';
 import { Icon, type IconName } from '@/ui/icon';
 import { IntervalResults } from '@/ui/interval-results';
+import { KnownWayCard, KnownWaySwitch } from '@/ui/known-way';
 import { LevelUpCard } from '@/ui/level-parts';
 import { Wide } from '@/ui/pieces';
 import { Button, ScreenTitle, SectionLabel, Txt } from '@/ui/primitives';
@@ -28,6 +30,7 @@ import { RouteDrawing } from '@/ui/route-drawing';
 import { SplitRows } from '@/ui/split-rows';
 import { useToday } from '@/ui/use-today';
 import { OutingWatchCard } from '@/ui/watch-outing';
+import { rereadOn } from '@/ui/reread';
 
 type Loaded = {
   outing: Outing;
@@ -35,6 +38,7 @@ type Loaded = {
   climbFromGps: boolean;
   earned: Earned[];
   intervals: DoneIntervals | null;
+  known: KnownWayOffer | null;
 };
 
 export default function RouteScreen() {
@@ -47,33 +51,41 @@ export default function RouteScreen() {
   const today = useToday();
   const weights = useCalorieWeights();
   const seen = useRef(false);
+  /** Sube al completar o quitar un tramo sin GPS, para volver a leer. */
+  const [version, setVersion] = useState(0);
 
   useFocusEffect(
     useCallback(() => {
       let alive = true;
-      Promise.all([getOuting(db, id), getTrack(db, id), outingAchievementsOf(db, id), getOutingIntervals(db, id)]).then(
-        ([outing, track, earned, intervals]) => {
-          if (!alive) return;
-          if (!outing) {
-            // Se borró desde «Corregir»: aquí ya no hay nada que ver.
-            if (seen.current && router.canGoBack()) router.back();
-            else setData(null);
-            return;
-          }
-          seen.current = true;
-          setData({
-            outing,
-            path: track ? fitPath(track.path, outing) : [],
-            earned,
-            intervals,
-            climbFromGps: !!track && track.climbM !== null && track.climbM === outing.climbM,
-          });
-        },
-      );
+      rereadOn(version);
+      Promise.all([
+        getOuting(db, id),
+        getTrack(db, id),
+        outingAchievementsOf(db, id),
+        getOutingIntervals(db, id),
+        findKnownWay(db, id),
+      ]).then(([outing, track, earned, intervals, known]) => {
+        if (!alive) return;
+        if (!outing) {
+          // Se borró desde «Corregir»: aquí ya no hay nada que ver.
+          if (seen.current && router.canGoBack()) router.back();
+          else setData(null);
+          return;
+        }
+        seen.current = true;
+        setData({
+          outing,
+          path: track ? fitPath(track.path, outing) : [],
+          earned,
+          intervals,
+          known,
+          climbFromGps: !!track && track.climbM !== null && track.climbM === outing.climbM,
+        });
+      });
       return () => {
         alive = false;
       };
-    }, [db, id]),
+    }, [db, id, version]),
   );
 
   const sport = outingSport(data?.outing.sport);
@@ -87,6 +99,7 @@ export default function RouteScreen() {
     );
   }
   const { outing, path, climbFromGps } = data;
+  const way = { id, offer: data.known, distanceM: outing.distanceM, onChanged: () => setVersion((n) => n + 1) };
   const splits = splitsOf(path, sport.splitM);
   const distance = distanceText(outing.distanceM ?? 0, t);
   const speed = speedText(outing, sport, t);
@@ -152,6 +165,7 @@ export default function RouteScreen() {
         ))}
       </View>
       {weights?.length === 0 ? <NeedsWeight style={{ marginTop: space.md }} /> : null}
+      <KnownWayCard {...way} style={{ marginTop: space.lg }} />
       <OutingWatchCard id={id} style={{ marginTop: space.lg }} />
       <LevelUpCard date={outing.date} today={today} style={{ marginTop: space.lg }} />
       <FreshAchievements earned={data.earned} title={t.achievements.withThis} style={{ marginTop: space.lg }} />
@@ -160,6 +174,7 @@ export default function RouteScreen() {
         <>
           <SectionLabel>{k.title}</SectionLabel>
           <RouteDrawing path={path} onOpen={() => router.push({ pathname: '/mapa/[id]', params: { id } })} />
+          <KnownWaySwitch {...way} filled={path.flat().some((p) => p.filled)} />
           <Wide style={{ marginTop: space.sm }}>
             <Button
               title={t.image.create}

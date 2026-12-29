@@ -28,7 +28,7 @@ import { Bar } from '@/ui/week-goal';
 import { Window } from '@/ui/window';
 import { SaverWarning, useGpsSleeps } from '@/ui/saver-warning';
 
-export function RecordLive({ recording }: { recording: RecorderState }) {
+export function RecordLive({ recording, onDark }: { recording: RecorderState; onDark: () => void }) {
   const c = useTheme();
   const t = useT();
   const k = t.record;
@@ -106,7 +106,7 @@ export function RecordLive({ recording }: { recording: RecorderState }) {
         <Icon name={sport.icon} size={46} />
       </View>
 
-      {gpsSleeps ? <SaverWarning style={{ marginTop: space.lg }} /> : null}
+      {gpsSleeps ? <SaverWarning onDark={onDark} style={{ marginTop: space.lg }} /> : null}
       {intervals ? (
         <View style={{ marginTop: space.lg }}>
           <IntervalCard plan={intervals} ends={ends} now={{ ms, m: live.meters }} />

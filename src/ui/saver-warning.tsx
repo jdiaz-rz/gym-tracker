@@ -26,7 +26,14 @@ export function useGpsSleeps(): boolean {
   return on;
 }
 
-export function SaverWarning({ style }: { style?: StyleProp<ViewStyle> }) {
+export function SaverWarning({
+  onDark,
+  style,
+}: {
+  /** Dejar la pantalla casi negra en vez de apagarla. Sin grabar todavía no se puede. */
+  onDark?: () => void;
+  style?: StyleProp<ViewStyle>;
+}) {
   const c = useTheme();
   const k = useT().record.saver;
   return (
@@ -36,10 +43,18 @@ export function SaverWarning({ style }: { style?: StyleProp<ViewStyle> }) {
         <View style={{ flex: 1, gap: 3 }}>
           <Txt variant="subheading">{k.title}</Txt>
           <Txt variant="small" style={{ color: c.textSoft }}>
-            {k.text}
+            {k.text} {onDark ? null : k.later}
           </Txt>
         </View>
       </View>
+      {onDark ? (
+        <View style={{ gap: space.sm }}>
+          <Button tight kind="light" title={k.dark} onPress={onDark} />
+          <Txt variant="small" muted>
+            {k.darkNote}
+          </Txt>
+        </View>
+      ) : null}
       <Button tight kind="secondary" title={k.open} onPress={openSaver} />
     </Card>
   );

@@ -23,6 +23,7 @@ import { clockPair } from '@/ui/summary-parts';
 import { UndoLine } from '@/ui/undo-line';
 import { WatchCard, watchFigures } from '@/ui/watch-parts';
 import { useWatchVersion } from '@/ui/watch-sync';
+import { rereadOn } from '@/ui/reread';
 
 /** `onChanged`: se agregó una salida o se quitó. */
 export function WatchOffer({
@@ -45,7 +46,7 @@ export function WatchOffer({
     useCallback(() => {
       let alive = true;
       // Al llegar algo nuevo del reloj (`version`) se vuelve a leer.
-      void version;
+      rereadOn(version);
       settleWatchOutings(db).then((list) => alive && setPending(list));
       return () => {
         alive = false;
@@ -118,7 +119,7 @@ export function OutingWatchCard({ id, style }: { id: string; style?: StyleProp<V
   useFocusEffect(
     useCallback(() => {
       let alive = true;
-      void version;
+      rereadOn(version);
       loadOutingWatch(db, id).then((measured) => alive && setMeasured(measured));
       return () => {
         alive = false;

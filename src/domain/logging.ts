@@ -134,6 +134,13 @@ export function fullDayMonth(date: string, today: string, t: Dict): string {
   });
 }
 
+/** "21 de diciembre" ("December 21") a partir de AAAA-MM-DD, con el año si hace falta. */
+export function dayOfMonth(date: string, t: Dict): string {
+  const [y, m, d] = date.split('-').map(Number);
+  const day = new Date(y, m - 1, d);
+  return day.toLocaleDateString(t.common.locale, { day: 'numeric', month: 'long', year: yearIfFar(day) });
+}
+
 /** "21 de dic" ("Dec 21") a partir de AAAA-MM-DD, con el año si hace falta. */
 export function dayMonth(date: string, t: Dict): string {
   const [y, m, d] = date.split('-').map(Number);

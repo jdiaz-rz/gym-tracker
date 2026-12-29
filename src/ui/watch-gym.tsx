@@ -12,6 +12,7 @@ import { Card, Txt } from '@/ui/primitives';
 import { clockPair } from '@/ui/summary-parts';
 import { Rule, WatchCard, WatchHead, watchFigures } from '@/ui/watch-parts';
 import { readWatch, useWatchVersion } from '@/ui/watch-sync';
+import { rereadOn } from '@/ui/reread';
 
 const LABEL_WIDTH = 84;
 
@@ -44,7 +45,7 @@ export function GymWatch({
     useCallback(() => {
       let alive = true;
       // Al llegar algo nuevo del reloj (`version`) se vuelve a leer.
-      void version;
+      rereadOn(version);
       loadGymWatch(db, date).then((measured) => alive && setMeasured(measured));
       return () => {
         alive = false;

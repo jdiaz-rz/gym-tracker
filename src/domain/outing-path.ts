@@ -3,7 +3,14 @@
 import type { Outing } from './outings';
 
 /** Un punto del recorrido: segundos en movimiento y metros desde el inicio. Un recorrido son ratos separados por pausas. */
-export type PathPoint = { sec: number; m: number; lat: number; lon: number };
+export type PathPoint = {
+  sec: number;
+  m: number;
+  lat: number;
+  lon: number;
+  /** Hasta aquí no lo midió el GPS: se tomó del camino de la salida de este día. */
+  filled?: string;
+};
 
 /** Se guarda un punto cada tantos metros, o cada tantos segundos si casi no se movió. */
 const KEEP_M = 10;
@@ -74,6 +81,8 @@ export type Split = {
   toM: number;
   lengthM: number;
   sec: number;
+  /** Una parte se completó con el camino de otra salida: su ritmo no se compara. */
+  filled?: boolean;
 };
 
 /** Un pedazo final más corto que esta parte del parcial no se muestra. */
@@ -84,19 +93,23 @@ export function splitsOf(path: PathPoint[][], everyM: number): Split[] {
   const splits: Split[] = [];
   let from = { sec: 0, m: 0 };
   let before = from;
+  let filled = false;
+  const add = (toM: number, lengthM: number, sec: number) =>
+    splits.push(filled ? { toM, lengthM, sec, filled } : { toM, lengthM, sec });
   for (const p of path.flat()) {
+    if (p.filled) filled = true;
     while (p.m >= from.m + everyM) {
       const toM = from.m + everyM;
       const part = p.m > before.m ? (toM - before.m) / (p.m - before.m) : 1;
       const at = before.sec + (p.sec - before.sec) * part;
-      splits.push({ toM, lengthM: everyM, sec: at - from.sec });
+      add(toM, everyM, at - from.sec);
+      filled = !!p.filled;
       from = { sec: at, m: toM };
       before = from;
     }
     before = p;
   }
-  if (before.m - from.m >= everyM * MIN_LAST)
-    splits.push({ toM: before.m, lengthM: before.m - from.m, sec: before.sec - from.sec });
+  if (before.m - from.m >= everyM * MIN_LAST) add(before.m, before.m - from.m, before.sec - from.sec);
   return splits;
 }
 
@@ -109,10 +122,19 @@ const PIECES = 40;
 /** Sin un punto en este rato (segundos) y habiendo avanzado esto (metros), no se sabe por dónde fue. */
 const GAP_SEC = 30;
 const GAP_M = 40;
-const isGap = (a: PathPoint, b: PathPoint) => b.sec - a.sec >= GAP_SEC && b.m - a.m >= GAP_M;
+export const isGap = (a: PathPoint, b: PathPoint) => b.sec - a.sec >= GAP_SEC && b.m - a.m >= GAP_M;
 
-/** `gap`: el GPS no dio puntos y va en línea recta de uno al otro; `sec`, por cuánto rato. */
-export type Piece = { fast: boolean; gap?: boolean; sec?: number; points: { lat: number; lon: number }[] };
+/**
+ * `gap`: el GPS no dio puntos y va en línea recta de uno al otro, o por el camino de la salida del día `from`; `sec`, por
+ * cuánto rato.
+ */
+export type Piece = {
+  fast: boolean;
+  gap?: boolean;
+  from?: string;
+  sec?: number;
+  points: { lat: number; lon: number }[];
+};
 
 /** Los minutos que estuvo sin señal. */
 export const lostMinutes = (pieces: Piece[]): number =>
@@ -122,7 +144,7 @@ export const lostMinutes = (pieces: Piece[]): number =>
 export function paintPath(path: PathPoint[][]): Piece[] {
   const total = path.at(-1)?.at(-1)?.m ?? 0;
   const pieceM = Math.max(MIN_PIECE_M, total / PIECES);
-  const parts: { points: PathPoint[]; speed: number; joined: boolean; gap?: boolean }[] = [];
+  const parts: { points: PathPoint[]; speed: number; joined: boolean; gap?: boolean; from?: string }[] = [];
   for (const span of path) {
     let points: PathPoint[] = [];
     let joined = false;
@@ -134,9 +156,15 @@ export function paintPath(path: PathPoint[][]): Piece[] {
     };
     for (const p of span) {
       const before = points.at(-1);
-      if (before && isGap(before, p)) {
+      const last = parts.at(-1);
+      if (before && p.filled && points.length === 1 && last?.from === p.filled && last.points.at(-1) === before) {
+        last.points.push(p);
+        points = [p];
+        continue;
+      }
+      if (before && (p.filled || isGap(before, p))) {
         if (points.length > 1) close();
-        parts.push({ points: [before, p], joined: true, speed: 0, gap: true });
+        parts.push({ points: [before, p], joined: true, speed: 0, gap: true, from: p.filled });
         points = [p];
         continue;
       }
@@ -153,7 +181,13 @@ export function paintPath(path: PathPoint[][]): Piece[] {
   const pieces: Piece[] = [];
   for (const p of parts) {
     if (p.gap) {
-      pieces.push({ fast: false, gap: true, sec: p.points[1].sec - p.points[0].sec, points: p.points });
+      pieces.push({
+        fast: false,
+        gap: true,
+        from: p.from,
+        sec: p.points.at(-1)!.sec - p.points[0].sec,
+        points: p.points,
+      });
       continue;
     }
     const fast = p.speed >= limit;

@@ -40,9 +40,10 @@ function best(outings: Outing[], value: (o: Outing) => number | null): Outing | 
 
 /**
  * Mejores marcas de un deporte. Lo rápido se compara por distancias (la ficha dice cuáles), porque un ritmo de
- * 1 km no se compara con uno de 10. Solo salen las distancias que ya se alcanzaron.
+ * 1 km no se compara con uno de 10. Solo salen las distancias que ya se alcanzaron, y solo cuenta lo que midió el GPS.
  */
-export function bestMarks(outings: Outing[], sport: OutingSport): Mark[] {
+export function bestMarks(all: Outing[], sport: OutingSport): Mark[] {
+  const outings = all.map((o) => (o.filledM && o.distanceM ? { ...o, distanceM: o.distanceM - o.filledM } : o));
   const marks: Mark[] = [];
   const add = (kind: 'distancia' | 'tiempo' | 'subida', outing: Outing | null) => {
     if (outing) marks.push({ kind, outing });

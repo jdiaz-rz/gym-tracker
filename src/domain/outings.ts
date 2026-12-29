@@ -16,6 +16,8 @@ export type Outing = {
   climbM: number | null;
   /** Se grabó con GPS: tiene recorrido. */
   hasPath: boolean;
+  /** Metros de `distanceM` que no midió el GPS: salen del camino de otra salida y no cuentan en las marcas. */
+  filledM?: number;
   /** El reloj también la midió (`unida`) o solo la midió él (`agregada`). */
   watch?: 'unida' | 'agregada';
 };

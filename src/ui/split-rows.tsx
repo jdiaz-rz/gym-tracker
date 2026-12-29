@@ -23,7 +23,7 @@ export function SplitRows({
   const speed = (s: Split) => s.lengthM / Math.max(1, s.sec);
   const top = Math.max(...splits.map(speed));
   // El más rápido se busca entre los completos, y solo si hay con quién compararlo.
-  const whole = splits.filter((s) => s.lengthM === sport.splitM);
+  const whole = splits.filter((s) => s.lengthM === sport.splitM && !s.filled);
   const best = whole.length > 1 ? Math.max(...whole.map(speed)) : null;
   const rows = newestFirst ? [...splits].reverse() : splits;
   return (
@@ -31,7 +31,7 @@ export function SplitRows({
       {rows.map((s) => {
         const km = String(Math.round(s.toM / 10) / 100).replace('.', t.common.decimal);
         const value = speedText({ distanceM: s.lengthM, durationSec: s.sec }, sport, t) ?? '';
-        const fastest = s.lengthM === sport.splitM && speed(s) === best;
+        const fastest = whole.includes(s) && speed(s) === best;
         return (
           <View
             key={s.toM}

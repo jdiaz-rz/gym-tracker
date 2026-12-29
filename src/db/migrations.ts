@@ -15,6 +15,7 @@ import { createPlateauAnswer } from './plateau';
 import { createBodyMeasures } from './body-log';
 import { createOutingIntervals } from './intervals';
 import { createOutingTracks, createOutings } from './outings';
+import { addTrackFills } from './known-ways';
 import { addTrackEnd } from './route-file';
 import { addTodayLater, addTodayPairs } from './today';
 import { createWarmupSets } from './warmup';
@@ -76,6 +77,7 @@ const MIGRATIONS: Migration[] = [
   createOutingIntervals, // 41
   createBodyMeasures, // 42
   addTrackEnd, // 43
+  addTrackFills, // 44
 ];
 
 /** Aplica en orden las migraciones pendientes, cada una en su propia transacción. Se ejecuta al iniciar la app. */

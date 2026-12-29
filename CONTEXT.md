@@ -371,7 +371,10 @@ Registro de una vez que se hizo un deporte distinto de Gym, con GPS o anotada a 
 _Evitar_: sesión, actividad, carrera
 
 **Tramo sin GPS**:
-Parte del recorrido en que el celular no dio la ubicación. Se dibuja punteado y se mide en línea recta.
+Parte del recorrido en que el celular no dio la ubicación. Se dibuja punteado y se mide en línea recta, o por un camino conocido.
+
+**Camino conocido**:
+El pedazo de una salida anterior del mismo deporte que pasó, en el mismo sentido, por donde se cortó y donde volvió la señal. Completa un tramo sin GPS solo si la persona dice que fue por ahí; es aproximado y no cuenta en las marcas.
 
 **Recorrido**:
 El camino de una salida, sin lo que se anduvo en pausa: el que grabó la app con el GPS o el que se trajo de un archivo de otra app. Una salida anotada a mano o que vino del reloj no tiene hasta que se le agrega.
