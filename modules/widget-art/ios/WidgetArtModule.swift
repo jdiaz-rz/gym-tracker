@@ -78,8 +78,29 @@ public class WidgetArtModule: Module {
   /// Un dibujo que nadie pide hace este tiempo se borra.
   private static let keep: TimeInterval = 40 * 24 * 60 * 60
 
+  private var buttons: NSObjectProtocol?
+
   public func definition() -> ModuleDefinition {
     Name("GymWidgetArt")
+
+    OnCreate {
+      // Al tocar un botón de la tarjeta el iPhone despierta la app apenas un instante: se le piden unos segundos para
+      // alcanzar a cambiar la cuenta y los avisos. El nombre es el de `expo-widgets`.
+      self.buttons = NotificationCenter.default.addObserver(
+        forName: Notification.Name("onExpoWidgetsUserInteraction"), object: nil, queue: .main
+      ) { _ in
+        NSLog("ExpoWidgets: botón tocado fuera de la app")
+        MainActor.assumeIsolated {
+          let app = UIApplication.shared
+          let task = app.beginBackgroundTask(withName: "Boton del descanso")
+          DispatchQueue.main.asyncAfter(deadline: .now() + 5) { app.endBackgroundTask(task) }
+        }
+      }
+    }
+
+    OnDestroy {
+      if let buttons = self.buttons { NotificationCenter.default.removeObserver(buttons) }
+    }
 
     AsyncFunction("paint") { (folder: URL, json: String) in
       let files = FileManager.default

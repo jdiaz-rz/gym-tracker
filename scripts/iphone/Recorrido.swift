@@ -122,8 +122,9 @@ final class Recorrido: XCTestCase {
     shot("isla-1-abierta")
     // Con quince segundos más, el descanso se acaba a los 45 de guardar la serie.
     if !press(["+15 s"], "isla") { look("isla-2-boton") }
-    sleep(1)
     shot("isla-2-quince-mas")
+    sleep(3)
+    shot("isla-3-tres-segundos-despues")
     XCUIDevice.shared.press(.home)
     guard pressLock() else { return note("descanso: no se pudo apagar la pantalla") }
     sleep(1)

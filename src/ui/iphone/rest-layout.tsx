@@ -171,19 +171,19 @@ export const restLayout = (p: RestProps, env: LiveActivityEnvironment) => {
       ]}
     />
   );
-  const buttons = (tones: Tones) =>
+  const buttons = (tones: Tones, height = 36, top = 10) =>
     p.buttons.length ? (
-      <HStack spacing={8} modifiers={[padding({ top: 10 })]}>
+      <HStack spacing={8} modifiers={[padding({ top })]}>
         {p.buttons.map((b, i) => {
           const last = i === p.buttons.length - 1;
           return (
             <Button key={b.does} target={b.does} modifiers={[buttonStyle('plain')]}>
               <HStack
                 modifiers={[
-                  frame({ height: 36 }),
+                  frame({ height }),
                   frame({ maxWidth: Infinity }),
                   background(last ? tones.go : tones.button),
-                  cornerRadius(18),
+                  cornerRadius(height / 2),
                 ]}>
                 {words(b.label, 'FortkaFuerte', 15, last ? tones.onGo : tones.text)}
               </HStack>
@@ -225,6 +225,9 @@ export const restLayout = (p: RestProps, env: LiveActivityEnvironment) => {
         {words(p.set, 'FortkaTexto', 13, tones.soft)}
       </HStack>
     ) : null;
+
+  // La isla abierta se corta a los 160 de alto: con los botones, esta fila no puede pasar de 40.
+  const small = p.bust ? Math.min(36, Math.floor(40 / p.bust.tall)) : 0;
 
   const card = c[ground];
   const island = c.island;
@@ -328,14 +331,14 @@ export const restLayout = (p: RestProps, env: LiveActivityEnvironment) => {
     ) : (
       <VStack alignment="leading" spacing={0} modifiers={[padding({ horizontal: 4 })]}>
         <HStack spacing={14}>
-          <HStack modifiers={[frame({ width: clockWidth, alignment: 'leading' })]}>{clock(44, island.text)}</HStack>
+          <HStack modifiers={[frame({ width: clockWidth, alignment: 'leading' })]}>{clock(40, island.text)}</HStack>
           <VStack alignment="leading" modifiers={[frame({ maxWidth: Infinity, alignment: 'leading' })]}>
             {words(p.name, 'FortkaFuerte', 15, island.text, 2)}
           </VStack>
-          {bust('island', 38)}
+          {bust('island', small)}
         </HStack>
-        <HStack modifiers={[padding({ top: 7 })]}>{bar(island.on, 5)}</HStack>
-        {buttons(island)}
+        <HStack modifiers={[padding({ top: 6 })]}>{bar(island.on, 5)}</HStack>
+        {buttons(island, 32, 8)}
       </VStack>
     ),
   };

@@ -79,6 +79,15 @@ describe('el descanso en la pantalla bloqueada', () => {
     expect(wordsOf(over.compactTrailing)).toEqual(['¡Ya!']);
   });
 
+  // La isla abierta se corta a los 160 de alto: el reloj, la barra y los botones tienen 100 y algo.
+  it('en la isla abierta el dibujo no empuja los botones', () => {
+    for (const muscle of ['pecho', 'dorsal', 'cuadriceps', 'pantorrilla', 'abdomen', 'lumbar'] as Muscle[]) {
+      const bottom = JSON.stringify(show(timer(), [muscle]).expandedBottom);
+      const heights = [...bottom.matchAll(/"height":(\d+)/g)].map((m) => Number(m[1]));
+      expect(Math.max(...heights)).toBeLessThanOrEqual(40);
+    }
+  });
+
   it('donde el iPhone no deja usarlos, no muestra botones', () => {
     const old = show(timer(), ['cuadriceps'], {}, false);
     expect([old.banner, old.expandedBottom].flatMap(targetsOf)).toEqual([]);
