@@ -8,8 +8,10 @@ import { AppState } from 'react-native';
 
 import { autoFailed, autoMark, autoSaved, getAutoBackup } from '@/db/auto-backup';
 import { exportData } from '@/db/backup';
+import { hasOpenOnes, openOnesGone } from '@/db/backup-lock';
 import { AUTO_KEEP, autoFileName, comparable } from '@/domain/auto-backup';
 import { localDate } from '@/domain/logging';
+import { backupText } from '@/ui/backup-lock';
 
 import { Downloads } from '../../modules/downloads';
 
@@ -47,8 +49,13 @@ async function run(db: SQLiteDatabase): Promise<void> {
   try {
     const data = await exportData(db, now.toISOString());
     const mark = await digestStringAsync(CryptoDigestAlgorithm.SHA256, comparable(data));
-    if (mark !== (await autoMark(db))) {
-      await Downloads.saveAuto(autoFileName(localDate(now)), JSON.stringify(data), AUTO_KEEP);
+    // Recién puesta la contraseña, las de antes siguen abiertas: se guarda una cerrada y se borran todas.
+    const openOnes = await hasOpenOnes(db);
+    if (openOnes || mark !== (await autoMark(db))) {
+      const { text, locked } = await backupText(db, data);
+      const alone = locked && openOnes;
+      await Downloads.saveAuto(autoFileName(localDate(now)), text, alone ? 0 : AUTO_KEEP);
+      if (alone) await openOnesGone(db);
       await autoSaved(db, mark, now.toISOString());
       // Lo que se haya anotado mientras tanto se revisa la próxima vez.
       seen = null;

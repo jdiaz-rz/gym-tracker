@@ -1,0 +1,43 @@
+// Texts for the backup password. Same keys as es/backup-lock.ts.
+import type { Dict } from '../es';
+
+export const backupLock: Dict['backupLock'] = {
+  title: 'Password-protected backup',
+  off: 'Anyone who has the file can read it.',
+  on: 'New backups only open with your password.',
+  hintIs: (hint) => `Hint: ${hint}`,
+  change: 'Change password',
+  new: 'Choose a password',
+  what: (auto) => `Locks the backups you make from now on${auto ? ', including the automatic one' : ''}.`,
+  warning: 'If you forget it, those backups can never be opened: nobody can recover it.',
+  password: 'Password',
+  again: 'Same one, again',
+  hint: 'Hint (optional)',
+  hintNote: 'Anyone who has the file can see the hint.',
+  advice: (min) => `At least ${min} characters. Several words together are easy to remember and hard to guess.`,
+  show: 'Show password',
+  hide: 'Hide password',
+  save: 'Set password',
+  saving: 'Getting ready…',
+  problems: {
+    corta: (min) => `Too short: use at least ${min} characters.`,
+    distinta: 'The two passwords don’t match.',
+    pista: 'The hint can’t contain the password.',
+  },
+  done: 'Done. The backups you saved before still have no password: if you no longer need them, delete them.',
+  doneAuto:
+    'Done. The earlier automatic ones are deleted when the new one is saved. The ones you saved yourself still have no password: if you no longer need them, delete them.',
+  changed: 'Password changed. Earlier backups open with the previous one.',
+  stop: 'Remove the password?',
+  stopText: 'Anyone who has the file will be able to read the next backups. Earlier ones still ask for theirs.',
+  stopYes: 'Remove password',
+  stopped: 'The next backups have no password.',
+  goesLocked: 'It only opens with your password.',
+  openTitle: (date) => `The backup from ${date} has a password`,
+  openText: 'Type the one you had when you made it.',
+  open: 'Open the backup',
+  opening: 'Opening…',
+  wrong: 'It couldn’t be opened. Check the password; if it’s right, the file is damaged.',
+  broken: 'This file is damaged and can’t be opened.',
+  cantHere: 'This backup has a password and this phone can’t open it. Open it on a newer one.',
+};

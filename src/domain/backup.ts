@@ -125,9 +125,9 @@ export function backupSummary(b: Backup): BackupSummary {
   };
 }
 
-/** Nombre del archivo: fortka-copia-2026-12-20.json */
-export function backupFileName(date: string): string {
-  return `fortka-copia-${date}.json`;
+/** fortka-copia-2026-12-20.json; con contraseña, fortka-copia-2026-12-20-cerrada.json, para saber cuáles la tienen. */
+export function backupFileName(date: string, locked = false): string {
+  return `fortka-copia-${date}${locked ? '-cerrada' : ''}.json`;
 }
 
 export const REMIND_AFTER_DAYS = 14;

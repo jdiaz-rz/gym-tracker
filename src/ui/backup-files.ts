@@ -17,6 +17,7 @@ import { PHOTO_TABLE, backupFileName } from '@/domain/backup';
 import { localDate } from '@/domain/logging';
 import { texts } from '@/i18n';
 import type { Dict } from '@/i18n/es';
+import { backupText } from '@/ui/backup-lock';
 
 import { Downloads } from '../../modules/downloads';
 
@@ -88,12 +89,12 @@ export async function exportBackup(
   newFolder = false,
   /** Con las fotos del cuerpo: solo si la persona lo marcó en esta copia. */
   bodyPhotos = false,
-): Promise<{ name: string; folder?: string } | null> {
+): Promise<{ name: string; folder?: string; locked: boolean } | null> {
   const now = new Date();
   const data = await exportData(db, now.toISOString());
   if (bodyPhotos) data.tables[PHOTO_TABLE] = await exportPhotos();
-  let name = backupFileName(localDate(now));
-  const json = JSON.stringify(data);
+  const { text: json, locked } = await backupText(db, data);
+  let name = backupFileName(localDate(now), locked);
   let folder: string | undefined;
 
   if (Platform.OS === 'web') {
@@ -132,7 +133,7 @@ export async function exportBackup(
     await Sharing.shareAsync(file.uri, { mimeType: JSON_MIME, dialogTitle: texts().backup.shareTitle });
   }
   await markExported(db, now.toISOString(), mode === 'share');
-  return { name, folder };
+  return { name, folder, locked };
 }
 
 /** Rato que se le da a la otra app para terminar de recibir lo compartido. */

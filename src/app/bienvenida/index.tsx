@@ -7,9 +7,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { importData, schemaVersion } from '@/db/backup';
 import { markWelcomed } from '@/db/welcome';
 import { parseBackup } from '@/domain/backup';
+import type { LockedBackup } from '@/domain/locked-backup';
 import { useT } from '@/i18n';
 import { contentWidth, space, useTheme } from '@/theme';
 import { pickBackupText } from '@/ui/backup-files';
+import { lockedCopy } from '@/ui/backup-lock';
+import { OpenLocked } from '@/ui/backup-lock-panels';
 import { currentSport } from '@/ui/current-sport';
 import { setWelcome } from '@/ui/first-time';
 import { loadChoices } from '@/ui/load-choices';
@@ -30,18 +33,32 @@ export default function WelcomeScreen() {
   const [floor, setFloor] = useState(0.53);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  /** La copia elegida tiene contraseña. */
+  const [closed, setClosed] = useState<LockedBackup | null>(null);
 
   const start = async () => {
     if (await askData(db)) router.push('/bienvenida/unidad');
   };
-  /** La app está vacía: no hay nada que comparar ni que perder. */
   const importCopy = async () => {
     if (!(await askData(db))) return;
+    await bring(async () => {
+      const text = await pickBackupText(db);
+      if (text === null) return null;
+      const locked = lockedCopy(text, t);
+      if (locked === null) return text;
+      if (typeof locked === 'string') setProblem(locked);
+      else setClosed(locked);
+      return null;
+    });
+  };
+  /** La app está vacía: no hay nada que comparar ni que perder. */
+  const bring = async (read: () => Promise<string | null>) => {
     setBusy(true);
     setProblem(null);
     try {
-      const text = await pickBackupText(db);
+      const text = await read();
       if (text === null) return;
+      setClosed(null);
       const parsed = parseBackup(text, await schemaVersion(db), t);
       if (!parsed.ok) return setProblem(parsed.error);
       await importData(db, parsed.backup, new Date().toISOString());
@@ -71,7 +88,10 @@ export default function WelcomeScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: c.background }}>
       <WelcomeBodies width={width} top={insets.top} floor={floor} />
-      <ScrollView contentContainerStyle={[contentWidth, { minHeight: height, paddingTop: insets.top }]}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
+        contentContainerStyle={[contentWidth, { minHeight: height, paddingTop: insets.top }]}>
         <View style={{ paddingHorizontal: space.xl, paddingTop: 26, flexDirection: 'row' }}>
           <LogoWithName />
         </View>
@@ -90,8 +110,14 @@ export default function WelcomeScreen() {
           <Txt style={{ marginTop: space.lg, fontSize: 17, lineHeight: 25, color: c.textSoft }}>{k.text}</Txt>
         </View>
         <View style={{ paddingHorizontal: space.md, paddingBottom: insets.bottom + space.xl, gap: space.sm }}>
-          <Button title={k.start} disabled={busy} onPress={start} />
-          <Button kind="secondary" icon="import" title={k.haveCopy} disabled={busy} onPress={importCopy} />
+          {closed ? (
+            <OpenLocked file={closed} onOpen={(text) => bring(async () => text)} onCancel={() => setClosed(null)} />
+          ) : (
+            <>
+              <Button title={k.start} disabled={busy} onPress={start} />
+              <Button kind="secondary" icon="import" title={k.haveCopy} disabled={busy} onPress={importCopy} />
+            </>
+          )}
           {problem ? (
             <Txt
               variant="small"

@@ -178,7 +178,7 @@ export const privacy = {
         title: 'Dónde está y quién lo ve',
         text: [
           'En este celular, dentro de la app. No hay servidor: quien hizo Fortka no lo recibe ni lo puede ver.',
-          'En las copias que hagas. El archivo no tiene contraseña: guárdalo donde solo tú lo veas.',
+          'En las copias que hagas. Les puedes poner contraseña en Ajustes; sin ella, guarda el archivo donde solo tú lo veas.',
           `Si la tienes activada, en la ${cloud}, que ${IPHONE ? 'Apple' : 'Google'} puede guardar en otros países. Las fotos del cuerpo no van ahí.`,
           'Si prendes el mapa, el fondo se pide a OpenFreeMap, en Alemania y Finlandia. No recibe tu recorrido, pero sí ve qué zona miras y la dirección de internet de tu conexión.',
           'Lo que tú compartas, como una imagen o las instrucciones para una IA, lo recibe quien tú elijas.',

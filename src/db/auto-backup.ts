@@ -2,6 +2,7 @@
 // que son de este celular: importar una copia no los cambia (`keepingOwn`).
 import type { SQLiteDatabase } from 'expo-sqlite';
 
+import { LOCK_KEYS } from './backup-lock';
 import { getSetting, setSetting } from './settings';
 
 const ON = 'backup_auto';
@@ -39,6 +40,8 @@ export async function setAutoBackup(db: SQLiteDatabase, on: boolean, nowIso: str
 
 /** Huella de los datos de la última copia. */
 export const autoMark = (db: SQLiteDatabase) => getSetting(db, MARK);
+/** Para que se guarde otra aunque nada haya cambiado. */
+export const forgetAutoMark = (db: SQLiteDatabase) => forget(db, MARK);
 
 export async function autoSaved(db: SQLiteDatabase, mark: string, nowIso: string): Promise<void> {
   await setSetting(db, MARK, mark);
@@ -54,7 +57,7 @@ export const hideAutoFailed = (db: SQLiteDatabase) => forget(db, FAILED);
  * olvida: los datos son otros y hay que guardarlos.
  */
 export async function keepingOwn(db: SQLiteDatabase, replace: () => Promise<void>): Promise<void> {
-  const keys = [ON, SINCE, LAST, MARK, FAILED, DATA_CONSENT];
+  const keys = [ON, SINCE, LAST, MARK, FAILED, DATA_CONSENT, ...LOCK_KEYS];
   const own = await Promise.all(keys.map((key) => getSetting(db, key)));
   await replace();
   for (const [i, key] of keys.entries()) {

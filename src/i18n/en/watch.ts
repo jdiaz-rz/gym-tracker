@@ -43,7 +43,7 @@ export const watch: Dict['watch'] = {
   where: {
     title: 'Where it stays',
     note: 'Only on this phone',
-    text: 'It also goes into your backup. That file has no password: keep it where only you can see it.',
+    text: 'It also goes into your backup. If you don’t give it a password, keep that file where only you can see it.',
   },
   unavailable: 'Only possible on a phone with Android 14 or newer.',
   on: 'Connected',

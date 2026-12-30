@@ -176,7 +176,7 @@ export const privacy: typeof reference = {
         title: 'Where it is and who sees it',
         text: [
           'On this phone, inside the app. There is no server: whoever made Fortka doesn’t receive it and can’t see it.',
-          'In the backups you make. The file has no password: keep it where only you can see it.',
+          'In the backups you make. You can give them a password in Settings; without one, keep the file where only you can see it.',
           `If you have it on, in ${cloud}, which ${IPHONE ? 'Apple' : 'Google'} may store in other countries. Body photos don’t go there.`,
           'If you turn on the map, the background comes from OpenFreeMap, in Germany and Finland. It doesn’t receive your route, but it does see which area you’re looking at and your connection’s internet address.',
           'What you share, like an image or the instructions for an AI, goes to whoever you choose.',

@@ -6,9 +6,11 @@ import { Platform, View } from 'react-native';
 
 import { type AutoBackup, getAutoBackup, setAutoBackup } from '@/db/auto-backup';
 import { getProfile } from '@/db/profile';
+import { getLock } from '@/db/backup-lock';
 import { currentSummary, getBackupStatus, getSnapshotDate, importData, schemaVersion, undoImport } from '@/db/backup';
 import { countPhotos, importPhotos } from '@/db/body-photos';
 import { type Backup, type BackupSummary, PHOTO_TABLE, backupSummary, parseBackup } from '@/domain/backup';
+import type { BackupLock, LockedBackup } from '@/domain/locked-backup';
 import { localDate, shortDate } from '@/domain/logging';
 import { clockText } from '@/domain/outing-reminder';
 import { daysBetween } from '@/domain/records';
@@ -24,6 +26,8 @@ import {
   savedFolder,
 } from '@/ui/backup-files';
 import { ImportPreview } from '@/ui/backup-import';
+import { CAN_LOCK, lockedCopy } from '@/ui/backup-lock';
+import { BackupLockRow, type LockStep, OpenLocked } from '@/ui/backup-lock-panels';
 import { CAN_AUTO_BACKUP, runAutoBackup, useAutoBackupVersion } from '@/ui/auto-backup';
 import { setFigure } from '@/ui/current-figure';
 import { TextButton } from '@/ui/pieces';
@@ -63,6 +67,10 @@ export function BackupSection(fold: Fold) {
   const [withPhotos, setWithPhotos] = useState(false);
   const [folder, setFolder] = useState<string | null>(null);
   const [auto, setAuto] = useState<AutoBackup | null>(null);
+  const [lock, setLock] = useState<BackupLock | null>(null);
+  const [locking, setLocking] = useState<LockStep>(null);
+  /** La copia con contraseña que se va a importar. */
+  const [closed, setClosed] = useState<LockedBackup | null>(null);
   const [version, setVersion] = useState(0);
   const autoVersion = useAutoBackupVersion();
 
@@ -70,16 +78,21 @@ export function BackupSection(fold: Fold) {
     useCallback(() => {
       if (version < 0 || autoVersion < 0) return;
       let alive = true;
-      Promise.all([getBackupStatus(db, today), getSnapshotDate(db), savedFolder(db), getAutoBackup(db)]).then(
-        ([s, snap, dir, a]) => {
-          if (!alive) return;
-          setLast(s.lastBackup);
-          setSnapshot(snap);
-          setFolder(dir);
-          setAuto(a);
-          setRead(true);
-        },
-      );
+      Promise.all([
+        getBackupStatus(db, today),
+        getSnapshotDate(db),
+        savedFolder(db),
+        getAutoBackup(db),
+        getLock(db),
+      ]).then(([s, snap, dir, a, l]) => {
+        if (!alive) return;
+        setLast(s.lastBackup);
+        setSnapshot(snap);
+        setFolder(dir);
+        setAuto(a);
+        setLock(l);
+        setRead(true);
+      });
       return () => {
         alive = false;
       };
@@ -114,9 +127,8 @@ export function BackupSection(fold: Fold) {
       const done = await exportBackup(db, mode, newFolder, withPhotos);
       if (done === null) return; // canceló al elegir la carpeta
       setChoosing(false);
-      setMessage({
-        text: web ? b.downloaded(done.name) : done.folder ? b.savedIn(done.folder, done.name) : b.ready,
-      });
+      const where = web ? b.downloaded(done.name) : done.folder ? b.savedIn(done.folder, done.name) : b.ready;
+      setMessage({ text: done.locked ? `${where} ${t.backupLock.goesLocked}` : where });
       reload();
     });
 
@@ -133,8 +145,20 @@ export function BackupSection(fold: Fold) {
   const onPick = () =>
     run(async () => {
       setPending(null);
+      setClosed(null);
       const text = await pickBackupText(db);
       if (text === null) return;
+      const locked = lockedCopy(text, t);
+      if (typeof locked === 'string') return setMessage({ text: locked, warn: true });
+      setMessage(null);
+      if (locked) setClosed(locked);
+      else await preview(text);
+    });
+
+  /** Lee la copia, ya abierta, y la compara con lo que hay. */
+  const preview = (text: string) =>
+    run(async () => {
+      setClosed(null);
       const parsed = parseBackup(text, await schemaVersion(db), t);
       if (!parsed.ok) return setMessage({ text: parsed.error, warn: true });
       setMessage(null);
@@ -189,7 +213,7 @@ export function BackupSection(fold: Fold) {
             {b.onlyHere(web)}
           </Txt>
         </View>
-        {CAN_AUTO_BACKUP && auto && !pending ? (
+        {CAN_AUTO_BACKUP && auto && !pending && !closed ? (
           <View style={{ borderTopWidth: 1, borderBottomWidth: 1, borderColor: c.border, paddingBottom: space.md }}>
             <SettingRow
               title={t.autoBackup.title}
@@ -202,7 +226,22 @@ export function BackupSection(fold: Fold) {
             </Txt>
           </View>
         ) : null}
-        {pending && now ? (
+        {CAN_LOCK && read && !pending && !closed && !choosing ? (
+          <BackupLockRow
+            lock={lock}
+            auto={auto?.on === true}
+            step={locking}
+            setStep={(step) => {
+              setMessage(null);
+              setLocking(step);
+            }}
+            onChange={reload}
+            onMessage={(text) => setMessage({ text })}
+          />
+        ) : null}
+        {closed ? (
+          <OpenLocked file={closed} onOpen={preview} onCancel={() => setClosed(null)} />
+        ) : pending && now ? (
           <ImportPreview
             date={localDate(new Date(pending.exportedAt))}
             now={now}
@@ -265,7 +304,7 @@ export function BackupSection(fold: Fold) {
               <TextButton title={t.common.cancel} onPress={() => setChoosing(false)} />
             </View>
           </View>
-        ) : (
+        ) : locking ? null : (
           <View style={{ gap: space.sm }}>
             <Button title={b.export} icon="export" disabled={busy} onPress={onExportPress} />
             <Button kind="secondary" icon="import" title={b.import} disabled={busy} onPress={onPick} />
@@ -281,7 +320,7 @@ export function BackupSection(fold: Fold) {
           </Txt>
         ) : null}
 
-        {snapshot && !pending && !choosing ? (
+        {snapshot && !pending && !choosing && !closed && !locking ? (
           <Button
             kind="secondary"
             disabled={busy}

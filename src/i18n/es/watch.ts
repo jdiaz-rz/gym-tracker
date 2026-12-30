@@ -43,7 +43,7 @@ export const watch = {
   where: {
     title: 'Dónde queda',
     note: 'Solo en este celular',
-    text: 'También entra en tu copia de seguridad. Ese archivo no tiene contraseña: guárdalo donde solo tú lo veas.',
+    text: 'También entra en tu copia de seguridad. Si no le pones contraseña, guarda ese archivo donde solo tú lo veas.',
   },
   /** Android 13 o anterior, o la web. */
   unavailable: 'Solo se puede en un celular con Android 14 o más nuevo.',

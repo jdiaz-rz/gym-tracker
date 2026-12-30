@@ -12,6 +12,7 @@ import { image } from './es/image';
 import { record } from './es/record';
 import { routeFile } from './es/route-file';
 import { autoBackup } from './es/auto-backup';
+import { backupLock } from './es/backup-lock';
 import { watch } from './es/watch';
 import { body3d } from './es/body3d';
 import { ranks } from './es/ranks';
@@ -77,6 +78,7 @@ export const es = {
   allSports,
   plateau,
   autoBackup,
+  backupLock,
   watch,
   plates,
   plan,

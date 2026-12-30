@@ -6,7 +6,7 @@ export const autoBackup: Dict['autoBackup'] = {
   on: 'When you leave the app, if something changed. Downloads > Fortka keeps the last 5 days with changes.',
   off: 'Saves one by itself when you leave the app, in Downloads > Fortka.',
   privacy:
-    'The file has no password: it includes your weight, discomforts, machine photos, routes and whatever your watch has measured.',
+    'It includes your weight, discomforts, machine photos, routes and whatever your watch has measured. Without a password, anyone who has the file can read it.',
   when: (ago, time) => `${ago}, ${time}`,
   ask: 'Save a backup by itself?',
   askDetail: 'You have no automatic ones yet',

@@ -16,6 +16,7 @@ import { ranks } from './en/ranks';
 import { intervals } from './en/intervals';
 import { machine3d } from './en/machine3d';
 import { autoBackup } from './en/auto-backup';
+import { backupLock } from './en/backup-lock';
 import { watch } from './en/watch';
 import { gymImage } from './en/gym-image';
 import { month } from './en/month';
@@ -79,6 +80,7 @@ export const en: Dict = {
   allSports,
   plateau,
   autoBackup,
+  backupLock,
   watch,
   plates,
   plan,

@@ -26,7 +26,9 @@ export function useSaveCopy() {
     setBusy(true);
     try {
       const done = await exportBackup(db, SAVES_TO_DOWNLOADS ? 'device' : 'share');
-      if (done) setMessage({ text: done.folder ? t.backup.savedIn(done.folder, done.name) : t.privacy.mine.copied });
+      if (!done) return;
+      const where = done.folder ? t.backup.savedIn(done.folder, done.name) : t.privacy.mine.copied;
+      setMessage({ text: done.locked ? `${where} ${t.backupLock.goesLocked}` : where });
     } catch (e) {
       setMessage({ text: t.common.couldNot(e instanceof Error ? e.message : String(e)), bad: true });
     } finally {
