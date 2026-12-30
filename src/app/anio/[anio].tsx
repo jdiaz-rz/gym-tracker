@@ -16,6 +16,7 @@ import { useGains } from '@/ui/level-parts';
 import { Comparison, MonthOutings, RiseRow, Total, shortMonthTime } from '@/ui/month-parts';
 import { Wide } from '@/ui/pieces';
 import { Button, Card, IconButton, SectionLabel, Txt } from '@/ui/primitives';
+import { UnderClock } from '@/ui/screen-bar';
 import { useToday } from '@/ui/use-today';
 import { YearBody } from '@/ui/year-body';
 import { MonthBars } from '@/ui/year-parts';
@@ -62,134 +63,137 @@ export default function YearRecapScreen() {
   const row = { paddingTop: space.lg, flexDirection: 'row', justifyContent: 'space-between', gap: space.sm } as const;
 
   return (
-    <ScrollView
-      style={{ flex: 1, backgroundColor: c.background }}
-      contentContainerStyle={{ paddingBottom: insets.bottom + space.xxl }}>
-      <View
-        style={{
-          backgroundColor: c.surface,
-          borderBottomLeftRadius: 28,
-          borderBottomRightRadius: 28,
-          paddingTop: insets.top + space.md,
-          paddingBottom: 20,
-        }}>
-        <View style={[contentWidth, { paddingHorizontal: space.xl }]}>
-          <View style={{ minHeight: 48, flexDirection: 'row', alignItems: 'center', marginRight: -space.md }}>
-            <Txt muted style={{ flex: 1 }}>
-              {current ? k.soFar : k.of}
-            </Txt>
-            <IconButton icon="close" label={t.month.close} onPress={close} />
-          </View>
-          <Txt
-            accessibilityRole="header"
-            variant="title"
-            maxFontSizeMultiplier={1.1}
-            style={{ marginTop: 6, fontSize: 64, lineHeight: 70 }}>
-            {year}
-          </Txt>
-          {now.days ? (
-            <>
-              <Txt variant="heading" style={{ marginTop: space.sm, fontWeight: '400' }}>
-                <Txt variant="heading">{number(now.days)}</Txt> {t.month.days(now.days)}
+    <View style={{ flex: 1 }}>
+      <ScrollView
+        style={{ flex: 1, backgroundColor: c.background }}
+        contentContainerStyle={{ paddingBottom: insets.bottom + space.xxl }}>
+        <View
+          style={{
+            backgroundColor: c.surface,
+            borderBottomLeftRadius: 28,
+            borderBottomRightRadius: 28,
+            paddingTop: insets.top + space.md,
+            paddingBottom: 20,
+          }}>
+          <View style={[contentWidth, { paddingHorizontal: space.xl }]}>
+            <View style={{ minHeight: 48, flexDirection: 'row', alignItems: 'center', marginRight: -space.md }}>
+              <Txt muted style={{ flex: 1 }}>
+                {current ? k.soFar : k.of}
               </Txt>
-              {versus ? (
-                <Txt muted style={{ marginTop: space.xs }}>
-                  {versus}
+              <IconButton icon="close" label={t.month.close} onPress={close} />
+            </View>
+            <Txt
+              accessibilityRole="header"
+              variant="title"
+              maxFontSizeMultiplier={1.1}
+              style={{ marginTop: 6, fontSize: 64, lineHeight: 70 }}>
+              {year}
+            </Txt>
+            {now.days ? (
+              <>
+                <Txt variant="heading" style={{ marginTop: space.sm, fontWeight: '400' }}>
+                  <Txt variant="heading">{number(now.days)}</Txt> {t.month.days(now.days)}
                 </Txt>
-              ) : null}
-              <View style={[row, { marginTop: space.lg, borderTopWidth: 1, borderTopColor: c.border }]}>
-                <Total value={number(now.sets)} label={t.summary.setsLabel(now.sets)} />
-                {now.minutes ? <Total value={shortMonthTime(now.minutes, t)} label={t.month.timeLabel} /> : null}
-                {now.kg >= 1_000_000 ? (
-                  <Total value={millions(now.kg)} extra={` ${k.millions(now.kg)}`} label={k.ofKilos} />
-                ) : now.kg ? (
-                  <Total value={number(now.kg)} extra=" kg" label={t.month.kgLabel} />
-                ) : null}
-              </View>
-              <View style={row}>
-                <Total value={number(now.records)} label={k.records(now.records)} />
-                {streak ? <Total value={number(streak)} label={k.streak(streak)} /> : null}
-                {reached > 1 ? (
-                  <Total value={t.level.name(reached)} label={reached > began ? k.levelFrom(began) : k.levelSame} />
-                ) : null}
-              </View>
-            </>
-          ) : (
-            <Txt style={{ marginTop: 6, color: c.textSoft }}>{current ? k.nothingYet : k.nothing}</Txt>
-          )}
-        </View>
-      </View>
-
-      <View style={[contentWidth, { paddingHorizontal: space.xl }]}>
-        {now.days ? (
-          <>
-            <SectionLabel>{k.body}</SectionLabel>
-            <YearBody body={data.body} work={work} current={current} />
-
-            {bestMonth(months) ? (
-              <>
-                <SectionLabel
-                  actions={
-                    <Txt variant="small" muted>
-                      {k.trainedDays}
-                    </Txt>
-                  }>
-                  {k.months}
-                </SectionLabel>
-                <MonthBars year={year} months={months} />
-              </>
-            ) : null}
-
-            {before?.days ? (
-              <>
-                <SectionLabel>{k.versus(last)}</SectionLabel>
-                <Comparison now={now} before={before} last={String(last)} />
-                {current ? (
-                  <Txt variant="small" muted style={{ marginTop: space.sm }}>
-                    {k.sameDate(dayMonth(today, t))}
+                {versus ? (
+                  <Txt muted style={{ marginTop: space.xs }}>
+                    {versus}
                   </Txt>
                 ) : null}
-              </>
-            ) : null}
-
-            <SectionLabel>{t.month.risen}</SectionLabel>
-            {risen.length ? (
-              <>
-                <Card style={{ paddingHorizontal: space.lg }}>
-                  {risen.map((r, i) => (
-                    <RiseRow
-                      key={r.lift.variantId}
-                      rise={r}
-                      picture={pictures?.get(r.lift.exerciseId)}
-                      first={i === 0}
-                    />
-                  ))}
-                </Card>
-                <Txt variant="small" muted style={{ marginTop: space.sm }}>
-                  {k.risenNote(last)}
-                </Txt>
+                <View style={[row, { marginTop: space.lg, borderTopWidth: 1, borderTopColor: c.border }]}>
+                  <Total value={number(now.sets)} label={t.summary.setsLabel(now.sets)} />
+                  {now.minutes ? <Total value={shortMonthTime(now.minutes, t)} label={t.month.timeLabel} /> : null}
+                  {now.kg >= 1_000_000 ? (
+                    <Total value={millions(now.kg)} extra={` ${k.millions(now.kg)}`} label={k.ofKilos} />
+                  ) : now.kg ? (
+                    <Total value={number(now.kg)} extra=" kg" label={t.month.kgLabel} />
+                  ) : null}
+                </View>
+                <View style={row}>
+                  <Total value={number(now.records)} label={k.records(now.records)} />
+                  {streak ? <Total value={number(streak)} label={k.streak(streak)} /> : null}
+                  {reached > 1 ? (
+                    <Total value={t.level.name(reached)} label={reached > began ? k.levelFrom(began) : k.levelSame} />
+                  ) : null}
+                </View>
               </>
             ) : (
-              <Txt muted>{k.noRisen}</Txt>
+              <Txt style={{ marginTop: 6, color: c.textSoft }}>{current ? k.nothingYet : k.nothing}</Txt>
             )}
-          </>
-        ) : null}
-        {data.outings.length ? (
-          <>
-            <SectionLabel>{k.outings}</SectionLabel>
-            <MonthOutings outings={data.outings} />
-          </>
-        ) : null}
-        {now.days ? (
-          <Wide style={{ marginTop: space.xl }}>
-            <Button
-              title={t.gymImage.create}
-              icon="share"
-              onPress={() => router.push({ pathname: '/imagen-gym/[cual]', params: { cual: String(year) } })}
-            />
-          </Wide>
-        ) : null}
-      </View>
-    </ScrollView>
+          </View>
+        </View>
+
+        <View style={[contentWidth, { paddingHorizontal: space.xl }]}>
+          {now.days ? (
+            <>
+              <SectionLabel>{k.body}</SectionLabel>
+              <YearBody body={data.body} work={work} current={current} />
+
+              {bestMonth(months) ? (
+                <>
+                  <SectionLabel
+                    actions={
+                      <Txt variant="small" muted>
+                        {k.trainedDays}
+                      </Txt>
+                    }>
+                    {k.months}
+                  </SectionLabel>
+                  <MonthBars year={year} months={months} />
+                </>
+              ) : null}
+
+              {before?.days ? (
+                <>
+                  <SectionLabel>{k.versus(last)}</SectionLabel>
+                  <Comparison now={now} before={before} last={String(last)} />
+                  {current ? (
+                    <Txt variant="small" muted style={{ marginTop: space.sm }}>
+                      {k.sameDate(dayMonth(today, t))}
+                    </Txt>
+                  ) : null}
+                </>
+              ) : null}
+
+              <SectionLabel>{t.month.risen}</SectionLabel>
+              {risen.length ? (
+                <>
+                  <Card style={{ paddingHorizontal: space.lg }}>
+                    {risen.map((r, i) => (
+                      <RiseRow
+                        key={r.lift.variantId}
+                        rise={r}
+                        picture={pictures?.get(r.lift.exerciseId)}
+                        first={i === 0}
+                      />
+                    ))}
+                  </Card>
+                  <Txt variant="small" muted style={{ marginTop: space.sm }}>
+                    {k.risenNote(last)}
+                  </Txt>
+                </>
+              ) : (
+                <Txt muted>{k.noRisen}</Txt>
+              )}
+            </>
+          ) : null}
+          {data.outings.length ? (
+            <>
+              <SectionLabel>{k.outings}</SectionLabel>
+              <MonthOutings outings={data.outings} />
+            </>
+          ) : null}
+          {now.days ? (
+            <Wide style={{ marginTop: space.xl }}>
+              <Button
+                title={t.gymImage.create}
+                icon="share"
+                onPress={() => router.push({ pathname: '/imagen-gym/[cual]', params: { cual: String(year) } })}
+              />
+            </Wide>
+          ) : null}
+        </View>
+      </ScrollView>
+      <UnderClock color={c.surface} />
+    </View>
   );
 }

@@ -224,8 +224,7 @@ function BigTile({
         padding: space.lg,
         borderRadius: radius.lg,
         backgroundColor: c.surface,
-        justifyContent: 'space-between',
-        gap: space.md,
+        gap: 22,
         opacity: pressed ? 0.7 : 1,
       })}>
       <Icon name={icon} size={32} />

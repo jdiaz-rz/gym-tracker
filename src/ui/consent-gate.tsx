@@ -17,6 +17,7 @@ import { TextButton } from '@/ui/pieces';
 import { Button, Txt } from '@/ui/primitives';
 import { type Asking, checkConsent, useAsking } from '@/ui/privacy-gate';
 import { type LegalId, LegalText } from '@/ui/legal-text';
+import { UnderClock } from '@/ui/screen-bar';
 import { Reason, RowsCard, SettingRow } from '@/ui/setting-rows';
 import { Shield } from '@/ui/shield';
 import { WelcomeFooter, WelcomeTitle } from '@/ui/welcome-page';
@@ -265,6 +266,7 @@ function Page({
   children: ReactNode;
 }) {
   const insets = useSafeAreaInsets();
+  const c = useTheme();
   return (
     <>
       <ScrollView
@@ -285,6 +287,7 @@ function Page({
         </View>
         <View style={{ marginTop: icon ? 14 : space.lg }}>{children}</View>
       </ScrollView>
+      <UnderClock color={c.background} />
       <WelcomeFooter>{footer}</WelcomeFooter>
     </>
   );

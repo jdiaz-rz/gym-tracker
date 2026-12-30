@@ -3,6 +3,8 @@
 import { useNavigation } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useLayoutEffect } from 'react';
+import { View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { IPHONE } from '@/i18n/device';
 import { useTheme } from '@/theme';
@@ -25,4 +27,15 @@ function IphoneBar({ style, hidden = false }: Props) {
     return () => navigation.setOptions({ ...usual, statusBarHidden: false });
   }, [navigation, style, hidden, light]);
   return null;
+}
+
+/** Franja detrás de la hora, para que lo que se desliza no se mezcle con ella. Va después de la hoja que se desliza. */
+export function UnderClock({ color }: { color: string }) {
+  const { top } = useSafeAreaInsets();
+  return (
+    <View
+      pointerEvents="none"
+      style={{ position: 'absolute', top: 0, left: 0, right: 0, height: top, backgroundColor: color }}
+    />
+  );
 }

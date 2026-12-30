@@ -17,6 +17,7 @@ import { setWelcome } from '@/ui/first-time';
 import { Logo } from '@/ui/logo';
 import { Button, Card, Txt } from '@/ui/primitives';
 import { RoutineWeek } from '@/ui/routine-week';
+import { UnderClock } from '@/ui/screen-bar';
 import { WelcomeFooter, WelcomeTitle } from '@/ui/welcome-page';
 import { useWelcomePick } from '@/ui/welcome-pick';
 
@@ -91,6 +92,7 @@ export default function WelcomeReady() {
           </Card>
         ) : null}
       </ScrollView>
+      <UnderClock color={c.background} />
       <WelcomeFooter>
         <Button
           icon={first ? 'go' : undefined}
