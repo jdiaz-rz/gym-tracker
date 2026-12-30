@@ -1,10 +1,13 @@
 // Maneja Fortka en el iPhone simulado: anota una serie, graba una salida y recorre las pantallas, con una foto de cada
 // paso. Nada detiene el recorrido: lo que no aparece queda dicho en `informe.txt` y se sigue con lo demás.
+import CoreLocation
 import XCTest
 
 final class Recorrido: XCTestCase {
   let folder = ProcessInfo.processInfo.environment["FOTOS"] ?? NSTemporaryDirectory()
   let data = ProcessInfo.processInfo.environment["DATOS"] ?? ""
+  /// Desde cuándo camina, para saber por dónde va.
+  let began = Date()
 
   override func setUpWithError() throws {
     continueAfterFailure = true
@@ -35,15 +38,21 @@ final class Recorrido: XCTestCase {
     sleep(2)
     shot("serie-5-descanso", app)
     XCUIDevice.shared.press(.home)
-    let notice = springboard.otherElements["NotificationShortLookView"].firstMatch
-    if notice.waitForExistence(timeout: 45) {
-      shot("serie-6-aviso")
+    // El de «quedan 10 segundos» y el de «se acabó». Al tocarlo tiene que abrir la hoja.
+    let ended = NSPredicate(format: "label CONTAINS[c] 'acabó el descanso'")
+    let notice = springboard.descendants(matching: .any).matching(ended).firstMatch
+    var seen = false
+    for n in 1...14 where !seen {
+      sleep(2)
+      seen = notice.exists
+      shot("serie-6-por-fuera-\(n)")
+    }
+    if seen {
       notice.tap()
       sleep(4)
       shot("serie-7-desde-el-aviso", app)
     } else {
       note("serie: FALTA el aviso del descanso")
-      shot("serie-6-sin-aviso")
     }
   }
 
@@ -55,20 +64,20 @@ final class Recorrido: XCTestCase {
     sleep(2)
     shot("salida-1-permiso")
     allowLocation()
-    sleep(25)
+    walk(25)
     shot("salida-2-grabando", app)
     tap(app, "Ver el mapa en grande")
-    sleep(6)
+    walk(6)
     shot("salida-3-mapa")
     open("gym://grabar?deporte=running", app)
     XCUIDevice.shared.press(.home)
-    sleep(30)
+    walk(30)
     shot("salida-4-por-fuera")
     app.activate()
     sleep(3)
     shot("salida-5-al-volver", app)
     if pressLock() {
-      sleep(40)
+      walk(40)
       _ = pressLock()
       sleep(1)
       shot("salida-6-bloqueado")
@@ -86,26 +95,59 @@ final class Recorrido: XCTestCase {
       app.swipeUp()
       sleep(1)
       shot("salida-9-abajo")
+      let discard = app.buttons["Descartar esta salida"].firstMatch
+      if discard.exists {
+        note("salida: el GPS no midió nada")
+        discard.tap()
+        sleep(2)
+      }
+      open("gym://grabar?deporte=running", app)
+      walk(8)
+      shot("salida-10-senal", app)
     } else {
       note("salida: FALTA Terminar")
     }
   }
 
-  /// Las fotos del cuerpo: su carpeta fuera de iCloud, y la cámara, que el simulador no tiene.
+  /// Las fotos del cuerpo: se desbloquean con una cara simulada y su carpeta queda fuera de iCloud.
   @MainActor func test3Fotos() throws {
     let app = launch()
     open("gym://fotos", app)
     sleep(2)
     shot("fotos-1", app)
-    app.swipeUp()
-    shot("fotos-2")
+    tap(app, "Desbloquear")
+    allow(["Permitir", "Allow", "OK", "Aceptar"], "Face ID", seconds: 5)
+    // `run.sh` lo ve y le muestra al iPhone la cara correcta.
+    FileManager.default.createFile(atPath: "\(folder)/cara.pedir", contents: nil)
+    sleep(9)
+    shot("fotos-2-abierta", app)
+  }
+
+  /// Los dibujos en 3D: en el iPhone simulado tardan, y en el recorrido no alcanzan a salir.
+  @MainActor func test4Dibujos() throws {
+    let app = launch()
+    for page in ["progreso-cuerpo", "ejercicio", "dibujo", "anio"] {
+      guard let line = read("pantallas.txt").first(where: { $0.contains("-\(page)\t") }) else { continue }
+      open(line.components(separatedBy: "\t")[1], app)
+      sleep(15)
+      shot("3d-\(page)")
+      guard page == "ejercicio" else { continue }
+      app.swipeUp()
+      sleep(3)
+      shot("3d-ejercicio-b")
+      tap(app, "Ver movimiento")
+      sleep(3)
+      shot("3d-ejercicio-c")
+    }
   }
 
   /// Todas las pantallas de la lista: arriba y, si se puede, más abajo.
   @MainActor func test9Pantallas() throws {
     let app = launch()
     var scrolls = true
-    for line in read("pantallas.txt") {
+    for (i, line) in read("pantallas.txt").enumerated() {
+      // Cada pantalla queda encima de la anterior: de a ratos se empieza de nuevo.
+      if i > 0 && i % 12 == 0 { _ = launch() }
       let parts = line.components(separatedBy: "\t")
       guard parts.count == 2 else { continue }
       open(parts[1], app)
@@ -140,6 +182,30 @@ final class Recorrido: XCTestCase {
     allow(["Permitir", "Allow"], "avisos al abrir", seconds: 1)
     if app.state != .runningForeground { note("SE CERRÓ al abrir") }
     return app
+  }
+
+  /// Camina `seconds` segundos por el parque a 4 m/s, con una ubicación cada segundo.
+  @MainActor func walk(_ seconds: Int) {
+    let corners = read("camino.txt").map { $0.split(separator: ",").compactMap { Double($0) } }.filter { $0.count == 2 }
+    let until = Date().addingTimeInterval(TimeInterval(seconds))
+    while Date() < until {
+      var left = Date().timeIntervalSince(began) * 4
+      for (a, b) in zip(corners, corners.dropFirst()) where a != b {
+        let length = CLLocation(latitude: a[0], longitude: a[1]).distance(from: CLLocation(latitude: b[0], longitude: b[1]))
+        if left <= length {
+          let part = left / length
+          let lat = a[0] + (b[0] - a[0]) * part
+          let lon = a[1] + (b[1] - a[1]) * part
+          let here = CLLocationCoordinate2D(latitude: lat, longitude: lon)
+          let fix = CLLocation(
+            coordinate: here, altitude: 20, horizontalAccuracy: 5, verticalAccuracy: 5, course: 0, speed: 4, timestamp: Date())
+          XCUIDevice.shared.location = XCUILocation(location: fix)
+          break
+        }
+        left -= length
+      }
+      sleep(1)
+    }
   }
 
   /// Abre una pantalla por su dirección. La primera vez el iPhone puede preguntar si la abre con Fortka.

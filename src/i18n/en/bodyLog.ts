@@ -54,7 +54,7 @@ export const bodyLog: typeof es = {
   seePhotos: 'See my photos',
   measures: 'Measurements',
   photos: 'Photos',
-  photosHint: 'Asks for your fingerprint or PIN',
+  photosHint: 'Asks for your fingerprint, face or PIN',
   leave: 'Turn off measurements and photos',
   leaveAsk: 'Turn off measurements and photos?',
   leaveKeeps: 'what you already saved. If you turn it on again, it will be there.',

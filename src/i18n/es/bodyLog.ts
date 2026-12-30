@@ -53,7 +53,7 @@ export const bodyLog = {
   seePhotos: 'Ver mis fotos',
   measures: 'Medidas',
   photos: 'Fotos',
-  photosHint: 'Pide tu huella o el PIN',
+  photosHint: 'Pide tu huella, tu cara o el PIN',
   leave: 'Apagar medidas y fotos',
   leaveAsk: '¿Apagar medidas y fotos?',
   leaveKeeps: 'lo que ya guardaste. Si lo vuelves a activar, ahí estará.',

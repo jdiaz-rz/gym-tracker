@@ -10,6 +10,7 @@ import {
   shortDate,
   stepText,
   summarizeSets,
+  withoutDot,
 } from '../logging';
 import { toKg } from '../units';
 import { es } from '@/i18n/es';
@@ -129,4 +130,10 @@ it('una fecha lleva el año solo si es de otro y está lejos', () => {
   expect(shortDate('2025-01-06', es)).toBe('lun, 6 ene 2025');
   expect(dayMonth('2025-12-21', es)).toBe('21 de dic de 2025');
   expect(longDate('2025-12-21', es)).toBe('domingo, 21 de diciembre de 2025');
+});
+
+test('el mes corto del iPhone va sin punto', () => {
+  expect(withoutDot('lun, 16 de nov.')).toBe('lun, 16 de nov');
+  expect(withoutDot('16 de nov. de 2025')).toBe('16 de nov de 2025');
+  expect(withoutDot('Mon, Nov 16')).toBe('Mon, Nov 16');
 });

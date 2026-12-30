@@ -8,6 +8,7 @@ import '@/gps/recorder';
 import { migrate } from '@/db/migrations';
 import { needsWelcome } from '@/db/welcome';
 import { useT } from '@/i18n';
+import { IPHONE } from '@/i18n/device';
 import { FONT_FAMILY, useTheme } from '@/theme';
 import { recallScheme } from '@/theme/remember';
 import { setWelcome } from '@/ui/first-time';
@@ -113,7 +114,11 @@ export default function RootLayout() {
                   name="foto/[id]"
                   options={{ headerShown: false, presentation: 'fullScreenModal', animation: 'fade' }}
                 />
-                <Stack.Screen name="ejercicio/nuevo" options={{ title: t.titles.newExercise, presentation: 'modal' }} />
+                {/* En iPhone «modal» es una tarjeta más baja: quedaba un hueco arriba y tapaba la barra del descanso. */}
+                <Stack.Screen
+                  name="ejercicio/nuevo"
+                  options={{ title: t.titles.newExercise, presentation: IPHONE ? 'card' : 'modal' }}
+                />
               </Stack>
             </KeyboardSpace>
             <RestBar />

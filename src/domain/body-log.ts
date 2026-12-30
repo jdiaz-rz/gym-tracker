@@ -1,7 +1,7 @@
 // Medidas y fotos del cuerpo: qué se mide, cómo se lee y de qué fecha es una foto. Funciones puras.
 import type { Dict } from '@/i18n/es';
 
-import { parseLoad } from './logging';
+import { parseLoad, withoutDot } from './logging';
 import { MIN_AGE, ageOn } from './profile';
 
 export const MEASURES = ['cintura', 'pecho', 'brazo', 'cadera', 'muslo', 'pantorrilla'] as const;
@@ -53,11 +53,13 @@ export function photoDate(taken: unknown, today: string): string {
 /** "10 de nov", y con el año si no es el de hoy. */
 export function shortDay(date: string, today: string, t: Dict): string {
   const [y, m, d] = date.split('-').map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString(t.common.locale, {
-    day: 'numeric',
-    month: 'short',
-    year: date.slice(0, 4) === today.slice(0, 4) ? undefined : 'numeric',
-  });
+  return withoutDot(
+    new Date(y, m - 1, d).toLocaleDateString(t.common.locale, {
+      day: 'numeric',
+      month: 'short',
+      year: date.slice(0, 4) === today.slice(0, 4) ? undefined : 'numeric',
+    }),
+  );
 }
 
 /** Las fotos por fecha, de la más nueva a la más vieja. */

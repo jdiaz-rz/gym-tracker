@@ -28,19 +28,38 @@ sim install "$APP" || exit 1
 HOME_APP=$(sim get_app_container "$ID_APP" data)
 mkdir -p "$HOME_APP/Documents/SQLite"
 cp "$DATOS/gym.db" "$HOME_APP/Documents/SQLite/gym.db"
-# Corre por el parque a 4 m/s mientras dura la prueba.
-if ! sim location start --speed=4 --interval=1 $(cat "$DATOS/camino.txt"); then
-  echo "el GPS simulado no arrancó" | tee -a "$OUT/informe.txt"
-  xcrun simctl help location 2>&1 | tee -a "$OUT/informe.txt"
-fi
+
+# Una cara registrada, para desbloquear las fotos.
+sim spawn notifyutil -s com.apple.BiometricKit.enrollmentChanged 1
+sim spawn notifyutil -p com.apple.BiometricKit.enrollmentChanged
+
+# La primera vez que abre tarda más de lo que esperan las pruebas. La foto dice si abrió o se cerró.
+for _ in 1 2 3; do
+  if sim launch "$ID_APP"; then
+    sleep 20
+    sim io screenshot "$OUT/00-primera-vez.png" >/dev/null 2>&1
+    sim spawn launchctl list | grep -q "$ID_APP" && echo "abrió bien" | tee -a "$OUT/informe.txt" && break
+    echo "SE CERRÓ al abrir por primera vez" | tee -a "$OUT/informe.txt"
+  fi
+  sleep 15
+done
+sim terminate "$ID_APP"
 
 [ -d "$WORK/Pruebas.xcodeproj" ] || ruby "$HERE/project.rb" "$WORK" || exit 1
 CHOSEN=()
+# La prueba pide la cara dejando un archivo.
+while sleep 1; do
+  [ -f "$OUT/cara.pedir" ] || continue
+  rm "$OUT/cara.pedir"
+  sim spawn notifyutil -p com.apple.BiometricKit_Sim.pearl.match
+done &
+FACE=$!
 [ "$ONLY" = todas ] || CHOSEN=(-only-testing:"Pruebas/Recorrido/$ONLY")
 TEST_RUNNER_FOTOS=$OUT TEST_RUNNER_DATOS=$DATOS xcodebuild test \
   -project "$WORK/Pruebas.xcodeproj" -scheme Pruebas -destination "id=$PHONE" -derivedDataPath "$WORK/pruebas" \
-  -parallel-testing-enabled NO ${CHOSEN[@]+"${CHOSEN[@]}"} >"$OUT/xcodebuild.log" 2>&1
+  -parallel-testing-enabled NO -retry-tests-on-failure -test-iterations 2 ${CHOSEN[@]+"${CHOSEN[@]}"} >"$OUT/xcodebuild.log" 2>&1
 echo "xcodebuild terminó con $?" | tee -a "$OUT/informe.txt"
+kill $FACE
 grep -E "error:|Test Case.*(passed|failed)" "$OUT/xcodebuild.log" | sort -u | head -40 | tee -a "$OUT/informe.txt"
 
 # Las fotos del cuerpo tienen que quedar en una carpeta que iCloud no copie.
@@ -51,6 +70,9 @@ HOME_APP=$(sim get_app_container "$ID_APP" data)
   echo "--- marca de «no copiar» en la carpeta de las fotos"
   xattr -l "$HOME_APP/Documents/SQLite/private" 2>&1 | head -5
 } >>"$OUT/informe.txt"
+# Lo que dijo la app por dentro: si le llegó la ubicación, y los errores.
+sim spawn log show --last 45m --style compact --predicate 'process == "Fortka"' 2>/dev/null |
+  grep -iE "EXTaskService|location|error|fault|exception|javascript" | tail -2500 | cut -c1-400 >"$OUT/registro.log"
 xcrun simctl shutdown "$PHONE"
 # Lo que haya fallado por dentro.
 cp ~/Library/Logs/DiagnosticReports/*Fortka* "$OUT/" 2>/dev/null

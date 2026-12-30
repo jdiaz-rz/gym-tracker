@@ -112,16 +112,21 @@ function yearIfFar(day: Date): 'numeric' | undefined {
   return far && day.getFullYear() !== today.getFullYear() ? 'numeric' : undefined;
 }
 
+/** El iPhone escribe el mes corto con punto («16 de nov.») y al final de una frase quedaban dos. */
+export const withoutDot = (date: string): string => date.replace(/\.(?=[\s,]|$)/g, '');
+
 /** "lun 14 dic" ("Mon, Dec 14") a partir de AAAA-MM-DD, con el año si hace falta. */
 export function shortDate(date: string, t: Dict): string {
   const [y, m, d] = date.split('-').map(Number);
   const day = new Date(y, m - 1, d);
-  return day.toLocaleDateString(t.common.locale, {
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-    year: yearIfFar(day),
-  });
+  return withoutDot(
+    day.toLocaleDateString(t.common.locale, {
+      weekday: 'short',
+      day: 'numeric',
+      month: 'short',
+      year: yearIfFar(day),
+    }),
+  );
 }
 
 /** "30 de junio", y con el año si no es el de hoy. */
@@ -145,7 +150,7 @@ export function dayOfMonth(date: string, t: Dict): string {
 export function dayMonth(date: string, t: Dict): string {
   const [y, m, d] = date.split('-').map(Number);
   const day = new Date(y, m - 1, d);
-  return day.toLocaleDateString(t.common.locale, { day: 'numeric', month: 'short', year: yearIfFar(day) });
+  return withoutDot(day.toLocaleDateString(t.common.locale, { day: 'numeric', month: 'short', year: yearIfFar(day) }));
 }
 
 /** "domingo, 20 de diciembre" ("Sunday, December 20") a partir de AAAA-MM-DD, con el año si hace falta. */
