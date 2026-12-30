@@ -13,7 +13,7 @@ import type { Dict } from '@/i18n/es';
 
 import type { Art } from '../../../modules/widget-art';
 import { type ArtIcon, type Ground, bodyArt, iconArt, partsArt, routeArt } from './art';
-import type { Face, Pic, TodayProps } from './today-layout';
+import type { Face, Pic, TodayFaces } from './today-layout';
 
 type CardGround = 'dark' | 'light' | 'red';
 const PLAIN: CardGround[] = ['dark', 'light'];
@@ -173,7 +173,7 @@ export function dayFaces(card: WidgetCard | null, figure: Figure, draw: Pictures
   const face: Face = { ...EMPTY, url: 'gym://hoy', label: 'Fortka', title: t.widget.empty, size: 17 };
   return { small: face, medium: { ...face, size: 20 } };
 }
-export type Faces = Pick<TodayProps, 'small' | 'medium'>;
+export type Faces = Pick<TodayFaces, 'small' | 'medium'>;
 
 /** Mientras corre el descanso. */
 export function restFaces(timer: RestTimer, muscles: Muscle[], figure: Figure, draw: Pictures, t: Dict): Faces {

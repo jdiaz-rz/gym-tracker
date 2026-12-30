@@ -176,7 +176,7 @@ export function AlertSettings() {
       </RowsCard>
 
       {IPHONE ? (
-        <Txt variant="small" muted>
+        <Txt variant="small" muted style={{ marginTop: space.md }}>
           {k.widgetByHand}
         </Txt>
       ) : null}

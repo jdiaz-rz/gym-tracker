@@ -67,10 +67,13 @@ export type Face = {
   buttons: WidgetButton[];
 };
 
-export type TodayProps = { folder: string; small: Face; medium: Face };
+export type TodayFaces = { folder: string; small: Face; medium: Face };
+/** Un `TodayFaces` escrito: al widget no se le puede guardar un `null`, y con uno solo se pierde todo y sale en blanco. */
+export type TodayProps = { said: string };
 
-export const todayLayout = (p: TodayProps, env: WidgetEnvironment) => {
+export const todayLayout = (props: TodayProps, env: WidgetEnvironment) => {
   'widget';
+  const p: TodayFaces = JSON.parse(props.said);
   const small = env.widgetFamily === 'systemSmall';
   const f = small ? p.small : p.medium;
   const ground = f.red ? 'red' : env.colorScheme === 'light' ? 'light' : 'dark';

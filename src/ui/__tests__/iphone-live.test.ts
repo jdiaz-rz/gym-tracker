@@ -36,8 +36,8 @@ jest.mock('@/ui/iphone/cards', () => {
       rest: kind('descanso'),
       outing: kind('salida'),
       today: {
-        updateTimeline: (e: { props: { small: { label: string } } }[]) =>
-          mockSteps.push(`widget ${e[0].props.small.label}`),
+        updateTimeline: (e: { props: { said: string } }[]) =>
+          mockSteps.push(`widget ${JSON.parse(e[0].props.said).small.label}`),
       },
     },
   };

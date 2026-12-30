@@ -194,7 +194,7 @@ export const es = {
       widgetHint: 'Lo que toca hoy, sin abrir la app',
       /** En iPhone una app no puede ponerlo. */
       widgetByHand:
-        'Hay un widget con lo que toca hoy: mantén presionada la pantalla de inicio, toca «Editar», luego «Agregar widget», y busca Fortka.',
+        'Hay un widget con lo que toca hoy: mantén presionada la pantalla de inicio, toca «Editar», luego «Añadir widget», y busca Fortka.',
       warn: '10 segundos antes',
       warnHint: 'Para que te alistes.',
       end: 'Cuando se acaba',

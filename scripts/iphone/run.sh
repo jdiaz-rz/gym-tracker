@@ -94,7 +94,7 @@ HOME_APP=$(sim get_app_container "$ID_APP" data)
 } >>"$OUT/informe.txt"
 # Lo que dijo la app por dentro: si le llegó la ubicación, y los errores.
 sim spawn log show --last 45m --style compact --predicate 'process == "Fortka" OR process == "ExpoWidgetsTarget"' 2>/dev/null |
-  grep -iE "EXTaskService|ExpoWidgets|location|error|fault|exception|javascript" | tail -2500 | cut -c1-400 >"$OUT/registro.log"
+  grep -iE "EXTaskService|ExpoWidgets|property-list|location|error|fault|exception|javascript" | tail -2500 | cut -c1-400 >"$OUT/registro.log"
 xcrun simctl shutdown "$PHONE"
 # Lo que haya fallado por dentro.
 cp ~/Library/Logs/DiagnosticReports/*Fortka* "$OUT/" 2>/dev/null

@@ -14,7 +14,7 @@ import { texts } from '@/i18n';
 import { type Art, WidgetArt } from '../../../modules/widget-art';
 import { CARDS } from './cards';
 import { type Faces, type WidgetOuting, dayFaces, outingFaces, pictures, restFaces } from './today-face';
-import type { TodayProps } from './today-layout';
+import type { TodayFaces, TodayProps } from './today-layout';
 
 export type TodayEntry = { date: Date; props: TodayProps };
 type Day = { date: string; today: WidgetCard | null };
@@ -36,7 +36,10 @@ export function entriesOf(
 ): { entries: TodayEntry[]; arts: Art[] } {
   const t = texts();
   const draw = pictures(cache);
-  const entry = (date: Date, faces: Faces): TodayEntry => ({ date, props: { folder, ...faces } });
+  const entry = (date: Date, faces: Faces): TodayEntry => {
+    const all: TodayFaces = { folder, ...faces };
+    return { date, props: { said: JSON.stringify(all) } };
+  };
   const entries: TodayEntry[] = [];
   // Sigue así hasta que se termine: la app lo cambia en ese momento.
   if (going) entries.push(entry(new Date(now), outingFaces(going, draw, t)));

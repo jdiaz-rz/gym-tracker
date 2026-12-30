@@ -11,7 +11,7 @@ import { outingLayout } from '@/ui/iphone/outing-layout';
 import { restArts, restProps } from '@/ui/iphone/rest-card';
 import { restLayout } from '@/ui/iphone/rest-layout';
 import { type WidgetOuting, dayFaces, outingFaces, pictures, restFaces } from '@/ui/iphone/today-face';
-import { type TodayProps, todayLayout } from '@/ui/iphone/today-layout';
+import { type TodayFaces, todayLayout } from '@/ui/iphone/today-layout';
 import { entriesOf } from '@/ui/iphone/today-widget';
 import { type Piece, runLayout, wordsOf } from '@/ui/iphone/testing/run-layout';
 
@@ -137,8 +137,9 @@ describe('el widget de Hoy', () => {
     target: { distanceM: 4000, durationSec: null },
   };
   const draw = () => pictures(new Map());
-  const both = (faces: Pick<TodayProps, 'small' | 'medium'>, used: Map<string, Art>) => {
-    const props: TodayProps = { folder: FOLDER, ...faces };
+  const both = (faces: Pick<TodayFaces, 'small' | 'medium'>, used: Map<string, Art>) => {
+    const all: TodayFaces = { folder: FOLDER, ...faces };
+    const props = { said: JSON.stringify(all) };
     const [small, medium] = ['systemSmall', 'systemMedium'].map(
       (widgetFamily) => check(todayLayout, props, [...used.values()], { widgetFamily }).widget,
     );
@@ -192,12 +193,14 @@ describe('el widget de Hoy', () => {
     }));
     const at = (rest: Parameters<typeof entriesOf>[4], going: WidgetOuting | null) =>
       entriesOf(NOW, FOLDER, new Map(), { list, figure }, rest, going).entries;
+    // Con un `null` el iPhone no guarda nada y el widget sale en blanco.
+    for (const { props } of at(null, null)) for (const v of Object.values(props)) expect(typeof v).toBe('string');
     const nights = [new Date(2026, 11, 29), new Date(2026, 11, 30)];
     expect(at(null, null).map((e) => e.date)).toEqual([new Date(NOW), ...nights]);
 
     const resting = at({ timer: timer(), muscles: ['pecho'] }, null);
     expect(resting.map((e) => e.date)).toEqual([new Date(NOW), new Date(NOW + 84_000), ...nights]);
-    expect(resting.map((e) => e.props.small.red)).toEqual([true, false, false, false]);
+    expect(resting.map((e) => JSON.parse(e.props.said).small.red)).toEqual([true, false, false, false]);
     // El que ya se acabó no se muestra.
     expect(at({ timer: timer({ endsAt: NOW - 1 }), muscles: [] }, null)).toHaveLength(3);
 
