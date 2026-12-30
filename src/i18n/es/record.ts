@@ -49,6 +49,8 @@ export const record = {
     channel: 'Tu salida en curso',
     recording: 'Grabando',
     paused: 'En pausa',
+    /** Y sigue el tiempo: «En pausa hace 1:12». */
+    pausedFor: 'En pausa hace',
     line: (speed: string, time: string) => `${speed}, llevas ${time}`,
     time: (time: string) => `Llevas ${time}`,
     leg: (name: string, left: string) => `${name}, faltan ${left}`,

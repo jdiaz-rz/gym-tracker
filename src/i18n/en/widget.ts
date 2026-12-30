@@ -24,6 +24,7 @@ export const widget: Dict['widget'] = {
   open: (exercise) => `Open ${exercise}`,
   then: (when, name) => `${when}: ${name}`,
   nothingNext: 'Nothing in the next few days',
+  empty: 'Open the app to see what’s due.',
   outing: {
     gymDone: 'Gym done',
     gymRest: 'No gym today',
@@ -68,8 +69,13 @@ export const widget: Dict['widget'] = {
     live: {
       time: 'time',
       left: 'to go',
+      pace: 'Pace per km',
       reached: 'Done!',
       reachedOf: 'today’s goal',
+      done: 'done',
+      last: (km) => (km === 1 ? 'last km' : `last ${km} km`),
+      lastShort: (km) => (km === 1 ? 'last km' : `last ${km} km`),
+      goal: 'today’s goal',
       recording: (time) => `${time}, recording`,
     },
   },

@@ -11,6 +11,8 @@ import { outingSport } from '@/domain/sports';
 import { currentLang, texts } from '@/i18n';
 import { IPHONE } from '@/i18n/device';
 import { clearNotice, noticeNow } from '@/ui/iphone-notice';
+import { hideOutingCard, showOutingCard } from '@/ui/iphone/outing-card';
+import { noteOuting } from '@/ui/iphone/today-widget';
 import { vibrate as vibrateOpen } from '@/ui/vibrate';
 
 import { type LiveOuting, RestAlarm } from '../../modules/rest-alarm';
@@ -59,12 +61,17 @@ export async function say(text: string): Promise<boolean> {
 
 /** Pone los números de ahora en el aviso fijo, que se ve en la pantalla bloqueada. El tiempo avanza solo. */
 export function showOuting({ rec, live, target, intervals, ends }: RecorderState) {
-  if (!RestAlarm) return;
+  if (!RestAlarm && !IPHONE) return;
   const ms = movingMs(rec, Date.now());
   const at = intervals && legNow(legsOf(intervals), ends, { ms, m: live.meters });
   const leg = at && { name: legName(at.leg, intervals.reps, texts()), left: at.left, part: at.part };
   const now = { meters: live.meters, movingMs: ms, mps: speedNow(live, ms), paused: isPaused(rec), target, leg };
-  const notice: LiveOuting = { ...outingNotice(outingSport(rec.sport)!, now, texts()), url: 'gym://grabar' };
+  const sport = { ...outingSport(rec.sport)!, id: rec.sport };
+  if (!RestAlarm) {
+    noteOuting({ sport, at: Date.now(), movingMs: ms, paused: now.paused, splits: live.splits, target });
+    return showOutingCard(sport, now, now.paused ? rec.pauses.at(-1)!.from : null);
+  }
+  const notice: LiveOuting = { ...outingNotice(sport, now, texts()), url: 'gym://grabar' };
   try {
     RestAlarm.outing(JSON.stringify(notice));
   } catch {}
@@ -73,6 +80,8 @@ export function showOuting({ rec, live, target, intervals, ends }: RecorderState
 /** Se terminó o se descartó: el widget deja de decir que se graba. */
 export function hideOuting() {
   if (IPHONE) clearNotice();
+  noteOuting(null);
+  hideOutingCard();
   try {
     RestAlarm?.outingEnded();
   } catch {}

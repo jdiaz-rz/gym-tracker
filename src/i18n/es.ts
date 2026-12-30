@@ -177,8 +177,8 @@ export const es = {
       off: 'Los cambios valen solo para hoy. En Editar hoy los puedes pasar a tu rutina.',
     },
     alerts: {
-      row: IPHONE ? 'Avisos' : 'Avisos y widget',
-      detail: IPHONE ? 'Descanso, salidas y recordatorios' : 'Descanso, salidas y pantalla de inicio',
+      row: 'Avisos y widget',
+      detail: 'Descanso, salidas y pantalla de inicio',
       now: 'ahora',
       looks: 'Así se ve un aviso.',
       /** El ejemplo de arriba. */
@@ -192,12 +192,15 @@ export const es = {
       },
       widget: 'Poner un widget',
       widgetHint: 'Lo que toca hoy, sin abrir la app',
+      /** En iPhone una app no puede ponerlo. */
+      widgetByHand:
+        'Hay un widget con lo que toca hoy: mantén presionada la pantalla de inicio, toca «Editar», luego «Agregar widget», y busca Fortka.',
       warn: '10 segundos antes',
       warnHint: 'Para que te alistes.',
       end: 'Cuando se acaba',
       endHint: IPHONE ? 'Suena, o vibra si el celular está en silencio.' : 'Vibra aunque esté en silencio.',
       live: 'La cuenta en la pantalla bloqueada',
-      liveHint: 'Se ve sin desbloquear el celular.',
+      liveHint: IPHONE ? 'Y en la isla, si tu iPhone la tiene.' : 'Se ve sin desbloquear el celular.',
       split: 'Cada kilómetro',
       splitHint: IPHONE
         ? 'Te dice cuánto tardaste. En bici, cada 5 km.'

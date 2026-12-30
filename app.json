@@ -101,6 +101,22 @@
       "./plugins/light-camera",
       ["expo-local-authentication", { "faceIDPermission": "La app usa tu cara para mostrar tus fotos del cuerpo." }],
       "@maplibre/maplibre-react-native",
+      "./plugins/widget-fonts",
+      [
+        "expo-widgets",
+        {
+          "bundleIdentifier": "com.jdiazrz.gymtracker.widgets",
+          "groupIdentifier": "group.com.jdiazrz.gymtracker",
+          "widgets": [
+            {
+              "name": "Hoy",
+              "displayName": "Hoy",
+              "description": "Lo que toca, por dónde vas y qué sigue.",
+              "ios": { "supportedFamilies": ["systemSmall", "systemMedium"], "contentMarginsDisabled": true }
+            }
+          ]
+        }
+      ],
       ["expo-font", { "android": { "fonts": ["./assets/fonts/Archivo.ttf"] } }]
     ],
     "experiments": {

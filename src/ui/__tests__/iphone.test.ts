@@ -72,8 +72,8 @@ test('si la carpeta no se puede marcar, las fotos no se abren', async () => {
   expect(mockSteps).toEqual([]);
 });
 
-/** Los del widget y el reloj no salen en iPhone, ni la copia automática ni guardar en Descargas. */
-const HIDDEN = /^(watch|widget|autoBackup)\b|^settings\.alerts\.(screenOn|live|widget)|^backup\.(firstTime|folders)/;
+/** Los del reloj y la página de widgets no salen en iPhone, ni la copia automática ni guardar en Descargas. */
+const HIDDEN = /^(watch|autoBackup)\b|^settings\.alerts\.(screenOn|widget|widgetHint)$|^backup\.(firstTime|folders)/;
 const HIDDEN_STEP = /^routeFile\.steps\.direct/;
 function texts(value: unknown, path: string): [string, string][] {
   if (typeof value === 'string') return [[path, value]];
@@ -86,7 +86,7 @@ test.each([
   ['inglés', en],
 ])('en %s ningún texto de iPhone habla de Android, Google ni Samsung', (_, dict) => {
   const wrong = texts(dict, '').filter(
-    ([path, text]) => !HIDDEN.test(path) && !HIDDEN_STEP.test(path) && /android|google|samsung|widget/i.test(text),
+    ([path, text]) => !HIDDEN.test(path) && !HIDDEN_STEP.test(path) && /android|google|samsung/i.test(text),
   );
   expect(wrong).toEqual([]);
 });

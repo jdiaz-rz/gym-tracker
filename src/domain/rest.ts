@@ -20,6 +20,8 @@ export type NextSet = {
   /** El ejercicio programado, para abrir su hoja. */
   id: string;
   exerciseName: string;
+  /** Para el dibujo de su músculo. */
+  exerciseId?: string;
   set: number;
   of: number;
   /** Con cuánto peso y cuántas repeticiones, ya escrito, para decirlo en el aviso. */

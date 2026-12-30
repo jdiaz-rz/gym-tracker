@@ -28,6 +28,8 @@ import {
   startTimer,
 } from '@/domain/rest';
 import type { ScheduledExercise } from '@/domain/routine';
+import { hideRest, showRest } from '@/ui/iphone/rest-card';
+import { noteRest } from '@/ui/iphone/today-widget';
 
 import {
   type RestAlertsOn,
@@ -102,6 +104,8 @@ export function RestTimerProvider({ children }: { children: ReactNode }) {
     );
   }, [db]);
   useEffect(readSettings, [readSettings]);
+  // La que quedó de antes, si la app se cerró en pleno descanso.
+  useEffect(() => void hideRest(), []);
 
   // Reloj: avanza mientras haya un descanso y vibra al pasar por "quedan 10 s" y por el final.
   // Solo vibra si la app está abierta y el momento acaba de ocurrir; con la app en segundo plano avisan las notificaciones.
@@ -119,10 +123,21 @@ export function RestTimerProvider({ children }: { children: ReactNode }) {
       if (phase.current !== 'ended' && left <= 0) {
         phase.current = 'ended';
         if (active && alerts.end && left > -2) vibrateEnd();
+        // Ya se está viendo en la app.
+        if (active) hideRest();
       }
     }, 250);
     return () => clearInterval(id);
   }, [timer, alerts]);
+
+  // Si se acabó con la app por fuera, la tarjeta roja del iPhone se quita al volver.
+  useEffect(() => {
+    if (!timer) return;
+    const back = AppState.addEventListener('change', (state) => {
+      if (state === 'active' && timer.endsAt <= Date.now()) hideRest();
+    });
+    return () => back.remove();
+  }, [timer]);
 
   // Cada cambio cancela los avisos anteriores. Si un descanso cambia mientras se programan sus avisos,
   // los que lleguen tarde se cancelan al momento (la generación ya no coincide).
@@ -132,6 +147,9 @@ export function RestTimerProvider({ children }: { children: ReactNode }) {
     const old = alertIds.current;
     alertIds.current = [];
     cancelRestAlerts(old);
+    noteRest(db, next);
+    if (!next || !alerts.live) hideRest();
+    else showRest(db, next);
     if (!next) return;
     scheduleRestAlerts(next, () => gen === generation.current, alerts).then((ids) => {
       if (gen === generation.current) alertIds.current = ids;

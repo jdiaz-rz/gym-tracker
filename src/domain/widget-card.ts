@@ -14,7 +14,15 @@ export type Drawn = { like: string; drawing: string | null };
 export type Play = { label: string; url: string };
 
 /** Lo que sigue: el próximo día (`when` encima) o el próximo ejercicio (`text` debajo, y su botón). */
-export type Then = { when: string; name: string; text?: string; picture?: Drawn; play?: Play };
+export type Then = {
+  when: string;
+  name: string;
+  text?: string;
+  picture?: Drawn;
+  /** Los del próximo día, para dibujarlos en iPhone. */
+  muscles?: Muscle[];
+  play?: Play;
+};
 
 /** El cuerpo encendido, de frente y de espaldas. `dim`: lo del resto de la semana, más apagado. */
 export type WidgetBody = {

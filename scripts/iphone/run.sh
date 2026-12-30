@@ -30,6 +30,10 @@ mkdir -p "$HOME_APP/Documents/SQLite"
 cp "$DATOS/gym.db" "$HOME_APP/Documents/SQLite/gym.db"
 sqlite3 "$HOME_APP/Documents/SQLite/gym.db" "INSERT OR REPLACE INTO setting (key, value) VALUES ('theme', '$THEME')"
 
+# Los widgets y la pantalla bloqueada leen una carpeta que comparten con la app: sin ella no salen.
+GROUP=$(sim get_app_container "$ID_APP" groups 2>&1)
+echo "carpeta de los widgets: $GROUP" | tee -a "$OUT/informe.txt"
+
 # Una cara registrada, para desbloquear las fotos.
 sim spawn notifyutil -s com.apple.BiometricKit.enrollmentChanged 1
 sim spawn notifyutil -p com.apple.BiometricKit.enrollmentChanged
@@ -82,12 +86,15 @@ HOME_APP=$(sim get_app_container "$ID_APP" data)
 {
   echo "--- archivos de la app"
   (cd "$HOME_APP/Documents" && find . -type f | head -40)
+  echo "--- dibujos de los widgets"
+  GROUP_DIR=$(cut -f2 <<<"$GROUP" | head -1)
+  [ -d "$GROUP_DIR" ] && find "$GROUP_DIR" -name '*.png' -size +0 | wc -l
   echo "--- marca de «no copiar» en la carpeta de las fotos"
   xattr -l "$HOME_APP/Documents/SQLite/private" 2>&1 | head -5
 } >>"$OUT/informe.txt"
 # Lo que dijo la app por dentro: si le llegó la ubicación, y los errores.
-sim spawn log show --last 45m --style compact --predicate 'process == "Fortka"' 2>/dev/null |
-  grep -iE "EXTaskService|location|error|fault|exception|javascript" | tail -2500 | cut -c1-400 >"$OUT/registro.log"
+sim spawn log show --last 45m --style compact --predicate 'process == "Fortka" OR process == "ExpoWidgetsTarget"' 2>/dev/null |
+  grep -iE "EXTaskService|ExpoWidgets|location|error|fault|exception|javascript" | tail -2500 | cut -c1-400 >"$OUT/registro.log"
 xcrun simctl shutdown "$PHONE"
 # Lo que haya fallado por dentro.
 cp ~/Library/Logs/DiagnosticReports/*Fortka* "$OUT/" 2>/dev/null

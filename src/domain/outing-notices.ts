@@ -41,7 +41,7 @@ export function splitNotice(sport: Pick<OutingSport, 'speed' | 'splitM'>, splits
 }
 
 /** Lo que lleva una salida mientras se graba. `mps`: lo rápido que va ahora, o null si está quieto. */
-type Going = {
+export type Going = {
   meters: number;
   movingMs: number;
   mps: number | null;

@@ -185,6 +185,10 @@ export const session = {
     warn: 'Quedan 10 segundos de descanso.',
     nowSet: (name: string, n: number, of: number) => `${name}, serie ${n} de ${of}`,
     over: 'Se acabó el descanso.',
+    /** En la pantalla bloqueada del iPhone, al acabarse. */
+    turn: 'Te toca',
+    overTwo: 'Se acabó\nel descanso',
+    now: '¡Ya!',
     repsOf: (min: string, max: string) => (min === max ? `${min} reps` : `de ${min} a ${max} reps`),
   },
   unsaved: {

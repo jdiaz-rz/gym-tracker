@@ -23,6 +23,8 @@ import { TodayWidget } from '../../modules/today-widget';
 import { LIT, OFF, SOFT } from './body-tones';
 import { figureSexNow } from './current-figure';
 import { EXERCISE_PICTURES } from './exercise-pictures';
+import { CARDS } from './iphone/cards';
+import { sendToday } from './iphone/today-widget';
 
 /** Al abrir se espera un poco, para no frenar la primera pantalla. */
 const OPEN_WAIT_MS = 3000;
@@ -72,6 +74,7 @@ export async function widgetDays(db: SQLiteDatabase) {
 export async function syncWidget(db: SQLiteDatabase): Promise<void> {
   const figure = FIGURES[figureSexNow()];
   const days = await widgetDays(db);
+  if (CARDS) await sendToday(days, figure);
   TodayWidget?.update(
     JSON.stringify({
       // El widget dibuja el cuerpo por su cuenta, para que siga al tema del celular.
@@ -88,7 +91,7 @@ export async function syncWidget(db: SQLiteDatabase): Promise<void> {
 export function useWidget() {
   const db = useSQLiteContext();
   useEffect(() => {
-    if (!TodayWidget) return;
+    if (!TodayWidget && !CARDS) return;
     // Si falla se queda con lo que mostraba: se vuelve a intentar la próxima vez.
     const run = () => void syncWidget(db).catch(() => undefined);
     const wait = setTimeout(run, OPEN_WAIT_MS);

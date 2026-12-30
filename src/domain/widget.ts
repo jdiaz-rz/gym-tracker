@@ -63,7 +63,7 @@ export const WIDGET_LOOK = WIDGET_DAYS + 7;
 const TOP = 8;
 const LEGS_TOP = 176;
 
-function bodyOf(lit: Muscle[], figure: Figure, dim: Muscle[] = []): WidgetBody | null {
+export function bodyOf(lit: Muscle[], figure: Figure, dim: Muscle[] = []): WidgetBody | null {
   if (!lit.length) return null;
   const legs = isLegDay(new Set(lit));
   return { lit, dim: dim.filter((m) => !lit.includes(m)), top: legs ? LEGS_TOP - figure.legsUp : TOP };
@@ -73,7 +73,8 @@ function bodyOf(lit: Muscle[], figure: Figure, dim: Muscle[] = []): WidgetBody |
 function thenOf(day: WidgetDay, after: WidgetDay[], t: Dict): Then | null {
   const later = after.find((d) => d.kind === 'entreno');
   if (later?.kind !== 'entreno') return null;
-  return { when: whenText(later.date, day.date, t), name: later.name, picture: later.next?.picture };
+  const { name, muscles, next } = later;
+  return { when: whenText(later.date, day.date, t), name, picture: next?.picture, muscles };
 }
 
 /** Lo que viene, donde no va la figura. */

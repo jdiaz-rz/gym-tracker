@@ -179,6 +179,9 @@ export const session: Dict['session'] = {
     warn: '10 seconds of rest left.',
     nowSet: (name, n, of) => `${name}, set ${n} of ${of}`,
     over: 'Rest is over.',
+    turn: 'You’re up',
+    overTwo: 'Rest\nis over',
+    now: 'Go!',
     repsOf: (min, max) => (min === max ? `${min} reps` : `${min} to ${max} reps`),
   },
   unsaved: {

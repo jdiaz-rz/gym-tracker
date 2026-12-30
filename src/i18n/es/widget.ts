@@ -35,6 +35,8 @@ export const widget = {
   /** «Mañana: Piernas». */
   then: (when: string, name: string) => `${when}: ${name}`,
   nothingNext: 'Nada en los próximos días',
+  /** Sin rutina, o si hace días no se abre la app. */
+  empty: 'Abre la app para ver lo que toca.',
   outing: {
     /** Cuando el gimnasio ya está o hoy no toca. */
     gymDone: 'Gimnasio listo',
@@ -86,9 +88,16 @@ export const widget = {
       /** Debajo de cada número. */
       time: 'tiempo',
       left: 'te faltan',
+      /** En la pantalla bloqueada del iPhone. */
+      pace: 'Ritmo por km',
       /** Ya llegó: «¡Listo! / lo de hoy». */
       reached: '¡Listo!',
       reachedOf: 'lo de hoy',
+      /** En el widget del iPhone: «3 km / hechos», «5:38 / el último km» y «4 km / es lo de hoy». */
+      done: 'hechos',
+      last: (km: number) => (km === 1 ? 'el último km' : `los últimos ${km} km`),
+      lastShort: (km: number) => (km === 1 ? 'el último' : `últimos ${km} km`),
+      goal: 'es lo de hoy',
       /** Después del tiempo, donde no cabe más. */
       recording: (time: string) => `${time}, grabando`,
     },

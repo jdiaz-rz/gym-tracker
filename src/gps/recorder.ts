@@ -25,6 +25,7 @@ import {
   saySplit,
   showOuting,
 } from './recorder-alerts';
+import { hideOutingCard } from '@/ui/iphone/outing-card';
 import {
   type SavedRecording,
   clearRecording,
@@ -291,6 +292,7 @@ export function useRecording(): RecorderState | null | undefined {
     inOrder(async () => {
       const saved = await load();
       if (saved) await startUpdates(saved.intervals !== null);
+      else hideOutingCard();
     }).catch(() => undefined);
   }, []);
   return value;

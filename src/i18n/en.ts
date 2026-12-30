@@ -177,8 +177,8 @@ export const en: Dict = {
       off: 'They count for today only. In Edit today you can move them all.',
     },
     alerts: {
-      row: IPHONE ? 'Alerts' : 'Alerts and widget',
-      detail: IPHONE ? 'Rest, outings and reminders' : 'Rest, outings and home screen',
+      row: 'Alerts and widget',
+      detail: 'Rest, outings and home screen',
       now: 'now',
       looks: 'This is how an alert looks.',
       sample: { exerciseName: 'Chest press', set: 3, of: 3, load: '60 kg', reps: '8 to 10 reps' },
@@ -191,12 +191,14 @@ export const en: Dict = {
       },
       widget: 'Add a widget',
       widgetHint: 'What’s due today, without opening the app',
+      widgetByHand:
+        'There’s a widget with what’s due today: touch and hold the Home Screen, tap “Edit”, then “Add Widget”, and search for Fortka.',
       warn: '10 seconds before',
       warnHint: 'So you can get ready.',
       end: 'When it ends',
       endHint: IPHONE ? 'It rings, or vibrates if the phone is on silent.' : 'It vibrates even on silent.',
       live: 'Countdown on the lock screen',
-      liveHint: 'You see it without unlocking the phone.',
+      liveHint: IPHONE ? 'And in the island, if your iPhone has one.' : 'You see it without unlocking the phone.',
       split: 'Every kilometer',
       splitHint: IPHONE
         ? 'It says how long it took. On the bike, every 5 km.'

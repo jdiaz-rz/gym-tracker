@@ -3,3 +3,4 @@
 jest.mock('@/domain/clock', () => ({ now: () => new Date(2026, 11, 21) }));
 // Las pruebas son de Android, el celular principal; las de iPhone lo dicen aparte (`iphone.test.ts`).
 jest.mock('@/i18n/device', () => ({ IPHONE: false }));
+jest.mock('@/ui/iphone/cards', () => ({ CARDS: null }));

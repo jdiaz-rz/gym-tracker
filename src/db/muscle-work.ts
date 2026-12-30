@@ -41,6 +41,15 @@ export async function loadMuscleWeeks(db: SQLiteDatabase, today: string): Promis
   );
 }
 
+/** Los que más trabaja un ejercicio. */
+export async function loadMusclesOf(db: SQLiteDatabase, exerciseId: string): Promise<Muscle[]> {
+  const row = await db.getFirstAsync<MuscleRow>(
+    `SELECT id, primary_muscle, secondary_muscles FROM exercise WHERE id = ?`,
+    exerciseId,
+  );
+  return row ? [musclesOf(row).primary] : [];
+}
+
 /** Qué trabaja cada ejercicio, para contar lo que pide la rutina. */
 export async function loadExerciseMuscles(db: SQLiteDatabase): Promise<Record<string, Muscles>> {
   const rows = await db.getAllAsync<MuscleRow>(`SELECT id, primary_muscle, secondary_muscles FROM exercise`);

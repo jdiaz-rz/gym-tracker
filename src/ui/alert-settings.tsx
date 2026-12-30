@@ -109,15 +109,13 @@ export function AlertSettings() {
           on={rest.alerts.end}
           onPress={() => rest.setAlert('end', !rest.alerts.end)}
         />
-        {IPHONE ? null : (
-          <SettingRow
-            icon="lock"
-            title={k.live}
-            detail={k.liveHint}
-            on={rest.alerts.live}
-            onPress={() => rest.setAlert('live', !rest.alerts.live)}
-          />
-        )}
+        <SettingRow
+          icon="lock"
+          title={k.live}
+          detail={k.liveHint}
+          on={rest.alerts.live}
+          onPress={() => rest.setAlert('live', !rest.alerts.live)}
+        />
       </RowsCard>
 
       <SectionLabel>{k.groups.outings}</SectionLabel>
@@ -177,6 +175,11 @@ export function AlertSettings() {
         <SettingRow icon="week" title={k.month} detail={k.monthHint} on={month} onPress={toggleMonth} />
       </RowsCard>
 
+      {IPHONE ? (
+        <Txt variant="small" muted>
+          {k.widgetByHand}
+        </Txt>
+      ) : null}
       {TodayWidget ? (
         <>
           <SectionLabel>{k.groups.home}</SectionLabel>
