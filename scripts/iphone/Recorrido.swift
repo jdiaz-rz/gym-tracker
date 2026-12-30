@@ -37,23 +37,15 @@ final class Recorrido: XCTestCase {
     allow(["Permitir", "Allow"], "avisos", seconds: 4)
     sleep(2)
     shot("serie-5-descanso", app)
-    XCUIDevice.shared.press(.home)
-    // El de «quedan 10 segundos» y el de «se acabó». Al tocarlo tiene que abrir la hoja.
-    let ended = NSPredicate(format: "label CONTAINS[c] 'acabó el descanso'")
-    let notice = springboard.descendants(matching: .any).matching(ended).firstMatch
-    var seen = false
-    for n in 1...14 where !seen {
-      sleep(2)
-      seen = notice.exists
-      shot("serie-6-por-fuera-\(n)")
-    }
-    if seen {
-      notice.tap()
-      sleep(4)
-      shot("serie-7-desde-el-aviso", app)
-    } else {
-      note("serie: FALTA el aviso del descanso")
-    }
+    outside("serie-6-por-fuera")
+    // El toque va donde sale el aviso: buscarlo por su nombre demora al iPhone y hace que llegue tarde.
+    springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.1)).tap()
+    sleep(4)
+    shot("serie-7-desde-el-aviso", app)
+    if app.state != .runningForeground { app.activate() }
+    // Otra vez, ya con el permiso dado.
+    tap(app, "Guardar la serie")
+    outside("serie-8-segunda")
   }
 
   /// Graba una salida con el GPS simulado: en la app, por fuera de ella y con la pantalla apagada.
@@ -170,7 +162,30 @@ final class Recorrido: XCTestCase {
     }
   }
 
+  /// El teclado, con el tema de la app distinto al del iPhone.
+  @MainActor func test5Teclado() throws {
+    let app = launch()
+    guard let link = read("hoja.txt").first else { return }
+    open(link, app)
+    app.textFields.firstMatch.tap()
+    sleep(2)
+    shot("teclado")
+  }
+
   // MARK: Ayudas
+
+  /// Sale de la app con un descanso de 30 segundos recién empezado, hasta que se acaba: una foto cada 2 segundos.
+  @MainActor func outside(_ name: String) {
+    XCUIDevice.shared.press(.home)
+    let began = Date()
+    note("\(name): sale de la app")
+    var n = 0
+    while Date().timeIntervalSince(began) < 29 {
+      sleep(2)
+      n += 1
+      shot("\(name)-\(n)")
+    }
+  }
 
   @MainActor var springboard: XCUIApplication { XCUIApplication(bundleIdentifier: "com.apple.springboard") }
 

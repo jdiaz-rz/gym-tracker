@@ -1,7 +1,6 @@
 // La cámara de las fotos del cuerpo: una silueta para quedar siempre en el mismo lugar y tiempo para acomodarse.
 // Siempre sobre negro, también con el tema claro. Va dentro de la pantalla, no en una ventana flotante.
 import { Camera, type CameraType, CameraView } from 'expo-camera';
-import { StatusBar } from 'expo-status-bar';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { BackHandler, Linking, Platform, Pressable, View } from 'react-native';
@@ -16,6 +15,7 @@ import { useFigureSex } from '@/ui/current-figure';
 import { Icon, type IconName } from '@/ui/icon';
 import { shrinkTaken } from '@/ui/photo-files';
 import { Button, Txt } from '@/ui/primitives';
+import { ScreenBar } from '@/ui/screen-bar';
 import type { PhotoLock } from '@/ui/use-photo-lock';
 
 const AWAKE = 'camara';
@@ -128,7 +128,7 @@ export function BodyCamera({
 
   return (
     <View style={{ flex: 1, backgroundColor: '#141415' }}>
-      <StatusBar style="light" />
+      <ScreenBar style="light" />
       {allowed ? (
         <CameraView
           ref={camera}

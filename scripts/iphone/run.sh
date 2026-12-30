@@ -1,9 +1,9 @@
 #!/bin/bash
 # Prueba Fortka en un iPhone simulado y deja las fotos. Corre en un Mac (`.github/workflows/iphone.yml`); solo datos inventados.
-# run.sh <modelo> <idioma> <region> <light|dark> <carpeta de las fotos> [pruebas: todas o el nombre de una]
+# run.sh <modelo> <idioma> <region> <light|dark> <tema de la app: auto|claro|oscuro> <carpeta de las fotos> [pruebas: todas o sus nombres]
 # Antes: APP (la app armada), DATOS (lo que deja `data.test.ts`) y WORK (una carpeta para lo temporal).
 set -uo pipefail
-MODEL=$1 LANGUAGE_=$2 REGION=$3 LOOK=$4 OUT=$5 ONLY=${6:-todas}
+MODEL=$1 LANGUAGE_=$2 REGION=$3 LOOK=$4 THEME=$5 OUT=$6 ONLY=${7:-todas}
 ID_APP=com.jdiazrz.gymtracker
 HERE=$(cd "$(dirname "$0")" && pwd)
 mkdir -p "$OUT" "$WORK"
@@ -11,7 +11,7 @@ OUT=$(cd "$OUT" && pwd)
 
 RUNTIME=$(xcrun simctl list runtimes -j | jq -r '[.runtimes[] | select(.platform == "iOS" and .isAvailable)] | sort_by(.version | split(".") | map(tonumber)) | last.identifier')
 PHONE=$(xcrun simctl create "Fortka $MODEL" "$MODEL" "$RUNTIME") || exit 1
-echo "$MODEL, $RUNTIME, $LANGUAGE_, $LOOK" | tee "$OUT/informe.txt"
+echo "$MODEL, $RUNTIME, $LANGUAGE_, $LOOK, la app en $THEME" | tee "$OUT/informe.txt"
 sim() { xcrun simctl "$1" "$PHONE" "${@:2}"; }
 
 # Idioma y teclado, antes de volver a prenderlo: así lo toma todo el sistema.
@@ -28,6 +28,7 @@ sim install "$APP" || exit 1
 HOME_APP=$(sim get_app_container "$ID_APP" data)
 mkdir -p "$HOME_APP/Documents/SQLite"
 cp "$DATOS/gym.db" "$HOME_APP/Documents/SQLite/gym.db"
+sqlite3 "$HOME_APP/Documents/SQLite/gym.db" "INSERT OR REPLACE INTO setting (key, value) VALUES ('theme', '$THEME')"
 
 # Una cara registrada, para desbloquear las fotos.
 sim spawn notifyutil -s com.apple.BiometricKit.enrollmentChanged 1
@@ -54,7 +55,9 @@ while sleep 1; do
   sim spawn notifyutil -p com.apple.BiometricKit_Sim.pearl.match
 done &
 FACE=$!
-[ "$ONLY" = todas ] || CHOSEN=(-only-testing:"Pruebas/Recorrido/$ONLY")
+if [ "$ONLY" != todas ]; then
+  for test in $ONLY; do CHOSEN+=(-only-testing:"Pruebas/Recorrido/$test"); done
+fi
 TEST_RUNNER_FOTOS=$OUT TEST_RUNNER_DATOS=$DATOS xcodebuild test \
   -project "$WORK/Pruebas.xcodeproj" -scheme Pruebas -destination "id=$PHONE" -derivedDataPath "$WORK/pruebas" \
   -parallel-testing-enabled NO -retry-tests-on-failure -test-iterations 2 ${CHOSEN[@]+"${CHOSEN[@]}"} >"$OUT/xcodebuild.log" 2>&1

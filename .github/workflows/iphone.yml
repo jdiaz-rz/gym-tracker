@@ -59,15 +59,15 @@ jobs:
             || { grep -E "error:|\*\* BUILD" "$FOTOS/armado.log" | sort -u | head -40; tail -40 "$FOTOS/armado.log"; exit 1; }
           echo "APP=$RUNNER_TEMP/armado/Build/Products/Release-iphonesimulator/Fortka.app" >> "$GITHUB_ENV"
 
-      - name: iPhone 17, en español y oscuro
+      - name: iPhone 17 en claro, con la app en español y oscura
         timeout-minutes: 50
         continue-on-error: true
-        run: bash scripts/iphone/run.sh "iPhone 17" es CO dark "$FOTOS/iphone-17-es"
+        run: bash scripts/iphone/run.sh "iPhone 17" es CO light oscuro "$FOTOS/iphone-17-es"
 
       - name: iPhone 17e, en inglés y claro
         timeout-minutes: 40
         continue-on-error: true
-        run: bash scripts/iphone/run.sh "iPhone 17e" en US light "$FOTOS/iphone-17e-en" test9Pantallas
+        run: bash scripts/iphone/run.sh "iPhone 17e" en US light auto "$FOTOS/iphone-17e-en" "test5Teclado test9Pantallas"
 
       - name: Resumen
         if: always()

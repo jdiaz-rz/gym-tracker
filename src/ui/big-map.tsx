@@ -1,6 +1,5 @@
 // El recorrido en grande, en un mapa que se mueve y se acerca. Sin las calles funciona igual, y sin internet.
 import { router } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { type ComponentType, type ReactNode, useEffect, useState } from 'react';
 import { ActivityIndicator, AppState, Linking, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -17,6 +16,7 @@ import { Icon, type IconName } from '@/ui/icon';
 import { MapChips, MapTrouble } from '@/ui/map-parts';
 import { Warning } from '@/ui/pieces';
 import { Txt } from '@/ui/primitives';
+import { ScreenBar } from '@/ui/screen-bar';
 
 /** Lo que el panel de abajo tapa del mapa, por sus esquinas redondas. */
 const OVERLAP = 26;
@@ -148,7 +148,7 @@ export function BigMap({
         </View>
       </View>
       {/* La hora y la batería van sobre el mapa. */}
-      <StatusBar style={m.light ? 'dark' : 'light'} />
+      <ScreenBar style={m.light ? 'dark' : 'light'} />
       <MapTop>{top}</MapTop>
       <View
         style={{

@@ -1,7 +1,6 @@
 // Pantalla casi negra mientras se graba, para llevar el celular en el bolsillo sin apagarla: con el ahorro de batería, al
 // apagarse se apagaría también el GPS. No responde a los toques; se sale dejando presionado el candado.
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
-import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef, useState } from 'react';
 import { BackHandler, Platform, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -12,6 +11,7 @@ import { useT } from '@/i18n';
 import { space } from '@/theme';
 import { Icon } from '@/ui/icon';
 import { Txt } from '@/ui/primitives';
+import { ScreenBar } from '@/ui/screen-bar';
 import { useLiveNumbers } from '@/ui/use-live-numbers';
 import { tick } from '@/ui/vibrate';
 
@@ -51,7 +51,7 @@ export function DarkScreen({ recording, onLeave }: { recording: RecorderState; o
   const state = paused ? k.paused : (signal ?? k.recording);
   return (
     <View style={{ flex: 1, backgroundColor: '#000000', paddingTop: insets.top, paddingBottom: insets.bottom + 40 }}>
-      <StatusBar hidden />
+      <ScreenBar hidden />
       <View
         accessible
         accessibilityLabel={`${k.dark.label}. ${state}. ${km} km. ${durationText(sec)}`}

@@ -20,6 +20,7 @@ import { Opening } from '@/ui/opening';
 import { useReminders } from '@/ui/plan-reminders';
 import { RestBar } from '@/ui/rest-bar';
 import { RestTimerProvider } from '@/ui/rest-timer';
+import { barOf } from '@/ui/screen-bar';
 import { ScreenHeader } from '@/ui/screen-header';
 import { useWidget } from '@/ui/widget-sync';
 
@@ -65,7 +66,11 @@ export default function RootLayout() {
           <ThemeProvider value={navTheme}>
             <StatusBar style={c.light ? 'dark' : 'light'} />
             <KeyboardSpace>
-              <Stack screenOptions={{ header: (props) => <ScreenHeader {...props} /> }}>
+              <Stack
+                screenOptions={{
+                  header: (props) => <ScreenHeader {...props} />,
+                  ...(IPHONE ? barOf(c.light) : null),
+                }}>
                 <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
                 <Stack.Screen name="(deporte)" options={{ headerShown: false }} />
                 <Stack.Screen name="hoy" options={{ headerShown: false, animation: 'none' }} />

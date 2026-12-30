@@ -117,7 +117,6 @@ export type RestAlertsOn = { warn: boolean; end: boolean; live: boolean };
  */
 export async function scheduleRestAlerts(
   timer: RestTimer,
-  now: number,
   isCurrent: () => boolean,
   on: RestAlertsOn,
 ): Promise<string[]> {
@@ -150,7 +149,8 @@ export async function scheduleRestAlerts(
     return [];
   }
   if (!allowed) return [];
-  const left = (timer.endsAt - now) / 1000;
+  // Se cuenta desde aquí: la primera vez se espera a que la persona responda el permiso, y llegarían tarde.
+  const left = (timer.endsAt - Date.now()) / 1000;
   const ids: string[] = [];
   if (warn && left > WARN_BEFORE_SEC + 1)
     ids.push(await schedule(CHANNEL_WARN, warn.title, warn.body, left - WARN_BEFORE_SEC));

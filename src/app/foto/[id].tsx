@@ -2,7 +2,6 @@
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import {
@@ -22,6 +21,7 @@ import { getMachineInfo } from '@/db/machine';
 import { settingsSummary } from '@/domain/machine';
 import { ZoneContext, space } from '@/theme';
 import { IconButton, Txt } from '@/ui/primitives';
+import { ScreenBar } from '@/ui/screen-bar';
 
 const MAX_ZOOM = 5;
 const DOUBLE_TAP_ZOOM = 2.5;
@@ -110,7 +110,7 @@ export default function PhotoScreen() {
   return (
     // Sobre negro también en el tema claro.
     <ZoneContext value="red">
-      <StatusBar style="light" />
+      <ScreenBar style="light" />
       <GestureHandlerRootView
         style={{ flex: 1, backgroundColor: '#000', paddingTop: insets.top, paddingBottom: insets.bottom }}>
         <View

@@ -133,7 +133,7 @@ export function RestTimerProvider({ children }: { children: ReactNode }) {
     alertIds.current = [];
     cancelRestAlerts(old);
     if (!next) return;
-    scheduleRestAlerts(next, Date.now(), () => gen === generation.current, alerts).then((ids) => {
+    scheduleRestAlerts(next, () => gen === generation.current, alerts).then((ids) => {
       if (gen === generation.current) alertIds.current = ids;
       else if (ids.length) cancelRestAlerts(ids);
     });
