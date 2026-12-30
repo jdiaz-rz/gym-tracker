@@ -57,6 +57,9 @@ internal class TallViews(context: Context, card: Card, private val tall: Tall) :
       layout(R.layout.today_widget_figure_tall).apply {
         setTextViewText(R.id.today_widget_figure, n)
         setTextViewText(R.id.today_widget_figure_unit, unit)
+        // Tres apenas caben al lado del cuerpo.
+        val gap = if (tall.figures.size > 2) 10f else 18f
+        setViewPadding(R.id.today_widget_figure_box, if (n to unit == tall.figures.first()) 0 else px(gap), 0, 0, 0)
       }
     }
     // Junto al cuerpo entero, los números quedan a la altura de los pies.

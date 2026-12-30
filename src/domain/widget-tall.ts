@@ -126,7 +126,7 @@ export const trainedTall = (name: string, figures: string[], around: Around, t: 
   label: t.widget.finished,
   title: inTwo(name),
   figures: figures.map(figureOf),
-  corner: { what: 'cuerpo', size: 71 },
+  corner: { what: 'cuerpo', size: 68 },
   week: around.week,
   pairs: nextPairs(around, t),
 });

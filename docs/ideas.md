@@ -15,7 +15,7 @@ Para otro gesto así: que se sepa que existe, con un botón que haga lo mismo o 
 
 ## Widgets: lo que falta ver (2026-12-27)
 
-- Lo agregado el 30 de diciembre (Hoy muy grande y hace días sin abrir) compila, pero no se ha visto en ningún celular.
+- Lo agregado el 30 de diciembre (Hoy muy grande y hace días sin abrir) se vio en el celular simulado en todos los estados, en claro y oscuro. Falta en el S24, con su cuadrícula. Android reusa el widget ya dibujado: lo que se cambia en un estado (tamaño de letra, márgenes) hay que decirlo siempre, o se queda.
 - Los del segundo diseño (2026-12-28) se vieron en el celular simulado: todos los estados, descansando, grabando y en pausa. Falta: con la app cerrada a la mitad de una salida, y en la cuadrícula de Samsung.
 
 ## Nuevo deporte (dejado para después el 29 de diciembre de 2026)

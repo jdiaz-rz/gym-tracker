@@ -73,6 +73,8 @@ internal class LiveViews(context: Context, private val live: Live) : WidgetViews
     // Con tres cifras antes de la coma no cabe tan grande.
     views.size(R.id.today_widget_title, if (live.amount.length > 5) 62f else if (live.amount.length > 4) 70f else 80f)
     views.figures(Fit.TALLEST)
+    // En el primer kilómetro aún no hay: los números bajan y no queda el hueco.
+    views.show(R.id.today_widget_gap_splits, live.splitList.isNotEmpty())
     views.show(R.id.today_widget_splits_box, live.splitList.isNotEmpty())
     views.setTextViewText(R.id.today_widget_splits_label, live.splitsLabel)
     val split = if (live.running) R.layout.today_widget_split_red else R.layout.today_widget_split

@@ -98,6 +98,11 @@ internal abstract class WidgetViews(protected val context: Context) {
     setInt(R.id.today_widget_title, "setMaxLines", if (whole != null) lines.size else 2)
   }
 
+  /** El tamaño en el que ninguna palabra se parte, sin bajar de lo que se alcanza a leer. */
+  protected fun sizeFor(text: String, sp: Float, room: Float): Float =
+    generateSequence(sp) { it - 1f }.takeWhile { it > SMALL_WORD }
+      .firstOrNull { size -> text.split(' ', '\n').all { fitsLine(it, size, room) } } ?: SMALL_WORD
+
   /** Si un nombre en negrita cabe en un renglón de ese ancho. */
   private fun fitsLine(text: String, sp: Float, widthDp: Float): Boolean {
     val pen = Paint().apply {
@@ -205,6 +210,7 @@ internal abstract class WidgetViews(protected val context: Context) {
   companion object {
     /** Un título no baja de aquí, en sp. */
     private const val SMALL_TITLE = 17f
+    private const val SMALL_WORD = 12f
     const val FLAGS = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
   }
 }

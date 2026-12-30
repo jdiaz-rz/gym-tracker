@@ -19,7 +19,7 @@ internal class CardViews(context: Context, card: Card) : CornerViews(context, ca
     if (red) views.deco(if (fit.isNarrow) "" else card.red)
     views.iconIn(R.id.today_widget_icon, line.icon, LINE_ICON, sizeOf(line.icon), red)
     views.figure(R.id.today_widget_picture, line.picture)
-    views.setTextViewText(R.id.today_widget_title, breakable(line.title))
+    views.setTextViewText(R.id.today_widget_title, breakable(if (fit.isLow) line.title.replace('\n', ' ') else line.title))
     // Un nombre largo va en dos renglones; en dos celdas y con el icono al lado, solo si no dice nada más.
     val twoLines = !fit.isLow && (!fit.isNarrow || line.icon.isEmpty() || line.text.isEmpty())
     views.setInt(R.id.today_widget_title, "setMaxLines", if (twoLines) 2 else 1)
@@ -35,6 +35,10 @@ internal class CardViews(context: Context, card: Card) : CornerViews(context, ca
     val round = line.play ?: line.button.takeIf { wide == null }
     views.press(R.id.today_widget_go, wide, words = true)
     views.press(R.id.today_widget_play, round.takeIf { !fit.isNarrow || fit == Fit.ROOMY_BAR })
+    // Al lado del botón una palabra larga no cabe entera: se achica para que no se parta. Siempre se dice el tamaño,
+    // porque Android reusa el widget que ya estaba dibujado.
+    val beside = round != null && fit == Fit.ROOMY_BAR
+    views.size(R.id.today_widget_title, if (beside) sizeFor(line.title, LINE_TITLE, BESIDE_PLAY) else LINE_TITLE)
     views.parts(if (fit.isLow || fit.isNarrow) emptyList() else line.parts, R.layout.today_widget_part_low)
     val url = if (fit.isNarrow) round?.url ?: card.url else card.url
     views.setOnClickPendingIntent(android.R.id.background, open(url))
@@ -143,5 +147,8 @@ internal class CardViews(context: Context, card: Card) : CornerViews(context, ca
     const val LOW_GAP = 0.4f
     /** El cuadro de `today_widget_row` donde va el icono. */
     const val LINE_ICON = 42f
+    /** El nombre en `today_widget_row`, y lo que le queda de ancho en dos celdas con el botón al lado. */
+    const val LINE_TITLE = 16f
+    const val BESIDE_PLAY = 60f
   }
 }

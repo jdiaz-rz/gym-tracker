@@ -255,7 +255,7 @@ export function dueCard(
       medium: { ...base, text: gym ? k.gymRestShort : k.shortNotes[own] },
       square: { ...base, title: inTwo(what), corner: { what: icon, size: 34 } },
       bar: { icon, title: what, text: t.plan.due, button },
-      small: { icon, title: what, text: t.plan.due },
+      small: { icon, title: inTwo(what) },
     },
     more,
   );
