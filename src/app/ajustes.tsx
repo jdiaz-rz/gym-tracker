@@ -185,6 +185,12 @@ export default function SettingsScreen() {
       <RowsCard>
         <SettingRow icon="lock" title={k.sections.datos} detail={t.privacy.mine.row} onPress={open('datos')} />
         <SettingRow
+          icon="eye"
+          title={t.privacy.policy.title}
+          detail={t.privacy.mine.policyHint}
+          onPress={() => router.push('/politica')}
+        />
+        <SettingRow
           icon="note"
           title={t.terms.title}
           detail={t.terms.row}
