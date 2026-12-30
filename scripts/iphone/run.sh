@@ -35,11 +35,13 @@ sim spawn notifyutil -s com.apple.BiometricKit.enrollmentChanged 1
 sim spawn notifyutil -p com.apple.BiometricKit.enrollmentChanged
 
 # La primera vez que abre tarda más de lo que esperan las pruebas. La foto dice si abrió o se cerró.
-for _ in 1 2 3; do
-  if sim launch "$ID_APP"; then
+# La lista se guarda antes de buscar: con `pipefail`, `grep -q` corta al que la escribe y parecía que la app se había cerrado.
+for n in 1 2 3; do
+  if sim launch "$ID_APP" | tee -a "$OUT/informe.txt"; then
     sleep 20
-    sim io screenshot "$OUT/00-primera-vez.png" >/dev/null 2>&1
-    sim spawn launchctl list | grep -q "$ID_APP" && echo "abrió bien" | tee -a "$OUT/informe.txt" && break
+    sim io screenshot "$OUT/00-primera-vez-$n.png" >/dev/null 2>&1
+    OPEN=$(sim spawn launchctl list)
+    grep -q "$ID_APP" <<<"$OPEN" && echo "abrió bien" | tee -a "$OUT/informe.txt" && break
     echo "SE CERRÓ al abrir por primera vez" | tee -a "$OUT/informe.txt"
   fi
   sleep 15
@@ -64,6 +66,16 @@ TEST_RUNNER_FOTOS=$OUT TEST_RUNNER_DATOS=$DATOS xcodebuild test \
 echo "xcodebuild terminó con $?" | tee -a "$OUT/informe.txt"
 kill $FACE
 grep -E "error:|Test Case.*(passed|failed)" "$OUT/xcodebuild.log" | sort -u | head -40 | tee -a "$OUT/informe.txt"
+
+# Los avisos de datos y de salud, como los ve quien todavía no ha respondido.
+HOME_APP=$(sim get_app_container "$ID_APP" data)
+for ask in health_consent data_consent; do
+  sim terminate "$ID_APP" >/dev/null 2>&1
+  sqlite3 "$HOME_APP/Documents/SQLite/gym.db" "DELETE FROM setting WHERE key = '$ask'"
+  sim launch "$ID_APP" >/dev/null
+  sleep 12
+  sim io screenshot "$OUT/aviso-$ask.png" >/dev/null 2>&1
+done
 
 # Las fotos del cuerpo tienen que quedar en una carpeta que iCloud no copie.
 HOME_APP=$(sim get_app_container "$ID_APP" data)
