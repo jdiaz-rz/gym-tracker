@@ -43,6 +43,11 @@ class DownloadsModule : Module() {
       saveAuto(name, text, keep)
     }
 
+    // Todas las automáticas, al borrar los datos de la app. Devuelve cuántas borró.
+    AsyncFunction("eraseAuto") {
+      if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) 0 else eraseAuto()
+    }
+
     AsyncFunction("saveImage") { name: String, base64: String ->
       if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) throw IOException("Android 10+")
       save(
@@ -80,6 +85,12 @@ class DownloadsModule : Module() {
       // Se queda con el otro nombre: sigue siendo la de hoy.
       saved
     }
+  }
+
+  @RequiresApi(Build.VERSION_CODES.Q)
+  private fun eraseAuto(): Int = autoFiles("${Environment.DIRECTORY_DOWNLOADS}/Fortka/").sumOf {
+    val uri = ContentUris.withAppendedId(MediaStore.Downloads.EXTERNAL_CONTENT_URI, it.id)
+    context.contentResolver.delete(uri, null, null)
   }
 
   private class AutoFile(val id: Long, val name: String) {

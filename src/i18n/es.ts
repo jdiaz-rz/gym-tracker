@@ -27,6 +27,7 @@ import { notices } from './es/notices';
 import { plateau } from './es/plateau';
 import { widget } from './es/widget';
 import { plates } from './es/plates';
+import { privacy } from './es/privacy';
 import { profile } from './es/profile';
 import { progress } from './es/progress';
 import { routines } from './es/routines';
@@ -52,6 +53,7 @@ export const es = {
   week,
   routines,
   progress,
+  privacy,
   profile,
   discomfort,
   assisted,
@@ -119,6 +121,7 @@ export const es = {
       discos: 'Barras y discos',
       reloj: 'Tu reloj',
       cuerpo: 'Medidas y fotos',
+      datos: 'Tus datos',
     },
     theme: {
       title: 'Apariencia',

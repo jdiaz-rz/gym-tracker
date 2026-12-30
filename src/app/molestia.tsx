@@ -22,6 +22,7 @@ import { LeaveDialog, useLeaveGuard } from '@/ui/leave-guard';
 import { Field } from '@/ui/fields';
 import { Wide } from '@/ui/pieces';
 import { Button, SectionLabel, Txt, SmallButton, ScreenTitle } from '@/ui/primitives';
+import { askHealth } from '@/ui/privacy-gate';
 import { Chip, Segments } from '@/ui/segments';
 
 const finish = () =>
@@ -144,6 +145,7 @@ export default function DiscomfortScreen() {
 
   const save = async () => {
     if (!part || level === null) return;
+    if (!(await askHealth(db))) return guard.stay();
     setBusy(true);
     const key = await saveDiscomfort(db, { part, side, level, since, note }, today, id);
     // Si se anotó desde un ejercicio que la app no relaciona con esa parte, también avisa en ese.

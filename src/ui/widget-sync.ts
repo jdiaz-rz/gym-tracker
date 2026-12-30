@@ -69,7 +69,7 @@ export async function widgetDays(db: SQLiteDatabase) {
   });
 }
 
-async function sync(db: SQLiteDatabase): Promise<void> {
+export async function syncWidget(db: SQLiteDatabase): Promise<void> {
   const figure = FIGURES[figureSexNow()];
   const days = await widgetDays(db);
   TodayWidget?.update(
@@ -90,7 +90,7 @@ export function useWidget() {
   useEffect(() => {
     if (!TodayWidget) return;
     // Si falla se queda con lo que mostraba: se vuelve a intentar la próxima vez.
-    const run = () => void sync(db).catch(() => undefined);
+    const run = () => void syncWidget(db).catch(() => undefined);
     const wait = setTimeout(run, OPEN_WAIT_MS);
     const watch = AppState.addEventListener('change', (state) => {
       if (state === 'background') run();

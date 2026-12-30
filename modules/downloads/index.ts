@@ -8,6 +8,8 @@ type DownloadsModule = {
   save(name: string, mimeType: string, text: string): Promise<string>;
   /** Guarda la copia automática en Descargas/Fortka, en lugar de la del mismo día, y deja solo las de los últimos `keep` días. */
   saveAuto(name: string, text: string, keep: number): Promise<string>;
+  /** Borra las copias automáticas que guardó esta app y dice cuántas eran. */
+  eraseAuto(): Promise<number>;
   /** Guarda un PNG (base64 sin prefijo) en la galería, en la carpeta Fortka. */
   saveImage(name: string, base64: string): Promise<string>;
 };

@@ -29,6 +29,7 @@ import { Confirm } from '@/ui/confirm';
 import { setFigure } from '@/ui/current-figure';
 import { LeaveDialog, useLeaveGuard } from '@/ui/leave-guard';
 import { Button, Txt } from '@/ui/primitives';
+import { askHealth } from '@/ui/privacy-gate';
 import { CompareCard, GoalCard } from '@/ui/profile-cards';
 import { WeightLog } from '@/ui/weight-log';
 
@@ -89,6 +90,7 @@ export function ProfileSection() {
   const save = async () => {
     const kg = parseBodyWeight(text, profile.unit);
     if (kg === null) return setNotice({ text: k.invalid, bad: true });
+    if (!(await askHealth(db))) return setNotice({ text: t.privacy.health.skipped, bad: true });
     setText('');
     await act(() => logBodyWeight(db, localDate(new Date()), kg), k.saved(w(kg)));
   };

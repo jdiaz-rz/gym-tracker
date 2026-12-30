@@ -15,6 +15,7 @@ import { setWelcome } from '@/ui/first-time';
 import { loadChoices } from '@/ui/load-choices';
 import { LogoWithName } from '@/ui/logo';
 import { Button, Txt } from '@/ui/primitives';
+import { askData, checkConsent } from '@/ui/privacy-gate';
 import { useRestTimer } from '@/ui/rest-timer';
 import { WelcomeBodies } from '@/ui/welcome-bodies';
 
@@ -30,8 +31,12 @@ export default function WelcomeScreen() {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
 
+  const start = async () => {
+    if (await askData(db)) router.push('/bienvenida/unidad');
+  };
   /** La app está vacía: no hay nada que comparar ni que perder. */
   const importCopy = async () => {
+    if (!(await askData(db))) return;
     setBusy(true);
     setProblem(null);
     try {
@@ -44,6 +49,8 @@ export default function WelcomeScreen() {
       await loadChoices(db);
       rest.refresh();
       setWelcome(false);
+      // La copia puede traer peso o molestias sin su permiso.
+      await checkConsent(db);
       router.replace(currentSport() === 'gym' ? '/' : '/registrar');
     } catch (e) {
       setProblem(t.common.couldNot(e instanceof Error ? e.message : String(e)));
@@ -83,7 +90,7 @@ export default function WelcomeScreen() {
           <Txt style={{ marginTop: space.lg, fontSize: 17, lineHeight: 25, color: c.textSoft }}>{k.text}</Txt>
         </View>
         <View style={{ paddingHorizontal: space.md, paddingBottom: insets.bottom + space.xl, gap: space.sm }}>
-          <Button title={k.start} disabled={busy} onPress={() => router.push('/bienvenida/unidad')} />
+          <Button title={k.start} disabled={busy} onPress={start} />
           <Button kind="secondary" icon="import" title={k.haveCopy} disabled={busy} onPress={importCopy} />
           {problem ? (
             <Txt

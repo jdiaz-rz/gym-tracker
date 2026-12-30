@@ -22,6 +22,8 @@ import { RestBar } from '@/ui/rest-bar';
 import { RestTimerProvider } from '@/ui/rest-timer';
 import { SHARING_MS, forgetSharedCopies } from '@/ui/backup-files';
 import { barOf } from '@/ui/screen-bar';
+import { BehindConsent, ConsentGate } from '@/ui/consent-gate';
+import { checkConsent } from '@/ui/privacy-gate';
 import { ScreenHeader } from '@/ui/screen-header';
 import { useWidget } from '@/ui/widget-sync';
 
@@ -32,6 +34,7 @@ async function init(db: SQLiteDatabase) {
   await Promise.all([migrate(db), loadAsync({ [FONT_FAMILY]: require('../../assets/fonts/Archivo.ttf') })]);
   await loadChoices(db);
   setWelcome(await needsWelcome(db));
+  await checkConsent(db);
   forgetSharedCopies(SHARING_MS);
 }
 
@@ -67,68 +70,72 @@ export default function RootLayout() {
         <RestTimerProvider>
           <ThemeProvider value={navTheme}>
             <StatusBar style={c.light ? 'dark' : 'light'} />
-            <KeyboardSpace>
-              <Stack
-                screenOptions={{
-                  header: (props) => <ScreenHeader {...props} />,
-                  ...(IPHONE ? barOf(c.light) : null),
-                }}>
-                <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-                <Stack.Screen name="(deporte)" options={{ headerShown: false }} />
-                <Stack.Screen name="hoy" options={{ headerShown: false, animation: 'none' }} />
-                <Stack.Screen name="todo" options={{ headerShown: false }} />
-                <Stack.Screen name="bienvenida" options={{ headerShown: false }} />
-                <Stack.Screen name="salida" options={{ title: '' }} />
-                <Stack.Screen name="widget" options={{ title: '' }} />
-                <Stack.Screen name="plan" options={{ title: t.plan.title }} />
-                <Stack.Screen name="grabar" options={{ title: '' }} />
-                <Stack.Screen name="recorrido/[id]" options={{ title: '' }} />
-                <Stack.Screen name="ruta" options={{ title: t.routeFile.title }} />
-                <Stack.Screen name="mapa/[id]" options={{ headerShown: false }} />
-                <Stack.Screen name="imagen/[id]" options={{ title: '' }} />
-                <Stack.Screen name="imagen-gym/[cual]" options={{ title: '' }} />
-                <Stack.Screen name="dia/[id]" options={{ title: '' }} />
-                <Stack.Screen name="ejercicio/[id]" options={{ title: '' }} />
-                <Stack.Screen name="sesion/[id]" options={{ title: '' }} />
-                <Stack.Screen name="resumen" options={{ headerShown: false }} />
-                <Stack.Screen name="mes/[mes]" options={{ headerShown: false }} />
-                <Stack.Screen name="anio/[anio]" options={{ headerShown: false }} />
-                <Stack.Screen name="menos" options={{ title: t.short.open }} />
-                <Stack.Screen name="avisos" options={{ title: t.notices.title }} />
-                <Stack.Screen name="intervalos" options={{ title: t.intervals.title }} />
-                <Stack.Screen name="medidas" options={{ title: t.bodyLog.measures }} />
-                <Stack.Screen name="fotos" options={{ title: t.bodyLog.photos }} />
-                <Stack.Screen name="nivel" options={{ title: t.level.title }} />
-                <Stack.Screen name="logros" options={{ title: t.achievements.page }} />
-                <Stack.Screen name="titulo" options={{ headerShown: false, animation: 'fade' }} />
-                <Stack.Screen name="ajustes" options={{ title: t.titles.settings }} />
-                <Stack.Screen name="ajuste/[seccion]" options={{ title: '' }} />
-                <Stack.Screen name="cambiar-dia" options={{ title: t.titles.changeDay }} />
-                <Stack.Screen name="editar-hoy" options={{ title: t.titles.editToday }} />
-                <Stack.Screen name="editar-dia/[id]" options={{ title: t.titles.editDay }} />
-                <Stack.Screen name="ejemplos" options={{ title: '' }} />
-                <Stack.Screen name="rutina-ia" options={{ title: t.titles.aiRoutine }} />
-                <Stack.Screen name="usar-dia-guardado" options={{ title: t.titles.useSavedDay }} />
-                <Stack.Screen name="editar-rutina/[id]" options={{ title: '' }} />
-                <Stack.Screen name="calendario/[anio]" options={{ title: t.titles.calendar }} />
-                <Stack.Screen name="calendario-salidas/[anio]" options={{ title: t.titles.calendar }} />
-                <Stack.Screen name="historial/[fecha]" options={{ title: '' }} />
-                <Stack.Screen name="molestia" options={{ title: '' }} />
-                <Stack.Screen name="indicacion" options={{ title: t.titles.indication }} />
-                <Stack.Screen name="dibujo/[variante]" options={{ title: t.titles.drawing }} />
-                <Stack.Screen name="meta" options={{ title: t.titles.goal }} />
-                <Stack.Screen
-                  name="foto/[id]"
-                  options={{ headerShown: false, presentation: 'fullScreenModal', animation: 'fade' }}
-                />
-                {/* En iPhone «modal» es una tarjeta más baja: quedaba un hueco arriba y tapaba la barra del descanso. */}
-                <Stack.Screen
-                  name="ejercicio/nuevo"
-                  options={{ title: t.titles.newExercise, presentation: IPHONE ? 'card' : 'modal' }}
-                />
-              </Stack>
-            </KeyboardSpace>
-            <RestBar />
+            <BehindConsent>
+              <KeyboardSpace>
+                <Stack
+                  screenOptions={{
+                    header: (props) => <ScreenHeader {...props} />,
+                    ...(IPHONE ? barOf(c.light) : null),
+                  }}>
+                  <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+                  <Stack.Screen name="(deporte)" options={{ headerShown: false }} />
+                  <Stack.Screen name="hoy" options={{ headerShown: false, animation: 'none' }} />
+                  <Stack.Screen name="todo" options={{ headerShown: false }} />
+                  <Stack.Screen name="bienvenida" options={{ headerShown: false }} />
+                  <Stack.Screen name="salida" options={{ title: '' }} />
+                  <Stack.Screen name="widget" options={{ title: '' }} />
+                  <Stack.Screen name="plan" options={{ title: t.plan.title }} />
+                  <Stack.Screen name="grabar" options={{ title: '' }} />
+                  <Stack.Screen name="recorrido/[id]" options={{ title: '' }} />
+                  <Stack.Screen name="ruta" options={{ title: t.routeFile.title }} />
+                  <Stack.Screen name="mapa/[id]" options={{ headerShown: false }} />
+                  <Stack.Screen name="imagen/[id]" options={{ title: '' }} />
+                  <Stack.Screen name="imagen-gym/[cual]" options={{ title: '' }} />
+                  <Stack.Screen name="dia/[id]" options={{ title: '' }} />
+                  <Stack.Screen name="ejercicio/[id]" options={{ title: '' }} />
+                  <Stack.Screen name="sesion/[id]" options={{ title: '' }} />
+                  <Stack.Screen name="resumen" options={{ headerShown: false }} />
+                  <Stack.Screen name="mes/[mes]" options={{ headerShown: false }} />
+                  <Stack.Screen name="anio/[anio]" options={{ headerShown: false }} />
+                  <Stack.Screen name="menos" options={{ title: t.short.open }} />
+                  <Stack.Screen name="avisos" options={{ title: t.notices.title }} />
+                  <Stack.Screen name="intervalos" options={{ title: t.intervals.title }} />
+                  <Stack.Screen name="medidas" options={{ title: t.bodyLog.measures }} />
+                  <Stack.Screen name="fotos" options={{ title: t.bodyLog.photos }} />
+                  <Stack.Screen name="nivel" options={{ title: t.level.title }} />
+                  <Stack.Screen name="logros" options={{ title: t.achievements.page }} />
+                  <Stack.Screen name="titulo" options={{ headerShown: false, animation: 'fade' }} />
+                  <Stack.Screen name="ajustes" options={{ title: t.titles.settings }} />
+                  <Stack.Screen name="ajuste/[seccion]" options={{ title: '' }} />
+                  <Stack.Screen name="politica" options={{ title: t.privacy.policy.title }} />
+                  <Stack.Screen name="cambiar-dia" options={{ title: t.titles.changeDay }} />
+                  <Stack.Screen name="editar-hoy" options={{ title: t.titles.editToday }} />
+                  <Stack.Screen name="editar-dia/[id]" options={{ title: t.titles.editDay }} />
+                  <Stack.Screen name="ejemplos" options={{ title: '' }} />
+                  <Stack.Screen name="rutina-ia" options={{ title: t.titles.aiRoutine }} />
+                  <Stack.Screen name="usar-dia-guardado" options={{ title: t.titles.useSavedDay }} />
+                  <Stack.Screen name="editar-rutina/[id]" options={{ title: '' }} />
+                  <Stack.Screen name="calendario/[anio]" options={{ title: t.titles.calendar }} />
+                  <Stack.Screen name="calendario-salidas/[anio]" options={{ title: t.titles.calendar }} />
+                  <Stack.Screen name="historial/[fecha]" options={{ title: '' }} />
+                  <Stack.Screen name="molestia" options={{ title: '' }} />
+                  <Stack.Screen name="indicacion" options={{ title: t.titles.indication }} />
+                  <Stack.Screen name="dibujo/[variante]" options={{ title: t.titles.drawing }} />
+                  <Stack.Screen name="meta" options={{ title: t.titles.goal }} />
+                  <Stack.Screen
+                    name="foto/[id]"
+                    options={{ headerShown: false, presentation: 'fullScreenModal', animation: 'fade' }}
+                  />
+                  {/* En iPhone «modal» es una tarjeta más baja: quedaba un hueco arriba y tapaba la barra del descanso. */}
+                  <Stack.Screen
+                    name="ejercicio/nuevo"
+                    options={{ title: t.titles.newExercise, presentation: IPHONE ? 'card' : 'modal' }}
+                  />
+                </Stack>
+              </KeyboardSpace>
+              <RestBar />
+            </BehindConsent>
+            <ConsentGate />
             <Background />
           </ThemeProvider>
         </RestTimerProvider>

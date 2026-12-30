@@ -7,6 +7,7 @@ import { useT } from '@/i18n';
 import { contentWidth, space, useTheme } from '@/theme';
 import { Warning } from '@/ui/pieces';
 import { Button, Txt } from '@/ui/primitives';
+import { useAsking } from '@/ui/privacy-gate';
 import { Window } from '@/ui/window';
 
 /**
@@ -60,9 +61,12 @@ export function LeaveDialog({
   const c = useTheme();
   const t = useT();
   const k = t.common.leave;
+  // El permiso de salud se pregunta encima: mientras tanto esta ventana se quita.
+  const asking = useAsking();
+  const shown = visible && asking === null;
   if (children) {
     return (
-      <Modal visible={visible} transparent animationType="fade" onRequestClose={onStay}>
+      <Modal visible={shown} transparent animationType="fade" onRequestClose={onStay}>
         <ScrollView
           style={{ flex: 1, backgroundColor: c.veil }}
           contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: space.md }}>
@@ -74,7 +78,7 @@ export function LeaveDialog({
     );
   }
   return (
-    <Window title={k.title} visible={visible} onClose={onStay}>
+    <Window title={k.title} visible={shown} onClose={onStay}>
       {problem ? (
         <Warning style={{ marginTop: 10, marginBottom: 18 }}>{problem}</Warning>
       ) : (

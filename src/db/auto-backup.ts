@@ -1,5 +1,5 @@
 // Copia automática: si está prendida, cuándo se hizo la última y si falló. Todo va en los ajustes `backup_auto…`,
-// que son de este celular: importar una copia no los cambia (`keepingAuto`).
+// que son de este celular: importar una copia no los cambia (`keepingOwn`).
 import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { getSetting, setSetting } from './settings';
@@ -9,6 +9,8 @@ const SINCE = 'backup_auto_since';
 const LAST = 'backup_auto_last';
 const MARK = 'backup_auto_mark';
 const FAILED = 'backup_auto_failed';
+/** El permiso general para guardar datos (`consent.ts`): lo da quien usa este celular. */
+export const DATA_CONSENT = 'data_consent';
 
 const forget = (db: SQLiteDatabase, key: string) => db.runAsync(`DELETE FROM setting WHERE key = ?`, key);
 
@@ -51,8 +53,8 @@ export const hideAutoFailed = (db: SQLiteDatabase) => forget(db, FAILED);
  * Corre `replace` (cambiar todos los datos por los de una copia) dejando lo de este celular como estaba. La huella sí se
  * olvida: los datos son otros y hay que guardarlos.
  */
-export async function keepingAuto(db: SQLiteDatabase, replace: () => Promise<void>): Promise<void> {
-  const keys = [ON, SINCE, LAST, MARK, FAILED];
+export async function keepingOwn(db: SQLiteDatabase, replace: () => Promise<void>): Promise<void> {
+  const keys = [ON, SINCE, LAST, MARK, FAILED, DATA_CONSENT];
   const own = await Promise.all(keys.map((key) => getSetting(db, key)));
   await replace();
   for (const [i, key] of keys.entries()) {

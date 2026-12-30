@@ -27,6 +27,7 @@ import { notices } from './en/notices';
 import { plateau } from './en/plateau';
 import { widget } from './en/widget';
 import { plates } from './en/plates';
+import { privacy } from './en/privacy';
 import { profile } from './en/profile';
 import { progress } from './en/progress';
 import { routines } from './en/routines';
@@ -54,6 +55,7 @@ export const en: Dict = {
   welcome,
   routines,
   progress,
+  privacy,
   profile,
   discomfort,
   assisted,
@@ -120,6 +122,7 @@ export const en: Dict = {
       discos: 'Bars and plates',
       reloj: 'Your watch',
       cuerpo: 'Measurements and photos',
+      datos: 'Your data',
     },
     theme: {
       title: 'Appearance',

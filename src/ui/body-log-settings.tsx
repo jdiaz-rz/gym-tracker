@@ -14,11 +14,11 @@ import { radius, space, useTheme } from '@/theme';
 import { forgetSharedCopies } from '@/ui/backup-files';
 import { BirthDateFields } from '@/ui/birth-date';
 import { Confirm } from '@/ui/confirm';
-import { Icon, type IconName } from '@/ui/icon';
+import { Icon } from '@/ui/icon';
 import { Warning, Wide } from '@/ui/pieces';
 import { Button, Card, SectionLabel, Txt } from '@/ui/primitives';
 import { FoldRow } from '@/ui/rows';
-import { RowsCard, SettingRow } from '@/ui/setting-rows';
+import { Reason, RowsCard, SettingRow } from '@/ui/setting-rows';
 import { TapeBody } from '@/ui/tape-body';
 
 export function BodyLogSettings() {
@@ -219,22 +219,6 @@ export function BodyLogSettings() {
         )}
         {eraser}
       </Wide>
-    </View>
-  );
-}
-
-/** Por qué se puede confiar: un dibujo, la frase y lo que quiere decir. */
-function Reason({ icon, title, text }: { icon: IconName; title: string; text: string }) {
-  const c = useTheme();
-  return (
-    <View style={{ paddingVertical: space.lg, flexDirection: 'row', gap: space.lg }}>
-      <Icon name={icon} size={28} />
-      <View style={{ flex: 1, gap: 3 }}>
-        <Txt variant="subheading">{title}</Txt>
-        <Txt variant="small" style={{ color: c.textSoft }}>
-          {text}
-        </Txt>
-      </View>
     </View>
   );
 }

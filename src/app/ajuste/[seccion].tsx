@@ -7,6 +7,7 @@ import { useT } from '@/i18n';
 import { contentWidth, space, useTheme } from '@/theme';
 import { AlertSettings } from '@/ui/alert-settings';
 import { BodyLogSettings } from '@/ui/body-log-settings';
+import { DataSettings } from '@/ui/data-settings';
 import { DeloadSettings } from '@/ui/deload-ui';
 import { DiscomfortSection } from '@/ui/discomfort-section';
 import { PlateSettings } from '@/ui/plates';
@@ -25,6 +26,7 @@ const SECTIONS = {
   discos: PlateSettings,
   reloj: WatchSettings,
   cuerpo: BodyLogSettings,
+  datos: DataSettings,
 } as const;
 
 type SectionId = keyof typeof SECTIONS;

@@ -12,6 +12,7 @@ import { BigNumberField } from '@/ui/fields';
 import { Icon } from '@/ui/icon';
 import { Button, Card, Txt } from '@/ui/primitives';
 import { UnitSegments } from '@/ui/segments';
+import { askHealth } from '@/ui/privacy-gate';
 import { CompareCard, GoalCard } from '@/ui/profile-cards';
 import { WelcomePage } from '@/ui/welcome-page';
 
@@ -54,7 +55,7 @@ export default function WelcomeProfile() {
     };
     setProblem(wrong);
     if (wrong.weight || wrong.birth) return;
-    if (kg !== null) await logBodyWeight(db, today, kg);
+    if (kg !== null && (await askHealth(db))) await logBodyWeight(db, today, kg);
     if (birth && 'date' in date) await setBirthDate(db, date.date);
     next();
   };

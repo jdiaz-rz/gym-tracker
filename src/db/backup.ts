@@ -17,7 +17,7 @@ import { fixCatalog, markTimed } from './catalog-fixes';
 import { storeRoutineTextsInSpanish } from './factory-names';
 import { linkVariants } from './machine-ease';
 import { fixRestRanges } from './rest';
-import { getAutoBackup, keepingAuto } from './auto-backup';
+import { getAutoBackup, keepingOwn } from './auto-backup';
 import { getSetting, setSetting } from './settings';
 
 export async function schemaVersion(db: SQLiteDatabase): Promise<number> {
@@ -83,7 +83,7 @@ async function replaceAll(db: SQLiteDatabase, backup: Backup): Promise<void> {
 export async function importData(db: SQLiteDatabase, backup: Backup, nowIso: string): Promise<void> {
   const before = await exportData(db, nowIso);
   await db.withTransactionAsync(async () => {
-    await keepingAuto(db, () => replaceAll(db, backup));
+    await keepingOwn(db, () => replaceAll(db, backup));
     // Una copia de una versión vieja trae el catálogo y las rutinas de antes.
     await fixCatalog(db);
     await markTimed(db);
@@ -111,7 +111,7 @@ export async function undoImport(db: SQLiteDatabase): Promise<boolean> {
   if (!row) return false;
   const before = JSON.parse(row.data) as Backup;
   await db.withTransactionAsync(async () => {
-    await keepingAuto(db, () => replaceAll(db, before));
+    await keepingOwn(db, () => replaceAll(db, before));
     await db.runAsync(`DELETE FROM backup_snapshot`);
   });
   return true;

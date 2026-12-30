@@ -141,3 +141,19 @@ export function Choice({
     </Pressable>
   );
 }
+
+/** Por qué se puede confiar: un dibujo, la frase y lo que quiere decir. */
+export function Reason({ icon, title, text }: { icon: IconName; title: string; text: string }) {
+  const c = useTheme();
+  return (
+    <View style={{ paddingVertical: space.lg, flexDirection: 'row', gap: space.lg }}>
+      <Icon name={icon} size={28} />
+      <View style={{ flex: 1, gap: 3 }}>
+        <Txt variant="subheading">{title}</Txt>
+        <Txt variant="small" style={{ color: c.textSoft }}>
+          {text}
+        </Txt>
+      </View>
+    </View>
+  );
+}

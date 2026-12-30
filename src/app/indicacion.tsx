@@ -21,6 +21,7 @@ import { BigStepField, Field } from '@/ui/fields';
 import { Icon } from '@/ui/icon';
 import { Warning, Wide } from '@/ui/pieces';
 import { Button, Card, ScreenTitle, SectionLabel, SmallButton, Txt } from '@/ui/primitives';
+import { askHealth } from '@/ui/privacy-gate';
 import { Chip, Segments } from '@/ui/segments';
 
 /** Lo que mueven − y +. */
@@ -89,6 +90,7 @@ export default function IndicationScreen() {
   const input = build();
   const save = async () => {
     if (!input) return;
+    if (!(await askHealth(db))) return guard.stay();
     setBusy(true);
     await addIndication(db, input);
     guard.leave(finish);

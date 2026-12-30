@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { acceptBodyLog, logMeasures } from '@/db/body-log';
+import { giveConsent } from '@/db/consent';
 import { migrate } from '@/db/migrations';
 import { addRecordedOuting } from '@/db/outings';
 import { logBodyWeight, setBirthDate, setSex } from '@/db/profile';
@@ -69,6 +70,7 @@ it('arma los datos inventados y la lista de pantallas', async () => {
   const db = openTestDatabase();
   await migrate(db);
   await markWelcomed(db);
+  for (const id of ['datos', 'salud'] as const) await giveConsent(db, id, new Date().toISOString());
   await setBirthDate(db, '1995-05-05');
   await setSex(db, 'hombre');
   await setNormalRest(db, 30);

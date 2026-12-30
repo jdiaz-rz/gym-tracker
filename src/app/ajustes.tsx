@@ -180,6 +180,11 @@ export default function SettingsScreen() {
 
       <SectionLabel>{k.groups.backup}</SectionLabel>
       <BackupSection />
+
+      <SectionLabel>{t.privacy.mine.group}</SectionLabel>
+      <RowsCard>
+        <SettingRow icon="lock" title={k.sections.datos} detail={t.privacy.mine.row} onPress={open('datos')} />
+      </RowsCard>
     </ScrollView>
   );
 }

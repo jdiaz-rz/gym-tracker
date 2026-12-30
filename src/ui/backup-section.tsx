@@ -29,6 +29,7 @@ import { setFigure } from '@/ui/current-figure';
 import { Icon } from '@/ui/icon';
 import { TextButton } from '@/ui/pieces';
 import { Button, Card, Txt } from '@/ui/primitives';
+import { checkConsent } from '@/ui/privacy-gate';
 import { useRestTimer } from '@/ui/rest-timer';
 import { askUnlock } from '@/ui/use-photo-lock';
 import { SettingRow } from '@/ui/setting-rows';
@@ -88,6 +89,7 @@ export function BackupSection() {
   const afterReplace = async (text: string) => {
     rest.refresh();
     setFigure((await getProfile(db)).sex);
+    await checkConsent(db);
     setMessage({ text });
     reload();
     if (Platform.OS === 'web') setTimeout(() => window.location.reload(), 1500);

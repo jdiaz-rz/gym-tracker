@@ -83,6 +83,16 @@ export async function deleteBodyWeight(db: SQLiteDatabase, date: string): Promis
   await db.runAsync(`DELETE FROM body_weight WHERE date = ?`, date);
 }
 
+/** Borra todo el historial de peso, también de lo guardado para «Deshacer importación». */
+export async function deleteBodyWeights(db: SQLiteDatabase): Promise<void> {
+  await db.withTransactionAsync(async () => {
+    await db.runAsync(`DELETE FROM body_weight`);
+    await editSnapshot(db, (tables) => {
+      tables.body_weight = [];
+    });
+  });
+}
+
 /**
  * Borra el perfil completo. También lo saca de lo guardado para "Deshacer importación", que si no lo traería
  * de vuelta. Los archivos de copia ya exportados no se pueden tocar desde aquí.
