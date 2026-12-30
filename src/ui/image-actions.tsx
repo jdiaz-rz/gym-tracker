@@ -137,7 +137,16 @@ export function ImageActions({
     <Wide style={{ marginTop: space.sm, gap: space.sm }}>
       <View style={{ flexDirection: 'row', gap: space.sm }}>
         {CAN_SHARE_IMAGE ? (
-          <Button tight title={k.share} icon="share" disabled={disabled} onPress={() => send('share')} />
+          // En iPhone va solo, porque guardar está en su menú de compartir: ahí ocupa todo el ancho.
+          <View style={CAN_SAVE_IMAGE ? null : { flex: 1 }}>
+            <Button
+              tight={CAN_SAVE_IMAGE}
+              title={k.share}
+              icon="share"
+              disabled={disabled}
+              onPress={() => send('share')}
+            />
+          </View>
         ) : null}
         {CAN_SAVE_IMAGE ? (
           <View style={{ flex: 1 }}>

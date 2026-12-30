@@ -37,7 +37,8 @@ final class Recorrido: XCTestCase {
     allow(["Permitir", "Allow"], "avisos", seconds: 4)
     sleep(2)
     shot("serie-5-descanso", app)
-    outside("serie-6-por-fuera")
+    // Menos que el descanso: el iPhone esconde el aviso a los 5 segundos y hay que alcanzar a tocarlo.
+    outside("serie-6-por-fuera", seconds: 23)
     // El toque va donde sale el aviso: buscarlo por su nombre demora al iPhone y hace que llegue tarde.
     springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.1)).tap()
     sleep(4)
@@ -181,12 +182,12 @@ final class Recorrido: XCTestCase {
   // MARK: Ayudas
 
   /// Sale de la app con un descanso de 30 segundos recién empezado, hasta que se acaba: una foto cada 2 segundos.
-  @MainActor func outside(_ name: String) {
+  @MainActor func outside(_ name: String, seconds: TimeInterval = 29) {
     XCUIDevice.shared.press(.home)
     let began = Date()
     note("\(name): sale de la app")
     var n = 0
-    while Date().timeIntervalSince(began) < 29 {
+    while Date().timeIntervalSince(began) < seconds {
       sleep(2)
       n += 1
       shot("\(name)-\(n)")
