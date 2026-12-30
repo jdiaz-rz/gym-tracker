@@ -37,25 +37,18 @@ export function SaverWarning({
   const c = useTheme();
   const k = useT().record.saver;
   return (
-    <Card style={[{ padding: space.lg, gap: space.md, borderWidth: 1.5, borderColor: c.warning }, style]}>
-      <View accessible style={{ flexDirection: 'row', gap: 14 }}>
+    <Card style={[{ padding: space.lg, gap: space.sm, borderWidth: 1, borderColor: c.warning }, style]}>
+      <View accessible style={{ flexDirection: 'row', gap: 14, marginBottom: 6 }}>
         <Icon name="urgent" size={28} color={c.warning} mono />
-        <View style={{ flex: 1, gap: 3 }}>
+        <View style={{ flex: 1, gap: 4 }}>
           <Txt variant="subheading">{k.title}</Txt>
-          <Txt variant="small" style={{ color: c.textSoft }}>
-            {k.text} {onDark ? null : k.later}
-          </Txt>
+          <Txt style={{ color: c.textSoft }}>{onDark ? k.live : k.text}</Txt>
         </View>
       </View>
       {onDark ? (
-        <View style={{ gap: space.sm }}>
-          <Button tight kind="light" title={k.dark} onPress={onDark} />
-          <Txt variant="small" muted>
-            {k.darkNote}
-          </Txt>
-        </View>
+        <Button tight icon="lock" kind="light" title={k.dark} accessibilityHint={k.darkNote} onPress={onDark} />
       ) : null}
-      <Button tight kind="secondary" title={k.open} onPress={openSaver} />
+      <Button kind="secondary" title={k.open} onPress={openSaver} />
     </Card>
   );
 }

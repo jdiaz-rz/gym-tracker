@@ -25,11 +25,13 @@ export const level: typeof es = {
     badge: (title) => `You are now ${title}`,
   },
   now: 'You are now',
-  training: (months, weeks) => {
+  trained: (months, weeks) => {
     const m = months === 1 ? '1 month' : `${months} months`;
     const w = weeks === 1 ? '1 week' : `${weeks} weeks`;
-    return `You’ve been training for ${months && weeks ? `${m} and ${w}` : months ? m : w}.`;
+    return `${months && weeks ? `${m} and ${w}` : months ? m : w} of training`;
   },
+  training: (trained) => `You’ve done ${trained}.`,
+  imageBack: 'Shield',
   changed: 'Your badge changed.',
   go: 'Continue',
   week: 'This week',

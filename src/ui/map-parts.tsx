@@ -1,4 +1,5 @@
 // El interruptor del mapa y lo que se dice mientras carga o si falla. Sin proveedor de mapa no muestran nada.
+import type { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { dayOfMonth } from '@/domain/logging';
@@ -119,7 +120,19 @@ export function MapTrouble({ state, onRetry }: { state: MapImage['state']; onRet
 }
 
 /** Qué es cada marca del recorrido. `colors`: los del mapa, que puede ir claro con la app oscura. */
-export function RouteLegend({ pieces, colors: m }: { pieces: Piece[]; colors: Palette }) {
+export function RouteLegend({
+  pieces,
+  colors: m,
+  ask,
+  change,
+}: {
+  pieces: Piece[];
+  colors: Palette;
+  /** La pregunta por el camino conocido, en lugar de lo que se dice del tramo sin señal. */
+  ask?: ReactNode;
+  /** Cómo cambiar lo que se respondió. */
+  change?: ReactNode;
+}) {
   const c = useTheme();
   const t = useT();
   const k = t.record.route;
@@ -146,33 +159,35 @@ export function RouteLegend({ pieces, colors: m }: { pieces: Piece[]; colors: Pa
           />
         ) : null}
       </View>
-      {pieces.some((p) => p.gap) ? (
-        <View
-          accessible
-          style={{
-            padding: 14,
-            borderRadius: radius.md,
-            backgroundColor: c.panel,
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: 14,
-          }}>
-          <Icon name="signal" size={26} color={c.warning} mono />
-          <View style={{ flex: 1, gap: 2 }}>
-            <Txt variant="subheading">{k.lost(lostMinutes(pieces))}</Txt>
-            {pieces.some((p) => p.gap && !p.from) ? (
-              <Txt variant="small" muted>
-                {k.gapNote}
-              </Txt>
-            ) : null}
-            {days.map((day) => (
-              <Txt key={day} variant="small" muted>
-                {k.fillNote(dayOfMonth(day, t))}
-              </Txt>
-            ))}
+      {ask ??
+        (pieces.some((p) => p.gap) ? (
+          <View
+            style={{
+              padding: 14,
+              borderRadius: radius.md,
+              backgroundColor: c.panel,
+              flexDirection: 'row',
+              gap: 14,
+            }}>
+            <Icon name="signal" size={26} color={c.warning} mono />
+            <View style={{ flex: 1, gap: 2 }}>
+              <Txt variant="subheading">{k.lost(lostMinutes(pieces))}</Txt>
+              {pieces.some((p) => p.gap && !p.from) ? (
+                <Txt variant="small" muted>
+                  {k.gapNote}
+                </Txt>
+              ) : null}
+              {days.map((day) => (
+                <Txt key={day} variant="small" muted>
+                  {k.fillNote(dayOfMonth(day, t))}
+                </Txt>
+              ))}
+              {change}
+            </View>
           </View>
-        </View>
-      ) : null}
+        ) : (
+          (change ?? null)
+        ))}
     </View>
   );
 }

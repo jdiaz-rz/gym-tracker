@@ -33,7 +33,8 @@ export function Segments<T extends string>({
   value,
   onChange,
 }: {
-  options: readonly { value: T; label: string }[];
+  /** `name`: lo que lee el lector de pantalla, si la etiqueta es una abreviatura. */
+  options: readonly { value: T; label: string; name?: string }[];
   value: T | null;
   onChange: (value: T) => void;
 }) {
@@ -47,6 +48,7 @@ export function Segments<T extends string>({
         return (
           <Pressable
             key={o.value}
+            accessibilityLabel={o.name}
             accessibilityRole="button"
             accessibilityState={{ selected: on }}
             onPress={() => onChange(o.value)}

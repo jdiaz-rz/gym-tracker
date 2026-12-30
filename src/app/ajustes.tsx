@@ -9,10 +9,10 @@ import { type DeloadSettings, getDeloadSettings } from '@/db/deload';
 import { type Body, loadBody } from '@/db/discomfort';
 import { getProfile } from '@/db/profile';
 import { CALORIES_KEY } from '@/db/calories';
-import { LEVEL_SHOWN } from '@/db/level';
 import { getSetting } from '@/db/settings';
 import { isWatchOn } from '@/db/watch';
 import { localDate } from '@/domain/logging';
+import { levelOf, pointsOf } from '@/domain/level';
 import { type PlateSetup, parseSetup, plateText } from '@/domain/plates';
 import type { Profile } from '@/domain/profile';
 import { formatRest } from '@/domain/routine';
@@ -22,12 +22,13 @@ import { BackupSection } from '@/ui/backup-section';
 import { deloadDetail } from '@/ui/deload-ui';
 import { discomfortDetail } from '@/ui/discomfort-ui';
 import { Icon, type IconName } from '@/ui/icon';
+import { useGains } from '@/ui/level-parts';
 import { PLATES_KEY } from '@/ui/plates';
 import { CARD_BLEED, ScreenTitle, SectionLabel, Txt } from '@/ui/primitives';
 import { profileDetail } from '@/ui/profile-section';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { useRestTimer } from '@/ui/rest-timer';
-import { RowsCard, SettingRow } from '@/ui/setting-rows';
+import { RowsCard, SettingRow, useFold } from '@/ui/setting-rows';
 import { CalendarSettings, LanguageSettings, Machine3DSettings, useFlag } from '@/ui/settings-sections';
 import { ThemeSettings } from '@/ui/theme-settings';
 
@@ -42,6 +43,9 @@ type Status = {
   bodyLog: boolean;
 };
 
+/** Los renglones ya traen su aire. */
+const FLAT = { paddingVertical: 0 };
+
 const open = (seccion: string) => () => router.push({ pathname: '/ajuste/[seccion]', params: { seccion } });
 
 export default function SettingsScreen() {
@@ -53,8 +57,10 @@ export default function SettingsScreen() {
   const today = localDate(new Date());
   const [s, setS] = useState<Status | null>(null);
   const [prefill, togglePrefill] = useFlag('suggest_prefill');
-  const [level] = useFlag(LEVEL_SHOWN);
   const [calories, toggleCalories] = useFlag(CALORIES_KEY);
+  // Sin nivel a la vista también se dice «Oculto».
+  const gains = useGains(today);
+  const fold = useFold<'tema' | 'idioma' | 'calendario' | '3d' | 'copia'>();
 
   useFocusEffect(
     useCallback(() => {
@@ -78,7 +84,6 @@ export default function SettingsScreen() {
 
   const setup = s?.plates ?? parseSetup(null);
   const bar = setup.bars.kg.barra;
-  const time = formatRest(rest.normal, t);
 
   return (
     <ScrollView
@@ -106,34 +111,14 @@ export default function SettingsScreen() {
       </View>
 
       <SectionLabel>{k.groups.training}</SectionLabel>
-      <RowsCard>
+      <RowsCard style={FLAT}>
         <SettingRow
           icon="rest"
           title={k.sections.descanso}
-          detail={rest.autostart ? k.detail.restAuto(time) : k.detail.restManual(time)}
+          detail={rest.autostart ? k.detail.restAuto : k.detail.restManual}
+          value={formatRest(rest.normal, t)}
           onPress={open('descanso')}
         />
-        {Watch ? (
-          <SettingRow
-            icon="watch"
-            title={t.watch.row}
-            detail={s?.watch ? t.watch.rowOn : t.watch.rowOff}
-            onPress={open('reloj')}
-          />
-        ) : null}
-        <SettingRow
-          icon="level"
-          title={t.level.title}
-          detail={level ? t.level.showOn : t.level.showOff}
-          onPress={() => router.push('/nivel')}
-        />
-        <SettingRow
-          icon="tape"
-          title={t.bodyLog.title}
-          detail={s?.bodyLog ? t.bodyLog.rowOn : t.bodyLog.rowOff}
-          onPress={open('cuerpo')}
-        />
-        <SettingRow icon="bell" title={k.alerts.row} detail={k.alerts.detail} onPress={open('avisos')} />
         <SettingRow
           icon="plates"
           title={k.sections.discos}
@@ -155,14 +140,44 @@ export default function SettingsScreen() {
         />
       </RowsCard>
 
-      <SectionLabel>{k.theme.title}</SectionLabel>
-      <ThemeSettings />
+      <SectionLabel>{Watch ? k.groups.alerts : k.alerts.row}</SectionLabel>
+      <RowsCard style={FLAT}>
+        <SettingRow icon="bell" title={k.alerts.row} detail={k.alerts.detail} onPress={open('avisos')} />
+        {Watch ? (
+          <SettingRow
+            icon="watch"
+            title={t.watch.row}
+            detail={t.watch.rowOff}
+            value={s?.watch ? t.watch.rowOn : undefined}
+            onPress={open('reloj')}
+          />
+        ) : null}
+      </RowsCard>
 
-      <SectionLabel>{k.groups.calendar}</SectionLabel>
-      <CalendarSettings />
+      <SectionLabel>{k.groups.advance}</SectionLabel>
+      <RowsCard style={FLAT}>
+        <SettingRow
+          icon="level"
+          title={t.level.title}
+          detail={gains ? t.level.showOn : t.level.showOff}
+          value={gains ? String(levelOf(pointsOf(gains)).level) : undefined}
+          onPress={() => router.push('/nivel')}
+        />
+        <SettingRow
+          icon="tape"
+          title={t.bodyLog.title}
+          detail={t.bodyLog.row}
+          value={s ? (s.bodyLog ? k.state.yes : k.state.no) : undefined}
+          onPress={open('cuerpo')}
+        />
+      </RowsCard>
 
-      <SectionLabel>{t.calories.settings.group}</SectionLabel>
-      <RowsCard>
+      <SectionLabel>{k.groups.look}</SectionLabel>
+      <RowsCard style={FLAT}>
+        <ThemeSettings {...fold('tema')} />
+        <LanguageSettings {...fold('idioma')} />
+        <CalendarSettings {...fold('calendario')} />
+        <Machine3DSettings {...fold('3d')} />
         <SettingRow
           icon="calories"
           title={t.calories.settings.title}
@@ -172,29 +187,15 @@ export default function SettingsScreen() {
         />
       </RowsCard>
 
-      <SectionLabel>{k.groups.machines3d}</SectionLabel>
-      <Machine3DSettings />
-
-      <SectionLabel>{k.groups.language}</SectionLabel>
-      <LanguageSettings />
-
-      <SectionLabel>{k.groups.backup}</SectionLabel>
-      <BackupSection />
-
-      <SectionLabel>{t.privacy.mine.group}</SectionLabel>
-      <RowsCard>
-        <SettingRow icon="lock" title={k.sections.datos} detail={t.privacy.mine.row} onPress={open('datos')} />
-        <SettingRow
-          icon="eye"
-          title={t.privacy.policy.title}
-          detail={t.privacy.mine.policyHint}
-          onPress={() => router.push('/politica')}
-        />
+      <SectionLabel>{k.groups.data}</SectionLabel>
+      <RowsCard style={FLAT}>
+        <BackupSection {...fold('copia')} />
+        <SettingRow icon="lock" title={t.privacy.mine.page} detail={t.privacy.mine.row} onPress={open('datos')} />
         <SettingRow
           icon="note"
-          title={t.terms.title}
-          detail={t.terms.row}
-          onPress={() => router.push('/condiciones')}
+          title={t.privacy.legal.row}
+          detail={t.privacy.legal.rowHint}
+          onPress={() => router.push('/politica')}
         />
       </RowsCard>
     </ScrollView>
@@ -219,7 +220,7 @@ function BigTile({
       onPress={onPress}
       style={({ pressed }) => ({
         flex: 1,
-        minHeight: 150,
+        minHeight: 132,
         padding: space.lg,
         borderRadius: radius.lg,
         backgroundColor: c.surface,
@@ -227,9 +228,9 @@ function BigTile({
         gap: space.md,
         opacity: pressed ? 0.7 : 1,
       })}>
-      <Icon name={icon} size={36} />
+      <Icon name={icon} size={32} />
       <View>
-        <Txt variant="heading" style={{ fontSize: 19 }}>
+        <Txt variant="heading" maxFontSizeMultiplier={1.1} style={{ fontSize: 18 }}>
           {title}
         </Txt>
         <Txt variant="small" muted numberOfLines={3}>

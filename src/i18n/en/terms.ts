@@ -3,7 +3,7 @@ import { IPHONE } from '../device';
 
 export const terms: typeof reference = {
   title: 'Terms of use',
-  row: 'What you can expect from the app and what is up to you',
+  intro: 'What you can expect from the app and what is up to you.',
   sections: [
     {
       title: 'What Fortka is',

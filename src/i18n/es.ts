@@ -132,14 +132,20 @@ export const es = {
     },
     groups: {
       training: 'Entrenamiento',
+      alerts: 'Avisos y reloj',
+      advance: 'Tu avance',
+      look: 'Cómo se ve la app',
+      data: 'Tus datos',
       calendar: 'Calendario',
       machines3d: 'Ejercicios en 3D',
       language: 'Idioma',
       backup: 'Copia de seguridad',
     },
+    /** Cómo está cada cosa, a la derecha de su renglón. */
+    state: { yes: 'Sí', some: 'En parte', no: 'No', noBackup: 'Falta' },
     detail: {
-      restAuto: (time: string) => `${time}, empieza solo al guardar una serie`,
-      restManual: (time: string) => `${time}, empieza al tocar «Descansar»`,
+      restAuto: 'Empieza solo al guardar una serie',
+      restManual: 'Empieza al tocar «Descansar»',
       lastBackup: (ago: string) => `Última copia: ${ago}`,
       noBackup: 'Todavía no has hecho una copia',
     },
@@ -162,7 +168,7 @@ export const es = {
     },
     suggest: {
       title: 'Poner el peso sugerido',
-      on: 'Tus series ya salen con ese peso; lo puedes cambiar.',
+      on: 'Las series ya lo traen; lo puedes cambiar.',
       off: 'Tus series salen con el peso de la vez anterior y el consejo va aparte.',
     },
     today: {

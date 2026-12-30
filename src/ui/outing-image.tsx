@@ -93,7 +93,7 @@ export function OutingImage({
         />
       ))}
       <ImageBrand shape={shape} color={textColor} />
-      {level === null ? null : <ImageLevel shape={shape} color={textColor} level={level} />}
+      {level === null ? null : <ImageLevel shape={shape} level={level} />}
       {amount ? (
         <Text x={at.side - 2} y={at.bigY} fontSize={at.big} fill={textColor} {...drawnType(650, 116)}>
           {amount}

@@ -24,6 +24,8 @@ export const today: Dict['today'] = {
     waitTitle: 'You start on Monday',
     waitText: 'This week you can look over your routine.',
     startToday: 'Start today instead',
+    firstDay: 'Your first day',
+    seeWeek: 'See my week',
     skippedTitle: 'Day skipped',
     skippedText: (name) => `You skipped ${name} this week.`,
     undo: 'Undo',

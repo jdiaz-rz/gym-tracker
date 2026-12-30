@@ -7,7 +7,12 @@ import { hasConsent, missingConsent } from '@/db/consent';
 import type { ConsentId } from '@/domain/privacy';
 
 /** `answer`: lo pidió una pantalla que está por guardar algo de salud, y espera la respuesta. */
-export type Asking = { id: ConsentId; answer?: (yes: boolean) => void };
+export type Asking = {
+  id: ConsentId;
+  answer?: (yes: boolean) => void;
+  /** Se pide desde Ajustes: no hay nada por guardar todavía. */
+  asIs?: boolean;
+};
 
 let asking: Asking | null = null;
 const listeners = new Set<() => void>();
@@ -37,12 +42,13 @@ export async function checkConsent(db: SQLiteDatabase): Promise<void> {
 }
 
 /** Con el permiso ya dado responde al momento. */
-async function ask(db: SQLiteDatabase, id: ConsentId): Promise<boolean> {
+async function ask(db: SQLiteDatabase, id: ConsentId, asIs?: boolean): Promise<boolean> {
   if (await hasConsent(db, id)) return true;
   Keyboard.dismiss();
   return new Promise((resolve) => {
     set({
       id,
+      asIs,
       answer: (yes) => {
         set(null);
         resolve(yes);
@@ -54,4 +60,4 @@ async function ask(db: SQLiteDatabase, id: ConsentId): Promise<boolean> {
 /** Antes de empezar la bienvenida o de traer una copia. */
 export const askData = (db: SQLiteDatabase) => ask(db, 'datos');
 /** Antes de guardar el peso, una molestia o una indicación. */
-export const askHealth = (db: SQLiteDatabase) => ask(db, 'salud');
+export const askHealth = (db: SQLiteDatabase, asIs?: boolean) => ask(db, 'salud', asIs);

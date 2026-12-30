@@ -1,6 +1,6 @@
 // Las piezas de Ajustes: el panel de renglones, el renglón que abre un apartado o que se prende y apaga, y las
 // opciones que se eligen como cuadros.
-import { Children, type ReactNode } from 'react';
+import { Children, type ReactNode, useState } from 'react';
 import { Pressable, type StyleProp, View, type ViewStyle } from 'react-native';
 
 import { radius, space, useTheme } from '@/theme';
@@ -65,13 +65,7 @@ export function SettingRow({
       </View>
     </>
   );
-  const look = {
-    minHeight: tight ? 54 : 74,
-    paddingVertical: tight ? space.sm : space.md,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.lg,
-  };
+  const look = { ...ROW, minHeight: tight ? 54 : 70, paddingVertical: tight ? space.sm : space.md };
   if (!onPress)
     return (
       <View style={[look as object, faint ? { opacity: 0.6 } : null]}>
@@ -82,7 +76,7 @@ export function SettingRow({
   const row = (
     <>
       {body}
-      {value ? <Txt style={{ fontWeight: '600' }}>{value}</Txt> : null}
+      <RowValue>{value}</RowValue>
       {isSwitch ? <Switch on={on} /> : <Icon name="forward" size={20} />}
     </>
   );
@@ -103,6 +97,70 @@ export function SettingRow({
       )}
     </Pressable>
   );
+}
+
+const ROW = { flexDirection: 'row', alignItems: 'center', gap: 14 } as const;
+
+function RowValue({ warn, children }: { warn?: boolean; children?: string }) {
+  const c = useTheme();
+  if (!children) return null;
+  return (
+    <Txt variant="small" style={{ fontWeight: '600', color: warn ? c.warning : c.textSoft }}>
+      {children}
+    </Txt>
+  );
+}
+
+/** Si un renglón está abierto, y cómo se abre o se cierra. */
+export type Fold = { open: boolean; onToggle: () => void };
+
+/** Un renglón que se abre ahí mismo y muestra lo suyo debajo. */
+export function FoldRow({
+  icon,
+  title,
+  value,
+  warn,
+  open,
+  onToggle,
+  children,
+}: {
+  icon?: IconName;
+  title: string;
+  /** Cómo está ahora, a la derecha. */
+  value?: string;
+  /** `value` pide atención. */
+  warn?: boolean;
+  children: ReactNode;
+} & Fold) {
+  return (
+    <View>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={value ? `${title}, ${value}` : title}
+        accessibilityState={{ expanded: open }}
+        onPress={onToggle}
+        style={({ pressed }) => ({
+          ...ROW,
+          minHeight: icon ? 66 : 60,
+          paddingVertical: 10,
+          opacity: pressed ? 0.6 : 1,
+        })}>
+        {icon ? <Icon name={icon} size={28} /> : null}
+        <Txt variant="subheading" style={{ flex: 1 }}>
+          {title}
+        </Txt>
+        <RowValue warn={warn}>{value}</RowValue>
+        <Icon name={open ? 'up' : 'down'} size={18} />
+      </Pressable>
+      {open ? <View style={{ paddingBottom: space.lg }}>{children}</View> : null}
+    </View>
+  );
+}
+
+/** Para varios `FoldRow` seguidos: uno abierto a la vez. */
+export function useFold<T extends string>() {
+  const [open, setOpen] = useState<T | null>(null);
+  return (id: T): Fold => ({ open: open === id, onToggle: () => setOpen(open === id ? null : id) });
 }
 
 /** Un cuadro que se elige: claro cuando está elegido. Lo de adentro recibe el color de la letra. */
@@ -143,12 +201,23 @@ export function Choice({
 }
 
 /** Por qué se puede confiar: un dibujo, la frase y lo que quiere decir. */
-export function Reason({ icon, title, text }: { icon: IconName; title: string; text: string }) {
+export function Reason({
+  icon,
+  title,
+  text,
+  tight,
+}: {
+  icon: IconName;
+  title: string;
+  text: string;
+  /** Con menos aire, para que la pantalla quepa sin deslizar. */
+  tight?: boolean;
+}) {
   const c = useTheme();
   return (
-    <View style={{ paddingVertical: space.lg, flexDirection: 'row', gap: space.lg }}>
+    <View style={{ paddingVertical: tight ? 13 : 15, flexDirection: 'row', gap: 14 }}>
       <Icon name={icon} size={28} />
-      <View style={{ flex: 1, gap: 3 }}>
+      <View style={{ flex: 1, gap: 2 }}>
         <Txt variant="subheading">{title}</Txt>
         <Txt variant="small" style={{ color: c.textSoft }}>
           {text}

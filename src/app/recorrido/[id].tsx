@@ -21,7 +21,6 @@ import { Amount, hugeSize } from '@/ui/amount';
 import { NeedsWeight, useCalorieWeights } from '@/ui/calories';
 import { Icon, type IconName } from '@/ui/icon';
 import { IntervalResults } from '@/ui/interval-results';
-import { KnownWayCard, KnownWaySwitch } from '@/ui/known-way';
 import { LevelUpCard } from '@/ui/level-parts';
 import { Wide } from '@/ui/pieces';
 import { Button, ScreenTitle, SectionLabel, Txt } from '@/ui/primitives';
@@ -165,7 +164,6 @@ export default function RouteScreen() {
         ))}
       </View>
       {weights?.length === 0 ? <NeedsWeight style={{ marginTop: space.md }} /> : null}
-      <KnownWayCard {...way} style={{ marginTop: space.lg }} />
       <OutingWatchCard id={id} style={{ marginTop: space.lg }} />
       <LevelUpCard date={outing.date} today={today} style={{ marginTop: space.lg }} />
       <FreshAchievements earned={data.earned} title={t.achievements.withThis} style={{ marginTop: space.lg }} />
@@ -173,8 +171,11 @@ export default function RouteScreen() {
       {path.length ? (
         <>
           <SectionLabel>{k.title}</SectionLabel>
-          <RouteDrawing path={path} onOpen={() => router.push({ pathname: '/mapa/[id]', params: { id } })} />
-          <KnownWaySwitch {...way} filled={path.flat().some((p) => p.filled)} />
+          <RouteDrawing
+            path={path}
+            known={way}
+            onOpen={() => router.push({ pathname: '/mapa/[id]', params: { id } })}
+          />
           <Wide style={{ marginTop: space.sm }}>
             <Button
               title={t.image.create}

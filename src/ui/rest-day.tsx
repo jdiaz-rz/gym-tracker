@@ -12,18 +12,21 @@ import { Button, Card, Txt } from '@/ui/primitives';
 
 export function RestDay({
   when,
+  see,
   next,
   place,
   train,
 }: {
-  /** «Mañana», «El viernes» o «Después». */
+  /** «Mañana», «El viernes», «Después» o «Tu primer día». */
   when: string;
+  /** Lo que dice el botón que lleva a la semana. */
+  see?: string;
   /** El próximo entrenamiento; null si ya no queda ninguno esta semana. */
   next: RoutineDay | null;
   /** «Día 1 de 6», en una rutina que va en orden. */
   place?: string;
   /** Entrenar hoy de todos modos; no hay si ya se anotó algo. */
-  train?: { title: string; icon?: 'play'; onPress: () => void };
+  train?: { title: string; main?: boolean; onPress: () => void };
 }) {
   const t = useT();
   const s = t.today.screen;
@@ -61,13 +64,13 @@ export function RestDay({
         ) : (
           <Txt muted>{s.noMoreDays}</Txt>
         )}
-        <Button kind="secondary" icon="week" title={s.seeNext} onPress={() => router.navigate('/semana')} />
+        <Button kind="secondary" icon="week" title={see ?? s.seeNext} onPress={() => router.navigate('/semana')} />
       </Card>
       {train ? (
         <Wide style={{ marginTop: space.sm }}>
           <Button
-            kind="secondary"
-            icon={train.icon ?? (place ? 'play' : 'savedDay')}
+            kind={train.main ? 'primary' : 'secondary'}
+            icon={train.main || place ? 'play' : 'savedDay'}
             title={train.title}
             onPress={train.onPress}
           />

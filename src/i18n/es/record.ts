@@ -68,11 +68,11 @@ export const record = {
   screenOff: 'Puedes apagar la pantalla: sigue midiendo.',
   saver: {
     title: 'El ahorro de batería está prendido',
-    text: 'Al apagar la pantalla, el celular apaga el GPS y tu recorrido queda incompleto.',
-    open: 'Abrir ese ajuste',
+    text: 'Al apagar la pantalla, el celular apaga el GPS y tu recorrido queda incompleto. Quítalo, o al iniciar deja la pantalla negra en vez de apagarla.',
+    live: 'Si apagas la pantalla se apaga el GPS. Déjala negra y guarda el celular en el bolsillo.',
+    open: 'Quitar el ahorro de batería',
     dark: 'Seguir con la pantalla negra',
     darkNote: 'La pantalla queda encendida pero casi negra, y no responde a los toques: así el GPS no se apaga.',
-    later: 'Al iniciar puedes dejar la pantalla negra en vez de apagarla.',
   },
   dark: {
     label: 'Pantalla negra, con los toques bloqueados',
@@ -130,8 +130,9 @@ export const record = {
       `La parte punteada sigue tu recorrido del ${day}: la distancia ahí es aproximada y no cuenta para tus marcas.`,
     known: {
       ask: (day: string) => `¿Fuiste por el mismo camino del ${day}?`,
-      note: 'Ese pedazo se completa con él, queda punteado y no cuenta para tus marcas.',
-      distance: (from: string, to: string) => `La distancia pasa de ${from} a ${to}.`,
+      straight: 'Línea recta',
+      that: 'Ese camino',
+      note: 'Ese pedazo queda punteado y no cuenta para tus marcas.',
       yes: 'Sí, por ahí',
       no: 'No',
       undo: 'Volver a la línea recta',

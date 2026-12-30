@@ -4,13 +4,14 @@ import { Image, Linking, Pressable, View } from 'react-native';
 import Svg, { Circle, Polyline } from 'react-native-svg';
 
 import { frameOf, placeIn } from '@/domain/map-frame';
-import { type PathPoint, paintPath } from '@/domain/outing-path';
+import { type PathPoint, type Piece, paintPath } from '@/domain/outing-path';
 import { useT } from '@/i18n';
 import { MAP } from '@/map/provider';
 import { useMapChoices } from '@/map/use-map-choices';
 import { useMapImage } from '@/map/use-map-image';
 import { radius, space, useTheme } from '@/theme';
 import { Icon } from '@/ui/icon';
+import { type KnownWay, KnownWayAsk, KnownWaySwitch } from '@/ui/known-way';
 import { MapSwitches, MapTrouble, RouteLegend } from '@/ui/map-parts';
 import { Card, Txt } from '@/ui/primitives';
 
@@ -21,12 +22,15 @@ export function RouteDrawing({
   path,
   height = HEIGHT,
   below,
+  known,
   onOpen,
 }: {
   path: PathPoint[][];
   height?: number;
   /** Lo que va debajo del dibujo en lugar de lo que es cada marca. */
   below?: ReactNode;
+  /** El camino de otra salida con que se puede completar lo que falta. */
+  known?: KnownWay;
   /** Verlo en grande. */
   onOpen?: () => void;
 }) {
@@ -38,8 +42,10 @@ export function RouteDrawing({
   const [attempt, setAttempt] = useState(0);
 
   const pieces = paintPath(path);
+  const asking = known?.offer && !known.offer.refused ? { ...known, offer: known.offer } : null;
+  const others: Piece[] = (asking?.offer.fills ?? []).map((f) => ({ fast: false, gap: true, points: f.points }));
   const frame = frameOf(
-    pieces.flatMap((p) => p.points),
+    [...pieces, ...others].flatMap((p) => p.points),
     width,
     height,
     PAD,
@@ -61,6 +67,17 @@ export function RouteDrawing({
         {map.uri ? <Image source={{ uri: map.uri }} style={{ position: 'absolute', width, height }} /> : null}
         {width > 0 ? (
           <Svg width={width} height={height} style={{ position: 'absolute' }}>
+            {(frame ? placeIn(frame, others) : []).map((l, i) => (
+              <Polyline
+                key={i}
+                points={text(l.points)}
+                fill="none"
+                stroke={m.text}
+                strokeWidth={4}
+                strokeDasharray="0.1 8"
+                strokeLinecap="round"
+              />
+            ))}
             {/* Sobre el mapa, lo demás resalta más: las calles también son grises. Lo rápido va encima, para que en una pista no lo tape otra vuelta. */}
             {[false, true].flatMap((fast) =>
               lines
@@ -98,7 +115,14 @@ export function RouteDrawing({
           </View>
         ) : null}
       </Pressable>
-      {below ?? <RouteLegend pieces={pieces} colors={m} />}
+      {below ?? (
+        <RouteLegend
+          pieces={pieces}
+          colors={m}
+          ask={asking ? <KnownWayAsk {...asking} colors={m} /> : undefined}
+          change={known ? <KnownWaySwitch {...known} filled={path.flat().some((p) => p.filled)} /> : undefined}
+        />
+      )}
       {map.uri && MAP ? (
         <Pressable accessibilityRole="link" onPress={() => Linking.openURL(MAP!.creditUrl)}>
           <Txt variant="small" style={{ color: c.textFaint, fontSize: 11, lineHeight: 15 }}>

@@ -48,14 +48,17 @@ export async function missingConsent(db: SQLiteDatabase): Promise<ConsentId | nu
   return row?.n ? 'salud' : null;
 }
 
-export type Stored = Record<'sessions' | 'outings' | 'weights' | 'discomforts' | 'measures' | 'watch', number>;
+export type Stored = Record<
+  'sessions' | 'outings' | 'weights' | 'discomforts' | 'indications' | 'measures' | 'watch',
+  number
+>;
 
 /** Cuánto hay guardado de cada cosa. */
 export async function countStored(db: SQLiteDatabase): Promise<Stored> {
   return (await db.getFirstAsync<Stored>(
     `SELECT (SELECT COUNT(DISTINCT session_id) FROM exercise_set) AS sessions, (SELECT COUNT(*) FROM outing) AS outings,
             (SELECT COUNT(*) FROM body_weight) AS weights,
-            (SELECT COUNT(*) FROM discomfort) + (SELECT COUNT(*) FROM indication) AS discomforts,
+            (SELECT COUNT(*) FROM discomfort) AS discomforts, (SELECT COUNT(*) FROM indication) AS indications,
             (SELECT COUNT(*) FROM body_measure) AS measures, (SELECT COUNT(*) FROM watch_workout) AS watch`,
   ))!;
 }

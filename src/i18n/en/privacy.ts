@@ -2,9 +2,13 @@ import type { privacy as reference } from '../es/privacy';
 import { IPHONE } from '../device';
 
 const cloud = IPHONE ? 'your iPhone’s iCloud backup' : 'your Android’s Google backup';
+const cloudShort = IPHONE ? 'iCloud backup' : 'Google backup';
 const optional = IPHONE
   ? 'Weight, discomfort, measurements, photos and location are optional.'
   : 'Weight, discomfort, measurements, photos, location and your watch are optional.';
+
+const list = (parts: string[]) =>
+  parts.length < 2 ? parts.join('') : `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`;
 
 export const privacy: typeof reference = {
   ask: {
@@ -12,38 +16,63 @@ export const privacy: typeof reference = {
     text: 'Fortka has no accounts and no server. Whoever made the app receives nothing you log.',
     points: {
       what: {
-        title: 'What it saves',
-        text: 'Your routines, sets, outings, goals and notes, and whatever you choose to put in your profile.',
+        title: 'It saves what you log',
+        text: 'Routines, sets, outings, goals, notes and your profile. To show your progress and suggest what to do. No ads.',
       },
-      why: { title: 'What for', text: 'To show your progress and suggest what to do. No ads.' },
-      where: { title: 'Where', text: `On this phone, in the backups you make and, if you have it on, in ${cloud}.` },
-      apart: { title: 'The most sensitive part is asked separately', text: optional },
-      yours: { title: 'You’re in charge', text: 'You can see it, correct it or delete it in Settings, Your data.' },
+      where: {
+        title: 'It stays on this phone',
+        text: `Also in the backups you make and, if you have it on, in your ${cloudShort}.`,
+      },
+      apart: { title: 'Sensitive data is asked separately', text: optional },
       training: {
         title: 'You decide how you train',
         text: 'What it suggests is general guidance: it doesn’t replace a doctor or a coach.',
       },
     },
-    policy: 'Read the data policy',
-    terms: 'Read the terms of use',
-    adult: 'By accepting you confirm you are 18 or older, allow this data to be saved and accept the terms of use.',
+    yours: 'See it, correct it or delete it in Settings, Your data.',
+    adult: {
+      start: 'By accepting you confirm you are 18 or older, allow this data to be saved and accept the ',
+      terms: 'terms of use',
+      middle: '. Read the ',
+      policy: 'data policy',
+      end: ' too.',
+    },
     accept: 'Accept and continue',
     refuse: 'Don’t accept',
   },
   refused: {
     title: 'Without permission, nothing is saved',
     fresh: 'Without this permission, Fortka can’t save your workouts. Nothing of yours was saved.',
-    used: 'Without this permission, Fortka can’t keep saving your workouts. What you already logged is still here: you can take a copy or delete it all.',
+    used: 'Fortka can’t keep saving your workouts. What you already logged is still here: you can take a copy or delete it all.',
     again: 'Read it again',
     copy: 'Take a copy',
+    copyDownloads: 'It goes to Downloads',
+    copyShare: 'You choose where to save it',
+    eraseHint: 'It offers to save a copy first',
   },
   health: {
     title: 'This is about\nyour health',
-    text: 'Your weight, your discomfort and your doctor’s instructions are health data. You don’t have to give them: you can use Fortka without them.',
-    why: 'They’re used for your ranks, your calories and to warn you about exercises that may bother you.',
-    where:
-      'They stay in the same places as the rest of your data. Delete them whenever you want in Settings, Your data.',
-    already: 'You already have some of this logged. Your permission is needed to keep it.',
+    text: 'You don’t have to give it: you can use Fortka without this data.',
+    points: {
+      what: { title: 'What it is', text: 'Your weight, your discomfort and your doctor’s instructions: health data.' },
+      why: {
+        title: 'What it’s for',
+        text: 'Your ranks, your calories and warning you about exercises that may bother you.',
+      },
+      where: {
+        title: 'Where it stays',
+        text: 'With the rest of your data. Delete it whenever you want in Settings, Your data.',
+      },
+    },
+    already: (weights, discomforts, indications) => {
+      const parts = [
+        weights ? (weights === 1 ? 'your weight' : `${weights} weights`) : '',
+        discomforts ? (discomforts === 1 ? '1 discomfort' : `${discomforts} discomforts`) : '',
+        indications ? (indications === 1 ? '1 instruction' : `${indications} instructions`) : '',
+      ].filter(Boolean);
+      return `You already logged ${list(parts)}. Your permission is needed to keep it.`;
+    },
+    optional: 'It’s optional: Fortka works without this data.',
     accept: 'Allow and save',
     keep: 'Allow',
     refuse: 'Not now',
@@ -53,20 +82,21 @@ export const privacy: typeof reference = {
   },
   mine: {
     title: 'Your data',
-    row: 'What is saved, permissions and delete everything',
-    group: 'Privacy and terms',
+    page: 'Your data and permissions',
+    row: 'What is saved and delete everything',
     intro: 'It’s on this phone and in the backups you make. Whoever made the app doesn’t receive it.',
     stored: 'What is saved',
     kinds: {
-      sessions: 'Gym days',
-      outings: 'Outings',
-      weights: 'Body weight',
-      discomforts: 'Discomfort and instructions',
-      measures: 'Body measurements',
-      photos: 'Body photos',
-      watch: 'Workouts from your watch',
+      sessions: (n) => (n === 1 ? 'gym day' : 'gym days'),
+      outings: (n) => (n === 1 ? 'outing' : 'outings'),
+      weights: (n) => (n === 1 ? 'weight' : 'weights'),
+      discomforts: (n) => (n === 1 ? 'discomfort' : 'discomforts'),
+      indications: (n) => (n === 1 ? 'instruction' : 'instructions'),
+      measures: (n) => (n === 1 ? 'measure' : 'measures'),
+      photos: (n) => (n === 1 ? 'photo' : 'photos'),
+      watch: (n) => (n === 1 ? 'watch workout' : 'watch workouts'),
     },
-    fix: 'Each one is corrected or deleted on its own screen.',
+    fix: 'Tap one to correct it or delete it.',
     permissions: 'What you allowed',
     general: 'Saving your workouts',
     healthRow: 'Weight, discomfort and instructions',
@@ -75,37 +105,43 @@ export const privacy: typeof reference = {
     since: (date) => `Since ${date}`,
     ended: (date) => `You removed it on ${date}`,
     notGiven: 'Not allowed',
-    generalHint: 'To remove it, delete all your data below.',
-    withdraw: 'Remove the health permission',
+    generalHint: 'Removed by deleting everything.',
     withdrawAsk: 'Remove the health permission?',
     withdrawLoses: 'all your body weight, your discomfort and professionals’ instructions.',
     withdrawKeeps: 'your workouts, your outings and the rest of your profile.',
     fileNote: 'This can’t be undone. Backups you already saved to a file don’t change: delete them separately.',
     withdrawYes: 'Remove and delete',
-    withdrawn: 'You removed the permission and that data was deleted.',
-    policy: 'Data policy',
+    withdrawn: 'Health permission removed',
+    withdrawnHint: 'That data was deleted too.',
     policyHint: 'Who is responsible, what it’s used for and your rights',
     erase: 'Delete all my data',
     first: {
       title: 'Before deleting, do you want a copy?',
-      text: 'With it you can bring everything back. It doesn’t include body photos: to add them, make the copy in Settings, Backup.',
+      text: 'With it you can bring everything back. It doesn’t include body photos: to add them, make it in Settings, Backup.',
       copy: 'Save a copy',
       go: 'Continue without a copy',
       next: 'Continue',
     },
     sure: {
       title: 'Delete all your data?',
-      loses: `your routines, workouts, outings, goals, notes, profile, measurements, photos and permissions${IPHONE ? '' : ', and the automatic backups'}.`,
+      loses: `your routines, workouts, outings, goals, notes, profile, measurements, photos${IPHONE ? ' and permissions' : ', permissions and the automatic backups'}.`,
       keeps: 'the copies you saved yourself.',
-      note: `This can’t be undone. The app will be like new. Whatever is already in ${cloud} is changed or deleted from there.`,
+      note: `This can’t be undone: the app will be like new. Whatever is already in your ${cloudShort} is deleted from there.`,
       yes: 'Delete everything',
     },
     copied: 'Copy ready. Check that it ended up where you wanted.',
     erasing: 'Deleting…',
   },
+  legal: {
+    title: 'Data and terms',
+    row: 'Policy and terms',
+    rowHint: 'Who is responsible and what depends on you',
+    openAll: 'Open all',
+    closeAll: 'Close all',
+  },
   policy: {
     title: 'Data policy',
-    version: (n, date) => `Version ${n}, in effect since ${date}`,
+    version: (n, date) => `Version ${n}, in effect since ${date}.`,
     sections: (who, email) => [
       {
         title: 'Who is responsible',

@@ -17,6 +17,7 @@ export const intervals = {
   none: 'Sin este tramo',
   byTime: 'Por tiempo',
   byDistance: 'Por distancia',
+  unit: { tiempo: 'min', distancia: 'm' },
   own: 'A tu medida',
   reps: 'Repeticiones',
   short: (reps: number, fast: string) => `${reps} × ${fast}`,

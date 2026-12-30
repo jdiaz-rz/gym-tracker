@@ -8,7 +8,6 @@ export const calories = {
   amount: (n: string) => `${n} kcal`,
   noWeight: 'Anota tu peso para ver las calorías',
   settings: {
-    group: 'Calorías',
     title: 'Calorías aproximadas',
     on: 'Lo que gastas de más por moverte, según tu peso. Un reloj puede marcar más.',
     off: 'No se muestran.',

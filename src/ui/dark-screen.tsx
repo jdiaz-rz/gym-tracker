@@ -1,7 +1,7 @@
 // Pantalla casi negra mientras se graba, para llevar el celular en el bolsillo sin apagarla: con el ahorro de batería, al
 // apagarse se apagaría también el GPS. No responde a los toques; se sale dejando presionado el candado.
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect } from 'react';
 import { BackHandler, Platform, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -9,7 +9,9 @@ import { durationText } from '@/domain/outings';
 import type { RecorderState } from '@/gps/recorder';
 import { useT } from '@/i18n';
 import { space } from '@/theme';
+import { useHold } from '@/ui/hold-button';
 import { Icon } from '@/ui/icon';
+import { Amount } from '@/ui/amount';
 import { Txt } from '@/ui/primitives';
 import { ScreenBar } from '@/ui/screen-bar';
 import { useLiveNumbers } from '@/ui/use-live-numbers';
@@ -20,28 +22,23 @@ const AWAKE = 'pantalla-negra';
 const HOLD_MS = 1500;
 /** El texto se corre un poco cada minuto, para no dejar marca en la pantalla. */
 const DRIFT = [0, 14, 28, 42, 28, 14];
-const INK = '#5C5C5C';
-const FAINT = '#454545';
+const INK = '#8A8A8A';
 
 export function DarkScreen({ recording, onLeave }: { recording: RecorderState; onLeave: () => void }) {
   const t = useT();
   const k = t.record;
   const insets = useSafeAreaInsets();
   const { sec, km, paused, signal } = useLiveNumbers(recording);
-  const [holding, setHolding] = useState(false);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const stop = () => {
-    if (timer.current) clearTimeout(timer.current);
-    timer.current = null;
-    setHolding(false);
-  };
+  const hold = useHold(HOLD_MS, '#3A0B0B', () => {
+    tick(40);
+    onLeave();
+  });
 
   useEffect(() => {
     activateKeepAwakeAsync(AWAKE).catch(() => {});
     // «Atrás» tampoco hace nada: el gesto se puede hacer solo contra la ropa.
     const back = Platform.OS === 'web' ? null : BackHandler.addEventListener('hardwareBackPress', () => true);
     return () => {
-      if (timer.current) clearTimeout(timer.current);
       back?.remove();
       deactivateKeepAwake(AWAKE).catch(() => {});
     };
@@ -56,42 +53,37 @@ export function DarkScreen({ recording, onLeave }: { recording: RecorderState; o
         accessible
         accessibilityLabel={`${k.dark.label}. ${state}. ${km} km. ${durationText(sec)}`}
         style={{ flex: 1, justifyContent: 'center', paddingHorizontal: space.xl, transform: [{ translateY: drift }] }}>
-        <Txt style={{ textAlign: 'center', color: INK }}>{state}</Txt>
-        <Txt variant="number" style={{ textAlign: 'center', fontSize: 44, lineHeight: 54, color: INK }}>
-          {km} km
+        <Txt style={{ textAlign: 'center', fontSize: 16, color: INK }}>{state}</Txt>
+        <View style={{ marginTop: space.sm, alignItems: 'center' }}>
+          <Amount text={`${km} km`} size={72} unitSize={24} color={INK} unitColor={INK} />
+        </View>
+        <Txt variant="number" style={{ marginTop: 10, textAlign: 'center', fontSize: 32, lineHeight: 38, color: INK }}>
+          {durationText(sec)}
         </Txt>
-        <Txt style={{ textAlign: 'center', color: INK }}>{durationText(sec)}</Txt>
       </View>
       <View style={{ alignItems: 'center', gap: space.md, paddingHorizontal: space.xl }}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={k.dark.leave}
-          // Con el lector de pantalla basta con activarlo.
-          accessibilityActions={[{ name: 'activate' }]}
-          onAccessibilityAction={onLeave}
-          onPressIn={() => {
-            setHolding(true);
-            timer.current = setTimeout(() => {
-              tick(40);
-              onLeave();
-            }, HOLD_MS);
-          }}
-          onPressOut={stop}
+          {...hold.touch}
           style={{
-            width: 76,
-            height: 76,
-            borderRadius: 38,
+            alignSelf: 'stretch',
+            minHeight: 72,
+            paddingHorizontal: space.lg,
+            borderRadius: 22,
             borderWidth: 1.5,
-            borderColor: holding ? '#A0A0A0' : FAINT,
+            borderColor: '#3F3F3F',
+            overflow: 'hidden',
+            flexDirection: 'row',
             alignItems: 'center',
             justifyContent: 'center',
+            gap: space.md,
           }}>
-          <Icon name="lock" size={30} color={holding ? '#A0A0A0' : INK} mono />
+          {hold.fill}
+          <Icon name="lock" size={26} color={INK} mono />
+          <Txt style={{ flexShrink: 1, fontSize: 16, fontWeight: '600', color: INK }}>{k.dark.leave}</Txt>
         </Pressable>
-        <Txt variant="small" style={{ textAlign: 'center', color: INK }}>
-          {k.dark.leave}
-        </Txt>
-        <Txt variant="small" style={{ textAlign: 'center', color: INK }}>
+        <Txt variant="small" style={{ maxWidth: 300, textAlign: 'center', color: INK }}>
           {k.dark.warn}
         </Txt>
       </View>

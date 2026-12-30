@@ -5,17 +5,20 @@ import { type ReactNode, useEffect, useState } from 'react';
 import { BackHandler, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { giveConsent, withdrawHealth } from '@/db/consent';
+import { type Stored, countStored, giveConsent, withdrawHealth } from '@/db/consent';
 import { useT } from '@/i18n';
 import { contentWidth, space, useTheme } from '@/theme';
+import { SAVES_TO_DOWNLOADS } from '@/ui/backup-files';
 import { Confirm } from '@/ui/confirm';
 import { EraseAll, useSaveCopy } from '@/ui/erase-all-panel';
 import { welcomePending } from '@/ui/first-time';
+import { Icon, type IconName } from '@/ui/icon';
 import { TextButton } from '@/ui/pieces';
 import { Button, Txt } from '@/ui/primitives';
 import { type Asking, checkConsent, useAsking } from '@/ui/privacy-gate';
 import { type LegalId, LegalText } from '@/ui/legal-text';
-import { Reason, RowsCard } from '@/ui/setting-rows';
+import { Reason, RowsCard, SettingRow } from '@/ui/setting-rows';
+import { Shield } from '@/ui/shield';
 import { WelcomeFooter, WelcomeTitle } from '@/ui/welcome-page';
 
 /** Lo que falta por responder, si ya toca mostrarlo: en una instalación nueva espera a «Empezar». */
@@ -81,39 +84,48 @@ function DataConsent({ asking }: { asking: Asking }) {
   if (page === 'no') return <Refused asking={asking} again={() => setPage('aviso')} />;
   if (page !== 'aviso')
     return (
-      <Page
-        key={page}
-        title={page === 'politica' ? t.privacy.policy.title : t.terms.title}
-        footer={<Back onPress={() => setPage('aviso')} />}>
-        <LegalText id={page} />
+      <Page key={page} title={t.privacy.legal.title} footer={<Back onPress={() => setPage('aviso')} />}>
+        <LegalText first={page} />
       </Page>
     );
+  const link = (id: LegalId, text: string) => (
+    <Txt
+      variant="small"
+      accessibilityRole="link"
+      onPress={() => setPage(id)}
+      style={{ fontWeight: '600', textDecorationLine: 'underline' }}>
+      {text}
+    </Txt>
+  );
   return (
     <Page
       key="aviso"
+      icon="lock"
+      beside
       title={k.title}
       footer={
         <>
           <Txt variant="small" style={{ marginHorizontal: space.md, marginBottom: space.xs, color: c.textSoft }}>
-            {k.adult}
+            {k.adult.start}
+            {link('condiciones', k.adult.terms)}
+            {k.adult.middle}
+            {link('politica', k.adult.policy)}
+            {k.adult.end}
           </Txt>
           <Button title={k.accept} onPress={accept} />
           <TextButton small title={k.refuse} onPress={() => setPage('no')} />
         </>
       }>
-      <Txt style={{ marginBottom: space.lg, lineHeight: 23, color: c.textSoft }}>{k.text}</Txt>
-      <RowsCard style={{ marginHorizontal: -space.sm }}>
-        <Reason icon="note" {...k.points.what} />
-        <Reason icon="goal" {...k.points.why} />
-        <Reason icon="phone" {...k.points.where} />
-        <Reason icon="lock" {...k.points.apart} />
-        <Reason icon="check" {...k.points.yours} />
-        <Reason icon="gym" {...k.points.training} />
+      <Txt style={{ marginBottom: space.md, lineHeight: 22, color: c.textSoft }}>{k.text}</Txt>
+      <RowsCard style={{ paddingVertical: 0 }}>
+        <Reason tight icon="note" {...k.points.what} />
+        <Reason tight icon="phone" {...k.points.where} />
+        <Reason tight icon="lock" {...k.points.apart} />
+        <Reason tight icon="gym" {...k.points.training} />
       </RowsCard>
-      <View style={{ marginTop: space.sm }}>
-        <TextButton title={k.policy} onPress={() => setPage('politica')} />
-        <TextButton title={k.terms} onPress={() => setPage('condiciones')} />
-      </View>
+      <Txt variant="small" muted style={{ marginTop: space.md }}>
+        {k.yours}
+      </Txt>
     </Page>
   );
 }
@@ -127,27 +139,36 @@ function Refused({ asking, again }: { asking: Asking; again: () => void }) {
   const { answer } = asking;
   return (
     <Page
+      icon="lock"
+      gray
       title={k.title}
       footer={
         <>
-          <Button kind="light" title={k.again} onPress={again} />
+          <Button title={k.again} onPress={again} />
           {answer ? <Back onPress={() => answer(false)} /> : null}
         </>
       }>
       <Txt style={{ lineHeight: 23, color: c.textSoft }}>{fresh ? k.fresh : k.used}</Txt>
       {fresh ? null : (
-        <View style={{ marginTop: space.xl, gap: space.sm }}>
-          <Button kind="secondary" icon="export" title={k.copy} disabled={copy.busy} onPress={copy.save} />
+        <>
+          <RowsCard style={{ marginTop: space.xl, paddingVertical: 0 }}>
+            <SettingRow
+              icon="export"
+              title={k.copy}
+              detail={SAVES_TO_DOWNLOADS ? k.copyDownloads : k.copyShare}
+              onPress={copy.busy ? undefined : copy.save}
+            />
+            <EraseAll row />
+          </RowsCard>
           {copy.message ? (
             <Txt
               variant="small"
               accessibilityLiveRegion="polite"
-              style={{ marginHorizontal: space.md, color: copy.message.bad ? c.warning : c.text }}>
+              style={{ marginTop: space.md, color: copy.message.bad ? c.warning : c.text }}>
               {copy.message.text}
             </Txt>
           ) : null}
-          <EraseAll />
-        </View>
+        </>
       )}
     </Page>
   );
@@ -160,48 +181,63 @@ function HealthConsent({ asking }: { asking: Asking }) {
   const k = t.privacy.health;
   const m = t.privacy.mine;
   const [erasing, setErasing] = useState(false);
+  const [stored, setStored] = useState<Stored | null>(null);
   const accept = useAccept(asking);
   const { answer } = asking;
+  useEffect(() => {
+    let alive = true;
+    if (!answer) countStored(db).then((n) => alive && setStored(n));
+    return () => {
+      alive = false;
+    };
+  }, [db, answer]);
   useBack(() => {
     if (answer) answer(false);
-    else if (erasing) setErasing(false);
     else BackHandler.exitApp();
   });
   const erase = async () => {
     await withdrawHealth(db, new Date().toISOString());
     await checkConsent(db);
   };
-  const body = { marginBottom: space.lg, lineHeight: 23, color: c.textSoft };
+  // Hasta contar lo que hay no se dice nada: es un instante.
+  const intro = answer ? k.text : stored ? k.already(stored.weights, stored.discomforts, stored.indications) : ' ';
   return (
     <Page
+      icon="pulse"
       title={k.title}
       footer={
-        erasing ? (
-          <Confirm
-            loose
-            text={k.eraseAsk}
-            loses={m.withdrawLoses}
-            keeps={m.withdrawKeeps}
-            note={m.fileNote}
-            yes={t.common.delete}
-            onYes={erase}
-            onNo={() => setErasing(false)}
-          />
-        ) : (
-          <>
-            <Button title={answer ? k.accept : k.keep} onPress={accept} />
-            {answer ? (
-              <Button kind="secondary" title={k.refuse} onPress={() => answer(false)} />
-            ) : (
-              <Button kind="secondary" title={k.eraseNow} onPress={() => setErasing(true)} />
-            )}
-          </>
-        )
+        <>
+          <Button title={answer && !asking.asIs ? k.accept : k.keep} onPress={accept} />
+          {answer ? (
+            <Button kind="secondary" title={k.refuse} onPress={() => answer(false)} />
+          ) : (
+            <Button kind="secondary" title={k.eraseNow} onPress={() => setErasing(true)} />
+          )}
+        </>
       }>
-      {answer ? null : <Txt style={[body, { fontWeight: '600', color: c.text }]}>{k.already}</Txt>}
-      <Txt style={body}>{k.text}</Txt>
-      <Txt style={body}>{k.why}</Txt>
-      <Txt style={body}>{k.where}</Txt>
+      <Txt style={{ marginBottom: space.xl, lineHeight: 23, color: c.textSoft }}>{intro}</Txt>
+      <RowsCard style={{ paddingVertical: 0 }}>
+        <Reason icon="bodyWeight" {...k.points.what} />
+        <Reason icon="done" {...k.points.why} />
+        <Reason icon="phone" {...k.points.where} />
+      </RowsCard>
+      {answer ? null : (
+        <Txt variant="small" muted style={{ marginTop: 14 }}>
+          {k.optional}
+        </Txt>
+      )}
+      {erasing ? (
+        <Confirm
+          sheet
+          text={k.eraseAsk}
+          loses={m.withdrawLoses}
+          keeps={m.withdrawKeeps}
+          note={m.fileNote}
+          yes={t.common.delete}
+          onYes={erase}
+          onNo={() => setErasing(false)}
+        />
+      ) : null}
     </Page>
   );
 }
@@ -211,7 +247,23 @@ function Back({ onPress }: { onPress: () => void }) {
   return <Button kind="secondary" title={t.common.back} onPress={onPress} />;
 }
 
-function Page({ title, footer, children }: { title: string; footer: ReactNode; children: ReactNode }) {
+function Page({
+  icon,
+  gray,
+  beside,
+  title,
+  footer,
+  children,
+}: {
+  /** Dentro del escudo. */
+  icon?: IconName;
+  gray?: boolean;
+  /** El escudo al lado del título, para que quepa más. */
+  beside?: boolean;
+  title: string;
+  footer: ReactNode;
+  children: ReactNode;
+}) {
   const insets = useSafeAreaInsets();
   return (
     <>
@@ -219,10 +271,19 @@ function Page({ title, footer, children }: { title: string; footer: ReactNode; c
         style={{ flex: 1 }}
         contentContainerStyle={[
           contentWidth,
-          { paddingHorizontal: space.xl, paddingTop: insets.top + space.xxl, paddingBottom: space.md },
+          { paddingHorizontal: space.xl, paddingTop: insets.top + (beside ? 20 : space.xxl), paddingBottom: space.md },
         ]}>
-        <WelcomeTitle size={34}>{title}</WelcomeTitle>
-        <View style={{ marginTop: space.lg }}>{children}</View>
+        <View style={beside ? { flexDirection: 'row', alignItems: 'center', gap: 18 } : { gap: 22 }}>
+          {icon ? (
+            <Shield height={74} gray={gray}>
+              <Icon name={icon} size={37} color={gray ? '#9A9DA2' : '#FFFFFF'} mono />
+            </Shield>
+          ) : null}
+          <View style={beside ? { flex: 1 } : null}>
+            <WelcomeTitle size={34}>{title}</WelcomeTitle>
+          </View>
+        </View>
+        <View style={{ marginTop: icon ? 14 : space.lg }}>{children}</View>
       </ScrollView>
       <WelcomeFooter>{footer}</WelcomeFooter>
     </>

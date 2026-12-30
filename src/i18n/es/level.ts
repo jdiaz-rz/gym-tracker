@@ -26,11 +26,14 @@ export const level = {
     badge: (title: string) => `Ahora eres ${title}`,
   },
   now: 'Ahora eres',
-  training: (months: number, weeks: number): string => {
+  /** «5 meses y 3 semanas entrenando» */
+  trained: (months: number, weeks: number): string => {
     const m = months === 1 ? '1 mes' : `${months} meses`;
     const w = weeks === 1 ? '1 semana' : `${weeks} semanas`;
-    return `Llevas ${months && weeks ? `${m} y ${w}` : months ? m : w} entrenando.`;
+    return `${months && weeks ? `${m} y ${w}` : months ? m : w} entrenando`;
   },
+  training: (trained: string) => `Llevas ${trained}.`,
+  imageBack: 'Escudo',
   changed: 'Tu insignia cambió.',
   go: 'Seguir',
   week: 'Esta semana',

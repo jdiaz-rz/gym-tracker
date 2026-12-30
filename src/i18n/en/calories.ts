@@ -8,7 +8,6 @@ export const calories: Dict['calories'] = {
   amount: (n) => `${n} kcal`,
   noWeight: 'Log your weight to see calories',
   settings: {
-    group: 'Calories',
     title: 'Approximate calories',
     on: 'The extra you burn by moving, based on your weight. A watch may show more.',
     off: 'Not shown.',

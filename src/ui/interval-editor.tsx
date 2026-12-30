@@ -5,7 +5,6 @@ import { type Intervals, MAX_REPS, legAmount, meters, minutes, stepAmount } from
 import type { PlanAmount } from '@/domain/outing-plan';
 import type { OutingSport } from '@/domain/sports';
 import { useT } from '@/i18n';
-import { space } from '@/theme';
 import { Segments } from '@/ui/segments';
 import { RowsCard } from '@/ui/setting-rows';
 import { Stepper } from '@/ui/stepper';
@@ -56,25 +55,29 @@ export function IntervalEditor({
     const how: Measure = amount.distanceM === null ? 'tiempo' : 'distancia';
     const { min, m } = FIRST[part];
     return (
-      <View style={{ paddingVertical: 13, gap: space.md }}>
+      <View style={{ paddingVertical: 13 }}>
         <Stepper
           layout="big"
           label={label}
           value={legAmount(amount, t)}
+          unit={
+            <View style={{ width: 96 }}>
+              <Segments<Measure>
+                options={[
+                  { value: 'tiempo', label: k.unit.tiempo, name: `${label}. ${k.byTime}` },
+                  { value: 'distancia', label: k.unit.distancia, name: `${label}. ${k.byDistance}` },
+                ]}
+                value={how}
+                onChange={(next) => {
+                  if (next === how) return;
+                  const far = sport.speed === 'velocidad' ? m * BIKE : m;
+                  onChange({ ...plan, [part]: next === 'tiempo' ? minutes(min) : meters(far) });
+                }}
+              />
+            </View>
+          }
           onMinus={() => onChange({ ...plan, [part]: stepAmount(amount, -1) })}
           onPlus={() => onChange({ ...plan, [part]: stepAmount(amount, 1) })}
-        />
-        <Segments<Measure>
-          options={[
-            { value: 'tiempo', label: k.byTime },
-            { value: 'distancia', label: k.byDistance },
-          ]}
-          value={how}
-          onChange={(next) => {
-            if (next === how) return;
-            const far = sport.speed === 'velocidad' ? m * BIKE : m;
-            onChange({ ...plan, [part]: next === 'tiempo' ? minutes(min) : meters(far) });
-          }}
         />
       </View>
     );

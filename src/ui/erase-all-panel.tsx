@@ -1,16 +1,20 @@
 // «Borrar todos mis datos» paso a paso: ofrece una copia, pregunta otra vez y borra.
 import { useSQLiteContext } from 'expo-sqlite';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Modal, View } from 'react-native';
 
 import { useT } from '@/i18n';
 import { space, useTheme } from '@/theme';
 import { SAVES_TO_DOWNLOADS, exportBackup } from '@/ui/backup-files';
+import { BottomSheet } from '@/ui/bottom-sheet';
 import { Confirm } from '@/ui/confirm';
 import { eraseEverything } from '@/ui/erase-all';
+import { Icon } from '@/ui/icon';
 import { TextButton } from '@/ui/pieces';
-import { Button, Card, Txt } from '@/ui/primitives';
+import { Button, CheckMark, Txt } from '@/ui/primitives';
 import { useRestTimer } from '@/ui/rest-timer';
+import { SettingRow } from '@/ui/setting-rows';
+import { Shield } from '@/ui/shield';
 
 /** Guarda una copia y deja dicho cómo le fue. */
 export function useSaveCopy() {
@@ -32,7 +36,7 @@ export function useSaveCopy() {
   return { busy, message, save };
 }
 
-export function EraseAll() {
+export function EraseAll({ row }: { /** Como un renglón dentro de un panel, no como un botón. */ row?: boolean }) {
   const db = useSQLiteContext();
   const c = useTheme();
   const t = useT();
@@ -41,6 +45,8 @@ export function EraseAll() {
   const copy = useSaveCopy();
   const [step, setStep] = useState<'copia' | 'seguro' | 'borrando' | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
+  const close = () => setStep(null);
+  const start = () => setStep('copia');
 
   const erase = async () => {
     setStep('borrando');
@@ -53,57 +59,78 @@ export function EraseAll() {
     }
   };
 
-  if (step === 'borrando')
-    return (
-      <Txt muted accessibilityLiveRegion="polite" style={{ padding: space.lg, textAlign: 'center' }}>
-        {k.erasing}
-      </Txt>
-    );
-  if (step === 'seguro')
-    return (
-      <Confirm
-        loose
-        text={k.sure.title}
-        loses={k.sure.loses}
-        keeps={k.sure.keeps}
-        note={k.sure.note}
-        yes={k.sure.yes}
-        onYes={erase}
-        onNo={() => setStep(null)}
-      />
-    );
-  if (step === 'copia')
-    return (
-      <Card style={{ padding: space.lg, gap: space.sm }}>
-        <Txt variant="subheading">{k.first.title}</Txt>
-        <Txt variant="small" muted style={{ marginBottom: space.sm }}>
-          {k.first.text}
-        </Txt>
-        {copy.message ? (
-          <Txt
-            variant="small"
-            accessibilityLiveRegion="polite"
-            style={{ color: copy.message.bad ? c.warning : c.text }}>
-            {copy.message.text}
-          </Txt>
-        ) : null}
-        <Button kind="light" icon="export" title={k.first.copy} disabled={copy.busy} onPress={copy.save} />
-        <Button
-          kind="secondary"
-          title={copy.message && !copy.message.bad ? k.first.next : k.first.go}
-          disabled={copy.busy}
-          onPress={() => setStep('seguro')}
-        />
-        <TextButton title={t.common.cancel} onPress={() => setStep(null)} />
-      </Card>
-    );
+  const saved = copy.message && !copy.message.bad;
   return (
     <View style={{ gap: space.sm }}>
-      <Button kind="secondary" icon="trash" title={k.erase} onPress={() => setStep('copia')} />
+      {row ? (
+        <SettingRow icon="trash" title={k.erase} detail={t.privacy.refused.eraseHint} onPress={start} />
+      ) : (
+        <Button kind="secondary" icon="trash" title={k.erase} onPress={start} />
+      )}
       {problem ? (
-        <Txt variant="small" accessibilityLiveRegion="polite" style={{ marginHorizontal: space.md, color: c.warning }}>
+        <Txt
+          variant="small"
+          accessibilityLiveRegion="polite"
+          style={{ marginHorizontal: row ? 0 : space.md, marginBottom: row ? space.md : 0, color: c.warning }}>
           {problem}
         </Txt>
+      ) : null}
+
+      {step === 'copia' ? (
+        <BottomSheet title={k.first.title} plain onClose={close}>
+          <Txt style={{ marginBottom: 18, lineHeight: 22, color: c.textSoft }}>{k.first.text}</Txt>
+          {copy.message ? (
+            <View style={{ marginBottom: space.md, flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+              {saved ? <CheckMark on size={28} /> : null}
+              <Txt
+                accessibilityLiveRegion="polite"
+                style={{ flex: 1, fontWeight: '600', color: saved ? c.text : c.warning }}>
+                {copy.message.text}
+              </Txt>
+            </View>
+          ) : null}
+          <View style={{ gap: space.sm }}>
+            {saved ? null : <Button icon="export" title={k.first.copy} disabled={copy.busy} onPress={copy.save} />}
+            <Button
+              kind="secondary"
+              title={saved ? k.first.next : k.first.go}
+              disabled={copy.busy}
+              onPress={() => setStep('seguro')}
+            />
+          </View>
+          <TextButton title={t.common.cancel} onPress={close} />
+        </BottomSheet>
+      ) : null}
+      {step === 'seguro' ? (
+        <Confirm
+          sheet
+          text={k.sure.title}
+          loses={k.sure.loses}
+          keeps={k.sure.keeps}
+          note={k.sure.note}
+          yes={k.sure.yes}
+          onYes={erase}
+          onNo={close}
+        />
+      ) : null}
+      {step === 'borrando' ? (
+        <Modal visible statusBarTranslucent navigationBarTranslucent onRequestClose={() => {}}>
+          <View
+            accessible
+            accessibilityLiveRegion="polite"
+            style={{
+              flex: 1,
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 18,
+              backgroundColor: c.background,
+            }}>
+            <Shield height={96} gray>
+              <Icon name="trash" size={48} color="#9A9DA2" mono />
+            </Shield>
+            <Txt variant="heading">{k.erasing}</Txt>
+          </View>
+        </Modal>
       ) : null}
     </View>
   );

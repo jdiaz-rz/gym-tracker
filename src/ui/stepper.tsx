@@ -1,4 +1,5 @@
 // Números que se suben y bajan de a uno (series, repeticiones, descanso) y la elección del esfuerzo.
+import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
 import {
@@ -25,6 +26,7 @@ export function Stepper({
   value,
   layout = 'row',
   faint,
+  unit,
   onMinus,
   onPlus,
 }: {
@@ -33,6 +35,8 @@ export function Stepper({
   layout?: Layout;
   /** Con `big`: todavía no es un valor, como «Sin este tramo». */
   faint?: boolean;
+  /** Con `big`: en qué se mide, junto a los botones. */
+  unit?: ReactNode;
   onMinus: () => void;
   onPlus: () => void;
 }) {
@@ -48,7 +52,7 @@ export function Stepper({
   );
   if (layout === 'big') {
     return (
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
         <View style={{ flex: 1 }}>
           <Txt variant="small" muted>
             {label}
@@ -58,11 +62,12 @@ export function Stepper({
               {value}
             </Txt>
           ) : (
-            <Txt variant="number" style={{ fontSize: 24, lineHeight: 30 }}>
+            <Txt variant="number" numberOfLines={1} adjustsFontSizeToFit style={{ fontSize: 24, lineHeight: 30 }}>
               {value}
             </Txt>
           )}
         </View>
+        {unit}
         {buttons}
       </View>
     );

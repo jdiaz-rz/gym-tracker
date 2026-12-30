@@ -1,5 +1,4 @@
-// Los grupos de Ajustes que se cambian en la misma pantalla: idioma, máquinas en 3D y calendario; y el apartado de
-// descanso.
+// Los renglones de Ajustes que se abren ahí mismo: idioma, ejercicios en 3D y calendario; y el apartado de descanso.
 import { useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
@@ -14,7 +13,7 @@ import { useCalendarPrefs } from '@/ui/calendar-prefs';
 import { Card, IconButton, Txt } from '@/ui/primitives';
 import { Segments } from '@/ui/segments';
 import { useRestTimer } from '@/ui/rest-timer';
-import { RowsCard, SettingRow } from '@/ui/setting-rows';
+import { type Fold, FoldRow, SettingRow } from '@/ui/setting-rows';
 
 /** Un ajuste de sí/no guardado en la tabla de ajustes ('0' = no; cualquier otro valor o nada = sí). */
 export function useFlag(key: string): [boolean, () => void] {
@@ -32,7 +31,7 @@ export function useFlag(key: string): [boolean, () => void] {
   return [value, toggle];
 }
 
-export function LanguageSettings() {
+export function LanguageSettings(fold: Fold) {
   const db = useSQLiteContext();
   const t = useT();
   const [choice, setChoice] = useState<LangChoice | null>(null);
@@ -46,52 +45,72 @@ export function LanguageSettings() {
     setSetting(db, 'language', v);
     setLang(resolveLang(v));
   };
+  const options = [
+    { value: 'auto', label: t.settings.language.auto },
+    { value: 'es', label: LANG_NAMES.es },
+    { value: 'en', label: LANG_NAMES.en },
+  ] as const;
   return (
-    <Card style={{ padding: 10 }}>
-      <Segments
-        options={[
-          { value: 'auto', label: t.settings.language.auto },
-          { value: 'es', label: LANG_NAMES.es },
-          { value: 'en', label: LANG_NAMES.en },
-        ]}
-        value={choice}
-        onChange={choose}
-      />
-      <Txt variant="small" muted style={{ paddingHorizontal: space.xs, paddingTop: space.md, paddingBottom: 6 }}>
+    <FoldRow
+      icon="language"
+      title={t.settings.groups.language}
+      value={options.find((o) => o.value === choice)?.label}
+      {...fold}>
+      <Segments options={options} value={choice} onChange={choose} />
+      <Txt variant="small" muted style={{ marginTop: 10 }}>
         {t.settings.language.hint}
       </Txt>
-    </Card>
+    </FoldRow>
   );
 }
 
-export function Machine3DSettings() {
+/** Lo que va dentro de un renglón abierto, alineado con su título. */
+const INSIDE = { marginLeft: 42 };
+
+export function Machine3DSettings(fold: Fold) {
   const [open, toggleOpen] = useFlag(OPEN_3D_KEY);
   const [sheet, toggleSheet] = useFlag(SHEET_3D_KEY);
-  const s = useT().machine3d.settings;
+  const t = useT();
+  const s = t.machine3d.settings;
+  const { yes, some, no } = t.settings.state;
   return (
-    <RowsCard>
-      <SettingRow title={s.open} detail={open ? s.openHint : s.tapHint} on={open} onPress={toggleOpen} />
-      <SettingRow title={s.sheet} detail={sheet ? s.sheetHint : s.tapHint} on={sheet} onPress={toggleSheet} />
-      <Txt variant="small" muted style={{ paddingVertical: 14 }}>
-        {s.some}
-      </Txt>
-    </RowsCard>
+    <FoldRow
+      icon="cube"
+      title={t.settings.groups.machines3d}
+      value={open && sheet ? yes : open || sheet ? some : no}
+      {...fold}>
+      <View style={INSIDE}>
+        <SettingRow title={s.open} detail={open ? s.openHint : s.tapHint} on={open} onPress={toggleOpen} />
+        <SettingRow title={s.sheet} detail={sheet ? s.sheetHint : s.tapHint} on={sheet} onPress={toggleSheet} />
+        <Txt variant="small" muted style={{ marginTop: space.sm }}>
+          {s.some}
+        </Txt>
+      </View>
+    </FoldRow>
   );
 }
 
-export function CalendarSettings() {
+export function CalendarSettings(fold: Fold) {
   const prefs = useCalendarPrefs();
-  const s = useT().settings.calendar;
+  const k = useT().settings;
+  const s = k.calendar;
   return (
-    <RowsCard>
-      <SettingRow
-        title={s.simple}
-        detail={prefs.simple ? s.simpleOn : s.simpleOff}
-        on={prefs.simple}
-        onPress={() => prefs.chooseSimple(!prefs.simple)}
-      />
-      <SettingRow title={s.small} detail={s.smallHint} on={prefs.dots} onPress={() => prefs.chooseDots(!prefs.dots)} />
-    </RowsCard>
+    <FoldRow icon="week" title={k.groups.calendar} {...fold}>
+      <View style={INSIDE}>
+        <SettingRow
+          title={s.simple}
+          detail={prefs.simple ? s.simpleOn : s.simpleOff}
+          on={prefs.simple}
+          onPress={() => prefs.chooseSimple(!prefs.simple)}
+        />
+        <SettingRow
+          title={s.small}
+          detail={s.smallHint}
+          on={prefs.dots}
+          onPress={() => prefs.chooseDots(!prefs.dots)}
+        />
+      </View>
+    </FoldRow>
   );
 }
 

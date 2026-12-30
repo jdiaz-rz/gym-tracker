@@ -4,7 +4,7 @@ import { IPHONE } from '../device';
 
 export const terms = {
   title: 'Condiciones de uso',
-  row: 'Qué puedes esperar de la app y qué depende de ti',
+  intro: 'Qué puedes esperar de la app y qué depende de ti.',
   sections: [
     {
       title: 'Qué es Fortka',

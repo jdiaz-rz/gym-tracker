@@ -68,11 +68,11 @@ export const record: Dict['record'] = {
   screenOff: 'You can turn the screen off: it keeps measuring.',
   saver: {
     title: 'Battery saver is on',
-    text: 'When the screen turns off, the phone turns off the GPS and your route is left incomplete.',
-    open: 'Open that setting',
+    text: 'When the screen turns off, the phone turns off the GPS and your route is left incomplete. Turn it off, or once you start leave the screen black instead.',
+    live: 'If you turn the screen off, the GPS turns off. Leave it black and put the phone in your pocket.',
+    open: 'Turn off battery saver',
     dark: 'Go on with a black screen',
     darkNote: 'The screen stays on but almost black, and ignores touches: that way the GPS does not turn off.',
-    later: 'Once you start you can leave the screen black instead of turning it off.',
   },
   dark: {
     label: 'Black screen, touches are blocked',
@@ -130,8 +130,9 @@ export const record: Dict['record'] = {
       `The dotted part follows your route from ${day}: the distance there is approximate and doesn’t count for your bests.`,
     known: {
       ask: (day) => `Did you take the same way as on ${day}?`,
-      note: 'That part is filled in with it, stays dotted and doesn’t count for your bests.',
-      distance: (from, to) => `The distance goes from ${from} to ${to}.`,
+      straight: 'Straight line',
+      that: 'That way',
+      note: 'That part stays dotted and doesn’t count for your bests.',
       yes: 'Yes, that way',
       no: 'No',
       undo: 'Back to the straight line',

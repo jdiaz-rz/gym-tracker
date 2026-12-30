@@ -10,11 +10,14 @@ import { IconButton, Txt } from '@/ui/primitives';
 export function BottomSheet({
   title,
   note,
+  plain,
   onClose,
   children,
 }: {
   /** Con la ✕ al lado. Sin título, lo que va adentro trae su propio encabezado. */
   title?: string;
+  /** Sin la ✕: adentro ya hay un «Cancelar». */
+  plain?: boolean;
   /** En gris, debajo del título. */
   note?: string;
   onClose: () => void;
@@ -69,9 +72,11 @@ export function BottomSheet({
                     <Txt accessibilityRole="header" variant="heading" style={{ flex: 1, fontSize: 24, lineHeight: 29 }}>
                       {title}
                     </Txt>
-                    <View style={{ marginRight: -space.sm, marginVertical: -space.xs }}>
-                      <IconButton icon="close" label={t.common.close} onPress={onClose} />
-                    </View>
+                    {plain ? null : (
+                      <View style={{ marginRight: -space.sm, marginVertical: -space.xs }}>
+                        <IconButton icon="close" label={t.common.close} onPress={onClose} />
+                      </View>
+                    )}
                   </View>
                   {note ? (
                     <Txt variant="small" muted>

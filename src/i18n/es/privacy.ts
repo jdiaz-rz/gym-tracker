@@ -2,9 +2,14 @@
 import { IPHONE } from '../device';
 
 const cloud = IPHONE ? 'copia de iCloud de tu iPhone' : 'copia de Google de tu Android';
+const cloudShort = IPHONE ? 'copia de iCloud' : 'copia de Google';
 const optional = IPHONE
-  ? 'El peso, las molestias, las medidas, las fotos y la ubicación son opcionales.'
-  : 'El peso, las molestias, las medidas, las fotos, la ubicación y el reloj son opcionales.';
+  ? 'Peso, molestias, medidas, fotos y ubicación son opcionales.'
+  : 'Peso, molestias, medidas, fotos, ubicación y reloj son opcionales.';
+
+/** "4 pesos, 2 molestias y 1 indicación". */
+const list = (parts: string[]) =>
+  parts.length < 2 ? parts.join('') : `${parts.slice(0, -1).join(', ')} y ${parts[parts.length - 1]}`;
 
 export const privacy = {
   ask: {
@@ -12,41 +17,64 @@ export const privacy = {
     text: 'Fortka no tiene cuentas ni servidor. Quien hizo la app no recibe nada de lo que anotas.',
     points: {
       what: {
-        title: 'Qué guarda',
-        text: 'Tus rutinas, series, salidas, metas y notas, y lo que quieras poner en tu perfil.',
+        title: 'Guarda lo que anotas',
+        text: 'Rutinas, series, salidas, metas, notas y tu perfil. Para mostrarte tu progreso y proponerte qué hacer. Sin anuncios.',
       },
-      why: { title: 'Para qué', text: 'Para mostrarte tu progreso y proponerte qué hacer. Sin anuncios.' },
       where: {
-        title: 'Dónde',
-        text: `En este celular, en las copias que hagas y, si la tienes activada, en la ${cloud}.`,
+        title: 'Queda en este celular',
+        text: `También en las copias que hagas y, si la tienes activada, en la ${cloudShort}.`,
       },
-      apart: { title: 'Lo más delicado se pregunta aparte', text: optional },
-      yours: { title: 'Tú mandas', text: 'Puedes verlo, corregirlo o borrarlo en Ajustes, Tus datos.' },
+      apart: { title: 'Lo delicado se pregunta aparte', text: optional },
       training: {
         title: 'Tú decides cómo entrenas',
         text: 'Lo que propone es orientación general: no reemplaza a un médico ni a un entrenador.',
       },
     },
-    policy: 'Leer la política de datos',
-    terms: 'Leer las condiciones de uso',
-    adult:
-      'Al aceptar confirmas que tienes 18 años o más, autorizas guardar estos datos y aceptas las condiciones de uso.',
+    yours: 'Lo ves, lo corriges o lo borras en Ajustes, Tus datos.',
+    /** Una sola frase; `terms` y `policy` se tocan y abren su texto. */
+    adult: {
+      start: 'Al aceptar confirmas que tienes 18 años o más, autorizas guardar estos datos y aceptas las ',
+      terms: 'condiciones de uso',
+      middle: '. Lee también la ',
+      policy: 'política de datos',
+      end: '.',
+    },
     accept: 'Aceptar y seguir',
     refuse: 'No aceptar',
   },
   refused: {
     title: 'Sin permiso no se guarda nada',
     fresh: 'Sin este permiso, Fortka no puede guardar tus entrenos. No se guardó nada tuyo.',
-    used: 'Sin este permiso, Fortka no puede seguir guardando tus entrenos. Lo que ya anotaste sigue aquí: puedes llevarte una copia o borrarlo todo.',
+    used: 'Fortka no puede seguir guardando tus entrenos. Lo que ya anotaste sigue aquí: puedes llevarte una copia o borrarlo todo.',
     again: 'Volver a leer',
     copy: 'Llevarme una copia',
+    copyDownloads: 'Queda en Descargas',
+    copyShare: 'Eliges dónde guardarla',
+    eraseHint: 'Antes te ofrece guardar una copia',
   },
   health: {
     title: 'Esto es sobre\ntu salud',
-    text: 'Tu peso, tus molestias y las indicaciones de tu médico son datos de salud. No tienes que darlos: puedes usar Fortka sin ellos.',
-    why: 'Sirven para tus rangos, las calorías y para avisarte de los ejercicios que te pueden molestar.',
-    where: 'Quedan en los mismos lugares que el resto de tus datos. Los borras cuando quieras en Ajustes, Tus datos.',
-    already: 'Ya tienes algo de esto anotado. Falta tu permiso para seguir guardándolo.',
+    text: 'No tienes que darlo: puedes usar Fortka sin estos datos.',
+    points: {
+      what: { title: 'Qué es', text: 'Tu peso, tus molestias y las indicaciones de tu médico: son datos de salud.' },
+      why: {
+        title: 'Para qué sirve',
+        text: 'Tus rangos, las calorías y avisarte de los ejercicios que te pueden molestar.',
+      },
+      where: {
+        title: 'Dónde queda',
+        text: 'Donde está el resto de tus datos. Lo borras cuando quieras en Ajustes, Tus datos.',
+      },
+    },
+    already: (weights: number, discomforts: number, indications: number) => {
+      const parts = [
+        weights ? (weights === 1 ? 'tu peso' : `${weights} pesos`) : '',
+        discomforts ? (discomforts === 1 ? '1 molestia' : `${discomforts} molestias`) : '',
+        indications ? (indications === 1 ? '1 indicación' : `${indications} indicaciones`) : '',
+      ].filter(Boolean);
+      return `Ya anotaste ${list(parts)}. Falta tu permiso para seguir guardándolo.`;
+    },
+    optional: 'Es opcional: Fortka funciona sin estos datos.',
     accept: 'Permitir y guardar',
     keep: 'Permitir',
     refuse: 'Ahora no',
@@ -56,20 +84,22 @@ export const privacy = {
   },
   mine: {
     title: 'Tus datos',
-    row: 'Qué se guarda, permisos y borrar todo',
-    group: 'Privacidad y condiciones',
+    page: 'Tus datos y permisos',
+    row: 'Qué se guarda y borrar todo',
     intro: 'Están en este celular y en las copias que hagas. Quien hizo la app no los recibe.',
     stored: 'Lo que hay guardado',
+    /** Debajo de cada número. */
     kinds: {
-      sessions: 'Días de gimnasio',
-      outings: 'Salidas',
-      weights: 'Peso corporal',
-      discomforts: 'Molestias e indicaciones',
-      measures: 'Medidas del cuerpo',
-      photos: 'Fotos del cuerpo',
-      watch: 'Entrenos del reloj',
+      sessions: (n: number): string => (n === 1 ? 'día de gimnasio' : 'días de gimnasio'),
+      outings: (n: number): string => (n === 1 ? 'salida' : 'salidas'),
+      weights: (n: number): string => (n === 1 ? 'peso' : 'pesos'),
+      discomforts: (n: number): string => (n === 1 ? 'molestia' : 'molestias'),
+      indications: (n: number): string => (n === 1 ? 'indicación' : 'indicaciones'),
+      measures: (n: number): string => (n === 1 ? 'medida' : 'medidas'),
+      photos: (n: number): string => (n === 1 ? 'foto' : 'fotos'),
+      watch: (n: number): string => (n === 1 ? 'entreno del reloj' : 'entrenos del reloj'),
     },
-    fix: 'Cada cosa se corrige o se borra en su propia pantalla.',
+    fix: 'Toca uno para corregirlo o borrarlo.',
     permissions: 'Lo que permitiste',
     general: 'Guardar tus entrenos',
     healthRow: 'Peso, molestias e indicaciones',
@@ -78,37 +108,44 @@ export const privacy = {
     since: (date: string) => `Desde el ${date}`,
     ended: (date: string) => `Lo quitaste el ${date}`,
     notGiven: 'Sin permiso',
-    generalHint: 'Para quitarlo, borra todos tus datos aquí abajo.',
-    withdraw: 'Quitar el permiso de salud',
+    generalHint: 'Se quita borrando todo.',
     withdrawAsk: '¿Quitar el permiso de salud?',
     withdrawLoses: 'todo tu peso corporal, tus molestias y las indicaciones de profesionales.',
     withdrawKeeps: 'tus entrenos, tus salidas y el resto de tu perfil.',
     fileNote: 'No se puede deshacer. Las copias que ya guardaste en un archivo no cambian: bórralas aparte.',
     withdrawYes: 'Quitar y borrar',
-    withdrawn: 'Quitaste el permiso y se borraron esos datos.',
-    policy: 'Política de datos',
+    withdrawn: 'Permiso de salud quitado',
+    withdrawnHint: 'También se borraron esos datos.',
     policyHint: 'Quién responde, para qué se usan y tus derechos',
     erase: 'Borrar todos mis datos',
     first: {
       title: 'Antes de borrar, ¿quieres una copia?',
-      text: 'Con ella puedes traer todo de vuelta. No lleva las fotos del cuerpo: para incluirlas, haz la copia en Ajustes, Copia de seguridad.',
+      text: 'Con ella puedes traer todo de vuelta. No lleva las fotos del cuerpo: para incluirlas, hazla en Ajustes, Copia de seguridad.',
       copy: 'Guardar una copia',
       go: 'Seguir sin copia',
       next: 'Seguir',
     },
     sure: {
       title: '¿Borrar todos tus datos?',
-      loses: `tus rutinas, entrenos, salidas, metas, notas, perfil, medidas, fotos y permisos${IPHONE ? '' : ', y las copias automáticas'}.`,
+      loses: `tus rutinas, entrenos, salidas, metas, notas, perfil, medidas, fotos${IPHONE ? ' y permisos' : ', permisos y las copias automáticas'}.`,
       keeps: 'las copias que guardaste a mano.',
-      note: `No se puede deshacer. La app queda como nueva. Lo que ya esté en la ${cloud} se cambia o se borra desde allá.`,
+      note: `No se puede deshacer: la app queda como nueva. Lo que ya esté en la ${cloudShort} se borra desde allá.`,
       yes: 'Borrar todo',
     },
     copied: 'Copia lista. Revisa que haya quedado donde querías.',
     erasing: 'Borrando…',
   },
+  /** La política y las condiciones, juntas en una pantalla. */
+  legal: {
+    title: 'Datos y condiciones',
+    row: 'Política y condiciones',
+    rowHint: 'Quién responde y qué depende de ti',
+    openAll: 'Abrir todo',
+    closeAll: 'Cerrar todo',
+  },
   policy: {
     title: 'Política de datos',
-    version: (n: number, date: string) => `Versión ${n}, vigente desde el ${date}`,
+    version: (n: number, date: string) => `Versión ${n}, vigente desde el ${date}.`,
     sections: (who: string | null, email: string | null): { title: string; text: string[] }[] => [
       {
         title: 'Quién responde',

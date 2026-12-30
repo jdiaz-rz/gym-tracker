@@ -4,7 +4,7 @@ import { View } from 'react-native';
 
 import { useT } from '@/i18n';
 import { type Week, dayAsPlanned, saveWeek } from '@/db/week';
-import { firstDay, firstWeek, nextMonday, waitsForMonday } from '@/domain/first-week';
+import { firstDay, firstWeek, waitsForMonday } from '@/domain/first-week';
 import { capitalize, longDate } from '@/domain/logging';
 import type { Routine } from '@/domain/routine';
 import { type Mark, relativeDay, setMark } from '@/domain/week';
@@ -183,11 +183,12 @@ export default function TodayScreen() {
               <CycleRest week={week} routine={state.routine} onChanged={reload} />
             ) : waits ? (
               <RestDay
-                when={capitalize(relativeDay(nextMonday(today), today, t))}
+                when={s.firstDay}
+                see={s.seeWeek}
                 next={firstDay(state.routine)}
                 train={{
                   title: s.startToday,
-                  icon: 'play',
+                  main: true,
                   onPress: () => saveWeek(db, week.weekStart, firstWeek(state.routine, 'hoy', today)).then(changed),
                 }}
               />

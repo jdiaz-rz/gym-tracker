@@ -22,6 +22,8 @@ export const today = {
     waitTitle: 'Empiezas el lunes',
     waitText: 'Esta semana puedes mirar tu rutina.',
     startToday: 'Mejor empezar hoy',
+    firstDay: 'Tu primer día',
+    seeWeek: 'Ver mi semana',
     skippedTitle: 'Día saltado',
     skippedText: (name: string) => `Saltaste ${name} esta semana.`,
     undo: 'Deshacer',

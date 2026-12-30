@@ -109,7 +109,7 @@ export function GymImage({
         />
       ) : null}
       <ImageBrand shape={shape} color={textColor} />
-      {level === null ? null : <ImageLevel shape={shape} color={textColor} level={level} />}
+      {level === null ? null : <ImageLevel shape={shape} level={level} />}
       <Text x={at.side} y={at.kickerY} fontSize={at.kickerSize} {...soft}>
         {text.kicker}
       </Text>

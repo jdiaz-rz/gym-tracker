@@ -106,7 +106,6 @@ export function RecordLive({ recording, onDark }: { recording: RecorderState; on
         <Icon name={sport.icon} size={46} />
       </View>
 
-      {gpsSleeps ? <SaverWarning onDark={onDark} style={{ marginTop: space.lg }} /> : null}
       {intervals ? (
         <View style={{ marginTop: space.lg }}>
           <IntervalCard plan={intervals} ends={ends} now={{ ms, m: live.meters }} />
@@ -193,6 +192,8 @@ export function RecordLive({ recording, onDark }: { recording: RecorderState; on
         ) : paused ? (
           <TextButton title={k.discard} onPress={() => setAsking('descartar')} />
         ) : null}
+        {/* Debajo de los botones, para que no los mueva si se prende a mitad de la salida. */}
+        {gpsSleeps ? <SaverWarning onDark={onDark} /> : null}
       </View>
 
       {live.splits.length ? (

@@ -91,6 +91,7 @@ export default function RootLayout() {
                   <Stack.Screen name="mapa/[id]" options={{ headerShown: false }} />
                   <Stack.Screen name="imagen/[id]" options={{ title: '' }} />
                   <Stack.Screen name="imagen-gym/[cual]" options={{ title: '' }} />
+                  <Stack.Screen name="imagen-nivel" options={{ title: '' }} />
                   <Stack.Screen name="dia/[id]" options={{ title: '' }} />
                   <Stack.Screen name="ejercicio/[id]" options={{ title: '' }} />
                   <Stack.Screen name="sesion/[id]" options={{ title: '' }} />
@@ -107,8 +108,7 @@ export default function RootLayout() {
                   <Stack.Screen name="titulo" options={{ headerShown: false, animation: 'fade' }} />
                   <Stack.Screen name="ajustes" options={{ title: t.titles.settings }} />
                   <Stack.Screen name="ajuste/[seccion]" options={{ title: '' }} />
-                  <Stack.Screen name="politica" options={{ title: t.privacy.policy.title }} />
-                  <Stack.Screen name="condiciones" options={{ title: t.terms.title }} />
+                  <Stack.Screen name="politica" options={{ title: t.privacy.legal.title }} />
                   <Stack.Screen name="cambiar-dia" options={{ title: t.titles.changeDay }} />
                   <Stack.Screen name="editar-hoy" options={{ title: t.titles.editToday }} />
                   <Stack.Screen name="editar-dia/[id]" options={{ title: t.titles.editDay }} />

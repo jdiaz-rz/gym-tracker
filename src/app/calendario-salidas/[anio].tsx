@@ -4,11 +4,11 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback } from 'react';
 
 import { useT } from '@/i18n';
-import { firstOutingDate, listOutings } from '@/db/outings';
+import { firstOutingDate, listOutings, saveSport } from '@/db/outings';
 import { outingMarks } from '@/domain/calendar';
 import { outingSport } from '@/domain/sports';
 import { OutingLegend } from '@/ui/calendar';
-import { useOutingSport } from '@/ui/current-sport';
+import { setSport, useOutingSport } from '@/ui/current-sport';
 import { totalsText } from '@/ui/outing-list';
 import { YearCalendar } from '@/ui/year-calendar';
 
@@ -36,7 +36,12 @@ export default function OutingYearScreen() {
         load={load}
         firstDate={firstDate}
         legend={() => <OutingLegend />}
-        onMonth={(mes) => router.dismissTo({ pathname: '/salidas', params: { mes } })}
+        onMonth={(mes) => {
+          // Se pudo llegar desde otro deporte: el mes abre el historial de este.
+          setSport(sport.id);
+          saveSport(db, sport.id);
+          router.dismissTo({ pathname: '/salidas', params: { mes } });
+        }}
       />
     </>
   );

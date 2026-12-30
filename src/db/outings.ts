@@ -98,6 +98,12 @@ export async function firstOutingDate(db: SQLiteDatabase, sport: OutingSportId):
   return row?.date ?? null;
 }
 
+/** El deporte de la salida más nueva. */
+export async function lastOutingSport(db: SQLiteDatabase): Promise<OutingSportId | null> {
+  const row = await db.getFirstAsync<{ sport: OutingSportId }>('SELECT sport FROM outing ORDER BY date DESC LIMIT 1');
+  return row?.sport ?? null;
+}
+
 export async function getOuting(db: SQLiteDatabase, id: string): Promise<Outing | null> {
   const row = await db.getFirstAsync<OutingRow>(`SELECT ${COLUMNS} FROM outing WHERE id = ?`, id);
   return row && read(row);

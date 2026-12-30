@@ -19,6 +19,7 @@ export const intervals: typeof es = {
   none: 'Without this stretch',
   byTime: 'By time',
   byDistance: 'By distance',
+  unit: { tiempo: 'min', distancia: 'm' },
   own: 'Your own',
   reps: 'Repeats',
   short: (reps, fast) => `${reps} × ${fast}`,

@@ -4,8 +4,7 @@ import { IPHONE } from '../device';
 
 export const bodyLog: typeof es = {
   title: 'Measurements and photos',
-  rowOff: 'Off',
-  rowOn: 'Your body measurements and photos',
+  row: 'How your body changes',
   intro: 'See how your body changes over time. The app doesn’t judge it or set goals.',
   reasons: {
     lock: { title: 'Only you see them', text: 'To open the photos, the app asks for your fingerprint, face or PIN.' },
@@ -134,7 +133,8 @@ export const bodyLog: typeof es = {
     stop: (left) => `Stop the countdown, ${left} left`,
     flip: 'Switch camera',
     askTitle: 'Camera permission needed',
-    askHint: 'It’s only used while this screen is open. You can also choose a photo from the gallery.',
+    askHint: 'It’s only used while this screen is open.',
+    changePose: (pose) => `${pose}. Change position`,
     allow: 'Allow camera',
     noCamera: 'The camera couldn’t be opened. You can choose a photo from the gallery.',
     failed: 'The photo couldn’t be taken. Try again.',

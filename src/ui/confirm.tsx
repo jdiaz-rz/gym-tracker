@@ -3,6 +3,7 @@ import { View } from 'react-native';
 
 import { useT } from '@/i18n';
 import { ZoneContext, space, useTheme } from '@/theme';
+import { BottomSheet } from '@/ui/bottom-sheet';
 import { Icon } from '@/ui/icon';
 import { Txt, SmallButton } from '@/ui/primitives';
 
@@ -14,6 +15,7 @@ export function Confirm({
   yes,
   busy,
   loose,
+  sheet,
   onYes,
   onNo,
 }: {
@@ -27,6 +29,8 @@ export function Confirm({
   busy?: boolean;
   /** Suelta en la pantalla y no dentro de un panel. */
   loose?: boolean;
+  /** Se abre desde abajo, encima de la pantalla: para lo que borra mucho. */
+  sheet?: boolean;
   onYes: () => void;
   onNo: () => void;
 }) {
@@ -40,11 +44,10 @@ export function Confirm({
       </Txt>
     </View>
   );
-  return (
-    <View style={{ padding: space.lg, borderRadius: 18, backgroundColor: loose ? c.surface : c.panel }}>
-      <Txt variant="subheading">{text}</Txt>
+  const body = (
+    <>
       {loses || keeps ? (
-        <View style={{ marginTop: space.md, gap: space.sm }}>
+        <View style={{ marginTop: sheet ? 0 : space.md, gap: sheet ? space.md : space.sm }}>
           {loses ? line('trash', t.common.loses, loses) : null}
           {keeps ? line('check', t.common.keeps, keeps) : null}
         </View>
@@ -54,12 +57,24 @@ export function Confirm({
           {note}
         </Txt>
       ) : null}
-      <ZoneContext value="panel">
+      <ZoneContext value={sheet ? 'float' : 'panel'}>
         <View style={{ marginTop: space.lg, flexDirection: 'row', gap: space.sm }}>
           <SmallButton grow title={t.common.cancel} onPress={onNo} />
           <SmallButton grow title={yes} accent disabled={busy} onPress={onYes} />
         </View>
       </ZoneContext>
+    </>
+  );
+  if (sheet)
+    return (
+      <BottomSheet title={text} plain onClose={onNo}>
+        {body}
+      </BottomSheet>
+    );
+  return (
+    <View style={{ padding: space.lg, borderRadius: 18, backgroundColor: loose ? c.surface : c.panel }}>
+      <Txt variant="subheading">{text}</Txt>
+      {body}
     </View>
   );
 }

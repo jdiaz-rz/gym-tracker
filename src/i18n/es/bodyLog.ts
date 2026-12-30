@@ -3,8 +3,7 @@ import { IPHONE } from '../device';
 
 export const bodyLog = {
   title: 'Medidas y fotos',
-  rowOff: 'Apagado',
-  rowOn: 'Tus medidas y fotos del cuerpo',
+  row: 'Cómo cambia tu cuerpo',
   intro: 'Mira cómo cambia tu cuerpo con el tiempo. La app no opina ni te pone metas.',
   reasons: {
     lock: { title: 'Solo las ves tú', text: 'Para abrir las fotos, la app pide tu huella, tu cara o el PIN.' },
@@ -133,7 +132,8 @@ export const bodyLog = {
     stop: (left: number) => `Parar la cuenta, faltan ${left}`,
     flip: 'Cambiar de cámara',
     askTitle: 'Falta el permiso de la cámara',
-    askHint: 'Solo se usa mientras esta pantalla está abierta. También puedes elegir una foto de la galería.',
+    askHint: 'Solo se usa mientras esta pantalla está abierta.',
+    changePose: (pose: string) => `${pose}. Cambiar de posición`,
     allow: 'Permitir la cámara',
     noCamera: 'No se pudo abrir la cámara. Puedes elegir una foto de la galería.',
     failed: 'No se pudo tomar la foto. Inténtalo otra vez.',

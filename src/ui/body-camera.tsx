@@ -7,15 +7,16 @@ import { BackHandler, Linking, Platform, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
-import type { Pose } from '@/domain/body-log';
+import { POSES, type Pose } from '@/domain/body-log';
 import { OUTLINE_VIEW, OUTLINES } from '@/domain/body-outline';
 import { useT } from '@/i18n';
-import { contentWidth, space } from '@/theme';
+import { ZoneContext, contentWidth, space } from '@/theme';
 import { useFigureSex } from '@/ui/current-figure';
 import { Icon, type IconName } from '@/ui/icon';
 import { shrinkTaken } from '@/ui/photo-files';
 import { Button, Txt } from '@/ui/primitives';
 import { ScreenBar } from '@/ui/screen-bar';
+import { Shield } from '@/ui/shield';
 import type { PhotoLock } from '@/ui/use-photo-lock';
 
 const AWAKE = 'camara';
@@ -32,6 +33,7 @@ export function BodyCamera({
   pose,
   hint,
   whilePicking,
+  onPose,
   onTaken,
   onLibrary,
   onClose,
@@ -40,6 +42,7 @@ export function BodyCamera({
   /** Qué tener en cuenta en esta foto. */
   hint: string;
   whilePicking: PhotoLock['whilePicking'];
+  onPose: (pose: Pose) => void;
   /** Recibe la foto ya achicada. */
   onTaken: (jpeg: string) => Promise<void>;
   onLibrary: () => void;
@@ -125,6 +128,33 @@ export function BodyCamera({
   };
   const usable = allowed === true && ready && !taking;
   const waiting = left !== null || taking;
+  if (allowed === false)
+    return (
+      <ZoneContext value="red">
+        <View style={{ flex: 1, backgroundColor: INK }}>
+          <ScreenBar style="light" />
+          <View style={{ paddingTop: insets.top + 14, paddingHorizontal: 12, alignItems: 'flex-start' }}>
+            <RoundButton icon="close" label={t.bodyLog.close} clear onPress={onClose} />
+          </View>
+          <View style={[contentWidth, { flex: 1, padding: 36, alignItems: 'center', justifyContent: 'center' }]}>
+            <Shield height={104}>
+              <Icon name="photo" size={52} color={WHITE} mono />
+            </Shield>
+            <Txt
+              accessibilityRole="header"
+              variant="title"
+              style={{ marginTop: space.xl, fontSize: 28, lineHeight: 33, textAlign: 'center', color: WHITE }}>
+              {k.askTitle}
+            </Txt>
+            <Txt style={{ marginTop: space.md, textAlign: 'center', color: SOFT }}>{k.askHint}</Txt>
+          </View>
+          <View style={[contentWidth, { padding: space.md, paddingBottom: insets.bottom + 20, gap: space.sm }]}>
+            <Button icon="photo" title={k.allow} onPress={allow} />
+            <Button kind="secondary" icon="gallery" title={t.bodyLog.library} onPress={onLibrary} />
+          </View>
+        </View>
+      </ZoneContext>
+    );
 
   return (
     <View style={{ flex: 1, backgroundColor: '#141415' }}>
@@ -152,24 +182,32 @@ export function BodyCamera({
           paddingBottom: space.sm,
         }}>
         <RoundButton icon="close" label={t.bodyLog.close} clear disabled={taking} onPress={onClose} />
-        <Txt accessibilityRole="header" style={[{ flex: 1, textAlign: 'center', fontWeight: '600' }, SHADOW]}>
-          {t.bodyLog.poses[pose]}
-        </Txt>
+        <View style={{ flex: 1, alignItems: 'center' }}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={k.changePose(t.bodyLog.poses[pose])}
+            accessibilityState={{ disabled: waiting }}
+            disabled={waiting}
+            onPress={() => onPose(POSES[(POSES.indexOf(pose) + 1) % POSES.length])}
+            style={({ pressed }) => ({
+              minHeight: 46,
+              paddingHorizontal: space.lg,
+              borderRadius: 15,
+              backgroundColor: RAISED,
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 10,
+              opacity: pressed ? 0.75 : 1,
+            })}>
+            <Txt style={{ fontSize: 16, fontWeight: '600', color: WHITE }}>{t.bodyLog.poses[pose]}</Txt>
+            <Icon name="down" size={16} color={WHITE} mono />
+          </Pressable>
+        </View>
         <RoundButton icon="profile" label={k.guide} on={guide} onPress={() => setGuide(!guide)} />
       </View>
 
       <View style={{ flex: 1, minHeight: 0, paddingBottom: space.md, justifyContent: 'center' }}>
-        {allowed === false ? (
-          <View style={[contentWidth, { padding: space.xl, gap: space.md }]}>
-            <Txt variant="subheading" style={{ color: WHITE, textAlign: 'center' }}>
-              {k.askTitle}
-            </Txt>
-            <Txt style={{ color: SOFT, textAlign: 'center' }}>{k.askHint}</Txt>
-            <Button title={k.allow} onPress={allow} />
-          </View>
-        ) : guide ? (
-          <Guide pose={pose} />
-        ) : null}
+        {guide ? <Guide pose={pose} /> : null}
       </View>
 
       <View
@@ -247,9 +285,6 @@ export function BodyCamera({
     </View>
   );
 }
-
-/** Sobre una pared clara también se lee. */
-const SHADOW = { color: WHITE, textShadowColor: 'rgba(0,0,0,0.75)', textShadowRadius: 6 } as const;
 
 function Guide({ pose }: { pose: Pose }) {
   const { front, side } = OUTLINES[useFigureSex()];

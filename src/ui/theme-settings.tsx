@@ -8,7 +8,8 @@ import { useT } from '@/i18n';
 import { space, useTheme } from '@/theme';
 import { rememberScheme } from '@/theme/remember';
 import { SCHEMES, SCHEME_KEY, type SchemeChoice, getScheme, setScheme } from '@/theme/scheme';
-import { Card, Txt } from '@/ui/primitives';
+import { Txt } from '@/ui/primitives';
+import { type Fold, FoldRow } from '@/ui/setting-rows';
 
 /** Cada miniatura muestra su tema, sin importar cuál esté puesto. */
 const PAGES = {
@@ -31,7 +32,7 @@ function Page({ of }: { of: keyof typeof PAGES }) {
   );
 }
 
-export function ThemeSettings() {
+export function ThemeSettings(fold: Fold) {
   const c = useTheme();
   const db = useSQLiteContext();
   const k = useT().settings.theme;
@@ -43,7 +44,7 @@ export function ThemeSettings() {
     setSetting(db, SCHEME_KEY, next);
   };
   return (
-    <Card style={{ paddingVertical: 14, paddingHorizontal: space.md }}>
+    <FoldRow icon="light" title={k.title} value={k.names[choice]} {...fold}>
       <View accessibilityRole="radiogroup" accessibilityLabel={k.title} style={{ flexDirection: 'row', gap: 10 }}>
         {SCHEMES.map((s) => (
           <Pressable
@@ -87,6 +88,6 @@ export function ThemeSettings() {
       <Txt variant="small" muted style={{ marginTop: space.md, marginHorizontal: space.xs }}>
         {k.hint}
       </Txt>
-    </Card>
+    </FoldRow>
   );
 }

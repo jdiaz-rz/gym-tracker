@@ -171,3 +171,13 @@ Sale del tablero «App de entrenamiento: interfaz premium» de Julián. Todo va 
 - **Está ocupada:** al dejar un ejercicio para después se pasa derecho al siguiente, con «Deshacer», y no a la lista.
 - **Resumen del año:** conserva el cuerpo en 3D.
 - **Imagen del entreno, elegir ejercicios:** los ejercicios se marcan ahí mismo, en «Datos», y no en otra pantalla.
+
+## Tablero del 29 de diciembre: datos, Ajustes, salidas y cámara
+
+- **Nombre en la política:** el tablero escribe «Julián Díaz»; se dejó el nombre completo, porque la ley pide identificar al responsable.
+- **Cámara:** el tablero dice «Ya»; se dejó «Al instante», que Julián pidió. Las tres posiciones se cambian tocando su nombre.
+- **Pantalla negra:** al soltar el candado vuelve de una a la salida; el tablero pone antes una pantalla más con un botón.
+- **Aviso del ahorro de batería:** grabando va debajo de los botones, como en el tablero, para no moverlos si se prende a mitad de la salida.
+- **Ajustes:** «Tu reloj» solo sale si la app puede leerlo; sin él, el grupo se llama «Avisos y widget».
+- **Copia de seguridad:** abierta conserva la copia automática, el aviso si nunca se ha hecho una y «Deshacer importación», que el tablero no trae.
+- **Imagen del nivel:** los fondos son los que ya están ganados al llegar al primer título; en las demás imágenes el nivel es solo la insignia.

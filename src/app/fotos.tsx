@@ -151,6 +151,7 @@ function Photos({
           pose={pose}
           hint={same.some((p) => p.date === today) ? k.replaces : same.length ? k.shoot.stand : k.addHint}
           whilePicking={whilePicking}
+          onPose={setPose}
           onTaken={async (jpeg) => {
             await save(today, jpeg);
             setShooting(false);

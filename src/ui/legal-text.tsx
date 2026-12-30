@@ -1,42 +1,87 @@
-// Los textos legales completos, la política de datos y las condiciones de uso: en su pantalla y dentro del aviso del comienzo.
+// La política de datos y las condiciones de uso, juntas: se cambia de una a otra arriba y cada parte se abre al tocarla.
+// Van en su pantalla y dentro del aviso del comienzo.
+import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
 import { fullDayMonth } from '@/domain/logging';
 import { POLICY } from '@/domain/privacy';
 import { useT } from '@/i18n';
 import { contentWidth, space, useTheme } from '@/theme';
-import { ScreenTitle, Txt } from '@/ui/primitives';
+import { Button, CARD_BLEED, ScreenTitle, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
+import { Segments } from '@/ui/segments';
+import { FoldRow, RowsCard } from '@/ui/setting-rows';
 
 export type LegalId = 'politica' | 'condiciones';
 
-export function LegalText({ id }: { id: LegalId }) {
-  const c = useTheme();
+export function LegalText({ first }: { first: LegalId }) {
   const t = useT();
-  const k = t.privacy.policy;
-  const sections = id === 'politica' ? k.sections(POLICY.responsible, POLICY.email) : t.terms.sections;
+  const { policy, legal } = t.privacy;
+  const [id, setId] = useState(first);
+  const sections = id === 'politica' ? policy.sections(POLICY.responsible, POLICY.email) : t.terms.sections;
   return (
-    <View style={{ gap: space.xl }}>
-      <Txt variant="small" muted>
-        {k.version(POLICY.version, fullDayMonth(POLICY.from, '', t))}
+    <View>
+      <View style={{ marginHorizontal: -CARD_BLEED }}>
+        <Segments
+          options={[
+            { value: 'politica', label: policy.title },
+            { value: 'condiciones', label: t.terms.title },
+          ]}
+          value={id}
+          onChange={setId}
+        />
+      </View>
+      <Txt variant="small" muted style={{ marginTop: 14, marginBottom: space.md }}>
+        {id === 'politica' ? policy.version(POLICY.version, fullDayMonth(POLICY.from, '', t)) : t.terms.intro}
       </Txt>
-      {sections.map((s) => (
-        <View key={s.title} style={{ gap: space.sm }}>
-          <Txt variant="heading" accessibilityRole="header">
-            {s.title}
-          </Txt>
-          {s.text.map((p) => (
-            <Txt key={p} style={{ lineHeight: 23, color: c.textSoft }}>
-              {p}
-            </Txt>
-          ))}
-        </View>
-      ))}
+      <Sections key={id} sections={sections} openAll={legal.openAll} closeAll={legal.closeAll} />
     </View>
   );
 }
 
-export function LegalScreen({ id }: { id: LegalId }) {
+function Sections({
+  sections,
+  openAll,
+  closeAll,
+}: {
+  sections: { title: string; text: string[] }[];
+  openAll: string;
+  closeAll: string;
+}) {
+  const c = useTheme();
+  const [open, setOpen] = useState<number[]>([0]);
+  const all = open.length === sections.length;
+  return (
+    <>
+      <RowsCard style={{ paddingVertical: 0 }}>
+        {sections.map((s, i) => (
+          <FoldRow
+            key={s.title}
+            title={s.title}
+            open={open.includes(i)}
+            onToggle={() => setOpen(open.includes(i) ? open.filter((x) => x !== i) : [...open, i])}>
+            <View style={{ gap: space.md }}>
+              {s.text.map((p) => (
+                <Txt key={p} style={{ lineHeight: 23, color: c.textSoft }}>
+                  {p}
+                </Txt>
+              ))}
+            </View>
+          </FoldRow>
+        ))}
+      </RowsCard>
+      <View style={{ marginTop: space.lg, marginHorizontal: -CARD_BLEED }}>
+        <Button
+          kind="secondary"
+          title={all ? closeAll : openAll}
+          onPress={() => setOpen(all ? [] : sections.map((_, i) => i))}
+        />
+      </View>
+    </>
+  );
+}
+
+export function LegalScreen() {
   const c = useTheme();
   const t = useT();
   return (
@@ -46,10 +91,8 @@ export function LegalScreen({ id }: { id: LegalId }) {
         contentWidth,
         { padding: space.xl, paddingTop: space.xs, paddingBottom: space.xxl + REST_BAR_SPACE },
       ]}>
-      <ScreenTitle style={{ marginBottom: space.md }}>
-        {id === 'politica' ? t.privacy.policy.title : t.terms.title}
-      </ScreenTitle>
-      <LegalText id={id} />
+      <ScreenTitle style={{ marginBottom: space.lg }}>{t.privacy.legal.title}</ScreenTitle>
+      <LegalText first="politica" />
     </ScrollView>
   );
 }
