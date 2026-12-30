@@ -172,6 +172,8 @@ it('arma los datos inventados y la lista de pantallas', async () => {
     ['ajuste-avisos', 'ajuste/avisos'],
     ['ajuste-cuerpo', 'ajuste/cuerpo'],
     ['ajuste-discos', 'ajuste/discos'],
+    ['ajuste-datos', 'ajuste/datos'],
+    ['politica', 'politica'],
     ['avisos', 'avisos'],
     ['nivel', 'nivel'],
     ['logros', 'logros'],
