@@ -1,7 +1,7 @@
-// La política de datos y los permisos que pide la app. El texto está en `src/i18n/*/privacy.ts`.
+// La política de datos, las condiciones de uso y los permisos que pide la app. Los textos: `src/i18n/*/privacy.ts` y `terms.ts`.
 
 export const POLICY = {
-  /** Sube cuando cambia algo importante de lo que se explica: la app vuelve a pedir el permiso. */
+  /** De los dos textos. Sube cuando cambia algo importante: la app vuelve a pedir que se acepten. */
   version: 1,
   from: '2026-12-29',
   /** Cómo quiere aparecer quien hace la app. Obligatorio, con el correo, antes de publicarla. */

@@ -38,6 +38,7 @@ import { level } from './en/level';
 import { achievements, streak } from './en/streak';
 import { sports } from './en/sports';
 import { summary } from './en/summary';
+import { terms } from './en/terms';
 import { today } from './en/today';
 import { week } from './en/week';
 import { welcome } from './en/welcome';
@@ -56,6 +57,7 @@ export const en: Dict = {
   routines,
   progress,
   privacy,
+  terms,
   profile,
   discomfort,
   assisted,

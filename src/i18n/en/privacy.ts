@@ -19,9 +19,14 @@ export const privacy: typeof reference = {
       where: { title: 'Where', text: `On this phone, in the backups you make and, if you have it on, in ${cloud}.` },
       apart: { title: 'The most sensitive part is asked separately', text: optional },
       yours: { title: 'You’re in charge', text: 'You can see it, correct it or delete it in Settings, Your data.' },
+      training: {
+        title: 'You decide how you train',
+        text: 'What it suggests is general guidance: it doesn’t replace a doctor or a coach.',
+      },
     },
-    policy: 'Read the full policy',
-    adult: 'By accepting you confirm you are 18 or older and allow this data to be saved.',
+    policy: 'Read the data policy',
+    terms: 'Read the terms of use',
+    adult: 'By accepting you confirm you are 18 or older, allow this data to be saved and accept the terms of use.',
     accept: 'Accept and continue',
     refuse: 'Don’t accept',
   },
@@ -49,7 +54,7 @@ export const privacy: typeof reference = {
   mine: {
     title: 'Your data',
     row: 'What is saved, permissions and delete everything',
-    group: 'Privacy',
+    group: 'Privacy and terms',
     intro: 'It’s on this phone and in the backups you make. Whoever made the app doesn’t receive it.',
     stored: 'What is saved',
     kinds: {

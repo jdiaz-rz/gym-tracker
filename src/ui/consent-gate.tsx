@@ -14,7 +14,7 @@ import { welcomePending } from '@/ui/first-time';
 import { TextButton } from '@/ui/pieces';
 import { Button, Txt } from '@/ui/primitives';
 import { type Asking, checkConsent, useAsking } from '@/ui/privacy-gate';
-import { PolicyText } from '@/ui/privacy-policy';
+import { type LegalId, LegalText } from '@/ui/legal-text';
 import { Reason, RowsCard } from '@/ui/setting-rows';
 import { WelcomeFooter, WelcomeTitle } from '@/ui/welcome-page';
 
@@ -70,7 +70,7 @@ function DataConsent({ asking }: { asking: Asking }) {
   const c = useTheme();
   const t = useT();
   const k = t.privacy.ask;
-  const [page, setPage] = useState<'aviso' | 'politica' | 'no'>('aviso');
+  const [page, setPage] = useState<'aviso' | LegalId | 'no'>('aviso');
   const accept = useAccept(asking);
   const { answer } = asking;
   useBack(() => {
@@ -79,10 +79,13 @@ function DataConsent({ asking }: { asking: Asking }) {
     else BackHandler.exitApp();
   });
   if (page === 'no') return <Refused asking={asking} again={() => setPage('aviso')} />;
-  if (page === 'politica')
+  if (page !== 'aviso')
     return (
-      <Page key="politica" title={t.privacy.policy.title} footer={<Back onPress={() => setPage('aviso')} />}>
-        <PolicyText />
+      <Page
+        key={page}
+        title={page === 'politica' ? t.privacy.policy.title : t.terms.title}
+        footer={<Back onPress={() => setPage('aviso')} />}>
+        <LegalText id={page} />
       </Page>
     );
   return (
@@ -105,9 +108,11 @@ function DataConsent({ asking }: { asking: Asking }) {
         <Reason icon="phone" {...k.points.where} />
         <Reason icon="lock" {...k.points.apart} />
         <Reason icon="check" {...k.points.yours} />
+        <Reason icon="gym" {...k.points.training} />
       </RowsCard>
       <View style={{ marginTop: space.sm }}>
         <TextButton title={k.policy} onPress={() => setPage('politica')} />
+        <TextButton title={k.terms} onPress={() => setPage('condiciones')} />
       </View>
     </Page>
   );

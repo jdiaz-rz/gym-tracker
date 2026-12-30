@@ -184,6 +184,12 @@ export default function SettingsScreen() {
       <SectionLabel>{t.privacy.mine.group}</SectionLabel>
       <RowsCard>
         <SettingRow icon="lock" title={k.sections.datos} detail={t.privacy.mine.row} onPress={open('datos')} />
+        <SettingRow
+          icon="note"
+          title={t.terms.title}
+          detail={t.terms.row}
+          onPress={() => router.push('/condiciones')}
+        />
       </RowsCard>
     </ScrollView>
   );

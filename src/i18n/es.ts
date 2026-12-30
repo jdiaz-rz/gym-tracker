@@ -38,6 +38,7 @@ import { level } from './es/level';
 import { achievements, streak } from './es/streak';
 import { sports } from './es/sports';
 import { summary } from './es/summary';
+import { terms } from './es/terms';
 import { today } from './es/today';
 import { week } from './es/week';
 import { welcome } from './es/welcome';
@@ -54,6 +55,7 @@ export const es = {
   routines,
   progress,
   privacy,
+  terms,
   profile,
   discomfort,
   assisted,

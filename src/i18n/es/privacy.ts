@@ -22,9 +22,15 @@ export const privacy = {
       },
       apart: { title: 'Lo más delicado se pregunta aparte', text: optional },
       yours: { title: 'Tú mandas', text: 'Puedes verlo, corregirlo o borrarlo en Ajustes, Tus datos.' },
+      training: {
+        title: 'Tú decides cómo entrenas',
+        text: 'Lo que propone es orientación general: no reemplaza a un médico ni a un entrenador.',
+      },
     },
-    policy: 'Leer la política completa',
-    adult: 'Al aceptar confirmas que tienes 18 años o más y autorizas guardar estos datos.',
+    policy: 'Leer la política de datos',
+    terms: 'Leer las condiciones de uso',
+    adult:
+      'Al aceptar confirmas que tienes 18 años o más, autorizas guardar estos datos y aceptas las condiciones de uso.',
     accept: 'Aceptar y seguir',
     refuse: 'No aceptar',
   },
@@ -51,7 +57,7 @@ export const privacy = {
   mine: {
     title: 'Tus datos',
     row: 'Qué se guarda, permisos y borrar todo',
-    group: 'Privacidad',
+    group: 'Privacidad y condiciones',
     intro: 'Están en este celular y en las copias que hagas. Quien hizo la app no los recibe.',
     stored: 'Lo que hay guardado',
     kinds: {
