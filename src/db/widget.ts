@@ -87,9 +87,11 @@ export async function loadWidgetDays(db: SQLiteDatabase, today: string): Promise
         kind: 'entreno',
         name: day.name,
         muscles: musclesOf(day),
+        names: day.exercises.map((e) => nameToday(e, progress)),
         parts: day.exercises.map((e) => [Math.min(progress[e.id]?.done ?? 0, e.sets), e.sets]),
         next: next && {
           id: next.id,
+          at: day.exercises.indexOf(next),
           name: nameToday(next, progress),
           set: (progress[next.id]?.done ?? 0) + 1,
           of: next.sets,

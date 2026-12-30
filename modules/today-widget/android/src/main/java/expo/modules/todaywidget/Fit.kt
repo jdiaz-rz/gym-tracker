@@ -19,7 +19,9 @@ internal enum class Fit(val width: Float, val height: Float) {
   TALL_MEDIUM(230f, 180f),
   WIDE(300f, 160f),
   TALL_WIDE(300f, 180f),
-  WIDEST(320f, 180f);
+  WIDEST(320f, 180f),
+  /** Cuatro filas: solo el de Hoy tiene más que decir. */
+  TALLEST(300f, 360f);
 
   /** Con menos alto que dos filas se lee mejor en un renglón que apretado. */
   val isBar get() = height < 160f
@@ -28,4 +30,5 @@ internal enum class Fit(val width: Float, val height: Float) {
   val isWide get() = width >= 300f
   val isSquare get() = isNarrow && !isBar
   val isTall get() = height >= 180f
+  val isTallest get() = this == TALLEST
 }

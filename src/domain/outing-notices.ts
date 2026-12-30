@@ -11,6 +11,8 @@ export type NoticeText = { title: string; body: string };
 
 /** Menos de esto entre dos parciales es «al mismo ritmo»: el GPS no da para más. */
 const SAME_SEC = 3;
+/** Los parciales que caben en el widget más grande. */
+const SPLITS_SHOWN = 3;
 /** Con menos recorrido, el ritmo de toda la salida no dice nada. */
 const SHORT_M = 50;
 
@@ -49,7 +51,25 @@ export type Going = {
   target: PlanAmount | null;
   /** El tramo de los intervalos en que va. */
   leg?: { name: string; left: PlanAmount; part: number } | null;
+  /** ms al completar cada parcial. */
+  splits?: number[];
 };
+
+/** Los últimos parciales, con lo rápido que fue cada uno: «5:24 / Km 1». */
+export function lastSplits(sport: Pick<OutingSport, 'speed' | 'splitM'>, splits: number[], t: Dict) {
+  const k = t.widget.outing.live;
+  const km = sport.splitM / 1000;
+  const from = Math.max(splits.length - SPLITS_SHOWN, 0);
+  return {
+    label: k.each(km, sport.speed === 'velocidad' ? 'km/h' : ''),
+    list: splits.slice(from).map((ms, i) => {
+      const n = from + i;
+      const durationSec = Math.round((ms - (splits[n - 1] ?? 0)) / 1000);
+      const speed = speedParts({ durationSec, distanceM: sport.splitM }, sport, t);
+      return { n: speed?.value ?? durationText(durationSec), unit: k.km((n + 1) * km) };
+    }),
+  };
+}
 
 /** Lo que falta para lo de hoy, en número y palabra: "580 m" y "te faltan". */
 function leftOf(target: PlanAmount, { meters, movingMs }: Going, t: Dict): [string, string] {
@@ -63,8 +83,8 @@ function leftOf(target: PlanAmount, { meters, movingMs }: Going, t: Dict): [stri
   return [left < 1000 ? `${Math.ceil(left / 10) * 10} m` : distanceText(left, t), k.left];
 }
 
-/** Lo que dice el widget de Tu salida mientras se graba, en pedazos para cada tamaño. */
-function liveWidget(sport: Pick<OutingSport, 'id' | 'speed'>, now: Going, time: string, t: Dict) {
+/** Lo que dicen los widgets de Hoy y Tu salida mientras se graba, en pedazos para cada tamaño. */
+function liveWidget(sport: Pick<OutingSport, 'id' | 'speed' | 'splitM'>, now: Going, time: string, t: Dict) {
   const k = t.widget.outing.live;
   const { meters, movingMs, paused, mps, target } = now;
   // Quieto o en pausa no hay ritmo de ahora: se dice el de toda la salida.
@@ -83,11 +103,12 @@ function liveWidget(sport: Pick<OutingSport, 'id' | 'speed'>, now: Going, time: 
     paceUnit: pace?.long ?? '',
     paceShort: pace?.short ?? '',
     left: target ? leftOf(target, now, t) : ['', ''],
+    splits: lastSplits(sport, now.splits ?? [], t),
   };
 }
 
 /** El aviso fijo de la salida (`LiveOuting` de `modules/rest-alarm`). En pausa el tiempo va escrito: no avanza. */
-export function outingNotice(sport: Pick<OutingSport, 'id' | 'speed'>, now: Going, t: Dict) {
+export function outingNotice(sport: Pick<OutingSport, 'id' | 'speed' | 'splitM'>, now: Going, t: Dict) {
   const k = t.record.going;
   const { meters, movingMs, paused, target, leg } = now;
   const speed = !paused && now.mps && speedText({ distanceM: 1000, durationSec: 1000 / now.mps }, sport, t);

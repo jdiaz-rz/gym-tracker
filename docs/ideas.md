@@ -15,6 +15,7 @@ Para otro gesto así: que se sepa que existe, con un botón que haga lo mismo o 
 
 ## Widgets: lo que falta ver (2026-12-27)
 
+- Lo agregado el 30 de diciembre (Hoy muy grande y hace días sin abrir) compila, pero no se ha visto en ningún celular.
 - Los del segundo diseño (2026-12-28) se vieron en el celular simulado: todos los estados, descansando, grabando y en pausa. Falta: con la app cerrada a la mitad de una salida, y en la cuadrícula de Samsung.
 
 ## Nuevo deporte (dejado para después el 29 de diciembre de 2026)
@@ -30,5 +31,5 @@ Para otro gesto así: que se sepa que existe, con un botón que haga lo mismo o 
 - Datos y permisos, hechos el 29 de diciembre. Falta el correo de Fortka en `src/domain/privacy.ts`. Antes de publicar: dirección y teléfono del responsable (los pide el Decreto 1377 de 2013), revisar con un abogado (también las condiciones de uso) y poner la política en una página web. Con cuentas: política nueva (sube la versión), en qué país se guarda y repetir la revisión de seguridad.
 - Nombre «Fortka», revisado el 29 de diciembre: sin resultados en el registro de marcas de Colombia (SIPI, `*fortka*`), en App Store ni en Google Play. Parecidas en Colombia, todas de otras clases (suplementos, alimentos, abonos): FORTICAPS, FORTICAO, FORTICAN. `fortka.com` tiene dueño; `.app`, `.co`, `.fit` y `.com.co` parecen libres. Falta mirar marcas de otros países y, antes de publicar, registrar la marca (clases 9 y 41).
 - En iPhone los datos del reloj salen de Apple Salud, no de Health Connect. Los Galaxy Watch4 y posteriores no funcionan con iPhone.
-- Hecho el 30 de diciembre con `expo-widgets`: el descanso y la salida en la pantalla bloqueada y en la isla, y el widget de Hoy pequeño y mediano. Del diseño de iPhone queda para después el widget grande y los botones del descanso (−15, +15, Saltar), que piden iOS 17. «Tu semana» y «Tu salida» no están dibujados para iPhone. En la prueba del 30 de diciembre las tarjetas y la isla salieron bien; el widget salió en blanco (al iPhone no se le puede guardar un dato vacío) y quedó corregido, falta volver a verlo. También falta ver si la tarjeta se pone roja sola al acabarse el descanso.
+- Hecho el 30 de diciembre con `expo-widgets`: el descanso y la salida en la pantalla bloqueada y en la isla, y el widget de Hoy pequeño y mediano. El mismo día, con el diseño nuevo: Hoy grande, «Tu semana», «Tu salida» y los botones del descanso (−15, +15, Saltar; desde iOS 17), sin ver todavía en el iPhone simulado. En la prueba del 30 de diciembre las tarjetas y la isla salieron bien; el widget salió en blanco (al iPhone no se le puede guardar un dato vacío) y quedó corregido, falta volver a verlo. También falta ver si la tarjeta se pone roja sola al acabarse el descanso.
 - Faltan la copia automática y el reloj (Apple Salud).

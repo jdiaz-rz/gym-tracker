@@ -1,7 +1,7 @@
 import { es } from '@/i18n/es';
 
 import type { PlanAmount } from '../outing-plan';
-import { outingNotice, splitNotice, targetNotice } from '../outing-notices';
+import { lastSplits, outingNotice, splitNotice, targetNotice } from '../outing-notices';
 import { outingSport } from '../sports';
 
 const run = outingSport('running')!;
@@ -58,6 +58,7 @@ it('el aviso fijo dice cuánto lleva; el tiempo lo pone Android, menos en pausa'
       paceUnit: 'min por km',
       paceShort: 'por km',
       left: ['', ''],
+      splits: { label: 'Cada kilómetro', list: [] },
     },
   });
   expect(outingNotice(run, { ...now, mps: null }, es).line).toBe('Llevas %s');
@@ -71,4 +72,20 @@ it('el aviso fijo dice cuánto lleva; el tiempo lo pone Android, menos en pausa'
   expect(left({ distanceM: 10000, durationSec: null })).toEqual(['6,58 km', 'te faltan']);
   expect(left({ distanceM: 3000, durationSec: null })).toEqual(['¡Listo!', 'lo de hoy']);
   expect(left({ distanceM: null, durationSec: 1800 })).toEqual(['12 min', 'te faltan']);
+});
+
+it('el widget más grande dice los últimos parciales', () => {
+  const splits = [324_000, 655_000, 993_000, 1_330_000];
+  expect(lastSplits(run, splits, es)).toEqual({
+    label: 'Cada kilómetro',
+    list: [
+      { n: '5:31', unit: 'Km 2' },
+      { n: '5:38', unit: 'Km 3' },
+      { n: '5:37', unit: 'Km 4' },
+    ],
+  });
+  expect(lastSplits(bike, [918_000], es)).toEqual({
+    label: 'Cada 5 km, en km/h',
+    list: [{ n: '19,6', unit: 'Km 5' }],
+  });
 });

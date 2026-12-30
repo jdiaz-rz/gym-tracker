@@ -23,8 +23,6 @@ import {
 } from '@expo/ui/swift-ui/modifiers';
 import type { LiveActivityEnvironment } from 'expo-widgets';
 
-import type { Ground } from './art';
-
 export type OutingProps = {
   /** «Grabando», o «En pausa» y, donde cabe, «En pausa hace». */
   label: string;
@@ -43,7 +41,7 @@ export type OutingProps = {
   part: number | null;
   app: string;
   folder: string;
-  icon: Record<Ground, string>;
+  icon: Record<'dark' | 'light' | 'island', string>;
   mark: Record<'dark' | 'light', string>;
 };
 
@@ -53,7 +51,7 @@ export const outingLayout = (p: OutingProps, env: LiveActivityEnvironment) => {
   const ground = env.colorScheme === 'light' ? 'light' : 'dark';
   const c = {
     dark: { back: '#141414', text: '#f2f2f2', dim: '#8f8f8f', soft: '#a3a3a3', red: '#b32424', wait: '#d9a441' },
-    light: { back: '#ffffff', text: '#0f0f0f', dim: '#6b6b6b', soft: '#585858', red: '#b32424', wait: '#8a5a00' },
+    light: { back: '#ffffff', text: '#0f0f0f', dim: '#6b6b6b', soft: '#585858', red: '#a31e1e', wait: '#8a5a00' },
     island: { back: '#000000', text: '#ffffff', dim: '#a3a3a3', soft: '#a3a3a3', red: '#e0413c', wait: '#e0ac4a' },
   };
   type Tones = typeof c.dark;
@@ -107,7 +105,7 @@ export const outingLayout = (p: OutingProps, env: LiveActivityEnvironment) => {
       {words(p.unit, 'FortkaTitulo', size * 0.42, paused ? tones.dim : tones.text)}
     </HStack>
   );
-  // Las tres columnas miden lo mismo: así los números no se corren mientras cambian.
+  // Las columnas miden lo mismo: así los números no se corren mientras cambian.
   const column = (key: string, number: ReturnType<typeof words>, unit: string, tones: Tones) => (
     <VStack key={key} alignment="leading" spacing={3} modifiers={[frame({ maxWidth: Infinity, alignment: 'leading' })]}>
       {number}
@@ -125,17 +123,18 @@ export const outingLayout = (p: OutingProps, env: LiveActivityEnvironment) => {
           tones,
         )}
         {p.figures.map((f, i) => column(String(i), words(f.n, 'FortkaTitulo', size, color), f.unit, tones))}
+        {p.figures.length < 2 ? <Spacer minLength={0} /> : null}
       </HStack>
     );
   };
-  const bar = (color: string) =>
+  const bar = (color: string, dull = '#6a6a6a') =>
     p.part === null ? null : (
       <ProgressView
         value={p.part}
         modifiers={[
           progressViewStyle('linear'),
           labelsHidden(),
-          tint(paused ? '#6a6a6a' : color),
+          tint(paused ? dull : color),
           frame({ height: 4, alignment: 'top' }),
           clipped(),
           scaleEffect({ x: 1, y: 1.25 }),
@@ -173,7 +172,7 @@ export const outingLayout = (p: OutingProps, env: LiveActivityEnvironment) => {
           <HStack modifiers={[opacity(paused ? 0.5 : 1)]}>{picture(p.icon[ground], 42)}</HStack>
         </HStack>
         <HStack modifiers={[padding({ top: 7 })]}>{figures(19, card)}</HStack>
-        {bar(card.red)}
+        {bar(card.red, ground === 'light' ? '#8f8f8f' : '#6a6a6a')}
       </VStack>
     ),
     compactLeading: paused ? pause(15, island.wait) : picture(p.icon.island, 25),
@@ -186,10 +185,10 @@ export const outingLayout = (p: OutingProps, env: LiveActivityEnvironment) => {
             progressViewStyle('circular'),
             labelsHidden(),
             tint(paused ? island.wait : island.red),
-            frame({ width: 28, height: 28 }),
+            frame({ width: 32, height: 32 }),
           ]}
         />
-        {paused ? pause(11, island.wait) : picture(p.icon.island, 17)}
+        {paused ? pause(13, island.wait) : picture(p.icon.island, 20)}
       </ZStack>
     ),
     expandedLeading: (

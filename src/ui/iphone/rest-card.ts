@@ -3,7 +3,7 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { loadMusclesOf } from '@/db/muscle-work';
 import type { Muscle } from '@/domain/anatomy';
-import { FIGURES, type Figure, halfOf } from '@/domain/figures-2d';
+import { FIGURES, type Figure } from '@/domain/figures-2d';
 import type { RestTimer } from '@/domain/rest';
 import { restWords } from '@/domain/rest-notice';
 import { bodyOf } from '@/domain/widget';
@@ -12,14 +12,17 @@ import type { Dict } from '@/i18n/es';
 import { figureSexNow } from '@/ui/current-figure';
 
 import { type Art, WidgetArt } from '../../../modules/widget-art';
-import { type Ground, bodyArt, iconArt, markArt } from './art';
+import { type Ground, bustArt, iconArt, markArt } from './art';
 import { CARDS } from './cards';
+import { restButtons } from './rest-buttons';
 import type { RestProps } from './rest-layout';
 
-const GROUNDS: Ground[] = ['dark', 'light', 'red', 'island'];
-/** Con más letras, el nombre no cabe junto a las casillas de las series. */
-const LONG_NAME = 20;
-const MANY_SETS = 6;
+const GROUNDS = ['dark', 'light', 'red', 'island'] as const;
+/** Las casillas de las series que caben junto al reloj, y con un reloj de diez minutos o más. */
+const MOST_SETS = { short: 5, long: 3 };
+
+/** Lo más ancho que se ve el músculo. */
+const BUST = 62;
 
 type Pictures = Pick<RestProps, 'icon' | 'mark' | 'bust'>;
 
@@ -31,30 +34,35 @@ export function restArts(muscles: Muscle[], figure: Figure): { arts: Art[]; name
     return art.name;
   };
   const each = (make: (ground: Ground) => Art) =>
-    Object.fromEntries(GROUNDS.map((g) => [g, add(make(g))])) as Record<Ground, string>;
+    Object.fromEntries(GROUNDS.map((g) => [g, add(make(g))])) as Record<(typeof GROUNDS)[number], string>;
   const body = bodyOf(muscles, figure);
-  const side = halfOf(figure, new Set(muscles)).back ? 'back' : 'front';
+  const bust = body && bustArt(figure, body, 'dark', BUST);
   const names = {
     icon: each((g) => iconArt('dumbbell', 24, g)),
     mark: {
-      dark: add(markArt(14, '#a3a3a3')),
-      light: add(markArt(14, '#585858')),
-      red: add(markArt(14, '#f0d2d2')),
+      dark: add(markArt(16, '#b32424')),
+      light: add(markArt(16, '#a31e1e')),
+      red: add(markArt(16, '#ffffff')),
     },
-    bust: body && each((g) => bodyArt(figure, body, g, { width: 52, sides: [side] })),
+    bust: body && bust && { ...each((g) => bustArt(figure, body, g, BUST)), tall: bust.height / bust.width },
   };
   return { arts, names };
 }
 
-export function restProps(timer: RestTimer, pictures: Pictures, folder: string, t: Dict): RestProps {
+export function restProps(
+  timer: RestTimer,
+  pictures: Pictures,
+  { folder, hasButtons }: { folder: string; hasButtons: boolean },
+  t: Dict,
+): RestProps {
   const { next } = timer;
   const { from, to, name, set } = restWords(timer, t);
   const r = t.session.rest;
-  const marks = next && next.exerciseName.length <= LONG_NAME && next.of <= MANY_SETS;
+  const marks = next && next.of <= (to - from >= 600_000 ? MOST_SETS.long : MOST_SETS.short);
   return {
     from,
     to,
-    label: r.title,
+    label: next ? t.widget.turnIn : r.title,
     over: next ? r.turn : r.title,
     title: r.overTwo,
     now: r.now,
@@ -62,7 +70,7 @@ export function restProps(timer: RestTimer, pictures: Pictures, folder: string, 
     set,
     done: marks ? next.set - 1 : 0,
     of: marks ? next.of : 0,
-    app: 'Fortka',
+    buttons: hasButtons ? restButtons(t) : [],
     folder,
     ...pictures,
   };
@@ -92,7 +100,7 @@ export async function showRest(db: SQLiteDatabase, timer: RestTimer): Promise<vo
   const mine = ++turn;
   try {
     const t = texts();
-    const props = restProps(timer, await picturesFor(db, timer.next?.exerciseId, CARDS.folder), CARDS.folder, t);
+    const props = restProps(timer, await picturesFor(db, timer.next?.exerciseId, CARDS.folder), CARDS, t);
     if (mine !== turn) return;
     const { url } = restWords(timer, t);
     const ends = new Date(timer.endsAt);

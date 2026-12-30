@@ -89,7 +89,7 @@ function nextCard({ of, due }: Next, date: string, t: Dict): WidgetCard {
       bar: { icon, title: t.plan.change.other(day, what), text: k.notToday },
       small: { icon, title: day, text: amountText(due.values, t) },
     },
-    { url: sportUrl(icon) },
+    { kind: 'proxima', url: sportUrl(icon) },
   );
 }
 
@@ -117,7 +117,7 @@ function anyCard(all: SportOutings[], date: string, t: Dict): WidgetCard {
       bar: { icon, title: k.goOut, text: short, button: record },
       small: { icon, title: k.recordOuting },
     },
-    { url: record.url },
+    { kind: 'sinPlan', url: record.url },
   );
 }
 

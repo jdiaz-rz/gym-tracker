@@ -120,14 +120,18 @@ final class Recorrido: XCTestCase {
     springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.035)).press(forDuration: 1.2)
     sleep(1)
     shot("isla-1-abierta")
+    // Con quince segundos más, el descanso se acaba a los 45 de guardar la serie.
+    if !press(["+15 s"], "isla") { look("isla-2-boton") }
+    sleep(1)
+    shot("isla-2-quince-mas")
     XCUIDevice.shared.press(.home)
     guard pressLock() else { return note("descanso: no se pudo apagar la pantalla") }
     sleep(1)
     _ = pressLock()
     until(20)
     shot("bloqueado-1-descanso")
-    // Se acaba a los 30 segundos. La tarjeta se pone roja cuando el iPhone quiera: por eso dos fotos.
-    for seconds in [45, 100] {
+    // La tarjeta se pone roja cuando el iPhone quiera: por eso dos fotos.
+    for seconds in [60, 115] {
       until(TimeInterval(seconds) - 3)
       _ = pressLock()
       sleep(1)
@@ -142,67 +146,19 @@ final class Recorrido: XCTestCase {
     shot("widget-7-despues")
   }
 
-  /// Pone el widget de Hoy en sus dos tamaños, junto al icono: así sale en todo lo que se ve por fuera de la app.
+  /// Pone los widgets junto al icono: así salen en todo lo que se ve por fuera de la app.
   @MainActor func test0Widget() throws {
     _ = launch()
     // El widget se escribe a los segundos de abrir la app, y otra vez al salir.
     sleep(6)
     XCUIDevice.shared.press(.home)
     sleep(3)
-    for size in 0...1 { addWidget(size) }
+    // En la lista van uno por página: Hoy en sus tres tamaños, Tu semana en dos y Tu salida en dos.
+    addWidget("pequeno", page: 0)
+    addWidget("mediano", page: 1)
+    addWidget("semana", page: 4, seeUntil: 6)
     sleep(3)
     shot("widget-5-puestos")
-  }
-
-  /// Agrega el widget como lo haría una persona. `size`: 0 el pequeño y 1 el mediano.
-  @MainActor func addWidget(_ size: Int) {
-    let name = size == 0 ? "pequeno" : "mediano"
-    let empty = springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.72))
-    empty.press(forDuration: 2.5)
-    sleep(2)
-    guard press(["Editar", "Edit"], name) else { return look("widget-1-\(name)") }
-    guard press(["Agregar widget", "Añadir widget", "Add Widget"], name) else { return look("widget-2-\(name)") }
-    sleep(3)
-    let search = springboard.searchFields.firstMatch
-    guard search.waitForExistence(timeout: 5) else { return look("widget-3-\(name)") }
-    search.tap()
-    search.typeText("Fortka")
-    sleep(3)
-    let found = springboard.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Fortka'"))
-    let row = found.allElementsBoundByIndex.last { $0.isHittable && $0.frame.minY > 120 }
-    guard let row else { return look("widget-3-\(name)") }
-    row.tap()
-    sleep(3)
-    if size == 1 {
-      springboard.swipeLeft()
-      sleep(2)
-    }
-    shot("widget-4-\(name)")
-    if !press(["Agregar widget", "Añadir widget", "Add Widget"], name) { look("widget-4-\(name)") }
-    sleep(3)
-    _ = press(["Listo", "OK", "Done"], name)
-  }
-
-  /// Toca en el sistema el botón que diga una de esas, aunque traiga un signo adelante.
-  @MainActor func press(_ labels: [String], _ what: String) -> Bool {
-    for label in labels {
-      let named = NSPredicate(format: "label ENDSWITH[c] %@", label)
-      let button = springboard.buttons.matching(named).allElementsBoundByIndex.last { $0.isHittable }
-      if let button {
-        button.tap()
-        sleep(1)
-        return true
-      }
-    }
-    note("\(what): FALTA \(labels[0])")
-    return false
-  }
-
-  /// La foto y todo lo que hay en la pantalla del sistema, para saber qué cambió de nombre.
-  @MainActor func look(_ name: String) {
-    shot(name)
-    let file = URL(fileURLWithPath: folder).appendingPathComponent("\(name).txt")
-    try? springboard.debugDescription.write(to: file, atomically: true, encoding: .utf8)
   }
 
   /// Las fotos del cuerpo: se desbloquean con una cara simulada y su carpeta queda fuera de iCloud.

@@ -1,0 +1,212 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Los números de la salida que se graba, en cuatro filas. El tiempo lo lleva Android. -->
+<merge
+    xmlns:android="http://schemas.android.com/apk/res/android">
+  <ImageView
+      android:id="@+id/today_widget_corner"
+      android:layout_width="46dp"
+      android:layout_height="46dp"
+      android:importantForAccessibility="no"
+      android:layout_gravity="top|end"
+      android:layout_marginTop="14dp"
+      android:layout_marginEnd="16dp" />
+  <LinearLayout
+      android:id="@+id/today_widget_panel"
+      android:layout_width="match_parent"
+      android:layout_height="match_parent"
+      android:orientation="vertical"
+      android:padding="16dp">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginTop="10dp">
+      <ImageView
+          android:id="@+id/today_widget_mark"
+          android:layout_width="14dp"
+          android:layout_height="14dp"
+          android:importantForAccessibility="no"
+          android:layout_marginEnd="7dp"
+          android:src="?attr/today_widget_live_mark" />
+      <TextView
+          android:id="@+id/today_widget_label"
+          android:layout_width="wrap_content"
+          android:layout_height="wrap_content"
+          android:ellipsize="end"
+          android:includeFontPadding="false"
+          android:maxLines="1"
+          android:fontFamily="sans-serif-medium"
+          android:textColor="?attr/today_widget_live_label"
+          android:textSize="15sp" />
+    </LinearLayout>
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginTop="8dp">
+      <TextView
+          android:id="@+id/today_widget_title"
+          android:layout_width="wrap_content"
+          android:layout_height="wrap_content"
+          android:ellipsize="end"
+          android:includeFontPadding="false"
+          android:maxLines="1"
+          android:fontFamily="sans-serif-medium"
+          android:textStyle="bold"
+          android:textColor="?attr/today_widget_live_ink"
+          android:textSize="80sp" />
+      <TextView
+          android:id="@+id/today_widget_unit"
+          android:layout_width="wrap_content"
+          android:layout_height="wrap_content"
+          android:ellipsize="end"
+          android:includeFontPadding="false"
+          android:maxLines="1"
+          android:fontFamily="sans-serif-medium"
+          android:textStyle="bold"
+          android:textColor="?attr/today_widget_live_ink"
+          android:textSize="34sp"
+          android:layout_marginStart="6dp" />
+    </LinearLayout>
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+    <ProgressBar
+        android:id="@+id/today_widget_part"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="8dp"
+        android:progressDrawable="?attr/today_widget_live_bar" />
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginTop="14dp">
+      <LinearLayout
+          android:id="@+id/today_widget_clock_box"
+          android:layout_width="wrap_content"
+          android:layout_height="wrap_content"
+          android:orientation="vertical">
+        <Chronometer
+            android:id="@+id/today_widget_clock"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:fontFamily="sans-serif-medium"
+            android:textStyle="bold"
+            android:textColor="?attr/today_widget_ink"
+            android:textSize="22sp" />
+        <TextView
+            android:id="@+id/today_widget_clock_unit"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:textColor="?attr/today_widget_muted"
+            android:textSize="13sp"
+            android:layout_marginTop="2dp" />
+      </LinearLayout>
+      <FrameLayout
+          android:id="@+id/today_widget_gap_one"
+          android:layout_width="0dp"
+          android:layout_height="1dp"
+          android:layout_weight="1" />
+      <LinearLayout
+          android:id="@+id/today_widget_pace_box"
+          android:layout_width="wrap_content"
+          android:layout_height="wrap_content"
+          android:orientation="vertical">
+        <TextView
+            android:id="@+id/today_widget_pace"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:fontFamily="sans-serif-medium"
+            android:textStyle="bold"
+            android:textColor="?attr/today_widget_ink"
+            android:textSize="22sp" />
+        <TextView
+            android:id="@+id/today_widget_pace_unit"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:textColor="?attr/today_widget_muted"
+            android:textSize="13sp"
+            android:layout_marginTop="2dp" />
+      </LinearLayout>
+      <FrameLayout
+          android:id="@+id/today_widget_gap_two"
+          android:layout_width="0dp"
+          android:layout_height="1dp"
+          android:layout_weight="1" />
+      <LinearLayout
+          android:id="@+id/today_widget_left_box"
+          android:layout_width="wrap_content"
+          android:layout_height="wrap_content"
+          android:orientation="vertical">
+        <TextView
+            android:id="@+id/today_widget_left"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:fontFamily="sans-serif-medium"
+            android:textStyle="bold"
+            android:textColor="?attr/today_widget_ink"
+            android:textSize="22sp" />
+        <TextView
+            android:id="@+id/today_widget_left_unit"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:textColor="?attr/today_widget_muted"
+            android:textSize="13sp"
+            android:layout_marginTop="2dp" />
+      </LinearLayout>
+    </LinearLayout>
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+    <LinearLayout
+        android:id="@+id/today_widget_splits_box"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+      <ImageView
+          android:id="@+id/today_widget_divider"
+          android:layout_width="match_parent"
+          android:layout_height="1dp"
+          android:importantForAccessibility="no"
+          android:background="?attr/today_widget_line" />
+      <TextView
+          android:id="@+id/today_widget_splits_label"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:ellipsize="end"
+          android:includeFontPadding="false"
+          android:maxLines="1"
+          android:textColor="?attr/today_widget_muted"
+          android:textSize="14sp"
+          android:layout_marginTop="14dp" />
+      <LinearLayout
+          android:id="@+id/today_widget_splits"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:orientation="horizontal"
+          android:layout_marginTop="10dp" />
+    </LinearLayout>
+  </LinearLayout>
+</merge>

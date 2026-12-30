@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:theme="@style/TodayWidgetRed"
+    android:background="@drawable/today_widget_rest_background">
+  <ImageView
+      android:id="@+id/today_widget_deco"
+      android:layout_width="348dp"
+      android:layout_height="319dp"
+      android:importantForAccessibility="no"
+      android:layout_gravity="top|end"
+      android:layout_marginTop="-54dp" />
+  <include
+      layout="@layout/today_widget_live_tall_panel" />
+</FrameLayout>

@@ -12,7 +12,7 @@ import { currentLang, texts } from '@/i18n';
 import { IPHONE } from '@/i18n/device';
 import { clearNotice, noticeNow } from '@/ui/iphone-notice';
 import { hideOutingCard, showOutingCard } from '@/ui/iphone/outing-card';
-import { noteOuting } from '@/ui/iphone/today-widget';
+import { noteOuting } from '@/ui/iphone/widgets';
 import { vibrate as vibrateOpen } from '@/ui/vibrate';
 
 import { type LiveOuting, RestAlarm } from '../../modules/rest-alarm';
@@ -65,7 +65,15 @@ export function showOuting({ rec, live, target, intervals, ends }: RecorderState
   const ms = movingMs(rec, Date.now());
   const at = intervals && legNow(legsOf(intervals), ends, { ms, m: live.meters });
   const leg = at && { name: legName(at.leg, intervals.reps, texts()), left: at.left, part: at.part };
-  const now = { meters: live.meters, movingMs: ms, mps: speedNow(live, ms), paused: isPaused(rec), target, leg };
+  const now = {
+    meters: live.meters,
+    movingMs: ms,
+    mps: speedNow(live, ms),
+    paused: isPaused(rec),
+    target,
+    leg,
+    splits: live.splits,
+  };
   const sport = { ...outingSport(rec.sport)!, id: rec.sport };
   if (!RestAlarm) {
     noteOuting({ sport, at: Date.now(), movingMs: ms, paused: now.paused, splits: live.splits, target });

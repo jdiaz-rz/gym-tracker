@@ -43,12 +43,35 @@ internal abstract class WidgetViews(protected val context: Context) {
     }
   }
 
-  /** Varios días sin abrir la app, o nunca. */
-  protected fun closed(fit: Fit): RemoteViews = layout(R.layout.today_widget_closed).apply {
-    setTextViewText(R.id.today_widget_title, context.applicationInfo.loadLabel(context.packageManager))
-    val text = if (fit.isNarrow) R.string.today_widget_open_short else R.string.today_widget_open
-    setTextViewText(R.id.today_widget_text, context.getString(text))
-    setOnClickPendingIntent(android.R.id.background, open("gym://hoy"))
+  private val missing by lazy { WidgetContent.missing(context) }
+
+  /** Nada que mostrar: hace más de una semana que no se abre la app, nunca se abrió o no hay rutina. */
+  protected fun closed(fit: Fit): RemoteViews {
+    val noRoutine = missing == Missing.NO_ROUTINE
+    val title = context.getString(if (noRoutine) R.string.today_widget_no_routine else R.string.today_widget_stale)
+    val text = when (missing) {
+      Missing.NO_ROUTINE -> context.getString(R.string.today_widget_no_routine_text)
+      Missing.STALE -> context.getString(R.string.today_widget_stale_text)
+      Missing.NEW -> ""
+    }
+    val views = layout(if (fit.isBar) R.layout.today_widget_closed else R.layout.today_widget_closed_panel)
+    views.setOnClickPendingIntent(android.R.id.background, open(if (noRoutine) "gym://rutinas" else "gym://hoy"))
+    views.text(R.id.today_widget_text, if (fit.isNarrow) "" else text)
+    if (fit.isBar) {
+      val short = if (noRoutine) title else context.getString(R.string.today_widget_stale_short)
+      views.setTextViewText(R.id.today_widget_title, (if (fit.isNarrow) short else title).replace('\n', ' '))
+      views.setInt(R.id.today_widget_title, "setMaxLines", if (fit.isNarrow && !fit.isLow) 2 else 1)
+      return views
+    }
+    views.setTextViewText(R.id.today_widget_label, context.applicationInfo.loadLabel(context.packageManager))
+    views.setTextViewText(R.id.today_widget_title, if (fit.isSquare) title.replace('\n', ' ') else title)
+    views.size(R.id.today_widget_title, if (fit.isTallest) 31f else if (fit.isWide) 28f else if (fit.isSquare) 21f else 25f)
+    views.size(R.id.today_widget_text, if (fit.isTallest) 15f else 14f)
+    views.show(R.id.today_widget_logo_tall, fit.isTallest)
+    views.show(R.id.today_widget_logo_wide, fit.isWide && !fit.isTallest)
+    views.show(R.id.today_widget_logo_medium, !fit.isWide && !fit.isSquare)
+    views.show(R.id.today_widget_logo_square, fit.isSquare)
+    return views
   }
 
   protected fun layout(id: Int) = RemoteViews(context.packageName, id)
@@ -99,9 +122,22 @@ internal abstract class WidgetViews(protected val context: Context) {
   }
 
   /** Una barra en pedazos: cuánto va de cada uno. */
-  protected fun RemoteViews.parts(parts: List<Pair<Int, Int>>, piece: Int) =
-    fill(R.id.today_widget_parts, parts) { (done, total) ->
+  protected fun RemoteViews.parts(parts: List<Pair<Int, Int>>, piece: Int, id: Int = R.id.today_widget_parts) =
+    fill(id, parts) { (done, total) ->
       layout(piece).apply { setProgressBar(R.id.today_widget_part, maxOf(total, 1), done, false) }
+    }
+
+  /** Las series de un ejercicio, una marca por cada una; `now`, la que sigue. */
+  protected fun RemoteViews.sets(done: Int, total: Int, now: Boolean, red: Boolean = false) =
+    fill(R.id.today_widget_sets, List(total) { it }) { i ->
+      layout(if (red) R.layout.today_widget_set_red else R.layout.today_widget_set).apply {
+        val mark = when {
+          i < done -> if (red) R.drawable.today_widget_set_on_red else R.drawable.today_widget_set_on
+          now && i == done -> if (red) R.drawable.today_widget_set_now_red else R.drawable.today_widget_set_now
+          else -> if (red) R.drawable.today_widget_set_off_red else R.drawable.today_widget_set_off
+        }
+        setImageViewResource(R.id.today_widget_set, mark)
+      }
     }
 
   /** Un botón; sin él, no se muestra. `words`: lleva escrito lo que hace. */

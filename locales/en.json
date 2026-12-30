@@ -6,7 +6,11 @@
     "NSFaceIDUsageDescription": "The app uses your face to show your body photos.",
     "Localizable.strings": {
       "Hoy": "Today",
-      "Lo que toca, por dónde vas y qué sigue.": "What’s due, where you are and what’s next."
+      "Lo que toca, por dónde vas y qué sigue.": "What’s due, where you are and what’s next.",
+      "Tu semana": "Your week",
+      "Qué hiciste cada día, en el gimnasio y por fuera.": "What you did each day, at the gym and outside.",
+      "Tu salida": "Your outing",
+      "La próxima, y cómo va mientras grabas.": "The next one, and how it’s going while you record."
     }
   }
 }

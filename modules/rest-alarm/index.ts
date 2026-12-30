@@ -45,6 +45,8 @@ export type LiveOuting = {
     paceUnit: string;
     paceShort: string;
     left: string[];
+    /** Lo rápido que fue cada parcial; solo los últimos. */
+    splits: { label: string; list: { n: string; unit: string }[] };
   };
 };
 

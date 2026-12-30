@@ -3,10 +3,11 @@ import type { Dict } from '@/i18n/es';
 
 import type { Muscle } from './anatomy';
 import { capitalize } from './logging';
-import { type PlanValues, type WeekOuting, amountText } from './outing-plan';
+import { type OutingKind, type PlanValues, type WeekOuting, amountText } from './outing-plan';
 import { type Outing, distanceText, durationText, speedParts, totalsOf } from './outings';
 import { type OutingSport, type OutingSportId, type SportId } from './sports';
 import { relativeDay } from './week';
+import type { WidgetTall } from './widget-tall';
 
 /** La figura pequeña de un ejercicio (`Picture` de `src/db/pictures.ts`). */
 export type Drawn = { like: string; drawing: string | null };
@@ -35,7 +36,7 @@ export type WidgetBody = {
 export type WidgetIcon = 'check' | 'moon' | 'skip' | SportId;
 
 /** Lo que va arriba a la derecha, con el ancho en dp (en el cuerpo, el de cada lado). */
-type Corner = { what: WidgetIcon | 'busto' | 'cuerpo' | 'recorrido'; size: number };
+export type Corner = { what: WidgetIcon | 'busto' | 'cuerpo' | 'recorrido'; size: number };
 
 export type WidgetButton = Play & { kind: 'grabar' | 'borde' };
 
@@ -81,8 +82,13 @@ export type WidgetLine = {
   button: WidgetButton | null;
 };
 
+/** Qué cuenta una tarjeta: en iPhone cada una se acomoda distinto. */
+export type CardKind =
+  'entrenar' | 'entrenado' | 'descanso' | 'saltado' | 'salir' | 'falta' | 'salio' | 'todo' | 'proxima' | 'sinPlan';
+
 /** Lo que muestra un widget, ya en palabras para cada tamaño (ver `Card` en `modules/today-widget`). */
 export type WidgetCard = {
+  kind: CardKind;
   /** El deporte, si queda algo por hacer hoy además del gimnasio: va en rojo en los dos temas. */
   red: OutingSportId | null;
   /** Cuatro celdas de ancho, tres y dos. */
@@ -92,6 +98,8 @@ export type WidgetCard = {
   /** Una fila, ancha y de dos celdas. */
   bar: WidgetLine;
   small: WidgetLine;
+  /** Cuatro filas; solo en el widget de Hoy. */
+  tall: WidgetTall | null;
   body: WidgetBody | null;
   /** Se ve apagado: ese día no se hizo. */
   faded: boolean;
@@ -129,8 +137,12 @@ type Sizes = {
 };
 
 /** Una tarjeta con lo que dice cada tamaño; lo que falte queda vacío. */
-export const cardOf = (sizes: Sizes, more: Partial<Omit<WidgetCard, keyof Sizes>> = {}): WidgetCard => ({
+export const cardOf = (
+  sizes: Sizes,
+  more: Pick<WidgetCard, 'kind'> & Partial<Omit<WidgetCard, keyof Sizes>>,
+): WidgetCard => ({
   red: null,
+  tall: null,
   body: null,
   faded: false,
   route: null,
@@ -195,7 +207,7 @@ export function doneOn({ done }: SportOutings, date: string) {
 export const doneAmount = (o: { distanceM: number; durationSec: number }, t: Dict) =>
   whole(o.distanceM ? distanceText(o.distanceM, t) : durationText(o.durationSec));
 
-const recordButton = (sport: OutingSportId, t: Dict): WidgetButton => ({
+export const recordButton = (sport: OutingSportId, t: Dict): WidgetButton => ({
   kind: 'grabar',
   label: t.widget.outing.record,
   url: recordUrl(sport),
@@ -205,6 +217,10 @@ const recordButton = (sport: OutingSportId, t: Dict): WidgetButton => ({
 export const partsOf = (done: boolean[]): Parts => done.map((d) => [d ? 1 : 0, 1]);
 const doneIn = (parts: Parts) => parts.filter(([done]) => done).length;
 
+/** Cómo hacerla: en los otros deportes, lo normal no es un tipo. */
+export const noteOf = (sport: OutingSportId, kind: OutingKind) =>
+  kind === 'suave' && sport !== 'running' ? sport : kind;
+
 /** Toca salir hoy: roja y con el botón de grabar. `gym`: cómo va el gimnasio, en el widget de Hoy. */
 export function dueCard(
   { sport }: SportOutings,
@@ -213,10 +229,9 @@ export function dueCard(
   { gym, then = null, parts = [] }: { gym?: 'hecho' | 'descanso'; then?: Then | null; parts?: Parts },
 ): WidgetCard {
   const k = t.widget.outing;
-  const { kind } = due.values;
   const what = dueText(sport.id, due.values, t);
   const button = recordButton(sport.id, t);
-  const more = { red: sport.id, url: button.url };
+  const more = { kind: gym === 'hecho' ? ('falta' as const) : ('salir' as const), red: sport.id, url: button.url };
   const icon = sport.id;
   const line: [string, string] = [parts.length ? k.turn(doneIn(parts) + 1, parts.length) : '', ''];
   if (gym === 'hecho') {
@@ -232,7 +247,7 @@ export function dueCard(
       more,
     );
   }
-  const own = kind === 'suave' && sport.id !== 'running' ? sport.id : kind;
+  const own = noteOf(sport.id, due.values.kind);
   const base = { label: t.plan.due, title: what, corner: { what: icon, size: 44 }, buttons: [button] };
   return cardOf(
     {
@@ -301,7 +316,7 @@ export function outingDoneCard(
       },
       small: { icon: 'check', title, text: short },
     },
-    { route, url: sportUrl(sport.id) },
+    { kind: 'salio', route, url: sportUrl(sport.id) },
   );
 }
 

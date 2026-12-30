@@ -2,8 +2,12 @@
 <resources>
   <string name="today_widget_name">Hoy</string>
   <string name="today_widget_description">Lo que toca hoy, cuántas series llevas y qué ejercicio sigue.</string>
-  <string name="today_widget_open">Abre la app para ver lo que toca.</string>
-  <string name="today_widget_open_short">Abre la app</string>
+  <!-- Más de una semana sin abrir la app, o nunca. -->
+  <string name="today_widget_stale">Ábrela y mira\nqué te toca</string>
+  <string name="today_widget_stale_text">Hace más de una semana que no entras.</string>
+  <string name="today_widget_stale_short">Abre Fortka</string>
+  <string name="today_widget_no_routine">Arma\ntu rutina</string>
+  <string name="today_widget_no_routine_text">Y aquí ves lo que te toca cada día.</string>
   <string name="today_widget_sample_label">Hoy</string>
   <string name="today_widget_sample_count">6 de 18 series</string>
   <string name="today_widget_sample_title">Pecho y espalda</string>

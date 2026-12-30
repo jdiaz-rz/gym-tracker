@@ -8,6 +8,8 @@ private struct Layer: Decodable {
   let stroke: String?
   let width: CGFloat?
   let round: Bool?
+  /// En vez de un trazo: una imagen que llena todo el dibujo.
+  let image: String?
 
   var path: UIBezierPath {
     let path = UIBezierPath()
@@ -31,7 +33,13 @@ private struct Layer: Decodable {
     return path
   }
 
-  func draw() {
+  func draw(in size: CGSize) {
+    if let image {
+      if let url = URL(string: image), let data = try? Data(contentsOf: url) {
+        UIImage(data: data)?.draw(in: CGRect(origin: .zero, size: size))
+      }
+      return
+    }
     let path = self.path
     if let fill {
       color(fill).setFill()
@@ -87,7 +95,7 @@ public class WidgetArtModule: Module {
         format.opaque = false
         let size = CGSize(width: art.width, height: art.height)
         let data = UIGraphicsImageRenderer(size: size, format: format).pngData { _ in
-          art.layers.forEach { $0.draw() }
+          art.layers.forEach { $0.draw(in: size) }
         }
         try data.write(to: file, options: .atomic)
       }

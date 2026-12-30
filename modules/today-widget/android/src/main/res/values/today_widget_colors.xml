@@ -11,9 +11,12 @@
   <color name="today_widget_faint">#8F8F8F</color>
   <color name="today_widget_pause">#8A5A00</color>
   <color name="today_widget_raised">#ECECEC</color>
+  <color name="today_widget_line">#E4E4E4</color>
+  <color name="today_widget_button">#ECECEC</color>
   <!-- El rojo de la marca, igual en los dos temas. -->
   <color name="today_widget_brand">#761414</color>
   <color name="today_widget_brand_dark">#5A0E0E</color>
   <color name="today_widget_brand_soft">#F0D2D2</color>
+  <color name="today_widget_line_red">#8F3030</color>
   <color name="today_widget_on_brand">#FFFFFF</color>
 </resources>

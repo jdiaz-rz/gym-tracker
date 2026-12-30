@@ -112,6 +112,21 @@
               "name": "Hoy",
               "displayName": "Hoy",
               "description": "Lo que toca, por dónde vas y qué sigue.",
+              "ios": {
+                "supportedFamilies": ["systemSmall", "systemMedium", "systemLarge"],
+                "contentMarginsDisabled": true
+              }
+            },
+            {
+              "name": "Semana",
+              "displayName": "Tu semana",
+              "description": "Qué hiciste cada día, en el gimnasio y por fuera.",
+              "ios": { "supportedFamilies": ["systemSmall", "systemMedium"], "contentMarginsDisabled": true }
+            },
+            {
+              "name": "TuSalida",
+              "displayName": "Tu salida",
+              "description": "La próxima, y cómo va mientras grabas.",
               "ios": { "supportedFamilies": ["systemSmall", "systemMedium"], "contentMarginsDisabled": true }
             }
           ]

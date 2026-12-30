@@ -10,4 +10,6 @@
   <color name="today_widget_faint">#8F8F8F</color>
   <color name="today_widget_pause">#D9A441</color>
   <color name="today_widget_raised">#262626</color>
+  <color name="today_widget_line">#2A2A2A</color>
+  <color name="today_widget_button">#2B2B2B</color>
 </resources>

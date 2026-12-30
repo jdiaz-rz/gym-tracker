@@ -3,7 +3,15 @@
 import { requireOptionalNativeModule } from 'expo';
 
 /** Un trazo ya en números (`pathNumbers`), relleno o con línea. Los colores, `#RRGGBB` o `#RRGGBBAA`. */
-export type Layer = { d: number[]; fill?: string; stroke?: string; width?: number; round?: boolean };
+export type Layer = {
+  d: number[];
+  fill?: string;
+  stroke?: string;
+  width?: number;
+  round?: boolean;
+  /** En vez de un trazo: dónde está una imagen que llena todo el dibujo. */
+  image?: string;
+};
 
 /** Una imagen de ese tamaño en puntos. */
 export type Art = { name: string; width: number; height: number; layers: Layer[] };

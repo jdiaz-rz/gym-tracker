@@ -19,12 +19,12 @@ const EVERY_MS = 5000;
 type Pictures = Pick<OutingProps, 'icon' | 'mark'>;
 
 export function outingArts(sport: OutingSportId): { arts: Art[]; names: Pictures } {
-  const [dark, light, red, island] = (['dark', 'light', 'red', 'island'] as const).map((g) => iconArt(sport, 42, g));
+  const [dark, light, island] = (['dark', 'light', 'island'] as const).map((g) => iconArt(sport, 42, g));
   const mark = { dark: markArt(14, '#a3a3a3'), light: markArt(14, '#585858') };
   return {
-    arts: [dark, light, red, island, mark.dark, mark.light],
+    arts: [dark, light, island, mark.dark, mark.light],
     names: {
-      icon: { dark: dark.name, light: light.name, red: red.name, island: island.name },
+      icon: { dark: dark.name, light: light.name, island: island.name },
       mark: { dark: mark.dark.name, light: mark.light.name },
     },
   };

@@ -4,6 +4,7 @@ import type { Dict } from '@/i18n/es';
 import { OUTING_SPORTS, type SportId } from './sports';
 import { type SportOutings, dueOn } from './widget-card';
 import { weekDates, weekStartOf } from './week';
+import type { WeekMark } from './widget-tall';
 
 /** Lo del gimnasio esa semana; null, sin rutina. */
 export type GymWeek = {
@@ -28,6 +29,35 @@ export type WidgetWeek = {
   complete: { short: string } | null;
 };
 
+/** Lo que ese día no tocaba: descansar era el plan, no es un día perdido. En ciclo solo se sabe de hoy. */
+function restDays(date: string, dates: string[], gym: GymWeek | null, outings: SportOutings[]) {
+  const plan = outings.flatMap((s) => s.planned.filter((w) => dates.includes(w.date)));
+  const any = plan.length > 0 || !!gym?.planned.some((d) => dates.includes(d));
+  const rests = (d: string) =>
+    any &&
+    !gym?.planned.includes(d) &&
+    (!gym || gym.fixed || d === date) &&
+    !plan.some((w) => w.date === d && w.status !== 'saltada');
+  return { plan, any, rests };
+}
+
+/** La semana en una fila de cuadritos, para el tamaño más grande de Hoy. `skipped`: hoy se saltó. */
+export function weekRow(
+  date: string,
+  { byDate, gym }: { byDate: Record<string, SportId[]>; gym: GymWeek | null },
+  outings: SportOutings[],
+  skipped: boolean,
+  t: Dict,
+): WeekMark[] {
+  const dates = weekDates(weekStartOf(date));
+  const { rests } = restDays(date, dates, gym, outings);
+  return dates.map((d, i) => ({
+    letter: t.common.weekdayInitials[i],
+    mark: byDate[d]?.length ? 'check' : skipped && d === date ? 'skip' : rests(d) ? 'moon' : '',
+    today: d === date,
+  }));
+}
+
 /** En un cuadro no caben más. */
 const MAX_ICONS = 2;
 
@@ -42,21 +72,14 @@ export function weekFace(
   const dates = weekDates(weekStartOf(date));
   const done = dates.flatMap((d) => byDate[d] ?? []);
   const active = dates.filter((d) => byDate[d]?.length).length;
-  const weekPlan = outings.flatMap((s) => s.planned.filter((w) => dates.includes(w.date)));
-  const anyPlan = weekPlan.length > 0 || !!gym?.planned.some((d) => dates.includes(d));
+  const { plan: weekPlan, any: anyPlan, rests } = restDays(date, dates, gym, outings);
   // En ciclo no hay una semana que completar.
   const complete =
     anyPlan &&
     (!gym || (gym.fixed && gym.complete)) &&
     !outings.some((s) => dueOn(s, date)) &&
     weekPlan.every((w) => w.status === 'hecha');
-  /** Descansar era el plan: no es un día perdido. */
-  const rested = (d: string) =>
-    anyPlan &&
-    (complete || d <= date) &&
-    !gym?.planned.includes(d) &&
-    (!gym || gym.fixed || d === date) &&
-    !weekPlan.some((w) => w.date === d && w.status !== 'saltada');
+  const rested = (d: string) => (complete || d <= date) && rests(d);
   return {
     title: complete ? k.complete : k.title,
     count: `${active} ${t.allSports.daysLabel(active)}`,

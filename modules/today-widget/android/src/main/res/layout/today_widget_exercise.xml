@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Un ejercicio de hoy con sus series. -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="31dp"
+    android:orientation="vertical">
+  <ImageView
+      android:id="@+id/today_widget_exercise_divider"
+      android:layout_width="match_parent"
+      android:layout_height="1dp"
+      android:importantForAccessibility="no"
+      android:background="@color/today_widget_line" />
+  <LinearLayout
+      android:layout_width="match_parent"
+      android:layout_height="0dp"
+      android:orientation="horizontal"
+      android:gravity="center_vertical"
+      android:layout_weight="1">
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:layout_weight="1">
+      <TextView
+          android:id="@+id/today_widget_exercise_done"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:ellipsize="end"
+          android:includeFontPadding="false"
+          android:maxLines="1"
+          android:textColor="@color/today_widget_muted"
+          android:textSize="15sp" />
+      <TextView
+          android:id="@+id/today_widget_exercise_now"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:ellipsize="end"
+          android:includeFontPadding="false"
+          android:maxLines="1"
+          android:fontFamily="sans-serif-medium"
+          android:textColor="@color/today_widget_text"
+          android:textSize="15sp" />
+      <TextView
+          android:id="@+id/today_widget_exercise"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:ellipsize="end"
+          android:includeFontPadding="false"
+          android:maxLines="1"
+          android:textColor="@color/today_widget_text"
+          android:textSize="15sp" />
+    </LinearLayout>
+    <LinearLayout
+        android:id="@+id/today_widget_sets"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginStart="10dp" />
+  </LinearLayout>
+</LinearLayout>

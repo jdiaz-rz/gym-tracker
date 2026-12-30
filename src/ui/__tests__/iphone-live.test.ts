@@ -1,17 +1,21 @@
 // Cuándo aparecen, cambian y se quitan las tarjetas del iPhone.
 import type { SQLiteDatabase } from 'expo-sqlite';
-import { AppState } from 'react-native';
+import { AppState, Linking } from 'react-native';
 
 import { FIGURES } from '@/domain/figures-2d';
 import type { RestTimer } from '@/domain/rest';
 import { outingSport } from '@/domain/sports';
 import { todayCards } from '@/domain/widget';
+import { outingCard } from '@/domain/widget-outing';
+import { weekFace } from '@/domain/widget-week';
 import { es } from '@/i18n/es';
 import { hideOutingCard, showOutingCard } from '@/ui/iphone/outing-card';
 import { hideRest, showRest } from '@/ui/iphone/rest-card';
-import { noteOuting, noteRest, sendToday } from '@/ui/iphone/today-widget';
+import { onRestButton } from '@/ui/iphone/rest-buttons';
+import { noteOuting, noteRest, sendWidgets } from '@/ui/iphone/widgets';
 
 const mockSteps: string[] = [];
+let mockPress: (target: string) => void = () => undefined;
 jest.mock('@/ui/iphone/cards', () => {
   const kind = (name: string) => {
     let shown: object[] = [];
@@ -30,15 +34,22 @@ jest.mock('@/ui/iphone/cards', () => {
       },
     };
   };
+  /** Lo primero que dice. */
+  const widget = (name: string) => ({
+    updateTimeline: (e: { props: { said: string } }[]) =>
+      mockSteps.push(`widget ${name}: ${/"say":"([^"]*)"/.exec(e[0].props.said)?.[1]}`),
+  });
   return {
     CARDS: {
       folder: 'file:///d/',
       rest: kind('descanso'),
       outing: kind('salida'),
-      today: {
-        updateTimeline: (e: { props: { said: string } }[]) =>
-          mockSteps.push(`widget ${JSON.parse(e[0].props.said).small.label}`),
+      hasButtons: true,
+      onButton: (listener: (target: string) => void) => {
+        mockPress = listener;
+        return { remove: () => undefined };
       },
+      widgets: { today: widget('hoy'), week: widget('semana'), outing: widget('salida') },
     },
   };
 });
@@ -91,20 +102,41 @@ test('la salida no cambia más de una vez cada 5 segundos, salvo al pausar', asy
 
 test('el widget no se vuelve a escribir si dice lo mismo, y por fuera de la app cambia en cada parcial', async () => {
   const day = { date: '2026-12-28', kind: 'descanso' as const, trained: null };
-  const list = [{ date: day.date, today: todayCards([day], [], FIGURES.hombre, es)[0] }];
-  await sendToday(list, FIGURES.hombre);
-  expect(steps()).toEqual(['pinta true', 'widget ']);
-  await sendToday(list, FIGURES.hombre);
+  const sport = { ...outingSport('running')!, id: 'running' as const };
+  const list = [
+    {
+      date: day.date,
+      today: todayCards([day], [], { byDate: {}, gym: null }, FIGURES.hombre, es)[0],
+      week: weekFace(day.date, {}, null, [], es),
+      outing: outingCard([{ sport, planned: [], done: [], last: null, route: null }], day.date, es),
+    },
+  ];
+  setApp('active');
+  await sendWidgets(list, FIGURES.hombre);
+  expect(steps()).toEqual([
+    'pinta true',
+    'widget hoy: Día de\\ndescanso',
+    'widget semana: Esta semana',
+    'widget salida: ¿Sales\\nhoy?',
+  ]);
+  await sendWidgets(list, FIGURES.hombre);
   expect(steps()).toEqual([]);
 
   noteRest(db, rest('a'));
   await settle();
-  await sendToday(list, FIGURES.hombre);
-  expect(steps().at(-1)).toBe(`widget ${es.widget.resting}`);
+  await sendWidgets(list, FIGURES.hombre);
+  expect(steps()).toEqual(['pinta true', `widget hoy: ${es.widget.turnIn}`]);
+  // Desde la pantalla bloqueada también cambia; al volver a entrar ya no hace falta.
+  setApp('background');
+  noteRest(db, rest('a', 105));
+  await settle();
+  expect(steps()).toEqual([`widget hoy: ${es.widget.turnIn}`]);
   noteRest(db, null);
+  await settle();
+  expect(steps()).toEqual(['widget hoy: Día de\\ndescanso']);
 
   const outing = {
-    sport: { ...outingSport('running')!, id: 'running' as const },
+    sport,
     at: Date.now(),
     movingMs: 1000,
     paused: false,
@@ -121,5 +153,20 @@ test('el widget no se vuelve a escribir si dice lo mismo, y por fuera de la app 
   expect(steps()).toEqual([]);
   noteOuting({ ...outing, splits: [340_000] });
   await settle();
-  expect(steps().at(-1)).toBe('widget Grabando');
+  expect(steps().slice(1)).toEqual(['widget hoy: Grabando', 'widget salida: Grabando']);
+});
+
+test('los botones del descanso llegan desde la tarjeta y desde el enlace del widget', () => {
+  let open: (e: { url: string }) => void = () => undefined;
+  jest.spyOn(Linking, 'addEventListener').mockImplementation(((_: string, listener: typeof open) => {
+    open = listener;
+    return { remove: () => undefined };
+  }) as never);
+  const heard: string[] = [];
+  onRestButton((does) => heard.push(does));
+  mockPress('15');
+  open({ url: 'gym://sesion/a?descanso=-15' });
+  open({ url: 'gym://sesion/a?descanso=saltar' });
+  open({ url: 'gym://sesion/a' });
+  expect(heard).toEqual(['15', '-15', 'saltar']);
 });

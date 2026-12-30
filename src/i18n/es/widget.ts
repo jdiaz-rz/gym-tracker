@@ -9,6 +9,8 @@ export const widget = {
   rest: 'Descanso',
   /** Mientras corre el descanso entre series. */
   resting: 'Descansa',
+  /** Encima del reloj, en iPhone. */
+  turnIn: 'Te toca en',
   restDay: 'Día de descanso',
   notToday: 'Hoy no toca',
   skipped: 'Lo saltaste hoy',
@@ -19,6 +21,7 @@ export const widget = {
   moveWeek: 'Mover la semana',
   /** «Empieza aquí, 4 × 4–6». */
   first: (plan: string) => `Empieza aquí, ${plan}`,
+  firstShort: 'Empieza aquí',
   count: (done: number, total: number) => `${done} de ${total} series`,
   finished: 'Listo por hoy',
   finishedShort: '¡Listo!',
@@ -35,8 +38,14 @@ export const widget = {
   /** «Mañana: Piernas». */
   then: (when: string, name: string) => `${when}: ${name}`,
   nothingNext: 'Nada en los próximos días',
-  /** Sin rutina, o si hace días no se abre la app. */
-  empty: 'Abre la app para ver lo que toca.',
+  /** En el tamaño grande: los ejercicios que no caben, lo que falta por hacer y lo que va del día. */
+  more: (n: number) => `Y ${n} más`,
+  toDo: 'por hacer',
+  restToday: 'Hoy descansas',
+  soFar: 'Llevas hoy',
+  /** Más de una semana sin abrir la app: ya no se sabe qué toca. */
+  stale: { title: 'Ábrela y mira qué te toca', text: 'Hace más de una semana que no entras.' },
+  noRoutine: { title: 'Arma tu rutina', text: 'Y aquí ves lo que te toca cada día.' },
   outing: {
     /** Cuando el gimnasio ya está o hoy no toca. */
     gymDone: 'Gimnasio listo',
@@ -97,9 +106,18 @@ export const widget = {
       done: 'hechos',
       last: (km: number) => (km === 1 ? 'el último km' : `los últimos ${km} km`),
       lastShort: (km: number) => (km === 1 ? 'el último' : `últimos ${km} km`),
+      /** «19,6 / km/h, los últimos 5». */
+      lastSpeed: (km: number) => `km/h, los últimos ${km}`,
       goal: 'es lo de hoy',
+      moving: 'Tiempo en movimiento',
+      /** «Te falta 1 km». */
+      missing: (amount: string, one: boolean) => `Te ${one ? 'falta' : 'faltan'} ${amount}`,
       /** Después del tiempo, donde no cabe más. */
       recording: (time: string) => `${time}, grabando`,
+      /** «Cada kilómetro», y debajo «5:24 / Km 1». `unit`: solo si no es minutos. */
+      each: (km: number, unit: string) => (km === 1 ? 'Cada kilómetro' : `Cada ${km} km`) + (unit && `, en ${unit}`),
+      km: (n: number) => `Km ${n}`,
+      average: 'Promedio',
     },
   },
   week: {

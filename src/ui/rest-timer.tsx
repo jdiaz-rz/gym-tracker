@@ -28,8 +28,9 @@ import {
   startTimer,
 } from '@/domain/rest';
 import type { ScheduledExercise } from '@/domain/routine';
+import { type RestButton, onRestButton } from '@/ui/iphone/rest-buttons';
 import { hideRest, showRest } from '@/ui/iphone/rest-card';
-import { noteRest } from '@/ui/iphone/today-widget';
+import { noteRest } from '@/ui/iphone/widgets';
 
 import {
   type RestAlertsOn,
@@ -186,6 +187,24 @@ export function RestTimerProvider({ children }: { children: ReactNode }) {
   });
   useEffect(() => onRestChange((change) => onWidget(change)), []);
 
+  const adjust = (deltaSec: number) => {
+    if (!timer) return;
+    const next = adjustTimer(timer, deltaSec);
+    if (!next.brief) setRest(next.scheduledExerciseId, next.durationSec);
+    begin(next);
+  };
+  const stop = () => {
+    setTimer(null);
+    replaceAlerts(null);
+  };
+
+  // Los botones del iPhone fuera de la app: aquí nada ha cambiado todavía.
+  const onButton = useEffectEvent((does: RestButton) => {
+    if (does === 'saltar') stop();
+    else adjust(Number(does));
+  });
+  useEffect(() => onRestButton((does) => onButton(does)), []);
+
   const value: RestTimerContext = {
     timer,
     remaining: timer ? remainingSec(timer, now) : 0,
@@ -206,19 +225,11 @@ export function RestTimerProvider({ children }: { children: ReactNode }) {
     },
     start: (ex, from, next, briefSec) =>
       begin({ ...startTimer(briefSec ?? restOf(ex), ex.id, next, Date.now(), from), brief: briefSec !== undefined }),
-    adjust: (deltaSec) => {
-      if (!timer) return;
-      const next = adjustTimer(timer, deltaSec);
-      if (!next.brief) setRest(next.scheduledExerciseId, next.durationSec);
-      begin(next);
-    },
+    adjust,
     redirect: (next) => {
       if (timer) begin({ ...timer, next });
     },
-    stop: () => {
-      setTimer(null);
-      replaceAlerts(null);
-    },
+    stop,
     restOf,
     setRest,
     panelInView,

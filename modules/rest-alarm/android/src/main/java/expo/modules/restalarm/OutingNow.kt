@@ -5,11 +5,11 @@ import android.content.Intent
 import android.os.PowerManager
 import org.json.JSONObject
 
-/** La salida que se graba, escrita aquí para el widget de Tu salida. Es el JSON de `LiveOuting` en `index.ts`. */
+/** La salida que se graba, escrita aquí para los widgets de Hoy y Tu salida. Es el JSON de `LiveOuting` en `index.ts`. */
 internal object OutingNow {
   private const val FILE = "outing-now"
   private const val KEY = "outing"
-  private const val WIDGET = "expo.modules.todaywidget.OutingWidget"
+  private val WIDGETS = listOf("TodayWidget", "OutingWidget")
   private const val WIDGET_OUTING = "expo.modules.todaywidget.OUTING"
   /** El GPS avisa cada segundo, y volver a dibujar el widget cuesta más que un aviso. El tiempo avanza solo. */
   private const val EVERY_MS = 10_000L
@@ -36,7 +36,8 @@ internal object OutingNow {
 
   private fun put(context: Context, json: String?) {
     context.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putString(KEY, json).apply()
-    // El widget es otro módulo: se le avisa por su nombre, y si no está no pasa nada.
-    context.sendBroadcast(Intent(WIDGET_OUTING).setClassName(context.packageName, WIDGET))
+    // Los widgets son otro módulo: se les avisa por su nombre, y si no están no pasa nada.
+    for (name in WIDGETS)
+      context.sendBroadcast(Intent(WIDGET_OUTING).setClassName(context.packageName, "expo.modules.todaywidget.$name"))
   }
 }
