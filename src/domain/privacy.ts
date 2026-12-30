@@ -4,9 +4,9 @@ export const POLICY = {
   /** De los dos textos. Sube cuando cambia algo importante: la app vuelve a pedir que se acepten. */
   version: 1,
   from: '2026-12-29',
-  /** Cómo quiere aparecer quien hace la app. Obligatorio, con el correo, antes de publicarla. */
-  responsible: null as string | null,
-  /** El correo de Fortka, cuando exista. */
+  /** Quien responde por los datos: la ley pide el nombre de una persona o de una empresa, no el de la app. */
+  responsible: 'Julián Andrés Díaz Rodríguez' as string | null,
+  /** El correo de Fortka, cuando exista. Obligatorio antes de publicarla. */
   email: null as string | null,
 };
 
