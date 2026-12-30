@@ -3,7 +3,7 @@
 import { Stack } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { type ReactNode, useCallback, useEffect, useState } from 'react';
-import { BackHandler, Platform, Pressable, ScrollView, View } from 'react-native';
+import { BackHandler, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { getBodyLog } from '@/db/body-log';
 import { addPhoto, deletePhoto, listPhotos } from '@/db/body-photos';
@@ -34,7 +34,7 @@ export default function BodyPhotosScreen() {
   const c = useTheme();
   const db = useSQLiteContext();
   const k = useT().bodyLog;
-  const { lockable, open, lock } = usePhotoLock();
+  const { lockable, open, covered, lock } = usePhotoLock();
   const [log, setLog] = useState<{ on: boolean; birthDate: string | null } | null>(null);
   useEffect(() => {
     let alive = true;
@@ -46,11 +46,14 @@ export default function BodyPhotosScreen() {
   if (!log || lockable === null) return <View style={{ flex: 1, backgroundColor: c.background }} />;
   if (log.on && open)
     return (
-      <Photos
-        birthDate={log.birthDate}
-        whilePicking={lock.whilePicking}
-        warning={lockable ? null : Platform.OS === 'web' ? k.noLockWeb : k.noLock}
-      />
+      <>
+        <Photos
+          birthDate={log.birthDate}
+          whilePicking={lock.whilePicking}
+          warning={lockable ? null : Platform.OS === 'web' ? k.noLockWeb : k.noLock}
+        />
+        {covered ? <View style={[StyleSheet.absoluteFill, { backgroundColor: c.background }]} /> : null}
+      </>
     );
   return (
     <Page>

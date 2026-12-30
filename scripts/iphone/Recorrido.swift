@@ -113,6 +113,12 @@ final class Recorrido: XCTestCase {
     FileManager.default.createFile(atPath: "\(folder)/cara.pedir", contents: nil)
     sleep(9)
     shot("fotos-2-abierta", app)
+    // Las apps abiertas: ahí las fotos tienen que salir tapadas.
+    let bottom = springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.995))
+    let middle = springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+    bottom.press(forDuration: 0.1, thenDragTo: middle, withVelocity: .slow, thenHoldForDuration: 1.5)
+    sleep(2)
+    shot("fotos-3-apps-abiertas")
   }
 
   /// Los dibujos en 3D: en el iPhone simulado tardan, y en el recorrido no alcanzan a salir.

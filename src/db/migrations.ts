@@ -82,7 +82,8 @@ const MIGRATIONS: Migration[] = [
 
 /** Aplica en orden las migraciones pendientes, cada una en su propia transacción. Se ejecuta al iniciar la app. */
 export async function migrate(db: SQLiteDatabase): Promise<void> {
-  await db.execAsync(`PRAGMA journal_mode = 'wal'; PRAGMA foreign_keys = ON;`);
+  // Con `secure_delete`, lo que la persona borra se tapa con ceros y no queda en el archivo ni en la copia de la nube.
+  await db.execAsync(`PRAGMA journal_mode = 'wal'; PRAGMA foreign_keys = ON; PRAGMA secure_delete = ON;`);
   const row = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
   let version = row?.user_version ?? 0;
   while (version < MIGRATIONS.length) {

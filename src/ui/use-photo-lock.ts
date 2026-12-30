@@ -5,6 +5,7 @@ import { useState, useSyncExternalStore } from 'react';
 import { AppState } from 'react-native';
 
 import { texts } from '@/i18n';
+import { IPHONE } from '@/i18n/device';
 
 import { PrivateScreen } from '../../modules/private-screen';
 
@@ -24,11 +25,13 @@ type LockState = {
   /** El celular tiene huella o PIN; null: todavía no se sabe. */
   lockable: boolean | null;
   open: boolean;
+  /** En iPhone, mientras se cambia de app: ahí el sistema guarda una imagen de la pantalla. En Android la tapa `PrivateScreen`. */
+  covered: boolean;
 };
 
 /** El candado sin React, para poder probarlo. Funciona mientras alguien lo mira (`subscribe`). */
 export function createPhotoLock() {
-  let state: LockState = { lockable: null, open: false };
+  let state: LockState = { lockable: null, open: false, covered: false };
   let picking = false;
   let onChange: () => void = () => undefined;
   const set = (next: Partial<LockState>) => {
@@ -45,6 +48,7 @@ export function createPhotoLock() {
         .then((lockable) => set({ lockable }));
       let leftAt = 0;
       const listener = AppState.addEventListener('change', (now) => {
+        if (IPHONE) set({ covered: now !== 'active' });
         if (now === 'background') {
           leftAt = Date.now();
           if (!picking) set({ open: false });
@@ -52,7 +56,7 @@ export function createPhotoLock() {
       });
       return () => {
         onChange = () => undefined;
-        state = { ...state, open: false };
+        state = { ...state, open: false, covered: false };
         listener.remove();
       };
     },
@@ -82,6 +86,6 @@ export type PhotoLock = ReturnType<typeof createPhotoLock>;
 export function usePhotoLock() {
   const [lock] = useState(createPhotoLock);
   useFocusEffect(lock.shown);
-  const { lockable, open } = useSyncExternalStore(lock.subscribe, lock.get, lock.get);
-  return { lockable, open: lockable === false || (lockable === true && open), lock };
+  const { lockable, open, covered } = useSyncExternalStore(lock.subscribe, lock.get, lock.get);
+  return { lockable, open: lockable === false || (lockable === true && open), covered, lock };
 }

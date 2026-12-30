@@ -11,6 +11,12 @@ jest.mock('expo-local-authentication', () => ({
   authenticateAsync: async () => ({ success: mockSuccess }),
 }));
 jest.mock('expo-router', () => ({}));
+let mockIphone = false;
+jest.mock('@/i18n/device', () => ({
+  get IPHONE() {
+    return mockIphone;
+  },
+}));
 jest.mock('../../../modules/private-screen', () => ({
   PrivateScreen: { hide: async (on: boolean) => void mockHidden.push(on) },
 }));
@@ -35,7 +41,7 @@ beforeEach(() => {
 
 it('empieza cerrado, se abre con la huella o el PIN y se cierra al salir de la app', async () => {
   const { lock, app, stop } = await start();
-  expect(lock.get()).toEqual({ lockable: true, open: false });
+  expect(lock.get()).toEqual({ lockable: true, open: false, covered: false });
   mockSuccess = false;
   await lock.unlock();
   expect(lock.get().open).toBe(false);
@@ -82,4 +88,15 @@ it('sin huella ni PIN en el celular lo dice, para advertirlo', async () => {
   mockLevel = 0;
   const { lock } = await start();
   expect(lock.get().lockable).toBe(false);
+});
+
+it('en iPhone se tapa apenas se empieza a cambiar de app, aunque siga abierto, y se destapa al volver', async () => {
+  mockIphone = true;
+  const { lock, app } = await start();
+  await lock.unlock();
+  app('inactive');
+  expect(lock.get()).toMatchObject({ open: true, covered: true });
+  app('active');
+  expect(lock.get()).toMatchObject({ open: true, covered: false });
+  mockIphone = false;
 });

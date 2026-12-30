@@ -20,6 +20,7 @@ import { Opening } from '@/ui/opening';
 import { useReminders } from '@/ui/plan-reminders';
 import { RestBar } from '@/ui/rest-bar';
 import { RestTimerProvider } from '@/ui/rest-timer';
+import { SHARING_MS, forgetSharedCopies } from '@/ui/backup-files';
 import { barOf } from '@/ui/screen-bar';
 import { ScreenHeader } from '@/ui/screen-header';
 import { useWidget } from '@/ui/widget-sync';
@@ -31,6 +32,7 @@ async function init(db: SQLiteDatabase) {
   await Promise.all([migrate(db), loadAsync({ [FONT_FAMILY]: require('../../assets/fonts/Archivo.ttf') })]);
   await loadChoices(db);
   setWelcome(await needsWelcome(db));
+  forgetSharedCopies(SHARING_MS);
 }
 
 /** Necesita la base y la navegación: por eso va adentro. */

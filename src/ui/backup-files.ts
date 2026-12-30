@@ -135,11 +135,17 @@ export async function exportBackup(
   return { name, folder };
 }
 
-/** Borra las copias que quedaron en los temporales de la app al compartirlas: podían llevar fotos del cuerpo. */
-export function forgetSharedCopies(): void {
+/** Rato que se le da a la otra app para terminar de recibir lo compartido. */
+export const SHARING_MS = 60 * 60_000;
+
+/** Borra las copias e imágenes que quedaron en los temporales de la app al compartirlas: llevan todos los datos y hasta fotos del cuerpo. */
+export function forgetSharedCopies(olderThan = 0): void {
   if (Platform.OS === 'web') return;
   try {
-    for (const f of Paths.cache.list()) if (f instanceof File && f.name.startsWith('fortka-copia-')) f.delete();
+    for (const f of Paths.cache.list()) {
+      if (!(f instanceof File) || !/^fortka(-copia-.*\.json|\.png)$/.test(f.name)) continue;
+      if (Date.now() - (f.info().modificationTime ?? 0) >= olderThan) f.delete();
+    }
   } catch {
     // Android limpia los temporales por su cuenta.
   }

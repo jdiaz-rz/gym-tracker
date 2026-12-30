@@ -31,6 +31,7 @@ const open = () =>
     const db = await openDatabaseAsync('recording.db');
     await db.execAsync(`
       PRAGMA journal_mode = 'wal';
+      PRAGMA secure_delete = ON;
       CREATE TABLE IF NOT EXISTS run (
         id INTEGER PRIMARY KEY CHECK (id = 1), sport TEXT NOT NULL, started_at INTEGER NOT NULL, alerts INTEGER NOT NULL);
       CREATE TABLE IF NOT EXISTS pause (from_at INTEGER PRIMARY KEY, to_at INTEGER);

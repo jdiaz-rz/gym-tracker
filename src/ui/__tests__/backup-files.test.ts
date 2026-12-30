@@ -1,5 +1,5 @@
 /// <reference types="node" />
-import { Directory } from 'expo-file-system';
+import { Directory, File, Paths } from 'expo-file-system';
 import { Platform } from 'react-native';
 
 import { migrate } from '@/db/migrations';
@@ -7,7 +7,7 @@ import { getSetting } from '@/db/settings';
 import { openTestDatabase } from '@/db/testing/node-sqlite';
 import { parseBackup } from '@/domain/backup';
 import { texts } from '@/i18n';
-import { exportBackup, savedFolder } from '@/ui/backup-files';
+import { SHARING_MS, exportBackup, forgetSharedCopies, savedFolder } from '@/ui/backup-files';
 
 import { Downloads } from '../../../modules/downloads';
 
@@ -16,7 +16,21 @@ jest.mock('expo-crypto', () => ({
 }));
 jest.mock('expo-document-picker', () => ({}));
 jest.mock('expo-sharing', () => ({}));
-jest.mock('expo-file-system', () => ({ Directory: { pickDirectoryAsync: jest.fn() }, File: {}, Paths: {} }));
+jest.mock('expo-file-system', () => ({
+  Directory: { pickDirectoryAsync: jest.fn() },
+  File: class {
+    data: [string, number, string[]];
+    constructor(...data: [string, number, string[]]) {
+      this.data = data;
+    }
+    get name() {
+      return this.data[0];
+    }
+    info = () => ({ modificationTime: this.data[1] });
+    delete = () => this.data[2].push(this.data[0]);
+  },
+  Paths: { cache: { list: jest.fn() } },
+}));
 jest.mock('../../../modules/downloads', () => ({ Downloads: { available: true, save: jest.fn() } }));
 
 const save = jest.mocked(Downloads!.save);
@@ -53,4 +67,20 @@ describe('guardar la copia en Descargas', () => {
     await expect(exportBackup(db, 'device')).rejects.toThrow('sin espacio');
     expect(await getSetting(db, 'backup_last')).toBeNull();
   });
+});
+
+it('al abrir borra lo que quedó de compartir hace rato, y nada más', () => {
+  jest.replaceProperty(Platform, 'OS', 'android');
+  const gone: string[] = [];
+  const TempFile = File as unknown as new (name: string, at: number, gone: string[]) => File;
+  const old = Date.now() - SHARING_MS - 1;
+  const files = [
+    new TempFile('fortka-copia-2026-12-20.json', old, gone),
+    new TempFile('fortka-copia-2026-12-21.json', Date.now(), gone),
+    new TempFile('fortka.png', old, gone),
+    new TempFile('otra-cosa.json', old, gone),
+  ];
+  jest.mocked(Paths.cache.list).mockReturnValue(files);
+  forgetSharedCopies(SHARING_MS);
+  expect(gone).toEqual(['fortka-copia-2026-12-20.json', 'fortka.png']);
 });
