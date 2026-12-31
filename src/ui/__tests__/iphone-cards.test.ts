@@ -64,7 +64,7 @@ const timer = (more: Partial<RestTimer> = {}): RestTimer => ({
 describe('el descanso en la pantalla bloqueada', () => {
   const show = (rest: RestTimer, muscles: Muscle[], env = {}, hasButtons = true) => {
     const { arts, names } = restArts(muscles, figure);
-    return check(restLayout, restProps(rest, names, { folder: FOLDER, hasButtons }, es), arts, env);
+    return check(restLayout, restProps(rest, names, { folder: FOLDER, hasButtons }, es, NOW), arts, env);
   };
 
   it('dice qué sigue y cuál serie; al acabarse, que ya toca', () => {
@@ -77,6 +77,10 @@ describe('el descanso en la pantalla bloqueada', () => {
     expect(wordsOf(over.banner)).toEqual(expect.arrayContaining(['Te toca', 'Se acabó\nel descanso']));
     expect(targetsOf(over.banner)).toEqual([]);
     expect(wordsOf(over.compactTrailing)).toEqual(['¡Ya!']);
+    // Aunque el iPhone no la haya dado por vencida.
+    const late = show(timer({ endsAt: NOW - 1000 }), ['pecho']);
+    expect(wordsOf(late.banner)).toContain('Se acabó\nel descanso');
+    expect(targetsOf(late.banner)).toEqual([]);
   });
 
   // La isla abierta se corta a los 160 de alto: el reloj, la barra y los botones tienen 100 y algo.

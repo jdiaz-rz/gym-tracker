@@ -109,6 +109,9 @@ final class Recorrido: XCTestCase {
     open(link, app)
     tap(app, "Guardar la serie")
     let began = Date()
+    // El descanso queda de 90 segundos: el iPhone puede demorarse en entregar el toque de un botón.
+    for _ in 0..<4 { tap(app, "Sumar 15 segundos") }
+    shot("isla-0-descanso-largo", app)
     /// Espera hasta tantos segundos después de guardar la serie.
     func until(_ seconds: TimeInterval) {
       let left = seconds - Date().timeIntervalSince(began)
@@ -116,23 +119,26 @@ final class Recorrido: XCTestCase {
     }
     sleep(1)
     XCUIDevice.shared.press(.home)
-    until(10)
+    until(20)
     springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.035)).press(forDuration: 1.2)
     sleep(1)
     shot("isla-1-abierta")
-    // Con quince segundos más, el descanso se acaba a los 45 de guardar la serie.
+    // Con quince segundos más, el descanso se acaba a los 105 de guardar la serie. La cuenta de las fotos dice cuánto se
+    // demora en cambiar.
     if !press(["+15 s"], "isla") { look("isla-2-boton") }
-    shot("isla-2-quince-mas")
-    sleep(3)
-    shot("isla-3-tres-segundos-despues")
+    note("isla: tocado")
+    for n in 1...8 {
+      shot("isla-2-quince-mas-\(n)")
+      sleep(3)
+    }
     XCUIDevice.shared.press(.home)
     guard pressLock() else { return note("descanso: no se pudo apagar la pantalla") }
     sleep(1)
     _ = pressLock()
-    until(20)
+    until(75)
     shot("bloqueado-1-descanso")
     // La tarjeta se pone roja cuando el iPhone quiera: por eso dos fotos.
-    for seconds in [60, 115] {
+    for seconds in [125, 180] {
       until(TimeInterval(seconds) - 3)
       _ = pressLock()
       sleep(1)

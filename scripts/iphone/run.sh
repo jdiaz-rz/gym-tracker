@@ -96,6 +96,9 @@ HOME_APP=$(sim get_app_container "$ID_APP" data)
 sim spawn log show --last 45m --style compact --predicate 'process == "Fortka" OR process == "ExpoWidgetsTarget"' 2>/dev/null |
   grep -iE "EXTaskService|ExpoWidgets|property-list|location|error|fault|exception|javascript" |
   grep -vE "dt\.xctest|ChildIdentity|state dumps" | tail -2500 | cut -c1-400 >"$OUT/registro.log"
+# Lo que hizo el iPhone con los botones de las tarjetas: cuándo los tocaron y cuándo despertó a la app.
+sim spawn log show --last 45m --style compact --predicate 'process IN {"SpringBoard", "chronod", "linkd", "liveactivitiesd", "runningboardd"} AND (eventMessage CONTAINS "gymtracker" OR eventMessage CONTAINS "LiveActivityUserInteraction")' 2>/dev/null |
+  grep -iE "LiveActivity|intent|LinkConnection|stale|suspend|resum|assertion|background" | tail -4000 | cut -c1-300 >"$OUT/botones.log"
 xcrun simctl shutdown "$PHONE"
 # Lo que haya fallado por dentro.
 cp ~/Library/Logs/DiagnosticReports/*Fortka* "$OUT/" 2>/dev/null

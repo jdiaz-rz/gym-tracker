@@ -124,12 +124,13 @@ export function RestTimerProvider({ children }: { children: ReactNode }) {
       if (phase.current !== 'ended' && left <= 0) {
         phase.current = 'ended';
         if (active && alerts.end && left > -2) vibrateEnd();
-        // Ya se está viendo en la app.
+        // Dentro de la app ya se está viendo. Por fuera, si el iPhone la tiene despierta, se pone roja enseguida.
         if (active) hideRest();
+        else if (alerts.live) showRest(db, timer);
       }
     }, 250);
     return () => clearInterval(id);
-  }, [timer, alerts]);
+  }, [db, timer, alerts]);
 
   // Si se acabó con la app por fuera, la tarjeta roja del iPhone se quita al volver.
   useEffect(() => {

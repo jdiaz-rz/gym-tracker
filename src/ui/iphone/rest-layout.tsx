@@ -46,6 +46,8 @@ export type RestProps = {
   /** Cuándo empezó y cuándo se acaba. */
   from: number;
   to: number;
+  /** Ya se había acabado al escribirla: no se espera a que el iPhone la dé por vencida. */
+  ended: boolean;
   label: string;
   /** Al acabarse: «Te toca», «Se acabó\nel descanso» y, en la isla, «¡Ya!». */
   over: string;
@@ -69,7 +71,7 @@ export type RestProps = {
 
 export const restLayout = (p: RestProps, env: LiveActivityEnvironment) => {
   'widget';
-  const over = !!env.isStale;
+  const over = p.ended || !!env.isStale;
   const ground = over ? 'red' : env.colorScheme === 'light' ? 'light' : 'dark';
   const c = {
     dark: {

@@ -73,6 +73,27 @@ private func color(_ hex: String) -> UIColor {
   return UIColor(red: part(24), green: part(16), blue: part(8), alpha: part(0))
 }
 
+/// Le pide al iPhone unos segundos para seguir trabajando con la app por fuera.
+@MainActor
+private final class Awake {
+  private var task = UIBackgroundTaskIdentifier.invalid
+
+  func stay(seconds: UInt64) {
+    task = UIApplication.shared.beginBackgroundTask(withName: "Boton del descanso") { self.finish() }
+    Task { @MainActor in
+      try? await Task.sleep(nanoseconds: seconds * 1_000_000_000)
+      self.finish()
+    }
+  }
+
+  /// Sin esto, si el iPhone da menos tiempo, cierra la app.
+  private func finish() {
+    guard task != .invalid else { return }
+    UIApplication.shared.endBackgroundTask(task)
+    task = .invalid
+  }
+}
+
 /// Pinta los dibujos de los widgets en la carpeta que comparten con la app.
 public class WidgetArtModule: Module {
   /// Un dibujo que nadie pide hace este tiempo se borra.
@@ -85,16 +106,13 @@ public class WidgetArtModule: Module {
 
     OnCreate {
       // Al tocar un botón de la tarjeta el iPhone despierta la app apenas un instante: se le piden unos segundos para
-      // alcanzar a cambiar la cuenta y los avisos. El nombre es el de `expo-widgets`.
+      // alcanzar a cambiar la cuenta y los avisos y, si queda poco, a poner roja la tarjeta. Da unos 30 como mucho. El
+      // nombre es el de `expo-widgets`.
       self.buttons = NotificationCenter.default.addObserver(
         forName: Notification.Name("onExpoWidgetsUserInteraction"), object: nil, queue: .main
       ) { _ in
         NSLog("ExpoWidgets: botón tocado fuera de la app")
-        MainActor.assumeIsolated {
-          let app = UIApplication.shared
-          let task = app.beginBackgroundTask(withName: "Boton del descanso")
-          DispatchQueue.main.asyncAfter(deadline: .now() + 5) { app.endBackgroundTask(task) }
-        }
+        MainActor.assumeIsolated { Awake().stay(seconds: 25) }
       }
     }
 

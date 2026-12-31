@@ -24,7 +24,8 @@ jest.mock('@/ui/iphone/cards', () => {
       start: (_: object, url: string) => {
         mockSteps.push(`${name} empieza en ${url}`);
         const card = {
-          update: async () => void mockSteps.push(`${name} cambia`),
+          update: async (p: { ended?: boolean }) =>
+            void mockSteps.push(`${name} cambia${p.ended ? ' a terminado' : ''}`),
           end: async () => {
             mockSteps.push(`${name} se quita`);
             shown = shown.filter((c) => c !== card);
@@ -83,6 +84,17 @@ test('el descanso cambia en la misma tarjeta; con otro ejercicio es otra, porque
   await hideRest();
   await late;
   expect(steps()).toEqual(['descanso se quita']);
+});
+
+test('un botón que llega cuando el descanso ya se acabó deja la tarjeta en rojo, y no pone otra', async () => {
+  await showRest(db, rest('d'));
+  steps();
+  await showRest(db, rest('d', -1));
+  expect(steps()).toEqual(['descanso cambia a terminado']);
+  await hideRest();
+  steps();
+  await showRest(db, rest('d', -1));
+  expect(steps()).toEqual([]);
 });
 
 test('la salida no cambia más de una vez cada 5 segundos, salvo al pausar', async () => {

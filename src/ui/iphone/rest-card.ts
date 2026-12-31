@@ -54,14 +54,17 @@ export function restProps(
   pictures: Pictures,
   { folder, hasButtons }: { folder: string; hasButtons: boolean },
   t: Dict,
+  now = Date.now(),
 ): RestProps {
   const { next } = timer;
   const { from, to, name, set } = restWords(timer, t);
   const r = t.session.rest;
+  const ended = timer.endsAt <= now;
   const marks = next && next.of <= (to - from >= 600_000 ? MOST_SETS.long : MOST_SETS.short);
   return {
     from,
     to,
+    ended,
     label: next ? t.widget.turnIn : r.title,
     over: next ? r.turn : r.title,
     title: r.overTwo,
@@ -107,6 +110,8 @@ export async function showRest(db: SQLiteDatabase, timer: RestTimer): Promise<vo
     const shown = CARDS.rest.getInstances();
     // A dónde lleva no se puede cambiar: si es otro ejercicio, es otra tarjeta.
     if (shown.length === 1 && url === shownUrl) return await shown[0].update(props, ends);
+    // Si ya se acabó no se pone una nueva: solo se cambia la que se esté viendo.
+    if (props.ended) return;
     await Promise.all(shown.map((card) => card.end('immediate')));
     if (mine !== turn) return;
     CARDS.rest.start(props, url, ends);
