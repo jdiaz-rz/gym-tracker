@@ -5,7 +5,7 @@ import { useSyncExternalStore } from 'react';
 import { loadNotices, markNoticesSeen, seenNotices } from '@/db/notices';
 import { localDate } from '@/domain/logging';
 import { type Pending, newOnes } from '@/domain/notices';
-import { CAN_AUTO_BACKUP } from '@/ui/auto-backup';
+import { CAN_AUTO_BACKUP } from '@/ui/auto-place';
 
 /** Espera para no frenar el cambio de pestaña. */
 const WAIT_MS = 700;

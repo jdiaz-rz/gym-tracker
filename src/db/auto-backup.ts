@@ -2,6 +2,7 @@
 // que son de este celular: importar una copia no los cambia (`keepingOwn`).
 import type { SQLiteDatabase } from 'expo-sqlite';
 
+import { FOLDER_KEYS } from './auto-folder';
 import { LOCK_KEYS } from './backup-lock';
 import { getSetting, setSetting } from './settings';
 
@@ -57,7 +58,7 @@ export const hideAutoFailed = (db: SQLiteDatabase) => forget(db, FAILED);
  * olvida: los datos son otros y hay que guardarlos.
  */
 export async function keepingOwn(db: SQLiteDatabase, replace: () => Promise<void>): Promise<void> {
-  const keys = [ON, SINCE, LAST, MARK, FAILED, DATA_CONSENT, ...LOCK_KEYS];
+  const keys = [ON, SINCE, LAST, MARK, FAILED, DATA_CONSENT, ...FOLDER_KEYS, ...LOCK_KEYS];
   const own = await Promise.all(keys.map((key) => getSetting(db, key)));
   await replace();
   for (const [i, key] of keys.entries()) {

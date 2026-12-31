@@ -17,6 +17,7 @@ import { fixCatalog, markTimed } from './catalog-fixes';
 import { storeRoutineTextsInSpanish } from './factory-names';
 import { linkVariants } from './machine-ease';
 import { fixRestRanges } from './rest';
+import { FOLDER_KEYS, getAutoFolder } from './auto-folder';
 import { getAutoBackup, keepingOwn } from './auto-backup';
 import { LOCK_KEYS } from './backup-lock';
 import { getSetting, setSetting } from './settings';
@@ -30,8 +31,8 @@ export async function schemaVersion(db: SQLiteDatabase): Promise<number> {
 export async function exportData(db: SQLiteDatabase, nowIso: string): Promise<Backup> {
   const tables: Backup['tables'] = {};
   for (const t of BACKUP_TABLES) tables[t] = await db.getAllAsync<Row>(`SELECT * FROM ${t}`);
-  // La llave que cierra las copias no puede ir en una.
-  tables.setting = tables.setting!.filter((r) => !LOCK_KEYS.includes(String(r.key)));
+  // La llave que cierra las copias no puede ir en una. La carpeta de la automática es de este celular.
+  tables.setting = tables.setting!.filter((r) => ![...LOCK_KEYS, ...FOLDER_KEYS].includes(String(r.key)));
   return {
     format: BACKUP_FORMAT,
     version: BACKUP_VERSION,
@@ -143,6 +144,8 @@ export async function getBackupStatus(db: SQLiteDatabase, today: string): Promis
   const shared = auto.on ? await getSetting(db, 'backup_shared') : null;
   /** La que cuenta para el aviso. */
   const counted = auto.on ? (shared ?? auto.since) : lastBackup;
+  /** Ya queda fuera del celular: no hay nada que recordar. */
+  const away = auto.on && auto.last !== null && !!(await getAutoFolder(db))?.cloud;
   const snoozedUntil = await getSetting(db, 'backup_snooze');
   const first = await db.getFirstAsync<{ date: string | null }>(
     `SELECT MIN(date) AS date FROM (
@@ -159,14 +162,16 @@ export async function getBackupStatus(db: SQLiteDatabase, today: string): Promis
   return {
     lastBackup,
     outside: auto.on ? { shared } : null,
-    remind: shouldRemind({
-      today,
-      lastBackup: counted ? localDate(new Date(counted)) : null,
-      firstSet: first?.date ?? null,
-      newSets: (newer?.n ?? 0) > 0,
-      snoozedUntil,
-      every: auto.on ? OUTSIDE_AFTER_DAYS : undefined,
-    }),
+    remind:
+      !away &&
+      shouldRemind({
+        today,
+        lastBackup: counted ? localDate(new Date(counted)) : null,
+        firstSet: first?.date ?? null,
+        newSets: (newer?.n ?? 0) > 0,
+        snoozedUntil,
+        every: auto.on ? OUTSIDE_AFTER_DAYS : undefined,
+      }),
   };
 }
 

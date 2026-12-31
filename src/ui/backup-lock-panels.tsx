@@ -73,7 +73,7 @@ function PasswordField({
 }
 
 /** Elegir la contraseña, dos veces y con su pista. */
-function NewPassword({ auto, onDone, onCancel }: { auto: boolean; onDone: () => void; onCancel: () => void }) {
+export function NewPassword({ auto, onDone, onCancel }: { auto: boolean; onDone: () => void; onCancel: () => void }) {
   const db = useSQLiteContext();
   const c = useTheme();
   const t = useT();

@@ -124,8 +124,9 @@ export const privacy: typeof reference = {
     },
     sure: {
       title: 'Delete all your data?',
-      loses: `your routines, workouts, outings, goals, notes, profile, measurements, photos${IPHONE ? ' and permissions' : ', permissions and the automatic backups'}.`,
-      keeps: 'the copies you saved yourself.',
+      loses:
+        'your routines, workouts, outings, goals, notes, profile, measurements, photos, permissions and the automatic backups.',
+      keeps: `the copies you saved yourself${IPHONE ? ' and any automatic ones left in another folder' : ''}.`,
       note: `This can’t be undone: the app will be like new. Whatever is already in your ${cloudShort} is deleted from there.`,
       yes: 'Delete everything',
     },
@@ -178,6 +179,11 @@ export const privacy: typeof reference = {
           'On this phone, inside the app. There is no server: whoever made Fortka doesn’t receive it and can’t see it.',
           'In the backups you make. You can give them a password in Settings; without one, keep the file where only you can see it.',
           `If you have it on, in ${cloud}, which ${IPHONE ? 'Apple' : 'Google'} may store in other countries. Body photos don’t go there.`,
+          ...(IPHONE
+            ? [
+                'If you turn on the automatic backup, in the folder you choose. In iCloud Drive it stays in your Apple account, and Apple may store it in other countries; in another cloud service, that company stores it.',
+              ]
+            : []),
           'If you turn on the map, the background comes from OpenFreeMap, in Germany and Finland. It doesn’t receive your route, but it does see which area you’re looking at and your connection’s internet address.',
           'What you share, like an image or the instructions for an AI, goes to whoever you choose.',
         ],

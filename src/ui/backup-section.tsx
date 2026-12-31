@@ -4,7 +4,7 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 import { Platform, View } from 'react-native';
 
-import { type AutoBackup, getAutoBackup, setAutoBackup } from '@/db/auto-backup';
+import { type AutoBackup, getAutoBackup } from '@/db/auto-backup';
 import { getProfile } from '@/db/profile';
 import { getLock } from '@/db/backup-lock';
 import { currentSummary, getBackupStatus, getSnapshotDate, importData, schemaVersion, undoImport } from '@/db/backup';
@@ -28,7 +28,9 @@ import {
 import { ImportPreview } from '@/ui/backup-import';
 import { CAN_LOCK, lockedCopy } from '@/ui/backup-lock';
 import { BackupLockRow, type LockStep, OpenLocked } from '@/ui/backup-lock-panels';
-import { CAN_AUTO_BACKUP, runAutoBackup, useAutoBackupVersion } from '@/ui/auto-backup';
+import { useAutoBackupVersion } from '@/ui/auto-backup';
+import { AutoBackupRow } from '@/ui/auto-backup-row';
+import { CAN_AUTO_BACKUP } from '@/ui/auto-place';
 import { setFigure } from '@/ui/current-figure';
 import { TextButton } from '@/ui/pieces';
 import { Button, Txt } from '@/ui/primitives';
@@ -182,14 +184,6 @@ export function BackupSection(fold: Fold) {
       if (await undoImport(db)) await afterReplace(b.undone);
     });
 
-  const toggleAuto = () =>
-    run(async () => {
-      const on = !auto?.on;
-      await setAutoBackup(db, on, new Date().toISOString());
-      reload();
-      if (on) await runAutoBackup(db);
-    });
-
   // La más nueva, sea automática o de las que guarda la persona; de la automática también la hora.
   const autoLast = auto?.last && (!last || auto.last > last) ? auto.last : null;
   const newest = autoLast ?? last;
@@ -214,17 +208,13 @@ export function BackupSection(fold: Fold) {
           </Txt>
         </View>
         {CAN_AUTO_BACKUP && auto && !pending && !closed ? (
-          <View style={{ borderTopWidth: 1, borderBottomWidth: 1, borderColor: c.border, paddingBottom: space.md }}>
-            <SettingRow
-              title={t.autoBackup.title}
-              detail={auto.on ? t.autoBackup.on : t.autoBackup.off}
-              on={auto.on === true}
-              onPress={toggleAuto}
-            />
-            <Txt variant="small" style={{ color: auto.on && auto.failed ? c.warning : c.textMuted }}>
-              {auto.on && auto.failed ? `${t.autoBackup.failed}. ${t.autoBackup.failedWhy}` : t.autoBackup.privacy}
-            </Txt>
-          </View>
+          <AutoBackupRow
+            auto={auto}
+            locked={lock !== null || !CAN_LOCK}
+            run={run}
+            onChange={reload}
+            onMessage={(text) => setMessage(text ? { text } : null)}
+          />
         ) : null}
         {CAN_LOCK && read && !pending && !closed && !choosing ? (
           <BackupLockRow

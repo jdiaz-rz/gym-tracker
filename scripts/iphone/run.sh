@@ -91,6 +91,10 @@ HOME_APP=$(sim get_app_container "$ID_APP" data)
   [ -d "$GROUP_DIR" ] && find "$GROUP_DIR" -name '*.png' -size +0 | wc -l
   echo "--- marca de «no copiar» en la carpeta de las fotos"
   xattr -l "$HOME_APP/Documents/SQLite/private" 2>&1 | head -5
+  echo "--- copia automática: hora, tamaño, nombre y cuántas series trae"
+  find ~/Library/Developer/CoreSimulator/Devices/"$PHONE"/data/Containers -name 'fortka-auto-*' 2>/dev/null | while read -r copy; do
+    echo "$(stat -f '%Sm %z' -t '%H:%M:%S' "$copy") ${copy#*/Containers/} $(jq -r '.format + " " + (.tables.exercise_set | length | tostring)' "$copy" 2>&1 | head -1)"
+  done
 } >>"$OUT/informe.txt"
 # Lo que dijo la app por dentro: si le llegó la ubicación, y los errores.
 sim spawn log show --last 45m --style compact --predicate 'process == "Fortka" OR process == "ExpoWidgetsTarget"' 2>/dev/null |

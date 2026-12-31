@@ -127,8 +127,8 @@ export const privacy = {
     },
     sure: {
       title: '¿Borrar todos tus datos?',
-      loses: `tus rutinas, entrenos, salidas, metas, notas, perfil, medidas, fotos${IPHONE ? ' y permisos' : ', permisos y las copias automáticas'}.`,
-      keeps: 'las copias que guardaste a mano.',
+      loses: 'tus rutinas, entrenos, salidas, metas, notas, perfil, medidas, fotos, permisos y las copias automáticas.',
+      keeps: `las copias que guardaste a mano${IPHONE ? ' y las automáticas que hayan quedado en otra carpeta' : ''}.`,
       note: `No se puede deshacer: la app queda como nueva. Lo que ya esté en la ${cloudShort} se borra desde allá.`,
       yes: 'Borrar todo',
     },
@@ -180,6 +180,11 @@ export const privacy = {
           'En este celular, dentro de la app. No hay servidor: quien hizo Fortka no lo recibe ni lo puede ver.',
           'En las copias que hagas. Les puedes poner contraseña en Ajustes; sin ella, guarda el archivo donde solo tú lo veas.',
           `Si la tienes activada, en la ${cloud}, que ${IPHONE ? 'Apple' : 'Google'} puede guardar en otros países. Las fotos del cuerpo no van ahí.`,
+          ...(IPHONE
+            ? [
+                'Si prendes la copia automática, en la carpeta que elijas. Si es de iCloud Drive queda en tu cuenta de Apple, que la puede guardar en otros países; si es de otra nube, la guarda esa empresa.',
+              ]
+            : []),
           'Si prendes el mapa, el fondo se pide a OpenFreeMap, en Alemania y Finlandia. No recibe tu recorrido, pero sí ve qué zona miras y la dirección de internet de tu conexión.',
           'Lo que tú compartas, como una imagen o las instrucciones para una IA, lo recibe quien tú elijas.',
         ],

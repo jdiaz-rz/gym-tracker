@@ -9,8 +9,9 @@ import { type BackupStatus, getBackupStatus, hasTrained, snoozeReminder } from '
 import { SNOOZE_DAYS } from '@/domain/backup';
 import { addDays, weekdayOfDate } from '@/domain/week';
 import { useTheme } from '@/theme';
-import { CAN_AUTO_BACKUP, useAutoBackupVersion } from '@/ui/auto-backup';
+import { useAutoBackupVersion } from '@/ui/auto-backup';
 import { AskAutoBackup, AutoBackupFailed } from '@/ui/auto-backup-cards';
+import { CAN_AUTO_BACKUP } from '@/ui/auto-place';
 import { exportBackup } from '@/ui/backup-files';
 import { useT } from '@/i18n';
 import { daysAgo } from '@/ui/backup-section';
