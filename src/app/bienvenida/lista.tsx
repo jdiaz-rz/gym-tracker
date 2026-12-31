@@ -15,6 +15,7 @@ import { BodyPair, musclesOf, useMuscleOf } from '@/ui/body-mini';
 import { daySummary } from '@/ui/day-plan';
 import { setWelcome } from '@/ui/first-time';
 import { Logo } from '@/ui/logo';
+import { newsRead } from '@/ui/news';
 import { Button, Card, Txt } from '@/ui/primitives';
 import { RoutineWeek } from '@/ui/routine-week';
 import { UnderClock } from '@/ui/screen-bar';
@@ -51,6 +52,7 @@ export default function WelcomeReady() {
   const finish = async (start: Start) => {
     setBusy(true);
     await finishWelcome(db, pick, start, localDate(new Date()));
+    await newsRead(db);
     setWelcome(false);
     router.replace('/');
   };

@@ -24,6 +24,7 @@ import { month } from './en/month';
 import { year } from './en/year';
 import { drops } from './en/drops';
 import { allSports } from './en/all-sports';
+import { news } from './en/news';
 import { notes } from './en/notes';
 import { notices } from './en/notices';
 import { plateau } from './en/plateau';
@@ -93,6 +94,7 @@ export const en: Dict = {
   catalog,
   ease,
   busy,
+  news,
   notes,
   notices,
   short,

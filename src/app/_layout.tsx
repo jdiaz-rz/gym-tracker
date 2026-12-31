@@ -20,6 +20,7 @@ import { noteTouch } from '@/ui/fail-watch';
 import { AppFailed, ScreenFailed } from '@/ui/failed-screen';
 import { KeyboardSpace } from '@/ui/keyboard-space';
 import { loadChoices } from '@/ui/load-choices';
+import { NewsSheet } from '@/ui/news';
 import { Opening } from '@/ui/opening';
 import { useReminders } from '@/ui/plan-reminders';
 import { RestBar } from '@/ui/rest-bar';
@@ -124,6 +125,7 @@ export default function RootLayout() {
                     <Stack.Screen name="ajustes" options={{ title: t.titles.settings }} />
                     <Stack.Screen name="ajuste/[seccion]" options={{ title: '' }} />
                     <Stack.Screen name="problema" options={{ title: t.problem.title }} />
+                    <Stack.Screen name="novedades" options={{ title: t.news.title }} />
                     <Stack.Screen name="politica" options={{ title: t.privacy.legal.title }} />
                     <Stack.Screen name="cambiar-dia" options={{ title: t.titles.changeDay }} />
                     <Stack.Screen name="editar-hoy" options={{ title: t.titles.editToday }} />
@@ -156,6 +158,7 @@ export default function RootLayout() {
               <AppFailNotice />
             </View>
             <Background />
+            <NewsSheet />
           </ThemeProvider>
         </RestTimerProvider>
       </SQLiteProvider>

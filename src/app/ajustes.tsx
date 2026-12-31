@@ -3,6 +3,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
+import { APP_VERSION } from '@/ui/this-phone';
 
 import { getBodyLog } from '@/db/body-log';
 import { type DeloadSettings, getDeloadSettings } from '@/db/deload';
@@ -23,6 +24,7 @@ import { deloadDetail } from '@/ui/deload-ui';
 import { discomfortDetail } from '@/ui/discomfort-ui';
 import { Icon, type IconName } from '@/ui/icon';
 import { useGains } from '@/ui/level-parts';
+import { useNews } from '@/ui/news';
 import { PLATES_KEY } from '@/ui/plates';
 import { CARD_BLEED, ScreenTitle, SectionLabel, Txt } from '@/ui/primitives';
 import { profileDetail } from '@/ui/profile-section';
@@ -60,6 +62,7 @@ export default function SettingsScreen() {
   const [calories, toggleCalories] = useFlag(CALORIES_KEY);
   // Sin nivel a la vista también se dice «Oculto».
   const gains = useGains(today);
+  const news = useNews();
   const fold = useFold<'tema' | 'idioma' | 'calendario' | '3d' | 'copia'>();
 
   useFocusEffect(
@@ -207,6 +210,15 @@ export default function SettingsScreen() {
           detail={t.problem.row}
           onPress={() => router.push('/problema')}
         />
+        {news.length ? (
+          <SettingRow
+            icon="star"
+            title={t.news.title}
+            detail={t.news.row}
+            value={APP_VERSION}
+            onPress={() => router.push('/novedades')}
+          />
+        ) : null}
       </RowsCard>
     </ScrollView>
   );

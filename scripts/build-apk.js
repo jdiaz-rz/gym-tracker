@@ -25,6 +25,9 @@ const run = (command, cwd, env = {}) =>
 const settings = path.join(root, 'app.json');
 const current = fs.readFileSync(settings, 'utf8');
 const next = withNextVersion(current);
+for (const lang of ['es', 'en'])
+  if (!fs.readFileSync(path.join(root, `src/i18n/${lang}/news.ts`), 'utf8').includes(`'${next.version}': [`))
+    throw new Error(`Falta decir qué trae la ${next.version} en src/i18n/${lang}/news.ts («Qué hay de nuevo»)`);
 fs.writeFileSync(settings, next.text);
 process.on('exit', (code) => {
   if (code !== 0) fs.writeFileSync(settings, current);

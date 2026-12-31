@@ -17,6 +17,7 @@ import { currentSport } from '@/ui/current-sport';
 import { setWelcome } from '@/ui/first-time';
 import { loadChoices } from '@/ui/load-choices';
 import { LogoWithName } from '@/ui/logo';
+import { newsRead } from '@/ui/news';
 import { Button, Txt } from '@/ui/primitives';
 import { askData, checkConsent } from '@/ui/privacy-gate';
 import { useRestTimer } from '@/ui/rest-timer';
@@ -66,6 +67,7 @@ export default function WelcomeScreen() {
       await markWelcomed(db);
       await loadChoices(db);
       rest.refresh();
+      await newsRead(db);
       setWelcome(false);
       // La copia puede traer peso o molestias sin su permiso.
       await checkConsent(db);

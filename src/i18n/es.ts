@@ -24,6 +24,7 @@ import { month } from './es/month';
 import { year } from './es/year';
 import { drops } from './es/drops';
 import { allSports } from './es/all-sports';
+import { news } from './es/news';
 import { notes } from './es/notes';
 import { notices } from './es/notices';
 import { plateau } from './es/plateau';
@@ -91,6 +92,7 @@ export const es = {
   catalog,
   ease,
   busy,
+  news,
   notes,
   notices,
   short,
