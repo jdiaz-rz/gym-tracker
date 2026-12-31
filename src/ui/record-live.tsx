@@ -27,6 +27,7 @@ import { NO_NUMBER, useLiveNumbers } from '@/ui/use-live-numbers';
 import { Bar } from '@/ui/week-goal';
 import { Window } from '@/ui/window';
 import { SaverWarning, useGpsSleeps } from '@/ui/saver-warning';
+import { useBusy } from '@/ui/use-busy';
 
 export function RecordLive({ recording, onDark }: { recording: RecorderState; onDark: () => void }) {
   const c = useTheme();
@@ -37,7 +38,7 @@ export function RecordLive({ recording, onDark }: { recording: RecorderState; on
   const { sport, paused, ms, sec, km: amount, speed, signal } = useLiveNumbers(recording);
   const [asking, setAsking] = useState<'descartar' | 'corta' | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useBusy();
 
   const goal = target && targetProgress(target, live.meters, ms, t);
   const speeds = sport.speed

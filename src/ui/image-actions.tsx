@@ -12,6 +12,7 @@ import { Icon } from '@/ui/icon';
 import { Button, IconButton, Txt } from '@/ui/primitives';
 import { Squares } from '@/ui/squares';
 import { svgToPng } from '@/ui/svg-png';
+import { useBusy } from '@/ui/use-busy';
 
 /** El ancho de la vista previa en la pantalla. */
 export const previewWidth = (shape: ImageShape) => (shape === 'historia' ? 220 : 300);
@@ -55,7 +56,7 @@ export function ImageFrame({
 export function useImageSend(drawing: RefObject<Svg | null>, shape: ImageShape, name: string) {
   const k = useT().image;
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useBusy();
   const send = async (how: 'save' | 'share') => {
     if (!drawing.current || busy) return;
     setBusy(true);

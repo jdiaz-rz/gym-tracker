@@ -23,6 +23,7 @@ import { Button, Card, SectionLabel, Txt, ScreenTitle, withTypeface } from '@/ui
 import { Segments } from '@/ui/segments';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { RouteFileRow } from '@/ui/route-file-parts';
+import { useBusy } from '@/ui/use-busy';
 import { OutingWatchCard } from '@/ui/watch-outing';
 import { useFail } from '@/ui/use-fail';
 
@@ -49,7 +50,7 @@ export default function OutingScreen() {
   });
   const [draft, setDraft] = useState(before);
   const [removing, setRemoving] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useBusy();
   const moved = sport?.id !== savedSport?.id;
   const changed =
     moved || (Object.keys(draft) as (keyof OutingDraft)[]).some((f) => draft[f].trim() !== before[f].trim());

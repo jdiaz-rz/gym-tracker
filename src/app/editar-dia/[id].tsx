@@ -52,6 +52,7 @@ import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { useRestTimer } from '@/ui/rest-timer';
 import { nextMondayDay } from '@/ui/routine-when';
 import { SaveBar } from '@/ui/save-bar';
+import { useBusy } from '@/ui/use-busy';
 import { useWeek } from '@/ui/use-week';
 import { useFail } from '@/ui/use-fail';
 
@@ -81,7 +82,7 @@ export default function EditDayScreen() {
   /** El bloque que se lleva en el dedo: va cerrado. */
   const [dragging, setDragging] = useState<string | null>(null);
   const [asking, setAsking] = useState(false);
-  const [saving, setSaving] = useState(false);
+  const [saving, setSaving] = useBusy();
   const rest = useRestTimer();
   const changed = loaded && draft ? draftChanged(loaded.day, draft) : false;
   const guard = useLeaveGuard(changed, picker ? () => setPicker(null) : null);

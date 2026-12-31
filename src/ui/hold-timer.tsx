@@ -3,7 +3,7 @@
 // tope, pero no se detiene solo.
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { useEffect, useState } from 'react';
-import { Modal, Pressable, View, useWindowDimensions } from 'react-native';
+import { Pressable, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle } from 'react-native-svg';
 
@@ -12,6 +12,7 @@ import { formatClock } from '@/domain/rest';
 import { formatSeconds, holdAt } from '@/domain/timed';
 import { useT } from '@/i18n';
 import { ZoneContext, space, useTheme } from '@/theme';
+import { AppModal } from '@/ui/app-modal';
 import { Txt } from '@/ui/primitives';
 import { buzz } from '@/ui/rest-alerts';
 
@@ -112,7 +113,7 @@ export function HoldTimer({
     />
   );
   return (
-    <Modal visible animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={back}>
+    <AppModal visible animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={back}>
       <ZoneContext value={red ? 'red' : 'page'}>
         <Pressable
           accessibilityRole="button"
@@ -193,6 +194,6 @@ export function HoldTimer({
           </View>
         </Pressable>
       </ZoneContext>
-    </Modal>
+    </AppModal>
   );
 }

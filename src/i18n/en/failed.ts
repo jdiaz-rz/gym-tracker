@@ -10,5 +10,9 @@ export const failed: typeof es = {
   home: 'Go to the start',
   settings: 'Go to Settings',
   settingsWhy: 'In Settings you can save a backup of your data.',
+  action: {
+    title: 'That didn’t work',
+    text: 'If you were saving something, check whether it was saved and try again.',
+  },
   detail: (why) => `Details: ${why}`,
 };

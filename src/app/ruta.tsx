@@ -25,6 +25,7 @@ import { type FileProblem, type FileRead, pickRoute, takeSharedRoute } from '@/u
 import { HomeRow, NoRoute, RouteSteps } from '@/ui/route-file-parts';
 import { RowsCard } from '@/ui/setting-rows';
 import { clockRange } from '@/ui/summary-parts';
+import { useBusy } from '@/ui/use-busy';
 
 const NEW = 'nueva';
 type Ready = { route: FileRoute; home: RouteHome; asked: Outing | null };
@@ -37,7 +38,7 @@ export default function RouteFileScreen() {
   const k = t.routeFile;
   const [ready, setReady] = useState<Ready | null>(null);
   const [problem, setProblem] = useState<FileProblem | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useBusy();
   /** La salida elegida, o `NEW`. */
   const [chosen, setChosen] = useState(NEW);
   const [sport, setSport] = useState<OutingSportId>('caminata');

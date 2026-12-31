@@ -20,6 +20,7 @@ import { LogoWithName } from '@/ui/logo';
 import { Button, Txt } from '@/ui/primitives';
 import { askData, checkConsent } from '@/ui/privacy-gate';
 import { useRestTimer } from '@/ui/rest-timer';
+import { useBusy } from '@/ui/use-busy';
 import { WelcomeBodies } from '@/ui/welcome-bodies';
 
 export default function WelcomeScreen() {
@@ -31,7 +32,7 @@ export default function WelcomeScreen() {
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const [floor, setFloor] = useState(0.53);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useBusy();
   const [problem, setProblem] = useState<string | null>(null);
   /** La copia elegida tiene contraseña. */
   const [closed, setClosed] = useState<LockedBackup | null>(null);

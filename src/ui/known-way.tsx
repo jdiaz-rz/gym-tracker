@@ -1,6 +1,5 @@
 // Un tramo sin GPS que se puede completar con el camino de otra salida: la pregunta, y cómo cambiar de idea después.
 import { useSQLiteContext } from 'expo-sqlite';
-import { useState } from 'react';
 import { View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
@@ -13,6 +12,7 @@ import { Icon } from '@/ui/icon';
 import { TextButton } from '@/ui/pieces';
 import { syncReminders } from '@/ui/plan-reminders';
 import { Button, Txt } from '@/ui/primitives';
+import { useBusy } from '@/ui/use-busy';
 
 export type KnownWay = {
   id: string;
@@ -24,7 +24,7 @@ export type KnownWay = {
 
 function useAnswer({ onChanged }: KnownWay) {
   const db = useSQLiteContext();
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useBusy();
   const run = async (change: (db: ReturnType<typeof useSQLiteContext>) => Promise<void>) => {
     if (busy) return;
     setBusy(true);

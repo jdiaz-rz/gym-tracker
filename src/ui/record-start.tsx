@@ -31,6 +31,7 @@ import { KIND_ICON } from '@/ui/plan-kind';
 import { CARD_BLEED, ScreenTitle, Txt } from '@/ui/primitives';
 import { SaverWarning, useGpsSleeps } from '@/ui/saver-warning';
 import { RowsCard, SettingRow } from '@/ui/setting-rows';
+import { useBusy } from '@/ui/use-busy';
 
 /** Con este error o menos (metros) la distancia sale bien desde el primer momento. */
 const GOOD_ERROR = 20;
@@ -75,7 +76,7 @@ export function RecordStart({ sport }: { sport: OutingSport & { id: OutingSportI
   const [due, setDue] = useState<PlanValues | null>(null);
   const [intervals, setIntervals] = useState<Intervals | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useBusy();
 
   useEffect(() => {
     let alive = true;

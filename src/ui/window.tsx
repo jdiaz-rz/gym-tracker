@@ -1,8 +1,9 @@
 // Ventana que se abre encima de la pantalla: el panel que flota con el fondo oscurecido.
 import type { ReactNode } from 'react';
-import { Modal, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
 import { contentWidth, space, useTheme } from '@/theme';
+import { AppModal } from '@/ui/app-modal';
 import type { IconName } from '@/ui/icon';
 import { FloatPanel } from '@/ui/pieces';
 
@@ -26,7 +27,7 @@ export function Window({
 }) {
   const c = useTheme();
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+    <AppModal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <ScrollView
         style={{ flex: 1, backgroundColor: c.veil }}
         // Arriba, para que el teclado no la tape.
@@ -39,6 +40,6 @@ export function Window({
           </FloatPanel>
         </View>
       </ScrollView>
-    </Modal>
+    </AppModal>
   );
 }

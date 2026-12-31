@@ -18,6 +18,7 @@ import { Confirm } from '@/ui/confirm';
 import { Button, IconButton, Txt } from '@/ui/primitives';
 import { LinkRow, Tile } from '@/ui/rows';
 import { Icon } from '@/ui/icon';
+import { useBusy } from '@/ui/use-busy';
 
 const PHOTO_HEIGHT = 180;
 
@@ -44,7 +45,7 @@ export function MachineCard({
   const [info, setInfo] = useState<MachineInfo | null>(null);
   const [note, setNote] = useState('');
   const [editing, setEditing] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useBusy();
   const [error, setError] = useState<string | null>(null);
   const [confirmRemove, setConfirmRemove] = useState(false);
   const [adding, setAdding] = useState<string | null>(null);

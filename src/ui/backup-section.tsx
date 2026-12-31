@@ -38,6 +38,7 @@ import { checkConsent } from '@/ui/privacy-gate';
 import { useRestTimer } from '@/ui/rest-timer';
 import { askUnlock } from '@/ui/use-photo-lock';
 import { type Fold, FoldRow, SettingRow } from '@/ui/setting-rows';
+import { useBusy } from '@/ui/use-busy';
 
 type Message = { text: string; warn?: boolean };
 
@@ -61,7 +62,7 @@ export function BackupSection(fold: Fold) {
   const [pending, setPending] = useState<Backup | null>(null);
   const [now, setNow] = useState<BackupSummary | null>(null);
   const [message, setMessage] = useState<Message | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useBusy();
   const [confirmUndo, setConfirmUndo] = useState(false);
   const [choosing, setChoosing] = useState(false);
   /** Cuántas fotos del cuerpo hay, y si van en esta copia: siempre empieza en que no. */

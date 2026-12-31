@@ -19,6 +19,7 @@ import { space, useTheme } from '@/theme';
 import { NumberBox, TextButton } from '@/ui/pieces';
 import { Button, Card, SectionLabel, Txt, SmallButton } from '@/ui/primitives';
 import { Stepper } from '@/ui/stepper';
+import { useBusy } from '@/ui/use-busy';
 
 export function RotationSection({
   routines,
@@ -36,7 +37,7 @@ export function RotationSection({
   const k = t.routines.rotation;
   const db = useSQLiteContext();
   const [draft, setDraft] = useState<RotationItem[] | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useBusy();
   const name = (id: string) => routines.find((r) => r.id === id)?.name ?? '';
   const active = routines.find((r) => r.active);
 

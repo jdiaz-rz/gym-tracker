@@ -8,6 +8,7 @@ import { space } from '@/theme';
 import { Field } from '@/ui/fields';
 import { TextButton, Warning } from '@/ui/pieces';
 import { Button } from '@/ui/primitives';
+import { useBusy } from '@/ui/use-busy';
 import { Window } from '@/ui/window';
 
 export function RenameDialog({
@@ -32,7 +33,7 @@ export function RenameDialog({
   const [name, setName] = useState(current);
   const [problem, setProblem] = useState<string | null>(null);
   const [asking, setAsking] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useBusy();
   const next = name.trim();
   const changed = next !== '' && next !== current;
   const note = problem ?? (changed ? (warning?.(next) ?? null) : null);

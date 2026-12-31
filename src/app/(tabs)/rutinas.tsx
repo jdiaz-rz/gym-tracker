@@ -31,6 +31,7 @@ import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { type RoutinePanel, RoutineCard } from '@/ui/routine-card';
 import { RotationSection } from '@/ui/rotation-section';
 import { SavedDaysSection } from '@/ui/saved-days-section';
+import { useBusy } from '@/ui/use-busy';
 import { useToday } from '@/ui/use-today';
 import { useWeek } from '@/ui/use-week';
 import { useFail } from '@/ui/use-fail';
@@ -53,7 +54,7 @@ export default function MyRoutinesScreen() {
   const [open, setOpen] = useState<Open>(null);
   const [creating, setCreating] = useState<Creating>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useBusy();
   const scroll = useRef<ScrollViewInstance>(null);
 
   const fail = useFail();

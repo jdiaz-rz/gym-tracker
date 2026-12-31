@@ -3,7 +3,7 @@
 import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useState } from 'react';
-import { Modal, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { countSports, loadActivities } from '@/db/all-sports';
@@ -16,6 +16,7 @@ import { OUTING_SPORTS, type SportId } from '@/domain/sports';
 import { addDays, weekStartOf } from '@/domain/week';
 import { useT } from '@/i18n';
 import { contentWidth, radius, space, touch, useTheme } from '@/theme';
+import { AppModal } from '@/ui/app-modal';
 import { setSport } from '@/ui/current-sport';
 import { Icon } from '@/ui/icon';
 import { openSport } from '@/ui/open-sport';
@@ -89,7 +90,7 @@ export function SportMenu({ current }: { current: MenuId }) {
         <Icon name={[...SPORTS, ALL].find((o) => o.id === current)?.icon ?? 'gym'} size={28} />
         <Icon name="down" size={16} color={c.textMuted} />
       </Pressable>
-      <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
+      <AppModal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
         <View style={{ flex: 1 }}>
           <Pressable
             accessibilityRole="button"
@@ -162,7 +163,7 @@ export function SportMenu({ current }: { current: MenuId }) {
             </View>
           </View>
         </View>
-      </Modal>
+      </AppModal>
     </>
   );
 }

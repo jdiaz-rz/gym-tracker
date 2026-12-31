@@ -14,6 +14,7 @@ import { DayPick } from '@/ui/pieces';
 import { Button, Card, Txt, ScreenTitle } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { RowsCard } from '@/ui/setting-rows';
+import { useBusy } from '@/ui/use-busy';
 import { useWeek } from '@/ui/use-week';
 import { useFail } from '@/ui/use-fail';
 
@@ -26,7 +27,7 @@ export default function UseSavedDayScreen() {
   const { fecha } = useLocalSearchParams<{ fecha: string }>();
   const { state } = useWeek();
   const [saved, setSaved] = useState<RoutineDay[] | undefined>(undefined);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useBusy();
   const muscleOf = useMuscleOf();
 
   const fail = useFail();

@@ -9,5 +9,10 @@ export const failed = {
   home: 'Ir al inicio',
   settings: 'Ir a Ajustes',
   settingsWhy: 'En Ajustes puedes guardar una copia de tus datos.',
+  /** Falló un botón: la pantalla sigue ahí. */
+  action: {
+    title: 'No se pudo hacer',
+    text: 'Si estabas guardando algo, revisa si quedó e intenta otra vez.',
+  },
   detail: (why: string): string => `Detalle: ${why}`,
 };

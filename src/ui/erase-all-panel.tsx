@@ -1,10 +1,11 @@
 // «Borrar todos mis datos» paso a paso: ofrece una copia, pregunta otra vez y borra.
 import { useSQLiteContext } from 'expo-sqlite';
 import { useState } from 'react';
-import { Modal, View } from 'react-native';
+import { View } from 'react-native';
 
 import { useT } from '@/i18n';
 import { space, useTheme } from '@/theme';
+import { AppModal } from '@/ui/app-modal';
 import { SAVES_TO_DOWNLOADS, exportBackup } from '@/ui/backup-files';
 import { BottomSheet } from '@/ui/bottom-sheet';
 import { Confirm } from '@/ui/confirm';
@@ -15,12 +16,13 @@ import { Button, CheckMark, Txt } from '@/ui/primitives';
 import { useRestTimer } from '@/ui/rest-timer';
 import { SettingRow } from '@/ui/setting-rows';
 import { Shield } from '@/ui/shield';
+import { useBusy } from '@/ui/use-busy';
 
 /** Guarda una copia y deja dicho cómo le fue. */
 export function useSaveCopy() {
   const db = useSQLiteContext();
   const t = useT();
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useBusy();
   const [message, setMessage] = useState<{ text: string; bad?: boolean } | null>(null);
   const save = async () => {
     setBusy(true);
@@ -116,7 +118,7 @@ export function EraseAll({ row }: { /** Como un renglón dentro de un panel, no 
         />
       ) : null}
       {step === 'borrando' ? (
-        <Modal visible statusBarTranslucent navigationBarTranslucent onRequestClose={() => {}}>
+        <AppModal visible statusBarTranslucent navigationBarTranslucent onRequestClose={() => {}}>
           <View
             accessible
             accessibilityLiveRegion="polite"
@@ -132,7 +134,7 @@ export function EraseAll({ row }: { /** Como un renglón dentro de un panel, no 
             </Shield>
             <Txt variant="heading">{k.erasing}</Txt>
           </View>
-        </Modal>
+        </AppModal>
       ) : null}
     </View>
   );

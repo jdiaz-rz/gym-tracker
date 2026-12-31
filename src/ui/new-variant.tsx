@@ -13,6 +13,7 @@ import { FloatPanel } from '@/ui/pieces';
 import { Button, Txt } from '@/ui/primitives';
 import { Chip } from '@/ui/segments';
 import { useBodyUnit } from '@/ui/use-body-unit';
+import { useBusy } from '@/ui/use-busy';
 import { UnitRow } from '@/ui/variant-data';
 
 export function NewVariantForm({
@@ -45,7 +46,7 @@ export function NewVariantForm({
   const usual = useBodyUnit();
   const [chosen, setUnit] = useState<WeightUnit | null>(first?.unit ?? null);
   const unit = chosen ?? usual;
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useBusy();
   const guard = useLeaveGuard((name.trim() !== '' && name !== nameLike(copied)) || brand.trim() !== '');
   const copy = (v: Variant | null) => {
     // Un nombre que ya se escribió no se pisa.

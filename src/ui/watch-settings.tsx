@@ -14,6 +14,7 @@ import { Warning, Wide } from '@/ui/pieces';
 import { Button, Card, SectionLabel, SmallButton, Txt } from '@/ui/primitives';
 import { FoldRow } from '@/ui/rows';
 import { RowsCard, SettingRow } from '@/ui/setting-rows';
+import { useBusy } from '@/ui/use-busy';
 import { ArrivedRow, UnusedRow } from '@/ui/watch-arrived';
 import { Rule, WatchCard, WatchHead, watchFigures } from '@/ui/watch-parts';
 import { type WatchRead, lastSearch, lastUnused, readWatch, useWatchVersion } from '@/ui/watch-sync';
@@ -59,7 +60,7 @@ export function WatchSettings({
   const version = useWatchVersion();
   const [state, setState] = useState<State | null>(null);
   const [result, setResult] = useState<WatchRead | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useBusy();
   const [noSamsung, setNoSamsung] = useState(false);
   const [asking, setAsking] = useState<'desconectar' | 'borrar' | null>(null);
 

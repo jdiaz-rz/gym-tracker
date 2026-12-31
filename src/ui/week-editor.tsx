@@ -17,6 +17,7 @@ import { FocusBox, FocusPanel } from '@/ui/focus';
 import { Button, Card, SmallButton, Txt } from '@/ui/primitives';
 import { Chip } from '@/ui/segments';
 import { Tile } from '@/ui/rows';
+import { useBusy } from '@/ui/use-busy';
 
 /** Lo que está abierto bajo un día de la semana: sus opciones, duplicar, quitar o la pregunta de desde cuándo. */
 type Action =
@@ -46,7 +47,7 @@ export function WeekEditor({
   const db = useSQLiteContext();
   const muscleOf = useMuscleOf();
   const [action, setAction] = useState<Action | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useBusy();
   /** El día que se acaba de guardar aparte. */
   const [kept, setKept] = useState<string | null>(null);
   const dayOn = (w: Weekday) => routine.days.find((d) => d.weekday === w);

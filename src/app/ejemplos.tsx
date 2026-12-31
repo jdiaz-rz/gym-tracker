@@ -16,6 +16,7 @@ import { Wide } from '@/ui/pieces';
 import { Button, Card, ScreenTitle, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { DayCell } from '@/ui/routine-when';
+import { useBusy } from '@/ui/use-busy';
 
 // Rutinas de ejemplo: ver los días de cada una y copiar la que guste a Mis rutinas.
 export default function ExamplesScreen() {
@@ -25,7 +26,7 @@ export default function ExamplesScreen() {
   const lang = useLang();
   const db = useSQLiteContext();
   const [open, setOpen] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useBusy();
   const copy = async (e: SeedRoutine) => {
     setBusy(true);
     const id = await createRoutine(db, t.routines.list.copyOf(routineText(e.name, lang)), sourceOfSeed(e));
@@ -59,7 +60,7 @@ export default function ExamplesScreen() {
                 gap: space.md,
                 opacity: pressed ? 0.7 : 1,
               })}>
-              <Txt variant="heading" style={{ flex: 1, fontSize: 19, lineHeight: 24 }}>
+              <Txt variant="heading" style={{ flex: 1, fontSize: 19, lineHeight: 24, color: on ? c.onAccent : c.text }}>
                 {name}
               </Txt>
               <Txt style={{ color: on ? c.onAccentMuted : c.textMuted }}>{t.common.days(e.days.length)}</Txt>

@@ -18,6 +18,7 @@ import { Logo } from '@/ui/logo';
 import { Button, Card, Txt } from '@/ui/primitives';
 import { RoutineWeek } from '@/ui/routine-week';
 import { UnderClock } from '@/ui/screen-bar';
+import { useBusy } from '@/ui/use-busy';
 import { WelcomeFooter, WelcomeTitle } from '@/ui/welcome-page';
 import { useWelcomePick } from '@/ui/welcome-pick';
 import { useFail } from '@/ui/use-fail';
@@ -31,7 +32,7 @@ export default function WelcomeReady() {
   const muscleOf = useMuscleOf();
   const { pick } = useWelcomePick();
   const [routine, setRoutine] = useState<Routine | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useBusy();
   const today = localDate(new Date());
 
   const fail = useFail();

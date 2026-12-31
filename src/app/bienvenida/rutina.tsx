@@ -11,6 +11,7 @@ import { space, useTheme } from '@/theme';
 import { DayRow } from '@/ui/day-row';
 import { MenuRow, Wide } from '@/ui/pieces';
 import { Button, Card, Txt } from '@/ui/primitives';
+import { useBusy } from '@/ui/use-busy';
 import { WelcomePage } from '@/ui/welcome-page';
 import { useWelcomePick } from '@/ui/welcome-pick';
 import { useFail } from '@/ui/use-fail';
@@ -26,7 +27,7 @@ export default function WelcomeRoutine() {
   const [routine, setRoutine] = useState<Routine | null>(null);
   /** La última que se armó desde aquí. */
   const [mine, setMine] = useState<{ id: string; name: string } | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useBusy();
 
   // Si se saltó y se vuelve, sigue propuesta la de 4 días.
   const shown: RoutinePick = pick ?? { example: BY_DAYS[4] };

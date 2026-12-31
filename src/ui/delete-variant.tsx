@@ -8,13 +8,14 @@ import { useT } from '@/i18n';
 import { space } from '@/theme';
 import { Confirm } from '@/ui/confirm';
 import { LinkRow } from '@/ui/rows';
+import { useBusy } from '@/ui/use-busy';
 
 export function DeleteVariant({ id, name, onDeleted }: { id: string; name: string; onDeleted: () => void }) {
   const t = useT();
   const k = t.catalog.removeVariant;
   const db = useSQLiteContext();
   const [usage, setUsage] = useState<VariantUsage | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useBusy();
 
   if (!usage) {
     return (

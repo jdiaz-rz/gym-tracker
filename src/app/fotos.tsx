@@ -24,6 +24,7 @@ import { Button, CARD_BLEED, Card, ScreenTitle, Txt } from '@/ui/primitives';
 import { Segments } from '@/ui/segments';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { RowsCard, SettingRow } from '@/ui/setting-rows';
+import { useBusy } from '@/ui/use-busy';
 import { useToday } from '@/ui/use-today';
 import { type PhotoLock, usePhotoLock } from '@/ui/use-photo-lock';
 import { useFail } from '@/ui/use-fail';
@@ -99,7 +100,7 @@ function Photos({
   const today = useToday();
   const [photos, setPhotos] = useState<Photo[] | null>(null);
   const [pose, setPose] = useState<Pose>('frente');
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useBusy();
   const [notice, setNotice] = useState<{ text: string; bad?: boolean } | null>(null);
   const [managing, setManaging] = useState(false);
   const [all, setAll] = useState(false);

@@ -1,7 +1,6 @@
 // Lo que la app pregunta sobre el plan de salidas: si lo cambia un poco, y cuál era una salida de otro día.
 // Nada cambia si no se acepta.
 import { useSQLiteContext } from 'expo-sqlite';
-import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { addApart, answerAdvice, changeThisWeek } from '@/db/outing-plan';
@@ -13,6 +12,7 @@ import { space, useTheme } from '@/theme';
 import { Icon } from '@/ui/icon';
 import { KIND_ICON } from '@/ui/plan-kind';
 import { Card, CheckMark, SmallButton, Txt } from '@/ui/primitives';
+import { useBusy } from '@/ui/use-busy';
 import type { OutingWeek } from '@/ui/use-outing-week';
 
 type Props = { week: OutingWeek; today: string; onChanged: () => void };
@@ -23,7 +23,7 @@ export function AdviceCard({ week, today, onChanged }: Props) {
   const t = useT();
   const k = t.plan.advice;
   const db = useSQLiteContext();
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useBusy();
   const { advice } = week;
   if (!advice) return null;
   const text = k[advice.kind];

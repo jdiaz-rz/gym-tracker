@@ -24,6 +24,7 @@ import { UndoLine } from '@/ui/undo-line';
 import { WatchCard, watchFigures } from '@/ui/watch-parts';
 import { useWatchVersion } from '@/ui/watch-sync';
 import { rereadOn } from '@/ui/reread';
+import { useBusy } from '@/ui/use-busy';
 
 /** `onChanged`: se agregó una salida o se quitó. */
 export function WatchOffer({
@@ -41,7 +42,7 @@ export function WatchOffer({
   const version = useWatchVersion();
   const [pending, setPending] = useState<WatchOuting[]>([]);
   const [last, setLast] = useState<{ workout: WatchOuting; added: boolean } | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useBusy();
   useFocusEffect(
     useCallback(() => {
       let alive = true;

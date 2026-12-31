@@ -23,6 +23,7 @@ import { Warning, Wide } from '@/ui/pieces';
 import { Button, Card, ScreenTitle, SectionLabel, SmallButton, Txt } from '@/ui/primitives';
 import { askHealth } from '@/ui/privacy-gate';
 import { Chip, Segments } from '@/ui/segments';
+import { useBusy } from '@/ui/use-busy';
 
 /** Lo que mueven − y +. */
 const STEP = 2.5;
@@ -48,7 +49,7 @@ export default function IndicationScreen() {
   const [text, setText] = useState('');
   const [until, setUntil] = useState<string | null>(null);
   const [picking, setPicking] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useBusy();
   const changed = muscle !== null || exercise !== null || until !== null || weight.trim() !== '' || text.trim() !== '';
   const guard = useLeaveGuard(changed, picking ? () => setPicking(false) : null);
 

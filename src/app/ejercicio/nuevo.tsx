@@ -17,6 +17,7 @@ import { Wide } from '@/ui/pieces';
 import { Button, ScreenTitle, SectionLabel, Txt } from '@/ui/primitives';
 import { Chip, Segments } from '@/ui/segments';
 import { useBodyUnit } from '@/ui/use-body-unit';
+import { useBusy } from '@/ui/use-busy';
 import { UnitRow } from '@/ui/variant-data';
 
 export default function NewExerciseScreen() {
@@ -35,7 +36,7 @@ export default function NewExerciseScreen() {
   const usual = useBodyUnit();
   const [chosen, setUnit] = useState<WeightUnit | null>(null);
   const unit = chosen ?? usual;
-  const [saving, setSaving] = useState(false);
+  const [saving, setSaving] = useBusy();
 
   const changed =
     name.trim() !== (params.nombre ?? '').trim() ||

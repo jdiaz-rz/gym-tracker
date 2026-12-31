@@ -13,6 +13,7 @@ import { Field } from '@/ui/fields';
 import { TextButton, Warning } from '@/ui/pieces';
 import { Button, Txt } from '@/ui/primitives';
 import { SettingRow } from '@/ui/setting-rows';
+import { useBusy } from '@/ui/use-busy';
 
 function Panel({ title, text, children }: { title: string; text: string; children: ReactNode }) {
   const c = useTheme();
@@ -82,7 +83,7 @@ export function NewPassword({ auto, onDone, onCancel }: { auto: boolean; onDone:
   const [again, setAgain] = useState('');
   const [hint, setHint] = useState('');
   const [shown, setShown] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useBusy();
   const [problem, setProblem] = useState<string | null>(null);
 
   const save = async () => {
@@ -213,7 +214,7 @@ export function OpenLocked({
   const k = t.backupLock;
   const [password, setPasswordText] = useState('');
   const [shown, setShown] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useBusy();
   const [problem, setProblem] = useState<string | null>(null);
   const open = async () => {
     if (busy || !password.trim()) return;

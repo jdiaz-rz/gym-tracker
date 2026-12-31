@@ -1,10 +1,11 @@
 // Lo que se abre desde abajo, encima de la pantalla: un panel que flota, con el fondo oscurecido.
 import type { ReactNode } from 'react';
-import { Modal, Pressable, ScrollView, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useT } from '@/i18n';
 import { ZoneContext, contentWidth, space, useTheme } from '@/theme';
+import { AppModal } from '@/ui/app-modal';
 import { IconButton, Txt } from '@/ui/primitives';
 
 export function BottomSheet({
@@ -27,7 +28,7 @@ export function BottomSheet({
   const t = useT();
   const insets = useSafeAreaInsets();
   return (
-    <Modal
+    <AppModal
       visible
       transparent
       animationType="fade"
@@ -90,6 +91,6 @@ export function BottomSheet({
           </ZoneContext>
         </View>
       </View>
-    </Modal>
+    </AppModal>
   );
 }

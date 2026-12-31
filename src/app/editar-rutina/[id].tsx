@@ -16,6 +16,7 @@ import { Segments } from '@/ui/segments';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { DragScroll } from '@/ui/drag-scroll';
 import { CycleEditor } from '@/ui/cycle-editor';
+import { useBusy } from '@/ui/use-busy';
 import { useWeek } from '@/ui/use-week';
 import { WeekEditor } from '@/ui/week-editor';
 import { useFail } from '@/ui/use-fail';
@@ -33,7 +34,7 @@ export default function EditRoutineScreen() {
   // Lo que se está escribiendo; recargar la pantalla no lo pisa. null = el nombre guardado.
   const [typed, setTyped] = useState<string | null>(null);
   const [version, setVersion] = useState(0);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useBusy();
   const [saved, setSaved] = useState<RoutineDay[]>([]);
   const [notice, setNotice] = useState<string | null>(null);
 

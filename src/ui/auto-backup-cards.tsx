@@ -12,6 +12,7 @@ import { CAN_LOCK } from '@/ui/backup-lock';
 import { NewPassword } from '@/ui/backup-lock-panels';
 import { Notice, NoticeText, Pair } from '@/ui/notices';
 import { Button, Txt } from '@/ui/primitives';
+import { useBusy } from '@/ui/use-busy';
 
 /** `onAnswer`: ya se respondió, con `keep` en false si no hay nada más que decir aquí. */
 export function AskAutoBackup({ onAnswer }: { onAnswer: (keep: boolean) => void }) {
@@ -19,7 +20,7 @@ export function AskAutoBackup({ onAnswer }: { onAnswer: (keep: boolean) => void 
   const t = useT();
   const k = t.autoBackup;
   const [answer, setAnswer] = useState<'si' | 'no' | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useBusy();
   const [bad, setBad] = useState(false);
   /** En iPhone, después de elegir la carpeta: ponerle contraseña. */
   const [lock, setLock] = useState<'ofrecer' | 'poniendo' | null>(null);

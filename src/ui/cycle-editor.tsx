@@ -20,6 +20,7 @@ import { TextButton, Wide } from '@/ui/pieces';
 import { Button, Card } from '@/ui/primitives';
 import { Tile } from '@/ui/rows';
 import { Stepper } from '@/ui/stepper';
+import { useBusy } from '@/ui/use-busy';
 
 type Open = { kind: 'opciones' | 'quitar'; dayId: string } | { kind: 'agregar' } | null;
 
@@ -38,7 +39,7 @@ export function CycleEditor({
   const db = useSQLiteContext();
   const muscleOf = useMuscleOf();
   const [open, setOpen] = useState<Open>(null);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useBusy();
   /** El día que se acaba de guardar aparte. */
   const [kept, setKept] = useState<string | null>(null);
   const openId = open && 'dayId' in open ? open.dayId : null;

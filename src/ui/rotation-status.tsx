@@ -11,6 +11,7 @@ import { type Rotation, nextChange, repeatsNextWeek, routineForWeek } from '@/do
 import { weekStartOf } from '@/domain/week';
 import { space } from '@/theme';
 import { Txt, SmallButton } from '@/ui/primitives';
+import { useBusy } from '@/ui/use-busy';
 
 export function RotationStatus({
   rotation,
@@ -29,7 +30,7 @@ export function RotationStatus({
 }) {
   const k = useT().routines.rotation;
   const db = useSQLiteContext();
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useBusy();
   const ws = weekStartOf(today);
   const now = routineForWeek(rotation, ws);
   const next = nextChange(rotation, ws);

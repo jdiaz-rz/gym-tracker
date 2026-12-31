@@ -24,6 +24,7 @@ import { Wide } from '@/ui/pieces';
 import { Button, SectionLabel, Txt, SmallButton, ScreenTitle } from '@/ui/primitives';
 import { askHealth } from '@/ui/privacy-gate';
 import { Chip, Segments } from '@/ui/segments';
+import { useBusy } from '@/ui/use-busy';
 import { useFail } from '@/ui/use-fail';
 
 const finish = () =>
@@ -51,7 +52,7 @@ export default function DiscomfortScreen() {
   const [note, setNote] = useState('');
   const [picking, setPicking] = useState(false);
   const [showAll, setShowAll] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useBusy();
   const [openedOn] = useState(today);
   const before = data?.saved ?? { part: null, side: null, level: null, since: openedOn, note: '' };
   const changed =

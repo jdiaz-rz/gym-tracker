@@ -1,10 +1,11 @@
 // Salir de una pantalla con cambios sin guardar: la detiene y pregunta (guardar, salir sin guardar o seguir editando).
 import { usePreventRemove } from 'expo-router';
 import { type ReactNode, useState } from 'react';
-import { Modal, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
 import { useT } from '@/i18n';
 import { contentWidth, space, useTheme } from '@/theme';
+import { AppModal } from '@/ui/app-modal';
 import { Warning } from '@/ui/pieces';
 import { Button, Txt } from '@/ui/primitives';
 import { useAsking } from '@/ui/privacy-gate';
@@ -66,7 +67,7 @@ export function LeaveDialog({
   const shown = visible && asking === null;
   if (children) {
     return (
-      <Modal visible={shown} transparent animationType="fade" onRequestClose={onStay}>
+      <AppModal visible={shown} transparent animationType="fade" onRequestClose={onStay}>
         <ScrollView
           style={{ flex: 1, backgroundColor: c.veil }}
           contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: space.md }}>
@@ -74,7 +75,7 @@ export function LeaveDialog({
             {children}
           </View>
         </ScrollView>
-      </Modal>
+      </AppModal>
     );
   }
   return (

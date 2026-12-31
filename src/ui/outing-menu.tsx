@@ -15,6 +15,7 @@ import { HoldMenu } from '@/ui/hold-menu';
 import { MenuRow, TextButton } from '@/ui/pieces';
 import { syncReminders } from '@/ui/plan-reminders';
 import { Txt } from '@/ui/primitives';
+import { useBusy } from '@/ui/use-busy';
 
 export function OutingMenu({
   outing,
@@ -30,7 +31,7 @@ export function OutingMenu({
   const k = t.sports.held;
   const f = t.sports.form;
   const [step, setStep] = useState<'menu' | 'deporte' | 'borrar'>('menu');
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useBusy();
   const run = async (change: () => Promise<void>) => {
     setBusy(true);
     await change();

@@ -16,6 +16,7 @@ import { ZoneContext, space, useTheme } from '@/theme';
 import { NAME_LEFT } from '@/ui/day-plan';
 import { SmallButton, Txt } from '@/ui/primitives';
 import { UndoLine } from '@/ui/undo-line';
+import { useBusy } from '@/ui/use-busy';
 
 type ByExercise = Record<string, UnsavedSet[]>;
 
@@ -73,7 +74,7 @@ export function UnsavedSets({
   const c = useTheme();
   const t = useT();
   const k = t.session.unsaved;
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useBusy();
   const run = async (fn: () => Promise<void>) => {
     setBusy(true);
     try {

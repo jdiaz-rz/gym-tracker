@@ -11,12 +11,13 @@ import { space } from '@/theme';
 import { Confirm } from '@/ui/confirm';
 import { Wide } from '@/ui/pieces';
 import { Button } from '@/ui/primitives';
+import { useBusy } from '@/ui/use-busy';
 
 export function CustomExerciseButtons({ id, name, onRename }: { id: string; name: string; onRename: () => void }) {
   const { remove: k, rename } = useT().catalog;
   const db = useSQLiteContext();
   const [usage, setUsage] = useState<ExerciseUsage | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useBusy();
 
   return (
     <Wide style={{ marginTop: space.sm }}>
