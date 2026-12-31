@@ -15,6 +15,7 @@ import { Card, IconButton, Txt } from '@/ui/primitives';
 import { Segments } from '@/ui/segments';
 import { LinkRow, SwitchRow } from '@/ui/rows';
 import { useToday } from '@/ui/use-today';
+import { useFail } from '@/ui/use-fail';
 
 /** Tamaño de los cuadritos pequeños del mes. */
 export const MONTH_DOT = 20;
@@ -320,15 +321,18 @@ export function MonthCalendar({ initial }: { initial?: { year: number; month: nu
   const [at, setAt] = useState(() => initial ?? { year: Number(today.slice(0, 4)), month: Number(today.slice(5, 7)) });
   const [data, setData] = useState<CalendarData | null>(null);
 
+  const fail = useFail();
   useFocusEffect(
     useCallback(() => {
       let alive = true;
       const { from, to } = monthRange(at.year, at.month);
-      loadCalendar(db, from, to, today).then((d) => alive && setData(d));
+      loadCalendar(db, from, to, today)
+        .then((d) => alive && setData(d))
+        .catch(fail);
       return () => {
         alive = false;
       };
-    }, [db, at, today]),
+    }, [db, at, today, fail]),
   );
 
   const k = t.progress.calendar;

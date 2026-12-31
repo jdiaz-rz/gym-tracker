@@ -21,6 +21,7 @@ import { LeaveDialog, useLeaveGuard } from '@/ui/leave-guard';
 import { NumberBox, Warning } from '@/ui/pieces';
 import { Button, Card, CheckMark, ScreenTitle, Txt, withTypeface } from '@/ui/primitives';
 import { useBody } from '@/ui/use-body';
+import { useFail } from '@/ui/use-fail';
 
 async function copyText(text: string): Promise<boolean> {
   try {
@@ -62,30 +63,35 @@ export default function AiRoutineScreen() {
     picking ? () => setPicking(null) : parsed ? () => setParsed(null) : null,
   );
 
+  const fail = useFail();
   useEffect(() => {
     let alive = true;
-    listExercises(db).then((list) => {
-      if (!alive) return;
-      const sorted = [...list].sort((a, b) => a.name.localeCompare(b.name, 'es'));
-      setNames(sorted.map((e) => e.name));
-      setTimedNames(sorted.filter((e) => e.timed).map((e) => e.name));
-    });
+    listExercises(db)
+      .then((list) => {
+        if (!alive) return;
+        const sorted = [...list].sort((a, b) => a.name.localeCompare(b.name, 'es'));
+        setNames(sorted.map((e) => e.name));
+        setTimedNames(sorted.filter((e) => e.timed).map((e) => e.name));
+      })
+      .catch(fail);
     getProfile(db).then((p) => alive && setProfile(p));
     return () => {
       alive = false;
     };
-  }, [db]);
+  }, [db, fail]);
 
   // Al volver de crear un ejercicio, se reconoce solo (los elegidos a mano se conservan).
   useFocusEffect(
     useCallback(() => {
       if (!parsed) return;
       let alive = true;
-      matchExercises(db, parsed).then((found) => alive && setChosen((prev) => ({ ...found, ...prev })));
+      matchExercises(db, parsed)
+        .then((found) => alive && setChosen((prev) => ({ ...found, ...prev })))
+        .catch(fail);
       return () => {
         alive = false;
       };
-    }, [db, parsed]),
+    }, [db, parsed, fail]),
   );
 
   const prompt = k.prompt(

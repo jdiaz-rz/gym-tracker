@@ -18,6 +18,7 @@ import { DragScroll } from '@/ui/drag-scroll';
 import { CycleEditor } from '@/ui/cycle-editor';
 import { useWeek } from '@/ui/use-week';
 import { WeekEditor } from '@/ui/week-editor';
+import { useFail } from '@/ui/use-fail';
 
 // Editar una rutina: su nombre y qué día va en cada día de la semana (agregar, duplicar, quitar).
 // Cada día se edita en su propia pantalla.
@@ -36,6 +37,7 @@ export default function EditRoutineScreen() {
   const [saved, setSaved] = useState<RoutineDay[]>([]);
   const [notice, setNotice] = useState<string | null>(null);
 
+  const fail = useFail();
   useFocusEffect(
     useCallback(() => {
       // `version` cambia tras cada acción y fuerza esta recarga.
@@ -46,11 +48,11 @@ export default function EditRoutineScreen() {
         if (!alive) return;
         setRoutine(r);
         setSaved(s.filter((d) => d.exercises.length > 0));
-      })();
+      })().catch(fail);
       return () => {
         alive = false;
       };
-    }, [db, id, version]),
+    }, [db, id, version, fail]),
   );
 
   // El nombre se guarda solo: al cerrar el campo y también al salir con el campo abierto.

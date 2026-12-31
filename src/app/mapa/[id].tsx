@@ -20,6 +20,7 @@ import { RouteLegend } from '@/ui/map-parts';
 import { Warning } from '@/ui/pieces';
 import { Txt } from '@/ui/primitives';
 import { useLiveNumbers } from '@/ui/use-live-numbers';
+import { useFail } from '@/ui/use-fail';
 
 export default function MapScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -41,13 +42,16 @@ function OutingMap({ id }: { id: string }) {
   const db = useSQLiteContext();
   const t = useT();
   const [pieces, setPieces] = useState<Piece[] | null>(null);
+  const fail = useFail();
   useEffect(() => {
     let alive = true;
-    getTrack(db, id).then((track) => alive && setPieces(track ? paintPath(track.path) : []));
+    getTrack(db, id)
+      .then((track) => alive && setPieces(track ? paintPath(track.path) : []))
+      .catch(fail);
     return () => {
       alive = false;
     };
-  }, [db, id]);
+  }, [db, id, fail]);
   if (!pieces) return <Message text={t.today.screen.loading} />;
   const begin = pieces[0]?.points[0];
   const end = pieces.at(-1)?.points.at(-1);

@@ -36,6 +36,7 @@ import { TextButton, Wide } from '@/ui/pieces';
 import { LegBars } from '@/ui/leg-bars';
 import { Button, Card, ScreenTitle, Txt } from '@/ui/primitives';
 import { RenameDialog } from '@/ui/rename-dialog';
+import { useFail } from '@/ui/use-fail';
 
 /** Si se borraron todos los guardados. */
 const PLAIN: Intervals = { warm: minutes(10), fast: meters(400), easy: minutes(1.5), reps: 6, cool: minutes(5) };
@@ -57,6 +58,7 @@ export default function IntervalsScreen() {
   /** Con varios guardados, el elegido puede quedar por fuera. */
   const show = (x: number) => row.current?.scrollTo({ x: Math.max(0, x - space.xl), animated: false });
 
+  const fail = useFail();
   useEffect(() => {
     let alive = true;
     (async () => {
@@ -65,11 +67,11 @@ export default function IntervalsScreen() {
       const plan = chosen ?? (await lastIntervals(db, sport.id)) ?? list[0]?.plan ?? PLAIN;
       const id = list.find((x) => sameIntervals(x.plan, plan))?.id ?? null;
       if (alive) setState({ list, plan, id, chosen: chosen !== null });
-    })();
+    })().catch(fail);
     return () => {
       alive = false;
     };
-  }, [db, sport.id]);
+  }, [db, sport.id, fail]);
 
   if (!state) return <View style={{ flex: 1, backgroundColor: c.background }} />;
   const { list, plan, id } = state;

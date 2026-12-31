@@ -32,6 +32,7 @@ import { Button, Txt } from '@/ui/primitives';
 import { askHealth } from '@/ui/privacy-gate';
 import { CompareCard, GoalCard } from '@/ui/profile-cards';
 import { WeightLog } from '@/ui/weight-log';
+import { useFail } from '@/ui/use-fail';
 
 /** Resumen de una línea para la lista de Ajustes: "72 kg, Ganar músculo, Intermedio". */
 export function profileDetail(p: Profile | null, t: Dict): string {
@@ -68,14 +69,17 @@ export function ProfileSection() {
     () => Promise.all([getProfile(db), listBodyWeights(db)]).then(([profile, weights]) => ({ profile, weights })),
     [db],
   );
+  const fail = useFail();
   useFocusEffect(
     useCallback(() => {
       let alive = true;
-      load().then((d) => alive && setData(d));
+      load()
+        .then((d) => alive && setData(d))
+        .catch(fail);
       return () => {
         alive = false;
       };
-    }, [load]),
+    }, [load, fail]),
   );
   if (!data) return null;
 

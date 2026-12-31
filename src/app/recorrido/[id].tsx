@@ -30,6 +30,7 @@ import { SplitRows } from '@/ui/split-rows';
 import { useToday } from '@/ui/use-today';
 import { OutingWatchCard } from '@/ui/watch-outing';
 import { rereadOn } from '@/ui/reread';
+import { useFail } from '@/ui/use-fail';
 
 type Loaded = {
   outing: Outing;
@@ -53,6 +54,7 @@ export default function RouteScreen() {
   /** Sube al completar o quitar un tramo sin GPS, para volver a leer. */
   const [version, setVersion] = useState(0);
 
+  const fail = useFail();
   useFocusEffect(
     useCallback(() => {
       let alive = true;
@@ -63,28 +65,30 @@ export default function RouteScreen() {
         outingAchievementsOf(db, id),
         getOutingIntervals(db, id),
         findKnownWay(db, id),
-      ]).then(([outing, track, earned, intervals, known]) => {
-        if (!alive) return;
-        if (!outing) {
-          // Se borró desde «Corregir»: aquí ya no hay nada que ver.
-          if (seen.current && router.canGoBack()) router.back();
-          else setData(null);
-          return;
-        }
-        seen.current = true;
-        setData({
-          outing,
-          path: track ? fitPath(track.path, outing) : [],
-          earned,
-          intervals,
-          known,
-          climbFromGps: !!track && track.climbM !== null && track.climbM === outing.climbM,
-        });
-      });
+      ])
+        .then(([outing, track, earned, intervals, known]) => {
+          if (!alive) return;
+          if (!outing) {
+            // Se borró desde «Corregir»: aquí ya no hay nada que ver.
+            if (seen.current && router.canGoBack()) router.back();
+            else setData(null);
+            return;
+          }
+          seen.current = true;
+          setData({
+            outing,
+            path: track ? fitPath(track.path, outing) : [],
+            earned,
+            intervals,
+            known,
+            climbFromGps: !!track && track.climbM !== null && track.climbM === outing.climbM,
+          });
+        })
+        .catch(fail);
       return () => {
         alive = false;
       };
-    }, [db, id, version]),
+    }, [db, id, version, fail]),
   );
 
   const sport = outingSport(data?.outing.sport);

@@ -13,6 +13,7 @@ import { MenuRow, Wide } from '@/ui/pieces';
 import { Button, Card, Txt } from '@/ui/primitives';
 import { WelcomePage } from '@/ui/welcome-page';
 import { useWelcomePick } from '@/ui/welcome-pick';
+import { useFail } from '@/ui/use-fail';
 
 const DAYS = [3, 4, 5, 6] as const;
 
@@ -31,6 +32,7 @@ export default function WelcomeRoutine() {
   const shown: RoutinePick = pick ?? { example: BY_DAYS[4] };
   const shownId = 'mine' in shown ? shown.mine : shown.example;
   const isMine = 'mine' in shown;
+  const fail = useFail();
   useFocusEffect(
     useCallback(() => {
       let alive = true;
@@ -42,11 +44,11 @@ export default function WelcomeRoutine() {
         if (newest && newest.id !== mine?.id) return setPick({ mine: newest.id });
         const loaded = await pickedRoutine(db, isMine ? { mine: shownId } : { example: shownId });
         if (alive) setRoutine(loaded);
-      })();
+      })().catch(fail);
       return () => {
         alive = false;
       };
-    }, [db, shownId, isMine, mine?.id, setPick]),
+    }, [db, shownId, isMine, mine?.id, setPick, fail]),
   );
 
   const go = (chosen: RoutinePick) => {

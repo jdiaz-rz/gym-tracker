@@ -49,6 +49,7 @@ import { useBody } from '@/ui/use-body';
 import { usePlateaus } from '@/ui/use-plateaus';
 import { useWeek } from '@/ui/use-week';
 import { VariantCard } from '@/ui/variant-card';
+import { useFail } from '@/ui/use-fail';
 
 type Page = 'ficha' | 'progreso';
 
@@ -90,6 +91,7 @@ export default function ExerciseScreen() {
   // Variante que se está viendo; sin elegir, la por defecto.
   const [chosen, setChosen] = useState<string | null>(params.variante ?? null);
 
+  const fail = useFail();
   const load = useCallback(() => {
     (async () => {
       const found = await getExercise(db, id, true);
@@ -117,8 +119,8 @@ export default function ExerciseScreen() {
         ),
       });
       setVersion((n) => n + 1);
-    })();
-  }, [db, id]);
+    })().catch(fail);
+  }, [db, id, fail]);
 
   // Al volver de anotar series, la última vez y la gráfica se actualizan.
   useFocusEffect(load);

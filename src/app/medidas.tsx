@@ -20,6 +20,7 @@ import { Button, Card, ScreenTitle, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { RowsCard, SettingRow } from '@/ui/setting-rows';
 import { useToday } from '@/ui/use-today';
+import { useFail } from '@/ui/use-fail';
 
 const openSettings = () => router.push({ pathname: '/ajuste/[seccion]', params: { seccion: 'cuerpo' } });
 type Loaded = { log: BodyLog; all: Measures };
@@ -45,14 +46,17 @@ export default function MeasuresScreen() {
     () => Promise.all([getBodyLog(db, today), listMeasures(db)]).then(([log, all]) => ({ log, all })),
     [db, today],
   );
+  const fail = useFail();
   useFocusEffect(
     useCallback(() => {
       let alive = true;
-      load().then((d) => alive && setData(d));
+      load()
+        .then((d) => alive && setData(d))
+        .catch(fail);
       return () => {
         alive = false;
       };
-    }, [load]),
+    }, [load, fail]),
   );
   const kinds = data?.log.kinds ?? [];
   const filled = kinds.filter((m) => text?.[m]?.trim());

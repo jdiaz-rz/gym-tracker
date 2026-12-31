@@ -7,13 +7,14 @@ import { StatusBar } from 'expo-status-bar';
 import '@/gps/recorder';
 import { migrate } from '@/db/migrations';
 import { needsWelcome } from '@/db/welcome';
-import { useT } from '@/i18n';
+import { deviceLang, setLang, useT } from '@/i18n';
 import { IPHONE } from '@/i18n/device';
 import { FONT_FAMILY, useTheme } from '@/theme';
 import { recallScheme } from '@/theme/remember';
 import { setWelcome } from '@/ui/first-time';
 import { useAutoBackup } from '@/ui/auto-backup';
 import { useWatchSync } from '@/ui/watch-sync';
+import { AppFailed, ScreenFailed } from '@/ui/failed-screen';
 import { KeyboardSpace } from '@/ui/keyboard-space';
 import { loadChoices } from '@/ui/load-choices';
 import { Opening } from '@/ui/opening';
@@ -29,10 +30,20 @@ import { useWidget } from '@/ui/widget-sync';
 
 recallScheme();
 
+/** La que falle en cualquier parte de la app se cambia por «Algo falló»; si falla la app entera, `AppFailed`. */
+export const unstable_settings = { screenErrorBoundary: ScreenFailed };
+export { AppFailed as ErrorBoundary };
+
 /** Prepara la base y la letra, y mira el idioma, el tema, el último deporte y si toca la bienvenida antes de mostrar la primera pantalla. */
 async function init(db: SQLiteDatabase) {
-  await Promise.all([migrate(db), loadAsync({ [FONT_FAMILY]: require('../../assets/fonts/Archivo.ttf') })]);
-  await loadChoices(db);
+  try {
+    await Promise.all([migrate(db), loadAsync({ [FONT_FAMILY]: require('../../assets/fonts/Archivo.ttf') })]);
+    await loadChoices(db);
+  } catch (e) {
+    // Sin saber qué idioma eligió, el aviso de que algo falló sale en el del celular.
+    setLang(deviceLang());
+    throw e;
+  }
   setWelcome(await needsWelcome(db));
   await checkConsent(db);
   forgetSharedCopies(SHARING_MS);

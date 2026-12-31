@@ -9,6 +9,7 @@ import { ease } from './en/ease';
 import { common, errors, labels, names } from './en/common';
 import { discomfort } from './en/discomfort';
 import { image } from './en/image';
+import { failed } from './en/failed';
 import { record } from './en/record';
 import { routeFile } from './en/route-file';
 import { body3d } from './en/body3d';
@@ -79,6 +80,7 @@ export const en: Dict = {
   widget,
   allSports,
   plateau,
+  failed,
   autoBackup,
   backupLock,
   watch,

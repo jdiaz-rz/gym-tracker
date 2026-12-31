@@ -21,6 +21,7 @@ import { useGains } from '@/ui/level-parts';
 import { Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { useToday } from '@/ui/use-today';
+import { useFail } from '@/ui/use-fail';
 
 /** Cómo se llama el archivo. */
 const NAMES: Record<GymImageData['kind'], string> = { dia: 'entreno', mes: 'mes', anio: 'anio' };
@@ -41,17 +42,20 @@ export default function GymImageScreen() {
   const drawing = useRef<Svg>(null);
   const sender = useImageSend(drawing, look?.shape ?? 'historia', `fortka-${NAMES[data?.kind ?? 'dia']}-${cual}`);
 
+  const fail = useFail();
   useEffect(() => {
     let alive = true;
-    Promise.all([loadGymImage(db, cual, today), getGymLook(db)]).then(([loaded, saved]) => {
-      if (!alive) return;
-      setData(loaded);
-      setLook(saved);
-    });
+    Promise.all([loadGymImage(db, cual, today), getGymLook(db)])
+      .then(([loaded, saved]) => {
+        if (!alive) return;
+        setData(loaded);
+        setLook(saved);
+      })
+      .catch(fail);
     return () => {
       alive = false;
     };
-  }, [db, cual, today]);
+  }, [db, cual, today, fail]);
 
   const ready = Boolean(data && look);
   const header = (

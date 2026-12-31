@@ -25,6 +25,7 @@ import { PlanWindow } from '@/ui/plan-window';
 import { Button, Card, ScreenTitle, SectionLabel, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { useToday } from '@/ui/use-today';
+import { useFail } from '@/ui/use-fail';
 
 export default function PlanScreen() {
   const { deporte } = useLocalSearchParams<{ deporte?: string }>();
@@ -40,7 +41,8 @@ export default function PlanScreen() {
   const [proposing, setProposing] = useState(false);
   const [open, setOpen] = useState<Weekday | null>(null);
 
-  const load = useCallback(() => getOutingPlan(db, sport.id).then(setPlan), [db, sport.id]);
+  const fail = useFail();
+  const load = useCallback(() => getOutingPlan(db, sport.id).then(setPlan).catch(fail), [db, sport.id, fail]);
   const reload = () => {
     load();
     syncReminders(db);

@@ -22,6 +22,7 @@ import { askHealth, useAsking } from '@/ui/privacy-gate';
 import { RowsCard, SettingRow } from '@/ui/setting-rows';
 
 import { Watch } from '../../modules/watch';
+import { useFail } from '@/ui/use-fail';
 
 type Shown = {
   counts: Stored & { photos: number };
@@ -55,15 +56,18 @@ export function DataSettings() {
     ]);
     return { counts: { ...stored, photos }, consents: { data: general, health, body, watch }, lastSport };
   }, [db]);
+  const fail = useFail();
   useFocusEffect(
     useCallback(() => {
       if (pending) return;
       let alive = true;
-      load().then((d) => alive && setData(d));
+      load()
+        .then((d) => alive && setData(d))
+        .catch(fail);
       return () => {
         alive = false;
       };
-    }, [load, pending]),
+    }, [load, pending, fail]),
   );
   if (!data) return null;
 

@@ -26,6 +26,7 @@ import { usePlateaus } from '@/ui/use-plateaus';
 import { useToday } from '@/ui/use-today';
 import { useWeek } from '@/ui/use-week';
 import { YourExercises } from '@/ui/your-exercises';
+import { useFail } from '@/ui/use-fail';
 
 const PAGES = ['cuerpo', 'calendario', 'avance'] as const;
 type Page = (typeof PAGES)[number];
@@ -48,14 +49,17 @@ export default function ProgressScreen() {
   const page = PAGES.find((p) => p === pagina) ?? 'cuerpo';
   const initial = readMonth(mes) ?? undefined;
 
+  const fail = useFail();
   useFocusEffect(
     useCallback(() => {
       let alive = true;
-      Promise.all([listGoals(db), listRecords(db)]).then(([goals, records]) => alive && setData({ goals, records }));
+      Promise.all([listGoals(db), listRecords(db)])
+        .then(([goals, records]) => alive && setData({ goals, records }))
+        .catch(fail);
       return () => {
         alive = false;
       };
-    }, [db]),
+    }, [db, fail]),
   );
 
   const gains = !data ? (

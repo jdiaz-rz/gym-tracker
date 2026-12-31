@@ -19,6 +19,7 @@ import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { ExercisePicture, usePictures } from '@/ui/exercise-picture';
 import { Icon } from '@/ui/icon';
 import { GymWatch } from '@/ui/watch-gym';
+import { useFail } from '@/ui/use-fail';
 
 function longDate(date: string, locale: string): string {
   const [y, m, d] = date.split('-').map(Number);
@@ -41,14 +42,17 @@ export default function DayHistoryScreen() {
   const pictures = usePictures();
   const [day, setDay] = useState<DayHistory | null>(null);
 
+  const fail = useFail();
   useFocusEffect(
     useCallback(() => {
       let alive = true;
-      loadDayHistory(db, fecha).then((d) => alive && setDay(d));
+      loadDayHistory(db, fecha)
+        .then((d) => alive && setDay(d))
+        .catch(fail);
       return () => {
         alive = false;
       };
-    }, [db, fecha]),
+    }, [db, fecha, fail]),
   );
 
   const writeNote = (variantId: string, note: string) => {

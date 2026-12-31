@@ -8,6 +8,7 @@ import { type SheetNotes, hideNote, loadSheetNotes, saveExerciseNote } from '@/d
 import { getSetting } from '@/db/settings';
 import type { RoutineDay } from '@/domain/routine';
 import { findScheduled } from '@/domain/today';
+import { useFail } from '@/ui/use-fail';
 
 export function useSheetState(todayDay: RoutineDay | null, id: string, date: string) {
   const db = useSQLiteContext();
@@ -23,6 +24,7 @@ export function useSheetState(todayDay: RoutineDay | null, id: string, date: str
       getSetting(db, 'suggest_prefill').then((v) => setPrefill(v !== '0'));
     }, [db]),
   );
+  const fail = useFail();
   useFocusEffect(
     useCallback(() => {
       const scheduled = findScheduled(todayDay, id)?.ex;
@@ -37,11 +39,11 @@ export function useSheetState(todayDay: RoutineDay | null, id: string, date: str
         setProgress(p);
         if (n) setNotes(n);
       };
-      load();
+      load().catch(fail);
       return () => {
         alive = false;
       };
-    }, [db, todayDay, id, date, pick, version]),
+    }, [db, todayDay, id, date, pick, version, fail]),
   );
   const variantId = state?.variant.id;
   const writeNote = (text: string) => {

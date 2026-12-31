@@ -40,6 +40,7 @@ import { UnderClock } from '@/ui/screen-bar';
 import { useToday } from '@/ui/use-today';
 import { useWeek } from '@/ui/use-week';
 import { GymWatch } from '@/ui/watch-gym';
+import { useFail } from '@/ui/use-fail';
 
 const isHold = (l: DayLift) => l.rule.kind === 'tiempo';
 
@@ -55,15 +56,18 @@ export default function SummaryScreen() {
   const progress = useDayProgress(day);
   const [data, setData] = useState<DaySummary | null>(null);
   const [earned, setEarned] = useState<Earned[]>([]);
+  const fail = useFail();
   useFocusEffect(
     useCallback(() => {
       let alive = true;
-      loadSummary(db, today).then((d) => alive && setData(d));
+      loadSummary(db, today)
+        .then((d) => alive && setData(d))
+        .catch(fail);
       gymAchievementsOn(db, today).then((list) => alive && setEarned(list));
       return () => {
         alive = false;
       };
-    }, [db, today]),
+    }, [db, today, fail]),
   );
   const close = () => router.dismissTo('/');
 

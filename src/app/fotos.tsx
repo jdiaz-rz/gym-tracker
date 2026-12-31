@@ -26,6 +26,7 @@ import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { RowsCard, SettingRow } from '@/ui/setting-rows';
 import { useToday } from '@/ui/use-today';
 import { type PhotoLock, usePhotoLock } from '@/ui/use-photo-lock';
+import { useFail } from '@/ui/use-fail';
 
 /** Cuántas fechas se muestran de entrada: cada foto se lee completa. */
 const SHOWN = 4;
@@ -36,13 +37,16 @@ export default function BodyPhotosScreen() {
   const k = useT().bodyLog;
   const { lockable, open, covered, lock } = usePhotoLock();
   const [log, setLog] = useState<{ on: boolean; birthDate: string | null } | null>(null);
+  const fail = useFail();
   useEffect(() => {
     let alive = true;
-    getBodyLog(db, localDate(new Date())).then((l) => alive && setLog(l));
+    getBodyLog(db, localDate(new Date()))
+      .then((l) => alive && setLog(l))
+      .catch(fail);
     return () => {
       alive = false;
     };
-  }, [db]);
+  }, [db, fail]);
   if (!log || lockable === null) return <View style={{ flex: 1, backgroundColor: c.background }} />;
   if (log.on && open)
     return (
@@ -103,13 +107,16 @@ function Photos({
   const [shooting, setShooting] = useState(false);
 
   const load = useCallback(async () => setPhotos(await listPhotos()), []);
+  const fail = useFail();
   useEffect(() => {
     let alive = true;
-    listPhotos().then((list) => alive && setPhotos(list));
+    listPhotos()
+      .then((list) => alive && setPhotos(list))
+      .catch(fail);
     return () => {
       alive = false;
     };
-  }, []);
+  }, [fail]);
   // «Atrás» del celular cierra la foto en grande y no la pantalla.
   useEffect(() => {
     if (!viewing || Platform.OS === 'web') return;

@@ -15,6 +15,7 @@ import { Icon } from '@/ui/icon';
 import { MachineThumb } from '@/ui/machine-thumb';
 import { Wide } from '@/ui/pieces';
 import { Button, Card, CheckMark, ScreenTitle, Txt } from '@/ui/primitives';
+import { useFail } from '@/ui/use-fail';
 
 type Data = { exercise: Exercise; variant: Variant; drawings: Drawing[] };
 
@@ -29,6 +30,7 @@ export default function DrawingScreen() {
   const [query, setQuery] = useState('');
   const [missing, setMissing] = useState(false);
 
+  const fail = useFail();
   useEffect(() => {
     let alive = true;
     (async () => {
@@ -42,11 +44,11 @@ export default function DrawingScreen() {
       const near = { exerciseId: exercise.id, muscle: exercise.primaryMuscle, equipment: variant.equipment };
       const drawings = await listDrawings(db, near);
       if (alive) setData({ exercise, variant, drawings });
-    })();
+    })().catch(fail);
     return () => {
       alive = false;
     };
-  }, [db, variante]);
+  }, [db, variante, fail]);
 
   const pick = async (id: string | null) => {
     if (!data) return;

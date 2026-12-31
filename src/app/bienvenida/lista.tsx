@@ -20,6 +20,7 @@ import { RoutineWeek } from '@/ui/routine-week';
 import { UnderClock } from '@/ui/screen-bar';
 import { WelcomeFooter, WelcomeTitle } from '@/ui/welcome-page';
 import { useWelcomePick } from '@/ui/welcome-pick';
+import { useFail } from '@/ui/use-fail';
 
 export default function WelcomeReady() {
   const c = useTheme();
@@ -33,14 +34,17 @@ export default function WelcomeReady() {
   const [busy, setBusy] = useState(false);
   const today = localDate(new Date());
 
+  const fail = useFail();
   useFocusEffect(
     useCallback(() => {
       let alive = true;
-      pickedRoutine(db, pick).then((r) => alive && setRoutine(r));
+      pickedRoutine(db, pick)
+        .then((r) => alive && setRoutine(r))
+        .catch(fail);
       return () => {
         alive = false;
       };
-    }, [db, pick]),
+    }, [db, pick, fail]),
   );
   const first = routine && firstDay(routine);
   const finish = async (start: Start) => {

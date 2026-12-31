@@ -15,6 +15,7 @@ import { UnitSegments } from '@/ui/segments';
 import { askHealth } from '@/ui/privacy-gate';
 import { CompareCard, GoalCard } from '@/ui/profile-cards';
 import { WelcomePage } from '@/ui/welcome-page';
+import { useFail } from '@/ui/use-fail';
 
 export default function WelcomeProfile() {
   const c = useTheme();
@@ -26,14 +27,17 @@ export default function WelcomeProfile() {
   const [birth, setBirth] = useState<DateText | null>(null);
   const [problem, setProblem] = useState<{ weight?: string; birth?: string }>({});
 
+  const fail = useFail();
   useFocusEffect(
     useCallback(() => {
       let alive = true;
-      getProfile(db).then((p) => alive && setProfile(p));
+      getProfile(db)
+        .then((p) => alive && setProfile(p))
+        .catch(fail);
       return () => {
         alive = false;
       };
-    }, [db]),
+    }, [db, fail]),
   );
   const act = async (save: () => Promise<void>) => {
     await save();

@@ -14,6 +14,7 @@ import { IconButton, ScreenTitle, SmallButton, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { ZonePicker } from '@/ui/zone-picker';
 import { Icon } from '@/ui/icon';
+import { useFail } from '@/ui/use-fail';
 
 export default function CatalogScreen() {
   const db = useSQLiteContext();
@@ -31,10 +32,11 @@ export default function CatalogScreen() {
     setZone(z);
   };
 
+  const fail = useFail();
   useFocusEffect(
     useCallback(() => {
-      listExercises(db).then(setExercises);
-    }, [db]),
+      listExercises(db).then(setExercises).catch(fail);
+    }, [db, fail]),
   );
 
   const sections = useMemo(() => {

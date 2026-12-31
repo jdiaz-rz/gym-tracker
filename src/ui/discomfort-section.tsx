@@ -27,6 +27,7 @@ import { LevelLine, indicationText } from '@/ui/discomfort-ui';
 import { Icon } from '@/ui/icon';
 import { LevelBar, Wide } from '@/ui/pieces';
 import { Button, Card, Txt, SmallButton } from '@/ui/primitives';
+import { useFail } from '@/ui/use-fail';
 
 type Data = { all: Discomfort[]; indications: Indication[]; body: Body };
 
@@ -53,14 +54,17 @@ export function DiscomfortSection() {
       ),
     [db],
   );
+  const fail = useFail();
   useFocusEffect(
     useCallback(() => {
       let alive = true;
-      load().then((d) => alive && setData(d));
+      load()
+        .then((d) => alive && setData(d))
+        .catch(fail);
       return () => {
         alive = false;
       };
-    }, [load]),
+    }, [load, fail]),
   );
   if (!data) return null;
 

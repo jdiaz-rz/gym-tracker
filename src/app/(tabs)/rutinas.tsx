@@ -33,6 +33,7 @@ import { RotationSection } from '@/ui/rotation-section';
 import { SavedDaysSection } from '@/ui/saved-days-section';
 import { useToday } from '@/ui/use-today';
 import { useWeek } from '@/ui/use-week';
+import { useFail } from '@/ui/use-fail';
 
 type Open = { id: string; kind: NonNullable<RoutinePanel> } | null;
 type Creating = null | 'menu' | 'copia';
@@ -55,6 +56,7 @@ export default function MyRoutinesScreen() {
   const [busy, setBusy] = useState(false);
   const scroll = useRef<ScrollViewInstance>(null);
 
+  const fail = useFail();
   useFocusEffect(
     useCallback(() => {
       // `version` cambia tras cada acción y fuerza esta recarga.
@@ -72,11 +74,11 @@ export default function MyRoutinesScreen() {
           setPending(p);
           setRotation(rot);
         }
-      })();
+      })().catch(fail);
       return () => {
         alive = false;
       };
-    }, [db, version]),
+    }, [db, version, fail]),
   );
 
   const today = useToday();

@@ -24,6 +24,7 @@ import { Segments } from '@/ui/segments';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { RouteFileRow } from '@/ui/route-file-parts';
 import { OutingWatchCard } from '@/ui/watch-outing';
+import { useFail } from '@/ui/use-fail';
 
 const finish = () => (router.canGoBack() ? router.back() : router.replace('/registrar'));
 
@@ -54,26 +55,29 @@ export default function OutingScreen() {
     moved || (Object.keys(draft) as (keyof OutingDraft)[]).some((f) => draft[f].trim() !== before[f].trim());
   const guard = useLeaveGuard(changed);
 
+  const fail = useFail();
   useEffect(() => {
     if (!id) return;
     let alive = true;
-    getOuting(db, id).then((o) => {
-      if (!alive) return;
-      if (o) {
-        const saved = draftOf(o, t);
-        setSport(outingSport(o.sport));
-        setSavedSport(outingSport(o.sport));
-        setBefore(saved);
-        setDraft(saved);
-      }
-      setLoading(false);
-    });
+    getOuting(db, id)
+      .then((o) => {
+        if (!alive) return;
+        if (o) {
+          const saved = draftOf(o, t);
+          setSport(outingSport(o.sport));
+          setSavedSport(outingSport(o.sport));
+          setBefore(saved);
+          setDraft(saved);
+        }
+        setLoading(false);
+      })
+      .catch(fail);
     return () => {
       alive = false;
     };
     // Los textos no cambian con esta pantalla abierta; si entraran aquí, borrarían lo escrito.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [db, id]);
+  }, [db, id, fail]);
 
   const title = <Stack.Screen options={{ title: id ? k.editTitle : k.newTitle }} />;
   if (!sport) {

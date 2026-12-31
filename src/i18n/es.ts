@@ -9,6 +9,7 @@ import { ease } from './es/ease';
 import { common, errors, labels, names } from './es/common';
 import { discomfort } from './es/discomfort';
 import { image } from './es/image';
+import { failed } from './es/failed';
 import { record } from './es/record';
 import { routeFile } from './es/route-file';
 import { autoBackup } from './es/auto-backup';
@@ -77,6 +78,7 @@ export const es = {
   widget,
   allSports,
   plateau,
+  failed,
   autoBackup,
   backupLock,
   watch,

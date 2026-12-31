@@ -7,6 +7,7 @@ import { applyPendingRoutine } from '@/db/routines';
 import { type Week, loadWeekState } from '@/db/week';
 import { localDate } from '@/domain/logging';
 import type { Routine } from '@/domain/routine';
+import { useFail } from '@/ui/use-fail';
 
 export type WeekState = { routine: Routine; week: Week } | null | undefined;
 
@@ -20,6 +21,7 @@ export function useWeek(today?: string): { state: WeekState; reload: () => void 
   const [state, setState] = useState<WeekState>(undefined);
   const [version, setVersion] = useState(0);
 
+  const fail = useFail();
   useFocusEffect(
     useCallback(() => {
       // `version` cambia con `reload` y fuerza esta recarga.
@@ -31,11 +33,11 @@ export function useWeek(today?: string): { state: WeekState; reload: () => void 
         await applyPendingRoutine(db, date);
         const next = await loadWeekState(db, date);
         if (alive) setState(next);
-      })();
+      })().catch(fail);
       return () => {
         alive = false;
       };
-    }, [db, version, today]),
+    }, [db, version, today, fail]),
   );
 
   return { state, reload: () => setVersion((v) => v + 1) };

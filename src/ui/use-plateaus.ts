@@ -7,6 +7,7 @@ import type { Body } from '@/db/discomfort';
 import { type Plateaus, loadPlateaus } from '@/db/plateau';
 import { localDate } from '@/domain/logging';
 import type { WeekState } from '@/ui/use-week';
+import { useFail } from '@/ui/use-fail';
 
 /** `beforeToday`: sin contar lo de hoy, para la hoja donde se está anotando. */
 export function usePlateaus(
@@ -17,6 +18,7 @@ export function usePlateaus(
   const db = useSQLiteContext();
   const [plateaus, setPlateaus] = useState<Plateaus | null>(null);
   const [version, setVersion] = useState(0);
+  const fail = useFail();
   useFocusEffect(
     useCallback(() => {
       // `version` cambia con `reload` y fuerza esta recarga.
@@ -28,11 +30,13 @@ export function usePlateaus(
         flags: body.flags,
         today: today ?? localDate(new Date()),
         beforeToday,
-      }).then((p) => alive && setPlateaus(p));
+      })
+        .then((p) => alive && setPlateaus(p))
+        .catch(fail);
       return () => {
         alive = false;
       };
-    }, [db, state, body, today, beforeToday, version]),
+    }, [db, state, body, today, beforeToday, version, fail]),
   );
   return { plateaus, reload: () => setVersion((v) => v + 1) };
 }

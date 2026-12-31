@@ -24,6 +24,7 @@ import { Wide } from '@/ui/pieces';
 import { Button, SectionLabel, Txt, SmallButton, ScreenTitle } from '@/ui/primitives';
 import { askHealth } from '@/ui/privacy-gate';
 import { Chip, Segments } from '@/ui/segments';
+import { useFail } from '@/ui/use-fail';
 
 const finish = () =>
   router.canGoBack()
@@ -63,6 +64,7 @@ export default function DiscomfortScreen() {
   const sex = useFigureSex();
   const guard = useLeaveGuard(changed, picking ? () => setPicking(false) : null);
 
+  const fail = useFail();
   useEffect(() => {
     let alive = true;
     (async () => {
@@ -81,11 +83,11 @@ export default function DiscomfortScreen() {
         setSince(saved.since);
         setNote(saved.note);
       }
-    })();
+    })().catch(fail);
     return () => {
       alive = false;
     };
-  }, [db, id]);
+  }, [db, id, fail]);
 
   const title = <Stack.Screen options={{ title: id ? k.editTitle : k.newTitle }} />;
   if (!data || (id && !data.saved)) {

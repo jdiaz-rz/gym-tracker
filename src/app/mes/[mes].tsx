@@ -19,6 +19,7 @@ import { Wide } from '@/ui/pieces';
 import { Button, Card, IconButton, SectionLabel, Txt } from '@/ui/primitives';
 import { UnderClock } from '@/ui/screen-bar';
 import { useToday } from '@/ui/use-today';
+import { useFail } from '@/ui/use-fail';
 
 export default function MonthScreen() {
   const c = useTheme();
@@ -31,18 +32,21 @@ export default function MonthScreen() {
   const at = readMonth(mes);
   const [data, setData] = useState<MonthData | null>(null);
   const pictures = usePictures();
+  const fail = useFail();
   useFocusEffect(
     useCallback(() => {
       const month = readMonth(mes);
       if (!month) return;
       let alive = true;
-      loadMonth(db, month.year, month.month, today).then((d) => alive && setData(d));
+      loadMonth(db, month.year, month.month, today)
+        .then((d) => alive && setData(d))
+        .catch(fail);
       // El que va en curso se puede mirar cada día: al cerrar se vuelve a ofrecer completo.
       if (monthRange(month.year, month.month).to < today) markMonthSeen(db, month.year, month.month);
       return () => {
         alive = false;
       };
-    }, [db, mes, today]),
+    }, [db, mes, today, fail]),
   );
   const close = () => (router.canGoBack() ? router.back() : router.replace('/'));
 

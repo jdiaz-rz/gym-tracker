@@ -20,6 +20,7 @@ import { UnderClock } from '@/ui/screen-bar';
 import { useToday } from '@/ui/use-today';
 import { YearBody } from '@/ui/year-body';
 import { MonthBars } from '@/ui/year-parts';
+import { useFail } from '@/ui/use-fail';
 
 export default function YearRecapScreen() {
   const c = useTheme();
@@ -33,17 +34,20 @@ export default function YearRecapScreen() {
   const [data, setData] = useState<YearData | null>(null);
   const pictures = usePictures();
   const gains = useGains(today);
+  const fail = useFail();
   useFocusEffect(
     useCallback(() => {
       if (!year) return;
       let alive = true;
-      loadYear(db, year, today).then((d) => alive && setData(d));
+      loadYear(db, year, today)
+        .then((d) => alive && setData(d))
+        .catch(fail);
       // El que va en curso se puede mirar cuando sea: al acabar se ofrece completo.
       if (yearRange(year).to < today) markYearSeen(db, year);
       return () => {
         alive = false;
       };
-    }, [db, year, today]),
+    }, [db, year, today, fail]),
   );
   const close = () => (router.canGoBack() ? router.back() : router.replace('/'));
 

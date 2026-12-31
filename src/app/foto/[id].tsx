@@ -22,6 +22,7 @@ import { settingsSummary } from '@/domain/machine';
 import { ZoneContext, space } from '@/theme';
 import { IconButton, Txt } from '@/ui/primitives';
 import { ScreenBar } from '@/ui/screen-bar';
+import { useFail } from '@/ui/use-fail';
 
 const MAX_ZOOM = 5;
 const DOUBLE_TAP_ZOOM = 2.5;
@@ -37,6 +38,7 @@ export default function PhotoScreen() {
   const [title, setTitle] = useState('');
   const [note, setNote] = useState('');
 
+  const fail = useFail();
   useEffect(() => {
     let alive = true;
     (async () => {
@@ -46,11 +48,11 @@ export default function PhotoScreen() {
       setPhoto(info.photo);
       setNote([settingsSummary(info.settings, t), info.note].filter(Boolean).join('\n'));
       setTitle([found?.exercise.name, v?.name].filter(Boolean).join(', '));
-    })();
+    })().catch(fail);
     return () => {
       alive = false;
     };
-  }, [db, id, t]);
+  }, [db, id, t, fail]);
 
   // Zoom y desplazamiento actuales, y los que había al empezar cada gesto.
   const scale = useSharedValue(1);

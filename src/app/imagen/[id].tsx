@@ -27,6 +27,7 @@ import { Warning } from '@/ui/pieces';
 import { Card, ScreenTitle, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { useToday } from '@/ui/use-today';
+import { useFail } from '@/ui/use-fail';
 
 type Loaded = { outing: Outing; path: PathPoint[][] };
 
@@ -47,17 +48,20 @@ export default function ImageScreen() {
   const drawing = useRef<Svg>(null);
   const sender = useImageSend(drawing, look?.shape ?? 'historia', `fortka-${data?.outing.sport}-${data?.outing.date}`);
 
+  const fail = useFail();
   useEffect(() => {
     let alive = true;
-    Promise.all([getOuting(db, id), getTrack(db, id), getImageLook(db)]).then(([outing, track, saved]) => {
-      if (!alive) return;
-      setLook(saved.back === 'mapa' && !MAP ? { ...saved, back: 'negro' } : saved);
-      setData(outing && track ? { outing, path: fitPath(track.path, outing) } : null);
-    });
+    Promise.all([getOuting(db, id), getTrack(db, id), getImageLook(db)])
+      .then(([outing, track, saved]) => {
+        if (!alive) return;
+        setLook(saved.back === 'mapa' && !MAP ? { ...saved, back: 'negro' } : saved);
+        setData(outing && track ? { outing, path: fitPath(track.path, outing) } : null);
+      })
+      .catch(fail);
     return () => {
       alive = false;
     };
-  }, [db, id]);
+  }, [db, id, fail]);
 
   const sport = outingSport(data?.outing.sport);
   const size = IMAGE_SIZES[look?.shape ?? 'historia'];

@@ -13,6 +13,7 @@ import { Segments } from '@/ui/segments';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { useToday } from '@/ui/use-today';
 import { YearStrip } from '@/ui/year-strip';
+import { useFail } from '@/ui/use-fail';
 
 type Mode = 'meses' | 'anios';
 export type YearDays = { marks: Record<string, CalendarMark>; /** «48 días entrenados». */ total: string };
@@ -55,6 +56,7 @@ export function YearCalendar({
   const [data, setData] = useState<(YearDays & { years: number[] }) | null>(null);
   const marks = shown(data?.marks ?? {});
 
+  const fail = useFail();
   useFocusEffect(
     useCallback(() => {
       let alive = true;
@@ -70,11 +72,11 @@ export function YearCalendar({
         const d = await load(`${from}-01-01`, `${thisYear}-12-31`);
         const years = Array.from({ length: thisYear - from + 1 }, (_, i) => thisYear - i);
         if (alive) setData({ ...d, years });
-      })();
+      })().catch(fail);
       return () => {
         alive = false;
       };
-    }, [load, firstDate, year, view, thisYear]),
+    }, [load, firstDate, year, view, thisYear, fail]),
   );
 
   const show = (v: Mode, at = year) => {

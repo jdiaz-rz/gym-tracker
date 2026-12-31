@@ -53,6 +53,7 @@ import { useRestTimer } from '@/ui/rest-timer';
 import { nextMondayDay } from '@/ui/routine-when';
 import { SaveBar } from '@/ui/save-bar';
 import { useWeek } from '@/ui/use-week';
+import { useFail } from '@/ui/use-fail';
 
 type Loaded = { day: RoutineDay; siblings: Sibling[]; routineId: string; cycle: boolean };
 /** Al venir de un ejercicio estancado: las repeticiones que se proponen, su variante y la última sesión. */
@@ -85,6 +86,7 @@ export default function EditDayScreen() {
   const changed = loaded && draft ? draftChanged(loaded.day, draft) : false;
   const guard = useLeaveGuard(changed, picker ? () => setPicker(null) : null);
 
+  const fail = useFail();
   useEffect(() => {
     let alive = true;
     (async () => {
@@ -100,11 +102,11 @@ export default function EditDayScreen() {
       else if (abierto && min && max)
         setDraft({ ...draft, exercises: updateDraftExercise(exercises, abierto, { repsMin: +min, repsMax: +max }) });
       else setDraft(draft);
-    })();
+    })().catch(fail);
     return () => {
       alive = false;
     };
-  }, [db, id, de, a, abierto, min, max]);
+  }, [db, id, de, a, abierto, min, max, fail]);
 
   if (!loaded || !draft) {
     return (

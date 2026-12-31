@@ -20,6 +20,7 @@ import { Warning, Wide } from '@/ui/pieces';
 import { Button, Card, IconButton, ScreenTitle, SmallButton, Txt } from '@/ui/primitives';
 import { Chip, Segments } from '@/ui/segments';
 import { Confirm } from '@/ui/confirm';
+import { useFail } from '@/ui/use-fail';
 
 const QUICK = [
   { key: 'months3', months: 3 },
@@ -75,6 +76,7 @@ export default function GoalScreen() {
   const guard = useLeaveGuard(changed, picking && exercise ? () => setPicking(false) : null);
 
   // Al abrir: la meta a editar, o la variante que viene de la ficha.
+  const fail = useFail();
   useEffect(() => {
     let alive = true;
     (async () => {
@@ -95,24 +97,26 @@ export default function GoalScreen() {
         setBefore({ target: text, time: clock, byTime: !!goal.time, deadline: goal.deadline, variantId: v.id });
       }
       setLoaded(true);
-    })();
+    })().catch(fail);
     return () => {
       alive = false;
     };
-  }, [db, id, variante]);
+  }, [db, id, variante, fail]);
 
   useEffect(() => {
     if (!variant) return;
     let alive = true;
-    Promise.all([heaviest(db, variant.id), getVariantSets(db, variant.id)]).then(([h, all]) => {
-      if (!alive) return;
-      setMaxKg(h.kg);
-      setSets(all);
-    });
+    Promise.all([heaviest(db, variant.id), getVariantSets(db, variant.id)])
+      .then(([h, all]) => {
+        if (!alive) return;
+        setMaxKg(h.kg);
+        setSets(all);
+      })
+      .catch(fail);
     return () => {
       alive = false;
     };
-  }, [db, variant]);
+  }, [db, variant, fail]);
 
   if (!loaded) {
     return (

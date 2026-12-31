@@ -14,6 +14,7 @@ import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { RowsCard } from '@/ui/setting-rows';
 import { StreakPanel, useStreak } from '@/ui/streak-parts';
 import { useToday } from '@/ui/use-today';
+import { useFail } from '@/ui/use-fail';
 
 export default function AchievementsScreen() {
   const c = useTheme();
@@ -23,15 +24,18 @@ export default function AchievementsScreen() {
   const today = useToday();
   const { streak, reload } = useStreak(today);
   const [all, setAll] = useState<Achievements | null>(null);
+  const fail = useFail();
   useFocusEffect(
     useCallback(() => {
       if (!streak) return;
       let alive = true;
-      loadAchievements(db, streak.weeks, today).then((a) => alive && setAll(a));
+      loadAchievements(db, streak.weeks, today)
+        .then((a) => alive && setAll(a))
+        .catch(fail);
       return () => {
         alive = false;
       };
-    }, [db, streak, today]),
+    }, [db, streak, today, fail]),
   );
   const nearest = all && nearestOf(all.next);
   return (

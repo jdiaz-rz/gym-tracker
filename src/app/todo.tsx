@@ -23,6 +23,7 @@ import { Card, ScreenTitle, Txt } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { WithTopBar } from '@/ui/top-bar';
 import { useToday } from '@/ui/use-today';
+import { useFail } from '@/ui/use-fail';
 
 export default function AllSportsScreen() {
   const c = useTheme();
@@ -39,6 +40,7 @@ export default function AllSportsScreen() {
   const dates = weekDates(weekStartOf(today));
   const key = monthKey(at.year, at.month);
 
+  const fail = useFail();
   useFocusEffect(
     useCallback(() => {
       let alive = true;
@@ -52,11 +54,11 @@ export default function AllSportsScreen() {
         if (!alive) return;
         setWeek(ofWeek);
         setData({ key: monthKey(at.year, at.month), activities, first });
-      })();
+      })().catch(fail);
       return () => {
         alive = false;
       };
-    }, [db, at, today]),
+    }, [db, at, today, fail]),
   );
 
   // Al cambiar de mes, hasta que lleguen los suyos no se muestran los del otro.

@@ -18,6 +18,7 @@ import { Card, SectionLabel, Txt, SmallButton, ScreenTitle } from '@/ui/primitiv
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { LinkRow } from '@/ui/rows';
 import { useToday } from '@/ui/use-today';
+import { useFail } from '@/ui/use-fail';
 
 export default function HistoryScreen() {
   const sport = useOutingSport();
@@ -41,16 +42,19 @@ function History({ sport, mes }: { sport: ReturnType<typeof useOutingSport>; mes
   /** Cambia para volver a leer. */
   const [version, setVersion] = useState(0);
 
+  const fail = useFail();
   useFocusEffect(
     useCallback(() => {
       if (version < 0) return;
       let alive = true;
       const { from, to } = monthRange(at.year, at.month);
-      listOutings(db, sport.id, from, to).then((list) => alive && setOutings(list));
+      listOutings(db, sport.id, from, to)
+        .then((list) => alive && setOutings(list))
+        .catch(fail);
       return () => {
         alive = false;
       };
-    }, [db, sport.id, at, version]),
+    }, [db, sport.id, at, version, fail]),
   );
 
   const marks: Record<string, CalendarMark> = {};

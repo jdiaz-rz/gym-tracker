@@ -25,6 +25,7 @@ import { useToday } from '@/ui/use-today';
 import { WeekBars } from '@/ui/week-bars';
 import { Icon, type IconName } from '@/ui/icon';
 import { BigAmount, openOuting } from '@/ui/outing-list';
+import { useFail } from '@/ui/use-fail';
 
 export default function SportProgressScreen() {
   const sport = useOutingSport();
@@ -40,21 +41,22 @@ function Progress({ sport }: { sport: ReturnType<typeof useOutingSport> }) {
   const [outings, setOutings] = useState<Outing[] | null>(null);
   const [goal, setGoal] = useState<number | null>(null);
 
+  const fail = useFail();
   useFocusEffect(
     useCallback(() => {
       let alive = true;
-      Promise.all([allOutings(db, sport.id), getWeekGoal(db, sport.id), getOutingPlan(db, sport.id)]).then(
-        ([list, meters, plan]) => {
+      Promise.all([allOutings(db, sport.id), getWeekGoal(db, sport.id), getOutingPlan(db, sport.id)])
+        .then(([list, meters, plan]) => {
           if (!alive) return;
           setOutings(list);
           // Con plan, la meta es lo que suma el plan.
           setGoal(plan.length ? planDistance(plan) : meters);
-        },
-      );
+        })
+        .catch(fail);
       return () => {
         alive = false;
       };
-    }, [db, sport.id]),
+    }, [db, sport.id, fail]),
   );
 
   const { row } = outingAchievements(sport.id, outings ?? []);

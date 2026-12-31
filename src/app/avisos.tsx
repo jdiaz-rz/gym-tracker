@@ -26,6 +26,7 @@ import { usePlateaus } from '@/ui/use-plateaus';
 import { useToday } from '@/ui/use-today';
 import { useWeek } from '@/ui/use-week';
 import { WatchOffer } from '@/ui/watch-outing';
+import { useFail } from '@/ui/use-fail';
 
 /** Lo que se ha visto desde que se abrió: un grupo no se va al responderlo, para poder deshacer. */
 type Shown = { groups: Set<NoticeGroup>; left: number; fresh: Partial<Record<NoticeGroup, number>> };
@@ -45,9 +46,13 @@ export default function NoticesScreen() {
   const [shown, setShown] = useState<Shown | null>(null);
   /** Los grupos que tienen algo a la vista; con todo respondido, uno queda vacío y su título se quita. */
   const [filled, setFilled] = useState<Partial<Record<NoticeGroup, boolean>>>({});
+  const fail = useFail();
   const read = useCallback(
-    () => openNotices(db).then(({ pending, fresh }) => setShown((now) => merge(now, pending, fresh))),
-    [db],
+    () =>
+      openNotices(db)
+        .then(({ pending, fresh }) => setShown((now) => merge(now, pending, fresh)))
+        .catch(fail),
+    [db, fail],
   );
   useFocusEffect(
     useCallback(() => {

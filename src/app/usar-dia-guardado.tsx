@@ -15,6 +15,7 @@ import { Button, Card, Txt, ScreenTitle } from '@/ui/primitives';
 import { REST_BAR_SPACE } from '@/ui/rest-bar';
 import { RowsCard } from '@/ui/setting-rows';
 import { useWeek } from '@/ui/use-week';
+import { useFail } from '@/ui/use-fail';
 
 // Elegir un día guardado para hacerlo en una fecha de esta semana, en lugar del día que tocaba. Solo esta semana.
 export default function UseSavedDayScreen() {
@@ -28,14 +29,17 @@ export default function UseSavedDayScreen() {
   const [busy, setBusy] = useState(false);
   const muscleOf = useMuscleOf();
 
+  const fail = useFail();
   useFocusEffect(
     useCallback(() => {
       let alive = true;
-      listSavedDays(db).then((d) => alive && setSaved(d));
+      listSavedDays(db)
+        .then((d) => alive && setSaved(d))
+        .catch(fail);
       return () => {
         alive = false;
       };
-    }, [db]),
+    }, [db, fail]),
   );
 
   if (!state || !saved) {
