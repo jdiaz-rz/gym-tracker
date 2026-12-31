@@ -16,7 +16,7 @@
       "bundleIdentifier": "com.jdiazrz.gymtracker",
       "supportsTablet": false,
       "config": { "usesNonExemptEncryption": false },
-      "infoPlist": { "CFBundleAllowMixedLocalizations": true }
+      "infoPlist": { "CFBundleAllowMixedLocalizations": true, "UIBackgroundModes": ["audio"] }
     },
     "android": {
       "package": "com.jdiazrz.gymtracker",

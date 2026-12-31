@@ -30,7 +30,9 @@ export const record = {
       ritmo: 'Distancia, tiempo y ritmo. La música baja mientras habla.',
       velocidad: 'Distancia, tiempo y velocidad. La música baja mientras habla.',
     },
-    missing: 'Tu celular no tiene una voz en este idioma. Puedes agregarla en sus ajustes, en «Texto a voz».',
+    missing: IPHONE
+      ? 'Tu iPhone no pudo decirlo. Puede que le falte una voz en este idioma: se descarga en sus ajustes, en Accesibilidad.'
+      : 'Tu celular no tiene una voz en este idioma. Puedes agregarla en sus ajustes, en «Texto a voz».',
     sample: 'Así suena la voz en tu salida.',
     paused: 'En pausa.',
     resumed: 'Seguimos.',

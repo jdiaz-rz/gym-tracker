@@ -7,7 +7,7 @@ final class Recorrido: XCTestCase {
   let folder = ProcessInfo.processInfo.environment["FOTOS"] ?? NSTemporaryDirectory()
   let data = ProcessInfo.processInfo.environment["DATOS"] ?? ""
   /// Desde cuándo camina, para saber por dónde va.
-  let began = Date()
+  lazy var began = Date()
 
   override func setUpWithError() throws {
     continueAfterFailure = true
@@ -274,12 +274,12 @@ final class Recorrido: XCTestCase {
     return app
   }
 
-  /// Camina `seconds` segundos por el parque a 4 m/s, con una ubicación cada segundo.
-  @MainActor func walk(_ seconds: Int) {
+  /// Camina `seconds` segundos por el parque, a `pace` metros por segundo, con una ubicación cada segundo.
+  @MainActor func walk(_ seconds: Int, pace: Double = 4) {
     let corners = read("camino.txt").map { $0.split(separator: ",").compactMap { Double($0) } }.filter { $0.count == 2 }
     let until = Date().addingTimeInterval(TimeInterval(seconds))
     while Date() < until {
-      var left = Date().timeIntervalSince(began) * 4
+      var left = Date().timeIntervalSince(began) * pace
       for (a, b) in zip(corners, corners.dropFirst()) where a != b {
         let length = CLLocation(latitude: a[0], longitude: a[1]).distance(from: CLLocation(latitude: b[0], longitude: b[1]))
         if left <= length {
@@ -288,7 +288,7 @@ final class Recorrido: XCTestCase {
           let lon = a[1] + (b[1] - a[1]) * part
           let here = CLLocationCoordinate2D(latitude: lat, longitude: lon)
           let fix = CLLocation(
-            coordinate: here, altitude: 20, horizontalAccuracy: 5, verticalAccuracy: 5, course: 0, speed: 4, timestamp: Date())
+            coordinate: here, altitude: 20, horizontalAccuracy: 5, verticalAccuracy: 5, course: 0, speed: pace, timestamp: Date())
           XCUIDevice.shared.location = XCUILocation(location: fix)
           break
         }

@@ -208,7 +208,9 @@ export const en: Dict = {
         ? 'It says how long it took. On the bike, every 5 km.'
         : 'It vibrates and says how long it took. On the bike, every 5 km.',
       voice: 'Say it out loud',
-      voiceHint: 'The music gets quieter while it speaks.',
+      voiceHint: IPHONE
+        ? 'The music gets quieter while it speaks. You hear it even on silent.'
+        : 'The music gets quieter while it speaks.',
       arrive: 'Reaching today’s plan',
       arriveHint: 'When you complete what was planned.',
       reminderHint: 'On outing days',

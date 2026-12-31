@@ -6,7 +6,7 @@ folder = File.expand_path(ARGV[0])
 path = File.join(folder, 'Pruebas.xcodeproj')
 project = Xcodeproj::Project.new(path)
 target = project.new_target(:ui_test_bundle, 'Pruebas', :ios, '17.0', nil, :swift)
-files = %w[Recorrido.swift Sistema.swift Copia.swift].map { |name| project.new_file(File.expand_path(name, __dir__)) }
+files = %w[Recorrido.swift Sistema.swift Copia.swift Voz.swift].map { |name| project.new_file(File.expand_path(name, __dir__)) }
 target.add_file_references(files)
 target.build_configurations.each do |config|
   config.build_settings.merge!(

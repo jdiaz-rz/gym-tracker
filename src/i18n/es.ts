@@ -210,7 +210,9 @@ export const es = {
         ? 'Te dice cuánto tardaste. En bici, cada 5 km.'
         : 'Vibra y dice cuánto tardaste. En bici, cada 5 km.',
       voice: 'Decirlo en voz alta',
-      voiceHint: 'La música baja mientras habla.',
+      voiceHint: IPHONE
+        ? 'La música baja mientras habla. Se oye aunque el celular esté en silencio.'
+        : 'La música baja mientras habla.',
       arrive: 'Al llegar a lo de hoy',
       arriveHint: 'Cuando completas lo que tocaba en tu plan.',
       reminderHint: 'Los días que toca salida',

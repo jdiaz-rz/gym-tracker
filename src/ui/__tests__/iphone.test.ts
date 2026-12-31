@@ -21,6 +21,14 @@ jest.mock('../../../modules/no-backup', () => ({
     },
   },
 }));
+jest.mock('../../../modules/voice', () => ({
+  Voice: {
+    say: async (text: string, language: string, wait: number) => {
+      mockSteps.push(`dice ${text} (${language}, espera ${wait})`);
+      return true;
+    },
+  },
+}));
 jest.mock('expo-crypto', () => ({}));
 jest.mock('expo-sqlite', () => ({
   defaultDatabaseDirectory: '/Documents/SQLite',
@@ -49,13 +57,18 @@ test('con la app abierta vibra; con la pantalla apagada manda un aviso, y al ter
   setApp('active');
   announceTarget({ by: 'km', value: 5 } as never, 1800);
   announcePause(paused);
-  expect(mockSteps).toEqual(['vibra', 'vibra']);
+  expect(mockSteps).toEqual(['vibra', 'vibra', `dice ${es.record.voice.paused} (es, espera 0)`]);
   mockSteps.length = 0;
   setApp('background');
   announcePause(paused);
   hideOuting();
-  expect(mockSteps).toEqual([`aviso ${es.record.voice.paused}`, 'quitar aviso']);
-  expect(CAN_SPEAK).toBe(false);
+  // La voz espera a que termine de sonar el aviso.
+  expect(mockSteps).toEqual([
+    `aviso ${es.record.voice.paused}`,
+    `dice ${es.record.voice.paused} (es, espera 1)`,
+    'quitar aviso',
+  ]);
+  expect(CAN_SPEAK).toBe(true);
 });
 
 test('las fotos del cuerpo se abren en una carpeta que ya quedó por fuera de iCloud', async () => {

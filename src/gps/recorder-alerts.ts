@@ -16,6 +16,7 @@ import { noteOuting } from '@/ui/iphone/widgets';
 import { vibrate as vibrateOpen } from '@/ui/vibrate';
 
 import { type LiveOuting, RestAlarm } from '../../modules/rest-alarm';
+import { Voice } from '../../modules/voice';
 import type { RecorderState } from './recorder';
 
 const SPLIT_PATTERN = [0, 350, 150, 350];
@@ -41,14 +42,16 @@ function announce({ title, body }: NoticeText, pattern: number[]) {
   else vibrate(pattern);
 }
 
-/** En iPhone todavía no hay voz: pide una pieza más y permiso para sonar con la pantalla apagada. */
-export const CAN_SPEAK = !IPHONE;
+export const CAN_SPEAK = !IPHONE || Voice !== null;
+/** Con la app por fuera, el iPhone también suena al avisar: la voz espera a que termine. En segundos. */
+const AFTER_NOTICE = 1;
 
 /** Lo dice en voz alta con la voz del celular o del navegador. Devuelve si pudo: puede no tener una en ese idioma. */
 export async function say(text: string): Promise<boolean> {
   const lang = currentLang();
   try {
     if (RestAlarm) return await RestAlarm.say(text, lang);
+    if (Voice) return await Voice.say(text, lang, AppState.currentState === 'active' ? 0 : AFTER_NOTICE);
     if (Platform.OS !== 'web' || !('speechSynthesis' in window)) return false;
     const phrase = new SpeechSynthesisUtterance(text);
     phrase.lang = lang;

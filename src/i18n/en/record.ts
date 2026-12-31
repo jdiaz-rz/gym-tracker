@@ -31,7 +31,9 @@ export const record: Dict['record'] = {
       ritmo: 'Distance, time and pace. Music gets quieter while it talks.',
       velocidad: 'Distance, time and speed. Music gets quieter while it talks.',
     },
-    missing: 'Your phone has no voice in this language. You can add one in its settings, under "Text-to-speech".',
+    missing: IPHONE
+      ? 'Your iPhone couldn’t say it. It may be missing a voice in this language: you can download one in its settings, under Accessibility.'
+      : 'Your phone has no voice in this language. You can add one in its settings, under "Text-to-speech".',
     sample: 'This is how the voice sounds during your outing.',
     paused: 'Paused.',
     resumed: 'Resumed.',
