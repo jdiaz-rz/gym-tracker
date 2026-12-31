@@ -20,6 +20,7 @@ import { fixRestRanges } from './rest';
 import { FOLDER_KEYS, getAutoFolder } from './auto-folder';
 import { getAutoBackup, keepingOwn } from './auto-backup';
 import { LOCK_KEYS } from './backup-lock';
+import { CLOUD_KEYS } from './cloud-code';
 import { getSetting, setSetting } from './settings';
 
 export async function schemaVersion(db: SQLiteDatabase): Promise<number> {
@@ -31,8 +32,10 @@ export async function schemaVersion(db: SQLiteDatabase): Promise<number> {
 export async function exportData(db: SQLiteDatabase, nowIso: string): Promise<Backup> {
   const tables: Backup['tables'] = {};
   for (const t of BACKUP_TABLES) tables[t] = await db.getAllAsync<Row>(`SELECT * FROM ${t}`);
-  // La llave que cierra las copias no puede ir en una. La carpeta de la automática es de este celular.
-  tables.setting = tables.setting!.filter((r) => ![...LOCK_KEYS, ...FOLDER_KEYS].includes(String(r.key)));
+  // Lo que abre las copias (la llave y el código de la nube) no puede ir en una. La carpeta de la automática es de este celular.
+  tables.setting = tables.setting!.filter(
+    (r) => ![...LOCK_KEYS, ...CLOUD_KEYS, ...FOLDER_KEYS].includes(String(r.key)),
+  );
   return {
     format: BACKUP_FORMAT,
     version: BACKUP_VERSION,

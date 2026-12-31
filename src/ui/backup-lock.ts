@@ -13,10 +13,10 @@ import { PasswordKey } from '../../modules/password-key';
 /** Falso en Expo Go y Android 7: ni se ofrece ni se pueden abrir. */
 export const CAN_LOCK = PasswordKey !== null;
 
-const seal = async (text: string, key: string) =>
+export const seal = async (text: string, key: string) =>
   (await aesEncryptAsync(new TextEncoder().encode(text), await AESEncryptionKey.import(key, 'hex'))).combined('base64');
 
-const unseal = async (data: string, key: string) =>
+export const unseal = async (data: string, key: string) =>
   new TextDecoder().decode(
     await aesDecryptAsync(AESSealedData.fromCombined(data), await AESEncryptionKey.import(key, 'hex')),
   );

@@ -360,6 +360,18 @@ _Evitar_: respaldo, backup (en la interfaz)
 **Copia automática**:
 Copia de seguridad que la app guarda sola en el mismo celular (Descargas > Fortka) al salir, si algo cambió. Hay una por día y se conservan las de los últimos 5 días con cambios; las que guarda la persona nunca se borran. Está apagada hasta que se acepta. Como no sale del celular, cada 30 días se recuerda guardar una fuera.
 
+**Cuenta**:
+Lo que identifica a una persona en la nube: su correo. Es opcional y solo para mayores de edad; sin ella la app funciona completa.
+_Evitar_: usuario, perfil (es otra cosa: peso, objetivo y con quién comparar la fuerza)
+
+**Copia en la nube**:
+Copia de seguridad que se guarda en internet, en la cuenta de la persona. Tiene una **parte abierta** (entrenos, rutinas, metas y el resumen de las salidas), que vuelve con solo entrar, y una **parte cerrada** (peso, medidas, molestias, notas, recorridos y fotos de las máquinas), que además pide el código de recuperación. No mantiene dos celulares al día: solo sube el último en el que se entró.
+_Evitar_: sincronización
+
+**Código de recuperación**:
+Clave que crea la app para cerrar y abrir la parte cerrada de la copia en la nube. Se ve en el celular donde se creó. Es distinto de la contraseña de las copias, que elige la persona y cierra los archivos.
+_Evitar_: contraseña, PIN
+
 ## Otros deportes
 
 **Deporte**:

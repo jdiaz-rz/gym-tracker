@@ -1,0 +1,38 @@
+# Cuenta y copia en la nube
+
+Acordado con Julián el 2026-12-31. Sirve para guardar los datos y recuperarlos en otro celular.
+
+## Qué se acordó
+
+- Entrenar nunca pide cuenta ni internet. La cuenta solo hace falta para lo que la necesita: la nube y, después, comparar con amigos y premium. Solo mayores de 18. (Apple puede rechazar una app que obliga a entrar sin necesitarlo: regla 5.1.1(v).)
+- Se entra con Google; con Apple cuando haya cuenta de Apple. Con código al correo, después: necesita dominio. Se guarda el correo y un número interno, sin nombre ni foto.
+- Supabase, en Estados Unidos (Virginia, `us-east-1`). El país no se cambia sin mudar todo.
+- La copia tiene dos partes:
+  - **Abierta:** ejercicios, rutinas, entrenos, metas, y la fecha, distancia y tiempo de las salidas. Vuelve con solo entrar.
+  - **Cerrada con el código de recuperación:** peso, medidas, molestias, indicaciones, fecha de nacimiento y sexo, notas, recorridos, datos del reloj y fotos de las máquinas. Ni quien hizo la app la puede leer.
+- Las fotos del cuerpo nunca se suben.
+- Lo que no esté dicho que es abierto va cerrado (`OPEN` en `src/domain/cloud-parts.ts`).
+- Quien pierde el código y tiene el celular lo vuelve a ver ahí. Quien pierde los dos recupera solo la parte abierta.
+- Se sube al salir de la app, si algo cambió. Quedan las 3 últimas.
+- A los 2 años sin entrar se borra lo de la nube, con un aviso al correo un mes antes. Lo del celular no se toca.
+- Al entrar en otro celular se ofrece traer la copia. Desde ahí solo ese sube, y el anterior avisa.
+- La cuenta se borra desde la app y desde una página web (lo piden las tiendas).
+- Gratis para todos. Lo premium será otra cosa y se comprueba en el servidor.
+
+No incluye: dos celulares a la vez, amigos, premium ni anuncios.
+
+## Partes
+
+1. Separar lo abierto de lo cerrado y el código de recuperación, dentro del celular. Hecha el 2026-12-31, sin pantallas todavía.
+2. El servidor: Julián crea las cuentas de Supabase y Google. Su código va en un repositorio privado aparte.
+3. Entrar, subir y recuperar, con datos inventados. Aquí van las pantallas del código.
+4. Borrar la cuenta, política nueva (sube `POLICY.version`) y permiso.
+5. Revisión de seguridad. Hasta aquí no sube datos nadie más que Julián.
+
+## Lo que falta confirmar antes de publicar
+
+- Supabase gratis se pausa tras una semana casi sin uso y, según sus términos, el contrato de protección de datos parece no cubrirlo. El plan pago cuesta desde 25 dólares al mes. Preguntarle a Supabase antes de que suba datos otra persona.
+- La lista de países de la SIC que se leyó es la de 2017 (Circular 005: Estados Unidos está). En enero de 2026 salió otra norma sobre cláusulas modelo. Lo revisa un abogado.
+- Una persona natural no se inscribe en el registro de bases de datos (Decreto 090 de 2018): confirmar que siga igual.
+- Volver privado el código de la app: deja de ser portafolio y GitHub gratis alcanzaría para unas 2 pruebas de iPhone al mes.
+- Google pide 12 personas probando 14 días seguidos a las cuentas personales nuevas.
