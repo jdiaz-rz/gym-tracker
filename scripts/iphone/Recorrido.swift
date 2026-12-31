@@ -129,6 +129,8 @@ final class Recorrido: XCTestCase {
     note("isla: tocado")
     for n in 1...8 {
       shot("isla-2-quince-mas-\(n)")
+      // Con la isla abierta el iPhone no alcanzó a dibujar el cambio (más de 10 segundos): se cierra, por si es eso.
+      if n == 1 { XCUIDevice.shared.press(.home) }
       sleep(3)
     }
     XCUIDevice.shared.press(.home)

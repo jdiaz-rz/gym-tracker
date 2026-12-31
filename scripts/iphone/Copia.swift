@@ -33,6 +33,9 @@ extension Recorrido {
     _ = launch()
     if let link = read("hoja.txt").first {
       open(link, app)
+      // Las otras pruebas ya la dejaron con todas las series hechas.
+      let save = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Guardar la serie'")).firstMatch
+      if !save.waitForExistence(timeout: 2) { tap(app, "Agregar serie") }
       tap(app, "Guardar la serie")
       sleep(2)
     }

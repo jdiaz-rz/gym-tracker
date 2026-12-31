@@ -61,6 +61,11 @@ while sleep 1; do
   sim spawn notifyutil -p com.apple.BiometricKit_Sim.pearl.match
 done &
 FACE=$!
+# Qué tan ocupado está el Mac: si no da abasto, el iPhone demora los toques y no alcanza a dibujar las tarjetas.
+while sleep 5; do
+  echo "$(date +%T) $(sysctl -n vm.loadavg) $(ps -Aro %cpu=,comm= | head -5 | awk '{n=split($0,a,"/"); printf "%s %s; ", $1, a[n]}')"
+done >"$OUT/carga.log" 2>/dev/null &
+LOAD=$!
 if [ "$ONLY" != todas ]; then
   for test in $ONLY; do CHOSEN+=(-only-testing:"Pruebas/Recorrido/$test"); done
 fi
@@ -68,7 +73,7 @@ TEST_RUNNER_FOTOS=$OUT TEST_RUNNER_DATOS=$DATOS xcodebuild test \
   -project "$WORK/Pruebas.xcodeproj" -scheme Pruebas -destination "id=$PHONE" -derivedDataPath "$WORK/pruebas" \
   -parallel-testing-enabled NO -retry-tests-on-failure -test-iterations 2 ${CHOSEN[@]+"${CHOSEN[@]}"} >"$OUT/xcodebuild.log" 2>&1
 echo "xcodebuild terminó con $?" | tee -a "$OUT/informe.txt"
-kill $FACE
+kill $FACE $LOAD
 grep -E "error:|Test Case.*(passed|failed)" "$OUT/xcodebuild.log" | sort -u | head -40 | tee -a "$OUT/informe.txt"
 
 # Los avisos de datos y de salud, como los ve quien todavía no ha respondido.
