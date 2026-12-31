@@ -9,6 +9,8 @@ export const autoBackup = {
   /** La carpeta, solo en iPhone. */
   folder: (path: string) => `Carpeta: ${path}`,
   changeFolder: 'Cambiar carpeta',
+  /** La lista del iPhone abre en «Recientes», que casi siempre está vacía. */
+  howTo: 'En la lista que se abre, toca Explorar, entra a iCloud Drive o a «En mi iPhone» y toca Abrir.',
   onPhone: 'En mi iPhone',
   moved: 'Las próximas van a la carpeta nueva. Las de antes se quedan en la anterior.',
   lockTip: 'Es mejor ponerle contraseña: la copia lleva tu peso, tus molestias y tus recorridos.',

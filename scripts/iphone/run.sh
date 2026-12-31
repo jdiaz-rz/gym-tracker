@@ -52,6 +52,11 @@ for n in 1 2 3; do
 done
 sim terminate "$ID_APP"
 
+# Una carpeta en «En mi iPhone», para elegirla en la prueba de la copia automática.
+LOCAL=$(find ~/Library/Developer/CoreSimulator/Devices/"$PHONE"/data/Containers/Shared/AppGroup -maxdepth 2 -name 'File Provider Storage' 2>/dev/null | head -1)
+[ -n "$LOCAL" ] && mkdir -p "$LOCAL/Copias"
+echo "carpeta «En mi iPhone»: ${LOCAL:-todavía no existe}" | tee -a "$OUT/informe.txt"
+
 [ -d "$WORK/Pruebas.xcodeproj" ] || ruby "$HERE/project.rb" "$WORK" || exit 1
 CHOSEN=()
 # La prueba pide la cara dejando un archivo.

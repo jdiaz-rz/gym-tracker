@@ -12,17 +12,7 @@ extension Recorrido {
     shot("copia-1-pregunta", app)
     guard yes.exists else { return note("copia: FALTA «Elegir carpeta»") }
     yes.tap()
-    sleep(5)
-    shot("copia-2-carpetas", app)
-    // Recién instalado puede abrir en la lista de lugares o ya adentro de uno.
-    for _ in 1...2 where !choose(app) {
-      let place = app.descendants(matching: .any)
-        .matching(NSPredicate(format: "label ==[c] 'En mi iPhone' OR label ==[c] 'On My iPhone'")).allElementsBoundByIndex
-        .last { $0.isHittable }
-      guard let place else { break }
-      place.tap()
-      sleep(2)
-    }
+    pickFolder(app)
     sleep(5)
     shot("copia-3-elegida", app)
     tap(app, "Poner contraseña")
@@ -52,13 +42,50 @@ extension Recorrido {
     shot("copia-5-ajustes", app)
   }
 
-  /// El botón que usa la carpeta que está abierta.
-  @MainActor private func choose(_ app: XCUIApplication) -> Bool {
-    let named = NSPredicate(format: "label IN %@", ["Abrir", "Open", "OK", "Seleccionar"])
-    let button = app.buttons.matching(named).allElementsBoundByIndex.last { $0.isHittable && $0.isEnabled }
-    guard let button else { return false }
+  /// La lista del iPhone abre en «Recientes»: hay que ir a «Explorar» y entrar a un lugar para poder tocar «Abrir».
+  @MainActor private func pickFolder(_ app: XCUIApplication) {
+    let browse = app.buttons.matching(NSPredicate(format: "label IN %@", ["Explorar", "Browse"])).firstMatch
+    guard browse.waitForExistence(timeout: 20) else { return note("copia: FALTA «Explorar»") }
+    // Los botones de arriba salen después que la lista.
+    sleep(4)
+    shot("copia-2-carpetas-1", app)
+    browse.tap()
+    sleep(3)
+    shot("copia-2-carpetas-2", app)
+    if choose(app, "la que abrió sola", gone: browse) { return }
+    // La primera vez muestra los lugares; adentro, las carpetas. `run.sh` deja una, por si el lugar entero no se puede.
+    for (n, name) in ["iPhone", "Copias"].enumerated() {
+      guard let place = visible(app, name) else {
+        note("copia: no se ve «\(name)»")
+        continue
+      }
+      place.tap()
+      sleep(3)
+      shot("copia-2-carpetas-\(n + 3)", app)
+      if choose(app, name, gone: browse) { return }
+    }
+    note("copia: FALTA elegir la carpeta")
+  }
+
+  @MainActor private func visible(_ app: XCUIApplication, _ name: String) -> XCUIElement? {
+    let named = NSPredicate(format: "label ENDSWITH[c] %@ OR label BEGINSWITH[c] %@", name, name)
+    for query in [app.cells, app.buttons, app.staticTexts] {
+      if let found = query.matching(named).allElementsBoundByIndex.last(where: { $0.isHittable }) { return found }
+    }
+    return nil
+  }
+
+  /// Toca «Abrir». Verdadero si la lista se cerró, o sea, si esa carpeta sirvió.
+  @MainActor private func choose(_ app: XCUIApplication, _ name: String, gone browse: XCUIElement) -> Bool {
+    let open = app.buttons.matching(NSPredicate(format: "label IN %@", ["Abrir", "Open"])).allElementsBoundByIndex
+    guard let button = open.last(where: { $0.isHittable && $0.isEnabled }) else {
+      note("copia: en \(name) no se puede tocar «Abrir»")
+      return false
+    }
     button.tap()
-    note("copia: carpeta elegida con «\(button.exists ? button.label : "Abrir")»")
-    return true
+    sleep(4)
+    let closed = !browse.exists
+    note("copia: «Abrir» en \(name): \(closed ? "elegida" : "sigue en la lista")")
+    return closed
   }
 }

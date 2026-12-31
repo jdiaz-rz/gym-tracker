@@ -82,6 +82,11 @@ export function AutoBackupRow({
           <TextButton small title={k.changeFolder} onPress={change} />
         </View>
       ) : null}
+      {PICKS_FOLDER && !(on && folder && !auto.failed) ? (
+        <Txt variant="small" style={{ marginBottom: space.sm }}>
+          {k.howTo}
+        </Txt>
+      ) : null}
       <Txt variant="small" style={{ color: on && auto.failed ? c.warning : c.textMuted }}>
         {on && auto.failed ? `${k.failed}. ${k.failedWhy}` : k.privacy}
       </Txt>

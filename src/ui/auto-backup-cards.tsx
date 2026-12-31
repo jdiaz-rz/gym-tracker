@@ -74,6 +74,7 @@ export function AskAutoBackup({ onAnswer }: { onAnswer: (keep: boolean) => void 
   return (
     <Notice id="copia_sola" icon="export" title={k.ask} detail={k.askDetail}>
       <NoticeText>{`${k.askWhat} ${k.privacy}`}</NoticeText>
+      {PICKS_FOLDER ? <NoticeText>{k.howTo}</NoticeText> : null}
       {bad ? <FolderProblem /> : null}
       <Pair>
         <Button title={k.yes} onPress={() => choose(true)} />
@@ -100,7 +101,7 @@ export function AutoBackupFailed({ onEnd }: { onEnd: () => void }) {
   const [bad, setBad] = useState(false);
   return (
     <Notice id="copia_fallida" icon="urgent" warn title={k.failed} detail={k.failedDetail}>
-      <NoticeText>{k.failedWhy}</NoticeText>
+      <NoticeText>{PICKS_FOLDER ? `${k.failedWhy} ${k.howTo}` : k.failedWhy}</NoticeText>
       <Pair>
         <Button title={k.retry} onPress={() => runAutoBackup(db)} />
         <Button

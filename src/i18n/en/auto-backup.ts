@@ -9,6 +9,7 @@ export const autoBackup: Dict['autoBackup'] = {
   privacy: `It includes your weight, discomforts, machine photos${IPHONE ? ' and routes' : ', routes and whatever your watch has measured'}. Without a password, anyone who has the file can read it.`,
   folder: (path) => `Folder: ${path}`,
   changeFolder: 'Change folder',
+  howTo: 'In the list that opens, tap Browse, go into iCloud Drive or “On My iPhone” and tap Open.',
   onPhone: 'On My iPhone',
   moved: 'The next ones go to the new folder. Earlier ones stay in the previous one.',
   lockTip: 'A password is a good idea: the backup has your weight, discomforts and routes.',
