@@ -6,8 +6,11 @@ extension Recorrido {
     let app = launch()
     open("gym://grabar?deporte=running", app)
     tap(app, "Decirlo en voz alta")
-    note("voz: prendida")
+    // Al prenderla dice un ejemplo.
     sleep(5)
+    let voice = app.switches["Decirlo en voz alta"].firstMatch
+    let state = voice.exists ? (voice.value as? String) ?? "?" : "FALTA"
+    note("voz: el interruptor quedó en \(state) (1 es prendido)")
     shot("voz-1-prendida", app)
     tap(app, "Iniciar")
     sleep(3)

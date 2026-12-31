@@ -311,7 +311,7 @@ final class Recorrido: XCTestCase {
   /// Toca lo que diga `text` o empiece así.
   @MainActor func tap(_ app: XCUIApplication, _ text: String) {
     let named = NSPredicate(format: "label ==[c] %@ OR label BEGINSWITH[c] %@", text, text)
-    for query in [app.buttons, app.otherElements, app.staticTexts] {
+    for query in [app.buttons, app.switches, app.otherElements, app.staticTexts] {
       let found = query.matching(named).firstMatch
       if found.waitForExistence(timeout: 3) {
         found.tap()
