@@ -185,7 +185,7 @@ export const privacy: typeof reference = {
               ]
             : []),
           'If you turn on the map, the background comes from OpenFreeMap, in Germany and Finland. It doesn’t receive your route, but it does see which area you’re looking at and your connection’s internet address.',
-          'What you share, like an image or the instructions for an AI, goes to whoever you choose.',
+          'What you share, like an image, the instructions for an AI or a problem you report, goes to whoever you choose.',
         ],
       },
       {

@@ -3,7 +3,7 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useEffect, useState } from 'react';
-import { Platform, Pressable, ScrollView, Share, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 
 import { useT } from '@/i18n';
 import { listExercises } from '@/db/catalog';
@@ -20,23 +20,10 @@ import { Icon } from '@/ui/icon';
 import { LeaveDialog, useLeaveGuard } from '@/ui/leave-guard';
 import { NumberBox, Warning } from '@/ui/pieces';
 import { Button, Card, CheckMark, ScreenTitle, Txt, withTypeface } from '@/ui/primitives';
+import { shareText } from '@/ui/share-text';
 import { useBody } from '@/ui/use-body';
 import { useBusy } from '@/ui/use-busy';
 import { useFail } from '@/ui/use-fail';
-
-async function copyText(text: string): Promise<boolean> {
-  try {
-    if (Platform.OS === 'web') {
-      await navigator.clipboard.writeText(text);
-      return true;
-    }
-    // En el celular, el menú de compartir tiene "Copiar" y permite mandarlo directo a la app de la IA.
-    await Share.share({ message: text });
-    return true;
-  } catch {
-    return false;
-  }
-}
 
 export default function AiRoutineScreen() {
   const c = useTheme();
@@ -188,7 +175,7 @@ export default function AiRoutineScreen() {
                 title={k.share}
                 icon="copy"
                 disabled={!names.length}
-                onPress={async () => setNotice((await copyText(prompt)) ? k.copied : k.shareFailed)}
+                onPress={async () => setNotice((await shareText(prompt)) ? k.copied : k.shareFailed)}
               />
               <Button
                 kind="secondary"

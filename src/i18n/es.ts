@@ -30,6 +30,7 @@ import { plateau } from './es/plateau';
 import { widget } from './es/widget';
 import { plates } from './es/plates';
 import { privacy } from './es/privacy';
+import { problem } from './es/problem';
 import { profile } from './es/profile';
 import { progress } from './es/progress';
 import { routines } from './es/routines';
@@ -57,6 +58,7 @@ export const es = {
   routines,
   progress,
   privacy,
+  problem,
   terms,
   profile,
   discomfort,
@@ -140,6 +142,7 @@ export const es = {
       advance: 'Tu avance',
       look: 'Cómo se ve la app',
       data: 'Tus datos',
+      help: 'Ayuda',
       calendar: 'Calendario',
       machines3d: 'Ejercicios en 3D',
       language: 'Idioma',

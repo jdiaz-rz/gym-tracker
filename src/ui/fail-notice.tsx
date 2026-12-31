@@ -1,11 +1,12 @@
 // El aviso de que algo no se pudo hacer, arriba y encima de todo. Se va solo.
+import { useSegments } from 'expo-router';
 import { useEffect } from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useT } from '@/i18n';
 import { ZoneContext, contentWidth, radius, space, useTheme } from '@/theme';
-import { closeFailure, useFailure, watchFailures } from '@/ui/fail-watch';
+import { closeFailure, notePlace, useFailure, watchFailures } from '@/ui/fail-watch';
 import { Icon } from '@/ui/icon';
 import { IconButton, Txt } from '@/ui/primitives';
 
@@ -15,6 +16,8 @@ const SHOWN_MS = 12_000;
 /** El de la app; las ventanas traen el suyo (`app-modal.tsx`). */
 export function AppFailNotice() {
   useEffect(watchFailures, []);
+  const where = useSegments().join('/');
+  useEffect(() => notePlace(where), [where]);
   return <FailNotice />;
 }
 

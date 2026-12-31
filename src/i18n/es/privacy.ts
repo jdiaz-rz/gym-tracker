@@ -186,7 +186,7 @@ export const privacy = {
               ]
             : []),
           'Si prendes el mapa, el fondo se pide a OpenFreeMap, en Alemania y Finlandia. No recibe tu recorrido, pero sí ve qué zona miras y la dirección de internet de tu conexión.',
-          'Lo que tú compartas, como una imagen o las instrucciones para una IA, lo recibe quien tú elijas.',
+          'Lo que tú compartas, como una imagen, las instrucciones para una IA o un problema que cuentes, lo recibe quien tú elijas.',
         ],
       },
       {

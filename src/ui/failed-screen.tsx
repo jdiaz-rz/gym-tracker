@@ -1,18 +1,23 @@
 // Lo que sale cuando algo falla, en vez de una pantalla en blanco o de que se cierre la app. `ScreenFailed` reemplaza solo la
 // pantalla que falló (lo demás sigue: el descanso, la salida que se graba); `AppFailed`, toda la app.
 import { type ErrorBoundaryProps, router, usePathname } from 'expo-router';
-import type { ReactNode } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useT } from '@/i18n';
 import { contentWidth, space, useTheme } from '@/theme';
 import { currentSport } from '@/ui/current-sport';
+import { noteError, whyOf } from '@/ui/fail-watch';
 import { Icon } from '@/ui/icon';
+import { KeyboardSpace } from '@/ui/keyboard-space';
+import { TextButton } from '@/ui/pieces';
 import { Button, ScreenTitle, Txt } from '@/ui/primitives';
+import { ProblemForm } from '@/ui/problem-form';
 
 export function ScreenFailed({ error, retry }: ErrorBoundaryProps) {
-  const k = useT().failed;
+  const t = useT();
+  const k = t.failed;
   const home = currentSport() === 'gym' ? '/' : '/registrar';
   // Si lo que falló es el inicio, volver a él no sirve: se ofrece Ajustes, que es donde se guarda una copia.
   const atHome = usePathname() === home;
@@ -24,17 +29,23 @@ export function ScreenFailed({ error, retry }: ErrorBoundaryProps) {
         title={atHome ? k.settings : k.home}
         onPress={() => (atHome ? router.push('/ajustes') : router.dismissTo(home))}
       />
+      <TextButton title={t.problem.title} onPress={() => router.push('/problema')} />
     </Failed>
   );
 }
 
 /** Falló antes de tener pantallas, o en lo que está en todas: aquí no se puede navegar. */
 export function AppFailed({ error, retry }: ErrorBoundaryProps) {
-  const k = useT().failed;
+  const t = useT();
+  const k = t.failed;
+  const [telling, setTelling] = useState(false);
   return (
-    <Failed error={error} text={k.app} more={k.appNext}>
-      <Button title={k.retry} onPress={retry} />
-    </Failed>
+    <KeyboardSpace>
+      <Failed error={error} text={k.app} more={k.appNext}>
+        <Button title={k.retry} onPress={retry} />
+        {telling ? <ProblemForm /> : <TextButton title={t.problem.title} onPress={() => setTelling(true)} />}
+      </Failed>
+    </KeyboardSpace>
   );
 }
 
@@ -42,10 +53,11 @@ function Failed({ error, text, more, children }: { error: Error; text: string; m
   const c = useTheme();
   const k = useT().failed;
   const insets = useSafeAreaInsets();
-  // Se puede lanzar cualquier cosa, no solo un Error.
-  const why = String((error as Error | null)?.message ?? error);
+  useEffect(() => noteError(error), [error]);
   return (
     <ScrollView
+      keyboardShouldPersistTaps="handled"
+      automaticallyAdjustKeyboardInsets
       style={{ flex: 1, backgroundColor: c.background }}
       contentContainerStyle={{
         flexGrow: 1,
@@ -60,7 +72,7 @@ function Failed({ error, text, more, children }: { error: Error; text: string; m
         {more ? <Txt muted>{more}</Txt> : null}
         <View style={{ gap: space.md }}>{children}</View>
         <Txt variant="small" muted selectable numberOfLines={4}>
-          {k.detail(why)}
+          {k.detail(whyOf(error))}
         </Txt>
       </View>
     </ScrollView>

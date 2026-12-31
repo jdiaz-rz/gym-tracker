@@ -30,6 +30,7 @@ import { plateau } from './en/plateau';
 import { widget } from './en/widget';
 import { plates } from './en/plates';
 import { privacy } from './en/privacy';
+import { problem } from './en/problem';
 import { profile } from './en/profile';
 import { progress } from './en/progress';
 import { routines } from './en/routines';
@@ -59,6 +60,7 @@ export const en: Dict = {
   routines,
   progress,
   privacy,
+  problem,
   terms,
   profile,
   discomfort,
@@ -141,6 +143,7 @@ export const en: Dict = {
       advance: 'Your progress',
       look: 'How the app looks',
       data: 'Your data',
+      help: 'Help',
       calendar: 'Calendar',
       machines3d: 'Exercises in 3D',
       language: 'Language',

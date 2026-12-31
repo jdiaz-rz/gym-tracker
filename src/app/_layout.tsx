@@ -123,6 +123,7 @@ export default function RootLayout() {
                     <Stack.Screen name="titulo" options={{ headerShown: false, animation: 'fade' }} />
                     <Stack.Screen name="ajustes" options={{ title: t.titles.settings }} />
                     <Stack.Screen name="ajuste/[seccion]" options={{ title: '' }} />
+                    <Stack.Screen name="problema" options={{ title: t.problem.title }} />
                     <Stack.Screen name="politica" options={{ title: t.privacy.legal.title }} />
                     <Stack.Screen name="cambiar-dia" options={{ title: t.titles.changeDay }} />
                     <Stack.Screen name="editar-hoy" options={{ title: t.titles.editToday }} />

@@ -198,6 +198,16 @@ export default function SettingsScreen() {
           onPress={() => router.push('/politica')}
         />
       </RowsCard>
+
+      <SectionLabel>{k.groups.help}</SectionLabel>
+      <RowsCard style={FLAT}>
+        <SettingRow
+          icon="urgent"
+          title={t.problem.title}
+          detail={t.problem.row}
+          onPress={() => router.push('/problema')}
+        />
+      </RowsCard>
     </ScrollView>
   );
 }
