@@ -14,16 +14,20 @@ export const news = {
     ],
     '1.0.1': [
       {
+        title: 'Cuenta y copia en la nube',
+        text: 'Si cambias de celular, entras y vuelven tus datos. Para entrenar no hace falta.',
+      },
+      {
+        title: 'Copia de seguridad, en su pantalla',
+        text: 'Ahí se prende la automática, se le pone contraseña y se importa otra.',
+      },
+      {
         title: 'Contar un problema',
         text: 'Arma el mensaje con los datos del celular y eliges a quién mandarlo.',
       },
       {
         title: 'La app avisa cuando algo falla',
         text: 'Antes se podía cerrar o no decir nada. Ahora te deja intentar otra vez.',
-      },
-      {
-        title: 'Esta lista',
-        text: 'Sale una vez con cada versión. Después queda en Ajustes, Ayuda.',
       },
     ],
   },

@@ -10,6 +10,7 @@ import { useT } from '@/i18n';
 import { IPHONE } from '@/i18n/device';
 import { space, useTheme } from '@/theme';
 import { BottomSheet } from '@/ui/bottom-sheet';
+import { CAN_ENTER } from '@/ui/cloud-enter';
 import { useOpened, welcomePending } from '@/ui/first-time';
 import { Icon, type IconName } from '@/ui/icon';
 import { Logo } from '@/ui/logo';
@@ -18,10 +19,15 @@ import { Button, Card, Txt } from '@/ui/primitives';
 import { useRestTimer } from '@/ui/rest-timer';
 import { APP_VERSION } from '@/ui/this-phone';
 
-/** El icono de cada novedad, en el orden de sus textos, y a dónde lleva. */
-export const NEWS_LOOK: Record<string, { icon: IconName; to?: Href }[]> = {
+/** El icono de cada novedad, en el orden de sus textos, y a dónde lleva. Con `off` no sale en esta app. */
+export const NEWS_LOOK: Record<string, { icon: IconName; to?: Href; off?: boolean }[]> = {
   '1.0.0': [{ icon: 'gym' }],
-  '1.0.1': [{ icon: 'message', to: '/problema' }, { icon: 'urgent' }, { icon: 'star' }],
+  '1.0.1': [
+    { icon: 'cloud', to: '/cuenta', off: !CAN_ENTER },
+    { icon: 'export', to: '/copia' },
+    { icon: 'message', to: '/problema' },
+    { icon: 'urgent' },
+  ],
 };
 
 /** La primera que se repartió, cuando la lista no existía. */
@@ -110,8 +116,8 @@ function VersionTitle({ version }: { version: string }) {
 function Changes({ version, onLeave }: { version: string; onLeave?: () => void }) {
   const c = useTheme();
   const changes: Record<string, { title: string; text: string }[]> = useT().news.changes;
-  return changes[version].map(({ title, text }, i) => {
-    const { icon, to } = NEWS_LOOK[version][i];
+  const shown = changes[version].map((change, i) => ({ ...change, ...NEWS_LOOK[version][i] })).filter((n) => !n.off);
+  return shown.map(({ title, text, icon, to }, i) => {
     const body = (
       <>
         <Icon name={icon} size={30} />

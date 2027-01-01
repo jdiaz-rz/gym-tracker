@@ -15,16 +15,20 @@ export const news: typeof es = {
     ],
     '1.0.1': [
       {
+        title: 'Account and cloud copy',
+        text: 'If you change phones, sign in and your data comes back. You don’t need it to train.',
+      },
+      {
+        title: 'Backup has its own screen',
+        text: 'Turn on the automatic one, set a password or import another.',
+      },
+      {
         title: 'Report a problem',
         text: 'Writes the message with your phone’s details and you choose who gets it.',
       },
       {
         title: 'The app tells you when something fails',
         text: 'Before, it could close or say nothing. Now it lets you try again.',
-      },
-      {
-        title: 'This list',
-        text: 'It shows once with each version. After that it stays in Settings, Help.',
       },
     ],
   },
