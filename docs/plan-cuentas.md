@@ -25,8 +25,8 @@ No incluye: dos celulares a la vez, amigos, premium ni anuncios.
 ## Partes
 
 1. Separar lo abierto de lo cerrado y el código de recuperación, dentro del celular. Hecha el 2026-12-31, sin pantallas todavía.
-2. El servidor: Julián crea las cuentas de Supabase y Google. Su código va en un repositorio privado aparte.
-3. Entrar, subir y recuperar, con datos inventados. Aquí van las pantallas del código.
+2. El servidor: Julián crea las cuentas de Supabase y Google. Su código va en un repositorio privado aparte (`C:\Proyectos\fortka-servidor`). Proyecto `fortka-pruebas` creado el 2026-12-31. Las copias van en tablas y no como archivos sueltos: así, al borrar la cuenta se va todo junto y el mismo servidor deja solo 3 y comprueba qué celular sube. Falta pegar el SQL, correr su prueba y configurar Google.
+3. Entrar, subir y recuperar, con datos inventados. Aquí van las pantallas del código. Las fotos de las máquinas se suben aparte, cerradas y una sola vez cada una: en las 3 copias ocuparían el triple, y cada copia llega hasta 5 MB.
 4. Borrar la cuenta, política nueva (sube `POLICY.version`) y permiso.
 5. Revisión de seguridad. Hasta aquí no sube datos nadie más que Julián.
 
