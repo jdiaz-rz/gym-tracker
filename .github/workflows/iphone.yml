@@ -67,7 +67,10 @@ jobs:
       - name: iPhone 17e, en inglés y claro
         timeout-minutes: 40
         continue-on-error: true
-        run: bash scripts/iphone/run.sh "iPhone 17e" en US light auto "$FOTOS/iphone-17e-en" "test5Teclado test9Pantallas"
+        # Los datos otra vez: si cambió de día desde que se armaron, los de ayer ya no sirven para «hoy».
+        run: |
+          npx jest scripts/iphone
+          bash scripts/iphone/run.sh "iPhone 17e" en US light auto "$FOTOS/iphone-17e-en" "test5Teclado test9Pantallas"
 
       - name: Resumen
         if: always()
