@@ -3,7 +3,8 @@
 import type { ClosedPart, OpenPart } from './cloud-parts';
 
 export const CLOUD_FORMAT = 'fortka-nube';
-const CLOUD_VERSION = 1;
+/** 2: las fotos de las máquinas van aparte y aquí solo queda su nombre. Una app de antes no sabría traerlas. */
+const CLOUD_VERSION = 2;
 
 export type CloudCopy = {
   format: typeof CLOUD_FORMAT;
@@ -75,3 +76,12 @@ export function readCode(typed: string): string | null {
 
 /** De aquí sale la llave, con SHA-256. El código ya es al azar: no necesita las vueltas de una contraseña. */
 export const keySource = (code: string): string => `fortka-nube-1:${code}`;
+
+/** De aquí sale el nombre de una foto, con SHA-256. Lleva el código para que el servidor no pueda reconocerla. */
+export const photoSource = (code: string, data: string): string => `fortka-foto-1:${code}:${data}`;
+const PHOTO = 'nube:';
+/** Lo que queda en la copia en lugar de la foto. */
+export const photoRef = (name: string): string => PHOTO + name;
+/** null: es la foto misma, como en las copias de antes. */
+export const photoName = (data: unknown): string | null =>
+  typeof data === 'string' && data.startsWith(PHOTO) ? data.slice(PHOTO.length) : null;

@@ -10,6 +10,7 @@ import { type CloudCopy, readCloud } from '@/domain/cloud-copy';
 import type { Dict } from '@/i18n/es';
 import { ACCOUNTS } from '@/i18n/device';
 import { openCloud, openWithoutCode } from '@/ui/cloud-copy';
+import { bringPhotos } from '@/ui/cloud-photos';
 import { listCloudCopies, readCloudCopy, signIn, whoUploads } from '@/ui/cloud-server';
 import { CAN_CLOUD, startUploading } from '@/ui/cloud-sync';
 
@@ -81,9 +82,17 @@ export const checkFound = async (db: SQLiteDatabase, backup: Backup, t: Dict): P
  * Reemplaza lo de este celular con la copia, y desde ahí sube este. `code`: el que la abrió, si lo escribió la persona.
  * `onArrived`: para que la app vuelva a leer sus datos.
  */
-export const takeCopy = (db: SQLiteDatabase, backup: Backup, code: string | null, onArrived: () => Promise<void>) =>
-  startUploading(db, async () => {
-    await importData(db, backup, new Date().toISOString());
+export async function takeCopy(
+  db: SQLiteDatabase,
+  backup: Backup,
+  code: string | null,
+  onArrived: () => Promise<void>,
+): Promise<void> {
+  // Antes de cambiar nada: es lo que más tarda y lo que puede fallar.
+  const full = await bringPhotos(backup, code ?? (await getCloudCode(db)));
+  await startUploading(db, async () => {
+    await importData(db, full, new Date().toISOString());
     if (code) await setTypedCode(db, code);
     await onArrived();
   });
+}

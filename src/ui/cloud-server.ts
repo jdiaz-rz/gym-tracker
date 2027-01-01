@@ -7,6 +7,7 @@ import {
   CloudError,
   type CloudPass,
   type CloudSession,
+  PHOTO_MAX_BYTES,
   authFail,
   dataFail,
   readPass,
@@ -149,10 +150,32 @@ export const sendPolicy = async (version: number) =>
 export const keepLastCopy = async () =>
   void (await asMe('/rest/v1/rpc/keep_last_copy', { p_device: await deviceId() }));
 
-/** Guarda una copia y devuelve cuándo quedó. */
-export async function saveCloudCopy(content: string): Promise<string> {
+/** Los nombres de las fotos que ya están allá. */
+export const listCloudPhotos = async (): Promise<string[]> =>
+  ((await asMe('/rest/v1/cloud_photo?select=name')) as { name: string }[]).map(({ name }) => name);
+
+export async function saveCloudPhoto(name: string, content: string): Promise<void> {
+  if (content.length > PHOTO_MAX_BYTES) throw new CloudError('grande');
+  const send = { p_device: await deviceId(), p_name: name, p_content: content };
+  await asMe('/rest/v1/rpc/save_photo', send, WAIT_COPY_MS);
+}
+
+/** null: ya no está. */
+export async function readCloudPhoto(name: string): Promise<string | null> {
+  const [row] = (await asMe(`/rest/v1/cloud_photo?select=content&name=eq.${name}`, undefined, WAIT_COPY_MS)) as {
+    content: string;
+  }[];
+  return row?.content ?? null;
+}
+
+/** Guarda una copia y devuelve cuándo quedó. `photos`: las que usa; el servidor borra las que ya no usa ninguna copia. */
+export async function saveCloudCopy(content: string, photos: string[]): Promise<string> {
   if (content.length > CLOUD_MAX_BYTES) throw new CloudError('grande');
-  return asMe('/rest/v1/rpc/save_copy', { p_device: await deviceId(), p_content: content }, WAIT_COPY_MS);
+  return asMe(
+    '/rest/v1/rpc/save_copy',
+    { p_device: await deviceId(), p_content: content, p_photos: photos },
+    WAIT_COPY_MS,
+  );
 }
 
 export type CloudCopyRow = { id: number; created_at: string };

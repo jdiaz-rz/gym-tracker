@@ -1,5 +1,5 @@
 // El servidor de la nube, de mentira y en la memoria: responde lo mismo que Supabase con `fortka-servidor/sql`.
-type Row = { id: number; created_at: string; content: string };
+type Row = { id: number; created_at: string; content: string; photos: string[] };
 
 export function fakeCloud() {
   const s = {
@@ -9,6 +9,8 @@ export function fakeCloud() {
     user: 'ana',
     device: null as string | null,
     copies: [] as Row[],
+    /** Por su nombre, cerradas. */
+    photos: {} as Record<string, string>,
     refresh: 'r0',
     access: 'a0',
     deleted: false,
@@ -22,6 +24,10 @@ export function fakeCloud() {
     ok: status < 400,
     text: async () => (body === undefined ? '' : JSON.stringify(body)),
   });
+  const clean = () => {
+    const used = s.copies.flatMap((c) => c.photos);
+    s.photos = Object.fromEntries(Object.entries(s.photos).filter(([name]) => used.includes(name)));
+  };
   const give = () => {
     n++;
     s.refresh = `r${n}`;
@@ -50,6 +56,7 @@ export function fakeCloud() {
     if (path.includes('delete_account')) {
       s.device = null;
       s.copies = [];
+      s.photos = {};
       s.refresh = '';
       s.deleted = true;
       return reply(204, undefined);
@@ -60,17 +67,33 @@ export function fakeCloud() {
     }
     if (path.includes('keep_last_copy')) {
       s.copies = s.copies.slice(0, 1);
+      clean();
       return reply(204, undefined);
     }
     if (path.includes('use_device')) {
       s.device = send.p_device;
       return reply(204, undefined);
     }
+    if (path.includes('cloud_photo')) {
+      const name = /name=eq\.(\w+)/.exec(path)?.[1];
+      if (!name)
+        return reply(
+          200,
+          Object.keys(s.photos).map((n) => ({ name: n })),
+        );
+      return reply(200, name in s.photos ? [{ content: s.photos[name] }] : []);
+    }
+    if (/save_(copy|photo)/.test(path) && s.device !== send.p_device)
+      return reply(400, { code: 'P0001', message: s.device ? 'OTHER_DEVICE' : 'NO_DEVICE' });
+    if (path.includes('save_photo')) {
+      s.photos[send.p_name] ??= send.p_content;
+      return reply(204, undefined);
+    }
     if (path.includes('save_copy')) {
-      if (s.device !== send.p_device)
-        return reply(400, { code: 'P0001', message: s.device ? 'OTHER_DEVICE' : 'NO_DEVICE' });
       const at = `2026-12-31T10:00:0${n}.000Z`;
-      s.copies = [{ id: (s.copies[0]?.id ?? 0) + 1, created_at: at, content: send.p_content }, ...s.copies].slice(0, 3);
+      const row = { id: (s.copies[0]?.id ?? 0) + 1, created_at: at, content: send.p_content, photos: send.p_photos };
+      s.copies = [row, ...s.copies].slice(0, 3);
+      clean();
       return reply(200, at);
     }
     const id = /id=eq\.(\d+)/.exec(path)?.[1];

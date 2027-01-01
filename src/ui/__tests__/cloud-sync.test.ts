@@ -323,7 +323,7 @@ it('no entra con un pase malo, no manda una copia gigante y aguanta un almacén 
   expect(await why(signIn('malo'))).toBe('sesion');
   await inside();
   cloud.s.asked = [];
-  expect(await why(saveCloudCopy('x'.repeat(5_000_001)))).toBe('grande');
+  expect(await why(saveCloudCopy('x'.repeat(5_000_001), []))).toBe('grande');
   expect(cloud.s.asked).toEqual([]);
   await keep('cloud_session', '{roto');
   expect(await getSession()).toBeNull();

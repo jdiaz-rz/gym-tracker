@@ -42,7 +42,9 @@ describe('archivo de la nube', () => {
   });
 
   it('distingue una más nueva de una dañada', () => {
-    expect(readCloud(text.replace('"version":1', '"version":2'))).toBe('nueva');
+    expect(readCloud(text.replace('"version":2', '"version":3'))).toBe('nueva');
+    // Las de la app 1.0.1, con las fotos adentro, se siguen abriendo.
+    expect(readCloud(text.replace('"version":2', '"version":1'))).toMatchObject({ version: 1 });
     expect(readCloud(text.slice(0, -5))).toBe('danada');
     expect(readCloud('null')).toBe('danada');
     expect(readCloud('{"format":"gym-copia"}')).toBe('danada');

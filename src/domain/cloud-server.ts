@@ -2,6 +2,8 @@
 
 /** Lo más grande que se sube. El servidor tiene el mismo límite (`fortka-servidor/sql/001-crear-copias.sql`). */
 export const CLOUD_MAX_BYTES = 5_000_000;
+/** Cada foto de una máquina, ya cerrada (`004-fotos-aparte.sql`). */
+export const PHOTO_MAX_BYTES = 4_000_000;
 
 /**
  * `internet`: no hubo respuesta. `sesion`: hay que volver a entrar. `otro-celular`: ahora sube otro. `grande`: pasa del
@@ -58,7 +60,7 @@ export const authFail = (status: number): CloudFail =>
 
 /** Por qué no dejó leer o guardar. */
 export function dataFail(status: number, body: Json): CloudFail {
-  if (status === 413 || body?.code === '23514') return 'grande';
+  if (status === 413 || body?.code === '23514' || body?.message === 'TOO_MANY') return 'grande';
   if (body?.message === 'OTHER_DEVICE' || body?.message === 'NO_DEVICE') return 'otro-celular';
   return status === 401 || status === 403 ? 'sesion' : 'servidor';
 }

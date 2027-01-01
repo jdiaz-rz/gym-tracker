@@ -23,6 +23,7 @@ import { CloudError } from '@/domain/cloud-server';
 import { POLICY } from '@/domain/privacy';
 import { cloudText, ensureCode } from '@/ui/cloud-copy';
 import { CAN_KEEP } from '@/ui/cloud-keep';
+import { sendPhotos } from '@/ui/cloud-photos';
 import {
   HAS_CLOUD,
   deleteAccount,
@@ -80,8 +81,11 @@ async function run(db: SQLiteDatabase): Promise<void> {
       await sendPolicy(POLICY.version);
       await policyWasSent(db, POLICY.version);
     }
-    if (mark !== state.mark)
-      await cloudSaved(db, mark, await saveCloudCopy(await cloudText(data, await ensureCode(db))));
+    if (mark !== state.mark) {
+      const code = await ensureCode(db);
+      const { light, photos } = await sendPhotos(data, code);
+      await cloudSaved(db, mark, await saveCloudCopy(await cloudText(light, code), photos));
+    }
     if (state.oldGo) {
       await keepLastCopy();
       await oldCopiesGone(db);
