@@ -26,8 +26,8 @@ No incluye: dos celulares a la vez, amigos, premium ni anuncios.
 
 1. Separar lo abierto de lo cerrado y el código de recuperación, dentro del celular. Hecha el 2026-12-31, sin pantallas todavía.
 2. El servidor: Julián crea las cuentas de Supabase y Google. Su código va en un repositorio privado aparte (`C:\Proyectos\fortka-servidor`). Proyecto `fortka-pruebas` creado el 2026-12-31. Las copias van en tablas y no como archivos sueltos: así, al borrar la cuenta se va todo junto y el mismo servidor deja solo 3 y comprueba qué celular sube. El SQL ya está puesto y probado. «Entrar con Google» está prendido (un cliente Web y uno de Android) y la entrada con correo y contraseña, apagada. Hecha el 2026-12-31. Con solo el correo, Google deja entrar a cualquiera aunque la app esté en prueba: antes de pasarle a alguien un APK con cuentas, cerrar las cuentas nuevas en Supabase.
-3. Entrar, subir y recuperar, con datos inventados. Aquí van las pantallas del código. Las fotos de las máquinas se suben aparte, cerradas y una sola vez cada una: en las 3 copias ocuparían el triple, y cada copia llega hasta 5 MB.
-4. Borrar la cuenta, política nueva (sube `POLICY.version`) y permiso.
+3. Entrar, subir y recuperar, con datos inventados. Lo que no se ve, hecho el 2026-12-31: la sesión va en el llavero o almacén cifrado y no en la base; una app recién instalada no sube nada encima de lo que había hasta que la persona decide; si sube otro celular, este para. Faltan las pantallas y el botón de Google. Aquí van las pantallas del código. Las fotos de las máquinas se suben aparte, cerradas y una sola vez cada una: en las 3 copias ocuparían el triple, y cada copia llega hasta 5 MB.
+4. Borrar la cuenta («Borrar todos mis datos» hoy solo cierra la sesión: tiene que borrar también lo de la nube), política nueva (sube `POLICY.version`) y permiso.
 5. Revisión de seguridad. Hasta aquí no sube datos nadie más que Julián.
 
 ## Lo que falta confirmar antes de publicar

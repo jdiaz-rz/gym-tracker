@@ -10,6 +10,7 @@ import { endRecording } from '@/gps/recorder';
 import { texts } from '@/i18n';
 import { autoEraser } from '@/ui/auto-place';
 import { forgetSharedCopies } from '@/ui/backup-files';
+import { signOut } from '@/ui/cloud-server';
 import { syncWidget } from '@/ui/widget-sync';
 
 const WEB = Platform.OS === 'web';
@@ -30,6 +31,7 @@ export async function eraseEverything(db: SQLiteDatabase, stopRest: () => void):
     WEB ? null : Notifications.cancelAllScheduledNotificationsAsync(),
     WEB ? null : Notifications.dismissAllNotificationsAsync(),
     left,
+    signOut(),
     syncWidget(db),
   ]);
   const folder = await left.catch(() => null);

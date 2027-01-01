@@ -4,7 +4,7 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { FOLDER_KEYS } from './auto-folder';
 import { LOCK_KEYS } from './backup-lock';
-import { CLOUD_KEYS } from './cloud-code';
+import { CLOUD_KEYS, CLOUD_MARK } from './cloud-code';
 import { getSetting, setSetting } from './settings';
 
 const ON = 'backup_auto';
@@ -64,7 +64,7 @@ export async function keepingOwn(db: SQLiteDatabase, replace: () => Promise<void
   await replace();
   for (const [i, key] of keys.entries()) {
     const value = own[i];
-    if (value === null || key === MARK) await forget(db, key);
+    if (value === null || key === MARK || key === CLOUD_MARK) await forget(db, key);
     else await setSetting(db, key, value);
   }
 }

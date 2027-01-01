@@ -13,28 +13,7 @@ import { es } from '@/i18n/es';
 import { cloudText, ensureCode, openCloud, openWithoutCode } from '../cloud-copy';
 
 // El AES de verdad, con el de Node: el de la app solo corre en un aparato o en el navegador.
-jest.mock('expo-crypto', () => {
-  const c = jest.requireActual<typeof import('node:crypto')>('node:crypto');
-  const both = (b: Buffer) => ({ combined: () => b.toString('base64') });
-  return {
-    randomUUID: () => c.randomUUID(),
-    getRandomBytes: (n: number) => new Uint8Array(c.randomBytes(n)),
-    CryptoDigestAlgorithm: { SHA256: 'sha256' },
-    digestStringAsync: async (_: string, text: string) => c.createHash('sha256').update(text).digest('hex'),
-    AESEncryptionKey: { import: async (key: string) => Buffer.from(key, 'hex') },
-    AESSealedData: { fromCombined: (text: string) => Buffer.from(text, 'base64') },
-    aesEncryptAsync: async (data: Uint8Array, key: Buffer) => {
-      const iv = c.randomBytes(12);
-      const box = c.createCipheriv('aes-256-gcm', key, iv);
-      return both(Buffer.concat([iv, box.update(data), box.final(), box.getAuthTag()]));
-    },
-    aesDecryptAsync: async (all: Buffer, key: Buffer) => {
-      const box = c.createDecipheriv('aes-256-gcm', key, all.subarray(0, 12));
-      box.setAuthTag(all.subarray(-16));
-      return new Uint8Array(Buffer.concat([box.update(all.subarray(12, -16)), box.final()]));
-    },
-  };
-});
+jest.mock('expo-crypto', () => jest.requireActual('../testing/node-crypto'));
 
 const NOW = '2026-12-20T15:00:00.000Z';
 const SECRET = 'SECRETO';

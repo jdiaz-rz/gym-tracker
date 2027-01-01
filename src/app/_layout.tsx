@@ -14,6 +14,7 @@ import { FONT_FAMILY, useTheme } from '@/theme';
 import { recallScheme } from '@/theme/remember';
 import { setWelcome } from '@/ui/first-time';
 import { useAutoBackup } from '@/ui/auto-backup';
+import { useCloud } from '@/ui/cloud-sync';
 import { useWatchSync } from '@/ui/watch-sync';
 import { AppFailNotice } from '@/ui/fail-notice';
 import { noteTouch } from '@/ui/fail-watch';
@@ -57,6 +58,7 @@ async function init(db: SQLiteDatabase) {
 function Background() {
   useReminders();
   useAutoBackup();
+  useCloud();
   useWatchSync();
   useWidget();
   return null;
