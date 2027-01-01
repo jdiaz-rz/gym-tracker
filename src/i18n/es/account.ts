@@ -30,6 +30,12 @@ export const account = {
   },
   copies: 'Quedan las últimas 3 copias.',
   where: `Se guarda en Estados Unidos, en los servidores de Supabase. De tu cuenta de ${WITH} solo se guarda el correo. Para mayores de 18 años.`,
+  /** Encima del botón para entrar; `policy` se toca y abre la política. */
+  terms: {
+    start:
+      'Al continuar autorizas guardar ahí tu copia, también tus datos de salud si los anotas, que van cerrados. Lee la ',
+    policy: 'política de datos',
+  },
   enter: `Continuar con ${WITH}`,
   entering: 'Entrando…',
   looking: 'Buscando tu copia…',

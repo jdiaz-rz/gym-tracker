@@ -1,5 +1,5 @@
 // Tus datos: el aviso al empezar, el permiso de salud, la política y el apartado de Ajustes.
-import { IPHONE } from '../device';
+import { ACCOUNTS, IPHONE } from '../device';
 
 const cloud = IPHONE ? 'copia de iCloud de tu iPhone' : 'copia de Google de tu Android';
 const cloudShort = IPHONE ? 'copia de iCloud' : 'copia de Google';
@@ -14,7 +14,9 @@ const list = (parts: string[]) =>
 export const privacy = {
   ask: {
     title: 'Tus datos\nson tuyos',
-    text: 'Fortka no tiene cuentas ni servidor. Quien hizo la app no recibe nada de lo que anotas.',
+    text: ACCOUNTS
+      ? 'Para entrenar no hace falta cuenta. Sin ella, quien hizo la app no recibe nada de lo que anotas.'
+      : 'Fortka no tiene cuentas ni servidor. Quien hizo la app no recibe nada de lo que anotas.',
     points: {
       what: {
         title: 'Guarda lo que anotas',
@@ -22,7 +24,12 @@ export const privacy = {
       },
       where: {
         title: 'Queda en este celular',
-        text: `También en las copias que hagas y, si la tienes activada, en la ${cloudShort}.`,
+        text: `También en las copias que hagas y, si la tienes activada, en la ${cloudShort}.${ACCOUNTS ? ' A internet solo sube si entras con tu cuenta.' : ''}`,
+      },
+      /** Solo a quien ya sube su copia: acepta que siga allá. */
+      cloud: {
+        title: 'Tu copia en la nube sigue',
+        text: 'Está en Estados Unidos y trae tus datos de salud, cerrados con tu código. Al aceptar autorizas que siga. Para quitarla, borra tu cuenta en Ajustes, Cuenta.',
       },
       apart: { title: 'Lo delicado se pregunta aparte', text: optional },
       training: {
@@ -63,7 +70,9 @@ export const privacy = {
       },
       where: {
         title: 'Dónde queda',
-        text: 'Donde está el resto de tus datos. Lo borras cuando quieras en Ajustes, Tus datos.',
+        text: ACCOUNTS
+          ? 'En este celular. Si entras con tu cuenta, también en la nube, cerrado con tu código. Lo borras en Ajustes, Tus datos.'
+          : 'Donde está el resto de tus datos. Lo borras cuando quieras en Ajustes, Tus datos.',
       },
     },
     already: (weights: number, discomforts: number, indications: number) => {
@@ -107,6 +116,7 @@ export const privacy = {
     healthRow: 'Peso, molestias e indicaciones',
     bodyRow: 'Medidas y fotos',
     watchRow: 'Tu reloj',
+    cloudRow: 'Copia en la nube',
     since: (date: string) => `Desde el ${date}`,
     ended: (date: string) => `Lo quitaste el ${date}`,
     notGiven: 'Sin permiso',
@@ -114,7 +124,7 @@ export const privacy = {
     withdrawAsk: '¿Quitar el permiso de salud?',
     withdrawLoses: 'todo tu peso corporal, tus molestias y las indicaciones de profesionales.',
     withdrawKeeps: 'tus entrenos, tus salidas y el resto de tu perfil.',
-    fileNote: 'No se puede deshacer. Las copias que ya guardaste en un archivo no cambian: bórralas aparte.',
+    fileNote: `No se puede deshacer. Las copias que ya guardaste en un archivo no cambian: bórralas aparte.${ACCOUNTS ? ' Si usas la nube, de ahí se borra con la próxima copia que suba.' : ''}`,
     withdrawYes: 'Quitar y borrar',
     withdrawn: 'Permiso de salud quitado',
     withdrawnHint: 'También se borraron esos datos.',
@@ -183,6 +193,21 @@ export const privacy = {
           'Cuándo diste o quitaste cada permiso.',
         ],
       },
+      ...(ACCOUNTS
+        ? [
+            {
+              title: 'Si entras con una cuenta',
+              text: [
+                'Es opcional y sirve para recuperar tus datos en otro celular. Sin cuenta, nada de esto pasa.',
+                'De la cuenta se guarda tu correo, un número interno, un número al azar que identifica tu celular, cuándo la usaste y qué versión de esta política aceptaste. Google también manda tu nombre y tu foto, pero no se guardan.',
+                'Una parte de la copia va abierta: tus entrenos, rutinas y metas, y la fecha, la distancia y el tiempo de tus salidas. El servidor y quien hizo Fortka la podrían leer.',
+                'Lo demás va cerrado con tu código de recuperación: tu perfil, peso, medidas, molestias, indicaciones, notas, recorridos, datos del reloj y fotos de las máquinas. Sin el código no lo puede abrir nadie, tampoco quien hizo Fortka.',
+                'Las fotos de tu cuerpo no suben.',
+                'Todo queda en Estados Unidos, en los servidores de Supabase, una empresa que lo guarda por encargo de quien hizo Fortka. Por seguridad, ahí también se anota desde qué dirección de internet y qué tipo de celular entras.',
+              ],
+            },
+          ]
+        : []),
       {
         title: 'Para qué',
         text: [
@@ -193,7 +218,9 @@ export const privacy = {
       {
         title: 'Dónde está y quién lo ve',
         text: [
-          'En este celular, dentro de la app. No hay servidor: quien hizo Fortka no lo recibe ni lo puede ver.',
+          ACCOUNTS
+            ? 'En este celular, dentro de la app. Si no entras con una cuenta, quien hizo Fortka no lo recibe ni lo puede ver.'
+            : 'En este celular, dentro de la app. No hay servidor: quien hizo Fortka no lo recibe ni lo puede ver.',
           'En las copias que hagas. Les puedes poner contraseña en Ajustes; sin ella, guarda el archivo donde solo tú lo veas.',
           `Si la tienes activada, en la ${cloud}, que ${IPHONE ? 'Apple' : 'Google'} puede guardar en otros países. Las fotos del cuerpo no van ahí.`,
           ...(IPHONE
@@ -214,12 +241,23 @@ export const privacy = {
       { title: 'Solo para mayores de edad', text: ['Fortka es para personas de 18 años o más.'] },
       {
         title: 'Cuánto tiempo',
-        text: ['Hasta que lo borres o desinstales la app. Las copias que hiciste duran hasta que las borres tú.'],
+        text: [
+          'Hasta que lo borres o desinstales la app. Las copias que hiciste duran hasta que las borres tú.',
+          ...(ACCOUNTS
+            ? [
+                'En la nube quedan tus 3 últimas copias, hasta que borres tu cuenta en Ajustes, Cuenta. Desinstalar la app no la borra. Los registros técnicos de Supabase pueden durar unos días más.',
+                'Si quitas el permiso de salud, esos datos también se borran de la nube con la próxima copia que suba.',
+              ]
+            : []),
+        ],
       },
       {
         title: 'Tus derechos',
         text: [
           'Puedes ver, corregir, copiar y borrar tus datos, y quitar cada permiso, gratis y cuando quieras, en Ajustes, Tus datos. Ahí también está la prueba de lo que aceptaste.',
+          ...(ACCOUNTS && email
+            ? [`Si perdiste el celular, escribe a ${email} desde el correo de tu cuenta para pedir que se borre.`]
+            : []),
           'Si escribes con una consulta, la respuesta llega en máximo 10 días hábiles; si es un reclamo, en máximo 15.',
           'Si no quedas conforme con la respuesta, puedes quejarte ante la Superintendencia de Industria y Comercio de Colombia.',
         ],

@@ -1,5 +1,5 @@
 import type { terms as reference } from '../es/terms';
-import { IPHONE } from '../device';
+import { ACCOUNTS, IPHONE } from '../device';
 
 export const terms: typeof reference = {
   title: 'Terms of use',
@@ -40,7 +40,14 @@ export const terms: typeof reference = {
     {
       title: 'Your backups are up to you',
       text: [
-        'Your data is on your phone and whoever made the app has no copy. If you lose it, it breaks or you delete the app without a saved backup, it can’t be recovered.',
+        ...(ACCOUNTS
+          ? [
+              'Your data is on your phone. If you lose it, it breaks or you delete the app without a backup, it can’t be recovered.',
+              'With an account there’s a copy in the cloud, but it can fail or stop being available: save one to a file too. If you lose your recovery code, nobody can open the locked part.',
+            ]
+          : [
+              'Your data is on your phone and whoever made the app has no copy. If you lose it, it breaks or you delete the app without a saved backup, it can’t be recovered.',
+            ]),
       ],
     },
     {

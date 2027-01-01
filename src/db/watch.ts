@@ -5,6 +5,7 @@ import { localDate } from '@/domain/logging';
 import { workTime } from '@/domain/summary';
 import { type Measured, type WatchWorkout, gymOnWatch, gymSearch } from '@/domain/watch';
 
+import { dropOldCopies } from './cloud-code';
 import { CALORIES_KEY } from './calories';
 import { getSetting, setSetting } from './settings';
 import { WATCH_COLUMNS, type WatchRow, readWatchRow } from './watch-rows';
@@ -59,6 +60,7 @@ export async function leaveWatch(db: SQLiteDatabase, nowIso: string, erase: bool
     await setSetting(db, ON, '0');
     if (consent && !consent.until) await setSetting(db, CONSENT, JSON.stringify({ ...consent, until: nowIso }));
     if (erase) {
+      await dropOldCopies(db);
       await db.runAsync(`DELETE FROM watch_workout`);
       await db.runAsync(`DELETE FROM watch_outing WHERE outing_id IS NULL`);
     }

@@ -1,9 +1,12 @@
 import { exportData, importData } from '@/db/backup';
 import { getCloudCode, getCloudState } from '@/db/cloud-code';
+import { getConsent, giveConsent, giveDataConsent, withdrawHealth } from '@/db/consent';
 import { migrate } from '@/db/migrations';
+import { logBodyWeight } from '@/db/profile';
 import { addSet } from '@/db/session';
 import { openTestDatabase } from '@/db/testing/node-sqlite';
 import { type CloudCopy, readCloud } from '@/domain/cloud-copy';
+import { POLICY } from '@/domain/privacy';
 
 import { ensureCode, openCloud } from '../cloud-copy';
 import { drop, keep, kept } from '../cloud-keep';
@@ -27,6 +30,7 @@ let cloud = fakeCloud();
 async function fresh() {
   const db = openTestDatabase();
   await migrate(db);
+  await giveConsent(db, 'nube', '2026-12-14T10:00:00.000Z');
   return db;
 }
 type Db = Awaited<ReturnType<typeof fresh>>;
@@ -254,6 +258,65 @@ it('al borrar todo, la cuenta solo se va si es de este celular', async () => {
   expect(await cloudFate(db)).toBe('cerrada');
   Object.assign(cloud.s, { access: 'x', refresh: 'x' });
   expect(await cloudFate(db)).toBe('cerrada');
+});
+
+it('el servidor guarda qué política se aceptó, antes que los datos y una sola vez', async () => {
+  const db = await inside();
+  expect(cloud.s.asked.slice(-2)).toEqual(['rpc/accept_policy', 'rpc/save_copy']);
+  expect(cloud.s.policy).toBe(POLICY.version);
+  await train(db, 8);
+  cloud.s.asked = [];
+  await runCloud(db);
+  expect(cloud.s.asked).toEqual(['rpc/save_copy']);
+});
+
+it('con una política nueva no sube nada hasta que se acepte', async () => {
+  const db = await inside();
+  await db.runAsync(
+    `UPDATE setting SET value = ? WHERE key = 'cloud_consent'`,
+    JSON.stringify({ version: POLICY.version - 1, at: '2026-12-01T10:00:00.000Z', until: null }),
+  );
+  await train(db, 8);
+  cloud.s.asked = [];
+  await runCloud(db);
+  expect(cloud.s.asked).toEqual([]);
+  await giveDataConsent(db, '2026-12-21T10:00:00.000Z');
+  await runCloud(db);
+  expect(cloud.s.copies).toHaveLength(2);
+});
+
+it('aceptar el aviso general no autoriza la nube a quien no tiene cuenta', async () => {
+  const db = openTestDatabase();
+  await migrate(db);
+  await giveDataConsent(db, '2026-12-21T10:00:00.000Z');
+  expect(await getConsent(db, 'nube')).toBeNull();
+});
+
+it('al quitar el permiso de salud se van de la nube las copias que lo traían, aunque falle la primera vez', async () => {
+  const db = await inside();
+  await logBodyWeight(db, '2026-12-14', 70);
+  await runCloud(db);
+  await train(db, 8);
+  await runCloud(db);
+  expect(cloud.s.copies).toHaveLength(3);
+  await withdrawHealth(db, '2026-12-21T10:00:00.000Z');
+  cloud.s.online = false;
+  await runCloud(db);
+  expect(cloud.s.copies).toHaveLength(3);
+  cloud.s.online = true;
+  await runCloud(db);
+  expect(cloud.s.copies).toHaveLength(1);
+  const backup = await openCloud(readCloud(cloud.s.copies[0].content) as CloudCopy, await ensureCode(db));
+  expect(backup!.tables.body_weight).toEqual([]);
+  cloud.s.asked = [];
+  await runCloud(db);
+  expect(cloud.s.asked).toEqual([]);
+});
+
+it('al borrar la cuenta queda anotado hasta cuándo valió el permiso', async () => {
+  const db = await inside();
+  await deleteCloud(db);
+  expect((await getConsent(db, 'nube'))!.until).not.toBeNull();
 });
 
 it('no entra con un pase malo, no manda una copia gigante y aguanta un almacén dañado', async () => {

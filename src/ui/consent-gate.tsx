@@ -5,7 +5,8 @@ import { type ReactNode, useEffect, useState } from 'react';
 import { BackHandler, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { type Stored, countStored, giveConsent, withdrawHealth } from '@/db/consent';
+import { getCloudState } from '@/db/cloud-code';
+import { type Stored, countStored, giveConsent, giveDataConsent, withdrawHealth } from '@/db/consent';
 import { useT } from '@/i18n';
 import { contentWidth, space, useTheme } from '@/theme';
 import { SAVES_TO_DOWNLOADS } from '@/ui/backup-files';
@@ -20,6 +21,7 @@ import { type LegalId, LegalText } from '@/ui/legal-text';
 import { UnderClock } from '@/ui/screen-bar';
 import { Reason, RowsCard, SettingRow } from '@/ui/setting-rows';
 import { Shield } from '@/ui/shield';
+import { useFail } from '@/ui/use-fail';
 import { WelcomeFooter, WelcomeTitle } from '@/ui/welcome-page';
 
 /** Lo que falta por responder, si ya toca mostrarlo: en una instalación nueva espera a «Empezar». */
@@ -64,7 +66,9 @@ function useBack(onBack: () => void) {
 function useAccept({ id, answer }: Asking) {
   const db = useSQLiteContext();
   return async () => {
-    await giveConsent(db, id, new Date().toISOString());
+    const now = new Date().toISOString();
+    if (id === 'datos') await giveDataConsent(db, now);
+    else await giveConsent(db, id, now);
     if (answer) answer(true);
     else await checkConsent(db);
   };
@@ -76,6 +80,19 @@ function DataConsent({ asking }: { asking: Asking }) {
   const k = t.privacy.ask;
   const [page, setPage] = useState<'aviso' | LegalId | 'no'>('aviso');
   const accept = useAccept(asking);
+  const db = useSQLiteContext();
+  /** Ya sube su copia: lo que acepta también es eso. null: todavía no se sabe. */
+  const [uploads, setUploads] = useState<boolean | null>(null);
+  const fail = useFail();
+  useEffect(() => {
+    let alive = true;
+    getCloudState(db)
+      .then(({ user }) => alive && setUploads(user !== null))
+      .catch(fail);
+    return () => {
+      alive = false;
+    };
+  }, [db, fail]);
   const { answer } = asking;
   useBack(() => {
     if (page !== 'aviso') setPage('aviso');
@@ -113,7 +130,7 @@ function DataConsent({ asking }: { asking: Asking }) {
             {link('politica', k.adult.policy)}
             {k.adult.end}
           </Txt>
-          <Button title={k.accept} onPress={accept} />
+          <Button title={k.accept} disabled={uploads === null} onPress={accept} />
           <TextButton small title={k.refuse} onPress={() => setPage('no')} />
         </>
       }>
@@ -121,6 +138,7 @@ function DataConsent({ asking }: { asking: Asking }) {
       <RowsCard style={{ paddingVertical: 0 }}>
         <Reason tight icon="note" {...k.points.what} />
         <Reason tight icon="phone" {...k.points.where} />
+        {uploads ? <Reason tight icon="cloud" {...k.points.cloud} /> : null}
         <Reason tight icon="lock" {...k.points.apart} />
         <Reason tight icon="gym" {...k.points.training} />
       </RowsCard>

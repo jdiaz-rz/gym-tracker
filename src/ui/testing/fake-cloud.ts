@@ -12,6 +12,7 @@ export function fakeCloud() {
     refresh: 'r0',
     access: 'a0',
     deleted: false,
+    policy: null as number | null,
     /** Lo que se pidió, en orden. */
     asked: [] as string[],
   };
@@ -51,6 +52,14 @@ export function fakeCloud() {
       s.copies = [];
       s.refresh = '';
       s.deleted = true;
+      return reply(204, undefined);
+    }
+    if (path.includes('accept_policy')) {
+      s.policy = send.p_version;
+      return reply(204, undefined);
+    }
+    if (path.includes('keep_last_copy')) {
+      s.copies = s.copies.slice(0, 1);
       return reply(204, undefined);
     }
     if (path.includes('use_device')) {

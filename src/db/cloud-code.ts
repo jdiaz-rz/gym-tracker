@@ -15,7 +15,11 @@ const LAST = 'cloud_last';
 /** Huella de los datos de la última subida: al importar se olvida, porque ya son otros. */
 export const CLOUD_MARK = 'cloud_mark';
 const FAILED = 'cloud_failed';
-export const CLOUD_KEYS = [CODE, CODE_SAVED, USER, LAST, CLOUD_MARK, FAILED];
+/** La versión de la política que el servidor ya sabe que se aceptó: él guarda la prueba. */
+const POLICY_SENT = 'cloud_policy';
+/** Se quitó un permiso: las copias de antes traen esos datos y no se pueden quedar. */
+const OLD_GO = 'cloud_old_go';
+export const CLOUD_KEYS = [CODE, CODE_SAVED, USER, LAST, CLOUD_MARK, FAILED, POLICY_SENT, OLD_GO];
 
 /** null: todavía no tiene. */
 export const getCloudCode = (db: SQLiteDatabase) => getSetting(db, CODE);
@@ -42,13 +46,25 @@ export type CloudState = {
   failed: CloudFail | null;
   /** El código ya está guardado fuera del celular. */
   codeSaved: boolean;
+  /** Ver `POLICY_SENT`. */
+  policySent: number | null;
+  /** Hay que borrar las copias de antes. */
+  oldGo: boolean;
 };
 
 export async function getCloudState(db: SQLiteDatabase): Promise<CloudState> {
-  const [user, last, mark, failed, saved] = await Promise.all(
-    [USER, LAST, CLOUD_MARK, FAILED, CODE_SAVED].map((k) => getSetting(db, k)),
+  const [user, last, mark, failed, saved, policy, old] = await Promise.all(
+    [USER, LAST, CLOUD_MARK, FAILED, CODE_SAVED, POLICY_SENT, OLD_GO].map((k) => getSetting(db, k)),
   );
-  return { user, last, mark, failed: failed as CloudFail | null, codeSaved: saved !== null };
+  return {
+    user,
+    last,
+    mark,
+    failed: failed as CloudFail | null,
+    codeSaved: saved !== null,
+    policySent: policy === null ? null : Number(policy),
+    oldGo: old !== null,
+  };
 }
 
 const forget = (db: SQLiteDatabase, keys: string[]) =>
@@ -56,12 +72,20 @@ const forget = (db: SQLiteDatabase, keys: string[]) =>
 
 /** Desde ahora sube este celular, con la cuenta de `user`. */
 export async function startCloud(db: SQLiteDatabase, user: string): Promise<void> {
-  await forget(db, [LAST, CLOUD_MARK, FAILED]);
+  await forget(db, [LAST, CLOUD_MARK, FAILED, POLICY_SENT]);
   await setSetting(db, USER, user);
 }
 
 /** Deja de subir. El código se queda: es el que abre las copias que ya están allá. */
-export const stopCloud = (db: SQLiteDatabase) => forget(db, [USER, LAST, CLOUD_MARK, FAILED]);
+export const stopCloud = (db: SQLiteDatabase) => forget(db, [USER, LAST, CLOUD_MARK, FAILED, POLICY_SENT]);
+
+export const policyWasSent = (db: SQLiteDatabase, version: number) => setSetting(db, POLICY_SENT, String(version));
+
+/** Al quitar un permiso o lo guardado con él. Sin cuenta no hay nada que borrar allá. */
+export async function dropOldCopies(db: SQLiteDatabase): Promise<void> {
+  if (await getSetting(db, USER)) await setSetting(db, OLD_GO, 'si');
+}
+export const oldCopiesGone = (db: SQLiteDatabase) => forget(db, [OLD_GO]);
 
 /** Ya no hay cuenta ni copias allá: el código tampoco abre nada. */
 export const forgetCloud = (db: SQLiteDatabase) => forget(db, CLOUD_KEYS);

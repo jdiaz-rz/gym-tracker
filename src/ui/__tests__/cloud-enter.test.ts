@@ -1,5 +1,6 @@
 import { currentSummary } from '@/db/backup';
 import { codeWasSaved, getCloudCode, getCloudState } from '@/db/cloud-code';
+import { giveConsent } from '@/db/consent';
 import { migrate } from '@/db/migrations';
 import { loadNotices } from '@/db/notices';
 import { addSet } from '@/db/session';
@@ -33,6 +34,7 @@ const TODAY = '2026-12-21';
 async function phone(sets = 0) {
   const db = openTestDatabase();
   await migrate(db);
+  await giveConsent(db, 'nube', '2026-12-14T10:00:00.000Z');
   for (let i = 0; i < sets; i++)
     await addSet(db, {
       date: '2026-12-14',

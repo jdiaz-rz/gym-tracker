@@ -2,3 +2,6 @@
 import { Platform } from 'react-native';
 
 export const IPHONE = Platform.OS === 'ios';
+
+/** Esta app ofrece la cuenta. En iPhone todavía no, y tampoco si se armó sin el cliente de Google. */
+export const ACCOUNTS = !IPHONE && !!process.env.EXPO_PUBLIC_GOOGLE_CLIENT;

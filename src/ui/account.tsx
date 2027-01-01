@@ -13,7 +13,7 @@ import type { Dict } from '@/i18n/es';
 import { space, useTheme } from '@/theme';
 import { AccountFound, CopyIsBack } from '@/ui/account-found';
 import { LeaveAccount } from '@/ui/account-leave';
-import { GoogleButton, ProblemText, WhatGoes, useEnter } from '@/ui/account-parts';
+import { EnterTerms, GoogleButton, ProblemText, WhatGoes, useEnter } from '@/ui/account-parts';
 import { CAN_ENTER, forgetGoogle } from '@/ui/cloud-enter';
 import { Alert, StatusCard } from '@/ui/cloud-pieces';
 import { getSession } from '@/ui/cloud-server';
@@ -125,7 +125,17 @@ export function Account({ back }: { back: Back }) {
   if (state.user === null && !session)
     return (
       // Con su llave, para que después de borrar la cuenta empiece arriba.
-      <Page key="afuera" back={back} title={k.title} text={k.intro} foot={google}>
+      <Page
+        key="afuera"
+        back={back}
+        title={k.title}
+        text={k.intro}
+        foot={
+          <>
+            <EnterTerms />
+            {google}
+          </>
+        }>
         {deleted ? (
           <View style={{ marginTop: 18 }}>
             <StatusCard icon="check" title={k.delete.done} text={k.delete.doneHint} />
@@ -153,6 +163,7 @@ export function Account({ back }: { back: Back }) {
       ) : state.user === null ? (
         <StatusCard gray icon="urgent" title={k.decide.title} text={k.decide.hint}>
           {say(k.decide.text(session!.email))}
+          <EnterTerms />
           <Button title={flow.doing ? k.looking : k.decide.go} disabled={flow.doing !== null} onPress={flow.settle} />
           {problem}
         </StatusCard>

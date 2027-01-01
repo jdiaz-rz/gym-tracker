@@ -9,7 +9,7 @@ import type { BackupSummary } from '@/domain/backup';
 import { useT } from '@/i18n';
 import { space } from '@/theme';
 import { AccountFound, CopyIsBack } from '@/ui/account-found';
-import { GoogleButton, ProblemText, WhatGoes, useEnter } from '@/ui/account-parts';
+import { EnterTerms, GoogleButton, ProblemText, WhatGoes, useEnter } from '@/ui/account-parts';
 import { forgetGoogle } from '@/ui/cloud-enter';
 import { IconShield } from '@/ui/cloud-pieces';
 import { getSession } from '@/ui/cloud-server';
@@ -76,7 +76,16 @@ export default function WelcomeAccountScreen() {
       </Page>
     );
   return (
-    <Page back={back} title={w.title} text={w.text} foot={<GoogleButton doing={flow.doing} onPress={flow.enter} />}>
+    <Page
+      back={back}
+      title={w.title}
+      text={w.text}
+      foot={
+        <>
+          <EnterTerms />
+          <GoogleButton doing={flow.doing} onPress={flow.enter} />
+        </>
+      }>
       {flow.problem ? (
         <View style={{ marginTop: 18 }}>
           <ProblemText problem={flow.problem} />

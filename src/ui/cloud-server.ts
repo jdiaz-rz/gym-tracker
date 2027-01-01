@@ -141,6 +141,14 @@ export async function whoUploads(): Promise<'este' | 'otro' | 'nadie'> {
 /** Desde ahora sube este celular y el anterior deja de poder. */
 export const uploadFromHere = async () => void (await asMe('/rest/v1/rpc/use_device', { p_device: await deviceId() }));
 
+/** Deja en el servidor la prueba de que se aceptó esa versión de la política; la fecha la pone él. */
+export const sendPolicy = async (version: number) =>
+  void (await asMe('/rest/v1/rpc/accept_policy', { p_version: version }));
+
+/** Borra todas las copias menos la última. */
+export const keepLastCopy = async () =>
+  void (await asMe('/rest/v1/rpc/keep_last_copy', { p_device: await deviceId() }));
+
 /** Guarda una copia y devuelve cuándo quedó. */
 export async function saveCloudCopy(content: string): Promise<string> {
   if (content.length > CLOUD_MAX_BYTES) throw new CloudError('grande');

@@ -30,6 +30,11 @@ export const account: Dict['account'] = {
   },
   copies: 'The last 3 copies are kept.',
   where: `Stored in the United States, on Supabase’s servers. Only the email from your ${WITH} account is kept. For people 18 or older.`,
+  terms: {
+    start:
+      'By continuing you allow your copy to be stored there, including your health data if you log it, which is locked. Read the ',
+    policy: 'data policy',
+  },
   enter: `Continue with ${WITH}`,
   entering: 'Signing in…',
   looking: 'Looking for your copy…',

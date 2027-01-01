@@ -8,7 +8,7 @@ import { getCloudCode, setTypedCode } from '@/db/cloud-code';
 import { type Backup, type ParseResult, parseBackup } from '@/domain/backup';
 import { type CloudCopy, readCloud } from '@/domain/cloud-copy';
 import type { Dict } from '@/i18n/es';
-import { IPHONE } from '@/i18n/device';
+import { ACCOUNTS } from '@/i18n/device';
 import { openCloud, openWithoutCode } from '@/ui/cloud-copy';
 import { listCloudCopies, readCloudCopy, signIn, whoUploads } from '@/ui/cloud-server';
 import { CAN_CLOUD, startUploading } from '@/ui/cloud-sync';
@@ -18,7 +18,7 @@ import { type GoogleProblem, GoogleSignIn } from '../../modules/google-sign-in';
 const CLIENT = process.env.EXPO_PUBLIC_GOOGLE_CLIENT;
 
 /** En iPhone todavía no: Apple pide que también se pueda entrar con Apple, y eso necesita su cuenta de desarrollador. */
-export const CAN_ENTER = CAN_CLOUD && !IPHONE && GoogleSignIn !== null && !!CLIENT;
+export const CAN_ENTER = CAN_CLOUD && ACCOUNTS && GoogleSignIn !== null;
 
 /** `no`: la persona cerró la ventana. Si falla el servidor lanza `CloudError`. */
 export async function enterWithGoogle(): Promise<'si' | 'no' | GoogleProblem> {

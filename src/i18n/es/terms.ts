@@ -1,6 +1,6 @@
 // Las condiciones de uso: para qué sirve la app, qué decide la persona y hasta dónde responde quien la hizo.
 // Si cambia algo importante, sube `POLICY.version`: se aceptan junto con la política de datos.
-import { IPHONE } from '../device';
+import { ACCOUNTS, IPHONE } from '../device';
 
 export const terms = {
   title: 'Condiciones de uso',
@@ -41,7 +41,14 @@ export const terms = {
     {
       title: 'Tus copias dependen de ti',
       text: [
-        'Tus datos están en tu celular y quien hizo la app no tiene una copia. Si lo pierdes, se daña o borras la app sin tener una guardada, no se pueden recuperar.',
+        ...(ACCOUNTS
+          ? [
+              'Tus datos están en tu celular. Si lo pierdes, se daña o borras la app sin tener una copia, no se pueden recuperar.',
+              'Con una cuenta hay una copia en la nube, pero puede fallar o dejar de estar disponible: guarda también una en un archivo. Si pierdes tu código de recuperación, lo que va cerrado no lo puede abrir nadie.',
+            ]
+          : [
+              'Tus datos están en tu celular y quien hizo la app no tiene una copia. Si lo pierdes, se daña o borras la app sin tener una guardada, no se pueden recuperar.',
+            ]),
       ],
     },
     {

@@ -7,16 +7,29 @@ import { useEffect, useSyncExternalStore } from 'react';
 import { AppState } from 'react-native';
 
 import { exportData } from '@/db/backup';
-import { cloudFailed, cloudSaved, forgetCloud, getCloudState, startCloud, stopCloud } from '@/db/cloud-code';
+import {
+  cloudFailed,
+  cloudSaved,
+  forgetCloud,
+  getCloudState,
+  oldCopiesGone,
+  policyWasSent,
+  startCloud,
+  stopCloud,
+} from '@/db/cloud-code';
+import { endConsent, hasConsent } from '@/db/consent';
 import { comparable } from '@/domain/auto-backup';
 import { CloudError } from '@/domain/cloud-server';
+import { POLICY } from '@/domain/privacy';
 import { cloudText, ensureCode } from '@/ui/cloud-copy';
 import { CAN_KEEP } from '@/ui/cloud-keep';
 import {
   HAS_CLOUD,
   deleteAccount,
   getSession,
+  keepLastCopy,
   saveCloudCopy,
+  sendPolicy,
   signOut,
   uploadFromHere,
   whoUploads,
@@ -52,14 +65,27 @@ async function run(db: SQLiteDatabase): Promise<void> {
   const state = await getCloudState(db);
   // Si ahora sube otro no se insiste: eso se cambia desde la pantalla.
   if (!state.user || state.failed === 'otro-celular') return;
+  // Con una política nueva no sube nada hasta que se acepte.
+  if (!(await hasConsent(db, 'nube'))) return;
+  const sent = state.policySent === POLICY.version;
   const session = await getSession();
   try {
     // Sin sesión, o con la de otra persona (el iPhone la conserva al desinstalar), no se sube nada.
     if (session?.user !== state.user) throw new CloudError('sesion');
     const data = await exportData(db, new Date().toISOString());
     const mark = await digestStringAsync(CryptoDigestAlgorithm.SHA256, comparable(data));
-    if (mark === state.mark) return;
-    await cloudSaved(db, mark, await saveCloudCopy(await cloudText(data, await ensureCode(db))));
+    if (mark === state.mark && sent && !state.oldGo) return;
+    // La prueba del permiso llega antes que los datos.
+    if (!sent) {
+      await sendPolicy(POLICY.version);
+      await policyWasSent(db, POLICY.version);
+    }
+    if (mark !== state.mark)
+      await cloudSaved(db, mark, await saveCloudCopy(await cloudText(data, await ensureCode(db))));
+    if (state.oldGo) {
+      await keepLastCopy();
+      await oldCopiesGone(db);
+    }
   } catch (e) {
     await cloudFailed(db, e instanceof CloudError ? e.why : 'servidor');
   }
@@ -97,6 +123,7 @@ export async function deleteCloud(db: SQLiteDatabase, onlyMine = false): Promise
     if (onlyMine && (await whoUploads()) === 'otro') throw new CloudError('otro-celular');
     await deleteAccount();
     await forgetCloud(db);
+    await endConsent(db, 'nube', new Date().toISOString());
   });
   queue = next.catch(() => undefined);
   await next.finally(tell);

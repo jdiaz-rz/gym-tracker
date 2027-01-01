@@ -27,7 +27,7 @@ import { useFail } from '@/ui/use-fail';
 
 type Shown = {
   counts: Stored & { photos: number };
-  consents: Record<'data' | 'health' | 'body' | 'watch', Consent | null>;
+  consents: Record<'data' | 'health' | 'body' | 'watch' | 'cloud', Consent | null>;
   lastSport: OutingSportId | null;
 };
 const KINDS = ['sessions', 'outings', 'weights', 'discomforts', 'indications', 'measures', 'photos', 'watch'] as const;
@@ -46,16 +46,17 @@ export function DataSettings() {
   const [withdrawn, setWithdrawn] = useState(false);
 
   const load = useCallback(async (): Promise<Shown> => {
-    const [stored, photos, general, health, body, watch, lastSport] = await Promise.all([
+    const [stored, photos, general, health, body, watch, cloud, lastSport] = await Promise.all([
       countStored(db),
       countPhotos(),
       getConsent(db, 'datos'),
       getConsent(db, 'salud'),
       getBodyConsent(db),
       getWatchConsent(db),
+      getConsent(db, 'nube'),
       lastOutingSport(db),
     ]);
-    return { counts: { ...stored, photos }, consents: { data: general, health, body, watch }, lastSport };
+    return { counts: { ...stored, photos }, consents: { data: general, health, body, watch, cloud }, lastSport };
   }, [db]);
   const fail = useFail();
   useFocusEffect(
@@ -167,6 +168,14 @@ export function DataSettings() {
             title={k.watchRow}
             detail={state(consents.watch)}
             onPress={() => router.push('/ajuste/reloj')}
+          />
+        ) : null}
+        {CAN_ENTER && consents.cloud ? (
+          <SettingRow
+            icon="cloud"
+            title={k.cloudRow}
+            detail={state(consents.cloud)}
+            onPress={() => router.push('/cuenta')}
           />
         ) : null}
       </RowsCard>

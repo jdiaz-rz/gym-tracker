@@ -14,6 +14,7 @@ const MARK = 'backup_auto_mark';
 const FAILED = 'backup_auto_failed';
 /** El permiso general para guardar datos (`consent.ts`): lo da quien usa este celular. */
 export const DATA_CONSENT = 'data_consent';
+export const CLOUD_CONSENT = 'cloud_consent';
 
 const forget = (db: SQLiteDatabase, key: string) => db.runAsync(`DELETE FROM setting WHERE key = ?`, key);
 
@@ -59,7 +60,18 @@ export const hideAutoFailed = (db: SQLiteDatabase) => forget(db, FAILED);
  * olvida: los datos son otros y hay que guardarlos.
  */
 export async function keepingOwn(db: SQLiteDatabase, replace: () => Promise<void>): Promise<void> {
-  const keys = [ON, SINCE, LAST, MARK, FAILED, DATA_CONSENT, ...FOLDER_KEYS, ...LOCK_KEYS, ...CLOUD_KEYS];
+  const keys = [
+    ON,
+    SINCE,
+    LAST,
+    MARK,
+    FAILED,
+    DATA_CONSENT,
+    CLOUD_CONSENT,
+    ...FOLDER_KEYS,
+    ...LOCK_KEYS,
+    ...CLOUD_KEYS,
+  ];
   const own = await Promise.all(keys.map((key) => getSetting(db, key)));
   await replace();
   for (const [i, key] of keys.entries()) {

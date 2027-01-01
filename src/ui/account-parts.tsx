@@ -1,9 +1,11 @@
 // Las piezas para entrar a la cuenta: el botón de Google, lo que se dice si no se pudo y qué se sube.
+import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useState } from 'react';
 import { Pressable } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
+import { giveConsent } from '@/db/consent';
 import { CloudError, type CloudFail } from '@/domain/cloud-server';
 import { useT } from '@/i18n';
 import { space, useTheme } from '@/theme';
@@ -99,6 +101,8 @@ export function useEnter(onSettled: () => void) {
         if (answer === 'no') return;
         if (answer !== 'si') return setProblem(answer);
       }
+      // Lo dice encima del botón que se tocó.
+      await giveConsent(db, 'nube', new Date().toISOString());
       setDoing('buscando');
       const copy = await settleCloud(db);
       setFound(copy);
@@ -119,6 +123,24 @@ export function useEnter(onSettled: () => void) {
     settle: () => run(false),
     close: () => setFound(null),
   };
+}
+
+/** Lo que se autoriza con el botón de abajo. */
+export function EnterTerms() {
+  const k = useT().account;
+  return (
+    <Txt variant="small" muted style={{ marginHorizontal: space.md, marginBottom: space.xs }}>
+      {k.terms.start}
+      <Txt
+        variant="small"
+        accessibilityRole="link"
+        onPress={() => router.push('/politica')}
+        style={{ fontWeight: '600', textDecorationLine: 'underline' }}>
+        {k.terms.policy}
+      </Txt>
+      .
+    </Txt>
+  );
 }
 
 /** Qué se sube, qué va cerrado y qué no sale del celular. */

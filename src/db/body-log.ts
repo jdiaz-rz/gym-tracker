@@ -3,6 +3,7 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 
 import { MEASURES, type MeasureKind, type Measures, isAdult } from '@/domain/body-log';
 
+import { dropOldCopies } from './cloud-code';
 import { editSnapshot } from './backup';
 import { erasePhotos } from './body-photos';
 import { getProfile } from './profile';
@@ -74,6 +75,7 @@ export async function leaveBodyLog(db: SQLiteDatabase, nowIso: string): Promise<
   const consent = await getBodyConsent(db);
   await setSetting(db, ON, '0');
   if (consent && !consent.until) await setSetting(db, CONSENT, JSON.stringify({ ...consent, until: nowIso }));
+  await dropOldCopies(db);
 }
 
 export const setMeasureKinds = (db: SQLiteDatabase, kinds: MeasureKind[]) =>

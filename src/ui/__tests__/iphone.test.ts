@@ -6,7 +6,7 @@ import { en } from '@/i18n/en';
 import { es } from '@/i18n/es';
 
 const mockSteps: string[] = [];
-jest.mock('@/i18n/device', () => ({ IPHONE: true }));
+jest.mock('@/i18n/device', () => ({ IPHONE: true, ACCOUNTS: false }));
 jest.mock('@/ui/iphone-notice', () => ({
   noticeNow: (title: string) => mockSteps.push(`aviso ${title}`),
   clearNotice: () => mockSteps.push('quitar aviso'),

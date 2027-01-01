@@ -1,5 +1,5 @@
 import type { privacy as reference } from '../es/privacy';
-import { IPHONE } from '../device';
+import { ACCOUNTS, IPHONE } from '../device';
 
 const cloud = IPHONE ? 'your iPhone’s iCloud backup' : 'your Android’s Google backup';
 const cloudShort = IPHONE ? 'iCloud backup' : 'Google backup';
@@ -13,7 +13,9 @@ const list = (parts: string[]) =>
 export const privacy: typeof reference = {
   ask: {
     title: 'Your data\nis yours',
-    text: 'Fortka has no accounts and no server. Whoever made the app receives nothing you log.',
+    text: ACCOUNTS
+      ? 'You don’t need an account to train. Without one, whoever made the app receives nothing you log.'
+      : 'Fortka has no accounts and no server. Whoever made the app receives nothing you log.',
     points: {
       what: {
         title: 'It saves what you log',
@@ -21,7 +23,11 @@ export const privacy: typeof reference = {
       },
       where: {
         title: 'It stays on this phone',
-        text: `Also in the backups you make and, if you have it on, in your ${cloudShort}.`,
+        text: `Also in the backups you make and, if you have it on, in your ${cloudShort}.${ACCOUNTS ? ' It only goes online if you sign in.' : ''}`,
+      },
+      cloud: {
+        title: 'Your cloud copy stays',
+        text: 'It’s in the United States and has your health data, locked with your code. By accepting you allow it to stay. To remove it, delete your account in Settings, Account.',
       },
       apart: { title: 'Sensitive data is asked separately', text: optional },
       training: {
@@ -61,7 +67,9 @@ export const privacy: typeof reference = {
       },
       where: {
         title: 'Where it stays',
-        text: 'With the rest of your data. Delete it whenever you want in Settings, Your data.',
+        text: ACCOUNTS
+          ? 'On this phone. If you sign in, also in the cloud, locked with your code. Delete it in Settings, Your data.'
+          : 'With the rest of your data. Delete it whenever you want in Settings, Your data.',
       },
     },
     already: (weights, discomforts, indications) => {
@@ -103,6 +111,7 @@ export const privacy: typeof reference = {
     healthRow: 'Weight, discomfort and instructions',
     bodyRow: 'Measurements and photos',
     watchRow: 'Your watch',
+    cloudRow: 'Cloud copy',
     since: (date) => `Since ${date}`,
     ended: (date) => `You removed it on ${date}`,
     notGiven: 'Not allowed',
@@ -110,7 +119,7 @@ export const privacy: typeof reference = {
     withdrawAsk: 'Remove the health permission?',
     withdrawLoses: 'all your body weight, your discomfort and professionals’ instructions.',
     withdrawKeeps: 'your workouts, your outings and the rest of your profile.',
-    fileNote: 'This can’t be undone. Backups you already saved to a file don’t change: delete them separately.',
+    fileNote: `This can’t be undone. Backups you already saved to a file don’t change: delete them separately.${ACCOUNTS ? ' If you use the cloud, it’s deleted there with the next copy that uploads.' : ''}`,
     withdrawYes: 'Remove and delete',
     withdrawn: 'Health permission removed',
     withdrawnHint: 'That data was deleted too.',
@@ -176,6 +185,21 @@ export const privacy: typeof reference = {
           'When you gave or removed each permission.',
         ],
       },
+      ...(ACCOUNTS
+        ? [
+            {
+              title: 'If you sign in to an account',
+              text: [
+                'It’s optional, and it lets you get your data back on another phone. Without an account, none of this happens.',
+                'For the account we keep your email, an internal number, a random number that identifies your phone, when you last used it and which version of this policy you accepted. Google also sends your name and photo, but they aren’t kept.',
+                'Part of the copy is open: your workouts, routines and goals, and the date, distance and time of your outings. The server and whoever made Fortka could read it.',
+                'The rest is locked with your recovery code: your profile, weight, measurements, discomfort, instructions, notes, routes, watch data and machine photos. Without the code nobody can open it, not even whoever made Fortka.',
+                'Your body photos aren’t uploaded.',
+                'It’s all in the United States, on the servers of Supabase, a company that stores it on behalf of whoever made Fortka. For security, they also record the internet address and type of phone you sign in from.',
+              ],
+            },
+          ]
+        : []),
       {
         title: 'What for',
         text: [
@@ -186,7 +210,9 @@ export const privacy: typeof reference = {
       {
         title: 'Where it is and who sees it',
         text: [
-          'On this phone, inside the app. There is no server: whoever made Fortka doesn’t receive it and can’t see it.',
+          ACCOUNTS
+            ? 'On this phone, inside the app. If you don’t sign in, whoever made Fortka doesn’t receive it and can’t see it.'
+            : 'On this phone, inside the app. There is no server: whoever made Fortka doesn’t receive it and can’t see it.',
           'In the backups you make. You can give them a password in Settings; without one, keep the file where only you can see it.',
           `If you have it on, in ${cloud}, which ${IPHONE ? 'Apple' : 'Google'} may store in other countries. Body photos don’t go there.`,
           ...(IPHONE
@@ -207,12 +233,23 @@ export const privacy: typeof reference = {
       { title: 'Adults only', text: ['Fortka is for people aged 18 or older.'] },
       {
         title: 'For how long',
-        text: ['Until you delete it or uninstall the app. The backups you made last until you delete them.'],
+        text: [
+          'Until you delete it or uninstall the app. The backups you made last until you delete them.',
+          ...(ACCOUNTS
+            ? [
+                'Your last 3 copies stay in the cloud until you delete your account in Settings, Account. Uninstalling the app doesn’t delete it. Supabase’s technical logs may last a few days longer.',
+                'If you remove the health permission, that data is deleted from the cloud too, with the next copy that uploads.',
+              ]
+            : []),
+        ],
       },
       {
         title: 'Your rights',
         text: [
           'You can see, correct, copy and delete your data, and remove each permission, for free and whenever you want, in Settings, Your data. The proof of what you accepted is there too.',
+          ...(ACCOUNTS && email
+            ? [`If you lost your phone, write to ${email} from your account’s email to ask for it to be deleted.`]
+            : []),
           'If you write with a question, the answer arrives within 10 business days; a complaint, within 15.',
           'If you’re not satisfied with the answer, you can complain to Colombia’s Superintendence of Industry and Commerce.',
         ],
