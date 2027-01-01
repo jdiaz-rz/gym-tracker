@@ -13,6 +13,7 @@ Acordado con Julián el 2026-12-31. Sirve para guardar los datos y recuperarlos 
 - Las fotos del cuerpo nunca se suben.
 - Lo que no esté dicho que es abierto va cerrado (`OPEN` en `src/domain/cloud-parts.ts`).
 - Quien pierde el código y tiene el celular lo vuelve a ver ahí. Quien pierde los dos recupera solo la parte abierta.
+- Para ver el código o borrar la cuenta la app pide huella, cara o PIN. Entrar lo comprueba Google.
 - Se sube al salir de la app, si algo cambió. Quedan las 3 últimas.
 - A los 2 años sin entrar se borra lo de la nube, con un aviso al correo un mes antes. Lo del celular no se toca.
 - Al entrar en otro celular se ofrece traer la copia. Desde ahí solo ese sube, y el anterior avisa.
