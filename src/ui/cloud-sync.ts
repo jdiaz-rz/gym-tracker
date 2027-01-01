@@ -58,11 +58,15 @@ async function run(db: SQLiteDatabase): Promise<void> {
   tell();
 }
 
-/** Este celular empieza a subir con la cuenta que entró. Se llama cuando la persona ya decidió qué hacer con lo que había. */
-export async function startUploading(db: SQLiteDatabase): Promise<void> {
+/**
+ * Este celular empieza a subir con la cuenta que entró. Se llama cuando la persona ya decidió qué hacer con lo que había.
+ * `bring`: trae la copia. Va después de avisarle al servidor, que es lo que puede fallar, y antes de subir la primera.
+ */
+export async function startUploading(db: SQLiteDatabase, bring?: () => Promise<void>): Promise<void> {
   const session = await getSession();
   if (!session) throw new CloudError('sesion');
   await uploadFromHere();
+  await bring?.();
   await startCloud(db, session.user);
   tell();
   await runCloud(db);

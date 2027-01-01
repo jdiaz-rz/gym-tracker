@@ -5,7 +5,6 @@ import { Platform, ScrollView, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { importData, schemaVersion } from '@/db/backup';
-import { markWelcomed } from '@/db/welcome';
 import { parseBackup } from '@/domain/backup';
 import type { LockedBackup } from '@/domain/locked-backup';
 import { useT } from '@/i18n';
@@ -13,13 +12,11 @@ import { contentWidth, space, useTheme } from '@/theme';
 import { pickBackupText } from '@/ui/backup-files';
 import { lockedCopy } from '@/ui/backup-lock';
 import { OpenLocked } from '@/ui/backup-lock-panels';
-import { currentSport } from '@/ui/current-sport';
-import { setWelcome } from '@/ui/first-time';
-import { loadChoices } from '@/ui/load-choices';
+import { CAN_ENTER } from '@/ui/cloud-enter';
+import { copyArrived } from '@/ui/copy-arrived';
 import { LogoWithName } from '@/ui/logo';
-import { newsRead } from '@/ui/news';
 import { Button, Txt } from '@/ui/primitives';
-import { askData, checkConsent } from '@/ui/privacy-gate';
+import { askData } from '@/ui/privacy-gate';
 import { useRestTimer } from '@/ui/rest-timer';
 import { useBusy } from '@/ui/use-busy';
 import { WelcomeBodies } from '@/ui/welcome-bodies';
@@ -40,6 +37,9 @@ export default function WelcomeScreen() {
 
   const start = async () => {
     if (await askData(db)) router.push('/bienvenida/unidad');
+  };
+  const enter = async () => {
+    if (await askData(db)) router.push('/bienvenida/cuenta');
   };
   const importCopy = async () => {
     if (!(await askData(db))) return;
@@ -64,14 +64,7 @@ export default function WelcomeScreen() {
       const parsed = parseBackup(text, await schemaVersion(db), t);
       if (!parsed.ok) return setProblem(parsed.error);
       await importData(db, parsed.backup, new Date().toISOString());
-      await markWelcomed(db);
-      await loadChoices(db);
-      rest.refresh();
-      await newsRead(db);
-      setWelcome(false);
-      // La copia puede traer peso o molestias sin su permiso.
-      await checkConsent(db);
-      router.replace(currentSport() === 'gym' ? '/' : '/registrar');
+      await copyArrived(db, rest.refresh);
     } catch (e) {
       setProblem(t.common.couldNot(e instanceof Error ? e.message : String(e)));
     } finally {
@@ -118,6 +111,15 @@ export default function WelcomeScreen() {
           ) : (
             <>
               <Button title={k.start} disabled={busy} onPress={start} />
+              {CAN_ENTER ? (
+                <Button
+                  kind="secondary"
+                  icon="cloud"
+                  title={t.account.welcome.button}
+                  disabled={busy}
+                  onPress={enter}
+                />
+              ) : null}
               <Button kind="secondary" icon="import" title={k.haveCopy} disabled={busy} onPress={importCopy} />
             </>
           )}
@@ -130,7 +132,7 @@ export default function WelcomeScreen() {
             </Txt>
           ) : null}
           <Txt variant="small" muted style={{ marginTop: 10, marginHorizontal: space.md, textAlign: 'center' }}>
-            {Platform.OS === 'web' ? k.noAccountWeb : k.noAccount}
+            {CAN_ENTER ? t.account.welcome.optional : Platform.OS === 'web' ? k.noAccountWeb : k.noAccount}
           </Txt>
         </View>
       </ScrollView>

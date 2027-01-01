@@ -16,6 +16,7 @@ import { body3d } from './en/body3d';
 import { ranks } from './en/ranks';
 import { intervals } from './en/intervals';
 import { machine3d } from './en/machine3d';
+import { account } from './en/account';
 import { autoBackup } from './en/auto-backup';
 import { backupLock } from './en/backup-lock';
 import { watch } from './en/watch';
@@ -84,6 +85,7 @@ export const en: Dict = {
   allSports,
   plateau,
   failed,
+  account,
   autoBackup,
   backupLock,
   watch,
@@ -133,6 +135,7 @@ export const en: Dict = {
       reloj: 'Your watch',
       cuerpo: 'Measurements and photos',
       datos: 'Your data',
+      cuenta: 'Account',
     },
     theme: {
       title: 'Appearance',

@@ -86,8 +86,10 @@ function originName(from: Origin, t: ReturnType<typeof useT>): string | null {
       return t.notices.title;
     case 'ajustes':
       return t.titles.settings;
-    case 'ajuste/[seccion]':
-      return from.params && 'seccion' in from.params && from.params.seccion === 'cuerpo' ? t.bodyLog.title : null;
+    case 'ajuste/[seccion]': {
+      const section = from.params && 'seccion' in from.params ? from.params.seccion : null;
+      return section === 'cuerpo' || section === 'cuenta' ? t.settings.sections[section] : null;
+    }
     case 'medidas':
       return t.bodyLog.measures;
     case 'nivel':

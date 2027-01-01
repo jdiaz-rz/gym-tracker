@@ -1,4 +1,4 @@
-// Las fotos del cuerpo cuando están bloqueadas: el escudo con candado y el botón para abrirlas.
+// Las fotos del cuerpo, o el código de recuperación, cuando están bloqueados: el escudo con candado y el botón para abrirlas.
 import { View } from 'react-native';
 
 import { useT } from '@/i18n';
@@ -7,9 +7,12 @@ import { Icon } from '@/ui/icon';
 import { Button, Card, Txt } from '@/ui/primitives';
 import { Shield } from '@/ui/shield';
 
-export function PhotosLocked({ onUnlock }: { onUnlock: () => void }) {
+type Texts = { locked: string; lockedHint: string; unlock: string };
+
+export function PhotosLocked({ texts, onUnlock }: { /** Si no son las fotos. */ texts?: Texts; onUnlock: () => void }) {
   const c = useTheme();
-  const k = useT().bodyLog;
+  const { bodyLog } = useT();
+  const k = texts ?? bodyLog;
   return (
     <>
       <Card
@@ -28,7 +31,7 @@ export function PhotosLocked({ onUnlock }: { onUnlock: () => void }) {
         </View>
       </Card>
       <Txt variant="small" muted style={{ marginTop: space.lg }}>
-        {k.lockWith}
+        {bodyLog.lockWith}
       </Txt>
     </>
   );

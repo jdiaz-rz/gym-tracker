@@ -5,6 +5,7 @@ import { ScrollView, type ScrollViewInstance } from 'react-native';
 
 import { useT } from '@/i18n';
 import { contentWidth, space, useTheme } from '@/theme';
+import { AccountSettings } from '@/ui/account';
 import { AlertSettings } from '@/ui/alert-settings';
 import { BodyLogSettings } from '@/ui/body-log-settings';
 import { DataSettings } from '@/ui/data-settings';
@@ -27,6 +28,7 @@ const SECTIONS = {
   reloj: WatchSettings,
   cuerpo: BodyLogSettings,
   datos: DataSettings,
+  cuenta: AccountSettings,
 } as const;
 
 type SectionId = keyof typeof SECTIONS;

@@ -12,6 +12,7 @@ import { image } from './es/image';
 import { failed } from './es/failed';
 import { record } from './es/record';
 import { routeFile } from './es/route-file';
+import { account } from './es/account';
 import { autoBackup } from './es/auto-backup';
 import { backupLock } from './es/backup-lock';
 import { watch } from './es/watch';
@@ -82,6 +83,7 @@ export const es = {
   allSports,
   plateau,
   failed,
+  account,
   autoBackup,
   backupLock,
   watch,
@@ -132,6 +134,7 @@ export const es = {
       reloj: 'Tu reloj',
       cuerpo: 'Medidas y fotos',
       datos: 'Tus datos',
+      cuenta: 'Cuenta',
     },
     theme: {
       title: 'Apariencia',

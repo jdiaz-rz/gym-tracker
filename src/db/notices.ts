@@ -1,13 +1,17 @@
 // Todos los avisos pendientes, de cualquier deporte, y los que ya se vieron. Cada uno sale de lo mismo que lo muestra.
 import type { SQLiteDatabase } from 'expo-sqlite';
 
+import { cloudNotice } from '@/domain/cloud-server';
 import { needsCheck } from '@/domain/discomfort';
 import { type NoticeGroup, type Pending, keysOf } from '@/domain/notices';
 import { OUTING_SPORTS } from '@/domain/sports';
+import { localDate } from '@/domain/logging';
+import { daysBetween } from '@/domain/records';
 import { missedDays, weekStartOf } from '@/domain/week';
 
 import { getAutoBackup } from './auto-backup';
 import { getBackupStatus, hasTrained } from './backup';
+import { getCloudState } from './cloud-code';
 import { loadBody } from './discomfort';
 import { getMonthOffer } from './month';
 import { loadOutingWeek } from './outing-week';
@@ -49,6 +53,13 @@ async function gymNotices(db: SQLiteDatabase, today: string): Promise<string[][]
   return all;
 }
 
+async function cloudNotices(db: SQLiteDatabase, today: string): Promise<string[][]> {
+  const state = await getCloudState(db);
+  const what = cloudNotice(state, state.last ? daysBetween(localDate(new Date(state.last)), today) : null);
+  // El código es siempre el mismo; lo demás vuelve a ser nuevo si pasó después de otra copia.
+  return what ? [[what === 'codigo' ? 'nube:codigo' : `nube:${what}:${state.last}`]] : [];
+}
+
 async function dataNotices(db: SQLiteDatabase, today: string, canAuto: boolean): Promise<string[][]> {
   const auto = await getAutoBackup(db);
   if (canAuto && auto.on === null && (await hasTrained(db))) return [['copia_sola']];
@@ -74,7 +85,7 @@ export async function loadNotices(db: SQLiteDatabase, today: string, canAuto: bo
       hasPlan && loose ? [`suelta:${loose.id}`] : [],
     ]);
   }
-  add('datos', await dataNotices(db, today, canAuto));
+  for (const all of [await cloudNotices(db, today), await dataNotices(db, today, canAuto)]) add('datos', all);
   return pending;
 }
 

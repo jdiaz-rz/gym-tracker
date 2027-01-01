@@ -14,6 +14,7 @@ export function ImportPreview({
   copy,
   bodyPhotos,
   busy,
+  loose,
   onReplace,
   onCancel,
 }: {
@@ -24,6 +25,8 @@ export function ImportPreview({
   /** Fotos del cuerpo que trae la copia. */
   bodyPhotos: number;
   busy: boolean;
+  /** Suelta en la pantalla y no dentro de un panel. */
+  loose?: boolean;
   onReplace: () => void;
   onCancel: () => void;
 }) {
@@ -41,7 +44,7 @@ export function ImportPreview({
         padding: space.md,
         gap: 6,
         borderRadius: radius.md,
-        backgroundColor: isCopy ? c.border : c.surface,
+        backgroundColor: isCopy ? c.border : loose ? c.panel : c.surface,
       }}>
       <Txt variant="small" style={{ fontWeight: '600', color: isCopy ? c.tone('#FFFFFF') : c.textMuted }}>
         {title}
@@ -57,7 +60,12 @@ export function ImportPreview({
     </View>
   );
   return (
-    <View style={{ padding: 14, borderRadius: 18, backgroundColor: c.panel }}>
+    <View
+      style={{
+        padding: loose ? space.lg : 14,
+        borderRadius: loose ? radius.lg : 18,
+        backgroundColor: loose ? c.surface : c.panel,
+      }}>
       <Txt variant="subheading">{b.copyOf(shortDate(date, t))}</Txt>
       {copy.lastSession ? (
         <Txt variant="small" muted style={{ marginTop: 2 }}>

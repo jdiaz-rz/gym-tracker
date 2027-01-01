@@ -13,6 +13,7 @@ const ORDER = [
   'molestia',
   'nota',
   'descarga',
+  'nube',
   'copia_fallida',
   'copia_sola',
   'copia',

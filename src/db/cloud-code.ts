@@ -7,13 +7,15 @@ import type { CloudFail } from '@/domain/cloud-server';
 import { getSetting, setSetting } from './settings';
 
 const CODE = 'cloud_code';
+/** La persona dijo que ya lo guardó fuera del celular. */
+const CODE_SAVED = 'cloud_code_saved';
 /** Este celular es el que sube, y quién entró. Sin esto no sube nada, aunque haya una sesión. */
 const USER = 'cloud_user';
 const LAST = 'cloud_last';
 /** Huella de los datos de la última subida: al importar se olvida, porque ya son otros. */
 export const CLOUD_MARK = 'cloud_mark';
 const FAILED = 'cloud_failed';
-export const CLOUD_KEYS = [CODE, USER, LAST, CLOUD_MARK, FAILED];
+export const CLOUD_KEYS = [CODE, CODE_SAVED, USER, LAST, CLOUD_MARK, FAILED];
 
 /** null: todavía no tiene. */
 export const getCloudCode = (db: SQLiteDatabase) => getSetting(db, CODE);
@@ -24,17 +26,29 @@ export async function keepCloudCode(db: SQLiteDatabase, code: string): Promise<s
   return (await getCloudCode(db))!;
 }
 
+export const codeWasSaved = (db: SQLiteDatabase) => setSetting(db, CODE_SAVED, 'si');
+
+/** Con el que se abrió la copia que se trajo: queda como el de este celular, y la persona ya lo tiene guardado. */
+export async function setTypedCode(db: SQLiteDatabase, code: string): Promise<void> {
+  await setSetting(db, CODE, code);
+  await codeWasSaved(db);
+}
+
 export type CloudState = {
   /** De quién es lo que sube este celular. null: no sube. */
   user: string | null;
   last: string | null;
   mark: string | null;
   failed: CloudFail | null;
+  /** El código ya está guardado fuera del celular. */
+  codeSaved: boolean;
 };
 
 export async function getCloudState(db: SQLiteDatabase): Promise<CloudState> {
-  const [user, last, mark, failed] = await Promise.all([USER, LAST, CLOUD_MARK, FAILED].map((k) => getSetting(db, k)));
-  return { user, last, mark, failed: failed as CloudFail | null };
+  const [user, last, mark, failed, saved] = await Promise.all(
+    [USER, LAST, CLOUD_MARK, FAILED, CODE_SAVED].map((k) => getSetting(db, k)),
+  );
+  return { user, last, mark, failed: failed as CloudFail | null, codeSaved: saved !== null };
 }
 
 const forget = (db: SQLiteDatabase, keys: string[]) =>

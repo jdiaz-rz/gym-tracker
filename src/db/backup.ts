@@ -12,6 +12,7 @@ import {
   shouldRemind,
 } from '@/domain/backup';
 import { localDate } from '@/domain/logging';
+import { daysBetween } from '@/domain/records';
 
 import { fixCatalog, markTimed } from './catalog-fixes';
 import { storeRoutineTextsInSpanish } from './factory-names';
@@ -20,7 +21,7 @@ import { fixRestRanges } from './rest';
 import { FOLDER_KEYS, getAutoFolder } from './auto-folder';
 import { getAutoBackup, keepingOwn } from './auto-backup';
 import { LOCK_KEYS } from './backup-lock';
-import { CLOUD_KEYS } from './cloud-code';
+import { CLOUD_KEYS, getCloudState } from './cloud-code';
 import { getSetting, setSetting } from './settings';
 
 export async function schemaVersion(db: SQLiteDatabase): Promise<number> {
@@ -148,7 +149,10 @@ export async function getBackupStatus(db: SQLiteDatabase, today: string): Promis
   /** La que cuenta para el aviso. */
   const counted = auto.on ? (shared ?? auto.since) : lastBackup;
   /** Ya queda fuera del celular: no hay nada que recordar. */
-  const away = auto.on && auto.last !== null && !!(await getAutoFolder(db))?.cloud;
+  const inCloud = (await getCloudState(db)).last;
+  const away =
+    (auto.on && auto.last !== null && !!(await getAutoFolder(db))?.cloud) ||
+    (inCloud !== null && daysBetween(localDate(new Date(inCloud)), today) < OUTSIDE_AFTER_DAYS);
   const snoozedUntil = await getSetting(db, 'backup_snooze');
   const first = await db.getFirstAsync<{ date: string | null }>(
     `SELECT MIN(date) AS date FROM (

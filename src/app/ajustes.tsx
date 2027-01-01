@@ -6,6 +6,7 @@ import { Pressable, ScrollView, View } from 'react-native';
 import { APP_VERSION } from '@/ui/this-phone';
 
 import { getBodyLog } from '@/db/body-log';
+import { type CloudState, getCloudState } from '@/db/cloud-code';
 import { type DeloadSettings, getDeloadSettings } from '@/db/deload';
 import { type Body, loadBody } from '@/db/discomfort';
 import { getProfile } from '@/db/profile';
@@ -19,7 +20,10 @@ import type { Profile } from '@/domain/profile';
 import { formatRest } from '@/domain/routine';
 import { useT } from '@/i18n';
 import { contentWidth, radius, space, useTheme } from '@/theme';
+import { accountDetail } from '@/ui/account';
 import { BackupSection } from '@/ui/backup-section';
+import { CAN_ENTER } from '@/ui/cloud-enter';
+import { useCloudVersion } from '@/ui/cloud-sync';
 import { deloadDetail } from '@/ui/deload-ui';
 import { discomfortDetail } from '@/ui/discomfort-ui';
 import { Icon, type IconName } from '@/ui/icon';
@@ -43,6 +47,7 @@ type Status = {
   plates: PlateSetup;
   watch: boolean;
   bodyLog: boolean;
+  cloud: CloudState;
 };
 
 /** Los renglones ya traen su aire. */
@@ -63,10 +68,13 @@ export default function SettingsScreen() {
   // Sin nivel a la vista también se dice «Oculto».
   const gains = useGains(today);
   const news = useNews();
+  const cloudVersion = useCloudVersion();
   const fold = useFold<'tema' | 'idioma' | 'calendario' | '3d' | 'copia'>();
 
   useFocusEffect(
     useCallback(() => {
+      // También cambia al subir una copia a la nube.
+      if (cloudVersion < 0) return;
       let alive = true;
       Promise.all([
         getDeloadSettings(db),
@@ -75,14 +83,15 @@ export default function SettingsScreen() {
         getSetting(db, PLATES_KEY),
         isWatchOn(db),
         getBodyLog(db, today),
+        getCloudState(db),
       ]).then(
-        ([deload, profile, body, plates, watch, bodyLog]) =>
-          alive && setS({ deload, profile, body, plates: parseSetup(plates), watch, bodyLog: bodyLog.on }),
+        ([deload, profile, body, plates, watch, bodyLog, cloud]) =>
+          alive && setS({ deload, profile, body, plates: parseSetup(plates), watch, bodyLog: bodyLog.on, cloud }),
       );
       return () => {
         alive = false;
       };
-    }, [db, today]),
+    }, [db, today, cloudVersion]),
   );
 
   const setup = s?.plates ?? parseSetup(null);
@@ -192,6 +201,14 @@ export default function SettingsScreen() {
 
       <SectionLabel>{k.groups.data}</SectionLabel>
       <RowsCard style={FLAT}>
+        {CAN_ENTER ? (
+          <SettingRow
+            icon="cloud"
+            title={k.sections.cuenta}
+            detail={accountDetail(s?.cloud ?? null, today, t)}
+            onPress={open('cuenta')}
+          />
+        ) : null}
         <BackupSection {...fold('copia')} />
         <SettingRow icon="lock" title={t.privacy.mine.page} detail={t.privacy.mine.row} onPress={open('datos')} />
         <SettingRow

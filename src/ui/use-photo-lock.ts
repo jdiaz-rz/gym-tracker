@@ -1,4 +1,4 @@
-// El candado de las fotos del cuerpo: se abre con la huella, la cara o el PIN del celular, y se cierra al salir.
+// El candado de las fotos del cuerpo y del código de recuperación: se abre con la huella, la cara o el PIN del celular, y se cierra al salir.
 import * as LocalAuthentication from 'expo-local-authentication';
 import { useFocusEffect } from 'expo-router';
 import { useState, useSyncExternalStore } from 'react';
@@ -16,9 +16,9 @@ const canLock = async () =>
   (await LocalAuthentication.getEnrolledLevelAsync()) !== LocalAuthentication.SecurityLevel.NONE;
 
 /** Pide la huella o el PIN. Sin ninguno puesto en el celular no hay qué pedir. */
-export async function askUnlock(): Promise<boolean> {
+export async function askUnlock(why = texts().bodyLog.unlockTitle): Promise<boolean> {
   if (!(await canLock())) return true;
-  return (await LocalAuthentication.authenticateAsync({ promptMessage: texts().bodyLog.unlockTitle })).success;
+  return (await LocalAuthentication.authenticateAsync({ promptMessage: why })).success;
 }
 
 type LockState = {
@@ -30,7 +30,7 @@ type LockState = {
 };
 
 /** El candado sin React, para poder probarlo. Funciona mientras alguien lo mira (`subscribe`). */
-export function createPhotoLock() {
+export function createPhotoLock(why?: () => string) {
   let state: LockState = { lockable: null, open: false, covered: false };
   let picking = false;
   let onChange: () => void = () => undefined;
@@ -60,7 +60,7 @@ export function createPhotoLock() {
         listener.remove();
       };
     },
-    /** Mientras Fotos es la pantalla de encima no sale en capturas. Si otra la tapa, se cierra y eso termina. */
+    /** Mientras es la pantalla de encima no sale en capturas. Si otra la tapa, se cierra y eso termina. */
     shown: () => {
       PrivateScreen?.hide(true).catch(() => undefined);
       return () => {
@@ -68,7 +68,7 @@ export function createPhotoLock() {
         PrivateScreen?.hide(false).catch(() => undefined);
       };
     },
-    unlock: async () => set({ open: await askUnlock().catch(() => false) }),
+    unlock: async () => set({ open: await askUnlock(why?.()).catch(() => false) }),
     /** Corre algo que abre otra app (la cámara, la galería) sin que se cierre el candado. */
     whilePicking: async <T>(task: () => Promise<T>): Promise<T> => {
       picking = true;
@@ -83,8 +83,9 @@ export function createPhotoLock() {
 
 export type PhotoLock = ReturnType<typeof createPhotoLock>;
 
-export function usePhotoLock() {
-  const [lock] = useState(createPhotoLock);
+/** `why`: lo que dice la ventana de la huella. */
+export function usePhotoLock(why?: () => string) {
+  const [lock] = useState(() => createPhotoLock(why));
   useFocusEffect(lock.shown);
   const { lockable, open, covered } = useSyncExternalStore(lock.subscribe, lock.get, lock.get);
   return { lockable, open: lockable === false || (lockable === true && open), covered, lock };

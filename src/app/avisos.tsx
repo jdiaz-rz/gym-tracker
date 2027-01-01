@@ -9,6 +9,7 @@ import { OUTING_SPORTS, type OutingSportId } from '@/domain/sports';
 import { useT } from '@/i18n';
 import { contentWidth, space, useTheme } from '@/theme';
 import { BackupReminder } from '@/ui/backup-reminder';
+import { CloudNotices } from '@/ui/cloud-notice';
 import { GymNotices } from '@/ui/gym-notices';
 import { Icon, type IconName } from '@/ui/icon';
 import { MonthOffer } from '@/ui/month-parts';
@@ -124,6 +125,7 @@ export default function NoticesScreen() {
             'export',
             k.data,
             <NoticeStack flush>
+              <CloudNotices />
               <BackupReminder />
             </NoticeStack>,
           )}

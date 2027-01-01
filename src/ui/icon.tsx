@@ -164,6 +164,23 @@ const EXTRA = {
     ['path', { d: 'M12 20L3.500 11.500V7L7 4l5 3 5-3 3.500 3v4.500z' }],
     ['path', { stroke: '#b32424', strokeWidth: 1.7, d: 'M3.800 11.800h4.700l1.500-3 2.500 5.500 1.500-2.500h6' }],
   ],
+  /** La copia que sube a la nube. */
+  cloud: [
+    [
+      'path',
+      { d: 'M6.500 19L3 16v-3.500l3.250-2.250L8 6.250 12.500 4.500 16.750 6.750 17.500 10 21 12.250V16l-3.500 3z' },
+    ],
+    [
+      'path',
+      {
+        fill: 'currentColor',
+        fillOpacity: 0.18,
+        stroke: 'none',
+        d: 'M12.500 4.500L16.750 6.750 17.500 10 21 12.250V16l-3.500 3h-5z',
+      },
+    ],
+    ['path', { stroke: '#b32424', strokeWidth: 2.2, d: 'M12 16.250V10.500M9.250 13L12 10.250 14.750 13' }],
+  ],
   /** Una hoja con algo escrito. */
   note: [
     ['path', { d: 'M4.750 3h10l4.500 4.500V21H4.750z' }],

@@ -126,6 +126,7 @@ export default function RootLayout() {
                     <Stack.Screen name="titulo" options={{ headerShown: false, animation: 'fade' }} />
                     <Stack.Screen name="ajustes" options={{ title: t.titles.settings }} />
                     <Stack.Screen name="ajuste/[seccion]" options={{ title: '' }} />
+                    <Stack.Screen name="codigo" options={{ title: t.account.code.title }} />
                     <Stack.Screen name="problema" options={{ title: t.problem.title }} />
                     <Stack.Screen name="novedades" options={{ title: t.news.title }} />
                     <Stack.Screen name="politica" options={{ title: t.privacy.legal.title }} />

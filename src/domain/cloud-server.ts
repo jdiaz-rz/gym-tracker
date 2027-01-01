@@ -19,6 +19,23 @@ export class CloudError extends Error {
 export type CloudSession = { refresh: string; user: string; email: string };
 export type CloudPass = CloudSession & { access: string; /** Cuándo se vence, en milisegundos. */ until: number };
 
+/** Lo que hay que decir de la nube, de más a menos importante. `no-llega`: lleva días sin recibir copias. */
+export type CloudNotice = 'otro-celular' | 'sesion' | 'no-llega' | 'codigo';
+
+/** Un rato sin internet no se avisa: la copia sube sola después. */
+const LATE_DAYS = 7;
+
+/** `days`: los que tiene la última copia; null si no hay ninguna. */
+export function cloudNotice(
+  state: { user: string | null; failed: CloudFail | null; codeSaved: boolean },
+  days: number | null,
+): CloudNotice | null {
+  if (!state.user) return null;
+  if (state.failed === 'otro-celular' || state.failed === 'sesion') return state.failed;
+  if (state.failed && (state.failed === 'grande' || days === null || days >= LATE_DAYS)) return 'no-llega';
+  return state.codeSaved ? null : 'codigo';
+}
+
 type Json = Record<string, unknown> | null;
 const text = (v: unknown): string | null => (typeof v === 'string' && v !== '' ? v : null);
 
