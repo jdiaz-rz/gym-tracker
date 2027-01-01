@@ -6,15 +6,15 @@ import { useCallback, useState } from 'react';
 import { type CloudState, getCloudState } from '@/db/cloud-code';
 import { type CloudNotice, cloudNotice } from '@/domain/cloud-server';
 import { useT } from '@/i18n';
-import { daysAgo } from '@/ui/backup-section';
 import { CAN_ENTER, forgetGoogle } from '@/ui/cloud-enter';
 import { leaveCloud, useCloudVersion } from '@/ui/cloud-sync';
+import { daysAgo } from '@/ui/copy-when';
 import { Notice, NoticeText, Pair } from '@/ui/notices';
 import { Button } from '@/ui/primitives';
 import { useFail } from '@/ui/use-fail';
 import { useToday } from '@/ui/use-today';
 
-const toAccount = () => router.push({ pathname: '/ajuste/[seccion]', params: { seccion: 'cuenta' } });
+const toAccount = () => router.push('/cuenta');
 
 export function CloudNotices() {
   const db = useSQLiteContext();
@@ -49,8 +49,8 @@ export function CloudNotices() {
   switch (what) {
     case 'otro-celular':
       return (
-        <Notice id="nube" icon="urgent" warn title={n.moved} detail={n.movedDetail}>
-          <NoticeText>{`${n.movedText} ${k.moved.notYou}`}</NoticeText>
+        <Notice id="nube" icon="swapDay" warn title={n.moved} detail={n.movedDetail}>
+          <NoticeText>{n.movedText}</NoticeText>
           <Pair>
             {see}
             <Button kind="secondary" title={k.leaveYes} onPress={leave} />
@@ -62,7 +62,7 @@ export function CloudNotices() {
         <Notice id="nube" icon="urgent" warn title={n.again} detail={n.againDetail}>
           <NoticeText>{n.againText}</NoticeText>
           <Pair>
-            {see}
+            <Button title={n.enter} onPress={toAccount} />
             <Button kind="secondary" title={k.leaveYes} onPress={leave} />
           </Pair>
         </Notice>

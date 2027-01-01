@@ -30,8 +30,9 @@ type LockState = {
 };
 
 /** El candado sin React, para poder probarlo. Funciona mientras alguien lo mira (`subscribe`). */
-export function createPhotoLock(why?: () => string) {
-  let state: LockState = { lockable: null, open: false, covered: false };
+/** `open`: empieza abierto, porque lo que guarda se acaba de crear aquí. */
+export function createPhotoLock(why?: () => string, open = false) {
+  let state: LockState = { lockable: null, open, covered: false };
   let picking = false;
   let onChange: () => void = () => undefined;
   const set = (next: Partial<LockState>) => {
@@ -83,9 +84,9 @@ export function createPhotoLock(why?: () => string) {
 
 export type PhotoLock = ReturnType<typeof createPhotoLock>;
 
-/** `why`: lo que dice la ventana de la huella. */
-export function usePhotoLock(why?: () => string) {
-  const [lock] = useState(() => createPhotoLock(why));
+/** `why`: lo que dice la ventana de la huella. `startsOpen`: ver `createPhotoLock`. */
+export function usePhotoLock(why?: () => string, startsOpen = false) {
+  const [lock] = useState(() => createPhotoLock(why, startsOpen));
   useFocusEffect(lock.shown);
   const { lockable, open, covered } = useSyncExternalStore(lock.subscribe, lock.get, lock.get);
   return { lockable, open: lockable === false || (lockable === true && open), covered, lock };

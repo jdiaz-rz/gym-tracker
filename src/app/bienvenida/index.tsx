@@ -11,10 +11,11 @@ import { useT } from '@/i18n';
 import { contentWidth, space, useTheme } from '@/theme';
 import { pickBackupText } from '@/ui/backup-files';
 import { lockedCopy } from '@/ui/backup-lock';
-import { OpenLocked } from '@/ui/backup-lock-panels';
+import { OpenLocked } from '@/ui/backup-password';
 import { CAN_ENTER } from '@/ui/cloud-enter';
 import { copyArrived } from '@/ui/copy-arrived';
 import { LogoWithName } from '@/ui/logo';
+import { TextButton } from '@/ui/pieces';
 import { Button, Txt } from '@/ui/primitives';
 import { askData } from '@/ui/privacy-gate';
 import { useRestTimer } from '@/ui/rest-timer';
@@ -72,6 +73,9 @@ export default function WelcomeScreen() {
     }
   };
 
+  if (closed)
+    return <OpenLocked file={closed} onOpen={(text) => bring(async () => text)} onCancel={() => setClosed(null)} />;
+
   // La palabra más larga no se parte: en un celular angosto la frase se achica.
   const longest = Math.max(...k.headline.map((line) => line.length));
   const size = Math.min(68, Math.floor((Math.min(width, 520) - space.xl * 2) / (longest * 0.6)));
@@ -106,20 +110,15 @@ export default function WelcomeScreen() {
           <Txt style={{ marginTop: space.lg, fontSize: 17, lineHeight: 25, color: c.textSoft }}>{k.text}</Txt>
         </View>
         <View style={{ paddingHorizontal: space.md, paddingBottom: insets.bottom + space.xl, gap: space.sm }}>
-          {closed ? (
-            <OpenLocked file={closed} onOpen={(text) => bring(async () => text)} onCancel={() => setClosed(null)} />
+          {CAN_ENTER ? (
+            <>
+              <Button icon="cloud" title={t.account.welcome.button} disabled={busy} onPress={enter} />
+              <Button kind="secondary" title={t.account.welcome.without} disabled={busy} onPress={start} />
+              <TextButton title={t.account.welcome.file} onPress={importCopy} />
+            </>
           ) : (
             <>
               <Button title={k.start} disabled={busy} onPress={start} />
-              {CAN_ENTER ? (
-                <Button
-                  kind="secondary"
-                  icon="cloud"
-                  title={t.account.welcome.button}
-                  disabled={busy}
-                  onPress={enter}
-                />
-              ) : null}
               <Button kind="secondary" icon="import" title={k.haveCopy} disabled={busy} onPress={importCopy} />
             </>
           )}

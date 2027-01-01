@@ -14,7 +14,7 @@ import { AskAutoBackup, AutoBackupFailed } from '@/ui/auto-backup-cards';
 import { CAN_AUTO_BACKUP } from '@/ui/auto-place';
 import { exportBackup } from '@/ui/backup-files';
 import { useT } from '@/i18n';
-import { daysAgo } from '@/ui/backup-section';
+import { daysAgo } from '@/ui/copy-when';
 import { Notice, NoticeSlot, NoticeText, Pair } from '@/ui/notices';
 import { Button, Txt } from '@/ui/primitives';
 import { UndoLine } from '@/ui/undo-line';

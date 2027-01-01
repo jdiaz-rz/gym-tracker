@@ -32,6 +32,8 @@ export function SettingRow({
   ready,
   tight,
   faint,
+  warn,
+  plain,
   below,
   onPress,
 }: {
@@ -47,10 +49,15 @@ export function SettingRow({
   tight?: boolean;
   /** Apagado: ahora no se puede usar. */
   faint?: boolean;
+  /** `value`, o si no hay `detail`, pide atención. */
+  warn?: boolean;
+  /** Hace algo aquí mismo: no lleva a otra pantalla. */
+  plain?: boolean;
   /** Un dibujo debajo, dentro del mismo renglón. */
   below?: ReactNode;
   onPress?: () => void;
 }) {
+  const c = useTheme();
   const isSwitch = on !== undefined;
   const body = (
     <>
@@ -58,7 +65,7 @@ export function SettingRow({
       <View style={{ flex: 1, gap: 1 }}>
         <Txt variant="subheading">{title}</Txt>
         {detail ? (
-          <Txt variant="small" muted>
+          <Txt variant="small" style={{ color: warn && !value ? c.warning : c.textMuted }}>
             {detail}
           </Txt>
         ) : null}
@@ -76,8 +83,8 @@ export function SettingRow({
   const row = (
     <>
       {body}
-      <RowValue>{value}</RowValue>
-      {isSwitch ? <Switch on={on} /> : <Icon name="forward" size={20} />}
+      <RowValue warn={warn}>{value}</RowValue>
+      {isSwitch ? <Switch on={on} /> : plain ? null : <Icon name="forward" size={20} />}
     </>
   );
   return (

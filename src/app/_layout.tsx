@@ -126,7 +126,13 @@ export default function RootLayout() {
                     <Stack.Screen name="titulo" options={{ headerShown: false, animation: 'fade' }} />
                     <Stack.Screen name="ajustes" options={{ title: t.titles.settings }} />
                     <Stack.Screen name="ajuste/[seccion]" options={{ title: '' }} />
+                    <Stack.Screen name="cuenta" options={{ headerShown: false }} />
                     <Stack.Screen name="codigo" options={{ title: t.account.code.title }} />
+                    <Stack.Screen name="copia/index" options={{ title: t.settings.groups.backup }} />
+                    <Stack.Screen name="copia/exportar" options={{ title: t.backup.export }} />
+                    <Stack.Screen name="copia/importar" options={{ headerShown: false }} />
+                    <Stack.Screen name="copia/clave" options={{ title: t.backupLock.new }} />
+                    <Stack.Screen name="copia/carpeta" options={{ title: t.autoBackup.folder }} />
                     <Stack.Screen name="problema" options={{ title: t.problem.title }} />
                     <Stack.Screen name="novedades" options={{ title: t.news.title }} />
                     <Stack.Screen name="politica" options={{ title: t.privacy.legal.title }} />

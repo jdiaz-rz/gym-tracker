@@ -1,7 +1,7 @@
 // El aviso de que algo no se pudo hacer, arriba y encima de todo. Se va solo.
-import { useSegments } from 'expo-router';
+import { router, useSegments } from 'expo-router';
 import { useEffect } from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useT } from '@/i18n';
@@ -18,10 +18,11 @@ export function AppFailNotice() {
   useEffect(watchFailures, []);
   const where = useSegments().join('/');
   useEffect(() => notePlace(where), [where]);
-  return <FailNotice />;
+  return <FailNotice onTell={where === 'problema' ? undefined : () => router.push('/problema')} />;
 }
 
-export function FailNotice() {
+/** `onTell`: lleva a contarlo. Desde una ventana no se puede, porque taparía la pantalla. */
+export function FailNotice({ onTell }: { onTell?: () => void }) {
   const c = useTheme();
   const t = useT();
   const k = t.failed.action;
@@ -63,9 +64,19 @@ export function FailNotice() {
           <View style={{ flex: 1, gap: 3 }}>
             <Txt variant="subheading">{k.title}</Txt>
             <Txt variant="small">{k.text}</Txt>
-            <Txt variant="small" muted numberOfLines={2}>
-              {t.failed.detail(failure.why)}
-            </Txt>
+            {onTell ? (
+              <Pressable
+                accessibilityRole="link"
+                onPress={() => {
+                  closeFailure();
+                  onTell();
+                }}
+                style={({ pressed }) => ({ minHeight: 44, justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
+                <Txt variant="small" style={{ fontWeight: '600', textDecorationLine: 'underline' }}>
+                  {t.problem.tell}
+                </Txt>
+              </Pressable>
+            ) : null}
           </View>
           <IconButton icon="close" label={t.common.close} onPress={closeFailure} />
         </View>

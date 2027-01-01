@@ -158,8 +158,6 @@ export const en: Dict = {
     detail: {
       restAuto: 'Starts when you save a set',
       restManual: 'Starts when you tap “Rest”',
-      lastBackup: (ago) => `Last backup: ${ago}`,
-      noBackup: 'You haven’t made a backup yet',
     },
     language: {
       auto: 'Automatic',
@@ -246,9 +244,20 @@ export const en: Dict = {
     },
   },
   backup: {
-    onlyHere: (web) =>
-      `Your data is stored on this ${web ? 'browser' : 'phone'}. Save a backup to Drive or your email so you don’t lose it.`,
-    export: 'Export backup',
+    row: 'Automatic, with a password or by hand',
+    none: 'You don’t have any backup',
+    noneWhy: 'If you lose your phone, you lose everything you logged.',
+    lastIn: (place) => `The last one, in ${place}`,
+    lastByHand: 'The last one made',
+    here: (ago) =>
+      `It’s on this same phone. Save another one off it: ${ago ? `the last one was ${ago}` : 'you don’t have any yet'}.`,
+    send: 'Send to Drive or email',
+    byHand: 'By hand',
+    exportHint: 'To Drive, to your email or to the phone',
+    importHint: 'Compares it with what you have before changing anything',
+    cloud: 'Cloud copy',
+    cloudHint: 'Sign in and it comes back on another phone',
+    export: 'Export a backup',
     where: 'Where do you save it?',
     onDevice: 'On the phone',
     onDeviceIn: (folder) => `On the phone (${folder})`,

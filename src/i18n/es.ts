@@ -158,8 +158,6 @@ export const es = {
     detail: {
       restAuto: 'Empieza solo al guardar una serie',
       restManual: 'Empieza al tocar «Descansar»',
-      lastBackup: (ago: string) => `Última copia: ${ago}`,
-      noBackup: 'Todavía no has hecho una copia',
     },
     language: {
       auto: 'Automático',
@@ -248,9 +246,20 @@ export const es = {
     },
   },
   backup: {
-    onlyHere: (web: boolean) =>
-      `Tus datos se guardan en este ${web ? 'navegador' : 'celular'}. Guarda una copia en Drive o en tu correo para no perderlos.`,
-    export: 'Exportar copia',
+    row: 'Automática, con contraseña o a mano',
+    none: 'No tienes ninguna copia',
+    noneWhy: 'Si pierdes el celular, pierdes todo lo que anotaste.',
+    lastIn: (place: string) => `La última, en ${place}`,
+    lastByHand: 'La última que se hizo',
+    here: (ago: string | null) =>
+      `Está en este mismo celular. Guarda otra por fuera: ${ago ? `la última fue ${ago}` : 'todavía no tienes ninguna'}.`,
+    send: 'Mandar a Drive o al correo',
+    byHand: 'A mano',
+    exportHint: 'A Drive, al correo o al celular',
+    importHint: 'La compara con lo que tienes antes de cambiar algo',
+    cloud: 'Copia en la nube',
+    cloudHint: 'Entra con tu cuenta y vuelve en otro celular',
+    export: 'Exportar una copia',
     where: '¿Dónde la guardas?',
     onDevice: 'En el celular',
     onDeviceIn: (folder: string) => `En el celular (${folder})`,

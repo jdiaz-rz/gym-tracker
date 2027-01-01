@@ -1,5 +1,6 @@
 /// <reference types="node" />
 import { exportData, getBackupStatus, getSnapshotDate, importData, markExported, undoImport } from '../backup';
+import { setAutoBackup } from '../auto-backup';
 import { getMachineInfo, setMachineNote, setMachinePhoto } from '../machine';
 import { migrate } from '../migrations';
 import { listGoals, saveGoal } from '../progress';
@@ -94,6 +95,20 @@ describe('copia de seguridad', () => {
       lastBackup: later,
       remind: false,
       outside: null,
+      onlyHere: false,
     });
+  });
+
+  it('dice si la automática solo está en este celular', async () => {
+    const db = await fresh();
+    await log(db, '2026-12-01', 80);
+    const onlyHere = async (today: string) => (await getBackupStatus(db, today)).onlyHere;
+    await setAutoBackup(db, true, NOW);
+    expect(await onlyHere('2026-12-20')).toBe(true);
+    await markExported(db, '2026-12-20T12:00:00.000Z', true);
+    expect(await onlyHere('2026-12-25')).toBe(false);
+    expect(await onlyHere('2027-01-25')).toBe(true);
+    await setAutoBackup(db, false, NOW);
+    expect(await onlyHere('2027-01-25')).toBe(false);
   });
 });

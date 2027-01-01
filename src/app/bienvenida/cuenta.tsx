@@ -1,32 +1,37 @@
-// Desde la bienvenida, en un celular nuevo: entrar con la cuenta y traer la copia antes de empezar.
+// Desde la bienvenida: crear la cuenta o entrar y, en un celular nuevo, traer la copia antes de empezar.
 import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useState } from 'react';
-import { ScrollView, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { View } from 'react-native';
 
+import { markWelcomed } from '@/db/welcome';
+import type { BackupSummary } from '@/domain/backup';
 import { useT } from '@/i18n';
-import { contentWidth, space, useTheme } from '@/theme';
-import { AccountFound } from '@/ui/account-found';
+import { space } from '@/theme';
+import { AccountFound, CopyIsBack } from '@/ui/account-found';
 import { GoogleButton, ProblemText, WhatGoes, useEnter } from '@/ui/account-parts';
 import { forgetGoogle } from '@/ui/cloud-enter';
+import { IconShield } from '@/ui/cloud-pieces';
 import { getSession } from '@/ui/cloud-server';
 import { leaveCloud } from '@/ui/cloud-sync';
 import { copyArrived } from '@/ui/copy-arrived';
-import { Icon } from '@/ui/icon';
+import { Page } from '@/ui/page';
 import { TextButton } from '@/ui/pieces';
-import { Button, Card, ScreenTitle, Txt } from '@/ui/primitives';
+import { Button, Card, Txt } from '@/ui/primitives';
 import { useRestTimer } from '@/ui/rest-timer';
+import { Reason, RowsCard } from '@/ui/setting-rows';
 
 export default function WelcomeAccountScreen() {
-  const c = useTheme();
   const db = useSQLiteContext();
   const rest = useRestTimer();
-  const insets = useSafeAreaInsets();
   const t = useT();
   const k = t.account;
+  const w = k.welcome;
+  const back = { onPress: () => router.back() };
   /** Entró, pero la cuenta no tenía copias: con qué correo fue. */
   const [empty, setEmpty] = useState<string | null>(null);
+  /** La copia que se acaba de traer. */
+  const [brought, setBrought] = useState<BackupSummary | null>(null);
   const flow = useEnter(async () => setEmpty((await getSession())?.email ?? ''));
   const leave = async () => {
     await leaveCloud(db);
@@ -34,54 +39,55 @@ export default function WelcomeAccountScreen() {
     flow.close();
     setEmpty(null);
   };
+  if (brought) return <CopyIsBack copy={brought} go={w.go} onGo={() => copyArrived(db, rest.refresh)} />;
+  if (flow.found)
+    return (
+      <AccountFound
+        first
+        found={flow.found}
+        // Si se cierra la app antes de «Seguir», ya no vuelve a la bienvenida.
+        onArrived={() => markWelcomed(db)}
+        onBrought={setBrought}
+        onKept={flow.close}
+        onCancel={leave}
+        onBack={leave}
+      />
+    );
+  if (empty !== null)
+    return (
+      <Page
+        badge={<IconShield icon="cloud" height={96} />}
+        title={w.empty}
+        text={
+          <>
+            {w.emptyWith} <Txt style={{ fontWeight: '600' }}>{empty}</Txt>.
+          </>
+        }
+        foot={
+          <>
+            <Button title={w.go} onPress={() => router.replace('/bienvenida/unidad')} />
+            <TextButton title={w.other} onPress={leave} />
+          </>
+        }>
+        <RowsCard style={{ marginTop: space.xl, paddingVertical: 0 }}>
+          <Reason icon="ordered" {...w.alone} />
+          <Reason icon="lock" {...w.code} />
+        </RowsCard>
+      </Page>
+    );
   return (
-    <ScrollView
-      style={{ flex: 1, backgroundColor: c.background }}
-      keyboardShouldPersistTaps="handled"
-      automaticallyAdjustKeyboardInsets
-      contentContainerStyle={[
-        contentWidth,
-        { padding: space.xl, paddingTop: insets.top + space.xl, paddingBottom: insets.bottom + space.xxl },
-      ]}>
-      <ScreenTitle>{k.welcome.title}</ScreenTitle>
-      {flow.found ? (
-        <View style={{ marginTop: space.lg }}>
-          <AccountFound
-            first
-            found={flow.found}
-            onArrived={async () => undefined}
-            onBrought={() => copyArrived(db, rest.refresh)}
-            onKept={flow.close}
-            onCancel={leave}
-          />
+    <Page back={back} title={w.title} text={w.text} foot={<GoogleButton doing={flow.doing} onPress={flow.enter} />}>
+      {flow.problem ? (
+        <View style={{ marginTop: 18 }}>
+          <ProblemText problem={flow.problem} />
         </View>
-      ) : empty !== null ? (
-        <Card style={{ marginTop: space.lg, padding: space.lg, gap: space.md }}>
-          <View style={{ flexDirection: 'row', gap: 14 }}>
-            <Icon name="cloud" size={32} />
-            <View accessible accessibilityLiveRegion="polite" style={{ flex: 1, gap: 2 }}>
-              <Txt variant="subheading">{k.welcome.empty}</Txt>
-              <Txt variant="small" style={{ color: c.textSoft }}>
-                {k.welcome.emptyHint(empty)}
-              </Txt>
-            </View>
-          </View>
-          <Button title={k.welcome.go} onPress={() => router.replace('/bienvenida/unidad')} />
-          <View style={{ marginVertical: -space.sm }}>
-            <TextButton title={k.leave} onPress={leave} />
-          </View>
-        </Card>
-      ) : (
-        <>
-          <Txt style={{ marginTop: space.sm, color: c.textSoft }}>{k.welcome.text}</Txt>
-          <View style={{ marginVertical: space.lg, gap: space.sm }}>
-            <GoogleButton doing={flow.doing} onPress={flow.enter} />
-            <ProblemText problem={flow.problem} />
-            {flow.doing ? null : <TextButton title={t.common.back} onPress={() => router.back()} />}
-          </View>
-          <WhatGoes />
-        </>
-      )}
-    </ScrollView>
+      ) : null}
+      <Card style={{ marginTop: 18, paddingHorizontal: space.lg }}>
+        <WhatGoes />
+      </Card>
+      <Txt variant="small" muted style={{ marginTop: 14 }}>
+        {k.where}
+      </Txt>
+    </Page>
   );
 }

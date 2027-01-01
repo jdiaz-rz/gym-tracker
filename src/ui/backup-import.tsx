@@ -4,19 +4,15 @@ import { Platform, View } from 'react-native';
 import type { BackupSummary } from '@/domain/backup';
 import { shortDate } from '@/domain/logging';
 import { useT } from '@/i18n';
-import { ZoneContext, radius, space, useTheme } from '@/theme';
+import { radius, space, useTheme } from '@/theme';
 import { Warning } from '@/ui/pieces';
-import { Button, Txt } from '@/ui/primitives';
+import { Card, Txt } from '@/ui/primitives';
 
 export function ImportPreview({
   date,
   now,
   copy,
   bodyPhotos,
-  busy,
-  loose,
-  onReplace,
-  onCancel,
 }: {
   /** Cuándo se hizo la copia. */
   date: string;
@@ -24,11 +20,6 @@ export function ImportPreview({
   copy: BackupSummary;
   /** Fotos del cuerpo que trae la copia. */
   bodyPhotos: number;
-  busy: boolean;
-  /** Suelta en la pantalla y no dentro de un panel. */
-  loose?: boolean;
-  onReplace: () => void;
-  onCancel: () => void;
 }) {
   const c = useTheme();
   const t = useT();
@@ -44,7 +35,7 @@ export function ImportPreview({
         padding: space.md,
         gap: 6,
         borderRadius: radius.md,
-        backgroundColor: isCopy ? c.border : loose ? c.panel : c.surface,
+        backgroundColor: isCopy ? c.border : c.panel,
       }}>
       <Txt variant="small" style={{ fontWeight: '600', color: isCopy ? c.tone('#FFFFFF') : c.textMuted }}>
         {title}
@@ -60,12 +51,7 @@ export function ImportPreview({
     </View>
   );
   return (
-    <View
-      style={{
-        padding: loose ? space.lg : 14,
-        borderRadius: loose ? radius.lg : 18,
-        backgroundColor: loose ? c.surface : c.panel,
-      }}>
+    <Card style={{ marginTop: 18, padding: space.lg }}>
       <Txt variant="subheading">{b.copyOf(shortDate(date, t))}</Txt>
       {copy.lastSession ? (
         <Txt variant="small" muted style={{ marginTop: 2 }}>
@@ -78,12 +64,6 @@ export function ImportPreview({
       </View>
       {bodyPhotos ? <Txt style={{ marginBottom: 14 }}>{t.bodyLog.backup.brings(bodyPhotos)}</Txt> : null}
       <Warning>{b.replacesAll(Platform.OS === 'web')}</Warning>
-      <ZoneContext value="panel">
-        <View style={{ marginTop: 14, gap: space.sm }}>
-          <Button title={b.replace} disabled={busy} onPress={onReplace} />
-          <Button kind="secondary" title={t.common.cancel} disabled={busy} onPress={onCancel} />
-        </View>
-      </ZoneContext>
-    </View>
+    </Card>
   );
 }

@@ -4,6 +4,7 @@ import {
   LOCKED_FORMAT,
   lockedFile,
   passwordProblem,
+  passwordStrength,
   plainPassword,
   readLocked,
 } from '../locked-backup';
@@ -55,6 +56,14 @@ describe('contraseña', () => {
     expect(passwordProblem('perro azul', 'perro asul', '')).toBe('distinta');
     expect(passwordProblem('perro azul', 'perro azul', 'es Perro Azul')).toBe('pista');
     expect(passwordProblem('perro azul', 'perro azul ', 'mi mascota')).toBeNull();
+  });
+
+  it('qué tan difícil es de adivinar', () => {
+    expect(passwordStrength('   ')).toBe(0);
+    expect(passwordStrength('corta12')).toBe(1);
+    expect(passwordStrength('perro azul')).toBe(2);
+    expect(passwordStrength('mi perro azul')).toBe(3);
+    expect(passwordStrength('perroazulgrande')).toBe(3);
   });
 
   it('una tilde escrita de otra forma es la misma, y solo salen letras simples', () => {

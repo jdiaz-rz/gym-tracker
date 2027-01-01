@@ -79,6 +79,15 @@ export const plainPassword = (password: string) => encodeURIComponent(tidy(passw
 export type PasswordProblem = 'corta' | 'distinta' | 'pista';
 
 /** Por qué no sirve la contraseña nueva, o null si sirve. */
+/** Qué tan difícil es de adivinar: 0 vacía, 1 corta, 2 sirve, 3 muy buena. */
+export function passwordStrength(password: string): 0 | 1 | 2 | 3 {
+  const plain = tidy(password);
+  const letters = [...plain].length;
+  if (!letters) return 0;
+  if (letters < MIN_PASSWORD) return 1;
+  return letters >= 14 || plain.split(/\s+/).length > 2 ? 3 : 2;
+}
+
 export function passwordProblem(password: string, again: string, hint: string): PasswordProblem | null {
   const chosen = tidy(password);
   if ([...chosen].length < MIN_PASSWORD) return 'corta';

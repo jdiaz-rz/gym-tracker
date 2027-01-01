@@ -1,62 +1,103 @@
-// «Contar un problema»: la persona escribe qué pasó, ve el mensaje completo y elige a quién mandarlo. La app no manda nada sola.
+// «Contar un problema»: la persona dice qué pasó, ve el mensaje completo y elige a quién mandarlo. La app no manda nada sola.
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { problemMessage } from '@/domain/problem';
-import { useLang, useT } from '@/i18n';
-import { space } from '@/theme';
+import { PROBLEMS, type ProblemKind, problemMessage, wholeMessage } from '@/domain/problem';
+import { useT } from '@/i18n';
+import { ZoneContext, space, useTheme } from '@/theme';
 import { lastError } from '@/ui/fail-watch';
 import { Field } from '@/ui/fields';
-import { Button, Card, Txt } from '@/ui/primitives';
+import { PillChoice } from '@/ui/pieces';
+import { Button, Txt } from '@/ui/primitives';
 import { shareText } from '@/ui/share-text';
 import { thisPhone } from '@/ui/this-phone';
 
 /** Lo escrito se conserva mientras la app esté abierta: se puede ir a mirar otra pantalla y volver. */
-let draft = '';
+type Draft = { kind: ProblemKind | null; text: string };
+let draft: Draft = { kind: null, text: '' };
+const keep = (next: Draft) => (draft = next);
 
 export function ProblemForm() {
+  const c = useTheme();
   const t = useT();
   const k = t.problem;
-  const lang = useLang();
-  const [text, setText] = useState(draft);
+  const [{ kind, text }, setDraft] = useState(draft);
   const [error] = useState(lastError);
-  const [phone] = useState(() => thisPhone(lang));
+  const [phone] = useState(thisPhone);
   const [notice, setNotice] = useState<string | null>(null);
-  const message = problemMessage(text, phone, error, t);
+  const message = problemMessage(kind, text, phone, error, t);
   const web = process.env.EXPO_OS === 'web';
+  const ask = k.ask[kind ?? 'otra'];
+  const change = (next: Partial<Draft>) => {
+    setDraft(keep({ kind, text, ...next }));
+    setNotice(null);
+  };
   return (
-    <View style={{ gap: space.lg }}>
-      <Txt muted>{k.intro}</Txt>
-      <Field
-        wide
-        multiline
-        label={k.field}
-        accessibilityLabel={k.field}
-        placeholder={k.placeholder}
-        value={text}
-        maxLength={2000}
-        onChangeText={(next) => {
-          draft = next;
-          setText(next);
-          setNotice(null);
-        }}
-      />
-      <Card style={{ paddingVertical: 18, paddingHorizontal: space.lg }}>
-        <Txt variant="subheading">{k.preview}</Txt>
-        <Txt variant="small" selectable style={{ marginVertical: space.md }}>
-          {message}
+    <View style={{ flexGrow: 1, marginTop: 18, marginHorizontal: -space.md }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+        {PROBLEMS.map((p) => (
+          <PillChoice
+            key={p}
+            title={k.kinds[p]}
+            on={p === kind}
+            onPress={() => change({ kind: p === kind ? null : p })}
+          />
+        ))}
+      </View>
+      <View style={{ marginTop: space.lg, marginHorizontal: space.md }}>
+        <Field
+          wide
+          multiline
+          accessibilityLabel={ask}
+          placeholder={ask}
+          value={text}
+          maxLength={2000}
+          onChangeText={(next) => change({ text: next })}
+        />
+      </View>
+      <Txt accessibilityRole="header" variant="subheading" style={{ marginTop: space.xl, marginHorizontal: space.md }}>
+        {k.preview}
+      </Txt>
+      <ZoneContext value="red">
+        <View
+          style={{
+            marginTop: 10,
+            marginLeft: 32,
+            paddingVertical: 14,
+            paddingHorizontal: space.lg,
+            borderRadius: 20,
+            borderBottomRightRadius: 5,
+            backgroundColor: c.accent,
+          }}>
+          <Txt selectable style={{ color: c.onAccent, fontWeight: '600' }}>
+            {message.title}
+          </Txt>
+          <Txt selectable style={{ marginTop: 6, color: c.onAccent }}>
+            {message.text || '…'}
+          </Txt>
+          <Txt selectable style={{ marginTop: 10, color: c.onAccentMuted }}>
+            {message.facts}
+          </Txt>
+        </View>
+      </ZoneContext>
+      <Txt variant="small" muted style={{ marginTop: space.md, marginHorizontal: space.md }}>
+        {k.privacy}
+      </Txt>
+      {notice ? (
+        <Txt accessibilityLiveRegion="polite" style={{ marginTop: space.md, marginHorizontal: space.md }}>
+          {notice}
         </Txt>
-        <Txt variant="small" muted>
-          {k.privacy}
-        </Txt>
-      </Card>
-      {notice ? <Txt accessibilityLiveRegion="polite">{notice}</Txt> : null}
-      <Button
-        title={k.send}
-        icon="share"
-        disabled={!text.trim() && !error}
-        onPress={async () => setNotice((await shareText(message)) ? (web ? k.copied : null) : k.notSent)}
-      />
+      ) : null}
+      <View style={{ marginTop: 'auto', paddingTop: space.xl }}>
+        <Button
+          title={k.send}
+          icon="share"
+          disabled={!text.trim() && !kind && !error}
+          onPress={async () =>
+            setNotice((await shareText(wholeMessage(message))) ? (web ? k.copied : null) : k.notSent)
+          }
+        />
+      </View>
     </View>
   );
 }

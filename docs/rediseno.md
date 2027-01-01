@@ -179,5 +179,13 @@ Sale del tablero «App de entrenamiento: interfaz premium» de Julián. Todo va 
 - **Pantalla negra:** al soltar el candado vuelve de una a la salida; el tablero pone antes una pantalla más con un botón.
 - **Aviso del ahorro de batería:** grabando va debajo de los botones, como en el tablero, para no moverlos si se prende a mitad de la salida.
 - **Ajustes:** «Tu reloj» solo sale si la app puede leerlo; sin él, el grupo se llama «Avisos y widget».
-- **Copia de seguridad:** abierta conserva la copia automática, el aviso si nunca se ha hecho una y «Deshacer importación», que el tablero no trae.
 - **Imagen del nivel:** los fondos son los que ya están ganados al llegar al primer título; en las demás imágenes el nivel es solo la insignia.
+
+## Tablero del 31 de diciembre: cuenta, copia, fallos y novedades
+
+- **Borrar mi cuenta:** el tablero ya la dibuja; no está hasta la parte 4, porque todavía no borra nada en la nube. Por lo mismo el permiso y la política siguen diciendo que no hay cuentas.
+- **Botón de Google:** la G va con sus colores oficiales, como lo pide Google.
+- **Código recién creado:** se muestra una vez sin pedir la huella, como en el tablero; después siempre la pide.
+- **Copia de seguridad:** conserva «Deshacer importación», que el tablero no trae, y el aviso si la automática falló. Sin copia en archivo pero con una en la nube dice que está en la nube, y no que no hay ninguna.
+- **Exportar:** si no hay nada que decidir (iPhone sin fotos del cuerpo) abre de una el menú de compartir.
+- **Copia importada:** los botones van fijos abajo, como en las demás pantallas nuevas.

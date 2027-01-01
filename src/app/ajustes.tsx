@@ -6,6 +6,7 @@ import { Pressable, ScrollView, View } from 'react-native';
 import { APP_VERSION } from '@/ui/this-phone';
 
 import { getBodyLog } from '@/db/body-log';
+import { getAutoBackup } from '@/db/auto-backup';
 import { type CloudState, getCloudState } from '@/db/cloud-code';
 import { type DeloadSettings, getDeloadSettings } from '@/db/deload';
 import { type Body, loadBody } from '@/db/discomfort';
@@ -21,9 +22,9 @@ import { formatRest } from '@/domain/routine';
 import { useT } from '@/i18n';
 import { contentWidth, radius, space, useTheme } from '@/theme';
 import { accountDetail } from '@/ui/account';
-import { BackupSection } from '@/ui/backup-section';
 import { CAN_ENTER } from '@/ui/cloud-enter';
 import { useCloudVersion } from '@/ui/cloud-sync';
+import { capital, daysAgo, newestFile } from '@/ui/copy-when';
 import { deloadDetail } from '@/ui/deload-ui';
 import { discomfortDetail } from '@/ui/discomfort-ui';
 import { Icon, type IconName } from '@/ui/icon';
@@ -48,6 +49,8 @@ type Status = {
   watch: boolean;
   bodyLog: boolean;
   cloud: CloudState;
+  /** La última copia en archivo. */
+  copy: ReturnType<typeof newestFile>;
 };
 
 /** Los renglones ya traen su aire. */
@@ -69,7 +72,7 @@ export default function SettingsScreen() {
   const gains = useGains(today);
   const news = useNews();
   const cloudVersion = useCloudVersion();
-  const fold = useFold<'tema' | 'idioma' | 'calendario' | '3d' | 'copia'>();
+  const fold = useFold<'tema' | 'idioma' | 'calendario' | '3d'>();
 
   useFocusEffect(
     useCallback(() => {
@@ -84,9 +87,21 @@ export default function SettingsScreen() {
         isWatchOn(db),
         getBodyLog(db, today),
         getCloudState(db),
+        getSetting(db, 'backup_last'),
+        getAutoBackup(db),
       ]).then(
-        ([deload, profile, body, plates, watch, bodyLog, cloud]) =>
-          alive && setS({ deload, profile, body, plates: parseSetup(plates), watch, bodyLog: bodyLog.on, cloud }),
+        ([deload, profile, body, plates, watch, bodyLog, cloud, last, auto]) =>
+          alive &&
+          setS({
+            deload,
+            profile,
+            body,
+            plates: parseSetup(plates),
+            watch,
+            bodyLog: bodyLog.on,
+            cloud,
+            copy: newestFile(last, auto),
+          }),
       );
       return () => {
         alive = false;
@@ -94,6 +109,8 @@ export default function SettingsScreen() {
     }, [db, today, cloudVersion]),
   );
 
+  /** Ni en un archivo ni en la nube. */
+  const noCopy = s !== null && !s.copy && !s.cloud.last;
   const setup = s?.plates ?? parseSetup(null);
   const bar = setup.bars.kg.barra;
 
@@ -206,10 +223,17 @@ export default function SettingsScreen() {
             icon="cloud"
             title={k.sections.cuenta}
             detail={accountDetail(s?.cloud ?? null, today, t)}
-            onPress={open('cuenta')}
+            onPress={() => router.push('/cuenta')}
           />
         ) : null}
-        <BackupSection {...fold('copia')} />
+        <SettingRow
+          icon="export"
+          title={k.groups.backup}
+          detail={t.backup.row}
+          value={s?.copy ? capital(t.common.ago(daysAgo(s.copy.at, today))) : noCopy ? k.state.noBackup : undefined}
+          warn={noCopy}
+          onPress={() => router.push('/copia')}
+        />
         <SettingRow icon="lock" title={t.privacy.mine.page} detail={t.privacy.mine.row} onPress={open('datos')} />
         <SettingRow
           icon="note"
@@ -222,7 +246,7 @@ export default function SettingsScreen() {
       <SectionLabel>{k.groups.help}</SectionLabel>
       <RowsCard style={FLAT}>
         <SettingRow
-          icon="urgent"
+          icon="message"
           title={t.problem.title}
           detail={t.problem.row}
           onPress={() => router.push('/problema')}

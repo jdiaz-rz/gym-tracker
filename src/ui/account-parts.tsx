@@ -1,15 +1,15 @@
-// Las piezas de la cuenta: el botón de Google, lo que se dice al entrar y qué se sube.
+// Las piezas para entrar a la cuenta: el botón de Google, lo que se dice si no se pudo y qué se sube.
 import { useSQLiteContext } from 'expo-sqlite';
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import { CloudError, type CloudFail } from '@/domain/cloud-server';
 import { useT } from '@/i18n';
-import { radius, space, useTheme } from '@/theme';
+import { space, useTheme } from '@/theme';
 import { type FoundCopy, enterWithGoogle, settleCloud } from '@/ui/cloud-enter';
-import { Card, Txt } from '@/ui/primitives';
-import { Reason } from '@/ui/setting-rows';
+import { Alert, CLOSED_PARTS, OPEN_PARTS, Parts } from '@/ui/cloud-pieces';
+import { Txt } from '@/ui/primitives';
 import { useBusy } from '@/ui/use-busy';
 
 import type { GoogleProblem } from '../../modules/google-sign-in';
@@ -51,9 +51,9 @@ export function GoogleButton({ doing, onPress }: { doing: Doing; onPress: () => 
       disabled={doing !== null}
       onPress={onPress}
       style={({ pressed }) => ({
-        minHeight: 56,
+        minHeight: 58,
         paddingHorizontal: space.lg,
-        borderRadius: radius.md,
+        borderRadius: 16,
         backgroundColor: c.light ? '#131314' : '#FFFFFF',
         flexDirection: 'row',
         alignItems: 'center',
@@ -76,14 +76,8 @@ export function GoogleButton({ doing, onPress }: { doing: Doing; onPress: () => 
 }
 
 export function ProblemText({ problem }: { problem: AccountProblem | null }) {
-  const c = useTheme();
   const k = useT().account;
-  if (!problem) return null;
-  return (
-    <Txt variant="small" accessibilityLiveRegion="polite" style={{ color: c.warning }}>
-      {k.problems[problem]}
-    </Txt>
-  );
+  return problem ? <Alert>{k.problems[problem]}</Alert> : null;
 }
 
 /** Entrar, y buscar si la cuenta ya tenía una copia. `onSettled`: no había nada que decidir y ya está subiendo. */
@@ -129,26 +123,12 @@ export function useEnter(onSettled: () => void) {
 
 /** Qué se sube, qué va cerrado y qué no sale del celular. */
 export function WhatGoes() {
-  const c = useTheme();
   const k = useT().account;
-  const all = [
-    ['cloud', k.reasons.alone],
-    ['lock', k.reasons.closed],
-    ['gym', k.reasons.open],
-    ['photo', k.reasons.never],
-  ] as const;
   return (
     <>
-      <Card style={{ paddingHorizontal: space.lg }}>
-        {all.map(([icon, { title, text }], i) => (
-          <View key={icon} style={{ borderTopWidth: i ? 1 : 0, borderTopColor: c.border }}>
-            <Reason icon={icon} title={title} text={text} />
-          </View>
-        ))}
-      </Card>
-      <Txt variant="small" muted style={{ marginTop: space.md }}>
-        {k.where}
-      </Txt>
+      <Parts first title={k.open.title} text={k.open.text} parts={OPEN_PARTS} />
+      <Parts title={k.closed.title} text={k.closed.text} parts={CLOSED_PARTS} />
+      <Parts title={k.never} parts={['photos']} />
     </>
   );
 }

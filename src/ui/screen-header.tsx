@@ -1,13 +1,12 @@
 // Encabezado de las pantallas de adentro: «‹ de dónde vengo» y, si la pantalla lo pide, un botón a la derecha. El título va en la hoja y se desliza con ella.
-import { type NativeStackHeaderProps, router } from 'expo-router';
-import { useSyncExternalStore } from 'react';
-import { Pressable, View } from 'react-native';
+import { type NativeStackHeaderProps, router, useNavigation } from 'expo-router';
+import { useState, useSyncExternalStore } from 'react';
+import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useT } from '@/i18n';
-import { contentWidth, space, touch, useTheme } from '@/theme';
-import { Icon } from '@/ui/icon';
-import { Txt } from '@/ui/primitives';
+import { contentWidth, space, useTheme } from '@/theme';
+import { BackLink } from '@/ui/page';
 
 export function ScreenHeader({ navigation, route, options }: NativeStackHeaderProps) {
   const c = useTheme();
@@ -38,26 +37,27 @@ export function ScreenHeader({ navigation, route, options }: NativeStackHeaderPr
             justifyContent: 'space-between',
           },
         ]}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={label ? t.common.backTo(label) : t.common.back}
-          onPress={goBack}
-          style={({ pressed }) => ({
-            minHeight: touch,
-            paddingRight: space.md,
-            flexDirection: 'row',
-            alignItems: 'center',
-            opacity: pressed ? 0.6 : 1,
-          })}>
-          <View style={{ width: touch, alignItems: 'center' }}>
-            <Icon name="back" />
-          </View>
-          <Txt muted>{label ?? t.common.back}</Txt>
-        </Pressable>
+        <BackLink label={label ?? t.common.back} onPress={goBack} />
         {options.headerRight?.({ canGoBack: navigation.canGoBack() })}
       </View>
     </View>
   );
+}
+
+/** «‹ de dónde vengo», para la pantalla que lleva su propio encabezado porque tiene pasos adentro. */
+export function useCameFrom(screen: string): { label: string; onPress: () => void } {
+  const navigation = useNavigation();
+  const t = useT();
+  const [from] = useState(() => {
+    // La primera vez esta pantalla todavía no está en la pila: la de encima es la anterior.
+    const routes: Origin[] = navigation.getState()?.routes ?? [];
+    const here = routes.findIndex((r) => r.name === screen);
+    return here < 0 ? routes.at(-1) : routes[here - 1];
+  });
+  return {
+    label: (from && originName(from, t)) ?? t.common.back,
+    onPress: () => (router.canGoBack() ? router.back() : router.replace('/')),
+  };
 }
 
 type Origin = { name: string; params?: object; state?: { index?: number; routes: { name: string }[] } };
@@ -88,8 +88,12 @@ function originName(from: Origin, t: ReturnType<typeof useT>): string | null {
       return t.titles.settings;
     case 'ajuste/[seccion]': {
       const section = from.params && 'seccion' in from.params ? from.params.seccion : null;
-      return section === 'cuerpo' || section === 'cuenta' ? t.settings.sections[section] : null;
+      return section === 'cuerpo' ? t.settings.sections[section] : null;
     }
+    case 'cuenta':
+      return t.account.title;
+    case 'copia/index':
+      return t.settings.groups.backup;
     case 'medidas':
       return t.bodyLog.measures;
     case 'nivel':

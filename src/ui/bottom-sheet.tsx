@@ -10,6 +10,7 @@ import { IconButton, Txt } from '@/ui/primitives';
 
 export function BottomSheet({
   title,
+  mark,
   note,
   plain,
   onClose,
@@ -17,6 +18,8 @@ export function BottomSheet({
 }: {
   /** Con la ✕ al lado. Sin título, lo que va adentro trae su propio encabezado. */
   title?: string;
+  /** Un dibujo antes del título. */
+  mark?: ReactNode;
   /** Sin la ✕: adentro ya hay un «Cancelar». */
   plain?: boolean;
   /** En gris, debajo del título. */
@@ -70,6 +73,7 @@ export function BottomSheet({
               {title ? (
                 <View style={{ marginBottom: space.md }}>
                   <View style={{ minHeight: 40, flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+                    {mark}
                     <Txt accessibilityRole="header" variant="heading" style={{ flex: 1, fontSize: 24, lineHeight: 29 }}>
                       {title}
                     </Txt>

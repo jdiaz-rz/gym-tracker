@@ -1,17 +1,19 @@
-// El código de recuperación: bloqueado hasta poner la huella o el PIN, para copiarlo y decir que ya se guardó.
+// El código de recuperación: recién creado, para guardarlo; después, bloqueado hasta poner la huella o el PIN.
 import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useState } from 'react';
-import { Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 
 import { codeWasSaved, getCloudCode, getCloudState } from '@/db/cloud-code';
 import { showCode } from '@/domain/cloud-copy';
 import { texts, useT } from '@/i18n';
-import { contentWidth, space, useTheme } from '@/theme';
+import { space, useTheme } from '@/theme';
+import { Alert } from '@/ui/cloud-pieces';
+import { takeFresh } from '@/ui/fresh-code';
+import { Page } from '@/ui/page';
 import { PhotosLocked } from '@/ui/photo-locked';
-import { Warning } from '@/ui/pieces';
-import { Button, Card, ScreenTitle, Txt } from '@/ui/primitives';
-import { REST_BAR_SPACE } from '@/ui/rest-bar';
+import { Button } from '@/ui/primitives';
+import { RecoveryCard } from '@/ui/recovery-card';
 import { shareText } from '@/ui/share-text';
 import { useFail } from '@/ui/use-fail';
 import { usePhotoLock } from '@/ui/use-photo-lock';
@@ -24,7 +26,8 @@ export default function RecoveryCodeScreen() {
   const c = useTheme();
   const db = useSQLiteContext();
   const k = useT().account.code;
-  const { lockable, open, covered, lock } = usePhotoLock(why);
+  const [fresh] = useState(takeFresh);
+  const { lockable, open, covered, lock } = usePhotoLock(why, fresh);
   const [data, setData] = useState<{ code: string | null; saved: boolean } | null>(null);
   const [copied, setCopied] = useState(false);
   const fail = useFail();
@@ -39,86 +42,47 @@ export default function RecoveryCodeScreen() {
   }, [db, fail]);
   if (!data || lockable === null) return <View style={{ flex: 1, backgroundColor: c.background }} />;
   const { code, saved } = data;
+  if (!code) return <Page title={k.title} text={k.none} />;
+  if (!open)
+    return (
+      <Page title={k.title}>
+        <PhotosLocked texts={k} behind={<RecoveryCard code={null} />} onUnlock={lock.unlock} />
+      </Page>
+    );
   return (
     <>
-      <ScrollView
-        style={{ flex: 1, backgroundColor: c.background }}
-        contentContainerStyle={[
-          contentWidth,
-          { padding: space.xl, paddingTop: space.xs, paddingBottom: space.xxl + REST_BAR_SPACE },
-        ]}>
-        <ScreenTitle>{k.title}</ScreenTitle>
-        <Txt style={{ marginTop: space.sm, color: c.textSoft }}>{code ? k.intro : k.none}</Txt>
-        {!code ? null : !open ? (
-          <PhotosLocked texts={k} onUnlock={lock.unlock} />
-        ) : (
-          <>
-            <Card style={{ marginTop: space.lg, padding: space.lg, gap: space.lg }}>
-              <CodeLetters code={code} />
-              <Button
-                kind="secondary"
-                icon="copy"
-                title={k.share}
-                onPress={async () => setCopied((await lock.whilePicking(() => shareText(showCode(code)))) && WEB)}
-              />
-              {copied ? (
-                <Txt variant="small" muted accessibilityLiveRegion="polite">
-                  {k.copied}
-                </Txt>
-              ) : null}
-            </Card>
-            <Txt style={{ marginTop: space.lg }}>{k.where}</Txt>
-            <Warning style={{ marginTop: space.md }}>{k.lost}</Warning>
-            {saved ? null : (
-              <View style={{ marginTop: space.xl }}>
-                <Button
-                  title={k.done}
-                  onPress={async () => {
-                    await codeWasSaved(db);
-                    router.back();
-                  }}
-                />
-              </View>
-            )}
-          </>
-        )}
-      </ScrollView>
+      <Page
+        title={saved ? k.title : k.save}
+        text={k.intro}
+        foot={
+          saved ? null : (
+            <Button
+              title={k.done}
+              onPress={async () => {
+                await codeWasSaved(db);
+                router.back();
+              }}
+            />
+          )
+        }>
+        <View style={{ marginTop: 20 }}>
+          <RecoveryCard code={code} />
+        </View>
+        <View style={{ marginTop: space.sm, marginHorizontal: -space.md }}>
+          <Button
+            kind="secondary"
+            icon="copy"
+            title={copied ? k.copied : k.share}
+            onPress={async () => setCopied((await lock.whilePicking(() => shareText(showCode(code)))) && WEB)}
+          />
+        </View>
+        <View style={{ marginTop: 22, gap: 14 }}>
+          <Alert icon="edit">{k.keep}</Alert>
+          <Alert icon="lock">{k.secret}</Alert>
+          <Alert lead={k.lost.lead}>{k.lost.text}</Alert>
+        </View>
+      </Page>
       {covered ? <View style={[StyleSheet.absoluteFill, { backgroundColor: c.background }]} /> : null}
     </>
-  );
-}
-
-/** En grupos de cuatro, grandes, para copiarlos a mano sin perderse. */
-function CodeLetters({ code }: { code: string }) {
-  const c = useTheme();
-  const k = useT().account.code;
-  return (
-    <View
-      accessible
-      accessibilityLabel={k.spoken([...code].join(' '))}
-      style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space.sm }}>
-      {showCode(code)
-        .split('-')
-        .map((group, i) => (
-          <View
-            key={i}
-            style={{
-              width: '31%',
-              paddingVertical: space.md,
-              borderRadius: 12,
-              alignItems: 'center',
-              backgroundColor: c.surfaceRaised,
-            }}>
-            <Txt
-              variant="heading"
-              maxFontSizeMultiplier={1.1}
-              numberOfLines={1}
-              adjustsFontSizeToFit
-              style={{ fontSize: 24, lineHeight: 30, letterSpacing: 2 }}>
-              {group}
-            </Txt>
-          </View>
-        ))}
-    </View>
   );
 }

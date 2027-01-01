@@ -7,7 +7,7 @@ import type { Muscle } from '@/domain/anatomy';
 import { ZoneContext, radius, space, touch, useTheme } from '@/theme';
 import { BodyPair } from '@/ui/body-mini';
 import { Icon, type IconName } from '@/ui/icon';
-import { Card, CARD_BLEED, IconButton, Txt } from '@/ui/primitives';
+import { Card, CARD_BLEED, CheckMark, IconButton, Txt } from '@/ui/primitives';
 
 const LEVELS = Array.from({ length: 10 }, (_, i) => i);
 
@@ -133,6 +133,42 @@ export function TextButton({ title, small, onPress }: { title: string; small?: b
         {title}
       </Txt>
     </Pressable>
+  );
+}
+
+/** Una opción corta, suelta en la pantalla. Clara cuando está elegida. */
+export function PillChoice({ title, on, onPress }: { title: string; on: boolean; onPress: () => void }) {
+  const c = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ selected: on }}
+      onPress={onPress}
+      style={({ pressed }) => ({
+        minHeight: 44,
+        paddingHorizontal: space.lg,
+        borderRadius: 22,
+        borderWidth: 1,
+        borderColor: on ? c.text : c.tone('#3D3D3D'),
+        backgroundColor: on ? c.text : 'transparent',
+        justifyContent: 'center',
+        opacity: pressed ? 0.75 : 1,
+      })}>
+      <Txt variant="small" style={{ fontWeight: '600', color: on ? c.background : c.text }}>
+        {title}
+      </Txt>
+    </Pressable>
+  );
+}
+
+/** Con visto: esto está bien. */
+export function Sure({ children }: { children: string }) {
+  const c = useTheme();
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+      <CheckMark on size={28} />
+      <Txt style={{ flex: 1, fontWeight: '600', color: c.text }}>{children}</Txt>
+    </View>
   );
 }
 

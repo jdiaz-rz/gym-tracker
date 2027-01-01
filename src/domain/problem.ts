@@ -9,32 +9,37 @@ export type LastError = {
   where: string;
 };
 
-export type Phone = {
-  version: string | null;
-  built: string | null;
-  model: string | null;
-  system: string | null;
-  language: string;
-};
+export type Phone = { version: string | null; model: string | null; system: string | null };
+
+/** Qué clase de problema es. */
+export const PROBLEMS = ['cerro', 'guardar', 'ver', 'otra'] as const;
+export type ProblemKind = (typeof PROBLEMS)[number];
 
 /** Un error puede traer medio programa adentro: con el comienzo alcanza. */
 const LONGEST = 400;
 
-export function problemMessage(text: string, phone: Phone, error: LastError | null, t: Dict): string {
+/** Por partes, para mostrarlo tal como se manda. */
+export type ProblemMessage = { title: string; text: string; facts: string };
+
+export function problemMessage(
+  kind: ProblemKind | null,
+  text: string,
+  phone: Phone,
+  error: LastError | null,
+  t: Dict,
+): ProblemMessage {
   const k = t.problem.message;
-  const facts = [
-    k.version(phone.version ?? '?', phone.built),
-    phone.model && k.model(phone.model),
-    phone.system && k.system(phone.system),
-    k.language(phone.language),
-  ];
   const why = error && (error.why.length > LONGEST ? `${error.why.slice(0, LONGEST)}…` : error.why);
-  return [
-    k.title,
-    text.trim(),
-    facts.filter(Boolean).join('\n'),
-    error ? `${k.error(error.at, error.where)}\n${why}` : '',
-  ]
-    .filter(Boolean)
-    .join('\n\n');
+  return {
+    title: k.title,
+    text: [kind && kind !== 'otra' ? `${t.problem.kinds[kind]}.` : '', text.trim()].filter(Boolean).join(' '),
+    facts: [
+      [k.version(phone.version ?? '?'), phone.model, phone.system].filter(Boolean).join(', '),
+      error ? `${k.error(error.at, error.where)}\n${why}` : '',
+    ]
+      .filter(Boolean)
+      .join('\n'),
+  };
 }
+
+export const wholeMessage = (m: ProblemMessage) => [m.title, m.text, m.facts].filter(Boolean).join('\n\n');

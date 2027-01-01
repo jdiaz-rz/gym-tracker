@@ -4,16 +4,25 @@ import type { Dict } from '../es';
 
 export const autoBackup: Dict['autoBackup'] = {
   title: 'Automatic backup',
-  on: `When you leave the app, if something changed. ${IPHONE ? 'It' : 'Downloads > Fortka'} keeps the last 5 days with changes.`,
-  off: `Saves one by itself when you leave the app, in ${IPHONE ? 'the folder you choose' : 'Downloads > Fortka'}.`,
-  privacy: `It includes your weight, discomforts, machine photos${IPHONE ? ' and routes' : ', routes and whatever your watch has measured'}. Without a password, anyone who has the file can read it.`,
-  folder: (path) => `Folder: ${path}`,
-  changeFolder: 'Change folder',
-  howTo: 'In the list that opens, tap Browse, go into iCloud Drive or “On My iPhone” and tap Open.',
+  on: 'When you leave the app, if something changed. The last 5 days are kept.',
+  off: 'Saves one by itself when you leave the app.',
+  privacy: `The backup has your weight, discomforts${IPHONE ? ' and routes' : ', routes and watch data'}. Without a password, anyone who has the file can read it.`,
+  folder: 'Folder',
+  downloads: IPHONE ? '' : 'Downloads > Fortka',
+  pick: {
+    title: 'Choose where it’s saved',
+    text: 'Your iPhone opens a list of folders. Do this:',
+    steps: [
+      { title: 'Tap “Browse”', text: 'It opens on “Recents”, which is almost always empty.' },
+      { title: 'Go into iCloud Drive', text: 'It survives even if you lose your iPhone. “On My iPhone” works too.' },
+      { title: 'Tap “Open”', text: 'Fortka creates its folder there.' },
+    ],
+    note: 'In iCloud Drive it stays in your Apple account, and Apple may store it in other countries. Whoever made the app doesn’t receive it.',
+    go: 'Choose folder',
+  },
   onPhone: 'On My iPhone',
   moved: 'The next ones go to the new folder. Earlier ones stay in the previous one.',
   lockTip: 'A password is a good idea: the backup has your weight, discomforts and routes.',
-  lock: 'Set a password',
   otherFolder: 'Choose another folder',
   noFolder: 'That folder can’t be used. Try another one.',
   notErased: 'Some automatic backups are left',
@@ -23,9 +32,7 @@ export const autoBackup: Dict['autoBackup'] = {
   when: (ago, time) => `${ago}, ${time}`,
   ask: 'Save a backup by itself?',
   askDetail: 'You have no automatic ones yet',
-  askWhat: IPHONE
-    ? 'When you leave the app, a backup of your data is saved in the folder you choose. It keeps the last 5 days with changes. In iCloud Drive it survives even if you lose your iPhone: it stays in your Apple account, and Apple may store it in other countries. Whoever made the app doesn’t receive it.'
-    : 'When you leave the app, a backup of your data is saved in Downloads > Fortka. It uses no internet and keeps the last 5 days with changes.',
+  askWhat: `When you leave the app, a backup of your data is saved in ${IPHONE ? 'the folder you choose' : 'Downloads > Fortka, without using the internet'}. The last 5 days with changes are kept.`,
   yes: IPHONE ? 'Choose folder' : 'Yes, save it',
   no: 'No, thanks',
   done: 'Automatic backup is on',

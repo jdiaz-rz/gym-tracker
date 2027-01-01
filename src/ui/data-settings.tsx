@@ -14,6 +14,7 @@ import { type Consent, isGiven } from '@/domain/privacy';
 import type { OutingSportId } from '@/domain/sports';
 import { useT } from '@/i18n';
 import { space, useTheme } from '@/theme';
+import { CAN_ENTER } from '@/ui/cloud-enter';
 import { Confirm } from '@/ui/confirm';
 import { EraseAll } from '@/ui/erase-all-panel';
 import { Wide } from '@/ui/pieces';
@@ -107,7 +108,7 @@ export function DataSettings() {
   const lines = Array.from({ length: Math.ceil(shown.length / 3) }, (_, i) => shown.slice(i * 3, i * 3 + 3));
   return (
     <View>
-      <Txt style={{ marginTop: -space.sm, color: c.textSoft }}>{k.intro}</Txt>
+      <Txt style={{ marginTop: -space.sm, color: c.textSoft }}>{CAN_ENTER ? k.introCloud : k.intro}</Txt>
       {withdrawn ? (
         <Card style={{ marginTop: space.lg, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
           <CheckMark on size={30} />

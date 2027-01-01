@@ -1,7 +1,7 @@
 // El escudo facetado de los logros, de los avisos al día y de las fotos con candado: rojo si es algo ganado, gris si falta.
-import type { ReactNode } from 'react';
+import { type ReactNode, useId } from 'react';
 import { View } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
+import Svg, { ClipPath, Defs, G, Path } from 'react-native-svg';
 
 /** Las diez caras del borde, desde arriba y hacia la derecha; luego el centro y su mitad en sombra. */
 const FACES = [
@@ -59,21 +59,56 @@ export function Shield({
   /** Va centrado en el escudo. */
   children: ReactNode;
 }) {
-  const width = (BOX.width * height) / BOX.height;
-  const colors = gray ? GRAY : RED;
+  const width = widthOf(height);
   return (
     <View style={{ width, height, alignItems: 'center', justifyContent: 'center' }}>
-      <Svg
-        width={width}
-        height={height}
-        viewBox={`${BOX.x} ${BOX.y} ${BOX.width} ${BOX.height}`}
-        style={{ position: 'absolute' }}>
+      <Faces height={height} gray={gray} />
+      <View style={{ marginTop: -2, pointerEvents: 'none' }}>{children}</View>
+    </View>
+  );
+}
+
+const widthOf = (height: number) => (BOX.width * height) / BOX.height;
+
+/** `part`: solo ese pedazo. */
+function Faces({ height, gray, part }: { height: number; gray?: boolean; part?: string }) {
+  // En la web los recortes de todos los dibujos comparten nombres.
+  const id = `escudo${useId().replace(/\W/g, '')}`;
+  const colors = gray ? GRAY : RED;
+  return (
+    <Svg
+      width={widthOf(height)}
+      height={height}
+      viewBox={`${BOX.x} ${BOX.y} ${BOX.width} ${BOX.height}`}
+      style={{ position: 'absolute' }}>
+      {part ? (
+        <Defs>
+          <ClipPath id={id}>
+            <Path d={part} />
+          </ClipPath>
+        </Defs>
+      ) : null}
+      <G clipPath={part ? `url(#${id})` : undefined}>
         {FACES.map((d, i) => (
           // El borde del mismo color tapa la raya que queda entre dos caras.
           <Path key={d} d={d} fill={colors[i]} stroke={colors[i]} strokeWidth={0.35} strokeLinejoin="round" />
         ))}
-      </Svg>
-      <View style={{ marginTop: -2, pointerEvents: 'none' }}>{children}</View>
+      </G>
+    </Svg>
+  );
+}
+
+/** Partido en dos: algo falló. */
+export function BrokenShield({ height }: { height: number }) {
+  const size = { position: 'absolute', width: widthOf(height), height } as const;
+  return (
+    <View style={{ width: widthOf(height), height }}>
+      <View style={[size, { transform: [{ translateX: -4 }, { translateY: 3 }, { rotate: '-4deg' }] }]}>
+        <Faces height={height} part="M6 0H57L44.7 34.300L58.800 52.500L43 101H6Z" />
+      </View>
+      <View style={[size, { transform: [{ translateX: 4 }, { translateY: -2 }, { rotate: '4deg' }] }]}>
+        <Faces gray height={height} part="M60.600 0H94V101H46.500L62.300 52.500L48.200 34.300Z" />
+      </View>
     </View>
   );
 }

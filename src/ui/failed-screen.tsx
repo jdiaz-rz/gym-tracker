@@ -9,27 +9,28 @@ import { useT } from '@/i18n';
 import { contentWidth, space, useTheme } from '@/theme';
 import { currentSport } from '@/ui/current-sport';
 import { noteError, whyOf } from '@/ui/fail-watch';
-import { Icon } from '@/ui/icon';
 import { KeyboardSpace } from '@/ui/keyboard-space';
-import { TextButton } from '@/ui/pieces';
+import { Sure, TextButton } from '@/ui/pieces';
 import { Button, ScreenTitle, Txt } from '@/ui/primitives';
 import { ProblemForm } from '@/ui/problem-form';
+import { BrokenShield } from '@/ui/shield';
 
 export function ScreenFailed({ error, retry }: ErrorBoundaryProps) {
   const t = useT();
   const k = t.failed;
-  const home = currentSport() === 'gym' ? '/' : '/registrar';
+  const gym = currentSport() === 'gym';
+  const home = gym ? '/' : '/registrar';
   // Si lo que falló es el inicio, volver a él no sirve: se ofrece Ajustes, que es donde se guarda una copia.
   const atHome = usePathname() === home;
   return (
-    <Failed error={error} text={k.screen} more={atHome ? k.settingsWhy : undefined}>
+    <Failed error={error} {...k.screen} more={atHome ? k.settingsWhy : undefined}>
       <Button title={k.retry} onPress={retry} />
       <Button
         kind="secondary"
-        title={atHome ? k.settings : k.home}
+        title={k.goTo(atHome ? t.titles.settings : gym ? t.tabs.today : t.sports.tabs.log)}
         onPress={() => (atHome ? router.push('/ajustes') : router.dismissTo(home))}
       />
-      <TextButton title={t.problem.title} onPress={() => router.push('/problema')} />
+      <TextButton title={t.problem.tell} onPress={() => router.push('/problema')} />
     </Failed>
   );
 }
@@ -41,15 +42,36 @@ export function AppFailed({ error, retry }: ErrorBoundaryProps) {
   const [telling, setTelling] = useState(false);
   return (
     <KeyboardSpace>
-      <Failed error={error} text={k.app} more={k.appNext}>
+      <Failed error={error} {...k.app}>
         <Button title={k.retry} onPress={retry} />
-        {telling ? <ProblemForm /> : <TextButton title={t.problem.title} onPress={() => setTelling(true)} />}
+        {telling ? (
+          <View style={{ marginHorizontal: space.md }}>
+            <ProblemForm />
+          </View>
+        ) : (
+          <TextButton title={t.problem.tell} onPress={() => setTelling(true)} />
+        )}
       </Failed>
     </KeyboardSpace>
   );
 }
 
-function Failed({ error, text, more, children }: { error: Error; text: string; more?: string; children: ReactNode }) {
+function Failed({
+  error,
+  title,
+  text,
+  safe,
+  more,
+  children,
+}: {
+  error: Error;
+  title: string;
+  text: string;
+  /** Lo que no se perdió. */
+  safe: string;
+  more?: string;
+  children: ReactNode;
+}) {
   const c = useTheme();
   const k = useT().failed;
   const insets = useSafeAreaInsets();
@@ -59,22 +81,30 @@ function Failed({ error, text, more, children }: { error: Error; text: string; m
       keyboardShouldPersistTaps="handled"
       automaticallyAdjustKeyboardInsets
       style={{ flex: 1, backgroundColor: c.background }}
-      contentContainerStyle={{
-        flexGrow: 1,
-        justifyContent: 'center',
-        paddingTop: insets.top + space.xl,
-        paddingBottom: insets.bottom + space.xl,
-      }}>
-      <View style={[contentWidth, { paddingHorizontal: space.xl, gap: space.lg }]}>
-        <Icon name="urgent" size={44} />
-        <ScreenTitle>{k.title}</ScreenTitle>
-        <Txt>{text}</Txt>
-        {more ? <Txt muted>{more}</Txt> : null}
-        <View style={{ gap: space.md }}>{children}</View>
-        <Txt variant="small" muted selectable numberOfLines={4}>
-          {k.detail(whyOf(error))}
-        </Txt>
+      contentContainerStyle={[
+        contentWidth,
+        {
+          flexGrow: 1,
+          paddingHorizontal: space.xl,
+          paddingTop: insets.top + space.xxl,
+          paddingBottom: insets.bottom + space.lg,
+        },
+      ]}>
+      <View style={{ marginVertical: 'auto', paddingBottom: space.xl }}>
+        <BrokenShield height={112} />
+        <ScreenTitle style={{ marginTop: 28 }}>{title}</ScreenTitle>
+        <Txt style={{ marginTop: space.md, marginBottom: 20, color: c.textSoft }}>{text}</Txt>
+        <Sure>{safe}</Sure>
+        {more ? (
+          <Txt muted style={{ marginTop: space.lg }}>
+            {more}
+          </Txt>
+        ) : null}
       </View>
+      <View style={{ marginHorizontal: -space.md, gap: space.sm }}>{children}</View>
+      <Txt variant="small" muted selectable numberOfLines={4} style={{ marginTop: 6 }}>
+        {k.detail(whyOf(error))}
+      </Txt>
     </ScrollView>
   );
 }

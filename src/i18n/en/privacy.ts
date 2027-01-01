@@ -85,6 +85,7 @@ export const privacy: typeof reference = {
     page: 'Your data and permissions',
     row: 'What is saved and delete everything',
     intro: 'It’s on this phone and in the backups you make. Whoever made the app doesn’t receive it.',
+    introCloud: 'It’s on this phone and in the backups you make. It only goes to the cloud if you sign in.',
     stored: 'What is saved',
     kinds: {
       sessions: (n) => (n === 1 ? 'gym day' : 'gym days'),

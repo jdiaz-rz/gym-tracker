@@ -12,10 +12,16 @@ extension Recorrido {
     shot("copia-1-pregunta", app)
     guard yes.exists else { return note("copia: FALTA «Elegir carpeta»") }
     yes.tap()
+    // Antes de la lista del iPhone va la pantalla que explica qué tocar, con un botón que se llama igual.
+    sleep(2)
+    shot("copia-1-pasos", app)
+    let pick = app.buttons.matching(NSPredicate(format: "label == 'Elegir carpeta'")).allElementsBoundByIndex
+    guard let go = pick.last(where: { $0.isHittable }) else { return note("copia: FALTAN los pasos de la carpeta") }
+    go.tap()
     pickFolder(app)
     sleep(5)
     shot("copia-3-elegida", app)
-    tap(app, "Poner contraseña")
+    tap(app, "Con contraseña")
     sleep(2)
     shot("copia-4-clave")
 
@@ -37,9 +43,10 @@ extension Recorrido {
     for _ in 1...6 where !app.staticTexts["Copia de seguridad"].firstMatch.isHittable { app.swipeUp() }
     tap(app, "Copia de seguridad")
     sleep(2)
+    shot("copia-5-ajustes", app)
     app.swipeUp()
     sleep(1)
-    shot("copia-5-ajustes", app)
+    shot("copia-6-a-mano", app)
   }
 
   /// La lista del iPhone abre en «Recientes»: hay que ir a «Explorar» y entrar a un lugar para poder tocar «Abrir».

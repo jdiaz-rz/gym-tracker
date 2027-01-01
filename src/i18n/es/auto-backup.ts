@@ -3,18 +3,27 @@ import { IPHONE } from '../device';
 
 export const autoBackup = {
   title: 'Copia automática',
-  on: `Al salir de la app, si algo cambió. ${IPHONE ? 'Quedan' : 'En Descargas > Fortka quedan'} las de los últimos 5 días con cambios.`,
-  off: `Guarda una sola al salir de la app, en ${IPHONE ? 'la carpeta que elijas' : 'Descargas > Fortka'}.`,
-  privacy: `Trae tu peso, tus molestias, las fotos de las máquinas${IPHONE ? ' y tus recorridos' : ', tus recorridos y lo que haya medido tu reloj'}. Sin contraseña, lo puede leer cualquiera que tenga el archivo.`,
+  on: 'Al salir de la app, si algo cambió. Quedan las de los últimos 5 días.',
+  off: 'Guarda una sola, al salir de la app.',
+  privacy: `La copia trae tu peso, tus molestias${IPHONE ? ' y tus recorridos' : ', tus recorridos y lo del reloj'}. Sin contraseña la lee cualquiera que tenga el archivo.`,
   /** La carpeta, solo en iPhone. */
-  folder: (path: string) => `Carpeta: ${path}`,
-  changeFolder: 'Cambiar carpeta',
+  folder: 'Carpeta',
+  downloads: IPHONE ? '' : 'Descargas > Fortka',
   /** La lista del iPhone abre en «Recientes», que casi siempre está vacía. */
-  howTo: 'En la lista que se abre, toca Explorar, entra a iCloud Drive o a «En mi iPhone» y toca Abrir.',
+  pick: {
+    title: 'Elige dónde se guarda',
+    text: 'Tu iPhone abre una lista de carpetas. Haz esto:',
+    steps: [
+      { title: 'Toca «Explorar»', text: 'Abre en «Recientes», que casi siempre está vacía.' },
+      { title: 'Entra a iCloud Drive', text: 'Se salva aunque pierdas el iPhone. También sirve «En mi iPhone».' },
+      { title: 'Toca «Abrir»', text: 'Fortka crea ahí su carpeta.' },
+    ],
+    note: 'En iCloud Drive queda en tu cuenta de Apple, que la puede guardar en otros países. Quien hizo la app no la recibe.',
+    go: 'Elegir carpeta',
+  },
   onPhone: 'En mi iPhone',
   moved: 'Las próximas van a la carpeta nueva. Las de antes se quedan en la anterior.',
   lockTip: 'Es mejor ponerle contraseña: la copia lleva tu peso, tus molestias y tus recorridos.',
-  lock: 'Poner contraseña',
   otherFolder: 'Elegir otra carpeta',
   noFolder: 'No se pudo usar esa carpeta. Prueba con otra.',
   notErased: 'Quedan copias automáticas',
@@ -24,9 +33,7 @@ export const autoBackup = {
   when: (ago: string, time: string) => `${ago}, ${time}`,
   ask: '¿Guardar una copia sola?',
   askDetail: 'Todavía no tienes ninguna automática',
-  askWhat: IPHONE
-    ? 'Al salir de la app se guarda una copia de tus datos en la carpeta que elijas, y se conservan las de los últimos 5 días con cambios. En iCloud Drive se salva aunque pierdas el iPhone: queda en tu cuenta de Apple, que la puede guardar en otros países. Quien hizo la app no la recibe.'
-    : 'Al salir de la app se guarda una copia de tus datos en Descargas > Fortka. No usa internet y se conservan las de los últimos 5 días con cambios.',
+  askWhat: `Al salir de la app se guarda una copia de tus datos en ${IPHONE ? 'la carpeta que elijas' : 'Descargas > Fortka, sin usar internet'}. Quedan las de los últimos 5 días con cambios.`,
   yes: IPHONE ? 'Elegir carpeta' : 'Sí, guardarla',
   no: 'No, gracias',
   done: 'Copia automática prendida',

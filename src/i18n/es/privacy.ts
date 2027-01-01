@@ -87,6 +87,8 @@ export const privacy = {
     page: 'Tus datos y permisos',
     row: 'Qué se guarda y borrar todo',
     intro: 'Están en este celular y en las copias que hagas. Quien hizo la app no los recibe.',
+    /** Donde ya se puede entrar a una cuenta. */
+    introCloud: 'Están en este celular y en las copias que hagas. A la nube solo suben si entras con tu cuenta.',
     stored: 'Lo que hay guardado',
     /** Debajo de cada número. */
     kinds: {

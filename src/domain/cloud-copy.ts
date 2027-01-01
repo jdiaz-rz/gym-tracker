@@ -53,13 +53,23 @@ export const makeCode = (random: Uint8Array): string =>
 /** K7QM-2F9X-…, como se muestra y se escribe en un papel. */
 export const showCode = (code: string): string => code.match(/.{1,4}/g)!.join('-');
 
-/** Lo que escribió la persona, sin espacios ni guiones y con las letras confundibles cambiadas. null: no puede ser un código. */
-export function readCode(typed: string): string | null {
-  const code = typed
+const plain = (typed: string) =>
+  typed
     .toUpperCase()
     .replace(/[\s\-–—_.]/g, '')
     .replace(/O/g, '0')
     .replace(/[IL]/g, '1');
+
+/** Lo que se va escribiendo, sin lo que no puede ir en un código. */
+export const cleanCode = (typed: string): string =>
+  [...plain(typed)]
+    .filter((c) => LETTERS.includes(c))
+    .slice(0, CODE_LENGTH)
+    .join('');
+
+/** Lo que escribió la persona, sin espacios ni guiones y con las letras confundibles cambiadas. null: no puede ser un código. */
+export function readCode(typed: string): string | null {
+  const code = plain(typed);
   return code.length === CODE_LENGTH && [...code].every((c) => LETTERS.includes(c)) ? code : null;
 }
 

@@ -181,6 +181,18 @@ const EXTRA = {
     ],
     ['path', { stroke: '#b32424', strokeWidth: 2.2, d: 'M12 16.250V10.500M9.250 13L12 10.250 14.750 13' }],
   ],
+  /** Un mensaje para mandar. */
+  message: [
+    ['path', { d: 'M3.750 4.500h16.500v12h-8.500L7 20.500v-4H3.750z' }],
+    ['path', { fill: 'currentColor', fillOpacity: 0.18, stroke: 'none', d: 'M12 4.500h8.250v12H12z' }],
+    ['path', { stroke: '#b32424', strokeWidth: 2.2, d: 'M7.500 8.750h9M7.500 12.250h5.500' }],
+  ],
+  /** La carpeta donde quedan las copias. */
+  folder: [
+    ['path', { d: 'M3 6h6.500l2 2.500H21V19H3z' }],
+    ['path', { fill: 'currentColor', fillOpacity: 0.18, stroke: 'none', d: 'M12 8.500h9V19h-9z' }],
+    ['path', { fill: '#b32424', stroke: 'none', d: 'M6.500 12.500h11l-1.500 3h-8z' }],
+  ],
   /** Una hoja con algo escrito. */
   note: [
     ['path', { d: 'M4.750 3h10l4.500 4.500V21H4.750z' }],

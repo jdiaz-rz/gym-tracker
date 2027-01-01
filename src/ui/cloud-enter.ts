@@ -10,7 +10,7 @@ import { type CloudCopy, readCloud } from '@/domain/cloud-copy';
 import type { Dict } from '@/i18n/es';
 import { IPHONE } from '@/i18n/device';
 import { openCloud, openWithoutCode } from '@/ui/cloud-copy';
-import { listCloudCopies, readCloudCopy, signIn, signOut, whoUploads } from '@/ui/cloud-server';
+import { listCloudCopies, readCloudCopy, signIn, whoUploads } from '@/ui/cloud-server';
 import { CAN_CLOUD, startUploading } from '@/ui/cloud-sync';
 
 import { type GoogleProblem, GoogleSignIn } from '../../modules/google-sign-in';
@@ -87,9 +87,3 @@ export const takeCopy = (db: SQLiteDatabase, backup: Backup, code: string | null
     if (code) await setTypedCode(db, code);
     await onArrived();
   });
-
-/** Entró pero se arrepintió antes de decidir. */
-export async function undoEnter(): Promise<void> {
-  await signOut();
-  await forgetGoogle();
-}

@@ -134,11 +134,24 @@ export async function editSnapshot(db: SQLiteDatabase, change: (tables: Backup['
   await db.runAsync(`UPDATE backup_snapshot SET data = ? WHERE id = 1`, JSON.stringify(saved));
 }
 
+/** La fecha de la primera serie o salida, o null si no hay. */
+export async function firstRecord(db: SQLiteDatabase): Promise<string | null> {
+  const first = await db.getFirstAsync<{ date: string | null }>(
+    `SELECT MIN(date) AS date FROM (
+       SELECT se.date FROM exercise_set st JOIN session se ON se.id = st.session_id
+       UNION ALL SELECT date FROM outing
+     )`,
+  );
+  return first?.date ?? null;
+}
+
 export type BackupStatus = {
   lastBackup: string | null;
   remind: boolean;
   /** Con la automática prendida solo se recuerda guardar una fuera del celular; `shared`, la última que se compartió. */
   outside: { shared: string | null } | null;
+  /** La automática está en este mismo celular y hace rato no se guarda otra por fuera. */
+  onlyHere: boolean;
 };
 
 /** Última copia (ISO) y si toca recordarla en Hoy. */
@@ -154,12 +167,7 @@ export async function getBackupStatus(db: SQLiteDatabase, today: string): Promis
     (auto.on && auto.last !== null && !!(await getAutoFolder(db))?.cloud) ||
     (inCloud !== null && daysBetween(localDate(new Date(inCloud)), today) < OUTSIDE_AFTER_DAYS);
   const snoozedUntil = await getSetting(db, 'backup_snooze');
-  const first = await db.getFirstAsync<{ date: string | null }>(
-    `SELECT MIN(date) AS date FROM (
-       SELECT se.date FROM exercise_set st JOIN session se ON se.id = st.session_id
-       UNION ALL SELECT date FROM outing
-     )`,
-  );
+  const firstSet = await firstRecord(db);
   const newer = await db.getFirstAsync<{ n: number }>(
     `SELECT (SELECT COUNT(*) FROM exercise_set WHERE created_at > ?) +
             (SELECT COUNT(*) FROM outing WHERE created_at > ?) AS n`,
@@ -169,12 +177,16 @@ export async function getBackupStatus(db: SQLiteDatabase, today: string): Promis
   return {
     lastBackup,
     outside: auto.on ? { shared } : null,
+    onlyHere:
+      auto.on === true &&
+      !away &&
+      (shared === null || daysBetween(localDate(new Date(shared)), today) >= OUTSIDE_AFTER_DAYS),
     remind:
       !away &&
       shouldRemind({
         today,
         lastBackup: counted ? localDate(new Date(counted)) : null,
-        firstSet: first?.date ?? null,
+        firstSet,
         newSets: (newer?.n ?? 0) > 0,
         snoozedUntil,
         every: auto.on ? OUTSIDE_AFTER_DAYS : undefined,

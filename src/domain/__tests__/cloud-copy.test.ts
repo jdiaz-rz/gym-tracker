@@ -1,4 +1,4 @@
-import { CODE_LENGTH, cloudFile, makeCode, readCloud, readCode, showCode } from '../cloud-copy';
+import { CODE_LENGTH, cleanCode, cloudFile, makeCode, readCloud, readCode, showCode } from '../cloud-copy';
 
 const OPEN = { schemaVersion: 44, tables: {} };
 
@@ -19,6 +19,11 @@ describe('código de recuperación', () => {
     expect(readCode(showCode(code))).toBe(code);
     expect(readCode(` ${showCode(code).toLowerCase().replaceAll('-', ' ')} `)).toBe(code);
     expect(readCode('OIL0-0000-0000-0000-0000')).toBe('01100000000000000000');
+  });
+
+  it('al escribirlo deja solo lo que puede ir', () => {
+    expect(cleanCode('k7q-m 2fu!x')).toBe('K7QM2FX');
+    expect(cleanCode(`${showCode(code)}-ABCD`)).toBe(code);
   });
 
   it('dice si no puede ser un código', () => {
