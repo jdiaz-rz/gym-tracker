@@ -6,8 +6,8 @@ export const POLICY = {
   from: '2026-12-29',
   /** Quien responde por los datos: la ley pide el nombre de una persona o de una empresa, no el de la app. */
   responsible: 'Julián Andrés Díaz Rodríguez' as string | null,
-  /** El correo de Fortka, cuando exista. Obligatorio antes de publicarla. */
-  email: null as string | null,
+  /** El correo de Fortka: nunca el personal. Obligatorio antes de publicarla. */
+  email: 'fortka.app@gmail.com' as string | null,
 };
 
 /** `datos`: sin él no se puede usar la app. `salud`: el peso, las molestias y las indicaciones, que son opcionales. */

@@ -62,7 +62,8 @@ function Sections({
             onToggle={() => setOpen(open.includes(i) ? open.filter((x) => x !== i) : [...open, i])}>
             <View style={{ gap: space.md }}>
               {s.text.map((p) => (
-                <Txt key={p} style={{ lineHeight: 23, color: c.textSoft }}>
+                // Se puede copiar: ahí está el correo.
+                <Txt key={p} selectable style={{ lineHeight: 23, color: c.textSoft }}>
                   {p}
                 </Txt>
               ))}
