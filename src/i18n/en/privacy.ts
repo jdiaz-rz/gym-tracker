@@ -125,14 +125,23 @@ export const privacy: typeof reference = {
     },
     sure: {
       title: 'Delete all your data?',
-      loses:
-        'your routines, workouts, outings, goals, notes, profile, measurements, photos, permissions and the automatic backups.',
+      loses: (cloud) =>
+        `your routines, workouts, outings, goals, notes, profile, measurements, photos, permissions${cloud ? ', the automatic backups, your account and your copy in the cloud' : ' and the automatic backups'}.`,
       keeps: `the copies you saved yourself${IPHONE ? ' and any automatic ones left in another folder' : ''}.`,
       note: `This can’t be undone: the app will be like new. Whatever is already in your ${cloudShort} is deleted from there.`,
+      moving:
+        'Just changing phones? Cancel, save your code and sign out in Settings: that way the copy stays in the cloud.',
+      cloudStays: {
+        otro: 'Another phone uses your copy in the cloud. To delete it, use “Delete my account” on that one.',
+        cerrada:
+          'Your copy in the cloud isn’t deleted, because you were signed out. To delete it, sign in first in Settings, Account.',
+      },
+      looking: 'Checking what’s in the cloud…',
       yes: 'Delete everything',
     },
     copied: 'Copy ready. Check that it ended up where you wanted.',
     erasing: 'Deleting…',
+    nothingErased: 'Nothing was deleted.',
   },
   legal: {
     title: 'Data and terms',

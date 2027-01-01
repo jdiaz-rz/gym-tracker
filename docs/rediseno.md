@@ -183,7 +183,7 @@ Sale del tablero «App de entrenamiento: interfaz premium» de Julián. Todo va 
 
 ## Tablero del 31 de diciembre: cuenta, copia, fallos y novedades
 
-- **Borrar mi cuenta:** el tablero ya la dibuja; no está hasta la parte 4, porque todavía no borra nada en la nube. Por lo mismo el permiso y la política siguen diciendo que no hay cuentas.
+- **Borrar mi cuenta:** como en el tablero. Con la sesión cerrada pide entrar antes, porque el servidor no deja borrar sin saber quién es. Al terminar lo dice en la misma pantalla. El permiso y la política siguen diciendo que no hay cuentas: cambian en la parte 4.
 - **Botón de Google:** la G va con sus colores oficiales, como lo pide Google.
 - **Código recién creado:** se muestra una vez sin pedir la huella, como en el tablero; después siempre la pide.
 - **Copia de seguridad:** conserva «Deshacer importación», que el tablero no trae, y el aviso si la automática falló. Sin copia en archivo pero con una en la nube dice que está en la nube, y no que no hay ninguna.

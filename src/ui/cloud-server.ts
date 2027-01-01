@@ -107,6 +107,13 @@ export async function signOut(): Promise<void> {
   if (access) await ask('/auth/v1/logout?scope=local', access, {}).catch(() => undefined);
 }
 
+/** Borra la cuenta: las copias, el correo y las sesiones de todos los celulares. Repetirlo no falla. */
+export async function deleteAccount(): Promise<void> {
+  await asMe('/rest/v1/rpc/delete_account', {});
+  await forgetSession();
+  await drop(DEVICE);
+}
+
 /** Pide algo con la sesión. Si el pase ya no sirve, lo renueva y vuelve a intentar una vez. */
 async function asMe(path: string, send?: object, wait?: number): Promise<never> {
   const now = pass && pass.until > Date.now() ? pass : await renew();

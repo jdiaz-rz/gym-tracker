@@ -3,11 +3,13 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useState } from 'react';
 import { View } from 'react-native';
 
+import { CloudError } from '@/domain/cloud-server';
 import { useT } from '@/i18n';
 import { space, useTheme } from '@/theme';
 import { AppModal } from '@/ui/app-modal';
 import { SAVES_TO_DOWNLOADS, exportBackup } from '@/ui/backup-files';
 import { BottomSheet } from '@/ui/bottom-sheet';
+import { type CloudFate, cloudFate } from '@/ui/cloud-sync';
 import { Confirm } from '@/ui/confirm';
 import { eraseEverything } from '@/ui/erase-all';
 import { Icon } from '@/ui/icon';
@@ -17,6 +19,7 @@ import { useRestTimer } from '@/ui/rest-timer';
 import { SettingRow } from '@/ui/setting-rows';
 import { Shield } from '@/ui/shield';
 import { useBusy } from '@/ui/use-busy';
+import { useFail } from '@/ui/use-fail';
 
 /** Guarda una copia y deja dicho cómo le fue. */
 export function useSaveCopy() {
@@ -49,20 +52,40 @@ export function EraseAll({ row }: { /** Como un renglón dentro de un panel, no 
   const copy = useSaveCopy();
   const [step, setStep] = useState<'copia' | 'seguro' | 'borrando' | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
+  /** Qué pasa con la nube. null: todavía se está mirando. */
+  const [fate, setFate] = useState<CloudFate | null>(null);
+  const fail = useFail();
   const close = () => setStep(null);
-  const start = () => setStep('copia');
+  const start = () => {
+    setStep('copia');
+    setProblem(null);
+    setFate(null);
+    cloudFate(db).then(setFate).catch(fail);
+  };
 
   const erase = async () => {
     setStep('borrando');
-    setProblem(null);
     try {
-      await eraseEverything(db, rest.stop);
+      await eraseEverything(db, rest.stop, fate === 'borrar');
     } catch (e) {
-      setProblem(t.common.couldNot(e instanceof Error ? e.message : String(e)));
+      setProblem(
+        e instanceof CloudError
+          ? `${k.nothingErased} ${t.account.problems[e.why]}`
+          : t.common.couldNot(e instanceof Error ? e.message : String(e)),
+      );
       setStep(null);
     }
   };
 
+  const more =
+    fate === null
+      ? k.sure.looking
+      : fate === 'borrar'
+        ? k.sure.moving
+        : fate === 'nada'
+          ? null
+          : k.sure.cloudStays[fate];
+  const note = more ? `${k.sure.note}\n\n${more}` : k.sure.note;
   const saved = copy.message && !copy.message.bad;
   return (
     <View style={{ gap: space.sm }}>
@@ -109,10 +132,11 @@ export function EraseAll({ row }: { /** Como un renglón dentro de un panel, no 
         <Confirm
           sheet
           text={k.sure.title}
-          loses={k.sure.loses}
+          loses={k.sure.loses(fate === 'borrar')}
           keeps={k.sure.keeps}
-          note={k.sure.note}
+          note={note}
           yes={k.sure.yes}
+          busy={fate === null}
           onYes={erase}
           onNo={close}
         />

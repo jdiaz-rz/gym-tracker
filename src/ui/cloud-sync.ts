@@ -7,12 +7,20 @@ import { useEffect, useSyncExternalStore } from 'react';
 import { AppState } from 'react-native';
 
 import { exportData } from '@/db/backup';
-import { cloudFailed, cloudSaved, getCloudState, startCloud, stopCloud } from '@/db/cloud-code';
+import { cloudFailed, cloudSaved, forgetCloud, getCloudState, startCloud, stopCloud } from '@/db/cloud-code';
 import { comparable } from '@/domain/auto-backup';
 import { CloudError } from '@/domain/cloud-server';
 import { cloudText, ensureCode } from '@/ui/cloud-copy';
 import { CAN_KEEP } from '@/ui/cloud-keep';
-import { HAS_CLOUD, getSession, saveCloudCopy, signOut, uploadFromHere } from '@/ui/cloud-server';
+import {
+  HAS_CLOUD,
+  deleteAccount,
+  getSession,
+  saveCloudCopy,
+  signOut,
+  uploadFromHere,
+  whoUploads,
+} from '@/ui/cloud-server';
 
 export const CAN_CLOUD = HAS_CLOUD && CAN_KEEP;
 
@@ -77,6 +85,43 @@ export async function leaveCloud(db: SQLiteDatabase): Promise<void> {
   await stopCloud(db);
   await signOut();
   tell();
+}
+
+/**
+ * Borra la cuenta y lo que hay en la nube. Si falla lanza `CloudError` y todo sigue igual. Lo del celular se queda.
+ * `onlyMine`: no la borra si ahora la usa otro celular.
+ */
+export async function deleteCloud(db: SQLiteDatabase, onlyMine = false): Promise<void> {
+  // Después de la copia que esté subiendo, para que no se crucen.
+  const next = queue.then(async () => {
+    if (onlyMine && (await whoUploads()) === 'otro') throw new CloudError('otro-celular');
+    await deleteAccount();
+    await forgetCloud(db);
+  });
+  queue = next.catch(() => undefined);
+  await next.finally(tell);
+}
+
+/**
+ * Qué pasa con la nube al borrar todo lo de este celular. `borrar`: se va también la cuenta. `otro`: la usa otro celular, y se
+ * queda. `cerrada`: la sesión se cerró y desde aquí no se puede. `nada`: no hay cuenta.
+ */
+export type CloudFate = 'nada' | 'borrar' | 'otro' | 'cerrada';
+
+export async function cloudFate(db: SQLiteDatabase): Promise<CloudFate> {
+  if (!CAN_CLOUD) return 'nada';
+  const { user, failed } = await getCloudState(db);
+  const session = await getSession();
+  // Con la sesión de otra persona (el iPhone la conserva al desinstalar) tampoco: borraría la de ella.
+  if (!session || (user && session.user !== user)) return user ? 'cerrada' : 'nada';
+  // Entró y no ha decidido: lo que hay allá es de otro celular.
+  if (!user || failed === 'otro-celular') return 'otro';
+  try {
+    return (await whoUploads()) === 'otro' ? 'otro' : 'borrar';
+  } catch (e) {
+    // Sin internet se sabe al borrar, y ahí no se borra nada.
+    return e instanceof CloudError && e.why === 'sesion' ? 'cerrada' : 'borrar';
+  }
 }
 
 export function useCloud() {

@@ -11,6 +11,7 @@ export function fakeCloud() {
     copies: [] as Row[],
     refresh: 'r0',
     access: 'a0',
+    deleted: false,
     /** Lo que se pidió, en orden. */
     asked: [] as string[],
   };
@@ -45,6 +46,13 @@ export function fakeCloud() {
     if (init.headers.Authorization !== `Bearer ${s.access}`) return reply(401, { code: 'PGRST303' });
     if (path.includes('/logout')) return reply(204, undefined);
     if (path.includes('cloud_account')) return reply(200, s.device ? [{ device: s.device }] : []);
+    if (path.includes('delete_account')) {
+      s.device = null;
+      s.copies = [];
+      s.refresh = '';
+      s.deleted = true;
+      return reply(204, undefined);
+    }
     if (path.includes('use_device')) {
       s.device = send.p_device;
       return reply(204, undefined);

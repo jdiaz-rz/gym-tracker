@@ -129,13 +129,27 @@ export const privacy = {
     },
     sure: {
       title: '¿Borrar todos tus datos?',
-      loses: 'tus rutinas, entrenos, salidas, metas, notas, perfil, medidas, fotos, permisos y las copias automáticas.',
+      /** `cloud`: también se va la cuenta. */
+      loses: (cloud: boolean) =>
+        `tus rutinas, entrenos, salidas, metas, notas, perfil, medidas, fotos, permisos${cloud ? ', las copias automáticas, tu cuenta y tu copia en la nube' : ' y las copias automáticas'}.`,
       keeps: `las copias que guardaste a mano${IPHONE ? ' y las automáticas que hayan quedado en otra carpeta' : ''}.`,
       note: `No se puede deshacer: la app queda como nueva. Lo que ya esté en la ${cloudShort} se borra desde allá.`,
+      /** Cuando se va la cuenta. */
+      moving:
+        '¿Solo cambias de celular? Cancela, guarda tu código y sal de la cuenta en Ajustes: así la copia se queda en la nube.',
+      /** La copia de la nube que no se borra, y por qué. */
+      cloudStays: {
+        otro: 'Tu copia en la nube la usa otro celular. Para borrarla, usa «Borrar mi cuenta» en ese.',
+        cerrada:
+          'Tu copia en la nube no se borra, porque la sesión se cerró. Para borrarla, entra antes en Ajustes, Cuenta.',
+      },
+      looking: 'Mirando qué hay en la nube…',
       yes: 'Borrar todo',
     },
     copied: 'Copia lista. Revisa que haya quedado donde querías.',
     erasing: 'Borrando…',
+    /** Antes de por qué la nube no dejó. */
+    nothingErased: 'No se borró nada.',
   },
   /** La política y las condiciones, juntas en una pantalla. */
   legal: {

@@ -12,7 +12,8 @@ import { PrivateScreen } from '../../modules/private-screen';
 /** Con la cámara o la galería abiertas no se cierra, pero si tardan más que esto sí. */
 const PICK_MS = 2 * 60_000;
 
-const canLock = async () =>
+/** El celular tiene huella, cara o PIN. */
+export const canLock = async () =>
   (await LocalAuthentication.getEnrolledLevelAsync()) !== LocalAuthentication.SecurityLevel.NONE;
 
 /** Pide la huella o el PIN. Sin ninguno puesto en el celular no hay qué pedir. */

@@ -10,16 +10,20 @@ import { endRecording } from '@/gps/recorder';
 import { texts } from '@/i18n';
 import { autoEraser } from '@/ui/auto-place';
 import { forgetSharedCopies } from '@/ui/backup-files';
+import { forgetGoogle } from '@/ui/cloud-enter';
 import { signOut } from '@/ui/cloud-server';
+import { deleteCloud } from '@/ui/cloud-sync';
 import { syncWidget } from '@/ui/widget-sync';
 
 const WEB = Platform.OS === 'web';
 
-/** `stopRest`: quita los avisos del descanso en curso. */
-export async function eraseEverything(db: SQLiteDatabase, stopRest: () => void): Promise<void> {
+/** `stopRest`: quita los avisos del descanso en curso. `cloud`: también la cuenta y lo que hay en la nube. */
+export async function eraseEverything(db: SQLiteDatabase, stopRest: () => void, cloud: boolean): Promise<void> {
   // Si algo de esto falla no se borra lo demás, y la pantalla lo dice.
   const t = texts();
   const eraseAuto = await autoEraser(db, t);
+  // Lo único que necesita internet: va antes, para no dejar en la nube lo que aquí ya no está.
+  if (cloud) await deleteCloud(db, true);
   await endRecording();
   await erasePhotos();
   await resetDatabase(db);
@@ -32,6 +36,7 @@ export async function eraseEverything(db: SQLiteDatabase, stopRest: () => void):
     WEB ? null : Notifications.dismissAllNotificationsAsync(),
     left,
     signOut(),
+    forgetGoogle(),
     syncWidget(db),
   ]);
   const folder = await left.catch(() => null);

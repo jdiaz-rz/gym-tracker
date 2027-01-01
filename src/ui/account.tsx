@@ -12,12 +12,12 @@ import { useT } from '@/i18n';
 import type { Dict } from '@/i18n/es';
 import { space, useTheme } from '@/theme';
 import { AccountFound, CopyIsBack } from '@/ui/account-found';
+import { LeaveAccount } from '@/ui/account-leave';
 import { GoogleButton, ProblemText, WhatGoes, useEnter } from '@/ui/account-parts';
 import { CAN_ENTER, forgetGoogle } from '@/ui/cloud-enter';
 import { Alert, StatusCard } from '@/ui/cloud-pieces';
 import { getSession } from '@/ui/cloud-server';
 import { leaveCloud, runCloud, useCloudVersion } from '@/ui/cloud-sync';
-import { Confirm } from '@/ui/confirm';
 import { copyWhen } from '@/ui/copy-when';
 import { currentSport } from '@/ui/current-sport';
 import { codeIsFresh } from '@/ui/fresh-code';
@@ -56,6 +56,8 @@ export function Account({ back }: { back: Back }) {
   /** La copia que se acaba de traer. */
   const [brought, setBrought] = useState<BackupSummary | null>(null);
   const [reads, setReads] = useState(0);
+  /** Se acaba de borrar la cuenta. */
+  const [deleted, setDeleted] = useState(false);
   const fail = useFail();
   useFocusEffect(
     useCallback(() => {
@@ -81,6 +83,7 @@ export function Account({ back }: { back: Back }) {
     await leaveCloud(db);
     await forgetGoogle();
     flow.close();
+    setDeleted(false);
     setReads((n) => n + 1);
   };
   if (!CAN_ENTER) return <Page back={back} title={k.title} text={t.settings.missing} />;
@@ -121,7 +124,13 @@ export function Account({ back }: { back: Back }) {
   const problem = <ProblemText problem={flow.problem} />;
   if (state.user === null && !session)
     return (
-      <Page back={back} title={k.title} text={k.intro} foot={google}>
+      // Con su llave, para que después de borrar la cuenta empiece arriba.
+      <Page key="afuera" back={back} title={k.title} text={k.intro} foot={google}>
+        {deleted ? (
+          <View style={{ marginTop: 18 }}>
+            <StatusCard icon="check" title={k.delete.done} text={k.delete.doneHint} />
+          </View>
+        ) : null}
         {flow.problem ? <View style={{ marginTop: 18 }}>{problem}</View> : null}
         <Card style={{ marginTop: 18, paddingHorizontal: space.lg }}>
           <WhatGoes />
@@ -189,7 +198,15 @@ export function Account({ back }: { back: Back }) {
               </View>
             </FoldRow>
           </RowsCard>
-          <Leave onLeave={leave} />
+          <LeaveAccount
+            closed={again}
+            onLeave={leave}
+            onDeleted={() => {
+              flow.close();
+              setDeleted(true);
+              setReads((n) => n + 1);
+            }}
+          />
         </>
       )}
     </Page>
@@ -234,31 +251,5 @@ function Uploads({ state, today }: { state: CloudState; today: string }) {
         </View>
       ) : null}
     </StatusCard>
-  );
-}
-
-function Leave({ onLeave }: { onLeave: () => Promise<void> }) {
-  const k = useT().account;
-  const [asking, setAsking] = useState(false);
-  return (
-    <>
-      <RowsCard style={{ marginTop: space.sm, paddingVertical: 0 }}>
-        <SettingRow plain icon="back" title={k.leave} detail={k.leaveHint} onPress={() => setAsking(true)} />
-      </RowsCard>
-      {asking ? (
-        <Confirm
-          sheet
-          text={k.leaveAsk}
-          keeps={k.leaveKeeps}
-          note={k.leaveNote}
-          yes={k.leaveYes}
-          onYes={async () => {
-            setAsking(false);
-            await onLeave();
-          }}
-          onNo={() => setAsking(false)}
-        />
-      ) : null}
-    </>
   );
 }

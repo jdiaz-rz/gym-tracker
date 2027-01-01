@@ -63,6 +63,9 @@ export async function startCloud(db: SQLiteDatabase, user: string): Promise<void
 /** Deja de subir. El código se queda: es el que abre las copias que ya están allá. */
 export const stopCloud = (db: SQLiteDatabase) => forget(db, [USER, LAST, CLOUD_MARK, FAILED]);
 
+/** Ya no hay cuenta ni copias allá: el código tampoco abre nada. */
+export const forgetCloud = (db: SQLiteDatabase) => forget(db, CLOUD_KEYS);
+
 export async function cloudSaved(db: SQLiteDatabase, mark: string, at: string): Promise<void> {
   await setSetting(db, CLOUD_MARK, mark);
   await setSetting(db, LAST, at);

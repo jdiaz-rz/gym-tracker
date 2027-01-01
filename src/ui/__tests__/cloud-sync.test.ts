@@ -1,5 +1,5 @@
 import { exportData, importData } from '@/db/backup';
-import { getCloudState } from '@/db/cloud-code';
+import { getCloudCode, getCloudState } from '@/db/cloud-code';
 import { migrate } from '@/db/migrations';
 import { addSet } from '@/db/session';
 import { openTestDatabase } from '@/db/testing/node-sqlite';
@@ -16,11 +16,11 @@ import {
   signOut,
   whoUploads,
 } from '../cloud-server';
-import { leaveCloud, runCloud, startUploading } from '../cloud-sync';
+import { cloudFate, deleteCloud, leaveCloud, runCloud, startUploading } from '../cloud-sync';
 import { fakeCloud } from '../testing/fake-cloud';
 
 jest.mock('expo-crypto', () => jest.requireActual('../testing/node-crypto'));
-jest.mock('@/ui/cloud-keep', () => jest.requireActual('../cloud-keep.web'));
+jest.mock('@/ui/cloud-keep', () => ({ ...jest.requireActual('../cloud-keep.web'), CAN_KEEP: true }));
 
 let cloud = fakeCloud();
 
@@ -194,6 +194,66 @@ it('salir quita la sesión y deja de subir, aunque no haya internet', async () =
   cloud.s.asked = [];
   await runCloud(db);
   expect(cloud.s.asked).toEqual([]);
+});
+
+it('borrar la cuenta vacía la nube, olvida el código y deja lo del celular', async () => {
+  const db = await inside();
+  await train(db, 8);
+  await deleteCloud(db);
+  expect(cloud.s).toMatchObject({ deleted: true, copies: [], device: null });
+  expect([await getSession(), await kept('cloud_device'), await getCloudCode(db)]).toEqual([null, null, null]);
+  expect((await getCloudState(db)).user).toBeNull();
+  expect((await exportData(db, '2026-12-20T15:00:00.000Z')).tables.exercise_set).toHaveLength(1);
+  cloud.s.asked = [];
+  await runCloud(db);
+  expect(cloud.s.asked).toEqual([]);
+});
+
+it('espera la copia que se está subiendo, para que no quede una después de borrar', async () => {
+  const db = await inside();
+  await train(db, 8);
+  await Promise.all([runCloud(db), deleteCloud(db)]);
+  expect(cloud.s.asked.slice(-2)).toEqual(['rpc/save_copy', 'rpc/delete_account']);
+  expect(cloud.s.copies).toEqual([]);
+});
+
+it('si no hay internet no se borra nada y se puede repetir', async () => {
+  const db = await inside();
+  cloud.s.online = false;
+  expect(await why(deleteCloud(db))).toBe('internet');
+  cloud.s.online = true;
+  expect((await getCloudState(db)).user).toBe('ana');
+  expect(await getCloudCode(db)).not.toBeNull();
+  await deleteCloud(db);
+  expect(cloud.s.deleted).toBe(true);
+});
+
+it('si otro celular la tomó mientras se confirmaba, al borrar todo no se toca', async () => {
+  const db = await inside();
+  cloud.s.device = 'otro';
+  expect(await why(deleteCloud(db, true))).toBe('otro-celular');
+  expect(cloud.s.copies).toHaveLength(1);
+});
+
+it('al borrar todo, la cuenta solo se va si es de este celular', async () => {
+  const db = await fresh();
+  expect(await cloudFate(db)).toBe('nada');
+  await signIn('bueno');
+  expect(await cloudFate(db)).toBe('otro');
+  await startUploading(db);
+  expect(await cloudFate(db)).toBe('borrar');
+  // Otro celular empezó a subir y este todavía no se ha enterado.
+  cloud.s.device = 'otro';
+  expect(await cloudFate(db)).toBe('otro');
+  cloud.s.online = false;
+  expect(await cloudFate(db)).toBe('borrar');
+  cloud.s.online = true;
+  // La sesión es de otra persona: no se borra la de ella.
+  cloud.s.user = 'beto';
+  await signIn('bueno');
+  expect(await cloudFate(db)).toBe('cerrada');
+  Object.assign(cloud.s, { access: 'x', refresh: 'x' });
+  expect(await cloudFate(db)).toBe('cerrada');
 });
 
 it('no entra con un pase malo, no manda una copia gigante y aguanta un almacén dañado', async () => {
