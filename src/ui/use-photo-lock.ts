@@ -26,7 +26,7 @@ type LockState = {
   /** El celular tiene huella o PIN; null: todavía no se sabe. */
   lockable: boolean | null;
   open: boolean;
-  /** En iPhone, mientras se cambia de app: ahí el sistema guarda una imagen de la pantalla. En Android la tapa `PrivateScreen`. */
+  /** En iPhone, mientras se cambia de app: el sistema guarda una imagen de la pantalla. En Android ya la tapa `PrivateScreen`. */
   covered: boolean;
 };
 

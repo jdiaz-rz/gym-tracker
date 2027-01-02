@@ -188,6 +188,14 @@ final class Recorrido: XCTestCase {
     bottom.press(forDuration: 0.1, thenDragTo: middle, withVelocity: .slow, thenHoldForDuration: 1.5)
     sleep(2)
     shot("fotos-3-apps-abiertas")
+    // Al salir de las fotos la app tiene que verse y responder como siempre: la ventana volvió a su sitio.
+    app.activate()
+    open("gym://ajustes", app)
+    sleep(2)
+    shot("fotos-4-otra-pantalla", app)
+    app.swipeUp()
+    sleep(1)
+    shot("fotos-5-responde", app)
   }
 
   /// Los dibujos en 3D: en el iPhone simulado tardan, y en el recorrido no alcanzan a salir.

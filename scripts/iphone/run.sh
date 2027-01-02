@@ -115,6 +115,8 @@ sim spawn log show --last 45m --style compact --predicate 'subsystem == "fortka"
 {
   echo "--- voz de las salidas"
   grep "Fortka voz" "$OUT/voz.log" || echo "No habló. Es normal si esta vuelta no pasó por «voz»."
+  echo "--- pantalla privada: «no sale» al abrir las fotos y «ya sale» al dejarlas"
+  grep "Fortka privada" "$OUT/voz.log" || echo "No se usó. Es normal si esta vuelta no pasó por «fotos»."
 } >>"$OUT/informe.txt"
 # Lo que hizo el iPhone con los botones de las tarjetas: cuándo los tocaron y cuándo despertó a la app.
 sim spawn log show --last 45m --style compact --predicate 'process IN {"SpringBoard", "chronod", "linkd", "liveactivitiesd", "runningboardd"} AND (eventMessage CONTAINS "gymtracker" OR eventMessage CONTAINS "LiveActivityUserInteraction")' 2>/dev/null |
