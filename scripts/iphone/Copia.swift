@@ -9,21 +9,8 @@ extension Recorrido {
     // Si hay un aviso más importante, este sale cerrado.
     if !yes.waitForExistence(timeout: 3) { tap(app, "¿Guardar una copia sola?") }
     sleep(1)
-    shot("copia-1-pregunta", app)
-    guard yes.exists else { return note("copia: FALTA «Elegir carpeta»") }
-    yes.tap()
-    // Antes de la lista del iPhone va la pantalla que explica qué tocar, con un botón que se llama igual.
-    sleep(2)
-    shot("copia-1-pasos", app)
-    let pick = app.buttons.matching(NSPredicate(format: "label == 'Elegir carpeta'")).allElementsBoundByIndex
-    guard let go = pick.last(where: { $0.isHittable }) else { return note("copia: FALTAN los pasos de la carpeta") }
-    go.tap()
-    pickFolder(app)
-    sleep(5)
-    shot("copia-3-elegida", app)
-    tap(app, "Con contraseña")
-    sleep(2)
-    shot("copia-4-clave")
+    // Si la prueba se repite, la carpeta ya quedó elegida y el aviso no sale: se sigue con lo demás.
+    if yes.exists { chooseFolder(app, yes) } else { note("copia: FALTA «Elegir carpeta»") }
 
     // Una serie más y se sale: la copia tiene que quedar con la hora de después de salir.
     _ = launch()
@@ -32,7 +19,10 @@ extension Recorrido {
       // Las otras pruebas ya la dejaron con todas las series hechas.
       let save = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Guardar la serie'")).firstMatch
       if !save.waitForExistence(timeout: 2) { tap(app, "Agregar serie") }
-      tap(app, "Guardar la serie")
+      // La barra del descanso puede quedar encima del botón.
+      _ = save.waitForExistence(timeout: 3)
+      for _ in 1...4 where save.exists && !save.isHittable { app.swipeUp(velocity: .slow) }
+      if save.exists && save.isHittable { save.tap() } else { note("copia: no se pudo guardar otra serie") }
       sleep(2)
     }
     XCUIDevice.shared.press(.home)
@@ -47,6 +37,23 @@ extension Recorrido {
     app.swipeUp()
     sleep(1)
     shot("copia-6-a-mano", app)
+  }
+
+  @MainActor private func chooseFolder(_ app: XCUIApplication, _ yes: XCUIElement) {
+    shot("copia-1-pregunta", app)
+    yes.tap()
+    // Antes de la lista del iPhone va la pantalla que explica qué tocar, con un botón que se llama igual.
+    sleep(2)
+    shot("copia-1-pasos", app)
+    let pick = app.buttons.matching(NSPredicate(format: "label == 'Elegir carpeta'")).allElementsBoundByIndex
+    guard let go = pick.last(where: { $0.isHittable }) else { return note("copia: FALTAN los pasos de la carpeta") }
+    go.tap()
+    pickFolder(app)
+    sleep(5)
+    shot("copia-3-elegida", app)
+    tap(app, "Con contraseña")
+    sleep(2)
+    shot("copia-4-clave")
   }
 
   /// La lista del iPhone abre en «Recientes»: hay que ir a «Explorar» y entrar a un lugar para poder tocar «Abrir».

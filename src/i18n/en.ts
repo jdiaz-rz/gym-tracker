@@ -50,6 +50,8 @@ import { welcome } from './en/welcome';
 import type { Dict } from './es';
 import { IPHONE } from './device';
 
+const ONLINE = IPHONE ? 'iCloud' : 'Drive';
+
 export const en: Dict = {
   common,
   labels,
@@ -247,13 +249,13 @@ export const en: Dict = {
     row: 'Automatic, with a password or by hand',
     none: 'You don’t have any backup',
     noneWhy: 'If you lose your phone, you lose everything you logged.',
-    lastIn: (place) => `The last one, in ${place}`,
+    lastIn: (place) => `The last one, in “${place}”`,
     lastByHand: 'The last one made',
     here: (ago) =>
       `It’s on this same phone. Save another one off it: ${ago ? `the last one was ${ago}` : 'you don’t have any yet'}.`,
-    send: 'Send to Drive or email',
+    send: `Send to ${ONLINE} or email`,
     byHand: 'By hand',
-    exportHint: 'To Drive, to your email or to the phone',
+    exportHint: `To ${ONLINE}, to your email or to the phone`,
     importHint: 'Compares it with what you have before changing anything',
     cloud: 'Cloud copy',
     cloudHint: 'Sign in and it comes back on another phone',
@@ -261,14 +263,14 @@ export const en: Dict = {
     where: 'Where do you save it?',
     onDevice: 'On the phone',
     onDeviceIn: (folder) => `On the phone (${folder})`,
-    share: 'Share (Drive, email…)',
-    folderHint: 'If you lose your phone, only the Drive or email backup saves you.',
+    share: `Share (${ONLINE}, email…)`,
+    folderHint: `If you lose your phone, only the ${ONLINE} or email backup saves you.`,
     firstTime: 'The first time, choose Documents and tap “Use this folder” and “Allow”.',
     changeFolder: 'Change folder',
     import: 'Import a backup',
-    downloaded: (name) => `${name} was downloaded. Upload it to Drive or your email.`,
+    downloaded: (name) => `${name} was downloaded. Upload it to ${ONLINE} or your email.`,
     savedIn: (folder, file) => `Saved in ${folder}: ${file}.`,
-    ready: 'Backup ready. Save it to Drive or your email.',
+    ready: `Backup ready. Save it to ${ONLINE} or your email.`,
     imported: 'Done: you now have the backup’s data. You can undo it below.',
     undone: 'Done: you’re back to your previous data.',
     copyOf: (date) => `Backup from ${date}`,
@@ -293,7 +295,7 @@ export const en: Dict = {
     reminderWhy: 'If you lose your phone or the app is deleted, the backup brings them back.',
     reminderDo: 'Back up',
     reminderDone: 'Backup ready',
-    reminderKeep: 'Keep it off your phone: in Drive or your email.',
+    reminderKeep: `Keep it off your phone: in ${ONLINE} or your email.`,
     reminderAgain: (day) => `I’ll remind you on ${day}.`,
     close: 'Close',
     folders: { Download: 'Downloads', Documents: 'Documents' },

@@ -28,7 +28,7 @@ export const autoBackup = {
   noFolder: 'No se pudo usar esa carpeta. Prueba con otra.',
   notErased: 'Quedan copias automáticas',
   notErasedHow: (path: string) =>
-    `Lo de la app ya se borró, pero el iPhone no dejó borrar las copias. Bórralas en Archivos, en ${path}.`,
+    `Lo de la app ya se borró, pero el iPhone no dejó borrar las copias. Bórralas en Archivos, en «${path}».`,
   understood: 'Entendido',
   when: (ago: string, time: string) => `${ago}, ${time}`,
   ask: '¿Guardar una copia sola?',

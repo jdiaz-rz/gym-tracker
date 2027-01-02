@@ -101,7 +101,9 @@ test.each([
 ])('en %s ningún texto de iPhone habla de Android, Google ni Samsung', (_, dict) => {
   const wrong = texts(dict, '').filter(
     ([path, text]) =>
-      !HIDDEN.test(path) && !HIDDEN_STEP.test(path) && /android|google|samsung|descargas|downloads/i.test(text),
+      !HIDDEN.test(path) &&
+      !HIDDEN_STEP.test(path) &&
+      /android|google|samsung|descargas|downloads|\b(en|a|de) Drive\b|\(Drive\b|\b(to|in|the) Drive\b/i.test(text),
   );
   expect(wrong).toEqual([]);
 });

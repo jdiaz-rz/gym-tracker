@@ -27,7 +27,7 @@ export const autoBackup: Dict['autoBackup'] = {
   noFolder: 'That folder can’t be used. Try another one.',
   notErased: 'Some automatic backups are left',
   notErasedHow: (path) =>
-    `Everything in the app was erased, but your iPhone didn’t allow erasing the backups. Delete them in Files, in ${path}.`,
+    `Everything in the app was erased, but your iPhone didn’t allow erasing the backups. Delete them in Files, in “${path}”.`,
   understood: 'Got it',
   when: (ago, time) => `${ago}, ${time}`,
   ask: 'Save a backup by itself?',
