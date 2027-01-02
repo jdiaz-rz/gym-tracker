@@ -221,7 +221,12 @@ export const privacy: typeof reference = {
               ]
             : []),
           'If you turn on the map, the background comes from OpenFreeMap, in Germany and Finland. It doesn’t receive your route, but it does see which area you’re looking at and your connection’s internet address.',
-          'What you share, like an image, the instructions for an AI or a problem you report, goes to whoever you choose.',
+          'What you share, like an image or the instructions for an AI, goes to whoever you choose.',
+          ...(email
+            ? [
+                `If you write to ${email} to report a problem or ask something, your email address and what you wrote arrive. They’re only used to answer you and fix it, and they stay in Gmail, which may store them in other countries.`,
+              ]
+            : []),
         ],
       },
       {
@@ -235,6 +240,9 @@ export const privacy: typeof reference = {
         title: 'For how long',
         text: [
           'Until you delete it or uninstall the app. The backups you made last until you delete them.',
+          ...(email
+            ? ['The emails you send, until what you wrote about is solved. You can ask for them to be deleted sooner.']
+            : []),
           ...(ACCOUNTS
             ? [
                 'Your last 3 copies stay in the cloud until you delete your account in Settings, Account. Uninstalling the app doesn’t delete it. Supabase’s technical logs may last a few days longer.',

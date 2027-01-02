@@ -1,8 +1,9 @@
-// «Contar un problema»: la persona dice qué pasó, ve el mensaje completo y elige a quién mandarlo. La app no manda nada sola.
+// «Contar un problema»: la persona dice qué pasó, ve el mensaje completo y lo manda por correo a Fortka o a quien quiera. La app no manda nada sola.
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Linking, View } from 'react-native';
 
-import { PROBLEMS, type ProblemKind, problemMessage, wholeMessage } from '@/domain/problem';
+import { POLICY } from '@/domain/privacy';
+import { PROBLEMS, type ProblemKind, mailLink, problemMessage, wholeMessage } from '@/domain/problem';
 import { useT } from '@/i18n';
 import { ZoneContext, space, useTheme } from '@/theme';
 import { lastError } from '@/ui/fail-watch';
@@ -26,6 +27,16 @@ export function ProblemForm() {
   const [phone] = useState(thisPhone);
   const [notice, setNotice] = useState<string | null>(null);
   const message = problemMessage(kind, text, phone, error, t);
+  const { email } = POLICY;
+  const empty = !text.trim() && !kind && !error;
+  const write = async (to: string) => {
+    try {
+      await Linking.openURL(mailLink(to, message));
+      setNotice(null);
+    } catch {
+      setNotice(k.noMail(to));
+    }
+  };
   const web = process.env.EXPO_OS === 'web';
   const ask = k.ask[kind ?? 'otra'];
   const change = (next: Partial<Draft>) => {
@@ -81,18 +92,20 @@ export function ProblemForm() {
         </View>
       </ZoneContext>
       <Txt variant="small" muted style={{ marginTop: space.md, marginHorizontal: space.md }}>
-        {k.privacy}
+        {email ? `${k.privacy} ${k.mailPrivacy}` : k.privacy}
       </Txt>
       {notice ? (
         <Txt accessibilityLiveRegion="polite" style={{ marginTop: space.md, marginHorizontal: space.md }}>
           {notice}
         </Txt>
       ) : null}
-      <View style={{ marginTop: 'auto', paddingTop: space.xl }}>
+      <View style={{ marginTop: 'auto', paddingTop: space.xl, gap: space.sm }}>
+        {email ? <Button title={k.mail} icon="message" disabled={empty} onPress={() => write(email)} /> : null}
         <Button
+          kind={email ? 'secondary' : 'primary'}
           title={k.send}
           icon="share"
-          disabled={!text.trim() && !kind && !error}
+          disabled={empty}
           onPress={async () =>
             setNotice((await shareText(wholeMessage(message))) ? (web ? k.copied : null) : k.notSent)
           }

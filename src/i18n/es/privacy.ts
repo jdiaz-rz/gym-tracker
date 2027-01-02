@@ -229,7 +229,12 @@ export const privacy = {
               ]
             : []),
           'Si prendes el mapa, el fondo se pide a OpenFreeMap, en Alemania y Finlandia. No recibe tu recorrido, pero sí ve qué zona miras y la dirección de internet de tu conexión.',
-          'Lo que tú compartas, como una imagen, las instrucciones para una IA o un problema que cuentes, lo recibe quien tú elijas.',
+          'Lo que tú compartas, como una imagen o las instrucciones para una IA, lo recibe quien tú elijas.',
+          ...(email
+            ? [
+                `Si escribes a ${email} para contar un problema o preguntar algo, llegan tu correo y lo que escribiste. Se usan solo para responderte y arreglarlo, y quedan en Gmail, que los puede guardar en otros países.`,
+              ]
+            : []),
         ],
       },
       {
@@ -243,6 +248,9 @@ export const privacy = {
         title: 'Cuánto tiempo',
         text: [
           'Hasta que lo borres o desinstales la app. Las copias que hiciste duran hasta que las borres tú.',
+          ...(email
+            ? ['Los correos que mandes, hasta resolver lo que contaste. Puedes pedir que se borren antes.']
+            : []),
           ...(ACCOUNTS
             ? [
                 'En la nube quedan tus 3 últimas copias, hasta que borres tu cuenta en Ajustes, Cuenta. Desinstalar la app no la borra. Los registros técnicos de Supabase pueden durar unos días más.',

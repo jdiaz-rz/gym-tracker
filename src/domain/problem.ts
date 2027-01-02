@@ -42,4 +42,10 @@ export function problemMessage(
   };
 }
 
+/** El correo ya escrito, para la app de correo del celular: la persona lo ve y lo manda desde ahí. */
+export function mailLink(email: string, m: ProblemMessage): string {
+  const body = [m.text, m.facts].filter(Boolean).join('\n\n').replace(/\r?\n/g, '\r\n');
+  return `mailto:${email}?subject=${encodeURIComponent(m.title)}&body=${encodeURIComponent(body)}`;
+}
+
 export const wholeMessage = (m: ProblemMessage) => [m.title, m.text, m.facts].filter(Boolean).join('\n\n');

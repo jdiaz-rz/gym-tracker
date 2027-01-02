@@ -3,7 +3,7 @@ export const problem = {
   title: 'Contar un problema',
   /** El mismo botón, donde ya se sabe de qué problema se habla. */
   tell: 'Contar el problema',
-  row: 'Arma el mensaje y tú eliges a quién mandarlo',
+  row: 'Arma el mensaje y tú decides si lo mandas',
   kinds: { cerro: 'Se cerró', guardar: 'No guardó', ver: 'Se ve mal', otra: 'Otra cosa' },
   ask: {
     cerro: '¿Qué estabas haciendo cuando se cerró?',
@@ -13,7 +13,13 @@ export const problem = {
   },
   preview: 'Esto es todo lo que se manda',
   privacy: 'No lleva tus entrenos, tu peso ni tu ubicación.',
-  send: 'Elegir a quién mandarlo',
+  /** Solo si hay un correo de Fortka. */
+  mailPrivacy:
+    'Si escribes a Fortka, también llega tu correo, que se usa solo para responderte y arreglar el problema.',
+  mail: 'Escribir a Fortka',
+  noMail: (email: string): string =>
+    `No se abrió ninguna app de correo. Escribe a ${email}, o mantén presionado el mensaje para copiarlo.`,
+  send: 'Mandarlo a otra persona',
   copied: 'Copiado. Pégalo donde quieras mandarlo.',
   notSent: 'No se pudo abrir. Mantén presionado el mensaje para copiarlo.',
   message: {
