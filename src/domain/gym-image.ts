@@ -33,6 +33,8 @@ export type GymLook = {
   /** Se ven la fecha y el nombre del día, en la de un entreno. La de un mes o un año siempre dice cuál es. */
   date: boolean;
   name: boolean;
+  /** Con «Kilos movidos»: cada ejercicio lleva su peso. Sin él, la lista dice cuántas series. */
+  loads: boolean;
   shape: ImageShape;
   weight: GymWeight;
   textColor: string;
@@ -51,6 +53,7 @@ const FIRST: GymLook = {
   body: true,
   date: true,
   name: true,
+  loads: true,
   shape: 'historia',
   weight: 'movidos',
   textColor: '#FFFFFF',
@@ -104,6 +107,7 @@ export function readGymLook(text: string | null): GymLook {
     body: saved.body !== false,
     date: saved.date !== false,
     name: saved.name !== false,
+    loads: saved.loads !== false,
     shape: saved.shape === 'cuadrada' ? 'cuadrada' : 'historia',
     weight: saved.weight === 'maximo' ? 'maximo' : 'movidos',
     textColor: isColor(saved.textColor) ? saved.textColor : textOn(ground),
@@ -179,10 +183,16 @@ export function gymImageText(data: GymImageData, picked: Picked, look: GymLook, 
     linesTitle = k.maxTitle;
   } else if (on.has('list')) {
     // Con la lista ya salen los ejercicios de los récords.
-    lines = cut(picked.items.flatMap((item) => (item.best ? [lineOf({ item, set: item.best })] : [])));
-    linesTitle = k.bestSets;
+    lines = cut(
+      look.loads
+        ? picked.items.flatMap((item) => (item.best ? [lineOf({ item, set: item.best })] : []))
+        : picked.items.map((item) => ({ name: item.name, value: `${item.sets} ${t.summary.setsLabel(item.sets)}` })),
+    );
+    linesTitle = look.loads ? k.bestSets : k.exercises;
   } else if (on.has('records')) {
-    lines = picked.records.slice(0, MAX_RECORDS).map(lineOf);
+    lines = picked.records
+      .slice(0, MAX_RECORDS)
+      .map((r) => (look.loads ? lineOf(r) : { name: r.item.name, value: '' }));
     linesTitle = data.kind === 'dia' ? k.records(picked.records.length) : t.month.risen;
   }
   if (on.has('total')) lines.push({ name: k.total, value: weight(picked.total ?? 0), strong: true });

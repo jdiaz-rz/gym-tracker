@@ -152,6 +152,13 @@ function DataPart({
   const all = look.weight === 'movidos' && stats.includes('list') && look.stats.list;
   const totals = stats.filter((id) => TOTALS.includes(id));
   const others = stats.filter((id) => !TOTALS.includes(id) && (id !== 'records' || !all));
+  // Con «Peso máximo» los pesos son la imagen: ahí no se quitan.
+  const moved = look.weight === 'movidos';
+  const named = moved && (['list', 'records'] as const).some((id) => stats.includes(id) && look.stats[id]);
+  const titleOf = (id: GymStat) => {
+    if (kind !== 'dia' && id === 'records') return t.month.risen;
+    return id === 'list' && !look.loads ? k.chips.names : k.chips[id];
+  };
   const turn = (id: GymStat) => onChange({ ...look, stats: { ...look.stats, [id]: !look.stats[id] } });
   return (
     <>
@@ -183,12 +190,20 @@ function DataPart({
           <SettingRow
             key={id}
             icon={ICONS[id]}
-            title={kind !== 'dia' && id === 'records' ? t.month.risen : k.chips[id]}
-            detail={id === 'rank' ? undefined : k.withWeights}
+            title={titleOf(id)}
+            detail={id === 'rank' ? undefined : moved && !look.loads ? k.withoutWeights : k.withWeights}
             on={look.stats[id]}
             onPress={() => turn(id)}
           />
         ))}
+        {named ? (
+          <SettingRow
+            icon="bodyWeight"
+            title={k.chips.loads}
+            on={look.loads}
+            onPress={() => onChange({ ...look, loads: !look.loads })}
+          />
+        ) : null}
         <SettingRow
           icon="level"
           title={t.level.onImage}

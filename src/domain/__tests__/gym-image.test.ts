@@ -116,6 +116,20 @@ describe('con kilos movidos', () => {
     expect(textOf(month(), { ...look, date: false, name: false }).kicker).toBe('Diciembre 2026');
     expect(readGymLook('{"date":false}')).toEqual({ ...look, date: false });
   });
+  it('sin los pesos salen los ejercicios y cuántas series, y los récords solo con su nombre', () => {
+    const bare = textOf(day([item('Remo', 60), item('Curl', 12, 10, { sets: 1 })]), { ...list, loads: false });
+    expect(bare.linesTitle).toBe('Ejercicios');
+    expect(bare.lines).toEqual([
+      { name: 'Remo', value: '2 series' },
+      { name: 'Curl', value: '1 serie' },
+    ]);
+    const records = textOf(day(), { ...look, loads: false });
+    expect(records.linesTitle).toBe('Récords');
+    expect(records.lines[0]).toEqual({ name: 'Ejercicio 1', value: '' });
+    // Con «Peso máximo» los pesos son lo que se muestra.
+    expect(textOf(day(), { ...max, loads: false })).toEqual(textOf(day(), max));
+    expect(readGymLook('{"loads":false}').loads).toBe(false);
+  });
   it('cada total se quita por aparte', () => {
     const text = textOf(day(), { ...look, stats: { ...look.stats, time: false } });
     expect(text.stats.map((s) => s.label)).toEqual(['Series', 'Kilos movidos']);

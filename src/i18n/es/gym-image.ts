@@ -32,6 +32,7 @@ export const gymImage = {
   textHint: 'Si pones un fondo claro, la letra pasa a negro sola.',
   bodyHint: 'Los músculos que trabajaste',
   withWeights: 'Con tus pesos',
+  withoutWeights: 'Sin tus pesos',
   totals: { dia: 'El total del entreno', mes: 'El total del mes', anio: 'El total del año' },
   backLocked: (name: string, level: number) => `${name}, se gana en el nivel ${level}`,
   chips: {
@@ -44,6 +45,8 @@ export const gymImage = {
     records: 'Récords',
     rank: 'Rango nuevo',
     list: 'Mejor serie de cada uno',
+    names: 'Lista de ejercicios',
+    loads: 'Pesos de cada uno',
     tops: 'Máximo de cada uno',
     sum: 'Suma de máximos',
     total: 'Total de powerlifting',

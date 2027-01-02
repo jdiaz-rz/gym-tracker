@@ -34,6 +34,7 @@ export const gymImage: Dict['gymImage'] = {
   textHint: 'If you choose a light background, the text turns black by itself.',
   bodyHint: 'The muscles you worked',
   withWeights: 'With your weights',
+  withoutWeights: 'Without your weights',
   totals: { dia: 'The workout’s total', mes: 'The month’s total', anio: 'The year’s total' },
   backLocked: (name, level) => `${name}, earned at level ${level}`,
   chips: {
@@ -46,6 +47,8 @@ export const gymImage: Dict['gymImage'] = {
     records: 'Records',
     rank: 'New rank',
     list: 'Best set of each',
+    names: 'List of exercises',
+    loads: 'Weight of each one',
     tops: 'Top weight of each',
     sum: 'Sum of top weights',
     total: 'Powerlifting total',
