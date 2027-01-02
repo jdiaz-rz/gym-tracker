@@ -138,6 +138,28 @@ describe('copia en la nube', () => {
     expect(await openCloud({ ...one, closed: 'AAAA' }, code)).toBeNull();
   });
 
+  it('si en el servidor cambian lo abierto, con el código no se acepta', async () => {
+    const db = await full();
+    const code = await ensureCode(db);
+    const file = read(await cloudText(await exportData(db, NOW), code));
+    const open = structuredClone(file.open);
+    open.tables.exercise_set![0].weight_kg = 300;
+    expect(await openCloud({ ...file, open }, code)).toBeNull();
+    // Decir que es de la app 1.0.1, que no traía la huella, tampoco sirve.
+    expect(await openCloud({ ...file, open, version: 1 }, code)).toBeNull();
+    expect(await openCloud(file, code)).not.toBeNull();
+  });
+
+  it('sin el código no se recibe nada que la app no ponga en la parte abierta', async () => {
+    const db = await full();
+    const file = read(await cloudText(await exportData(db, NOW), await ensureCode(db)));
+    file.open.tables.body_weight = [{ date: '2026-12-20', weight_kg: 90, created_at: NOW }];
+    file.open.tables.setting!.push({ key: 'health_consent', value: '{}' });
+    const { tables } = openWithoutCode(file);
+    expect(tables.body_weight).toBeUndefined();
+    expect(tables.setting!.map((r) => r.key)).not.toContain('health_consent');
+  });
+
   it('el código no cambia al pedirlo otra vez, ni dos veces a la vez', async () => {
     const db = await fresh();
     const [a, b] = await Promise.all([ensureCode(db), ensureCode(db)]);

@@ -1,6 +1,6 @@
 // Escribir el código de recuperación: se ve en grupos de cuatro, y el campo de verdad está encima sin verse.
 import * as Clipboard from 'expo-clipboard';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
 import { CODE_LENGTH, cleanCode, readCode } from '@/domain/cloud-copy';
@@ -9,6 +9,8 @@ import { radius, space, useTheme } from '@/theme';
 import { Input } from '@/ui/input';
 import { Button, Txt } from '@/ui/primitives';
 import { CodeGroup } from '@/ui/recovery-card';
+
+import { PrivateScreen } from '../../modules/private-screen';
 
 const GROUP = 4;
 const CELL = { width: '32%', height: 64, alignItems: 'center', justifyContent: 'center' } as const;
@@ -30,6 +32,11 @@ export function TypeCode({
   const c = useTheme();
   const k = useT().account.found;
   const [focused, setFocused] = useState(false);
+  // Mientras se escribe no sale en capturas ni en la lista de apps abiertas.
+  useEffect(() => {
+    PrivateScreen?.hide(true).catch(() => undefined);
+    return () => void PrivateScreen?.hide(false).catch(() => undefined);
+  }, []);
   const active = value.length < CODE_LENGTH ? Math.floor(value.length / GROUP) : -1;
   return (
     <View style={{ marginTop: 20, marginHorizontal: -space.md, gap: space.sm }}>

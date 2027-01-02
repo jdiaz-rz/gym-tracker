@@ -16,8 +16,11 @@ export type CloudCopy = {
   closed: string;
 };
 
-/** Lo que va cerrado. Lleva la fecha para saber que las dos partes son de la misma copia. */
-export type Sealed = ClosedPart & { exportedAt: string };
+/**
+ * Lo que va cerrado. Lleva la fecha para saber que las dos partes son de la misma copia, y la huella de la abierta
+ * (SHA-256) para saber que nadie la cambió en el servidor. Las copias de la app 1.0.1 no traen la huella.
+ */
+export type Sealed = ClosedPart & { exportedAt: string; openMark?: string };
 
 export const cloudFile = (exportedAt: string, open: OpenPart, closed: string): string =>
   JSON.stringify({ format: CLOUD_FORMAT, version: CLOUD_VERSION, exportedAt, open, closed } satisfies CloudCopy);

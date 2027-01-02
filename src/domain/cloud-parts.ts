@@ -94,7 +94,9 @@ export function splitBackup(backup: Backup): { open: OpenPart; closed: ClosedPar
 
 /** Vuelve a armar la copia de siempre. Sin la parte cerrada (se perdió el código), lo de esa parte queda vacío. */
 export function joinBackup(open: OpenPart, closed: ClosedPart | null, exportedAt: string): Backup {
-  const tables: Backup['tables'] = { ...open.tables };
+  // De la abierta solo se recibe lo que la app pone ahí, aunque el servidor mande otra cosa.
+  const tables: Backup['tables'] = Object.fromEntries(Object.entries(open.tables).filter(([name]) => name in OPEN));
+  if (tables.setting) tables.setting = tables.setting.filter((r) => OPEN_SETTINGS.includes(String(r.key)));
   for (const [name, { names, rows }] of Object.entries(closed?.columns ?? {}) as [BackupTable, HiddenColumns][]) {
     const values = new Map(rows);
     tables[name] = (open.tables[name] ?? []).map((row, i) => ({
