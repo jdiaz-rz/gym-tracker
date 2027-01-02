@@ -32,12 +32,12 @@ export const gymImage = {
   textHint: 'Si pones un fondo claro, la letra pasa a negro sola.',
   bodyHint: 'Los músculos que trabajaste',
   withWeights: 'Con tus pesos',
-  totals: (time: boolean, kg: boolean): string =>
-    time && kg ? 'Series, tiempo y kilos' : time ? 'Series y tiempo' : kg ? 'Series y kilos' : 'Series',
-  totalsHint: { dia: 'El total del entreno', mes: 'El total del mes', anio: 'El total del año' },
+  totals: { dia: 'El total del entreno', mes: 'El total del mes', anio: 'El total del año' },
   backLocked: (name: string, level: number) => `${name}, se gana en el nivel ${level}`,
   chips: {
     body: 'Cuerpo',
+    date: 'Fecha',
+    name: 'Nombre del día',
     sets: 'Series',
     time: 'Tiempo',
     kg: 'Kilos movidos',

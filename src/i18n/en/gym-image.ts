@@ -34,12 +34,12 @@ export const gymImage: Dict['gymImage'] = {
   textHint: 'If you choose a light background, the text turns black by itself.',
   bodyHint: 'The muscles you worked',
   withWeights: 'With your weights',
-  totals: (time, kg) =>
-    time && kg ? 'Sets, time and weight' : time ? 'Sets and time' : kg ? 'Sets and weight' : 'Sets',
-  totalsHint: { dia: 'The workout’s total', mes: 'The month’s total', anio: 'The year’s total' },
+  totals: { dia: 'The workout’s total', mes: 'The month’s total', anio: 'The year’s total' },
   backLocked: (name, level) => `${name}, earned at level ${level}`,
   chips: {
     body: 'Body',
+    date: 'Date',
+    name: 'Day name',
     sets: 'Sets',
     time: 'Time',
     kg: 'Weight moved',

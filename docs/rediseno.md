@@ -171,6 +171,7 @@ Sale del tablero «App de entrenamiento: interfaz premium» de Julián. Todo va 
 - **Está ocupada:** al dejar un ejercicio para después se pasa derecho al siguiente, con «Deshacer», y no a la lista.
 - **Resumen del año:** conserva el cuerpo en 3D.
 - **Imagen del entreno, elegir ejercicios:** los ejercicios se marcan ahí mismo, en «Datos», y no en otra pantalla.
+- **Imagen del entreno, datos por separado:** el tablero junta series, tiempo y kilos en un renglón; van en tres, en su propia tarjeta, y se suman «Fecha» y «Nombre del día» (en la de un mes o un año siempre salen).
 
 ## Tablero del 29 de diciembre: datos, Ajustes, salidas y cámara
 

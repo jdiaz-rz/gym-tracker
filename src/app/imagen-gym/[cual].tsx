@@ -76,7 +76,7 @@ export default function GymImageScreen() {
   const text = gymImageText(data, picked, look, t);
   const said = [
     text.kicker,
-    text.title ?? `${text.big?.amount} ${text.big?.unit}`,
+    text.big ? `${text.big.amount} ${text.big.unit}` : text.title,
     look.level ? (titleOf(level, t, sex) ?? t.level.name(level)) : null,
     text.note,
     ...text.lines.map((l) => `${l.name} ${l.value}`),

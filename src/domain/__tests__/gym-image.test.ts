@@ -101,6 +101,25 @@ describe('con kilos movidos', () => {
     expect(text.lines[0]).toEqual({ name: 'Ejercicio 1', value: '60 kg × 8' });
     expect(text.stats.map((s) => s.value)).toEqual(['24', '1 h 12 min', expect.stringMatching(/^12.576 kg$/)]);
   });
+  it('sin la fecha o sin el nombre del día el cuerpo gana ese espacio, y los datos no se mueven', () => {
+    const all = gymImageLayout('historia', textOf(day(), look));
+    const bare = textOf(day(), { ...look, date: false, name: false });
+    expect([bare.kicker, bare.title, bare.big]).toEqual([null, null, null]);
+    const at = gymImageLayout('historia', bare);
+    expect(at.body.height).toBeGreaterThan(all.body.height + 40);
+    expect(at.body.y + at.body.height).toBeLessThan(at.linesTitleY - at.linesTitle);
+    expect(at.stats).toEqual(all.stats);
+    const undated = gymImageLayout('historia', textOf(day(), { ...look, date: false }));
+    expect(undated.titleY).toBe(all.titleY);
+    expect(undated.body.height).toBeGreaterThan(all.body.height);
+    // La de un mes siempre dice qué mes es.
+    expect(textOf(month(), { ...look, date: false, name: false }).kicker).toBe('Diciembre 2026');
+    expect(readGymLook('{"date":false}')).toEqual({ ...look, date: false });
+  });
+  it('cada total se quita por aparte', () => {
+    const text = textOf(day(), { ...look, stats: { ...look.stats, time: false } });
+    expect(text.stats.map((s) => s.label)).toEqual(['Series', 'Kilos movidos']);
+  });
   it('un mes: los días en grande y las horas sin minutos', () => {
     const text = textOf(month(), look);
     expect(text.big).toEqual({ amount: '22', unit: 'días entrenados' });

@@ -20,7 +20,7 @@ import { Squares } from '@/ui/squares';
 
 const PARTS = ['fondo', 'cuerpo', 'datos', 'letra'] as const;
 type Part = (typeof PARTS)[number];
-/** Van juntos en un solo renglón. */
+/** Van juntos, en su propia tarjeta. */
 const TOTALS: GymStat[] = ['sets', 'time', 'kg'];
 const ICONS: Partial<Record<GymStat, IconName>> = {
   records: 'climb',
@@ -29,6 +29,9 @@ const ICONS: Partial<Record<GymStat, IconName>> = {
   sum: 'plates',
   total: 'bodyWeight',
   rank: 'star',
+  sets: 'ordered',
+  time: 'rest',
+  kg: 'plates',
 };
 type Edit = { look: GymLook; level: number; onChange: (look: GymLook) => void };
 
@@ -149,9 +152,7 @@ function DataPart({
   const all = look.weight === 'movidos' && stats.includes('list') && look.stats.list;
   const totals = stats.filter((id) => TOTALS.includes(id));
   const others = stats.filter((id) => !TOTALS.includes(id) && (id !== 'records' || !all));
-  const totalsOn = totals.some((id) => look.stats[id]);
-  const set = (ids: GymStat[], on: boolean) =>
-    onChange({ ...look, stats: { ...look.stats, ...Object.fromEntries(ids.map((id) => [id, on])) } });
+  const turn = (id: GymStat) => onChange({ ...look, stats: { ...look.stats, [id]: !look.stats[id] } });
   return (
     <>
       <RowsCard>
@@ -162,6 +163,22 @@ function DataPart({
           on={look.body}
           onPress={() => onChange({ ...look, body: !look.body })}
         />
+        {kind === 'dia' ? (
+          <SettingRow
+            icon="week"
+            title={k.chips.date}
+            on={look.date}
+            onPress={() => onChange({ ...look, date: !look.date })}
+          />
+        ) : null}
+        {kind === 'dia' ? (
+          <SettingRow
+            icon="note"
+            title={k.chips.name}
+            on={look.name}
+            onPress={() => onChange({ ...look, name: !look.name })}
+          />
+        ) : null}
         {others.map((id) => (
           <SettingRow
             key={id}
@@ -169,7 +186,7 @@ function DataPart({
             title={kind !== 'dia' && id === 'records' ? t.month.risen : k.chips[id]}
             detail={id === 'rank' ? undefined : k.withWeights}
             on={look.stats[id]}
-            onPress={() => set([id], !look.stats[id])}
+            onPress={() => turn(id)}
           />
         ))}
         <SettingRow
@@ -179,16 +196,17 @@ function DataPart({
           on={look.level}
           onPress={() => onChange({ ...look, level: !look.level })}
         />
-        {totals.length ? (
-          <SettingRow
-            icon="progress"
-            title={k.totals(totals.includes('time'), totals.includes('kg'))}
-            detail={k.totalsHint[kind]}
-            on={totalsOn}
-            onPress={() => set(totals, !totalsOn)}
-          />
-        ) : null}
       </RowsCard>
+      {totals.length ? (
+        <Card style={PANEL}>
+          <PanelTitle title={k.totals[kind]} />
+          <View style={{ marginBottom: -space.sm }}>
+            {totals.map((id) => (
+              <SettingRow key={id} icon={ICONS[id]} title={k.chips[id]} on={look.stats[id]} onPress={() => turn(id)} />
+            ))}
+          </View>
+        </Card>
+      ) : null}
       {exercises}
       <Card style={PANEL}>
         <PanelTitle title={k.weight.title} />

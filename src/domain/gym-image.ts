@@ -30,6 +30,9 @@ export type GymLook = {
   tone: Tone;
   /** Se ve el cuerpo. */
   body: boolean;
+  /** Se ven la fecha y el nombre del día, en la de un entreno. La de un mes o un año siempre dice cuál es. */
+  date: boolean;
+  name: boolean;
   shape: ImageShape;
   weight: GymWeight;
   textColor: string;
@@ -46,6 +49,8 @@ const FIRST: GymLook = {
   back: 'angulos',
   tone: 'negro',
   body: true,
+  date: true,
+  name: true,
   shape: 'historia',
   weight: 'movidos',
   textColor: '#FFFFFF',
@@ -97,6 +102,8 @@ export function readGymLook(text: string | null): GymLook {
   return {
     ...ground,
     body: saved.body !== false,
+    date: saved.date !== false,
+    name: saved.name !== false,
     shape: saved.shape === 'cuadrada' ? 'cuadrada' : 'historia',
     weight: saved.weight === 'maximo' ? 'maximo' : 'movidos',
     textColor: isColor(saved.textColor) ? saved.textColor : textOn(ground),
@@ -131,7 +138,7 @@ export function statsOf(data: GymImageData, picked: Picked, look: GymLook): GymS
 export type ImageLine = { name: string; value: string; strong?: boolean };
 export type GymImageText = {
   /** La fecha, el mes con su año o el año. */
-  kicker: string;
+  kicker: string | null;
   title: string | null;
   /** «14» y «días entrenados», en grande. */
   big: { amount: string; unit: string } | null;
@@ -183,11 +190,13 @@ export function gymImageText(data: GymImageData, picked: Picked, look: GymLook, 
   return {
     kicker:
       data.kind === 'dia'
-        ? capitalize(longDate(data.date, t))
+        ? look.date
+          ? capitalize(longDate(data.date, t))
+          : null
         : data.kind === 'mes'
           ? `${t.common.months[data.month - 1]} ${data.year}`
           : t.year.image(data.year),
-    title: data.kind === 'dia' ? (data.name ?? t.summary.workout).replace(/\s*\/\s*/g, '/') : null,
+    title: data.kind === 'dia' && look.name ? (data.name ?? t.summary.workout).replace(/\s*\/\s*/g, '/') : null,
     big: data.kind === 'dia' ? null : { amount: String(data.days), unit: t.month.days(data.days) },
     note:
       picked.rank && on.has('rank')
@@ -276,10 +285,12 @@ export function gymImageLayout(shape: ImageShape, text: GymImageText) {
   const unitRoom = (text.big?.unit.length ?? 0) * s.unit * NAME;
   const bigSize = Math.min(s.big, (room - unitRoom) / Math.max(1, (text.big?.amount.length ?? 0) * WIDE + 0.2));
   const titleY = y;
-  y -= (text.big ? bigSize : titleSize) * (text.big ? 0.95 : 1.05);
-  const kickerSize = Math.min(s.kicker, room / (text.kicker.length * NAME));
+  if (text.big) y -= bigSize * 0.95;
+  else if (text.title) y -= titleSize * 1.05;
+  const kickerSize = Math.min(s.kicker, room / Math.max(1, (text.kicker?.length ?? 0) * NAME));
   const kickerY = y;
-  y -= kickerSize + s.gap;
+  if (text.kicker) y -= kickerSize;
+  y -= s.gap;
   const body: Box = { x: side, y: s.top, width: room, height: Math.max(0, y - s.top) };
   return {
     ...{ side, right: width - side, stats: row, line, lines, linesTitle: stats.label, linesTitleY, noteSize, noteY },
